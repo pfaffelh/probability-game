@@ -60,14 +60,6 @@ swallows.
 the balance in `ℝ` (the lemma `balance`), two hypotheses (a gap). Fractions: shares add up to one
 (`field_simp`), and a balance solved for `p` (a gap: `p = r / (r + 1 − q)`).
 
-## 3b. [0, 1] (Unit-Interval, 9 levels; training, after ℝ, before Coins)
-
-**Goal.** Probabilities `p : I` as masses `↑p` and as real numbers. Levels from ℝ≥0∞ (`push_cast` with
-`mass_mul`, `mass_zero`, `mass_one`; `symm_twice`, `one_sub_symm`; `mass_finite`) and from ℝ
-(`mass_eq_ofReal`, `mass_mul_real`, `ENNReal.ofReal_add`, `add_symm_real`, the proof of
-`add_symm_eq_one`); boss: the old ℝ≥0∞ boss with `↑p`. ℝ≥0∞ is now masses only (its boss without `I`),
-ℝ real numbers only (first level: `ring`).
-
 ## 4. DiscreteMeasure (17 levels)
 
 **Goal.** A distribution on `Bool`, any `μ : DiscreteMeasure Bool` with `[Prob μ]`, is two masses that
@@ -86,6 +78,14 @@ true of each output by the choice μ true, μ false, 1, 0 (the one at false foll
 `fun`)? After the answer it says why (`:::hint (anchor := "solved")`). Flipped twice with `simp_rw`.
 `map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
+
+## 4b. [0, 1] (Unit-Interval, 9 levels; training, after DiscreteMeasure, before Coins)
+
+**Goal.** Probabilities `p : I` as masses `↑p` and as real numbers. Levels from ℝ≥0∞ (`push_cast` with
+`mass_mul`, `mass_zero`, `mass_one`; `symm_twice`, `one_sub_symm`; `mass_finite`) and from ℝ
+(`mass_eq_ofReal`, `mass_mul_real`, `ENNReal.ofReal_add`, `add_symm_real`, the proof of
+`add_symm_eq_one`); boss: the old ℝ≥0∞ boss with `↑p`. ℝ≥0∞ is now masses only (its boss without `I`),
+ℝ real numbers only (first level: `ring`).
 
 ## 5. Coins (17 levels)
 

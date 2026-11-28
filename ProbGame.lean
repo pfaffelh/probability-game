@@ -82,9 +82,9 @@ notation, monad, Mathlib.
 
 {include 1 ProbGame.Worlds.RealNumbers}
 
-{include 1 ProbGame.Worlds.UnitInterval}
-
 {include 1 ProbGame.Worlds.Masses}
+
+{include 1 ProbGame.Worlds.UnitInterval}
 
 {include 1 ProbGame.Worlds.OneCoin}
 
