@@ -490,6 +490,23 @@
       localStorage.setItem('pg:moved:2026-11-29x', '1')
     }
   } catch {}
+  // (since 2026-11-29: Bool, eight levels fewer: not true and not false, bif true and bif false, the four
+  // rules of && and ||, the four tests == are one level each, with several gaps)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29z')) {
+      const TO = [0, 1, 1, 2, 3, 4, 5, 6, 7, 5, 8, 8, 8, 8, 9, 10, 11, 11, 11, 11]
+      const re = /^pg:(\/[^/]+\/)Circuits\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const i = Number(m[2]), j = i < TO.length ? TO[i] : i - 8
+        moved.push([k, `pg:${m[1]}Circuits/:${j}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29z', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3476,7 +3493,7 @@
   let TACTIC_RE = null
   const TACTIC_HEAD = () => TACTIC_RE ??= new RegExp(`^(${['simp only', 'norm_num', ...INVENTORY.filter(i => i.kind === 'tactic' && i.name !== '<;>').map(i => i.name)]
     .sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=\\s|\\[|$)`)
-  const theoremHead = lemma => `${SIMP.has(lemma) ? '@[simp] ' : ''}theorem ${lemma}`
+  const theoremHead = lemma => lemma.includes(',') ? 'example' : `${SIMP.has(lemma) ? '@[simp] ' : ''}theorem ${lemma}`
   // the rules of the game's simp with the inventory `inv`, without those new in the level (`newHere`)
   const simpRulesOf = (inv, newHere) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n))].filter(n => !newHere.has(n))
   // a line as Lean gets it: the game's simp as simp only with its rules
@@ -3967,6 +3984,7 @@
     Proof: 'Beweis', 'Run': 'Ausführen', 'Inventory': 'Inventar', Tactics: 'Taktiken', Theorems: 'Sätze',
     'Goal': 'Ziel', 'goal {i} of {n}': 'Ziel {i} von {n}', 'Lean is thinking …': 'Lean denkt …',
     'Your lemma {x} is now in your inventory.': 'Dein Lemma {x} ist jetzt in deinem Inventar.',
+    'Your lemmas {x} are now in your inventory.': 'Deine Lemmas {x} sind jetzt in deinem Inventar.',
     'To the proof ›': 'Zum Beweis ›', 'Your solution on the board': 'Deine Lösung auf dem Spielfeld', 'Insert': 'Einsetzen', 'Remove the last line': 'Letzte Zeile entfernen',
     'The proof needs Lean: open the game with ?backend=… (the address of a bridge).': 'Der Beweis braucht Lean: Öffne das Spiel mit ?backend=… (der Adresse einer Bridge).',
     'Lean cannot be reached: {e}': 'Lean ist nicht erreichbar: {e}',
@@ -4608,7 +4626,7 @@
       const goals = el('div', 'pg-goals')
       // (on the stage the other goals come below the input: the line works on the one above it)
       const later = el('div', 'pg-goals pg-goals-later')
-      if (this.done) goals.append(el('div', 'pg-proof-done', 'goals accomplished 🎉' + (this.lemma ? ' ' + tr('Your lemma {x} is now in your inventory.', { x: this.lemma }) : '')))
+      if (this.done) goals.append(el('div', 'pg-proof-done', 'goals accomplished 🎉' + (this.lemma ? ' ' + tr(this.lemma.includes(',') ? 'Your lemmas {x} are now in your inventory.' : 'Your lemma {x} is now in your inventory.', { x: this.lemma }) : '')))
       if (this.done && STAGE) {
         const next = el('button', 'pg-next', tr('Next ›')); next.type = 'button'
         next.addEventListener('click', () => this.level.onNextLevel?.())
@@ -5344,7 +5362,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels10:${path}`
+  const levelsKey = path => `pg:levels11:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
