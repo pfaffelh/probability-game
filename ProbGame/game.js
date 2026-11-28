@@ -470,7 +470,7 @@
   const DE_TITLES = {
     'The Probability Game': 'Das Wahrscheinlichkeits\u00ADspiel',  // (a soft hyphen, for phones)
     'Thinning': 'Ausdünnen', 'Balance': 'Gleichgewicht', 'Hypergeometric': 'Hypergeometrisch', 'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Geometric': 'Geometrisch', 'Rows and masses': 'Zeilen und Massen', 'One Coin': 'Eine Münze', 'Coins': 'Münzen', 'Maps': 'Abbildungen', 'Draw, then Compute': 'Erst ziehen, dann rechnen', 'Two Coins': 'Zwei Münzen', 'Laws of ': 'Gesetze von ',
-    'Counting': 'Zählen', 'Walking on the Grid': 'Gehen auf dem Gitter', 'True and False': 'Wahr und falsch', 'Circuits with Coins': 'Schaltungen mit Münzen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Circuits': 'Schaltungen', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
+    'Counting': 'Zählen', 'Walking on the Grid': 'Gehen auf dem Gitter', 'True and False': 'Wahr und falsch', 'Circuits with Coins': 'Schaltungen mit Münzen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Conditioning': 'Bedingen', 'Circuits': 'Schaltungen', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
   }
   function translatePage() {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -3590,6 +3590,14 @@
     "ENNReal.ofReal_add": "theorem ENNReal.ofReal_add {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : ENNReal.ofReal (p + q) = ENNReal.ofReal p + ENNReal.ofReal q",
     "real_mul_nonneg": "theorem real_mul_nonneg (p q : I) : 0 ≤ ↑p * ↑q",
     "symm_real": "theorem symm_real (p : I) : ↑(σ p) = 1 - ↑p",
+    "cond_apply": "theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : α → Bool) (a : α) : (cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true",
+    "ENNReal.zero_div": "theorem ENNReal.zero_div {a : ℝ≥0∞} : 0 / a = 0",
+    "div_one": "theorem div_one {G : Type u_3} [DivInvOneMonoid G] (a : G) : a / 1 = a",
+    "ENNReal.div_self": "theorem ENNReal.div_self {a : ℝ≥0∞} (h0 : a ≠ 0) (hI : a ≠ ∞) : a / a = 1",
+    "ENNReal.div_mul_cancel": "theorem ENNReal.div_mul_cancel {a b : ℝ≥0∞} (ha₀ : a ≠ 0) (ha : a ≠ ∞) : b / a * a = b",
+    "tree_def": "theorem tree_def (p q r : I) : tree p q r = do let x ← coin p; let y ← bif x then coin q else coin r; pure (x, y)",
+    "tree_snd": "theorem tree_snd (p q r : I) : ((tree p q r).map fun z => z.2) true = ↑p * ↑q + ↑(σ p) * ↑r",
+    "tree_tt": "theorem tree_tt (p q r : I) : (tree p q r) (true, true) = ↑p * ↑q",
     "add_symm_real": "theorem add_symm_real (p : I) : ↑p + ↑(σ p) = 1",
     "real_nonneg": "theorem real_nonneg (p : I) : 0 ≤ ↑p",
     "ENNReal.ofReal_one": "theorem ENNReal.ofReal_one : ENNReal.ofReal 1 = 1",
@@ -3841,6 +3849,14 @@
     { name: 'ENNReal.ofReal_add', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b', en: 'A sum through ofReal, when both are ≥ 0.', de: 'Eine Summe durch ofReal, wenn beide ≥ 0 sind.' },
     { name: 'real_mul_nonneg', kind: 'rule', sig: '0 ≤ p * q', en: 'A product of numbers in [0, 1] is ≥ 0.', de: 'Ein Produkt von Zahlen aus [0, 1] ist ≥ 0.' },
     { name: 'symm_real', kind: 'rule', sig: '↑(σ p) = 1 - ↑p', en: '1 - p, as real numbers.', de: '1 - p, als reelle Zahlen.' },
+    { name: 'cond_apply', kind: 'lemma', sig: '(cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true', en: 'Proved by you in Conditioning: the definition of conditioning.', de: 'Von dir bewiesen in „Bedingen“: die Definition des Bedingens.' },
+    { name: 'ENNReal.zero_div', kind: 'rule', sig: '0 / a = 0', en: 'Zero divided.', de: 'Null geteilt.' },
+    { name: 'div_one', kind: 'rule', sig: 'a / 1 = a', en: 'Divided by one.', de: 'Durch eins geteilt.' },
+    { name: 'ENNReal.div_self', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → a / a = 1', en: 'A mass divided by itself.', de: 'Eine Masse durch sich selbst.' },
+    { name: 'ENNReal.div_mul_cancel', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → b / a * a = b', en: 'Divided and multiplied back.', de: 'Geteilt und zurückmultipliziert.' },
+    { name: 'tree_def', kind: 'rule', sig: 'tree p q r = do let x ← coin p; let y ← (bif x then coin q else coin r); pure (x, y)', en: 'The two-stage tree, written out.', de: 'Der zweistufige Baum, ausgeschrieben.' },
+    { name: 'tree_snd', kind: 'lemma', sig: '((tree p q r).map (fun z => z.2)) true = ↑p * ↑q + ↑(σ p) * ↑r', en: 'Proved by you in Conditioning: the second stage shows true.', de: 'Von dir bewiesen in „Bedingen“: Die zweite Stufe zeigt true.' },
+    { name: 'tree_tt', kind: 'rule', sig: 'tree p q r (true, true) = ↑p * ↑q', en: 'The path true, true of the tree (a rule in the draft).', de: 'Der Pfad true, true des Baums (im Entwurf eine Regel).' },
     { name: 'add_symm_real', kind: 'lemma', sig: '(p : ℝ) + (σ p : I) = 1', en: 'Proved by you in Balance: p + (1 - p) = 1, as real numbers.', de: 'Von dir bewiesen in „Gleichgewicht“: p + (1 - p) = 1, als reelle Zahlen.' },
     { name: 'real_nonneg', kind: 'rule', sig: '0 ≤ (p : ℝ)', en: 'A number of [0, 1] is ≥ 0.', de: 'Eine Zahl aus [0, 1] ist ≥ 0.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
@@ -5240,8 +5256,8 @@
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'ENNReal'], 'Balance': ['Multi-Stage-Experiments'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Balance'] }
-  const COLUMN = { 'ENNReal': 1, 'Balance': 1, 'Hypergeometric': 1 }
+  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'ENNReal'], 'Balance': ['Multi-Stage-Experiments'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Balance'] }
+  const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Balance': 1, 'Hypergeometric': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()

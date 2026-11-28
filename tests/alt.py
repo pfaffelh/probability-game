@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from levels import worlds, here
 
-SLUG = {'Circuits': 'Circuits', 'ENNReal': 'ENNReal', 'Masses': 'DiscreteMeasure', 'OneCoin': 'Coins', 
+SLUG = {'Circuits': 'Circuits', 'Conditioning': 'Conditioning', 'ENNReal': 'ENNReal', 'Masses': 'DiscreteMeasure', 'OneCoin': 'Coins', 
         'Counting': 'Counting', 'Bind': 'Multi-Stage-Experiments', 'RealNumbers': 'Balance',
         'Sequences': 'Sequences', 'Binomial': 'Binomial', 'Geometric': 'Geometric', 'Thinning': 'Thinning', 'Hypergeometric': 'Hypergeometric'}
 js = (here / 'ProbGame/game.js').read_text()

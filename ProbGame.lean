@@ -7,6 +7,7 @@ import ProbGame.Worlds.Counting
 import ProbGame.Worlds.Circuits
 import ProbGame.Worlds.Bind
 import ProbGame.Worlds.RealNumbers
+import ProbGame.Worlds.Conditioning
 import ProbGame.Worlds.Thinning
 import ProbGame.Worlds.Sequences
 import ProbGame.Worlds.Binomial
@@ -86,6 +87,8 @@ notation, monad, Mathlib.
 {include 1 ProbGame.Worlds.Counting}
 
 {include 1 ProbGame.Worlds.RealNumbers}
+
+{include 1 ProbGame.Worlds.Conditioning}
 
 {include 1 ProbGame.Worlds.Sequences}
 

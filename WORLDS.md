@@ -193,6 +193,20 @@ back: a balance.
 
 **Open.** No board. The general mass (with binomial coefficients) is not there.
 
+## Draft: Conditioning (8 levels)
+
+**Goal.** What is left of a distribution when an event `A` (a test `A : α → Bool`) happened:
+`cond μ A`, the mass on `A` divided by the mass of `A`, `(μ.map A) true`. On a two-stage tree: Bayes.
+
+**Path.** The definition (`cond_apply`, by `rfl`); outside the event (`ENNReal.zero_div`); on the
+event that always happens (`div_one`); on itself (`ENNReal.div_self`), surely `true`; the product rule
+(`ENNReal.div_mul_cancel`); the tree `tree p q r` and its second stage (`tree_snd`, by `map_bind`,
+`bind_true`). Boss: Bayes, `p q / (p q + (1 − p) r)`.
+
+**Open.** `tree_tt` (the path true, true) is a rule in the draft: its proof needs sums over pairs.
+Conditioning as rejection (`μ|A = do let x ← μ; if A x then pure x else μ|A`) is proved for `A = id`
+only, outside the game. No board yet.
+
 ## Across the worlds
 
 **Bosses.** Every world ends with its boss, and no boss has a tip.

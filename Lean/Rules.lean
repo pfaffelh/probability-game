@@ -679,6 +679,42 @@ theorem second_ball (w b : ℕ) :
   field_simp
   ring
 
+
+/-! ## Conditioning (a draft world) -/
+
+/-- `μ` conditioned on the event `A`, a test `A : α → Bool`: the mass of `μ` on `A`, divided by the
+mass of `A`, which is the mass at `true` after the move `A`. -/
+noncomputable def cond {α : Type} (μ : DiscreteMeasure α) (A : α → Bool) : DiscreteMeasure α :=
+  ⟨fun a => (bif A a then μ a else 0) / (μ.map A) true⟩
+
+/-- Conditioning, by definition. -/
+theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : α → Bool) (a : α) :
+    (cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true := rfl
+
+/-- The two-stage tree: first `coin p`, then `coin q` after `true`, `coin r` after `false`. -/
+noncomputable def tree (p q r : I) : DiscreteMeasure (Bool × Bool) :=
+  do let x ← coin p; let y ← (bif x then coin q else coin r); pure (x, y)
+
+/-- The tree, written out. -/
+theorem tree_def (p q r : I) :
+    tree p q r = (do let x ← coin p; let y ← (bif x then coin q else coin r); pure (x, y)) := rfl
+
+/-- The path true, true of the tree. -/
+theorem tree_tt (p q r : I) : tree p q r (true, true) = (↑p * ↑q : ℝ≥0∞) := by
+  unfold tree
+  rw [bind_apply, Fintype.sum_bool]
+  simp only [Bool.cond_true, Bool.cond_false, coin_true, coin_false]
+  rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
+  simp [pure_apply, coin_true, coin_false]
+
+/-- The second stage shows true: the two ways. -/
+theorem tree_snd (p q r : I) :
+    ((tree p q r).map (fun z : Bool × Bool => z.2)) true = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞) := by
+  unfold tree
+  simp_rw [map_bind, map_pure, bind_pure]
+  rw [bind_true]
+  simp [coin_true, coin_false]
+
 end ProbGame
 
 open ProbGame
