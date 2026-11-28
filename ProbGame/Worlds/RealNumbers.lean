@@ -14,20 +14,20 @@ file := "Real-Numbers"
 
 ::::hint (anchor := "intro")
 :::en
-The real numbers, where a minus undoes a plus. Here the tactics do the computing: `ring`,
-`linear_combination`, `linarith` and `field_simp`. You need them when probabilities are compared as
-real numbers. Lean builds `ℝ` from Cauchy sequences of fractions; you will not need that:
+Several finite computations are simplest in `ℝ` (and not in `ℝ≥0∞`), since `ℝ` is a field. For this
+reason, we will learn how to transport a calculation from `ℝ≥0∞` to `ℝ` and do the calculation there.
+The way between them:
 :::
 
 :::de
-Die reellen Zahlen, in denen ein Minus ein Plus rückgängig macht. Hier rechnen die Taktiken: `ring`,
-`linear_combination`, `linarith` und `field_simp`. Du brauchst sie, wenn Wahrscheinlichkeiten als
-reelle Zahlen verglichen werden. Lean baut `ℝ` aus Cauchy-Folgen von Brüchen; das brauchst du nicht:
+Viele endliche Rechnungen sind am einfachsten in `ℝ` (und nicht in `ℝ≥0∞`), weil `ℝ` ein Körper ist.
+Deshalb lernen wir, wie man eine Rechnung von `ℝ≥0∞` nach `ℝ` bringt und sie dort ausführt. Der Weg
+zwischen beiden:
 :::
 
 ```
-structure Real where
-  ofCauchy :: cauchy : CauSeq.Completion.Cauchy (abs : ℚ → ℚ)
+-- a real number as a mass; a negative one becomes 0
+def ENNReal.ofReal (r : ℝ) : ℝ≥0∞
 ```
 ::::
 
@@ -66,6 +66,89 @@ Sie benutzt keine Annahme und keine Spielregel.
 :::
 :::solution
 ```
+ring
+```
+:::
+::::
+
+::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal a + ENNReal.ofReal b = ENNReal.ofReal (b + a)") (new := "ENNReal.ofReal_add") (uses := "ENNReal.ofReal_add, add_comm, add_assoc, rw")
+:::en
+*Sums, from `ℝ` to `ℝ≥0∞`.* `ENNReal.ofReal a` is the real number $`a` as a mass. A sum of masses is
+the mass of the sum, when both numbers are $`\ge 0`.
+:::
+
+:::de
+*Summen, von `ℝ` nach `ℝ≥0∞`.* `ENNReal.ofReal a` ist die reelle Zahl $`a` als Masse. Eine Summe von
+Massen ist die Masse der Summe, wenn beide Zahlen $`\ge 0` sind.
+:::
+
+:::proofen
+`ENNReal.ofReal_add (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal (a + b) = ENNReal.ofReal a +
+ENNReal.ofReal b`, here from right to left; the hypotheses `ha` and `hb` go behind the rule.
+:::
+
+:::proofde
+`ENNReal.ofReal_add (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal (a + b) = ENNReal.ofReal a +
+ENNReal.ofReal b`, hier von rechts nach links; die Annahmen `ha` und `hb` kommen hinter die Regel.
+:::
+:::solution
+```
+rw [← ENNReal.ofReal_add ha hb, add_comm]
+```
+:::
+::::
+
+::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) : ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (a * b)") (new := "ENNReal.ofReal_mul") (uses := "ENNReal.ofReal_mul, rw")
+:::en
+*Products, from `ℝ` to `ℝ≥0∞`.* A product of masses is the mass of the product; here one factor
+$`\ge 0` is enough.
+:::
+
+:::de
+*Produkte, von `ℝ` nach `ℝ≥0∞`.* Ein Produkt von Massen ist die Masse des Produkts; hier reicht ein
+Faktor $`\ge 0`.
+:::
+
+:::proofen
+`ENNReal.ofReal_mul (ha : 0 ≤ a) : ENNReal.ofReal (a * b) = ENNReal.ofReal a * ENNReal.ofReal b`.
+:::
+
+:::proofde
+`ENNReal.ofReal_mul (ha : 0 ≤ a) : ENNReal.ofReal (a * b) = ENNReal.ofReal a * ENNReal.ofReal b`.
+:::
+:::solution
+```
+rw [ENNReal.ofReal_mul ha]
+```
+:::
+::::
+
+::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal a * ENNReal.ofReal b + ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (2 * a * b)") (new := "mul_nonneg, congr") (uses := "ENNReal.ofReal_mul, ENNReal.ofReal_add, mul_nonneg, congr, ring, rw")
+:::en
+*A computation, carried to `ℝ`.* Bring the whole left side into one `ENNReal.ofReal`, then compare
+what is inside, in `ℝ`, where `ring` computes.
+:::
+
+:::de
+*Eine Rechnung, nach `ℝ` gebracht.* Bring die ganze linke Seite in ein `ENNReal.ofReal`, dann
+vergleiche, was drinsteht, in `ℝ`, wo `ring` rechnet.
+:::
+
+:::proofen
+The products with `ENNReal.ofReal_mul`, the sum with `ENNReal.ofReal_add`; it needs both summands
+$`\ge 0`: `mul_nonneg ha hb : 0 ≤ a * b`. Then the new tactic `congr 1`: two sides `f x = f y` become
+the goal `x = y`, here an equation in `ℝ`.
+:::
+
+:::proofde
+Die Produkte mit `ENNReal.ofReal_mul`, die Summe mit `ENNReal.ofReal_add`; die braucht beide Summanden
+$`\ge 0`: `mul_nonneg ha hb : 0 ≤ a * b`. Dann die neue Taktik `congr 1`: Aus zwei Seiten `f x = f y`
+wird das Ziel `x = y`, hier eine Gleichung in `ℝ`.
+:::
+:::solution
+```
+rw [← ENNReal.ofReal_mul ha, ← ENNReal.ofReal_add (mul_nonneg ha hb) (mul_nonneg ha hb)]
+congr 1
 ring
 ```
 :::

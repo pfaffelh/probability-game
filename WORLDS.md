@@ -47,7 +47,7 @@ swallows.
 `add_symm_eq_one` and `mass_one`; `mass_mul`, `mass_zero`; `symm_twice`, `one_sub_symm`; `mass_finite`
 (as the hypothesis of `ENNReal.add_sub_cancel_left`). Boss: a computation with them, on a probability.
 
-## 3. ℝ (Real Numbers, 10 levels; training, beside ENNReal; before: Balance)
+## 3. ℝ (Real Numbers, 9 levels; ring, then the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, congr 1); training, beside ENNReal; before: Balance)
 
 **Goal.** Masses taken from `[0, ∞]` to `ℝ`, computed there, and back. No probability: training for
 *Multi-Stage Experiments* (`coin_stays`) and *Hypergeometric*.
@@ -79,7 +79,7 @@ true of each output by the choice μ true, μ false, 1, 0 (the one at false foll
 `map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
-## 4b. [0, 1] (Unit-Interval, 12 levels; training, after DiscreteMeasure, before Coins)
+## 4b. [0, 1] (Unit-Interval, 12 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
 
 **Goal.** The statements about `p : I` that the game uses later, proved here where possible. Masses of
 products, `0`, `1` and powers (`push_cast` with `mass_mul`, `mass_zero`, `mass_one`, `mass_pow`);

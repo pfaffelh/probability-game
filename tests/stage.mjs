@@ -35,7 +35,7 @@ for (const [name, width, height] of sizes) {
       const b = await box.boundingBox()
       check(b.y >= 0 && b.y + b.height <= height + 1 && b.x >= 0 && b.x + b.width <= width + 1, `${at}: the tip is not in the screen`)
       check((await page.locator('.pg-tip-body').innerText()).length > 40, `${at}: the tip is empty`)
-      await page.locator('.pg-tip-ok').click()
+      await page.locator('.pg-tip-x').click()
     }
     await page.reload(); await page.waitForTimeout(400)
     check(!(await box.isVisible()), `${at}: the tip again after a reload`)

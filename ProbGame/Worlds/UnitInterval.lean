@@ -46,7 +46,29 @@ Diese Welt übt die Regeln für sie, als Massen und als reelle Zahlen; die näch
 benutzen sie. Nur in Lean.
 :::
 
-::::leanonly (proof := "(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one, mass_pow") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_pow, mass_zero, mass_one, zero_add, one_mul, push_cast, rw")
+:::::leanonly (proof := "(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one, mass_pow") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_pow, mass_zero, mass_one, zero_add, one_mul, push_cast, rw")
+::::hint (anchor := "item:push_cast")
+:::en
+`push_cast` moves the arrows `↑` inward.
+:::
+
+:::de
+`push_cast` schiebt die Pfeile `↑` nach innen.
+:::
+::::
+
+::::hint (anchor := "item:mass_mul")
+::::
+
+::::hint (anchor := "item:mass_zero")
+::::
+
+::::hint (anchor := "item:mass_one")
+::::
+
+::::hint (anchor := "item:mass_pow")
+::::
+
 :::en
 *Probabilities as masses.* A probability is a number `p` in `I`, the interval $`[0, 1]`; `↑p` is it
 as a mass in `ℝ≥0∞`, and `σ p` is $`1 - p`, again in `I`. The product of two probabilities is again
@@ -79,7 +101,7 @@ rw [add_zero, mul_one, mul_comm]
 rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(p : I) (a : ℝ≥0∞) : ↑p + a - ↑p = a") (new := "mass_finite") (uses := "ENNReal.add_sub_cancel_left, mass_finite, exact, rw")
 :::en
@@ -171,7 +193,7 @@ exact mass_mul_real p q
 :::
 ::::
 
-::::leanonly (proof := "(p q r s : I) : ENNReal.ofReal ((p : ℝ) * q) + ENNReal.ofReal ((r : ℝ) * s) = ENNReal.ofReal ((p : ℝ) * q + r * s)") (new := "ENNReal.ofReal_add, real_mul_nonneg") (uses := "ENNReal.ofReal_add, real_mul_nonneg, <;>, apply, rw")
+::::leanonly (proof := "(p q r s : I) : ENNReal.ofReal ((p : ℝ) * q) + ENNReal.ofReal ((r : ℝ) * s) = ENNReal.ofReal ((p : ℝ) * q + r * s)") (new := "real_mul_nonneg") (uses := "ENNReal.ofReal_add, real_mul_nonneg, <;>, apply, rw")
 :::en
 *Sums, with a condition.* `ENNReal.ofReal` turns a negative number into $`0`; so a sum goes through it only when both summands are $`\ge 0`. That is the hard part of the change: the conditions.
 :::
