@@ -417,6 +417,25 @@
       localStorage.setItem('pg:moved:2026-11-29t', '1')
     }
   } catch {}
+  // (since 2026-11-29: Laws of do and Multi-Stage Experiments are one world, Multi-Stage Experiments: first the
+  // laws, then the stages (without its levels 2 and 3); Counting comes after it)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29u')) {
+      const M = 'Multi-Stage-Experiments'
+      const TO = { 'Laws-of--do': i => i, 'Multi-Stage-Experiments': i => i === 0 ? 14 : i <= 2 ? null : i + 12 }
+      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), to = m && TO[m[2]]
+        if (!to) continue
+        const j = to(Number(m[3]))
+        moved.push([k, j === null ? null : `pg:${m[1]}${M}/:${j}${m[4]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29u', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3693,18 +3712,18 @@
     { name: 'map_map', kind: 'lemma', sig: '(μ.map f).map g = μ.map (fun x => g (f x))', sig0: 'g <$> (f <$> s) = (fun x => g (f x)) <$> s', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
     { name: 'cond_add_cond', kind: 'lemma', sig: '(bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0', en: 'Proved by you in DiscreteMeasure: two masses behind one test.', de: 'Von dir bewiesen in „DiscreteMeasure“: zwei Massen hinter einem Test.' },
     { name: 'coin_and', kind: 'lemma', sig: '(do let x ← coin p; let y ← coin q; pure (x && y)) = coin (p * q)', en: 'Proved by you in Coins: independence, both true with probability p · q.', de: 'Von dir bewiesen in „Münzen“: Unabhängigkeit, beide true mit Wahrscheinlichkeit p · q.' },
-    { name: 'bind_map_left', kind: 'lemma', sig: '(do let x ← μ.map f; g x) = (do let x ← μ; g (f x))', en: 'Proved by you in Laws of do, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Gesetze von do“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
+    { name: 'bind_map_left', kind: 'lemma', sig: '(do let x ← μ.map f; g x) = (do let x ← μ; g (f x))', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
     { name: 'add_add_add_comm', kind: 'rule', sig: 'a + b + (c + d) = a + c + (b + d)', en: 'Two sums of two, regrouped.', de: 'Zwei Summen aus zwei, umgruppiert.' },
     { name: 'add_mul', kind: 'rule', sig: '(a + b) * c = a * c + b * c', en: 'Multiplying out a sum.', de: 'Eine Summe ausmultiplizieren.' },
     { name: 'mul_add', kind: 'rule', sig: 'a * (b + c) = a * b + a * c', en: 'Multiplying out, from the left.', de: 'Ausmultiplizieren, von links.' },
-    { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + ↑p = 1) : a = ↑(σ p)', en: 'Proved by you in Laws of do: what adds up with p to 1 is σ p.', de: 'Von dir bewiesen in „Gesetze von do“: Was sich mit p zu 1 ergänzt, ist σ p.' },
-    { name: 'map_bind', kind: 'lemma', sig0: 'f <$> (s >>= g) = s >>= fun a => f <$> g a', en0: 'A move after a walk goes into it.', de0: 'Ein Zug nach einem Weg wandert in ihn hinein.', sig: '(do let x ← μ; g x).map f = (do let x ← μ; (g x).map f)', en: 'Proved by you in Laws of do, for Bool; it holds for every type: A move after a do block goes into it.', de: 'Von dir bewiesen in „Gesetze von do“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do-Block wandert in ihn hinein.' },
-    { name: 'coin_unused', kind: 'lemma', sig: '(do let _ ← coin p; ν) = ν', en: 'Proved by you in Laws of do: A coin whose result is not used changes nothing.', de: 'Von dir bewiesen in „Gesetze von do“: Eine Münze, deren Ergebnis nicht benutzt wird, ändert nichts.' },
+    { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + ↑p = 1) : a = ↑(σ p)', en: 'Proved by you in Multi-Stage Experiments: what adds up with p to 1 is σ p.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Was sich mit p zu 1 ergänzt, ist σ p.' },
+    { name: 'map_bind', kind: 'lemma', sig0: 'f <$> (s >>= g) = s >>= fun a => f <$> g a', en0: 'A move after a walk goes into it.', de0: 'Ein Zug nach einem Weg wandert in ihn hinein.', sig: '(do let x ← μ; g x).map f = (do let x ← μ; (g x).map f)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: A move after a do block goes into it.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do-Block wandert in ihn hinein.' },
+    { name: 'coin_unused', kind: 'lemma', sig: '(do let _ ← coin p; ν) = ν', en: 'Proved by you in Multi-Stage Experiments: A coin whose result is not used changes nothing.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Eine Münze, deren Ergebnis nicht benutzt wird, ändert nichts.' },
     { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = pure 0', en: 'Proved by you in Counting: no throw, surely 0.', de: 'Von dir bewiesen in „Zählen“: kein Wurf, sicher 0.' },
     { name: 'binom_succ', kind: 'lemma', sig: 'binom p (n + 1) = do let X ← coin p; let Y ← binom p n; pure (X.toNat + Y)', en: 'Proved by you in Counting: one throw more.', de: 'Von dir bewiesen in „Zählen“: ein Wurf mehr.' },
-    { name: 'bind_assoc', kind: 'lemma', sig: '(do let y ← (do let x ← μ; f x); g y) = (do let x ← μ; let y ← f x; g y)', en: 'Proved by you in Laws of do, for Bool; it holds for every type: a do block in a do block is one do block.', de: 'Von dir bewiesen in „Gesetze von do“, für Bool; es gilt für jeden Typ: Ein do-Block in einem do-Block ist ein do-Block.' },
+    { name: 'bind_assoc', kind: 'lemma', sig: '(do let y ← (do let x ← μ; f x); g y) = (do let x ← μ; let y ← f x; g y)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a do block in a do block is one do block.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein do-Block in einem do-Block ist ein do-Block.' },
     { name: 'pure_bind', kind: 'lemma', sig: '(do let x ← pure a; f x) = f a', sig0: 'pure a >>= f = f a',
-      en0: 'Starting at a, then f: that is f at a.', de0: 'In a anfangen, dann f: Das ist f bei a.', en: 'Proved by you in Laws of do, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Gesetze von do“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
+      en0: 'Starting at a, then f: that is f at a.', de0: 'In a anfangen, dann f: Das ist f bei a.', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
     { name: 'add_zero', kind: 'lemma', sig: 'a + 0 = a', en: 'Proved by you in DiscreteMeasure: adding zero.', de: 'Von dir bewiesen in „DiscreteMeasure“: Null addieren.' },
     { name: 'add_assoc', kind: 'rule', sig: 'a + b + c = a + (b + c)', en: 'Brackets in sums.', de: 'Klammern in Summen.' },
     { name: 'map_eq_pure_bind', kind: 'lemma', sig: 'μ.map f = do let x ← μ; pure (f x)', sig0: 'f <$> s = s >>= fun x => pure (f x)',
@@ -5221,8 +5240,8 @@
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Multi-Stage-Experiments': ['Laws-of--do'], 'Balance': ['Multi-Stage-Experiments'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Balance'] }
-  const COLUMN = { 'Multi-Stage-Experiments': 1, 'Balance': 2, 'Hypergeometric': 1 }
+  const PREDS = { 'Balance': ['Multi-Stage-Experiments'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Balance'] }
+  const COLUMN = { 'Balance': 1, 'Hypergeometric': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()

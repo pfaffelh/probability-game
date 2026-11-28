@@ -14,8 +14,7 @@ htmlSplit := .never
 From coins to numbers: the gate *toNat* makes `false` into $`0` and `true` into $`1`, and *plus*
 adds numbers (on blue wires). Count how many of $`n` coins show `true`: that number has the *binomial
 distribution* $`B(n, p)`, in Lean `binom p n`. Its bars stand over $`0, 1, …, n`.
-This world is one of two ways after *Laws of `do`*; the other is *Multi-Stage Experiments*. They do
-not need each other.
+An application of the laws of *Multi-Stage Experiments*.
 :::
 
 :::proofen
@@ -31,8 +30,7 @@ Von Münzen zu Zahlen: Der Baustein *toNat* macht aus `false` die $`0` und aus `
 *plus* addiert Zahlen (auf blauen Leitungen). Zähle, wie viele von $`n` Münzen `true` zeigen: Diese
 Zahl hat die *Binomialverteilung* $`B(n, p)`, in Lean `binom p n`. Ihre Säulen stehen über
 $`0, 1, …, n`.
-Diese Welt ist einer von zwei Wegen nach *Gesetze von `do`*; der andere ist *Mehrstufige Experimente*. Sie
-brauchen einander nicht.
+Eine Anwendung der Gesetze aus *Mehrstufige Experimente*.
 :::
 
 :::proofde
@@ -56,12 +54,12 @@ wandert zu den natürlichen Zahlen. So wird aus einer Münze eine Zufallszahl.
 
 :::proofen
 `Bool.toNat` counts `true` as $`1` and `false` as $`0`. Both sides move the same coin, with two maps
-that agree: `congr`, as in *Laws of `do`*.
+that agree: `congr`, as in *Multi-Stage Experiments*.
 :::
 
 :::proofde
 `Bool.toNat` zählt `true` als $`1` und `false` als $`0`. Beide Seiten bewegen dieselbe Münze, mit
-zwei Abbildungen, die übereinstimmen: `congr`, wie in *Gesetze von `do`*.
+zwei Abbildungen, die übereinstimmen: `congr`, wie in *Mehrstufige Experimente*.
 :::
 :::solution
 ```
@@ -201,12 +199,12 @@ rfl
 
 :::proofen
 `binom p 2`, written out by its two rules, is a `do` block in a `do` block. Your laws `bind_assoc`
-and `pure_bind` from *Laws of do*, and `add_zero`, clean it up (under bound names: `simp_rw`).
+and `pure_bind` from *Multi-Stage Experiments*, and `add_zero`, clean it up (under bound names: `simp_rw`).
 :::
 
 :::proofde
 `binom p 2`, mit seinen zwei Regeln ausgeschrieben, ist ein `do`-Block in einem `do`-Block. Deine
-Gesetze `bind_assoc` und `pure_bind` aus *Gesetze von do*, und `add_zero`, räumen ihn auf (unter
+Gesetze `bind_assoc` und `pure_bind` aus *Mehrstufige Experimente*, und `add_zero`, räumen ihn auf (unter
 gebundenen Namen: `simp_rw`).
 :::
 :::solution
@@ -263,11 +261,11 @@ Später in dieser Welt kommt $`B(2, p)` schon gebaut.
 :::
 
 :::proofen
-Three throws are `binom p 3`: as for two, now with `add_assoc` (from *Laws of do*) as well.
+Three throws are `binom p 3`: as for two, now with `add_assoc` (from *ENNReal*) as well.
 :::
 
 :::proofde
-Drei Würfe sind `binom p 3`: wie bei zweien, jetzt auch mit `add_assoc` (aus *Gesetze von do*).
+Drei Würfe sind `binom p 3`: wie bei zweien, jetzt auch mit `add_assoc` (aus *ENNReal*).
 :::
 :::solution
 ```
@@ -315,13 +313,13 @@ muss in zwei Funktionen gehen.
 :::
 :::proofen
 The majority is a move on the number of `true`: at least two of three. The move at the end goes into
-the `do` block, with `map_bind` and `map_pure` from *Laws of `do`*. Then both sides throw the same
+the `do` block, with `map_bind` and `map_pure` from *Multi-Stage Experiments*. Then both sides throw the same
 three coins and differ only in what they compute.
 :::
 
 :::proofde
 Die Mehrheit ist ein Zug auf der Anzahl der `true`: mindestens zwei von dreien. Der Zug am Ende
-wandert in den `do`-Block, mit `map_bind` und `map_pure` aus *Gesetze von `do`*. Dann werfen beide
+wandert in den `do`-Block, mit `map_bind` und `map_pure` aus *Mehrstufige Experimente*. Dann werfen beide
 Seiten dieselben drei Münzen und unterscheiden sich nur darin, was sie rechnen.
 :::
 :::solution

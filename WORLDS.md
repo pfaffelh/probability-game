@@ -15,7 +15,7 @@ A world is measured against four questions.
 
 For each world: its goal, the tactics, how the levels get there, and what is open. The six
 proposals of the first version of this file are carried out, and after them the thin tactics got
-their levels (see the end); "open" is what is left. 13 worlds, 186 levels.
+their levels (see the end); "open" is what is left. 12 worlds, 184 levels.
 
 ## 1. Bool (29 levels)
 
@@ -82,22 +82,23 @@ used twice (`bind_pure`). `do` is `bind`; `bind_true`, with a board of its own (
 block (`map_eq_pure_bind`), and on the board `(do let x ← coin p; pure (!x)) = coin (σ p)`.
 `coin_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
 
-## 5. Laws of `do` (14 levels)
+## 5. Multi-Stage Experiments (27 levels)
 
-**Goal.** A circuit is rebuilt, not computed: five laws between moves and draws, and a coin that
-is not used.
+**Goal.** A circuit is rebuilt, not computed: laws between moves and draws, and a coin that is not
+used. Then two-stage experiments: which coin is thrown second depends on the first; the mass of the
+result is the sum over the two ways, `p · q + (1 − p) · r` (total probability).
 
-**Tactics.** `congr`; `cases f true <;> cases f false` for the laws; `simp_rw` under bound names.
+**Tactics.** `congr`; `cases f true <;> cases f false` for the laws; `simp_rw` under bound names;
+`rw [bind_true]`, then `simp`: the standard computation of the game.
 
-**Path.** A board: flipped twice, by `map_map`. Each law (`map_eq_pure_bind`, `pure_bind`,
-`bind_assoc`, `bind_map_left`, `map_bind`, `coin_unused`), proved on `Bool` (the last ones also from
-the first three) and then used on a board, in one line (a gate is a draw; the gate at the end; one
-coin too many). `eq_symm_of_add` before the boss. Boss: at least one `true` is
-`coin (σ (σ p * σ p))`, from `coin_not`, `coin_and` and De Morgan without computing a mass, or by
-computing the masses at `true` and `eq_symm_of_add`.
+**Path.** First the laws (levels 1–14, before the world *Laws of `do`*): flipped twice, by `map_map`.
+Each law (`pure_bind`, `bind_assoc`, `bind_map_left`, `map_bind`, `coin_unused`; `map_eq_pure_bind`
+is in Coins), proved on `Bool` and then used on a board, in one line. `eq_symm_of_add`, at least one
+`true`. Then the stages (levels 15–27, before the world of this name): the `bind` gate without coins,
+waiting coins on the board, the same in general at `true` and at `false`, a distribution that stays,
+forgetting. Boss: three tries.
 
-**Open.** The laws are stated for general `μ`, `f`, `g`; only the first has its instance on a
-board before it.
+**Open.** Long; the two halves meet only through the laws. The boss has the same proof as *A chain*.
 
 ## 6. Counting (11 levels)
 
@@ -107,27 +108,14 @@ counts add: `B(n, p)` and `B(m, p)` give `B(n + m, p)`.
 **Tactics.** `simp_rw` with `pure_bind`, `bind_assoc`; `induction'`.
 
 **Path.** `toNat`. `binom_zero`, `binom_succ`. Two and three coins (with `pure_bind`, `bind_assoc`
-from Laws of `do`; the levels that brought them and `add_zero`, `add_assoc` are gone since 2026-11-28) are `binom p 2`, `binom p 3`; a
+from Multi-Stage Experiments; the levels that brought them and `add_zero`, `add_assoc` are gone since 2026-11-28) are `binom p 2`, `binom p 3`; a
 quiz on which circuits are `binom`. The majority of three. A first induction with a one-line step:
 a coin that never shows `true` (`binom_never`). The coin at the other end (`binom_succ'`). Boss:
 `binom_add`.
 
 **Open.** One level with a gap.
 
-## 7. Multi-Stage Experiments (15 levels)
-
-**Goal.** Two-stage experiments: which coin is thrown second depends on the first. The mass of the
-result is the sum over the two ways, `p · q + (1 − p) · r` (total probability).
-
-**Tactics.** `rw [bind_true]`, then `simp`: the standard computation of the game.
-
-**Path.** The `bind` gate without coins. Waiting coins on the board. The same in general, at
-`true` and at `false`, with gaps for the masses. A distribution that stays. Forgetting. Boss:
-three tries.
-
-**Open.** The boss has the same proof as *A chain*.
-
-## 8. Balance (11 levels; before: Real Numbers)
+## 7. Balance (11 levels; before: Real Numbers)
 
 **Goal.** When does a waiting coin leave `coin p` unchanged? In balance,
 `(1 − p) · r = p · (1 − q)` (`coin_stays`). To use such an equation, the masses are taken from
@@ -140,7 +128,7 @@ balance in `ℝ` (the lemma `balance`), two hypotheses (a gap: how much lies at 
 shares add up to one (`field_simp`), and which coin is in balance (a gap: `p = r / (r + 1 − q)`).
 Boss: `coin_stays`, ending with `apply balance`, `exact h`; used again in *Hypergeometric*.
 
-## 9. Sequences (8 levels)
+## 8. Sequences (8 levels)
 
 **Goal.** `n` throws are a list. Its mass depends only on its numbers of `true` and `false`
 (`seq_mass`), and `binom p n` is the number of `true` in it (`binom_eq_count`).
@@ -154,7 +142,7 @@ Boss: `coin_stays`, ending with `apply balance`, `exact h`; used again in *Hyper
 **Open.** `seq_mass` is the summit of the new levels, the boss is another statement; both stand.
 The number of lists with `k` times `true` (`n.choose k`) is said in a text, not proved.
 
-## 10. Binomial (14 levels)
+## 9. Binomial (14 levels)
 
 **Goal.** The masses of `B(n, p)`: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)`, from "one
 coin more" (Pascal's rule for masses).
@@ -166,7 +154,7 @@ The edges. Pascal's triangle. Boss: the formula. Encore: `binom_symm`.
 
 **Open.** It opens with tool levels before the question is posed.
 
-## 11. Geometric (11 levels)
+## 10. Geometric (11 levels)
 
 **Goal.** Waiting for the first `true`: mass `(1 − p)^k · p` at `k`, no memory, total mass 1; and
 the `do` block that waits (`geom_first`).
@@ -180,7 +168,7 @@ mass. Boss: `geom_first`.
 
 **Open.** No board.
 
-## 12. Thinning (9 levels)
+## 11. Thinning (9 levels)
 
 **Goal.** Keeping each `true` only with probability `q` keeps the family: a coin stays a coin, a
 geometric stays geometric, a binomial stays binomial (`binom_thin`).
@@ -189,7 +177,7 @@ geometric stays geometric, a binomial stays binomial (`binom_thin`).
 
 **Open.** Clear; the place where both ways (*Counting*, *Multi-Stage Experiments*) meet.
 
-## 13. Hypergeometric (14 levels)
+## 12. Hypergeometric (14 levels)
 
 **Goal.** Drawing without putting back: each draw is a waiting coin whose chance is the share of
 white balls left. And still the second ball is white as often as the first.
