@@ -555,6 +555,25 @@
       localStorage.setItem('pg:moved:2026-11-29ac', '1')
     }
   } catch {}
+  // (since 2026-11-29: pairs of levels are one level with a tuple: ENNReal 5+6, DiscreteMeasure 8+9,
+  // Multi-Stage Experiments 22+23, Sequences 3+4, Geometric 1+2 and 3+4, Hypergeometric 3+4 and 6+8)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29ad')) {
+      const pair = j => i => i < j ? i : i - 1
+      const TO = { ENNReal: pair(5), DiscreteMeasure: pair(8), 'Multi-Stage-Experiments': pair(22), Sequences: pair(3),
+        Geometric: i => [0, 0, 1, 1][i] ?? i - 2, Hypergeometric: i => [0, 1, 2, 2, 3, 4, 5, 4][i] ?? i - 2 }
+      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), to = m && TO[m[2]]
+        if (!to) continue
+        moved.push([k, `pg:${m[1]}${m[2]}/:${to(Number(m[3]))}${m[4]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29ad', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -5435,7 +5454,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels14:${path}`
+  const levelsKey = path => `pg:levels15:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

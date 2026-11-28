@@ -361,17 +361,7 @@ rw [h]
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) : (pure b : DiscreteMeasure Bool) true = bif b then ⟦1 ‖ 0, 1⟧ else ⟦0 ‖ 0, 1⟧") (new := "pure_apply") (lemma := "pure_true") (uses := "pure_apply, beq_true, <;>, cases, rfl, rw")
-:::en
-*Surely true.* `pure b` is the distribution that is surely `b`: all its mass lies at `b`. Its mass at
-`true` is one if `b` is `true`, else zero.
-:::
-
-:::de
-*Sicher true.* `pure b` ist die Verteilung, die sicher `b` ist: Ihre ganze Masse liegt bei `b`. Ihre
-Masse bei `true` ist eins, wenn `b` gleich `true` ist, sonst null.
-:::
-
+:::::leanonly (proof := "(b : Bool) : ((pure b : DiscreteMeasure Bool) true, (pure b : DiscreteMeasure Bool) false) = (bif b then ⟦1 ‖ 0, 1⟧ else ⟦0 ‖ 0, 1⟧, bif b then ⟦0 ‖ 0, 1⟧ else ⟦1 ‖ 0, 1⟧)") (new := "pure_apply") (lemma := "pure_true, pure_false") (uses := "pure_apply, <;>, cases, rfl, rw")
 ::::hint (anchor := "statement")
 :::en
 `pure b : DiscreteMeasure Bool` is the distribution that puts mass `1` on `b`.
@@ -392,6 +382,14 @@ Masse bei `true` ist eins, wenn `b` gleich `true` ist, sonst null.
 :::
 ::::
 
+:::en
+*Surely `b`.* `pure b` is the distribution that is surely `b`: all its mass lies at `b`. Its mass at `true`, and its mass at `false`?
+:::
+
+:::de
+*Sicher `b`.* `pure b` ist die Verteilung, die sicher `b` ist: Ihre ganze Masse liegt bei `b`. Ihre Masse bei `true`, und ihre Masse bei `false`?
+:::
+
 :::proofen
 By the definition of `pure`,
 
@@ -400,7 +398,7 @@ def pure (a : α) : DiscreteMeasure α := ⟨({a} : Set α).indicator 1⟩
 ```
 
 the mass is `1` on the set `{a}` and `0` outside it. The game writes this as the new rule
-`pure_apply : (pure a) b = bif a == b then 1 else 0`.  What you prove is unlocked as `pure_true`.
+`pure_apply : (pure a) b = bif a == b then 1 else 0`.  What you prove is unlocked as `pure_true` and `pure_false`.
 :::
 
 :::proofde
@@ -411,68 +409,20 @@ def pure (a : α) : DiscreteMeasure α := ⟨({a} : Set α).indicator 1⟩
 ```
 
 ist die Masse `1` auf der Menge `{a}` und `0` außerhalb. Das Spiel schreibt das als die neue Regel
-`pure_apply : (pure a) b = bif a == b then 1 else 0`.  Was du beweist, wird als `pure_true` freigeschaltet.
+`pure_apply : (pure a) b = bif a == b then 1 else 0`.  Was du beweist, wird als `pure_true` und `pure_false` freigeschaltet.
 :::
 :::solution
 ```
-rw [pure_apply, beq_true]
-```
-:::
-:::solution
-```
-rw [pure_apply]
-cases b <;> rfl
-```
-:::
-:::::
-
-:::::leanonly (proof := "(b : Bool) : (pure b : DiscreteMeasure Bool) false = bif b then ⟦0 ‖ 0, 1⟧ else ⟦1 ‖ 0, 1⟧") (lemma := "pure_false") (uses := "pure_apply, beq_self_eq_true, Bool.cond_true, Bool.cond_false, Bool.true_beq, <;>, cases, rfl, rw")
-::::hint (anchor := "gap")
-:::en
-All the mass of `pure b` lies at `b`: how much of it lies at `false`?
-:::
-
-:::de
-Die ganze Masse von `pure b` liegt bei `b`: Wie viel davon liegt bei `false`?
-:::
-::::
-
-:::en
-*Surely not false.* The mass of `pure b` at `false`: the counterpart of `pure_true`.
-:::
-
-:::de
-*Sicher nicht false.* Die Masse von `pure b` bei `false`: das Gegenstück zu `pure_true`.
-:::
-
-:::proofen
-The counterpart of `pure_true`, from the same rule. What you prove is unlocked as `pure_false`.
-:::
-
-:::proofde
-Das Gegenstück zu `pure_true`, aus derselben Regel. Was du beweist, wird als `pure_false`
-freigeschaltet.
-:::
-:::solution
-```
-rw [pure_apply]
+rw [pure_apply, pure_apply]
 cases b <;> rfl
 ```
 :::
 :::solution
 ```
-rw [pure_apply]
+rw [pure_apply, pure_apply]
 cases b
 rfl
 rfl
-```
-:::
-:::solution
-```
-rw [pure_apply]
-cases b
-rw [beq_self_eq_true, Bool.cond_true, Bool.cond_false]
-rw [Bool.true_beq, Bool.cond_false, Bool.cond_true]
 ```
 :::
 :::::

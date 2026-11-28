@@ -1009,77 +1009,32 @@ rw [← map_eq_pure_bind, map_id]
 :::
 :::::
 
-::::leanonly (proof := "(p q r : I) : (do let x ← coin p; bif x then coin q else coin r) true = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞)") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, coin_total, rw, simp")
+::::leanonly (proof := "(p q r : I) : ((do let x ← coin p; bif x then coin q else coin r) true, (do let x ← coin p; bif x then coin q else coin r) false) = ((↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞), (↑p * ↑(σ q) + ↑(σ p) * ↑(σ r) : ℝ≥0∞))") (uses := "bind_apply, Fintype.sum_bool, bind_true, rw, simp")
 :::en
-*One step forward.* A chain starts with `coin p`. From `true` the next step is `coin q`, from `false` it is `coin r`. The start distribution is carried one step forward: at `true` arrives $`p q + (1 - p) r`.
+*One step forward.* A chain starts with `coin p`. From `true` the next step is `coin q`, from `false` it is `coin r`. The start distribution is carried one step forward: at `true` arrives $`p q + (1 - p) r`, at `false` $`p (1 - q) + (1 - p)(1 - r)`.
 :::
 
 :::de
-*Ein Schritt nach vorn.* Eine Kette startet mit `coin p`. Von `true` aus ist der nächste Schritt `coin q`, von `false` aus `coin r`. Die Startverteilung wird einen Schritt nach vorn getragen: Bei `true` kommt $`p q + (1 - p) r` an.
+*Ein Schritt nach vorn.* Eine Kette startet mit `coin p`. Von `true` aus ist der nächste Schritt `coin q`, von `false` aus `coin r`. Die Startverteilung wird einen Schritt nach vorn getragen: Bei `true` kommt $`p q + (1 - p) r` an, bei `false` $`p (1 - q) + (1 - p)(1 - r)`.
 :::
 
 :::proofen
-As on the boards before: split by the first coin, then compute.
+As on the boards before: split by the first coin, then compute. At `false` with `bind_apply` and the sum over `Bool`, as `bind_true` came about in *Coins*.
 :::
 
 :::proofde
-Wie auf den Spielfeldern davor: nach der ersten Münze teilen, dann rechnen.
+Wie auf den Spielfeldern davor: nach der ersten Münze teilen, dann rechnen. Bei `false` mit `bind_apply` und der Summe über `Bool`, so wie `bind_true` in *Münzen* entstand.
 :::
 :::solution
 ```
-rw [bind_true]
+rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
 simp
 ```
 :::
 :::solution
 ```
-simp [bind_true]
-```
-:::
-:::solution
-```
-rw [bind_apply, Fintype.sum_bool]
+rw [bind_true, bind_apply, Fintype.sum_bool]
 simp
-```
-:::
-:::solution
-```
-rw [bind_true]
-rw [Bool.cond_true, Bool.cond_false]
-rw [coin_true, coin_true, coin_true, coin_false]
-```
-:::
-::::
-
-::::leanonly (proof := "(p q r : I) : (do let x ← coin p; bif x then coin q else coin r) false = (↑p * ↑(σ q) + ↑(σ p) * ↑(σ r) : ℝ≥0∞)") (uses := "bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, coin_total, rw, simp")
-:::en
-*...and at false.* The rest of the distribution after the step: at `false` arrives $`p (1 - q) + (1 - p)(1 - r)`. Now the whole distribution after one step is known.
-:::
-
-:::de
-*...und bei false.* Der Rest der Verteilung nach dem Schritt: Bei `false` kommt $`p (1 - q) + (1 - p)(1 - r)` an. Jetzt ist die ganze Verteilung nach einem Schritt bekannt.
-:::
-
-:::proofen
-The two ways to `false`, as `bind_true` came about in *Coins*: `bind_apply` and the sum over
-`Bool`.
-:::
-
-:::proofde
-Die zwei Wege zu `false`, so wie `bind_true` in *Münzen* entstand: `bind_apply` und die Summe
-über `Bool`.
-:::
-:::solution
-```
-rw [bind_apply, Fintype.sum_bool]
-simp
-```
-:::
-:::solution
-```
-rw [bind_apply, Fintype.sum_bool]
-rw [Bool.cond_true, Bool.cond_false]
-rw [coin_true, coin_false, coin_false, coin_false]
 ```
 :::
 :::solution

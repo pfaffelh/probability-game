@@ -33,7 +33,7 @@ from `and`, `or`, `not`, with its table. Lemma levels whose lemma goes into simp
 
 **Open.** The boss has the same proof line as De Morgan before it; it is harder on the board only.
 
-## 2. ENNReal (15 levels)
+## 2. ENNReal (14 levels)
 
 **Goal.** Computing with masses: numbers in `[0, ∞]` (`ℝ≥0∞`), where taking away stops at 0 and `∞`
 swallows.
@@ -60,7 +60,7 @@ swallows.
 the balance in `ℝ` (the lemma `balance`), two hypotheses (a gap). Fractions: shares add up to one
 (`field_simp`), and a balance solved for `p` (a gap: `p = r / (r + 1 − q)`).
 
-## 4. DiscreteMeasure (18 levels)
+## 4. DiscreteMeasure (17 levels)
 
 **Goal.** A distribution on `Bool`, any `μ : DiscreteMeasure Bool` with `[Prob μ]`, is two masses that
 add up to 1; one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
@@ -95,7 +95,7 @@ used twice (`bind_pure`). `do` is `bind`; `bind_true`, with a board of its own (
 block (`map_eq_pure_bind`), and on the board `(do let x ← coin p; pure (!x)) = coin (σ p)`.
 `coin_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
 
-## 6. Multi-Stage Experiments (28 levels)
+## 6. Multi-Stage Experiments (27 levels)
 
 **Goal.** A circuit is rebuilt, not computed: laws between moves and draws, and a coin that is not
 used. Then two-stage experiments: which coin is thrown second depends on the first; the mass of the
@@ -128,7 +128,7 @@ a coin that never shows `true` (`binom_never`). The coin at the other end (`bino
 
 **Open.** One level with a gap.
 
-## 8. Sequences (8 levels)
+## 8. Sequences (7 levels)
 
 **Goal.** `n` throws are a list. Its mass depends only on its numbers of `true` and `false`
 (`seq_mass`), and `binom p n` is the number of `true` in it (`binom_eq_count`).
@@ -154,7 +154,7 @@ The edges. Pascal's triangle. Boss: the formula. Encore: `binom_symm`.
 
 **Open.** It opens with tool levels before the question is posed.
 
-## 10. Geometric (11 levels)
+## 10. Geometric (10 levels)
 
 **Goal.** Waiting for the first `true`: mass `(1 − p)^k · p` at `k`, no memory, total mass 1; and
 the `do` block that waits (`geom_first`).
@@ -177,7 +177,7 @@ geometric stays geometric, a binomial stays binomial (`binom_thin`).
 
 **Open.** Clear; the place where both ways (*Counting*, *Multi-Stage Experiments*) meet.
 
-## 12. Hypergeometric (14 levels)
+## 12. Hypergeometric (12 levels)
 
 **Goal.** Drawing without putting back: each draw is a waiting coin whose chance is the share of
 white balls left. And still the second ball is white as often as the first.

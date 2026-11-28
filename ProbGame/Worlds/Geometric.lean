@@ -18,95 +18,42 @@ How long until the first `true`? A coin that is thrown again while it shows `fal
 Wie lange bis zum ersten `true`? Eine Münze, die nochmal geworfen wird, solange sie `false` zeigt: die zweite Stufe aus *Mehrstufige Experimente*, immer wieder. Die geometrische Verteilung: ihre Massen Schritt für Schritt, ihre Formel, ihre Gedächtnislosigkeit, und der `do`-Block, der wartet. Nur in Lean.
 :::
 
-::::leanonly (proof := "(p : I) : (do let x ← coin p; bif x then pure false else coin p) true = (⟦↑(σ p) * ↑p ‖ ↑p * ↑p, ↑(σ p) * ↑p, ↑(σ p), ↑p⟧ : ℝ≥0∞)") (group := "chance.count") (uses := "bind_true, coin_bind_apply, Bool.cond_true, Bool.cond_false, pure_true, mul_zero, zero_add, coin_true, coin_false, add_zero, coin_total, rw, simp")
+::::leanonly (proof := "(p : I) : ((do let x ← coin p; bif x then pure false else coin p) true, (do let x ← coin p; bif x then pure false else (do let y ← coin p; bif y then pure false else coin p)) true) = ((⟦↑(σ p) * ↑p ‖ ↑p * ↑p, ↑(σ p) * ↑p, ↑(σ p), ↑p⟧ : ℝ≥0∞), (⟦↑(σ p) * (↑(σ p) * ↑p) ‖ ↑(σ p) * ↑p, ↑p * (↑p * ↑(σ p)), ↑(σ p) * (↑(σ p) * ↑p), ↑(σ p) * ↑(σ p)⟧ : ℝ≥0∞))") (group := "chance.count") (uses := "bind_true, rw, simp")
 :::en
-*At the second throw.* Throw a coin `p` until it shows `true`. This block says `true` exactly when that happens at the second throw: a `true` at once does not count, and after a `false` the second throw decides.
+*At the second throw, at the third.* Throw a coin `p` until it shows `true`. The first block says `true` exactly when that happens at the second throw: a `true` at once does not count, and after a `false` the second throw decides. The second block: at the third throw, an experiment in three stages.
 :::
 
 :::de
-*Beim zweiten Wurf.* Wirf eine Münze `p`, bis sie `true` zeigt. Dieser Block sagt `true` genau dann, wenn das beim zweiten Wurf passiert: Ein `true` sofort zählt nicht, und nach einem `false` entscheidet der zweite Wurf.
+*Beim zweiten Wurf, beim dritten.* Wirf eine Münze `p`, bis sie `true` zeigt. Der erste Block sagt `true` genau dann, wenn das beim zweiten Wurf passiert: Ein `true` sofort zählt nicht, und nach einem `false` entscheidet der zweite Wurf. Der zweite Block: beim dritten Wurf, ein Experiment in drei Stufen.
 :::
 
 :::proofen
-A second stage, as in *Multi-Stage Experiments*.
+Stages, as in *Multi-Stage Experiments*; in the second block what follows the first throw is a `do` block again.
 :::
 
 :::proofde
-Eine zweite Stufe, wie in *Mehrstufige Experimente*.
+Stufen, wie in *Mehrstufige Experimente*; im zweiten Block ist, was dem ersten Wurf folgt, wieder ein `do`-Block.
 :::
 :::solution
 ```
-rw [bind_true]
-simp
-```
-:::
-:::solution
-```
-simp
-```
-:::
-:::solution
-```
-rw [coin_bind_apply]
-simp
-```
-:::
-:::solution
-```
-rw [bind_true, Bool.cond_true, Bool.cond_false, pure_true, Bool.cond_false, mul_zero, zero_add, coin_true, coin_false]
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (do let x ← coin p; bif x then pure false else (do let y ← coin p; bif y then pure false else coin p)) true = (⟦↑(σ p) * (↑(σ p) * ↑p) ‖ ↑(σ p) * ↑p, ↑p * (↑p * ↑(σ p)), ↑(σ p) * (↑(σ p) * ↑p), ↑(σ p) * ↑(σ p)⟧ : ℝ≥0∞)") (group := "chance.count") (uses := "bind_true, Bool.cond_true, Bool.cond_false, pure_true, mul_zero, zero_add, coin_true, coin_false, add_zero, coin_total, rw, simp")
-:::en
-*At the third throw.* `true` exactly when the first `true` comes at the third throw: an experiment in three stages.
-:::
-
-:::de
-*Beim dritten Wurf.* `true` genau dann, wenn das erste `true` beim dritten Wurf kommt: ein Experiment in drei Stufen.
-:::
-
-:::proofen
-The first throw as before; what follows is a `do` block again.
-:::
-
-:::proofde
-Der erste Wurf wie eben; was folgt, ist wieder ein `do`-Block.
-:::
-:::solution
-```
-rw [bind_true]
 simp [bind_true]
 ```
 :::
 :::solution
 ```
-simp
-```
-:::
-:::solution
-```
-rw [bind_true]
-simp
-```
-:::
-:::solution
-```
-rw [bind_true, Bool.cond_true, Bool.cond_false, pure_true, Bool.cond_false, mul_zero, zero_add]
-rw [bind_true, Bool.cond_true, Bool.cond_false, pure_true, Bool.cond_false, mul_zero, zero_add]
-rw [coin_true, coin_false]
+rw [bind_true, bind_true]
+simp [bind_true]
 ```
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : geom p 0 = ⟦↑p ‖ ↑(σ p), ↑p, 1, 0⟧") (lemma := "geom_zero") (group := "chance.count") (uses := "rfl")
+::::leanonly (proof := "(p : I) (k : ℕ) : (geom p 0, geom p (k + 1)) = (⟦↑p ‖ ↑(σ p), ↑p, 1, 0⟧, ⟦↑(σ p) ‖ ↑p, ↑(σ p), ↑(σ p) ^ k, 1⟧ * geom p k)") (lemma := "geom_zero, geom_succ") (group := "chance.count") (uses := "rfl")
 :::en
-*True at once.* Now with a number: `geom p` is the number of `false` before the first `true`. Its masses are defined step by step, as you just computed them. The first step: `true` at once, no `false` before.
+*The geometric distribution.* Now with a number: `geom p` is the number of `false` before the first `true`. Its masses are defined step by step, as you just computed them: `true` at once, no `false` before; and one `false` more, one factor more.
 :::
 
 :::de
-*Sofort true.* Jetzt mit einer Zahl: `geom p` ist die Anzahl der `false` vor dem ersten `true`. Ihre Massen sind Schritt für Schritt definiert, so wie du sie gerade ausgerechnet hast. Der erste Schritt: sofort `true`, kein `false` davor.
+*Die geometrische Verteilung.* Jetzt mit einer Zahl: `geom p` ist die Anzahl der `false` vor dem ersten `true`. Ihre Massen sind Schritt für Schritt definiert, so wie du sie gerade ausgerechnet hast: sofort `true`, kein `false` davor; und ein `false` mehr, ein Faktor mehr.
 :::
 
 :::proofen
@@ -120,7 +67,7 @@ def geomMass (p : I) : ℕ → ℝ≥0∞
 def geom (p : I) : DiscreteMeasure ℕ := ⟨geomMass p⟩
 ```
 
-(The two places left open are yours: in this level and the next.) The first case.
+(The two places left open are yours.)
 :::
 
 :::proofde
@@ -134,30 +81,7 @@ def geomMass (p : I) : ℕ → ℝ≥0∞
 def geom (p : I) : DiscreteMeasure ℕ := ⟨geomMass p⟩
 ```
 
-(Die zwei offenen Stellen sind deine: in diesem Level und im nächsten.) Der erste Fall.
-:::
-:::solution
-```
-rfl
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) (k : ℕ) : geom p (k + 1) = ⟦↑(σ p) ‖ ↑p, ↑(σ p), ↑(σ p) ^ k, 1⟧ * geom p k") (lemma := "geom_succ") (group := "chance.count") (uses := "rfl")
-:::en
-*One false more.* One `false` more before the first `true`: the mass gets one factor more, as from the second throw to the third.
-:::
-
-:::de
-*Ein false mehr.* Ein `false` mehr vor dem ersten `true`: Die Masse bekommt einen Faktor mehr, wie vom zweiten Wurf zum dritten.
-:::
-
-:::proofen
-The second case of the definition.
-:::
-
-:::proofde
-Der zweite Fall der Definition.
+(Die zwei offenen Stellen sind deine.)
 :::
 :::solution
 ```

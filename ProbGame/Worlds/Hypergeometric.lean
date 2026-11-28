@@ -90,99 +90,36 @@ rfl
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b 1 1 = ⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧") (lemma := "hyper_one_one") (group := "chance.count") (uses := "hyper_succ, hyper_zero, coin_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, pure_self, pure_zero_succ, mul_one, mul_zero, add_zero, shift_zero, one_mul, zero_add, rw, simp")
+:::::leanonly (proof := "(w b : ℕ) : (hyper w b 1 1, hyper w b 1 0) = (⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧, ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧)") (lemma := "hyper_one_one, hyper_one_zero") (new := "pure_one_zero") (group := "chance.count") (uses := "hyper_succ, hyper_zero, pure_one_zero, rw, simp")
 ::::hint (anchor := "gap")
 :::en
-One ball drawn: with which chance is it white?
+One ball drawn: with which chance is it white, with which not?
 :::
 
 :::de
-Eine Kugel gezogen: Mit welcher Chance ist sie weiß?
+Eine Kugel gezogen: Mit welcher Chance ist sie weiß, mit welcher nicht?
 :::
 ::::
 
 :::en
-*One draw, white.* One ball drawn, and the number of white ones is $`1`.
+*One draw.* One ball drawn: with which chance is it white, with which not?
 :::
 
 :::de
-*Ein Zug, weiß.* Eine Kugel gezogen, und die Anzahl der weißen ist $`1`.
+*Ein Zug.* Eine Kugel gezogen: Mit welcher Chance ist sie weiß, mit welcher nicht?
 :::
 
 :::proofen
-`hyper_succ` writes the draw out; the rest is computing, as in *Binomial*, with `hyper_zero` for the
-draws that are left. Your result becomes the lemma `hyper_one_one`.
+`hyper_succ` writes the draw out; the rest is computing, as in *Binomial*, with `hyper_zero` for the draws that are left. After a white ball the count is surely $`1`, and not $`0`: the new rule `pure_one_zero : (pure 1) 0 = 0`, given to `simp` by hand. Your result becomes the lemmas `hyper_one_one` and `hyper_one_zero`.
 :::
 
 :::proofde
-`hyper_succ` schreibt den Zug aus; der Rest ist Rechnen, wie in *Binomial*, mit `hyper_zero` für die
-Züge, die übrig sind. Dein Ergebnis wird das Lemma `hyper_one_one`.
-:::
-:::solution
-```
-rw [hyper_succ]
-simp [hyper_zero]
-```
-:::
-:::solution
-```
-rw [hyper_succ, hyper_zero, hyper_zero]
-simp
-```
-:::
-:::solution
-```
-simp [hyper_succ, hyper_zero]
-```
-:::
-:::solution
-```
-rw [hyper_succ, coin_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyper_zero, hyper_zero, pure_self, pure_zero_succ, mul_one, mul_zero, add_zero]
-```
-:::
-:::::
-
-:::::leanonly (proof := "(w b : ℕ) : hyper w b 1 0 = ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧") (lemma := "hyper_one_zero") (new := "pure_one_zero") (group := "chance.count") (uses := "hyper_succ, hyper_zero, pure_one_zero, coin_bind_apply, Bool.cond_true, Bool.cond_false, shift_zero, pure_self, mul_zero, zero_add, mul_one, shift_succ, pure_zero_succ, add_zero, one_mul, rw, simp")
-::::hint (anchor := "gap")
-:::en
-One ball drawn: with which chance is it not white?
-:::
-
-:::de
-Eine Kugel gezogen: Mit welcher Chance ist sie nicht weiß?
-:::
-::::
-
-:::en
-*One draw, black.* One ball drawn, and the number of white ones is $`0`.
-:::
-
-:::de
-*Ein Zug, schwarz.* Eine Kugel gezogen, und die Anzahl der weißen ist $`0`.
-:::
-
-:::proofen
-As in the level before. After a white ball the count is surely $`1`, and not $`0`: the new rule `pure_one_zero : (pure 1) 0 = 0`, given to `simp` by hand. Your result becomes the lemma `hyper_one_zero`.
-:::
-
-:::proofde
-Wie im Level davor. Nach einer weißen Kugel ist die Anzahl sicher $`1`, und nicht $`0`: die neue Regel `pure_one_zero : (pure 1) 0 = 0`, `simp` von Hand mitgegeben. Dein Ergebnis wird das Lemma `hyper_one_zero`.
+`hyper_succ` schreibt den Zug aus; der Rest ist Rechnen, wie in *Binomial*, mit `hyper_zero` für die Züge, die übrig sind. Nach einer weißen Kugel ist die Anzahl sicher $`1`, und nicht $`0`: die neue Regel `pure_one_zero : (pure 1) 0 = 0`, `simp` von Hand mitgegeben. Dein Ergebnis wird zu den Lemmas `hyper_one_one` und `hyper_one_zero`.
 :::
 :::solution
 ```
 rw [hyper_succ]
 simp [hyper_zero, pure_one_zero]
-```
-:::
-:::solution
-```
-rw [hyper_succ, coin_bind_apply, Bool.cond_true, Bool.cond_false, shift_zero, hyper_zero, pure_self, mul_zero, zero_add, mul_one]
-```
-:::
-:::solution
-```
-rw [hyper_succ, hyper_zero, hyper_zero]
-simp [pure_one_zero]
 ```
 :::
 :::solution
@@ -238,41 +175,30 @@ rw [hyper_succ, coin_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hy
 :::
 :::::
 
-::::leanonly (proof := "(b : ℕ) : coin (frac 0 b) = pure false") (new := "frac_zero") (group := "chance.count") (uses := "frac_zero, coin_zero, bool_ext, coin_true, pure_true, Bool.cond_false, mass_zero, frac_white, coin_one, coin_false, coin_total, Bool.cond_true, apply, rw, simp")
+::::leanonly (proof := "(w b : ℕ) : (coin (frac 0 b), coin (frac (w + 1) 0)) = (pure false, pure true)") (new := "frac_zero, frac_white") (group := "chance.count") (uses := "frac_zero, coin_zero, frac_white, coin_one, rw, simp")
 :::en
-*No white ball.* Without white balls, the ball drawn is surely black.
+*No white ball, no black ball.* Without white balls, the ball drawn is surely black; without black balls (and with at least one white one), surely white.
 :::
 
 :::de
-*Keine weiße Kugel.* Ohne weiße Kugeln ist die gezogene Kugel sicher schwarz.
+*Keine weiße Kugel, keine schwarze Kugel.* Ohne weiße Kugeln ist die gezogene Kugel sicher schwarz; ohne schwarze Kugeln (und mit mindestens einer weißen) sicher weiß.
 :::
 
 :::proofen
-`frac_zero : frac 0 b = 0`, and `coin_zero : coin 0 = pure false` from *Counting*.
+`frac_zero : frac 0 b = 0` and `coin_zero : coin 0 = pure false`; `frac_white : frac (w + 1) 0 = 1` and `coin_one : coin 1 = pure true`.
 :::
 
 :::proofde
-`frac_zero : frac 0 b = 0`, und `coin_zero : coin 0 = pure false` aus *Zählen*.
+`frac_zero : frac 0 b = 0` und `coin_zero : coin 0 = pure false`; `frac_white : frac (w + 1) 0 = 1` und `coin_one : coin 1 = pure true`.
 :::
 :::solution
 ```
-rw [frac_zero, coin_zero]
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [coin_true, pure_true, Bool.cond_false, frac_zero, mass_zero]
+rw [frac_zero, coin_zero, frac_white, coin_one]
 ```
 :::
 :::solution
 ```
-rw [← coin_zero, frac_zero]
-```
-:::
-:::solution
-```
-simp [frac_zero, coin_zero]
+simp [frac_zero, coin_zero, frac_white, coin_one]
 ```
 :::
 ::::
@@ -334,39 +260,6 @@ rw [hyper_succ, frac_zero, coin_zero, pure_bind, Bool.cond_false, ih]
 ```
 :::
 :::::
-
-::::leanonly (proof := "(w : ℕ) : coin (frac (w + 1) 0) = pure true") (new := "frac_white") (group := "chance.count") (uses := "frac_white, coin_one, frac_zero, coin_zero, rw, simp")
-:::en
-*No black ball.* Without black balls (and with at least one white one), the ball drawn is surely white.
-:::
-
-:::de
-*Keine schwarze Kugel.* Ohne schwarze Kugeln (und mit mindestens einer weißen) ist die gezogene Kugel sicher weiß.
-:::
-
-:::proofen
-`frac_white : frac (w + 1) 0 = 1` and `coin_one : coin 1 = pure true`.
-:::
-
-:::proofde
-`frac_white : frac (w + 1) 0 = 1` und `coin_one : coin 1 = pure true`.
-:::
-:::solution
-```
-rw [frac_white, coin_one]
-```
-:::
-:::solution
-```
-rw [← coin_one, frac_white]
-```
-:::
-:::solution
-```
-simp [frac_white, coin_one]
-```
-:::
-::::
 
 ::::leanonly (proof := "(w : ℕ) : hyper w 0 w = pure w") (lemma := "hyper_white") (new := "Nat.add_sub_cancel") (group := "chance.count") (uses := "hyper_zero, hyper_succ, frac_white, coin_one, pure_bind, Bool.cond_true, Nat.add_sub_cancel, add_comm, frac_zero, coin_zero, bind_pure, Bool.cond_false, add_assoc, induction', rfl, rw, simp")
 :::en

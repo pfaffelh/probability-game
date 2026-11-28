@@ -129,70 +129,30 @@ simp [seq_succ_apply, seq_zero_nil, mul_one]
 :::
 ::::
 
-::::leanonly (proof := "(l : List Bool) : (true :: l).count true = 1 + l.count true") (new := "count_true_cons, Bool.toNat_true") (group := "chance.count") (uses := "count_true_cons, Bool.toNat_true, rfl, rw, simp")
+::::leanonly (proof := "(l : List Bool) : ((true :: l).count true, (true :: l).count false) = (1 + l.count true, l.count false)") (new := "count_true_cons, Bool.toNat_true, count_false_cons, Bool.toNat_false") (group := "chance.count") (uses := "count_true_cons, Bool.toNat_true, count_false_cons, Bool.not_true, Bool.toNat_false, zero_add, Bool.not_false, add_zero, mul_zero, rw, simp")
 :::en
-*Counting true.* `l.count true` is the number of `true` in the list `l`. One in front counts as its number, `toNat`.
+*Counting true and false.* `l.count true` is the number of `true` in the list `l`. One in front counts as its number, `toNat`; a `true` in front is no `false` more.
 :::
 
 :::de
-*true zählen.* `l.count true` ist die Anzahl der `true` in der Liste `l`. Eins vorne zählt mit seiner Zahl, `toNat`.
+*true und false zählen.* `l.count true` ist die Anzahl der `true` in der Liste `l`. Eins vorne zählt mit seiner Zahl, `toNat`; ein `true` vorne ist kein `false` mehr.
 :::
 
 :::proofen
-`count_true_cons : (y :: l).count true = y.toNat + l.count true`.
+`count_true_cons : (y :: l).count true = y.toNat + l.count true` and `count_false_cons : (y :: l).count false = (!y).toNat + l.count false`: an entry counts as a `false` when its opposite is `true`.
 :::
 
 :::proofde
-`count_true_cons : (y :: l).count true = y.toNat + l.count true`.
+`count_true_cons : (y :: l).count true = y.toNat + l.count true` und `count_false_cons : (y :: l).count false = (!y).toNat + l.count false`: Ein Eintrag zählt als `false`, wenn sein Gegenteil `true` ist.
 :::
 :::solution
 ```
-rw [count_true_cons, Bool.toNat_true]
-```
-:::
-:::solution
-```
-rw [count_true_cons]
-rfl
+rw [count_true_cons, Bool.toNat_true, count_false_cons, Bool.not_true, Bool.toNat_false, zero_add]
 ```
 :::
 :::solution
 ```
-simp [count_true_cons, Bool.toNat_true]
-```
-:::
-::::
-
-::::leanonly (proof := "(l : List Bool) : (true :: l).count false = l.count false") (new := "count_false_cons, Bool.toNat_false") (group := "chance.count") (uses := "count_false_cons, Bool.not_true, Bool.toNat_false, zero_add, Bool.not_false, add_zero, mul_zero, rw, simp")
-:::en
-*Counting false.* A `true` in front is no `false` more.
-:::
-
-:::de
-*false zählen.* Ein `true` vorne ist kein `false` mehr.
-:::
-
-:::proofen
-`count_false_cons : (y :: l).count false = (!y).toNat + l.count false`: an entry counts as a `false` when its opposite is `true`. And `Bool.toNat_false : false.toNat = 0`.
-:::
-
-:::proofde
-`count_false_cons : (y :: l).count false = (!y).toNat + l.count false`: Ein Eintrag zählt als `false`, wenn sein Gegenteil `true` ist. Und `Bool.toNat_false : false.toNat = 0`.
-:::
-:::solution
-```
-rw [count_false_cons, Bool.not_true, Bool.toNat_false, zero_add]
-```
-:::
-:::solution
-```
-rw [count_false_cons, Bool.not_true, Bool.toNat_false]
-simp
-```
-:::
-:::solution
-```
-simp [count_false_cons, Bool.toNat_false]
+simp [count_true_cons, Bool.toNat_true, count_false_cons, Bool.toNat_false]
 ```
 :::
 ::::

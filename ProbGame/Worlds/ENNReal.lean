@@ -175,60 +175,31 @@ der Regel ihre Leerstellen: `rw [add_comm b c]`.
 ::::
 :::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) : 1 * a = ⟦a ‖ a, 1, 0⟧") (lemma := "one_mul") (new := "mul_one, mul_comm") (uses := "mul_comm, mul_one, one_mul, rw")
+::::leanonly (proof := "(a : ℝ≥0∞) : (1 * a, 0 * a) = (⟦a ‖ a, 1, 0⟧, ⟦0 ‖ a, 1, 0⟧)") (lemma := "one_mul, zero_mul") (new := "mul_one, mul_comm, mul_zero") (uses := "mul_comm, mul_one, mul_zero, one_mul, zero_add, rw")
 :::en
-*One times.* Multiplying: you get `mul_one : a * 1 = a` and `mul_comm : a * b = b * a`; the one on the
-left is yours to prove.
+*One times, zero times.* Multiplying: you get `mul_one : a * 1 = a`, `mul_zero : a * 0 = 0` and `mul_comm : a * b = b * a`; the factor on the left is yours to prove.
 :::
 
 :::de
-*Eins mal.* Multiplizieren: Du bekommst `mul_one : a * 1 = a` und `mul_comm : a * b = b * a`; die Eins
-links beweist du selbst.
+*Eins mal, null mal.* Multiplizieren: Du bekommst `mul_one : a * 1 = a`, `mul_zero : a * 0 = 0` und `mul_comm : a * b = b * a`; den Faktor links beweist du selbst.
 :::
 
 :::proofen
-Your result becomes the lemma `one_mul`.
+Your result becomes the lemmas `one_mul` and `zero_mul`.
 :::
 
 :::proofde
-Dein Ergebnis wird das Lemma `one_mul`.
+Dein Ergebnis wird zu den Lemmas `one_mul` und `zero_mul`.
 :::
 :::solution
 ```
-rw [mul_comm, mul_one]
+rw [mul_comm, mul_one, mul_comm, mul_zero]
 ```
 :::
 :::solution
 ```
 rw [mul_comm]
 rw [mul_one]
-```
-:::
-::::
-
-::::leanonly (proof := "(a : ℝ≥0∞) : 0 * a = ⟦0 ‖ a, 1, 0⟧") (lemma := "zero_mul") (new := "mul_zero") (uses := "mul_comm, mul_zero, zero_add, rw")
-:::en
-*Zero times.* The same with `0`: you get `mul_zero : a * 0 = 0`.
-:::
-
-:::de
-*Null mal.* Dasselbe mit `0`: Du bekommst `mul_zero : a * 0 = 0`.
-:::
-
-:::proofen
-Your result becomes the lemma `zero_mul`.
-:::
-
-:::proofde
-Dein Ergebnis wird das Lemma `zero_mul`.
-:::
-:::solution
-```
-rw [mul_comm, mul_zero]
-```
-:::
-:::solution
-```
 rw [mul_comm]
 rw [mul_zero]
 ```
