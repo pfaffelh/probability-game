@@ -760,7 +760,7 @@ rw [mass_mul]
 :::
 ::::
 
-::::leanonly (proof := "(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b") (new := "ring") (uses := "ring")
+::::leanonly (proof := "(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b") (uses := "ring")
 :::en
 *The same product twice.* `a * b` and `b * a` are the same number. The simplifier does not use that:
 it would turn the product round for ever.
@@ -772,17 +772,13 @@ Er würde das Produkt endlos umdrehen.
 :::
 
 :::proofen
-A new tactic: `ring` proves an equation that holds by computing with `+`, `*` and powers alone,
-whatever the letters are: the order of factors and summands, brackets, multiplying out. It uses no
-hypothesis and no rule of the game, only the laws of computing, and it does not know what a coin or a
-mass is. So first the rules of the game, with `rw` and `simp`; then `ring` for what is left.
+`ring`, from *Real Numbers*, works for masses too: an equation that holds by computing with `+`,
+`*` and powers alone. It does not know what a coin or a mass is. So first the rules of the game, with `rw` and `simp`; then `ring` for what is left.
 :::
 
 :::proofde
-Eine neue Taktik: `ring` beweist eine Gleichung, die allein durch Rechnen mit `+`, `*` und Potenzen
-gilt, was auch immer die Buchstaben sind: die Reihenfolge von Faktoren und Summanden, Klammern,
-Ausmultiplizieren. Sie benutzt keine Annahme und keine Regel des Spiels, nur die Rechengesetze, und
-sie weiß nicht, was eine Münze oder eine Masse ist. Also zuerst die Regeln des Spiels, mit `rw` und
+`ring`, aus *Reelle Zahlen*, geht auch für Massen: eine Gleichung, die allein durch Rechnen mit `+`,
+`*` und Potenzen gilt. Sie weiß nicht, was eine Münze oder eine Masse ist. Also zuerst die Regeln des Spiels, mit `rw` und
 `simp`; dann `ring` für den Rest.
 :::
 :::solution

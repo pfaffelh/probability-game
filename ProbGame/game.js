@@ -436,6 +436,25 @@
       localStorage.setItem('pg:moved:2026-11-29u', '1')
     }
   } catch {}
+  // (since 2026-11-29: Balance is the training world Real Numbers (no number, beside ENNReal); its boss
+  // coin_stays is in Multi-Stage Experiments, after the coin that stays)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29v')) {
+      const M = 'Multi-Stage-Experiments', R = 'Real-Numbers'
+      const TO = { [M]: i => [M, i < 24 ? i : i + 1], Balance: i => i < 10 ? [R, i] : i === 10 ? [M, 24] : null }
+      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), to = m && TO[m[2]]
+        if (!to) continue
+        const t = to(Number(m[3]))
+        moved.push([k, t ? `pg:${m[1]}${t[0]}/:${t[1]}${m[4]}` : null, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29v', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -469,7 +488,7 @@
   // Headings of the site, which come from Verso.
   const DE_TITLES = {
     'The Probability Game': 'Das Wahrscheinlichkeits\u00ADspiel',  // (a soft hyphen, for phones)
-    'Thinning': 'Ausdünnen', 'Balance': 'Gleichgewicht', 'Hypergeometric': 'Hypergeometrisch', 'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Geometric': 'Geometrisch', 'Rows and masses': 'Zeilen und Massen', 'One Coin': 'Eine Münze', 'Coins': 'Münzen', 'Maps': 'Abbildungen', 'Draw, then Compute': 'Erst ziehen, dann rechnen', 'Two Coins': 'Zwei Münzen', 'Laws of ': 'Gesetze von ',
+    'Thinning': 'Ausdünnen', 'Balance': 'Gleichgewicht', 'Real Numbers': 'Reelle Zahlen', 'Hypergeometric': 'Hypergeometrisch', 'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Geometric': 'Geometrisch', 'Rows and masses': 'Zeilen und Massen', 'One Coin': 'Eine Münze', 'Coins': 'Münzen', 'Maps': 'Abbildungen', 'Draw, then Compute': 'Erst ziehen, dann rechnen', 'Two Coins': 'Zwei Münzen', 'Laws of ': 'Gesetze von ',
     'Counting': 'Zählen', 'Walking on the Grid': 'Gehen auf dem Gitter', 'True and False': 'Wahr und falsch', 'Circuits with Coins': 'Schaltungen mit Münzen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Conditioning': 'Bedingen', 'Circuits': 'Schaltungen', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
   }
   function translatePage() {
@@ -3708,7 +3727,7 @@
     { name: 'coin_not', kind: 'lemma', sig: '(coin p).map not = coin (σ p)', en: 'Proved by you: the boss of One Coin. Flipping a coin swaps the masses.', de: 'Von dir bewiesen: der Endgegner von „Eine Münze“. Umdrehen tauscht die Massen.' },
     { name: 'coin_total', kind: 'lemma', sig: '(coin p) true + (coin p) false = 1', en: 'Proved by you in Coins: the total mass of a coin is one.', de: 'Von dir bewiesen in „Münzen“: Die Gesamtmasse einer Münze ist eins.' },
     { name: 'pure_apply', kind: 'rule', sig: '(pure a) b = bif a == b then 1 else 0', en: 'The definition of a point mass: one at its point, zero elsewhere.', de: 'Die Definition einer Punktmasse: eins an ihrem Punkt, null sonst.' },
-    { name: 'add_symm_eq_one', kind: 'rule', sig: 'add_symm_eq_one p : ↑p + ↑(σ p) = 1', en: 'A rule of the game (proved by you in Balance): σ p is the rest of p to one, so the two masses of the coin add up to one.', de: 'Eine Spielregel (von dir bewiesen in „Gleichgewicht“): σ p ist der Rest von p bis eins; die beiden Massen der Münze ergeben zusammen eins.' },
+    { name: 'add_symm_eq_one', kind: 'rule', sig: 'add_symm_eq_one p : ↑p + ↑(σ p) = 1', en: 'A rule of the game (proved by you in Real Numbers): σ p is the rest of p to one, so the two masses of the coin add up to one.', de: 'Eine Spielregel (von dir bewiesen in „Reelle Zahlen“): σ p ist der Rest von p bis eins; die beiden Massen der Münze ergeben zusammen eins.' },
     { name: 'eq_coin', kind: 'lemma', sig: 'eq_coin μ [Prob μ] p (h : μ true = p) : μ = coin p', en: 'Proved by you in Coins: a distribution on Bool with mass p at true is the coin p.', de: 'Von dir bewiesen in „Münzen“: Eine Verteilung auf Bool mit Masse p bei true ist die Münze p.' },
     { name: 'mass_one', kind: 'rule', sig: '↑(1 : I) = 1', en: 'The number 1, as a mass.', de: 'Die Zahl 1, als Masse.' },
     { name: 'coin_one', kind: 'lemma', sig: 'coin 1 = pure true', en: 'Proved by you in Coins: a coin with chance 1 is surely true.', de: 'Von dir bewiesen in „Münzen“: Eine Münze mit Chance 1 ist sicher true.' },
@@ -3844,7 +3863,7 @@
     { name: 'subst', kind: 'tactic', insert: 'subst ', sig: 'subst h', en: 'For h : x = e (or e = x) with a variable x: puts e for x everywhere, and x is gone.', de: 'Für h : x = e (oder e = x) mit einer Variablen x: setzt überall e für x ein, und x ist weg.' },
     { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ (a natural number as a real number) inward: ↑(n + 1) becomes ↑n + 1.', de: 'Schiebt die Pfeile ↑ (eine natürliche Zahl als reelle Zahl) nach innen: ↑(n + 1) wird zu ↑n + 1.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
-    { name: 'mass_eq_ofReal', kind: 'lemma', sig: '↑p = ENNReal.ofReal p', en: 'Proved by you in Balance: a mass is a real number.', de: 'Von dir bewiesen in „Gleichgewicht“: Eine Masse ist eine reelle Zahl.' },
+    { name: 'mass_eq_ofReal', kind: 'lemma', sig: '↑p = ENNReal.ofReal p', en: 'Proved by you in Real Numbers: a mass is a real number.', de: 'Von dir bewiesen in „Reelle Zahlen“: Eine Masse ist eine reelle Zahl.' },
     { name: 'mass_mul_real', kind: 'rule', sig: '↑p * ↑q = ENNReal.ofReal (p * q)', en: 'A product of masses, as a real number.', de: 'Ein Produkt von Massen, als reelle Zahl.' },
     { name: 'ENNReal.ofReal_add', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b', en: 'A sum through ofReal, when both are ≥ 0.', de: 'Eine Summe durch ofReal, wenn beide ≥ 0 sind.' },
     { name: 'real_mul_nonneg', kind: 'rule', sig: '0 ≤ p * q', en: 'A product of numbers in [0, 1] is ≥ 0.', de: 'Ein Produkt von Zahlen aus [0, 1] ist ≥ 0.' },
@@ -3857,11 +3876,11 @@
     { name: 'tree_def', kind: 'rule', sig: 'tree p q r = do let x ← coin p; let y ← (bif x then coin q else coin r); pure (x, y)', en: 'The two-stage tree, written out.', de: 'Der zweistufige Baum, ausgeschrieben.' },
     { name: 'tree_snd', kind: 'lemma', sig: '((tree p q r).map (fun z => z.2)) true = ↑p * ↑q + ↑(σ p) * ↑r', en: 'Proved by you in Conditioning: the second stage shows true.', de: 'Von dir bewiesen in „Bedingen“: Die zweite Stufe zeigt true.' },
     { name: 'tree_tt', kind: 'rule', sig: 'tree p q r (true, true) = ↑p * ↑q', en: 'The path true, true of the tree (a rule in the draft).', de: 'Der Pfad true, true des Baums (im Entwurf eine Regel).' },
-    { name: 'add_symm_real', kind: 'lemma', sig: '(p : ℝ) + (σ p : I) = 1', en: 'Proved by you in Balance: p + (1 - p) = 1, as real numbers.', de: 'Von dir bewiesen in „Gleichgewicht“: p + (1 - p) = 1, als reelle Zahlen.' },
+    { name: 'add_symm_real', kind: 'lemma', sig: '(p : ℝ) + (σ p : I) = 1', en: 'Proved by you in Real Numbers: p + (1 - p) = 1, as real numbers.', de: 'Von dir bewiesen in „Reelle Zahlen“: p + (1 - p) = 1, als reelle Zahlen.' },
     { name: 'real_nonneg', kind: 'rule', sig: '0 ≤ (p : ℝ)', en: 'A number of [0, 1] is ≥ 0.', de: 'Eine Zahl aus [0, 1] ist ≥ 0.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
-    { name: 'balance', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → p * q + (1 - p) * r = p', en: 'Proved by you in Balance: in balance, the mass at true stays (in ℝ).', de: 'Von dir bewiesen in „Gleichgewicht“: Im Gleichgewicht bleibt die Masse bei true (in ℝ).' },
-    { name: 'coin_stays', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Balance: a coin that stays.', de: 'Von dir bewiesen in „Gleichgewicht“: eine Münze, die bleibt.' },
+    { name: 'balance', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → p * q + (1 - p) * r = p', en: 'Proved by you in Real Numbers: in balance, the mass at true stays (in ℝ).', de: 'Von dir bewiesen in „Reelle Zahlen“: Im Gleichgewicht bleibt die Masse bei true (in ℝ).' },
+    { name: 'coin_stays', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt.' },
     { name: 'coin_thin', kind: 'lemma', sig: '(do let x ← coin p; bif x then coin q else pure false) = coin (p * q)', en: 'Proved by you in Thinning: a coin p, kept with probability q.', de: 'Von dir bewiesen in „Ausdünnen“: eine Münze p, behalten mit Wahrscheinlichkeit q.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) 0 = ↑(σ p) * binom p n 0', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', sig: 'binom p (n + 1) (k + 1) = ↑p * binom p n k + ↑(σ p) * binom p n (k + 1)', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
@@ -5252,12 +5271,12 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels5:${path}`
+  const levelsKey = path => `pg:levels6:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'ENNReal'], 'Balance': ['Multi-Stage-Experiments'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Balance'] }
-  const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Balance': 1, 'Hypergeometric': 1 }
+  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'Real-Numbers'], 'Real-Numbers': ['ENNReal'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial'] }
+  const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Real-Numbers': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
@@ -5310,7 +5329,7 @@
         g.append(svg('path', { d: `M${x},${y - r} A${r},${r} 0 ${frac > 0.5 ? 1 : 0} 1 ${ex},${ey}`, class: 'pg-map-ring' }))
       }
       // (the worlds before chance have no number: a sign of their own)
-      const sign = /True-and-False\/$/.test(w.path) ? '⊤' : /Walking-on-the-Grid\/$/.test(w.path) ? '⌗' : /Circuits\/$/.test(w.path) ? '∧' : /(Masses|DiscreteMeasure)\/$/.test(w.path) ? 'μ' : /ENNReal\/$/.test(w.path) ? '∞' : '•'
+      const sign = /True-and-False\/$/.test(w.path) ? '⊤' : /Walking-on-the-Grid\/$/.test(w.path) ? '⌗' : /Circuits\/$/.test(w.path) ? '∧' : /(Masses|DiscreteMeasure)\/$/.test(w.path) ? 'μ' : /ENNReal\/$/.test(w.path) ? '∞' : /Real-Numbers\/$/.test(w.path) ? 'ℝ' : '•'
       g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' }, w.num || sign))
       // (a long name in two lines: *Mehrstufige Experimente* does not fit beside the tree)
       const two = name.length > 18 && name.includes(' ') ? [name.slice(0, name.indexOf(' ')), name.slice(name.indexOf(' ') + 1)] : null

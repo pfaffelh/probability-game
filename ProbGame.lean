@@ -78,6 +78,8 @@ notation, monad, Mathlib.
 
 {include 1 ProbGame.Worlds.ENNReal}
 
+{include 1 ProbGame.Worlds.RealNumbers}
+
 {include 1 ProbGame.Worlds.Masses}
 
 {include 1 ProbGame.Worlds.OneCoin}
@@ -85,8 +87,6 @@ notation, monad, Mathlib.
 {include 1 ProbGame.Worlds.Bind}
 
 {include 1 ProbGame.Worlds.Counting}
-
-{include 1 ProbGame.Worlds.RealNumbers}
 
 {include 1 ProbGame.Worlds.Conditioning}
 

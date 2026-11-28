@@ -4,18 +4,26 @@ import ProbGame.Level
 open Verso.Genre Manual
 open ProbGame
 
-#doc (Manual) "Balance" =>
+#doc (Manual) "Real Numbers" =>
 
 %%%
 htmlSplit := .never
+number := false
 %%%
 
 :::en
-When does a second stage leave `coin p` as it is? When what flows from `false` to `true` is what flows back: a balance, $`(1 - p) r = p (1 - q)`. To use such an equation one computes with a minus, and masses cannot: they are numbers in $`[0, \infty]`, where a minus does not undo a plus. So this world takes the masses to the real numbers, computes there, and comes back with the balance; in *Hypergeometric* it is used again. In Lean only.
+Masses are numbers in $`[0, \infty]`, where a minus does not undo a plus, and `ring` cannot use
+$`p + (1 - p) = 1`. Real numbers can. This world is training: it takes masses to `ℝ`, computes there
+with `ring`, `linear_combination`, `linarith` and `field_simp`, and comes back. You need it in
+*Multi-Stage Experiments* (a coin that stays) and in *Hypergeometric*. In Lean only.
 :::
 
 :::de
-Wann lässt eine zweite Stufe `coin p`, wie es ist? Wenn das, was von `false` nach `true` fließt, gleich dem ist, was zurückfließt: ein Gleichgewicht, $`(1 - p) r = p (1 - q)`. Um so eine Gleichung zu benutzen, rechnet man mit einem Minus, und Massen können das nicht: Sie sind Zahlen in $`[0, \infty]`, wo ein Minus kein Plus rückgängig macht. Also bringt diese Welt die Massen zu den reellen Zahlen, rechnet dort und kommt mit dem Gleichgewicht zurück; in *Hypergeometrisch* wird es wieder gebraucht. Nur in Lean.
+Massen sind Zahlen in $`[0, \infty]`, wo ein Minus kein Plus rückgängig macht, und `ring` kann
+$`p + (1 - p) = 1` nicht benutzen. Reelle Zahlen können das. Diese Welt ist Training: Sie bringt
+Massen nach `ℝ`, rechnet dort mit `ring`, `linear_combination`, `linarith` und `field_simp` und kommt
+zurück. Du brauchst sie in *Mehrstufige Experimente* (eine Münze, die bleibt) und in
+*Hypergeometrisch*. Nur in Lean.
 :::
 
 ::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ)") (lemma := "mass_eq_ofReal") (uses := "rfl")
@@ -127,13 +135,17 @@ rw [ENNReal.ofReal_add] <;> apply real_mul_nonneg
 :::
 
 :::proofen
-`symm_real : ↑(σ p) = 1 - ↑p` (as real numbers). What is left holds by computing with `+`, `-`, `*`.
-Your result becomes the lemma `add_symm_real`.
+`symm_real : ↑(σ p) = 1 - ↑p` (as real numbers). What is left holds by computing with `+`, `-`, `*`:
+a new tactic, `ring`. It proves an equation that holds by the laws of computing alone, whatever the
+letters are: order of summands and factors, brackets, multiplying out. It uses no hypothesis and no
+rule of the game. Your result becomes the lemma `add_symm_real`.
 :::
 
 :::proofde
-`symm_real : ↑(σ p) = 1 - ↑p` (als reelle Zahlen). Was bleibt, gilt durch Rechnen mit `+`, `-`, `*`.
-Dein Ergebnis wird das Lemma `add_symm_real`.
+`symm_real : ↑(σ p) = 1 - ↑p` (als reelle Zahlen). Was bleibt, gilt durch Rechnen mit `+`, `-`, `*`:
+eine neue Taktik, `ring`. Sie beweist eine Gleichung, die allein durch die Rechengesetze gilt, was
+auch immer die Buchstaben sind: Reihenfolge von Summanden und Faktoren, Klammern, Ausmultiplizieren.
+Sie benutzt keine Annahme und keine Spielregel. Dein Ergebnis wird das Lemma `add_symm_real`.
 :::
 :::solution
 ```
@@ -350,11 +362,11 @@ Löse das Gleichgewicht $`(1 - p) r = p (1 - q)` nach $`p` auf.
 ::::
 
 :::en
-*Which coin is in balance?* From `true` the chain goes on with `coin q`, from `false` with `coin r`. For which $`p` is what flows to `true`, $`(1 - p) r`, what flows back, $`p (1 - q)`?
+*A balance, solved.* For which $`p` is $`(1 - p) r = p (1 - q)`? (In *Multi-Stage Experiments*: what flows to `true` is what flows back.)
 :::
 
 :::de
-*Welche Münze ist im Gleichgewicht?* Von `true` geht die Kette mit `coin q` weiter, von `false` mit `coin r`. Für welches $`p` ist das, was nach `true` fließt, $`(1 - p) r`, gleich dem, was zurückfließt, $`p (1 - q)`?
+*Ein Gleichgewicht, aufgelöst.* Für welches $`p` ist $`(1 - p) r = p (1 - q)`? (In *Mehrstufige Experimente*: Was nach `true` fließt, ist gleich dem, was zurückfließt.)
 :::
 
 :::proofen
@@ -388,53 +400,3 @@ linarith
 ```
 :::
 :::::
-
-::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, mass_mul_real, ENNReal.ofReal_add, real_mul_nonneg, symm_real, mass_eq_ofReal, balance, eq_coin, apply, congr, exact, linarith, rw, simp")
-:::en
-*Boss: a balance that stays.* The chain of *Multi-Stage Experiments*: from `true` to `coin q`, from `false` to `coin r`. `coin p` stays when what flows from `false` to `true`, $`(1 - p) r`, is what flows back, $`p (1 - q)`: a balance.
-:::
-
-:::de
-*Endgegner: ein Gleichgewicht, das bleibt.* Die Kette aus *Mehrstufige Experimente*: von `true` zu `coin q`, von `false` zu `coin r`. `coin p` bleibt, wenn das, was von `false` nach `true` fließt, $`(1 - p) r`, gleich dem ist, was zurückfließt, $`p (1 - q)`: ein Gleichgewicht.
-:::
-:::solution
-```
-apply bool_ext
-rw [bind_true]
-simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, mass_eq_ofReal]
-congr
-apply balance
-exact h
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [bind_true]
-simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, mass_eq_ofReal]
-congr
-linarith
-```
-:::
-:::solution
-```
-apply eq_coin
-rw [bind_true]
-simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, mass_eq_ofReal]
-congr
-apply balance
-exact h
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [bind_true]
-simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, balance h, mass_eq_ofReal]
-```
-:::
-::::

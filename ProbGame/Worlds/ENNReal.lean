@@ -431,11 +431,11 @@ $`[0, 1]`; `↑p` ist sie als Masse in `ℝ≥0∞`, und `σ p` ist $`1 - p`, wi
 :::
 
 :::proofen
-In Lean both are computations with real numbers; they come in *Balance*. Here they are rules.
+In Lean both are computations with real numbers; they come in *Real Numbers*. Here they are rules.
 :::
 
 :::proofde
-In Lean sind beide Rechnungen mit reellen Zahlen; die kommen in *Gleichgewicht*. Hier sind sie
+In Lean sind beide Rechnungen mit reellen Zahlen; die kommen in *Reelle Zahlen*. Hier sind sie
 Regeln.
 :::
 :::solution

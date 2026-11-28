@@ -495,21 +495,21 @@ rw [coin_unused]
 
 ::::leanonly (proof := "(w b : ℕ) : 1 - ((frac (w + 1) b : I) : ℝ) = (b : ℝ) / ((w : ℝ) + 1 + b)") (new := "frac_real") (group := "chance.count") (uses := "frac_real, Nat.cast_add, Nat.cast_one, field_simp, push_cast, ring, rw, simp")
 :::en
-*The share of black.* As in *Balance*, chances are compared as real numbers. One minus the share of white is the share of black. ($`w + 1` white balls: an empty urn has no shares.)
+*The share of black.* As in *Real Numbers*, chances are compared as real numbers. One minus the share of white is the share of black. ($`w + 1` white balls: an empty urn has no shares.)
 :::
 
 :::de
-*Der Anteil der schwarzen.* Wie in *Gleichgewicht* werden Chancen als reelle Zahlen verglichen. Eins minus der Anteil der weißen ist der Anteil der schwarzen. ($`w + 1` weiße Kugeln: Eine leere Urne hat keine Anteile.)
+*Der Anteil der schwarzen.* Wie in *Reelle Zahlen* werden Chancen als reelle Zahlen verglichen. Eins minus der Anteil der weißen ist der Anteil der schwarzen. ($`w + 1` weiße Kugeln: Eine leere Urne hat keine Anteile.)
 :::
 
 :::proofen
 `frac_real : ↑(frac w b) = ↑w / (↑w + ↑b)`, in `ℝ`; `Nat.cast_add` and `Nat.cast_one` write
-`↑(w + 1)` as `↑w + 1`. Then an equation between fractions, as in *Balance*.
+`↑(w + 1)` as `↑w + 1`. Then an equation between fractions, as in *Real Numbers*.
 :::
 
 :::proofde
 `frac_real : ↑(frac w b) = ↑w / (↑w + ↑b)`, in `ℝ`; `Nat.cast_add` und `Nat.cast_one` schreiben
-`↑(w + 1)` als `↑w + 1`. Dann eine Gleichung zwischen Brüchen, wie in *Gleichgewicht*.
+`↑(w + 1)` als `↑w + 1`. Dann eine Gleichung zwischen Brüchen, wie in *Reelle Zahlen*.
 :::
 :::solution
 ```
@@ -556,11 +556,11 @@ ring
 :::
 
 :::proofen
-A coin that stays: your lemma `coin_stays` from *Balance*. What it asks for is the balance, in `ℝ`.
+A coin that stays: your lemma `coin_stays` from *Multi-Stage Experiments*. What it asks for is the balance, in `ℝ`.
 :::
 
 :::proofde
-Eine Münze, die bleibt: dein Lemma `coin_stays` aus *Gleichgewicht*. Was es verlangt, ist das
+Eine Münze, die bleibt: dein Lemma `coin_stays` aus *Mehrstufige Experimente*. Was es verlangt, ist das
 Gleichgewicht, in `ℝ`.
 :::
 :::solution
@@ -608,12 +608,12 @@ Erst Weiß, dann Schwarz, oder erst Schwarz, dann Weiß; und $`y` ist $`1 - x`.
 :::
 
 :::proofen
-A hypothesis and a computation: `linear_combination`, from *Balance*. This time the factor in front
+A hypothesis and a computation: `linear_combination`, from *Real Numbers*. This time the factor in front
 of `h` is not a number.
 :::
 
 :::proofde
-Eine Annahme und eine Rechnung: `linear_combination`, aus *Gleichgewicht*. Diesmal ist der Faktor
+Eine Annahme und eine Rechnung: `linear_combination`, aus *Reelle Zahlen*. Diesmal ist der Faktor
 vor `h` keine Zahl.
 :::
 :::solution

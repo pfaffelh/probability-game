@@ -15,7 +15,7 @@ A world is measured against four questions.
 
 For each world: its goal, the tactics, how the levels get there, and what is open. The six
 proposals of the first version of this file are carried out, and after them the thin tactics got
-their levels (see the end); "open" is what is left. 12 worlds, 184 levels.
+their levels (see the end); "open" is what is left. 13 worlds, 184 levels.
 
 ## 1. Bool (29 levels)
 
@@ -47,7 +47,20 @@ swallows.
 `add_symm_eq_one` and `mass_one`; `mass_mul`, `mass_zero`; `symm_twice`, `one_sub_symm`; `mass_finite`
 (as the hypothesis of `ENNReal.add_sub_cancel_left`). Boss: a computation with them, on a probability.
 
-## 3. DiscreteMeasure (18 levels)
+## 3. Real Numbers (10 levels; training, beside ENNReal; before: Balance)
+
+**Goal.** Masses taken from `[0, ∞]` to `ℝ`, computed there, and back. No probability: training for
+*Multi-Stage Experiments* (`coin_stays`) and *Hypergeometric*.
+
+**Tactics.** `ring` (new here), `linear_combination`, `linarith`, `field_simp`, `subst`.
+
+**Path.** A mass as a real number; products; sums. `add_symm_real` (`ring`), then the rule
+`add_symm_eq_one` of ENNReal proved (`mass_eq_ofReal`, `ENNReal.ofReal_add` with `real_nonneg`,
+`ENNReal.ofReal_one`; the rule and `simp` put away there). `linear_combination`: twice a hypothesis,
+the balance in `ℝ` (the lemma `balance`), two hypotheses (a gap). Fractions: shares add up to one
+(`field_simp`), and a balance solved for `p` (a gap: `p = r / (r + 1 − q)`).
+
+## 4. DiscreteMeasure (18 levels)
 
 **Goal.** A distribution on `Bool`, any `μ : DiscreteMeasure Bool` with `[Prob μ]`, is two masses that
 add up to 1; one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
@@ -66,7 +79,7 @@ true of each output by the choice μ true, μ false, 1, 0 (the one at false foll
 `map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
-## 4. Coins (17 levels)
+## 5. Coins (17 levels)
 
 **Goal.** The coin: its two masses, every distribution on `Bool` is a coin (`eq_coin`), a flipped coin
 is the coin `σ p`. Then several coins: a circuit with a coin at each input is a `do` block; along a
@@ -82,7 +95,7 @@ used twice (`bind_pure`). `do` is `bind`; `bind_true`, with a board of its own (
 block (`map_eq_pure_bind`), and on the board `(do let x ← coin p; pure (!x)) = coin (σ p)`.
 `coin_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
 
-## 5. Multi-Stage Experiments (27 levels)
+## 6. Multi-Stage Experiments (28 levels)
 
 **Goal.** A circuit is rebuilt, not computed: laws between moves and draws, and a coin that is not
 used. Then two-stage experiments: which coin is thrown second depends on the first; the mass of the
@@ -95,12 +108,12 @@ result is the sum over the two ways, `p · q + (1 − p) · r` (total probabilit
 Each law (`pure_bind`, `bind_assoc`, `bind_map_left`, `map_bind`, `coin_unused`; `map_eq_pure_bind`
 is in Coins), proved on `Bool` and then used on a board, in one line. `eq_symm_of_add`, at least one
 `true`. Then the stages (levels 15–27, before the world of this name): the `bind` gate without coins,
-waiting coins on the board, the same in general at `true` and at `false`, a distribution that stays,
+waiting coins on the board, the same in general at `true` and at `false`, a distribution that stays, the same with a balance in `ℝ` (`coin_stays`, from *Real Numbers*: it was the boss of *Balance*),
 forgetting. Boss: three tries.
 
 **Open.** Long; the two halves meet only through the laws. The boss has the same proof as *A chain*.
 
-## 6. Counting (11 levels)
+## 7. Counting (11 levels)
 
 **Goal.** `binom p n` is the number of `true` among `n` coins, built one coin at a time; and
 counts add: `B(n, p)` and `B(m, p)` give `B(n + m, p)`.
@@ -114,19 +127,6 @@ a coin that never shows `true` (`binom_never`). The coin at the other end (`bino
 `binom_add`.
 
 **Open.** One level with a gap.
-
-## 7. Balance (11 levels; before: Real Numbers)
-
-**Goal.** When does a waiting coin leave `coin p` unchanged? In balance,
-`(1 − p) · r = p · (1 − q)` (`coin_stays`). To use such an equation, the masses are taken from
-`[0, ∞]` to `ℝ`.
-
-**Tactics.** `ring` (once more), `linear_combination`, `field_simp`.
-
-**Path.** A mass as a real number; products; sums. `linear_combination`: twice a hypothesis, the After `add_symm_real`, the rule `add_symm_eq_one` of ENNReal proved (`mass_eq_ofReal`, `ENNReal.ofReal_add` with `real_nonneg`, `ENNReal.ofReal_one`; the rule and `simp` put away there).
-balance in `ℝ` (the lemma `balance`), two hypotheses (a gap: how much lies at `true`?). Fractions:
-shares add up to one (`field_simp`), and which coin is in balance (a gap: `p = r / (r + 1 − q)`).
-Boss: `coin_stays`, ending with `apply balance`, `exact h`; used again in *Hypergeometric*.
 
 ## 8. Sequences (8 levels)
 
