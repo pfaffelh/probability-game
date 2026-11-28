@@ -13,182 +13,41 @@ file := "Real-Numbers"
 %%%
 
 :::en
-Masses are numbers in $`[0, \infty]`, where a minus does not undo a plus, and `ring` cannot use
-$`p + (1 - p) = 1`. Real numbers can. This world is training: it takes masses to `ℝ`, computes there
-with `ring`, `linear_combination`, `linarith` and `field_simp`, and comes back. You need it in
-*Multi-Stage Experiments* (a coin that stays) and in *Hypergeometric*. In Lean only.
+The real numbers `ℝ`, where a minus undoes a plus, unlike in $`[0, \infty]`. This world is training:
+computing with `ring`, `linear_combination`, `linarith` and `field_simp`. You need it in *\[0, 1\]*,
+in *Multi-Stage Experiments* (a coin that stays) and in *Hypergeometric*. In Lean only.
 :::
 
 :::de
-Massen sind Zahlen in $`[0, \infty]`, wo ein Minus kein Plus rückgängig macht, und `ring` kann
-$`p + (1 - p) = 1` nicht benutzen. Reelle Zahlen können das. Diese Welt ist Training: Sie bringt
-Massen nach `ℝ`, rechnet dort mit `ring`, `linear_combination`, `linarith` und `field_simp` und kommt
-zurück. Du brauchst sie in *Mehrstufige Experimente* (eine Münze, die bleibt) und in
+Die reellen Zahlen `ℝ`, in denen ein Minus ein Plus rückgängig macht, anders als in $`[0, \infty]`.
+Diese Welt ist Training: Rechnen mit `ring`, `linear_combination`, `linarith` und `field_simp`. Du
+brauchst sie in *\[0, 1\]*, in *Mehrstufige Experimente* (eine Münze, die bleibt) und in
 *Hypergeometrisch*. Nur in Lean.
 :::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ)") (lemma := "mass_eq_ofReal") (uses := "rfl")
+::::leanonly (proof := "(a b : ℝ) : (a + b) * (a + b) = a * a + 2 * a * b + b * b") (new := "ring") (uses := "ring")
 :::en
-*A mass is a real number.* Masses live in $`[0, \infty]` (`ℝ≥0∞`): there is no minus there that would undo a plus, and `ring` cannot use $`p + (1 - p) = 1`. Real numbers (`ℝ`) can. The way there: `↑p` is the real number $`p`, made a mass by `ENNReal.ofReal`.
+*Multiplying out.* In the real numbers you compute as you know it: the binomial formula.
 :::
 
 :::de
-*Eine Masse ist eine reelle Zahl.* Massen leben in $`[0, \infty]` (`ℝ≥0∞`): Dort gibt es kein Minus, das ein Plus rückgängig macht, und `ring` kann $`p + (1 - p) = 1` nicht benutzen. Reelle Zahlen (`ℝ`) können das. Der Weg dorthin: `↑p` ist die reelle Zahl $`p`, durch `ENNReal.ofReal` zur Masse gemacht.
+*Ausmultiplizieren.* In den reellen Zahlen rechnest du, wie du es kennst: die binomische Formel.
 :::
 
 :::proofen
-By definition. (Two arrows, two meanings: in `(p : ℝ)` the number $`p` of $`[0, 1]` as a real
-number, in `(↑p : ℝ≥0∞)` as a mass.)
-:::
-
-:::proofde
-Nach Definition. (Zwei Pfeile, zwei Bedeutungen: in `(p : ℝ)` die Zahl $`p` aus $`[0, 1]` als reelle
-Zahl, in `(↑p : ℝ≥0∞)` als Masse.)
-:::
-:::solution
-```
-rfl
-```
-:::
-::::
-
-::::leanonly (proof := "(p q : I) : (↑p * ↑q : ℝ≥0∞) = ENNReal.ofReal ((p : ℝ) * q)") (new := "mass_mul_real") (uses := "mass_mul_real, mass_mul, exact, rfl, rw")
-:::en
-*Products.* A product of masses is the mass of the product of the real numbers.
-:::
-
-:::de
-*Produkte.* Ein Produkt von Massen ist die Masse des Produkts der reellen Zahlen.
-:::
-
-:::proofen
-`mass_mul_real : ↑p * ↑q = ENNReal.ofReal (p * q)`.
-:::
-
-:::proofde
-`mass_mul_real : ↑p * ↑q = ENNReal.ofReal (p * q)`.
-:::
-:::solution
-```
-rw [mass_mul_real]
-```
-:::
-:::solution
-```
-rw [← mass_mul]
-rfl
-```
-:::
-:::solution
-```
-exact mass_mul_real p q
-```
-:::
-::::
-
-::::leanonly (proof := "(p q r s : I) : ENNReal.ofReal ((p : ℝ) * q) + ENNReal.ofReal ((r : ℝ) * s) = ENNReal.ofReal ((p : ℝ) * q + r * s)") (new := "ENNReal.ofReal_add, real_mul_nonneg") (uses := "ENNReal.ofReal_add, real_mul_nonneg, <;>, apply, rw")
-:::en
-*Sums, with a condition.* `ENNReal.ofReal` turns a negative number into $`0`; so a sum goes through it only when both summands are $`\ge 0`. That is the hard part of the change: the conditions.
-:::
-
-:::de
-*Summen, mit einer Bedingung.* `ENNReal.ofReal` macht aus einer negativen Zahl $`0`; deshalb geht eine Summe nur hindurch, wenn beide Summanden $`\ge 0` sind. Das ist das Schwierige am Wechsel: die Bedingungen.
-:::
-
-:::proofen
-`ENNReal.ofReal_add (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b`, here backwards (`←`). The two conditions go into the brackets: `real_mul_nonneg p q : 0 ≤ p * q` (a product of numbers in $`[0, 1]`).
-:::
-
-:::proofde
-`ENNReal.ofReal_add (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b`, hier rückwärts (`←`). Die zwei Bedingungen kommen in die Klammern: `real_mul_nonneg p q : 0 ≤ p * q` (ein Produkt von Zahlen aus $`[0, 1]`).
-:::
-:::solution
-```
-rw [← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg r s)]
-```
-:::
-:::solution
-```
-rw [ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg r s)]
-```
-:::
-:::solution
-```
-rw [← ENNReal.ofReal_add]
-apply real_mul_nonneg
-apply real_mul_nonneg
-```
-:::
-:::solution
-```
-rw [ENNReal.ofReal_add] <;> apply real_mul_nonneg
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (p : ℝ) + (σ p : I) = 1") (lemma := "add_symm_real") (new := "symm_real, ring") (uses := "symm_real, ring, rw")
-:::en
-*1 − p, really.* In `ℝ`, `σ p` is really $`1 - p`, and now computing knows that $`p + (1 - p) = 1`.
-:::
-
-:::de
-*1 − p, wirklich.* In `ℝ` ist `σ p` wirklich $`1 - p`, und jetzt weiß das Rechnen, dass $`p + (1 - p) = 1`.
-:::
-
-:::proofen
-`symm_real : ↑(σ p) = 1 - ↑p` (as real numbers). What is left holds by computing with `+`, `-`, `*`:
-a new tactic, `ring`. It proves an equation that holds by the laws of computing alone, whatever the
+A new tactic, `ring`. It proves an equation that holds by the laws of computing alone, whatever the
 letters are: order of summands and factors, brackets, multiplying out. It uses no hypothesis and no
-rule of the game. Your result becomes the lemma `add_symm_real`.
+rule of the game.
 :::
 
 :::proofde
-`symm_real : ↑(σ p) = 1 - ↑p` (als reelle Zahlen). Was bleibt, gilt durch Rechnen mit `+`, `-`, `*`:
-eine neue Taktik, `ring`. Sie beweist eine Gleichung, die allein durch die Rechengesetze gilt, was
+Eine neue Taktik, `ring`. Sie beweist eine Gleichung, die allein durch die Rechengesetze gilt, was
 auch immer die Buchstaben sind: Reihenfolge von Summanden und Faktoren, Klammern, Ausmultiplizieren.
-Sie benutzt keine Annahme und keine Spielregel. Dein Ergebnis wird das Lemma `add_symm_real`.
+Sie benutzt keine Annahme und keine Spielregel.
 :::
 :::solution
 ```
-rw [symm_real]
 ring
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (new := "real_nonneg, ENNReal.ofReal_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_add, real_nonneg, add_symm_real, ENNReal.ofReal_one, rw, -add_symm_eq_one, -simp")
-:::en
-*p and its rest.* `σ p` is the rest of $`p` to one, also as masses. With masses as real numbers you
-can prove it now; your result becomes the lemma `add_symm_eq_one`.
-:::
-
-:::de
-*p und sein Rest.* `σ p` ist der Rest von $`p` bis eins, auch als Massen. Mit Massen als reellen
-Zahlen kannst du das jetzt beweisen; dein Ergebnis wird das Lemma `add_symm_eq_one`.
-:::
-
-:::proofen
-Write both masses as real numbers (`mass_eq_ofReal`) and the sum as one `ENNReal.ofReal`
-(`ENNReal.ofReal_add`, which needs both `≥ 0`: the new rule `real_nonneg p : 0 ≤ (p : ℝ)`). Then your
-lemma `add_symm_real` from the level before, and `ENNReal.ofReal_one : ENNReal.ofReal 1 = 1`. (`simp` is put away here.)
-:::
-
-:::proofde
-Schreib beide Massen als reelle Zahlen (`mass_eq_ofReal`) und die Summe als ein `ENNReal.ofReal`
-(`ENNReal.ofReal_add`, das beide `≥ 0` braucht: die neue Regel `real_nonneg p : 0 ≤ (p : ℝ)`). Dann
-dein Lemma `add_symm_real` aus dem Level davor, und `ENNReal.ofReal_one : ENNReal.ofReal 1 = 1`. (`simp` ist hier weggelegt.)
-:::
-:::solution
-```
-rw [mass_eq_ofReal, mass_eq_ofReal, ← ENNReal.ofReal_add (real_nonneg p) (real_nonneg (σ p)), add_symm_real, ENNReal.ofReal_one]
-```
-:::
-:::solution
-```
-rw [mass_eq_ofReal, mass_eq_ofReal]
-rw [← ENNReal.ofReal_add (real_nonneg p) (real_nonneg (σ p))]
-rw [add_symm_real]
-rw [ENNReal.ofReal_one]
 ```
 :::
 ::::

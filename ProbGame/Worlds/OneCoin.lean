@@ -149,12 +149,12 @@ rfl
 :::
 
 :::proofen
-The rule `add_symm_eq_one p : ↑p + ↑(σ p) = 1` from *ℝ≥0∞*. First write the masses of the coin as
+The rule `add_symm_eq_one p : ↑p + ↑(σ p) = 1` from *\[0, 1\]*. First write the masses of the coin as
 `↑p` and `↑(σ p)`. What you prove is unlocked as `coin_total`.
 :::
 
 :::proofde
-Die Regel `add_symm_eq_one p : ↑p + ↑(σ p) = 1` aus *ℝ≥0∞*. Schreib zuerst die Massen der Münze als
+Die Regel `add_symm_eq_one p : ↑p + ↑(σ p) = 1` aus *\[0, 1\]*. Schreib zuerst die Massen der Münze als
 `↑p` und `↑(σ p)`. Was du beweist, wird als `coin_total`
 freigeschaltet.
 :::
@@ -247,11 +247,11 @@ exact bool_ext μ (coin p) h
 :::
 
 :::proofen
-Compare the masses at `true` (`bool_ext`); `mass_one : ↑(1 : I) = 1` is from *ℝ≥0∞*. What you prove is unlocked as `coin_one`.
+Compare the masses at `true` (`bool_ext`); `mass_one : ↑(1 : I) = 1` is from *\[0, 1\]*. What you prove is unlocked as `coin_one`.
 :::
 
 :::proofde
-Vergleiche die Massen bei `true` (`bool_ext`); `mass_one : ↑(1 : I) = 1` ist aus *ℝ≥0∞*. Was du beweist, wird als `coin_one` freigeschaltet.
+Vergleiche die Massen bei `true` (`bool_ext`); `mass_one : ↑(1 : I) = 1` ist aus *\[0, 1\]*. Was du beweist, wird als `coin_one` freigeschaltet.
 :::
 :::solution
 ```
@@ -718,7 +718,7 @@ Prove it for two coins `p` and `q` (on the board both were `p`): both `true` wit
 $`p \cdot q`. It becomes your lemma `coin_and`, independence itself.
 
 Compare the masses at `true`; every draw splits into its two ways (`bind_true`). The rule
-`mass_mul : ↑(p * q) = ↑p * ↑q` from *ℝ≥0∞* carries no mark simp: `simp [h]` takes a rule `h` along for one call.
+`mass_mul : ↑(p * q) = ↑p * ↑q` from *\[0, 1\]* carries no mark simp: `simp [h]` takes a rule `h` along for one call.
 :::
 
 :::proofde
@@ -729,7 +729,7 @@ unabhängig von den anderen. Beweise es für zwei Münzen `p` und `q` (auf dem S
 Unabhängigkeit selbst.
 
 Vergleiche die Massen bei `true`; jeder Zug teilt sich in seine zwei Wege (`bind_true`). Die Regel
-`mass_mul : ↑(p * q) = ↑p * ↑q` aus *ℝ≥0∞* trägt keine Marke simp: `simp [h]` nimmt eine Regel `h` für einen Aufruf mit.
+`mass_mul : ↑(p * q) = ↑p * ↑q` aus *\[0, 1\]* trägt keine Marke simp: `simp [h]` nimmt eine Regel `h` für einen Aufruf mit.
 :::
 :::solution
 ```

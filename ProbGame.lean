@@ -7,6 +7,7 @@ import ProbGame.Worlds.Counting
 import ProbGame.Worlds.Circuits
 import ProbGame.Worlds.Bind
 import ProbGame.Worlds.RealNumbers
+import ProbGame.Worlds.UnitInterval
 import ProbGame.Worlds.Conditioning
 import ProbGame.Worlds.Thinning
 import ProbGame.Worlds.Sequences
@@ -80,6 +81,8 @@ notation, monad, Mathlib.
 {include 1 ProbGame.Worlds.ENNReal}
 
 {include 1 ProbGame.Worlds.RealNumbers}
+
+{include 1 ProbGame.Worlds.UnitInterval}
 
 {include 1 ProbGame.Worlds.Masses}
 

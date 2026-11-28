@@ -15,7 +15,7 @@ A world is measured against four questions.
 
 For each world: its goal, the tactics, how the levels get there, and what is open. The six
 proposals of the first version of this file are carried out, and after them the thin tactics got
-their levels (see the end); "open" is what is left. 13 worlds, 184 levels.
+their levels (see the end); "open" is what is left. 14 worlds.
 
 ## 1. Bool (18 levels)
 
@@ -59,6 +59,14 @@ swallows.
 `ENNReal.ofReal_one`; the rule and `simp` put away there). `linear_combination`: twice a hypothesis,
 the balance in `ℝ` (the lemma `balance`), two hypotheses (a gap). Fractions: shares add up to one
 (`field_simp`), and a balance solved for `p` (a gap: `p = r / (r + 1 − q)`).
+
+## 3b. [0, 1] (Unit-Interval, 9 levels; training, after ℝ, before Coins)
+
+**Goal.** Probabilities `p : I` as masses `↑p` and as real numbers. Levels from ℝ≥0∞ (`push_cast` with
+`mass_mul`, `mass_zero`, `mass_one`; `symm_twice`, `one_sub_symm`; `mass_finite`) and from ℝ
+(`mass_eq_ofReal`, `mass_mul_real`, `ENNReal.ofReal_add`, `add_symm_real`, the proof of
+`add_symm_eq_one`); boss: the old ℝ≥0∞ boss with `↑p`. ℝ≥0∞ is now masses only (its boss without `I`),
+ℝ real numbers only (first level: `ring`).
 
 ## 4. DiscreteMeasure (17 levels)
 
