@@ -800,7 +800,20 @@ simp_rw [Bool.cond_true]
 :::
 ::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (f g : Bool → Bool) : (μ.map f).map g = μ.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add_cond, Bool.true_beq, add_zero, add_comm, Bool.not_true, beq_self_eq_true, beq_true, mul_zero, add_assoc, apply, cases, ext, rw, simp_rw")
+:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (f g : Bool → Bool) : (μ.map f).map g = μ.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add_cond, Bool.true_beq, add_zero, add_comm, Bool.not_true, beq_self_eq_true, beq_true, mul_zero, add_assoc, apply, cases, ext, rw, simp_rw")
+::::hint (anchor := "after:cases")
+:::en
+`cases f true` replaces `f true` only where it stands in the goal. Rewrite with `map_bool` first, so
+that it stands there; or write `cases h : f true`, which keeps `h : f true = true` (or `false`) for a
+later `rw [h]`.
+:::
+
+:::de
+`cases f true` ersetzt `f true` nur dort, wo es im Ziel steht. Schreib zuerst mit `map_bool` um, damit
+es dort steht; oder schreib `cases h : f true`, das `h : f true = true` (oder `false`) für ein späteres
+`rw [h]` behält.
+:::
+::::
 :::en
 *Boss: two moves are one.* First the move `f`, then the move `g`: which one move is that?
 :::
@@ -884,4 +897,4 @@ simp_rw [Bool.cond_false, Bool.cond_true]
 rw [zero_add, Bool.cond_self, add_comm, zero_add, cond_add_cond]
 ```
 :::
-::::
+:::::

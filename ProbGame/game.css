@@ -704,6 +704,10 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-stage .pg-proof-main { display: flex; flex-direction: column; min-height: 0; }
 .pg-stage .pg-proof-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-right: 2px; }
 .pg-stage .pg-proof-foot { flex: none; background: #fffdf8; }
+/* (the other goals below the input: many after cases <;> cases …; they scroll on their own, so that the
+   proof above keeps its room) */
+.pg-stage .pg-proof-foot > .pg-goals-later { max-height: 30vh; overflow-y: auto; }
+.pg-stage .pg-proof-foot > .pg-goals-later > * { flex-shrink: 0; }
 .pg-stage .pg-proof-main > .pg-proof-foot { border-top: 2px solid #e3d5bb; padding-top: 0.3rem; }
 .pg-stage .pg-proof-side { position: static; overflow-y: auto; min-height: 0; }
 @media (max-width: 700px) {
