@@ -455,6 +455,20 @@
       localStorage.setItem('pg:moved:2026-11-29v', '1')
     }
   } catch {}
+  // (since 2026-11-29: coin_stays is a rule of Hypergeometric; Multi-Stage Experiments 25 is gone)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29w')) {
+      const re = /^pg:(\/[^/]+\/)Multi-Stage-Experiments\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), i = m && Number(m[2])
+        if (m && i >= 24) moved.push([k, i === 24 ? null : `pg:${m[1]}Multi-Stage-Experiments/:${i - 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29w', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3898,7 +3912,7 @@
     { name: 'real_nonneg', kind: 'rule', sig: '0 ≤ (p : ℝ)', en: 'A number of [0, 1] is ≥ 0.', de: 'Eine Zahl aus [0, 1] ist ≥ 0.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
     { name: 'balance', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → p * q + (1 - p) * r = p', en: 'Proved by you in Real Numbers: in balance, the mass at true stays (in ℝ).', de: 'Von dir bewiesen in „Reelle Zahlen“: Im Gleichgewicht bleibt die Masse bei true (in ℝ).' },
-    { name: 'coin_stays', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt.' },
+    { name: 'coin_stays', kind: 'rule', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'A rule of the game: in balance, the coin stays (in Multi-Stage Experiments you proved it with the hypothesis on masses).', de: 'Eine Spielregel: Im Gleichgewicht bleibt die Münze (in „Mehrstufige Experimente“ hast du es mit der Annahme über Massen bewiesen).' },
     { name: 'coin_thin', kind: 'lemma', sig: '(do let x ← coin p; bif x then coin q else pure false) = coin (p * q)', en: 'Proved by you in Thinning: a coin p, kept with probability q.', de: 'Von dir bewiesen in „Ausdünnen“: eine Münze p, behalten mit Wahrscheinlichkeit q.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) 0 = ↑(σ p) * binom p n 0', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', sig: 'binom p (n + 1) (k + 1) = ↑p * binom p n k + ↑(σ p) * binom p n (k + 1)', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
@@ -4235,9 +4249,10 @@
       this.done = false
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true }); this.reveal()
     }
+    atStart() { return !this.lines.length && !this.error && !this.failed && !this.done }
     // (the goals now and the input in view, below the steps that grow)
     reveal() {
-      if (STAGE) { const m = this.box.querySelector('.pg-proof-scroll'); if (m) m.scrollTop = m.scrollHeight; return }
+      if (STAGE) { const m = this.box.querySelector('.pg-proof-scroll'); if (m) m.scrollTop = this.atStart() ? 0 : m.scrollHeight; return }
       const to = this.input?.isConnected ? this.input.closest('.pg-proof-input') : this.box.querySelector('.pg-proof-done')
       to?.scrollIntoView({ block: 'nearest' })
     }
@@ -4697,7 +4712,8 @@
         this.box.replaceChildren(main, side)
         // (the proof scrolled to its end, so that the goal now is in view; only a step opened or
         // closed keeps the place; again when the proof comes into view, or its space changes)
-        const end = () => { scroll.scrollTop = scroll.scrollHeight }
+        // (at the start of a level, nothing played yet: its top, the statement, in view)
+        const end = () => { scroll.scrollTop = this.atStart() ? 0 : scroll.scrollHeight }
         if (this.keepScroll && top) scroll.scrollTop = top; else { end(); requestAnimationFrame(end) }
         new ResizeObserver(() => { if (scroll.clientHeight && !this.keptAt) end() }).observe(scroll)
         scroll.addEventListener('scroll', () => { this.keptAt = scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 4 }, { passive: true })
@@ -5289,7 +5305,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels7:${path}`
+  const levelsKey = path => `pg:levels8:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

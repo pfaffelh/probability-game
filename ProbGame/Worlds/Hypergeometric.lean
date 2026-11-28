@@ -536,7 +536,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : (do let X ← coin (frac w b); bif X then coin (frac w b) else coin (frac w b)) = coin (frac w b)") (group := "chance.count") (uses := "coin_stays, mul_comm, Bool.cond_self, coin_unused, apply, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(w b : ℕ) : (do let X ← coin (frac w b); bif X then coin (frac w b) else coin (frac w b)) = coin (frac w b)") (group := "chance.count") (new := "coin_stays") (uses := "coin_stays, mul_comm, Bool.cond_self, coin_unused, apply, ring, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp_rw")
 :::en
 `rw` does not rewrite under `let X ← coin …`, where `X` is a bound name; `simp_rw` does.
@@ -556,12 +556,12 @@ ring
 :::
 
 :::proofen
-A coin that stays: your lemma `coin_stays` from *Multi-Stage Experiments*. What it asks for is the balance, in `ℝ`.
+A coin that stays: the new rule `coin_stays`, as *A distribution that stays* in *Multi-Stage Experiments*, the hypothesis now the balance in `ℝ`.
 :::
 
 :::proofde
-Eine Münze, die bleibt: dein Lemma `coin_stays` aus *Mehrstufige Experimente*. Was es verlangt, ist das
-Gleichgewicht, in `ℝ`.
+Eine Münze, die bleibt: die neue Regel `coin_stays`, wie *Eine Verteilung, die bleibt* in *Mehrstufige
+Experimente*, die Annahme jetzt das Gleichgewicht in `ℝ`.
 :::
 :::solution
 ```
