@@ -488,7 +488,7 @@
   // Headings of the site, which come from Verso.
   const DE_TITLES = {
     'The Probability Game': 'Das Wahrscheinlichkeits\u00ADspiel',  // (a soft hyphen, for phones)
-    'Thinning': 'Ausdünnen', 'Balance': 'Gleichgewicht', 'Real Numbers': 'Reelle Zahlen', 'Hypergeometric': 'Hypergeometrisch', 'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Geometric': 'Geometrisch', 'Rows and masses': 'Zeilen und Massen', 'One Coin': 'Eine Münze', 'Coins': 'Münzen', 'Maps': 'Abbildungen', 'Draw, then Compute': 'Erst ziehen, dann rechnen', 'Two Coins': 'Zwei Münzen', 'Laws of ': 'Gesetze von ',
+    'Thinning': 'Ausdünnen', 'Balance': 'Gleichgewicht', 'Real Numbers': 'Reelle Zahlen', 'Hypergeometric': 'Hypergeometrisch', 'Uniform': 'Gleichverteilung', 'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Geometric': 'Geometrisch', 'Rows and masses': 'Zeilen und Massen', 'One Coin': 'Eine Münze', 'Coins': 'Münzen', 'Maps': 'Abbildungen', 'Draw, then Compute': 'Erst ziehen, dann rechnen', 'Two Coins': 'Zwei Münzen', 'Laws of ': 'Gesetze von ',
     'Counting': 'Zählen', 'Walking on the Grid': 'Gehen auf dem Gitter', 'True and False': 'Wahr und falsch', 'Circuits with Coins': 'Schaltungen mit Münzen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Conditioning': 'Bedingen', 'Circuits': 'Schaltungen', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
   }
   function translatePage() {
@@ -3609,6 +3609,15 @@
     "ENNReal.ofReal_add": "theorem ENNReal.ofReal_add {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : ENNReal.ofReal (p + q) = ENNReal.ofReal p + ENNReal.ofReal q",
     "real_mul_nonneg": "theorem real_mul_nonneg (p q : I) : 0 ≤ ↑p * ↑q",
     "symm_real": "theorem symm_real (p : I) : ↑(σ p) = 1 - ↑p",
+    "unif_zero": "theorem unif_zero : unif 0 = pure 0",
+    "unif_succ": "theorem unif_succ (n : ℕ) : unif (n + 1) = do let X ← coin (frac 1 (n + 1)); bif X then pure (n + 1) else unif n",
+    "pure_above": "theorem pure_above (n k : ℕ) : (pure n) (n + k + 1) = 0",
+    "pure_below": "theorem pure_below (k m : ℕ) : (pure (k + m + 1)) k = 0",
+    "unif_succ_apply": "theorem unif_succ_apply (n k : ℕ) : (unif (n + 1)) k = ↑(frac 1 (n + 1)) * (pure (n + 1)) k + ↑(σ (frac 1 (n + 1))) * (unif n) k",
+    "unif_above": "theorem unif_above (n k : ℕ) : (unif n) (n + k + 1) = 0",
+    "unif_top": "theorem unif_top (n : ℕ) : (unif n) n = ↑(frac 1 n)",
+    "frac_step": "theorem frac_step (n : ℕ) : ↑(σ (frac 1 (n + 1))) * ↑(frac 1 n) = ↑(frac 1 (n + 1))",
+    "unif_apply": "theorem unif_apply (k m : ℕ) : (unif (k + m)) k = ↑(frac 1 (k + m))",
     "cond_apply": "theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : α → Bool) (a : α) : (cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true",
     "ENNReal.zero_div": "theorem ENNReal.zero_div {a : ℝ≥0∞} : 0 / a = 0",
     "div_one": "theorem div_one {G : Type u_3} [DivInvOneMonoid G] (a : G) : a / 1 = a",
@@ -3868,6 +3877,15 @@
     { name: 'ENNReal.ofReal_add', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b', en: 'A sum through ofReal, when both are ≥ 0.', de: 'Eine Summe durch ofReal, wenn beide ≥ 0 sind.' },
     { name: 'real_mul_nonneg', kind: 'rule', sig: '0 ≤ p * q', en: 'A product of numbers in [0, 1] is ≥ 0.', de: 'Ein Produkt von Zahlen aus [0, 1] ist ≥ 0.' },
     { name: 'symm_real', kind: 'rule', sig: '↑(σ p) = 1 - ↑p', en: '1 - p, as real numbers.', de: '1 - p, als reelle Zahlen.' },
+    { name: 'unif_zero', kind: 'rule', sig: 'unif 0 = pure 0', en: 'One ticket: drawn for sure.', de: 'Ein Los: sicher gezogen.' },
+    { name: 'unif_succ', kind: 'rule', sig: 'unif (n + 1) = do let X ← coin (frac 1 (n + 1)); bif X then pure (n + 1) else unif n', en: 'A new ticket: taken with chance one in n + 2, else the old draw stays.', de: 'Ein neues Los: mit Chance eins zu n + 2 genommen, sonst bleibt der alte Zug.' },
+    { name: 'pure_above', kind: 'rule', sig: '(pure n) (n + k + 1) = 0', en: 'A point mass has nothing above its point.', de: 'Eine Punktmasse hat über ihrem Punkt nichts.' },
+    { name: 'pure_below', kind: 'rule', sig: '(pure (k + m + 1)) k = 0', en: 'A point mass has nothing below its point.', de: 'Eine Punktmasse hat unter ihrem Punkt nichts.' },
+    { name: 'unif_succ_apply', kind: 'lemma', sig: 'unif (n + 1) k = ↑(frac 1 (n + 1)) * (pure (n + 1)) k + ↑(σ (frac 1 (n + 1))) * unif n k', en: 'Proved by you in Uniform: the two ways of a new ticket.', de: 'Von dir bewiesen in „Gleichverteilung“: die zwei Wege eines neuen Loses.' },
+    { name: 'unif_above', kind: 'lemma', sig: 'unif n (n + k + 1) = 0', en: 'Proved by you in Uniform: no ticket above n.', de: 'Von dir bewiesen in „Gleichverteilung“: kein Los über n.' },
+    { name: 'unif_top', kind: 'lemma', sig: 'unif n n = ↑(frac 1 n)', en: 'Proved by you in Uniform: the newest ticket.', de: 'Von dir bewiesen in „Gleichverteilung“: das neueste Los.' },
+    { name: 'frac_step', kind: 'lemma', sig: '↑(σ (frac 1 (n + 1))) * ↑(frac 1 n) = ↑(frac 1 (n + 1))', en: 'Proved by you in Uniform: not taken, then taken.', de: 'Von dir bewiesen in „Gleichverteilung“: nicht genommen, dann genommen.' },
+    { name: 'unif_apply', kind: 'lemma', sig: 'unif (k + m) k = ↑(frac 1 (k + m))', en: 'Proved by you in Uniform: every ticket has the same chance.', de: 'Von dir bewiesen in „Gleichverteilung“: jedes Los hat dieselbe Chance.' },
     { name: 'cond_apply', kind: 'lemma', sig: '(cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true', en: 'Proved by you in Conditioning: the definition of conditioning.', de: 'Von dir bewiesen in „Bedingen“: die Definition des Bedingens.' },
     { name: 'ENNReal.zero_div', kind: 'rule', sig: '0 / a = 0', en: 'Zero divided.', de: 'Null geteilt.' },
     { name: 'div_one', kind: 'rule', sig: 'a / 1 = a', en: 'Divided by one.', de: 'Durch eins geteilt.' },
@@ -5271,12 +5289,12 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels6:${path}`
+  const levelsKey = path => `pg:levels7:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'Real-Numbers'], 'Real-Numbers': ['ENNReal'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial'] }
-  const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Real-Numbers': 1 }
+  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'Real-Numbers'], 'Real-Numbers': ['ENNReal'], 'Uniform': ['Hypergeometric'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial'] }
+  const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Real-Numbers': 1, 'Hypergeometric': 1, 'Uniform': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()

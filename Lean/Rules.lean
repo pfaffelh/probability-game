@@ -715,6 +715,54 @@ theorem tree_snd (p q r : I) :
   rw [bind_true]
   simp [coin_true, coin_false]
 
+
+/-! ## Uniform (a draft world) -/
+
+/-- The uniform distribution on `0, 1, …, n`, drawn as the tickets come in: the newest ticket `n + 1`
+with chance `1 / (n + 2)`, else one of the old ones, uniformly. -/
+noncomputable def unif : ℕ → DiscreteMeasure ℕ
+  | 0 => pure 0
+  | n + 1 => do let X ← coin (frac 1 (n + 1)); bif X then pure (n + 1) else unif n
+
+theorem unif_zero : unif 0 = pure 0 := rfl
+
+theorem unif_succ (n : ℕ) :
+    unif (n + 1) = (do let X ← coin (frac 1 (n + 1)); bif X then pure (n + 1) else unif n) := rfl
+
+/-- A point mass, above its point. -/
+theorem pure_above (n k : ℕ) : (pure n : DiscreteMeasure ℕ) (n + k + 1) = 0 :=
+  MeasureTheory.DiscreteMeasure.pure_apply_nonself (by omega)
+
+/-- A point mass, below its point. -/
+theorem pure_below (k m : ℕ) : (pure (k + m + 1) : DiscreteMeasure ℕ) k = 0 :=
+  MeasureTheory.DiscreteMeasure.pure_apply_nonself (by omega)
+
+theorem unif_succ_apply (n k : ℕ) :
+    unif (n + 1) k = ↑(frac 1 (n + 1)) * (pure (n + 1) : DiscreteMeasure ℕ) k + ↑(σ (frac 1 (n + 1))) * unif n k := by
+  rw [unif_succ, coin_bind_apply, Bool.cond_true, Bool.cond_false]
+
+theorem unif_above (n k : ℕ) : unif n (n + k + 1) = 0 := by
+  induction' n with n ih generalizing k
+  rw [zero_add, unif_zero, pure_zero_succ]
+  rw [unif_succ_apply, pure_above, add_right_comm n 1 k, add_assoc n k 1, ih, mul_zero, mul_zero, add_zero]
+
+theorem unif_top (n : ℕ) : unif n n = ↑(frac 1 n) := by
+  cases n
+  rw [unif_zero, pure_self, frac_white, mass_one]
+  rw [unif_succ_apply, pure_self, unif_above _ 0, mul_one, mul_zero, add_zero]
+
+theorem frac_step (n : ℕ) : ↑(σ (frac 1 (n + 1))) * ↑(frac 1 n) = (↑(frac 1 (n + 1)) : ℝ≥0∞) := by
+  rw [mass_mul_real, mass_eq_ofReal]
+  congr 1
+  rw [symm_real, frac_real, frac_real, Nat.cast_add, Nat.cast_one]
+  field_simp
+  ring
+
+theorem unif_apply (k m : ℕ) : unif (k + m) k = ↑(frac 1 (k + m)) := by
+  induction' m with m ih
+  rw [add_zero, unif_top]
+  rw [← add_assoc, unif_succ_apply, pure_below, ih, mul_zero, zero_add, frac_step]
+
 end ProbGame
 
 open ProbGame

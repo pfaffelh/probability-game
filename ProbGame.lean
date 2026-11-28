@@ -13,6 +13,7 @@ import ProbGame.Worlds.Sequences
 import ProbGame.Worlds.Binomial
 import ProbGame.Worlds.Geometric
 import ProbGame.Worlds.Hypergeometric
+import ProbGame.Worlds.Uniform
 import ProbGame.Lexicon
 
 open Verso.Genre Manual
@@ -99,5 +100,7 @@ notation, monad, Mathlib.
 {include 1 ProbGame.Worlds.Thinning}
 
 {include 1 ProbGame.Worlds.Hypergeometric}
+
+{include 1 ProbGame.Worlds.Uniform}
 
 {include 1 ProbGame.Lexicon}

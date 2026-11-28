@@ -1,0 +1,194 @@
+import VersoManual
+import ProbGame.Level
+
+open Verso.Genre Manual
+open ProbGame
+
+#doc (Manual) "Uniform" =>
+
+%%%
+htmlSplit := .never
+%%%
+
+:::en
+*A draft.* Tickets numbered $`0, 1, \dots, n`, one of them drawn, each with the same chance
+$`1 / (n + 1)`: the uniform distribution `unif n`. It is built as the tickets come in: when ticket
+$`n + 1` arrives, it is taken with chance $`1 / (n + 2)`, else the one taken so far stays. Is the
+result still uniform? The boss says yes.
+:::
+
+:::de
+*Ein Entwurf.* Lose mit den Nummern $`0, 1, \dots, n`, eines davon gezogen, jedes mit derselben
+Chance $`1 / (n + 1)`: die Gleichverteilung `unif n`. Sie wird gebaut, während die Lose ankommen:
+Kommt Los $`n + 1` dazu, wird es mit Chance $`1 / (n + 2)` genommen, sonst bleibt das bisher
+gezogene. Ist das Ergebnis noch gleichverteilt? Der Endgegner sagt ja.
+:::
+
+:::::leanonly (proof := ": unif 0 0 = 1") (group := "chance.count") (new := "unif_zero") (uses := "unif_zero, pure_self, pure_zero_succ, rw")
+::::hint (anchor := "word:unif")
+:::en
+`unif n` draws one of the numbers $`0, \dots, n`, each with the same chance.
+:::
+
+:::de
+`unif n` zieht eine der Zahlen $`0, \dots, n`, jede mit derselben Chance.
+:::
+::::
+
+:::en
+*One ticket.* With only ticket $`0`, it is drawn for sure: `unif_zero : unif 0 = pure 0`.
+:::
+
+:::de
+*Ein Los.* Gibt es nur Los $`0`, wird es sicher gezogen: `unif_zero : unif 0 = pure 0`.
+:::
+:::solution
+```
+rw [unif_zero, pure_self]
+```
+:::
+:::::
+
+::::leanonly (proof := "(n k : ℕ) : unif (n + 1) k = ↑(frac 1 (n + 1)) * (pure (n + 1) : DiscreteMeasure ℕ) k + ↑(σ (frac 1 (n + 1))) * unif n k") (group := "chance.count") (lemma := "unif_succ_apply") (new := "unif_succ") (uses := "unif_succ, coin_bind_apply, Bool.cond_true, Bool.cond_false, rw, simp")
+:::en
+*A new ticket.* `unif_succ`: ticket $`n + 1` comes in and is taken with chance `frac 1 (n + 1)`, one
+in $`n + 2`; else `unif n` stays. The mass at `k` comes on two ways.
+:::
+
+:::de
+*Ein neues Los.* `unif_succ`: Los $`n + 1` kommt dazu und wird mit Chance `frac 1 (n + 1)` genommen,
+eins zu $`n + 2`; sonst bleibt `unif n`. Die Masse bei `k` kommt auf zwei Wegen.
+:::
+
+:::proofen
+A draw that starts with a coin: `coin_bind_apply`. What you prove becomes `unif_succ_apply`.
+:::
+
+:::proofde
+Ein Zug, der mit einer Münze beginnt: `coin_bind_apply`. Was du beweist, wird `unif_succ_apply`.
+:::
+:::solution
+```
+rw [unif_succ, coin_bind_apply, Bool.cond_true, Bool.cond_false]
+```
+:::
+:::solution
+```
+rw [unif_succ, coin_bind_apply]
+simp
+```
+:::
+::::
+
+::::leanonly (proof := "(n k : ℕ) : unif n (n + k + 1) = 0") (group := "chance.count") (lemma := "unif_above") (new := "pure_above") (uses := "zero_add, unif_zero, pure_zero_succ, unif_succ_apply, pure_above, add_right_comm, add_assoc, mul_zero, add_zero, pure_self, add_comm, induction', rw")
+:::en
+*No ticket above n.* As `binom_above` in *Binomial*: by induction on $`n`, for every $`k` at once.
+:::
+
+:::de
+*Kein Los über n.* Wie `binom_above` in *Binomial*: durch Induktion nach $`n`, für jedes $`k` zugleich.
+:::
+
+:::proofen
+`induction' n with n ih generalizing k`. In the step, `pure_above : pure n (n + k + 1) = 0`, and `ih`
+wants its index as `n + (k + 1) + 1`.
+:::
+
+:::proofde
+`induction' n with n ih generalizing k`. Im Schritt `pure_above : pure n (n + k + 1) = 0`, und `ih`
+will seinen Index als `n + (k + 1) + 1`.
+:::
+:::solution
+```
+induction' n with n ih generalizing k
+rw [zero_add, unif_zero, pure_zero_succ]
+rw [unif_succ_apply, pure_above, add_right_comm n 1 k, add_assoc n k 1, ih, mul_zero, mul_zero, add_zero]
+```
+:::
+::::
+
+::::leanonly (proof := "(n : ℕ) : unif n n = ↑(frac 1 n)") (group := "chance.count") (lemma := "unif_top") (uses := "unif_zero, pure_self, frac_white, mass_one, unif_succ_apply, unif_above, mul_one, mul_zero, add_zero, pure_zero_succ, frac_zero, one_mul, zero_add, cases, rw")
+:::en
+*The newest ticket.* Ticket $`n` is drawn with chance `frac 1 n`, one in $`n + 1`.
+:::
+
+:::de
+*Das neueste Los.* Los $`n` wird mit Chance `frac 1 n` gezogen, eins zu $`n + 1`.
+:::
+
+:::proofen
+`cases n`: no ticket before it, or it came in last. Then `unif_above n 0` (Lean reads `n + 0 + 1` as
+`n + 1`).
+:::
+
+:::proofde
+`cases n`: kein Los davor, oder es kam zuletzt. Dann `unif_above n 0` (Lean liest `n + 0 + 1` als
+`n + 1`).
+:::
+:::solution
+```
+cases n
+rw [unif_zero, pure_self, frac_white, mass_one]
+rw [unif_succ_apply, pure_self, unif_above _ 0, mul_one, mul_zero, add_zero]
+```
+:::
+::::
+
+::::leanonly (proof := "(n : ℕ) : ↑(σ (frac 1 (n + 1))) * ↑(frac 1 n) = (↑(frac 1 (n + 1)) : ℝ≥0∞)") (group := "chance.count") (lemma := "frac_step") (uses := "mass_mul_real, mass_eq_ofReal, symm_real, frac_real, Nat.cast_add, Nat.cast_one, congr, field_simp, ring, rw")
+:::en
+*Not taken, then taken.* The new ticket is not taken, chance $`(n + 1) / (n + 2)`, and before it
+ticket $`k` was, chance $`1 / (n + 1)`: together one in $`n + 2`.
+:::
+
+:::de
+*Nicht genommen, dann genommen.* Das neue Los wird nicht genommen, Chance $`(n + 1) / (n + 2)`, und
+davor war es Los $`k`, Chance $`1 / (n + 1)`: zusammen eins zu $`n + 2`.
+:::
+
+:::proofen
+To `ℝ`, as in *Real Numbers* and *Hypergeometric*: `mass_mul_real`, `mass_eq_ofReal`, `congr 1`;
+then `symm_real`, `frac_real`, the casts, and fractions.
+:::
+
+:::proofde
+Nach `ℝ`, wie in *Reelle Zahlen* und *Hypergeometrisch*: `mass_mul_real`, `mass_eq_ofReal`,
+`congr 1`; dann `symm_real`, `frac_real`, die Casts und Brüche.
+:::
+:::solution
+```
+rw [mass_mul_real, mass_eq_ofReal]
+congr 1
+rw [symm_real, frac_real, frac_real, Nat.cast_add, Nat.cast_one]
+field_simp
+ring
+```
+:::
+::::
+
+::::leanonly (proof := "(k m : ℕ) : unif (k + m) k = ↑(frac 1 (k + m))") (group := "chance.count") (lemma := "unif_apply") (new := "pure_below") (uses := "add_zero, unif_top, add_assoc, unif_succ_apply, pure_below, mul_zero, zero_add, frac_step, add_comm, add_right_comm, induction', rw")
+:::en
+*Boss: uniform.* Every ticket $`k \le n` is drawn with chance one in $`n + 1`; here $`n = k + m`.
+:::
+
+:::de
+*Endgegner: gleichverteilt.* Jedes Los $`k \le n` wird mit Chance eins zu $`n + 1` gezogen; hier
+$`n = k + m`.
+:::
+
+:::proofen
+Induction on $`m`, the number of tickets after $`k`. In the step the newest ticket is not $`k`:
+`pure_below : pure (k + m + 1) k = 0`.
+:::
+
+:::proofde
+Induktion nach $`m`, der Zahl der Lose nach $`k`. Im Schritt ist das neueste Los nicht $`k`:
+`pure_below : pure (k + m + 1) k = 0`.
+:::
+:::solution
+```
+induction' m with m ih
+rw [add_zero, unif_top]
+rw [← add_assoc, unif_succ_apply, pure_below, ih, mul_zero, zero_add, frac_step]
+```
+:::
+::::
