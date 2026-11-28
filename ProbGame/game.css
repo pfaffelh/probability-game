@@ -282,6 +282,15 @@ html.pg-playing .prev-next-buttons { display: none !important; }
   position: fixed; pointer-events: auto; background: white; border-radius: 12px; padding: 0.6em 1.1em 0.7em; width: max-content; min-width: min(14rem, calc(100vw - 24px)); max-width: min(36rem, calc(100vw - 24px));
   display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); box-sizing: border-box;
 }
+.pg-tip-overlay.pg-tip-overlay-full { z-index: 1000; }
+.pg-tip-card.pg-tip-full {
+  inset: 0; width: auto; min-width: 0; max-width: none; max-height: none; border-radius: 0; box-shadow: none;
+  padding: max(1rem, env(safe-area-inset-top)) max(1.2rem, calc((100vw - 44rem) / 2)) max(1rem, env(safe-area-inset-bottom));
+}
+.pg-tip-full .pg-tip-head { font-size: 1.4em; }
+.pg-tip-full .pg-tip-top { cursor: default; }
+.pg-tip-full .pg-tip-body { font-size: 1.1em; line-height: 1.5; }
+.pg-tip-full .pg-tip-body pre { white-space: pre; font-size: 0.9em; background: #f6efe2; border-radius: 8px; padding: 0.6em 0.9em; overflow-x: auto; }
 .pg-tip-top { display: flex; align-items: center; gap: 0.5em; flex: none; cursor: move; touch-action: none; user-select: none; }
 .pg-tip-head { font-weight: bold; color: #8a5a16; font-family: var(--verso-structure-font-family, sans-serif); flex: 1; }
 .pg-tip-x { flex: none; font: inherit; font-size: 1.1em; width: 44px; height: 44px; margin-right: -0.6em; border: none; border-radius: 22px; background: none; color: #555; cursor: pointer; }

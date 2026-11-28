@@ -10,6 +10,25 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+A second stage that depends on the first: `do let x ← μ; f x`. First the laws of `do`, then
+experiments in stages: the mass at the end is a sum over the ways, $`p q + (1 - p) r` (total
+probability). In Lean the stages are `bind`:
+:::
+
+:::de
+Eine zweite Stufe, die von der ersten abhängt: `do let x ← μ; f x`. Zuerst die Gesetze von `do`, dann
+Experimente in Stufen: Die Masse am Ende ist eine Summe über die Wege, $`p q + (1 - p) r` (totale
+Wahrscheinlichkeit). In Lean sind die Stufen `bind`:
+:::
+
+```
+def bind (μ : DiscreteMeasure α) (f : α → DiscreteMeasure β) : DiscreteMeasure β
+-- (do let x ← μ; f x) b = ∑' a, μ a * f a b
+```
+::::
+
 :::en
 A gate before a coin, a gate after two coins, a coin that is not used: the circuits grow. Computing
 every mass, as in *Coins*, grows faster: three coins have eight rows. This world goes another way:

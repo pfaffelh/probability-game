@@ -10,6 +10,23 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+The masses of `binom p n`: Pascal's triangle for masses, and at the end the binomial formula. The
+boss of this world:
+:::
+
+:::de
+Die Massen von `binom p n`: das Pascalsche Dreieck für Massen, und am Ende die Binomialformel. Der
+Endgegner dieser Welt:
+:::
+
+```
+theorem binom_formula (p : I) (k m : ℕ) :
+    binom p (k + m) k = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k)
+```
+::::
+
 :::en
 `binom p n` is the number of `true` in $`n` throws of a coin `p`, defined by recursion on $`n` (in *Counting*). Here its masses: by induction, Pascal's triangle with masses, up to the binomial formula.
 :::

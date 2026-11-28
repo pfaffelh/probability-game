@@ -10,6 +10,23 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+Keep each `true` only with probability $`q`: a coin stays a coin, a geometric stays geometric, a
+binomial stays binomial. The boss of this world:
+:::
+
+:::de
+Behalte jedes `true` nur mit Wahrscheinlichkeit $`q`: Eine Münze bleibt eine Münze, eine geometrische
+bleibt geometrisch, eine binomiale bleibt binomial. Der Endgegner dieser Welt:
+:::
+
+```
+theorem binom_thin (p q : I) (n : ℕ) :
+    (do let X ← binom p n; binom q X) = binom (p * q) n
+```
+::::
+
 :::en
 A coin is *thinned* when each `true` is kept only with probability $`q`, decided by a second coin. Thinned, a coin stays a coin, a geometric distribution stays geometric, and a binomial distribution stays binomial.
 :::

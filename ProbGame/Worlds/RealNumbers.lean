@@ -12,6 +12,25 @@ number := false
 file := "Real-Numbers"
 %%%
 
+::::hint (anchor := "intro")
+:::en
+The real numbers, where a minus undoes a plus. Here the tactics do the computing: `ring`,
+`linear_combination`, `linarith` and `field_simp`. You need them when probabilities are compared as
+real numbers. Lean builds `ℝ` from Cauchy sequences of fractions; you will not need that:
+:::
+
+:::de
+Die reellen Zahlen, in denen ein Minus ein Plus rückgängig macht. Hier rechnen die Taktiken: `ring`,
+`linear_combination`, `linarith` und `field_simp`. Du brauchst sie, wenn Wahrscheinlichkeiten als
+reelle Zahlen verglichen werden. Lean baut `ℝ` aus Cauchy-Folgen von Brüchen; das brauchst du nicht:
+:::
+
+```
+structure Real where
+  ofCauchy :: cauchy : CauSeq.Completion.Cauchy (abs : ℚ → ℚ)
+```
+::::
+
 :::en
 The real numbers `ℝ`, where a minus undoes a plus, unlike in $`[0, \infty]`. This world is training:
 computing with `ring`, `linear_combination`, `linarith` and `field_simp`. You need it in *\[0, 1\]*,

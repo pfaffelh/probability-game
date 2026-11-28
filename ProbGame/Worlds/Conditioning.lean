@@ -10,6 +10,28 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+What is left of a distribution when you know that an event `A` happened: the mass outside `A` is
+gone, and the rest is divided by the mass of `A`. An event is a set of outcomes. On a two-stage tree
+this is Bayes. In Lean:
+:::
+
+:::de
+Was von einer Verteilung bleibt, wenn man weiß, dass ein Ereignis `A` eingetreten ist: Die Masse
+außerhalb von `A` ist weg, und der Rest wird durch die Masse von `A` geteilt. Ein Ereignis ist eine
+Menge von Ergebnissen. An einem zweistufigen Baum ist das Bayes. In Lean:
+:::
+
+```
+def DiscreteMeasure.prob (μ : DiscreteMeasure α) (A : Set α) : ℝ≥0∞ :=
+  ∑' a, if a ∈ A then μ a else 0
+
+def cond (μ : DiscreteMeasure α) (A : Set α) : DiscreteMeasure α :=
+  ⟨fun a => (if a ∈ A then μ a else 0) / μ.prob A⟩
+```
+::::
+
 :::en
 *A draft.* What is left of a distribution when you know that an event `A` happened: the mass outside
 `A` is gone, and the rest is divided by the mass of `A`. An event is a set of outcomes, `A : Set α`;

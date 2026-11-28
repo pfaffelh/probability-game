@@ -12,6 +12,26 @@ number := false
 file := "Unit-Interval"
 %%%
 
+::::hint (anchor := "intro")
+:::en
+Probabilities are numbers in `I` = $`[0, 1]`. `↑p` is $`p` as a mass, and `σ p` is $`1 - p`, again
+in `I`. This world proves the rules for them that the coins will need. In Lean:
+:::
+
+:::de
+Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`. `↑p` ist $`p` als Masse, und `σ p` ist $`1 - p`,
+wieder in `I`. Diese Welt beweist die Regeln für sie, die die Münzen brauchen. In Lean:
+:::
+
+```
+-- I
+abbrev unitInterval : Set ℝ := Set.Icc 0 1
+-- σ
+def unitInterval.symm : I → I :=
+  fun t => ⟨1 - t, …⟩
+```
+::::
+
 :::en
 Probabilities are numbers in `I` = $`[0, 1]`. A coin computes with them: `↑p` is $`p` as a mass in
 `ℝ≥0∞`, `(p : ℝ)` the same number as a real number, and `σ p` is $`1 - p`, again in `I`. This world

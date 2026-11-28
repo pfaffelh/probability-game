@@ -10,6 +10,26 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+Throw until the first `true`: `geom p` is the number of `false` before it. Its masses, its total
+mass one, and that it has no memory. In Lean:
+:::
+
+:::de
+Wirf bis zum ersten `true`: `geom p` ist die Anzahl der `false` davor. Ihre Massen, ihre Gesamtmasse
+eins, und dass sie kein Gedächtnis hat. In Lean:
+:::
+
+```
+def geomMass (p : I) : ℕ → ℝ≥0∞
+  | 0 => ↑p
+  | k + 1 => ↑(σ p) * geomMass p k
+
+def geom (p : I) : DiscreteMeasure ℕ := ⟨geomMass p⟩
+```
+::::
+
 :::en
 How long until the first `true`? A coin that is thrown again while it shows `false`: the second stage of *Multi-Stage Experiments*, again and again. The geometric distribution: its masses step by step, its formula, its lack of memory, and the `do` block that waits. In Lean only.
 :::

@@ -10,6 +10,26 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+One ticket out of $`0, \dots, n`, each with the same chance: `unif n`. It is built as the tickets
+come in: the newest is taken with chance one in $`n + 2`, else the old draw stays. In Lean:
+:::
+
+:::de
+Ein Los aus $`0, \dots, n`, jedes mit derselben Chance: `unif n`. Es wird gebaut, während die Lose
+ankommen: Das neueste wird mit Chance eins zu $`n + 2` genommen, sonst bleibt der alte Zug. In Lean:
+:::
+
+```
+def unif : ℕ → DiscreteMeasure ℕ
+  | 0 => pure 0
+  | n + 1 => do
+    let X ← coin (frac 1 (n + 1))
+    bif X then pure (n + 1) else unif n
+```
+::::
+
 :::en
 *A draft.* Tickets numbered $`0, 1, \dots, n`, one of them drawn, each with the same chance
 $`1 / (n + 1)`: the uniform distribution `unif n`. It is built as the tickets come in: when ticket

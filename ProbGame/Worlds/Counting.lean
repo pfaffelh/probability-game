@@ -10,6 +10,27 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+Count the `true`: `Bool.toNat` turns them into numbers, and the number of `true` in $`n` throws is
+`binom p n`, built one throw after the other. In Lean:
+:::
+
+:::de
+Zähl die `true`: `Bool.toNat` macht Zahlen aus ihnen, und die Anzahl der `true` in $`n` Würfen ist
+`binom p n`, Wurf für Wurf gebaut. In Lean:
+:::
+
+```
+def binom (p : I) : ℕ → DiscreteMeasure ℕ
+  | 0 => pure 0
+  | n + 1 => do
+    let X ← coin p
+    let Y ← binom p n
+    pure (X.toNat + Y)
+```
+::::
+
 :::en
 From coins to numbers: the gate *toNat* makes `false` into $`0` and `true` into $`1`, and *plus*
 adds numbers (on blue wires). Count how many of $`n` coins show `true`: that number has the *binomial

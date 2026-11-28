@@ -10,6 +10,30 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+An urn with $`w` white and $`b` black balls, drawn one after the other without putting them back.
+The chance of white is `frac w b`; the number of white balls drawn is `hyper w b n`. In Lean:
+:::
+
+:::de
+Eine Urne mit $`w` weißen und $`b` schwarzen Kugeln, eine nach der anderen gezogen, ohne
+Zurücklegen. Die Chance für Weiß ist `frac w b`; die Anzahl der gezogenen weißen Kugeln ist
+`hyper w b n`. In Lean:
+:::
+
+```
+def frac (w b : ℕ) : I := ⟨w / (w + b), …⟩
+
+def hyper : ℕ → ℕ → ℕ → DiscreteMeasure ℕ
+  | _, _, 0 => pure 0
+  | w, b, n + 1 => do
+      let X ← coin (frac w b)
+      bif X then (do let Y ← hyper (w - 1) b n; pure (1 + Y))
+      else hyper w (b - 1) n
+```
+::::
+
 :::en
 An urn with white and black balls; balls are drawn one after the other, without putting them back. The hypergeometric distribution, the number of white balls drawn, as a `do` block that draws ball by ball: each draw is a stage (as in *Multi-Stage Experiments*), its chance depending on what was drawn before. At the end, a balance (as in *Balance*): the second ball. In Lean only.
 :::

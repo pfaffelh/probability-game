@@ -5067,6 +5067,15 @@
     let moved = false
     const place = ev => {
       if (moved || (ev?.target instanceof Node && card.contains(ev.target))) return
+      // (the text of a world, before its first level: the whole screen)
+      card.classList.toggle('pg-tip-full', !!steps[i].full)
+      overlay.classList.toggle('pg-tip-overlay-full', !!steps[i].full)
+      if (steps[i].full) {
+        strip.remove(); if (card.parentNode !== overlay) overlay.append(card)
+        card.classList.remove('pg-tip-in-strip'); card.style.left = card.style.top = card.style.maxHeight = card.style.maxWidth = ''
+        spot.hidden = tail.hidden = true
+        return
+      }
       const a = steps[i].anchor?.(), has = shown(a)
       // (a tip in the proof, at an item, the gap or the statement: right at it, on a phone too)
       const near = has && !!a.closest('.pg-proof')
@@ -5122,7 +5131,7 @@
     }
     // (a bubble beside its thing can be moved, by its title bar: it then stays where it was put, until Next)
     top.addEventListener('pointerdown', ev => {
-      if (ev.button !== 0 || x.contains(ev.target) || card.parentNode === strip) return
+      if (ev.button !== 0 || x.contains(ev.target) || card.parentNode === strip || card.classList.contains('pg-tip-full')) return
       ev.preventDefault()
       const r = card.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top
       top.setPointerCapture(ev.pointerId)
@@ -5265,6 +5274,9 @@
     const HINT_AT = { output: '.pg-coutput', input: '.pg-cinput' }
     const hintText = h => clone([...h.children])
     const worldHint = () => world.querySelector(':scope > .pg-hint[data-at="world"]')
+    // (`:::hint (anchor := "intro")` of a world: its opening text, the first tip of its first level, on the whole screen)
+    const introHint = () => world.querySelector(':scope > .pg-hint[data-at="intro"]')
+    const introSteps = k => k === 0 && introHint() ? [{ head: worldTitle.textContent, nodes: hintText(introHint()), full: true }] : []
     // (`move:not`: at the move or building block not, in place of its card)
     // (hints in the proof: at an item, `item:rfl`; at the gap to fill, `gap`; at the keys, `keys`; at the statement, `statement`)
     // (and `lean`: a tip of the proof at nothing, in the middle)
@@ -5335,7 +5347,8 @@
     // Tips still shows them)
     const quiet = k => !!roots[k].querySelector(':scope > .pg-text > .pg-hint[data-at="none"]')
     const pointing = k => levels[k] instanceof LeanOnly && !(k === 0 && worldHint()) && proofTip(k, true).some(s => s.anchor)
-    const showBoardTip = k => quiet(k) || pointing(k) || once(`${levels[k].key}:tip`, mark => tipBox(tr('Tip'), boardTip(k, k === 0, true), mark))
+    const showBoardTip = k => (quiet(k) || pointing(k)) ? (introSteps(k).length && once(`${levels[k].key}:intro`, mark => tipBox(tr('Tip'), introSteps(k), mark)))
+      : once(`${levels[k].key}:tip`, mark => tipBox(tr('Tip'), [...introSteps(k), ...boardTip(k, k === 0, true)], mark))
     const showProofTip = k => (quiet(k) && (levels[k] instanceof LeanOnly || !proofTip(k, true).some(s => s.anchor))) || once(`${levels[k].key}:proof-tip`, mark => tipBox(tr('Tip'), proofTip(k, true), mark))
 
     // the tool bar
@@ -5374,9 +5387,9 @@
     lean.addEventListener('click', () => { leanOpen = !leanOpen; try { localStorage.setItem('pg:lean', leanOpen ? '1' : '0') } catch {}; refresh() })
     // (the button Tips: the same tips as those that came by themselves; in a level without any, the
     // text of the level)
-    const sameTips = k => view() !== 'proof' ? (quiet(k) ? [] : boardTip(k, k === 0, true))
-      : [...(levels[k] instanceof LeanOnly ? (quiet(k) ? [] : [...(pointing(k) ? [] : boardTip(k, k === 0, true)), ...proofTip(k, true)]) : proofTip(k, true)), ...afterTipsNow(k)]
-    const allTips = k => view() !== 'proof' ? boardTip(k, true) : levels[k] instanceof LeanOnly ? [...boardTip(k, true), ...proofTip(k)] : proofTip(k)
+    const sameTips = k => [...(view() !== 'proof' || levels[k] instanceof LeanOnly ? introSteps(k) : []), ...(view() !== 'proof' ? (quiet(k) ? [] : boardTip(k, k === 0, true))
+      : [...(levels[k] instanceof LeanOnly ? (quiet(k) ? [] : [...(pointing(k) ? [] : boardTip(k, k === 0, true)), ...proofTip(k, true)]) : proofTip(k, true)), ...afterTipsNow(k)])]
+    const allTips = k => [...introSteps(k), ...(view() !== 'proof' ? boardTip(k, true) : levels[k] instanceof LeanOnly ? [...boardTip(k, true), ...proofTip(k)] : proofTip(k))]
     tips.addEventListener('click', () => { const t = sameTips(current).filter(s => s.nodes.length); tipBox(tr('Tips'), t.length ? t : allTips(current)) })
     tabBoard.addEventListener('click', () => setView('board'))
     tabLean.addEventListener('click', () => { if (levels[current].solved) setView('proof') })

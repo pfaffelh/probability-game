@@ -11,6 +11,28 @@ htmlSplit := .never
 number := false
 %%%
 
+::::hint (anchor := "intro")
+:::en
+A distribution puts a mass on every point: a `DiscreteMeasure α` gives every `a : α` a mass `μ a`
+in `ℝ≥0∞`. With `[Prob μ]` the masses add up to one. First on `Bool`: two masses, at `true` and at
+`false`, and moves `μ.map f` that carry them along. In Lean:
+:::
+
+:::de
+Eine Verteilung legt auf jeden Punkt eine Masse: Ein `DiscreteMeasure α` gibt jedem `a : α` eine
+Masse `μ a` in `ℝ≥0∞`. Mit `[Prob μ]` ergeben die Massen zusammen eins. Zuerst auf `Bool`: zwei
+Massen, bei `true` und bei `false`, und Züge `μ.map f`, die sie mitnehmen. In Lean:
+:::
+
+```
+structure DiscreteMeasure (α : Type) where
+  weight : α → ℝ≥0∞
+
+class Prob (μ : DiscreteMeasure α) : Prop where
+  hasSum : HasSum μ.weight 1
+```
+::::
+
 :::en
 A distribution on `Bool` is, in Lean, `μ : DiscreteMeasure Bool`: it gives each of the two points its
 *mass*, `μ true` and `μ false`, the heights of its two bars. `[Prob μ]` says that the two masses add

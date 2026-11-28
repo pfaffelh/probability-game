@@ -12,6 +12,25 @@ number := false
 file := "ENNReal"
 %%%
 
+::::hint (anchor := "intro")
+:::en
+Measures in Lean take values in $`[0, \infty]` ≡ `ℝ≥0∞`. This has the advantage that summability in
+`ℝ≥0∞` always holds. The downside is that some calculations need dummy results. E.g., we have
+$`a - b = 0` for $`b > a`, because the result must be of type `ℝ≥0∞`. In Lean:
+:::
+
+:::de
+Maße nehmen in Lean Werte in $`[0, \infty]` ≡ `ℝ≥0∞` an. Das hat den Vorteil, dass Summierbarkeit in
+`ℝ≥0∞` immer gilt. Der Nachteil ist, dass manche Rechnungen Ersatzergebnisse brauchen. Zum Beispiel
+ist $`a - b = 0` für $`b > a`, weil das Ergebnis vom Typ `ℝ≥0∞` sein muss. In Lean:
+:::
+
+```
+-- written ℝ≥0∞: [0, ∞), and ∞ on top
+def ENNReal := WithTop ℝ≥0
+```
+::::
+
 :::en
 Masses are numbers in $`[0, \infty]`, in Lean `ℝ≥0∞` (`ENNReal`): never negative, and $`\infty` is
 one of them. Most rules are those of the numbers you know. Two are different: taking away stops at

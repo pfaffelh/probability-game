@@ -10,6 +10,27 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+A distribution on `Bool` is a coin: `coin p` has mass $`p` at `true` and $`1 - p` at `false`, and
+every distribution on `Bool` is one. Here you compute concretely: the masses of circuits with coins,
+`do` blocks, and the simplifier. In Lean:
+:::
+
+:::de
+Eine Verteilung auf `Bool` ist eine Münze: `coin p` hat Masse $`p` bei `true` und $`1 - p` bei
+`false`, und jede Verteilung auf `Bool` ist eine. Hier wird konkret gerechnet: die Massen von
+Schaltungen mit Münzen, `do`-Blöcke und der Simplifier. In Lean:
+:::
+
+```
+def coin (p : I) : DiscreteMeasure Bool where
+  weight := fun
+    | true => ↑p
+    | false => ↑(σ p)
+```
+::::
+
 :::en
 Every distribution on `Bool` is a coin: `μ = coin p` with `p = μ true` (`eq_coin`, early in this
 world). So from here on the game computes concretely, with the masses $`p` and $`1 - p` of coins.

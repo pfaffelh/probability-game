@@ -12,14 +12,26 @@ file := "Circuits"
 number := false
 %%%
 
-::::hint (anchor := "world")
+::::hint (anchor := "intro")
 :::en
-This introductory world teaches you about Boolean variables: `true` and `false`.
+The simplest random experiments can be a success or a failure. The generic type with two elements
+is `Bool`, so we study its basics first. We will learn about `!` (not), `&&` (∧), `||` (∨), `^^`
+(xor), the map `not`, and that there are exactly four maps `Bool → Bool`. In Lean, `Bool` is
+defined by its two elements:
 :::
 
 :::de
-Diese Einführungswelt bringt dir Boolesche Variablen bei: `true` und `false`.
+Die einfachsten Zufallsexperimente gehen gut oder schief: Erfolg oder Misserfolg. Der allgemeine Typ
+mit zwei Elementen ist `Bool`, deshalb lernen wir zuerst seine Grundlagen. Wir lernen `!` (nicht),
+`&&` (∧), `||` (∨), `^^` (xor), die Abbildung `not` kennen, und dass es genau vier Abbildungen
+`Bool → Bool` gibt. In Lean ist `Bool` durch seine zwei Elemente definiert:
 :::
+
+```
+inductive Bool : Type where
+  | false : Bool
+  | true : Bool
+```
 ::::
 
 :::en

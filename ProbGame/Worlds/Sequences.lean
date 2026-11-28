@@ -10,6 +10,23 @@ open ProbGame
 htmlSplit := .never
 %%%
 
+::::hint (anchor := "intro")
+:::en
+$`n` throws as a list. Its mass depends only on how many `true` and `false` it has, and `binom p n`
+counts the `true` in it. In Lean:
+:::
+
+:::de
+$`n` Würfe als Liste. Ihre Masse hängt nur davon ab, wie viele `true` und `false` sie hat, und
+`binom p n` zählt die `true` darin. In Lean:
+:::
+
+```
+def iidSequence (n : ℕ) (μ : DiscreteMeasure α) : DiscreteMeasure (List α) :=
+  sequence (List.replicate n μ)
+```
+::::
+
 :::en
 Throwing $`n` coins one after the other gives a list of $`n` outcomes: `iidSequence n (coin p)`, a distribution on lists (independent, identically distributed). The mass of a list depends only on how many `true` and how many `false` it has. The boss: `binom p n` is the number of `true` in it. In Lean only.
 :::
