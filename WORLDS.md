@@ -193,19 +193,19 @@ back: a balance.
 
 **Open.** No board. The general mass (with binomial coefficients) is not there.
 
-## Draft: Conditioning (9 levels; von Neumann before Bayes; memoryless as `cond` in Geometric 11)
+## Draft: Conditioning (8 levels; on sets and finite spaces)
 
-**Goal.** What is left of a distribution when an event `A` (a test `A : α → Bool`) happened:
-`cond μ A`, the mass on `A` divided by the mass of `A`, `(μ.map A) true`. On a two-stage tree: Bayes.
+**Goal.** `cond μ A`, `μ` conditioned on an event `A : Set α`: `(if a ∈ A then μ a else 0) / μ.prob A`,
+with `μ.prob A = ∑' a, if a ∈ A then μ a else 0` (`prob_def`; on a `Fintype` a finite sum,
+`prob_fintype`). Boss: Bayes on the two-stage tree.
 
-**Path.** The definition (`cond_apply`, by `rfl`); outside the event (`ENNReal.zero_div`); on the
-event that always happens (`div_one`); on itself (`ENNReal.div_self`), surely `true`; the product rule
-(`ENNReal.div_mul_cancel`); the tree `tree p q r` and its second stage (`tree_snd`, by `map_bind`,
-`bind_true`). Boss: Bayes, `p q / (p q + (1 − p) r)`.
-
-**Open.** `tree_tt` (the path true, true) is a rule in the draft: its proof needs sums over pairs.
-Conditioning as rejection (`μ|A = do let x ← μ; if A x then pure x else μ|A`) is proved for `A = id`
-only, outside the game. No board yet.
+**Path.** The definition (`cond_apply`); outside the event (`ite_eq_right`); `cond μ univ = μ`
+(`prob_univ`); again a distribution on a finite space (`ENNReal.sum_div`, `ENNReal.div_self`); the
+product rule; the tree, `(tree p q r).prob {z | z.2 = true}` as four summands (`Fintype.sum_prod_type`,
+`simp` decides membership); von Neumann on `{z | z.1 ≠ z.2}`; Bayes. The game's simp knows
+`Set.mem_ofPred_eq`, `reduceIte` and a few Bool facts from here on; the rules' context opens
+`Classical` for `if a ∈ A`. Memoryless (`cond (geom p) {j | n ≤ j}`, Geometric 11) and rejection
+(`cond (unif (k + m + 1)) {i | i ≤ k + m}`, Uniform 7) use it.
 
 ## Draft: Uniform (7 levels; after Hypergeometric)
 

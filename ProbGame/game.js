@@ -539,6 +539,22 @@
       localStorage.setItem('pg:moved:2026-11-29ab', '1')
     }
   } catch {}
+  // (since 2026-11-29: Conditioning on sets and finite spaces; its levels on Bool (conditioned on true) gone)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29ac')) {
+      const TO = [0, 1, 2, null, null, 4, 5, 6, 7]
+      const re = /^pg:(\/[^/]+\/)Conditioning\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const j = TO[Number(m[2])]
+        moved.push([k, j === null || j === undefined ? null : `pg:${m[1]}Conditioning/:${j}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29ac', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3519,7 +3535,7 @@
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
     'Nat.cast_one', 'Nat.add_sub_cancel', 'ENNReal.tsum_geometric', 'coin_bind_apply', 'pure_self', 'pure_zero_succ', 'shift_succ', 'shift_zero',
     'zero_add', 'add_zero', 'mul_one', 'one_mul', 'mul_zero', 'zero_mul', 'Bool.true_and', 'Bool.false_and', 'Bool.true_or', 'Bool.false_or',
-    'tsum_bool', 'tsub_zero', 'mass_zero']
+    'tsum_bool', 'tsub_zero', 'mass_zero', 'Set.mem_ofPred_eq', 'Bool.false_eq_true', 'Bool.true_eq_false', 'ne_eq', 'not_false_eq_true', 'reduceIte']
   const SIMP_ALWAYS = ['Function.comp_apply', 'id_eq', 'Nat.bodd_succ']
   const SIMP = new Set([...SIMP_ITEMS, ...SIMP_ALWAYS])
   // the head of a level's lemma: `@[simp] theorem` for a lemma that later goes into the game's simp
@@ -3707,20 +3723,29 @@
     "unif_apply": "theorem unif_apply (k m : ℕ) : (unif (k + m)) k = ↑(frac 1 (k + m))",
     "tree_tf": "theorem tree_tf (p q r : I) : (tree p q r) (true, false) = ↑p * ↑(σ q)",
     "tree_ft": "theorem tree_ft (p q r : I) : (tree p q r) (false, true) = ↑(σ p) * ↑r",
-    "le_add_true": "theorem le_add_true (n k : ℕ) : decide (n ≤ n + k) = true",
+    "mem_ge": "theorem mem_ge (n k : ℕ) : n + k ∈ {j | n ≤ j}",
+    "mem_le": "theorem mem_le (k m : ℕ) : k ∈ {i | i ≤ k + m}",
+    "prob_def": "theorem prob_def {α : Type} (μ : DiscreteMeasure α) (A : Set α) : μ.prob A = ∑' (a : α), if a ∈ A then μ a else 0",
+    "prob_fintype": "theorem prob_fintype {α : Type} [Fintype α] (μ : DiscreteMeasure α) (A : Set α) : μ.prob A = ∑ a, if a ∈ A then μ a else 0",
+    "prob_univ": "theorem prob_univ {α : Type} (μ : DiscreteMeasure α) [Prob μ] : μ.prob Set.univ = 1",
+    "ite_eq_left": "theorem ite_eq_left {c : Prop} {h : Decidable c} (hc : c) {α : Sort u} {t e : α} : (if c then t else e) = t",
+    "ite_eq_right": "theorem ite_eq_right {c : Prop} {h : Decidable c} (hnc : ¬c) {α : Sort u} {t e : α} : (if c then t else e) = e",
+    "Set.mem_univ": "theorem Set.mem_univ {α : Type u} (x : α) : x ∈ Set.univ",
+    "ENNReal.sum_div": "theorem ENNReal.sum_div {α : Type u_1} {s : Finset α} {f : α → ℝ≥0∞} (a : ℝ≥0∞) : (∑ i ∈ s, f i) / a = ∑ i ∈ s, f i / a",
+    "Fintype.sum_prod_type": "theorem Fintype.sum_prod_type {γ : Type u_3} {α₁ : Type u_4} {α₂ : Type u_5} [Fintype α₁] [Fintype α₂] [AddCommMonoid γ] (f : α₁ × α₂ → γ) : ∑ x, f x = ∑ x, ∑ y, f (x, y)",
     "mass_mul_div": "theorem mass_mul_div (p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a",
     "mass_pow": "theorem mass_pow (p : I) (n : ℕ) : ↑(p ^ n) = ↑p ^ n",
     "pow_ne_zero": "theorem pow_ne_zero {M₀ : Type u_1} [MonoidWithZero M₀] {a : M₀} [IsReduced M₀] (n : ℕ) (h : a ≠ 0) : a ^ n ≠ 0",
-    "geom_tail": "theorem geom_tail (p : I) (h : p ≠ 0) (n : ℕ) : ((geom p).map fun j => decide (n ≤ j)) true = ↑(σ p) ^ n",
-    "unif_tail": "theorem unif_tail (n : ℕ) : ((unif (n + 1)).map fun i => decide (i ≤ n)) true = ↑(σ (frac 1 (n + 1)))",
+    "geom_tail": "theorem geom_tail (p : I) (h : p ≠ 0) (n : ℕ) : (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n",
+    "unif_tail": "theorem unif_tail (n : ℕ) : (unif (n + 1)).prob {i | i ≤ n} = ↑(σ (frac 1 (n + 1)))",
     "symm_frac_ne_zero": "theorem symm_frac_ne_zero (n : ℕ) : σ (frac 1 (n + 1)) ≠ 0",
-    "cond_apply": "theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : α → Bool) (a : α) : (cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true",
+    "cond_apply": "theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) : (cond μ A) a = (if a ∈ A then μ a else 0) / μ.prob A",
     "ENNReal.zero_div": "theorem ENNReal.zero_div {a : ℝ≥0∞} : 0 / a = 0",
     "div_one": "theorem div_one {G : Type u_3} [DivInvOneMonoid G] (a : G) : a / 1 = a",
     "ENNReal.div_self": "theorem ENNReal.div_self {a : ℝ≥0∞} (h0 : a ≠ 0) (hI : a ≠ ∞) : a / a = 1",
     "ENNReal.div_mul_cancel": "theorem ENNReal.div_mul_cancel {a b : ℝ≥0∞} (ha₀ : a ≠ 0) (ha : a ≠ ∞) : b / a * a = b",
     "tree_def": "theorem tree_def (p q r : I) : tree p q r = do let x ← coin p; let y ← bif x then coin q else coin r; pure (x, y)",
-    "tree_snd": "theorem tree_snd (p q r : I) : ((tree p q r).map fun z => z.2) true = ↑p * ↑q + ↑(σ p) * ↑r",
+    "tree_snd": "theorem tree_snd (p q r : I) : (tree p q r).prob {z | z.2 = true} = ↑p * ↑q + ↑(σ p) * ↑r",
     "tree_tt": "theorem tree_tt (p q r : I) : (tree p q r) (true, true) = ↑p * ↑q",
     "add_symm_real": "theorem add_symm_real (p : I) : ↑p + ↑(σ p) = 1",
     "real_nonneg": "theorem real_nonneg (p : I) : 0 ≤ ↑p",
@@ -3984,20 +4009,29 @@
     { name: 'unif_apply', kind: 'lemma', sig: 'unif (k + m) k = ↑(frac 1 (k + m))', en: 'Proved by you in Uniform: every ticket has the same chance.', de: 'Von dir bewiesen in „Gleichverteilung“: jedes Los hat dieselbe Chance.' },
     { name: 'tree_tf', kind: 'rule', sig: 'tree p q r (true, false) = ↑p * ↑(σ q)', en: 'The path true, false of the tree.', de: 'Der Pfad true, false des Baums.' },
     { name: 'tree_ft', kind: 'rule', sig: 'tree p q r (false, true) = ↑(σ p) * ↑r', en: 'The path false, true of the tree.', de: 'Der Pfad false, true des Baums.' },
-    { name: 'le_add_true', kind: 'rule', sig: 'decide (n ≤ n + k) = true', en: 'n ≤ n + k, as a test.', de: 'n ≤ n + k, als Test.' },
+    { name: 'mem_ge', kind: 'rule', sig: 'n + k ∈ {j | n ≤ j}', en: 'n + k is at least n.', de: 'n + k ist mindestens n.' },
+    { name: 'mem_le', kind: 'rule', sig: 'k ∈ {i | i ≤ k + m}', en: 'k is at most k + m.', de: 'k ist höchstens k + m.' },
+    { name: 'prob_def', kind: 'rule', sig: 'μ.prob A = ∑\' a, if a ∈ A then μ a else 0', en: 'The mass of an event: the sum of the masses of its points.', de: 'Die Masse eines Ereignisses: die Summe der Massen seiner Punkte.' },
+    { name: 'prob_fintype', kind: 'rule', sig: 'μ.prob A = ∑ a, if a ∈ A then μ a else 0', en: 'On a finite space, the mass of an event is a finite sum.', de: 'Auf einem endlichen Raum ist die Masse eines Ereignisses eine endliche Summe.' },
+    { name: 'prob_univ', kind: 'rule', sig: '[Prob μ] → μ.prob Set.univ = 1', en: 'Everything has the whole mass.', de: 'Alles hat die ganze Masse.' },
+    { name: 'ite_eq_left', kind: 'rule', sig: 'c → (if c then t else e) = t', en: 'if, when the condition holds.', de: 'if, wenn die Bedingung gilt.' },
+    { name: 'ite_eq_right', kind: 'rule', sig: '¬c → (if c then t else e) = e', en: 'if, when the condition does not hold.', de: 'if, wenn die Bedingung nicht gilt.' },
+    { name: 'Set.mem_univ', kind: 'rule', sig: 'a ∈ Set.univ', en: 'Every point is in everything.', de: 'Jeder Punkt liegt in allem.' },
+    { name: 'ENNReal.sum_div', kind: 'rule', sig: '(∑ i, f i) / a = ∑ i, f i / a', en: 'A sum divided: each summand divided.', de: 'Eine Summe geteilt: jeder Summand geteilt.' },
+    { name: 'Fintype.sum_prod_type', kind: 'rule', sig: '∑ z, f z = ∑ x, ∑ y, f (x, y)', en: 'A sum over pairs: over the first, then the second.', de: 'Eine Summe über Paare: über das erste, dann das zweite.' },
     { name: 'mass_mul_div', kind: 'rule', sig: 'p ≠ 0 → ↑p * a / ↑p = a', en: 'A mass, taken and divided away again.', de: 'Eine Masse, genommen und wieder weggeteilt.' },
     { name: 'mass_pow', kind: 'rule', sig: '↑(p ^ n) = ↑p ^ n', en: 'The mass of a power.', de: 'Die Masse einer Potenz.' },
     { name: 'pow_ne_zero', kind: 'rule', sig: 'pow_ne_zero n : a ≠ 0 → a ^ n ≠ 0', en: 'A power of a number that is not 0 is not 0.', de: 'Eine Potenz einer Zahl, die nicht 0 ist, ist nicht 0.' },
-    { name: 'geom_tail', kind: 'rule', sig: 'p ≠ 0 → ((geom p).map (fun j => decide (n ≤ j))) true = ↑(σ p) ^ n', en: 'Waiting at least n throws: the first n are false.', de: 'Mindestens n Würfe warten: Die ersten n sind false.' },
-    { name: 'unif_tail', kind: 'rule', sig: '((unif (n + 1)).map (fun i => decide (i ≤ n))) true = ↑(σ (frac 1 (n + 1)))', en: 'The tickets up to n: the new ticket not taken.', de: 'Die Lose bis n: das neue Los nicht genommen.' },
+    { name: 'geom_tail', kind: 'rule', sig: 'p ≠ 0 → (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n', en: 'Waiting at least n throws: the first n are false.', de: 'Mindestens n Würfe warten: Die ersten n sind false.' },
+    { name: 'unif_tail', kind: 'rule', sig: '(unif (n + 1)).prob {i | i ≤ n} = ↑(σ (frac 1 (n + 1)))', en: 'The tickets up to n: the new ticket not taken.', de: 'Die Lose bis n: das neue Los nicht genommen.' },
     { name: 'symm_frac_ne_zero', kind: 'rule', sig: 'σ (frac 1 (n + 1)) ≠ 0', en: 'The new ticket is not taken for sure.', de: 'Das neue Los wird nicht sicher genommen.' },
-    { name: 'cond_apply', kind: 'lemma', sig: '(cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true', en: 'Proved by you in Conditioning: the definition of conditioning.', de: 'Von dir bewiesen in „Bedingen“: die Definition des Bedingens.' },
+    { name: 'cond_apply', kind: 'lemma', sig: 'cond μ A a = (if a ∈ A then μ a else 0) / μ.prob A', en: 'Proved by you in Conditioning: the definition of conditioning.', de: 'Von dir bewiesen in „Bedingen“: die Definition des Bedingens.' },
     { name: 'ENNReal.zero_div', kind: 'rule', sig: '0 / a = 0', en: 'Zero divided.', de: 'Null geteilt.' },
     { name: 'div_one', kind: 'rule', sig: 'a / 1 = a', en: 'Divided by one.', de: 'Durch eins geteilt.' },
     { name: 'ENNReal.div_self', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → a / a = 1', en: 'A mass divided by itself.', de: 'Eine Masse durch sich selbst.' },
     { name: 'ENNReal.div_mul_cancel', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → b / a * a = b', en: 'Divided and multiplied back.', de: 'Geteilt und zurückmultipliziert.' },
     { name: 'tree_def', kind: 'rule', sig: 'tree p q r = do let x ← coin p; let y ← (bif x then coin q else coin r); pure (x, y)', en: 'The two-stage tree, written out.', de: 'Der zweistufige Baum, ausgeschrieben.' },
-    { name: 'tree_snd', kind: 'lemma', sig: '((tree p q r).map (fun z => z.2)) true = ↑p * ↑q + ↑(σ p) * ↑r', en: 'Proved by you in Conditioning: the second stage shows true.', de: 'Von dir bewiesen in „Bedingen“: Die zweite Stufe zeigt true.' },
+    { name: 'tree_snd', kind: 'lemma', sig: '(tree p q r).prob {z | z.2 = true} = ↑p * ↑q + ↑(σ p) * ↑r', en: 'Proved by you in Conditioning: the second stage shows true, in two ways.', de: 'Von dir bewiesen in „Bedingen“: Die zweite Stufe zeigt true, auf zwei Wegen.' },
     { name: 'tree_tt', kind: 'rule', sig: 'tree p q r (true, true) = ↑p * ↑q', en: 'The path true, true of the tree (a rule in the draft).', de: 'Der Pfad true, true des Baums (im Entwurf eine Regel).' },
     { name: 'add_symm_real', kind: 'lemma', sig: '(p : ℝ) + (σ p : I) = 1', en: 'Proved by you in Real Numbers: p + (1 - p) = 1, as real numbers.', de: 'Von dir bewiesen in „Reelle Zahlen“: p + (1 - p) = 1, als reelle Zahlen.' },
     { name: 'real_nonneg', kind: 'rule', sig: '0 ≤ (p : ℝ)', en: 'A number of [0, 1] is ≥ 0.', de: 'Eine Zahl aus [0, 1] ist ≥ 0.' },
@@ -5401,7 +5435,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels13:${path}`
+  const levelsKey = path => `pg:levels14:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

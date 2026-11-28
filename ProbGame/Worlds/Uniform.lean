@@ -193,7 +193,7 @@ rw [← add_assoc, unif_succ_apply, pure_below, ih, mul_zero, zero_add, frac_ste
 :::
 ::::
 
-::::leanonly (proof := "(k m : ℕ) : cond (unif (k + m + 1)) (fun i => decide (i ≤ k + m)) k = unif (k + m) k") (new := "unif_tail, symm_frac_ne_zero") (group := "chance.count") (uses := "cond_apply, le_add_true, Bool.cond_true, unif_succ_apply, pure_below, mul_zero, zero_add, unif_tail, mass_mul_div, symm_frac_ne_zero, Bool.cond_false, add_zero, rw")
+::::leanonly (proof := "(k m : ℕ) : cond (unif (k + m + 1)) {i | i ≤ k + m} k = unif (k + m) k") (new := "unif_tail, mem_le, symm_frac_ne_zero") (group := "chance.count") (uses := "cond_apply, ite_eq_left, mem_le, unif_succ_apply, pure_below, mul_zero, zero_add, unif_tail, mass_mul_div, symm_frac_ne_zero, add_zero, rw")
 :::en
 *Encore: throw the last ticket back.* Draw from $`0, \dots, n + 1`, and draw again when it is
 $`n + 1`. What you keep is `unif n`: rejecting keeps the draw uniform.
@@ -205,19 +205,19 @@ ist. Was du behältst, ist `unif n`: Verwerfen lässt den Zug gleichverteilt.
 :::
 
 :::proofen
-`cond_apply` and `le_add_true`, as for `geom` in *Geometric*. The mass of the tickets up to $`n` is the
-new rule `unif_tail : ((unif (n + 1)).map (fun i => decide (i ≤ n))) true = ↑(σ (frac 1 (n + 1)))`,
+`cond_apply`; `k` is in the event, `mem_le k m : k ∈ {i | i ≤ k + m}`, as for `geom` in *Geometric*. The mass of the tickets up to $`n` is the
+new rule `unif_tail : (unif (n + 1)).prob {i | i ≤ n} = ↑(σ (frac 1 (n + 1)))`,
 and that is not $`0`: `symm_frac_ne_zero`.
 :::
 
 :::proofde
-`cond_apply` und `le_add_true`, wie bei `geom` in *Geometrisch*. Die Masse der Lose bis $`n` ist die
-neue Regel `unif_tail : ((unif (n + 1)).map (fun i => decide (i ≤ n))) true = ↑(σ (frac 1 (n + 1)))`,
+`cond_apply`; `k` liegt im Ereignis, `mem_le k m : k ∈ {i | i ≤ k + m}`, wie bei `geom` in *Geometrisch*. Die Masse der Lose bis $`n` ist die
+neue Regel `unif_tail : (unif (n + 1)).prob {i | i ≤ n} = ↑(σ (frac 1 (n + 1)))`,
 und die ist nicht $`0`: `symm_frac_ne_zero`.
 :::
 :::solution
 ```
-rw [cond_apply, le_add_true, Bool.cond_true, unif_succ_apply, pure_below, mul_zero, zero_add, unif_tail, mass_mul_div _ (symm_frac_ne_zero _)]
+rw [cond_apply, ite_eq_left (mem_le k m), unif_succ_apply, pure_below, mul_zero, zero_add, unif_tail, mass_mul_div _ (symm_frac_ne_zero _)]
 ```
 :::
 ::::

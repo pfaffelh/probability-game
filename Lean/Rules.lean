@@ -682,14 +682,34 @@ theorem second_ball (w b : ℕ) :
 
 /-! ## Conditioning (a draft world) -/
 
-/-- `μ` conditioned on the event `A`, a test `A : α → Bool`: the mass of `μ` on `A`, divided by the
-mass of `A`, which is the mass at `true` after the move `A`. -/
-noncomputable def cond {α : Type} (μ : DiscreteMeasure α) (A : α → Bool) : DiscreteMeasure α :=
-  ⟨fun a => (bif A a then μ a else 0) / (μ.map A) true⟩
+open Classical in
+/-- The mass of an event `A`, a set of outcomes: the sum of the masses of its points. -/
+noncomputable def _root_.MeasureTheory.DiscreteMeasure.prob {α : Type} (μ : DiscreteMeasure α) (A : Set α) : ℝ≥0∞ :=
+  ∑' a, if a ∈ A then μ a else 0
 
+open Classical in
+/-- The mass of an event, by definition. -/
+theorem prob_def {α : Type} (μ : DiscreteMeasure α) (A : Set α) :
+    μ.prob A = ∑' a, if a ∈ A then μ a else 0 := rfl
+
+open Classical in
+/-- On a finite space the mass of an event is a finite sum. -/
+theorem prob_fintype {α : Type} [Fintype α] (μ : DiscreteMeasure α) (A : Set α) :
+    μ.prob A = ∑ a, if a ∈ A then μ a else 0 := tsum_fintype _
+
+/-- The whole space has the whole mass. -/
+theorem prob_univ {α : Type} (μ : DiscreteMeasure α) [Prob μ] : μ.prob Set.univ = 1 := by
+  rw [prob_def]; simp only [Set.mem_univ, ite_true]; exact Prob.total μ
+
+open Classical in
+/-- `μ` conditioned on the event `A`: the mass on `A`, divided by the mass of `A`. -/
+noncomputable def cond {α : Type} (μ : DiscreteMeasure α) (A : Set α) : DiscreteMeasure α :=
+  ⟨fun a => (if a ∈ A then μ a else 0) / μ.prob A⟩
+
+open Classical in
 /-- Conditioning, by definition. -/
-theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : α → Bool) (a : α) :
-    (cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true := rfl
+theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) :
+    cond μ A a = (if a ∈ A then μ a else 0) / μ.prob A := rfl
 
 /-- The two-stage tree: first `coin p`, then `coin q` after `true`, `coin r` after `false`. -/
 noncomputable def tree (p q r : I) : DiscreteMeasure (Bool × Bool) :=
@@ -699,8 +719,21 @@ noncomputable def tree (p q r : I) : DiscreteMeasure (Bool × Bool) :=
 theorem tree_def (p q r : I) :
     tree p q r = (do let x ← coin p; let y ← (bif x then coin q else coin r); pure (x, y)) := rfl
 
-/-- The path true, true of the tree. -/
 theorem tree_tt (p q r : I) : tree p q r (true, true) = (↑p * ↑q : ℝ≥0∞) := by
+  unfold tree
+  rw [bind_apply, Fintype.sum_bool]
+  simp only [Bool.cond_true, Bool.cond_false, coin_true, coin_false]
+  rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
+  simp [pure_apply, coin_true, coin_false]
+
+theorem tree_tf (p q r : I) : tree p q r (true, false) = (↑p * ↑(σ q) : ℝ≥0∞) := by
+  unfold tree
+  rw [bind_apply, Fintype.sum_bool]
+  simp only [Bool.cond_true, Bool.cond_false, coin_true, coin_false]
+  rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
+  simp [pure_apply, coin_true, coin_false]
+
+theorem tree_ft (p q r : I) : tree p q r (false, true) = (↑(σ p) * ↑r : ℝ≥0∞) := by
   unfold tree
   rw [bind_apply, Fintype.sum_bool]
   simp only [Bool.cond_true, Bool.cond_false, coin_true, coin_false]
@@ -709,11 +742,9 @@ theorem tree_tt (p q r : I) : tree p q r (true, true) = (↑p * ↑q : ℝ≥0�
 
 /-- The second stage shows true: the two ways. -/
 theorem tree_snd (p q r : I) :
-    ((tree p q r).map (fun z : Bool × Bool => z.2)) true = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞) := by
-  unfold tree
-  simp_rw [map_bind, map_pure, bind_pure]
-  rw [bind_true]
-  simp [coin_true, coin_false]
+    (tree p q r).prob {z | z.2 = true} = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞) := by
+  rw [prob_fintype, Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool]
+  simp only [Set.mem_ofPred_eq, ↓reduceIte, Bool.false_eq_true, tree_tt, tree_ft, add_zero]
 
 
 /-! ## Uniform (a draft world) -/
@@ -766,24 +797,11 @@ theorem unif_apply (k m : ℕ) : unif (k + m) k = ↑(frac 1 (k + m)) := by
 
 /-! ## Conditioning in the distributions -/
 
-/-- The path true, false of the tree. -/
-theorem tree_tf (p q r : I) : tree p q r (true, false) = (↑p * ↑(σ q) : ℝ≥0∞) := by
-  unfold tree
-  rw [bind_apply, Fintype.sum_bool]
-  simp only [Bool.cond_true, Bool.cond_false, coin_true, coin_false]
-  rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
-  simp [pure_apply, coin_true, coin_false]
+/-- `n + k` is at least `n`. -/
+theorem mem_ge (n k : ℕ) : n + k ∈ {j : ℕ | n ≤ j} := Nat.le_add_right n k
 
-/-- The path false, true of the tree. -/
-theorem tree_ft (p q r : I) : tree p q r (false, true) = (↑(σ p) * ↑r : ℝ≥0∞) := by
-  unfold tree
-  rw [bind_apply, Fintype.sum_bool]
-  simp only [Bool.cond_true, Bool.cond_false, coin_true, coin_false]
-  rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
-  simp [pure_apply, coin_true, coin_false]
-
-/-- `n ≤ n + k`, as a test. -/
-theorem le_add_true (n k : ℕ) : decide (n ≤ n + k) = true := decide_eq_true (Nat.le_add_right n k)
+/-- `k` is at most `k + m`. -/
+theorem mem_le (k m : ℕ) : k ∈ {i : ℕ | i ≤ k + m} := Nat.le_add_right k m
 
 /-- A mass, taken and divided away again. -/
 theorem mass_mul_div (p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a :=
@@ -795,8 +813,7 @@ theorem mass_pow (p : I) (n : ℕ) : (↑(p ^ n) : ℝ≥0∞) = ↑p ^ n := by
   | zero => rw [pow_zero, pow_zero, mass_one]
   | succ n ih => rw [pow_succ, pow_succ, mass_mul, ih]
 
-/-- Geometric: the first `true` comes at `n` or later, when the first `n` throws are `false`. -/
-theorem geom_tail (p : I) (h : p ≠ 0) (n : ℕ) :
+theorem geom_tail_map (p : I) (h : p ≠ 0) (n : ℕ) :
     ((geom p).map (fun j => decide (n ≤ j))) true = ↑(σ p) ^ n := by
   rw [MeasureTheory.DiscreteMeasure.map_apply_eq_tsum_mul]
   have e : ∀ a, geom p a * ({true} : Set Bool).indicator 1 (decide (n ≤ a)) = if n ≤ a then geom p a else 0 := by
@@ -821,11 +838,24 @@ theorem unif_le (n j : ℕ) : (unif n).map (fun i => decide (i ≤ n + j)) = pur
       · simp only [Bool.cond_true]; rw [map_pure]; simp
     rw [e, coin_unused]
 
+/-- The mass of an event is the mass at `true` after the test of it. -/
+theorem prob_eq_map {α : Type} (μ : DiscreteMeasure α) (A : Set α) [DecidablePred (· ∈ A)] :
+    μ.prob A = (μ.map (fun a => decide (a ∈ A))) true := by
+  rw [prob_def, MeasureTheory.DiscreteMeasure.map_apply_eq_tsum_mul]
+  congr 1; funext a
+  by_cases h : a ∈ A <;> simp [h, Set.indicator]
+
+/-- Geometric: the first `true` comes at `n` or later, when the first `n` throws are `false`. -/
+theorem geom_tail (p : I) (h : p ≠ 0) (n : ℕ) : (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n := by
+  rw [prob_eq_map]
+  exact geom_tail_map p h n
+
 /-- Uniform: the tickets up to `n`, when ticket `n + 1` is there too. -/
-theorem unif_tail (n : ℕ) :
-    ((unif (n + 1)).map (fun i => decide (i ≤ n))) true = ↑(σ (frac 1 (n + 1))) := by
+theorem unif_tail (n : ℕ) : (unif (n + 1)).prob {i | i ≤ n} = ↑(σ (frac 1 (n + 1))) := by
   have e := unif_le n 0
   rw [add_zero] at e
+  rw [prob_eq_map]
+  simp only [Set.mem_ofPred_eq]
   rw [unif_succ, map_bind, coin_bind_apply, Bool.cond_true, Bool.cond_false, map_pure, e]
   simp [pure_apply]
 
@@ -844,6 +874,8 @@ attribute [push_cast] mass_mul mass_zero mass_one symm_twice
 end ProbGame
 
 open ProbGame
+-- (an event is a set: `if a ∈ A` in its statements is decided classically, as in `cond`)
+open scoped Classical
 
 -- (the game's simp is simp only with a fixed list of rules: some of them are unused in a goal)
 set_option linter.unusedSimpArgs false

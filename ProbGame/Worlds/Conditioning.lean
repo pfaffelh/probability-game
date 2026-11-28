@@ -12,36 +12,39 @@ htmlSplit := .never
 
 :::en
 *A draft.* What is left of a distribution when you know that an event `A` happened: the mass outside
-`A` is gone, and the rest is divided by the mass of `A`. On a two-stage tree this is Bayes: from the
-result of the second stage back to the first.
+`A` is gone, and the rest is divided by the mass of `A`. An event is a set of outcomes, `A : Set α`;
+its mass is `μ.prob A`. On a two-stage tree this is Bayes: from the result of the second stage back
+to the first.
 :::
 
 :::de
 *Ein Entwurf.* Was von einer Verteilung bleibt, wenn man weiß, dass ein Ereignis `A` eingetreten ist:
-Die Masse außerhalb von `A` ist weg, und der Rest wird durch die Masse von `A` geteilt. An einem
-zweistufigen Baum ist das Bayes: vom Ergebnis der zweiten Stufe zurück zur ersten.
+Die Masse außerhalb von `A` ist weg, und der Rest wird durch die Masse von `A` geteilt. Ein Ereignis
+ist eine Menge von Ergebnissen, `A : Set α`; seine Masse ist `μ.prob A`. An einem zweistufigen Baum
+ist das Bayes: vom Ergebnis der zweiten Stufe zurück zur ersten.
 :::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) (A : Bool → Bool) (a : Bool) : (cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true") (lemma := "cond_apply") (uses := "rfl")
-::::hint (anchor := "word:cond")
+::::::leanonly (proof := "{α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) : cond μ A a = (if a ∈ A then μ a else 0) / μ.prob A") (lemma := "cond_apply") (new := "prob_def, Set.mem_ofPred_eq, Bool.false_eq_true, Bool.true_eq_false, ne_eq, not_false_eq_true, reduceIte") (uses := "rfl")
+:::::hint (anchor := "word:cond")
 :::en
-`cond μ A` is `μ` conditioned on the event `A`, a test `A : Bool → Bool`.
+`cond μ A` is `μ` conditioned on the event `A`, a set of outcomes.
 :::
 
 :::de
-`cond μ A` ist `μ` bedingt auf das Ereignis `A`, einen Test `A : Bool → Bool`.
+`cond μ A` ist `μ` bedingt auf das Ereignis `A`, eine Menge von Ergebnissen.
 :::
-::::
+:::::
 
 :::en
 *Knowing that `A` happened.* Keep the mass on `A`, and divide by the mass of `A`, so that the whole
-mass is one again. The mass of `A` is the mass at `true` after the move `A`: `(μ.map A) true`.
+mass is one again. The mass of `A` is `μ.prob A`, the sum of the masses of its points
+(`prob_def`).
 :::
 
 :::de
 *Wissen, dass `A` eingetreten ist.* Behalte die Masse auf `A`, und teile durch die Masse von `A`, damit
-die ganze Masse wieder eins ist. Die Masse von `A` ist die Masse bei `true` nach dem Zug `A`:
-`(μ.map A) true`.
+die ganze Masse wieder eins ist. Die Masse von `A` ist `μ.prob A`, die Summe der Massen seiner Punkte
+(`prob_def`).
 :::
 
 :::proofen
@@ -56,9 +59,9 @@ Das ist die Definition von `cond`. Dein Ergebnis wird das Lemma `cond_apply`.
 rfl
 ```
 :::
-:::::
+::::::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) (A : Bool → Bool) (a : Bool) (h : A a = false) : (cond μ A) a = ⟦0 ‖ 0, μ a, 1⟧") (new := "ENNReal.zero_div") (uses := "cond_apply, Bool.cond_false, ENNReal.zero_div, Bool.cond_true, rw")
+:::::leanonly (proof := "{α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) (h : a ∉ A) : cond μ A a = ⟦0 ‖ 0, μ a, 1⟧") (new := "ite_eq_left, ite_eq_right, ENNReal.zero_div") (uses := "cond_apply, ite_eq_right, ENNReal.zero_div, rw")
 ::::hint (anchor := "gap")
 :::en
 `a` is not in `A`. What is left of its mass?
@@ -78,115 +81,90 @@ rfl
 :::
 
 :::proofen
-`ENNReal.zero_div : 0 / a = 0`.
+`if c then t else e` is `t` when `c` holds, `ite_eq_left (h : c)`, and `e` when not,
+`ite_eq_right (h : ¬c)`. Here `h : a ∉ A`. Then `ENNReal.zero_div : 0 / a = 0`.
 :::
 
 :::proofde
-`ENNReal.zero_div : 0 / a = 0`.
+`if c then t else e` ist `t`, wenn `c` gilt, `ite_eq_left (h : c)`, und `e`, wenn nicht,
+`ite_eq_right (h : ¬c)`. Hier `h : a ∉ A`. Dann `ENNReal.zero_div : 0 / a = 0`.
 :::
 :::solution
 ```
-rw [cond_apply, h, Bool.cond_false, ENNReal.zero_div]
+rw [cond_apply, ite_eq_right h, ENNReal.zero_div]
 ```
 :::
 :::::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] : cond μ (fun _ => true) = μ") (new := "div_one") (uses := "cond_apply, map_true, Bool.cond_true, mass_total, div_one, Bool.cond_false, coin_total, ext, rw")
+::::leanonly (proof := "{α : Type} (μ : DiscreteMeasure α) [Prob μ] : cond μ Set.univ = μ") (new := "prob_univ, Set.mem_univ, div_one") (uses := "cond_apply, ite_eq_left, Set.mem_univ, prob_univ, div_one, ext, rw")
 :::en
-*Knowing nothing.* The event that always happens: conditioning on it changes nothing.
+*Knowing nothing.* The event that always happens, all outcomes, `Set.univ`: conditioning on it changes
+nothing.
 :::
 
 :::de
-*Nichts wissen.* Das Ereignis, das immer eintritt: Darauf zu bedingen ändert nichts.
+*Nichts wissen.* Das Ereignis, das immer eintritt, alle Ergebnisse, `Set.univ`: Darauf zu bedingen
+ändert nichts.
 :::
 
 :::proofen
-Compare the masses at every point (`ext a`). The mass of the event is the whole mass, `mass_total`,
-and `div_one : a / 1 = a`.
+Compare the masses at every point (`ext a`). `Set.mem_univ a : a ∈ Set.univ`, the mass of everything
+is one (`prob_univ`), and `div_one : a / 1 = a`.
 :::
 
 :::proofde
-Vergleiche die Massen an jedem Punkt (`ext a`). Die Masse des Ereignisses ist die ganze Masse,
-`mass_total`, und `div_one : a / 1 = a`.
+Vergleiche die Massen an jedem Punkt (`ext a`). `Set.mem_univ a : a ∈ Set.univ`, die Masse von allem
+ist eins (`prob_univ`), und `div_one : a / 1 = a`.
 :::
 :::solution
 ```
 ext a
-rw [cond_apply, map_true, Bool.cond_true, Bool.cond_true, Bool.cond_true, mass_total, div_one]
+rw [cond_apply, ite_eq_left (Set.mem_univ a), prob_univ, div_one]
 ```
-:::
-:::::
-
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (h : μ true ≠ 0) : (cond μ (fun x => x)) true = 1") (new := "ENNReal.div_self") (uses := "cond_apply, map_true, Bool.cond_true, Bool.cond_false, add_zero, ENNReal.div_self, mass_ne_top, zero_add, rw")
-:::en
-*Knowing it is `true`.* Conditioned on `true`, all the mass is at `true`.
-:::
-
-:::de
-*Wissen, dass es `true` ist.* Bedingt auf `true` liegt die ganze Masse bei `true`.
-:::
-
-:::proofen
-`ENNReal.div_self (h₀ : a ≠ 0) (h₁ : a ≠ ∞) : a / a = 1`; the first is the hypothesis `h`, the second
-is `mass_ne_top`.
-:::
-
-:::proofde
-`ENNReal.div_self (h₀ : a ≠ 0) (h₁ : a ≠ ∞) : a / a = 1`; das erste ist die Annahme `h`, das zweite
-`mass_ne_top`.
-:::
-:::solution
-```
-rw [cond_apply, map_true, Bool.cond_true, Bool.cond_false, add_zero, ENNReal.div_self h mass_ne_top]
-```
-:::
-:::::
-
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (h : μ true ≠ 0) : cond μ (fun x => x) = ⟦pure true ‖ pure true, pure false, μ⟧") (uses := "cond_apply, Bool.cond_false, ENNReal.zero_div, pure_false, Bool.cond_true, map_true, add_zero, ENNReal.div_self, mass_ne_top, pure_true, zero_add, cases, ext, rw")
-::::hint (anchor := "gap")
-:::en
-After conditioning on `true`: where is the mass?
-:::
-
-:::de
-Nach dem Bedingen auf `true`: Wo liegt die Masse?
 :::
 ::::
 
+::::leanonly (proof := "{α : Type} [Fintype α] (μ : DiscreteMeasure α) (A : Set α) (h₀ : μ.prob A ≠ 0) (h₁ : μ.prob A ≠ ∞) : ∑ a, cond μ A a = 1") (new := "prob_fintype, ENNReal.sum_div, ENNReal.div_self") (uses := "cond_apply, ENNReal.sum_div, prob_fintype, ENNReal.div_self, rw, simp_rw")
 :::en
-*Surely true.* Conditioned on `true`, the distribution is surely `true`.
+*Again a distribution.* On a finite space `α`, conditioned on `A`, the masses add up to one again,
+when the mass of `A` is neither `0` nor `∞`.
 :::
 
 :::de
-*Sicher true.* Bedingt auf `true` ist die Verteilung sicher `true`.
+*Wieder eine Verteilung.* Auf einem endlichen Raum `α`, bedingt auf `A`, ergeben die Massen zusammen
+wieder eins, wenn die Masse von `A` weder `0` noch `∞` ist.
 :::
 
 :::proofen
-Every point (`ext a`), both cases: at `false` the level before the last, at `true` the last.
+`cond_apply` under the sum: `simp_rw`. The same denominator in every summand: `ENNReal.sum_div :
+(∑ i, f i) / a = ∑ i, f i / a`, from right to left. What is left over is the mass of `A` on a finite
+space, `prob_fintype : μ.prob A = ∑ a, if a ∈ A then μ a else 0`. Then `ENNReal.div_self (h₀ : a ≠ 0)
+(h₁ : a ≠ ∞) : a / a = 1`.
 :::
 
 :::proofde
-Jeder Punkt (`ext a`), beide Fälle: bei `false` das vorletzte Level, bei `true` das letzte.
+`cond_apply` unter der Summe: `simp_rw`. Derselbe Nenner in jedem Summanden: `ENNReal.sum_div :
+(∑ i, f i) / a = ∑ i, f i / a`, von rechts nach links. Übrig bleibt die Masse von `A` auf einem
+endlichen Raum, `prob_fintype : μ.prob A = ∑ a, if a ∈ A then μ a else 0`. Dann `ENNReal.div_self
+(h₀ : a ≠ 0) (h₁ : a ≠ ∞) : a / a = 1`.
 :::
 :::solution
 ```
-ext a
-cases a
-rw [cond_apply, Bool.cond_false, ENNReal.zero_div, pure_false, Bool.cond_true]
-rw [cond_apply, map_true, Bool.cond_true, Bool.cond_false, add_zero, ENNReal.div_self h mass_ne_top, pure_true, Bool.cond_true]
+simp_rw [cond_apply]
+rw [← ENNReal.sum_div, ← prob_fintype, ENNReal.div_self h₀ h₁]
 ```
 :::
-:::::
+::::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) (A : Bool → Bool) (a : Bool) (h₀ : (μ.map A) true ≠ 0) (h₁ : (μ.map A) true ≠ ∞) : (cond μ A) a * (μ.map A) true = bif A a then μ a else 0") (new := "ENNReal.div_mul_cancel") (uses := "cond_apply, ENNReal.div_mul_cancel, rw")
+::::leanonly (proof := "{α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) (h : a ∈ A) (h₀ : μ.prob A ≠ 0) (h₁ : μ.prob A ≠ ∞) : cond μ A a * μ.prob A = μ a") (new := "ENNReal.div_mul_cancel") (uses := "cond_apply, ite_eq_left, ENNReal.div_mul_cancel, rw")
 :::en
-*The product rule.* The mass of `a` and `A` together is the mass of `a` given `A`, times the mass of `A`:
-$`P(\{a\} \cap A) = P(\{a\} \mid A) \, P(A)`.
+*The product rule.* For `a` in `A`: the mass of `a` is the mass of `a` given `A`, times the mass of
+`A`: $`P(\{a\}) = P(\{a\} \mid A) \, P(A)`.
 :::
 
 :::de
-*Die Produktregel.* Die Masse von `a` und `A` zusammen ist die Masse von `a` gegeben `A`, mal die Masse
-von `A`: $`P(\{a\} \cap A) = P(\{a\} \mid A) \, P(A)`.
+*Die Produktregel.* Für `a` in `A`: Die Masse von `a` ist die Masse von `a` gegeben `A`, mal die Masse
+von `A`: $`P(\{a\}) = P(\{a\} \mid A) \, P(A)`.
 :::
 
 :::proofen
@@ -198,43 +176,44 @@ von `A`: $`P(\{a\} \cap A) = P(\{a\} \mid A) \, P(A)`.
 :::
 :::solution
 ```
-rw [cond_apply, ENNReal.div_mul_cancel h₀ h₁]
+rw [cond_apply, ite_eq_left h, ENNReal.div_mul_cancel h₀ h₁]
 ```
 :::
-:::::
+::::
 
-:::::leanonly (proof := "(p q r : I) : ((tree p q r).map (fun z : Bool × Bool => z.2)) true = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞)") (lemma := "tree_snd") (new := "tree_def") (uses := "tree_def, map_bind, map_pure, bind_pure, bind_true, coin_true, coin_false, Bool.cond_true, Bool.cond_false, bind_map_left, pure_bind, coin_total, rw, simp_rw")
+::::leanonly (proof := "(p q r : I) : (tree p q r).prob {z | z.2 = true} = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞)") (lemma := "tree_snd") (new := "tree_def, tree_tt, tree_tf, tree_ft, Fintype.sum_prod_type") (uses := "prob_fintype, Fintype.sum_prod_type, Fintype.sum_bool, tree_tt, tree_ft, rw, simp")
 :::en
 *The tree.* First `coin p`; after `true` the coin `q`, after `false` the coin `r`. `tree p q r` is the
-distribution of both results, a pair. The second shows `true` in two ways.
+distribution of both results, a pair in `Bool × Bool`. The event: the second shows `true`.
 :::
 
 :::de
 *Der Baum.* Zuerst `coin p`; nach `true` die Münze `q`, nach `false` die Münze `r`. `tree p q r` ist die
-Verteilung beider Ergebnisse, ein Paar. Die zweite zeigt `true` auf zwei Wegen.
+Verteilung beider Ergebnisse, ein Paar in `Bool × Bool`. Das Ereignis: Die zweite zeigt `true`.
 :::
 
 :::proofen
-`tree_def` writes the tree out as a `do` block. The move `fun z => z.2` keeps the second result; it
-goes into the `do` block (`map_bind`, `map_pure`), and `bind_pure` takes away the last step. Then the
-two ways (`bind_true`). Your result becomes the lemma `tree_snd`.
+`Bool × Bool` is finite: `prob_fintype`, and the sum over pairs is a sum over the first and one over
+the second (`Fintype.sum_prod_type`), each over `Bool` (`Fintype.sum_bool`). Four summands; the rules
+`tree_tt : tree p q r (true, true) = ↑p * ↑q`, `tree_ft`, `tree_tf` give the paths, and `simp` decides
+which pairs are in the event. Your result becomes the lemma `tree_snd`.
 :::
 
 :::proofde
-`tree_def` schreibt den Baum als `do`-Block aus. Der Zug `fun z => z.2` behält das zweite Ergebnis; er
-wandert in den `do`-Block (`map_bind`, `map_pure`), und `bind_pure` nimmt den letzten Schritt weg.
-Dann die zwei Wege (`bind_true`). Dein Ergebnis wird das Lemma `tree_snd`.
+`Bool × Bool` ist endlich: `prob_fintype`, und die Summe über Paare ist eine Summe über das erste und
+eine über das zweite (`Fintype.sum_prod_type`), jede über `Bool` (`Fintype.sum_bool`). Vier Summanden;
+die Regeln `tree_tt : tree p q r (true, true) = ↑p * ↑q`, `tree_ft`, `tree_tf` geben die Pfade, und
+`simp` entscheidet, welche Paare im Ereignis liegen. Dein Ergebnis wird das Lemma `tree_snd`.
 :::
 :::solution
 ```
-rw [tree_def]
-simp_rw [map_bind, map_pure, bind_pure]
-rw [bind_true, coin_true, coin_false, Bool.cond_true, Bool.cond_false, coin_true, coin_true]
+rw [prob_fintype, Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool]
+simp [tree_tt, tree_ft]
 ```
 :::
-:::::
+::::
 
-::::leanonly (proof := "(p : I) : cond (tree p p p) (fun z => z.1 != z.2) (true, false) = cond (tree p p p) (fun z => z.1 != z.2) (false, true)") (new := "tree_tf, tree_ft") (uses := "cond_apply, tree_tf, tree_ft, mul_comm, rfl, rw")
+::::leanonly (proof := "(p : I) : cond (tree p p p) {z | z.1 ≠ z.2} (true, false) = cond (tree p p p) {z | z.1 ≠ z.2} (false, true)") (uses := "cond_apply, tree_tf, tree_ft, mul_comm, rw, simp")
 :::en
 *A fair coin from an unfair one.* Throw `coin p` twice (`tree p p p`), and keep only when the two
 throws differ. Then `true, false` is as likely as `false, true`, whatever $`p` is: the first throw
@@ -248,23 +227,23 @@ immer $`p` ist: Der erste Wurf ist eine faire Münze (von Neumann).
 :::
 
 :::proofen
-The new rules `tree_tf : tree p q r (true, false) = ↑p * ↑(σ q)` and `tree_ft : tree p q r (false,
-true) = ↑(σ p) * ↑r`. The tests `true != false` and `false != true` are both `true`: `rfl` sees it.
+`tree_tf : tree p q r (true, false) = ↑p * ↑(σ q)` and `tree_ft : tree p q r (false, true) = ↑(σ p) *
+↑r`; both pairs are in the event, and `simp` sees it.
 :::
 
 :::proofde
-Die neuen Regeln `tree_tf : tree p q r (true, false) = ↑p * ↑(σ q)` und `tree_ft : tree p q r (false,
-true) = ↑(σ p) * ↑r`. Die Tests `true != false` und `false != true` sind beide `true`: `rfl` sieht es.
+`tree_tf : tree p q r (true, false) = ↑p * ↑(σ q)` und `tree_ft : tree p q r (false, true) = ↑(σ p) *
+↑r`; beide Paare liegen im Ereignis, und `simp` sieht es.
 :::
 :::solution
 ```
 rw [cond_apply, cond_apply, tree_tf, tree_ft, mul_comm]
-rfl
+simp
 ```
 :::
 ::::
 
-:::::leanonly (proof := "(p q r : I) : (cond (tree p q r) (fun z => z.2)) (true, true) = (↑p * ↑q / (↑p * ↑q + ↑(σ p) * ↑r) : ℝ≥0∞)") (new := "tree_tt") (uses := "cond_apply, tree_snd, tree_tt, rfl, rw")
+::::leanonly (proof := "(p q r : I) : cond (tree p q r) {z | z.2 = true} (true, true) = (↑p * ↑q / (↑p * ↑q + ↑(σ p) * ↑r) : ℝ≥0∞)") (uses := "cond_apply, tree_snd, tree_tt, rw, simp")
 :::en
 *Boss: Bayes.* The second coin showed `true`. How likely is it now that the first showed `true` too?
 :::
@@ -275,18 +254,17 @@ erste `true` zeigte?
 :::
 
 :::proofen
-The new rule `tree_tt : tree p q r (true, true) = ↑p * ↑q`, the path true, true (in this draft a rule).
-With your `tree_snd` and `cond_apply`, what is left holds by computing.
+`cond_apply`, your `tree_snd`, and the path `tree_tt`; `simp` sees that `(true, true)` is in the event.
 :::
 
 :::proofde
-Die neue Regel `tree_tt : tree p q r (true, true) = ↑p * ↑q`, der Pfad true, true (in diesem Entwurf
-eine Regel). Mit deinem `tree_snd` und `cond_apply` gilt der Rest durch Rechnen.
+`cond_apply`, dein `tree_snd` und der Pfad `tree_tt`; `simp` sieht, dass `(true, true)` im Ereignis
+liegt.
 :::
 :::solution
 ```
 rw [cond_apply, tree_snd, tree_tt]
-rfl
+simp
 ```
 :::
-:::::
+::::
