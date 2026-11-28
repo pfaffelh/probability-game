@@ -443,6 +443,45 @@ rw [ENNReal.inv_mul_cancel (mass_ne_zero h) (mass_finite p)]
 :::
 :::::
 
+::::leanonly (proof := "(p : I) (hp : p ≠ 0) (h : σ p ≠ 0) (n k : ℕ) : cond (geom p) (fun j => decide (n ≤ j)) (n + k) = geom p k") (new := "geom_tail, le_add_true, mass_pow, mass_mul_div, pow_ne_zero") (group := "chance.count") (uses := "cond_apply, le_add_true, Bool.cond_true, geom_memoryless, geom_tail, mass_pow, mass_mul_div, pow_ne_zero, Bool.cond_false, rw")
+:::en
+*Without memory, conditioned.* You waited $`n` throws and saw no `true`. From now on, the wait is
+`geom p` again: the coin has forgotten the throws before.
+:::
+
+:::de
+*Ohne Gedächtnis, bedingt.* Du hast $`n` Würfe gewartet und kein `true` gesehen. Von jetzt an ist die
+Wartezeit wieder `geom p`: Die Münze hat die Würfe davor vergessen.
+:::
+
+:::proofen
+`cond_apply`; the test `decide (n ≤ n + k)` is `true` (`le_add_true`). The mass of waiting at least
+$`n` throws is the new rule `geom_tail : ((geom p).map (fun j => decide (n ≤ j))) true = ↑(σ p) ^ n`.
+Then `mass_pow : ↑(p ^ n) = ↑p ^ n` and `mass_mul_div : ↑p * a / ↑p = a` (for `p ≠ 0`; here
+`pow_ne_zero n h`).
+:::
+
+:::proofde
+`cond_apply`; der Test `decide (n ≤ n + k)` ist `true` (`le_add_true`). Die Masse, mindestens $`n`
+Würfe zu warten, ist die neue Regel `geom_tail : ((geom p).map (fun j => decide (n ≤ j))) true =
+↑(σ p) ^ n`. Dann `mass_pow : ↑(p ^ n) = ↑p ^ n` und `mass_mul_div : ↑p * a / ↑p = a` (für `p ≠ 0`;
+hier `pow_ne_zero n h`).
+:::
+:::solution
+```
+rw [cond_apply, le_add_true, Bool.cond_true, geom_memoryless, geom_tail p hp, ← mass_pow, mass_mul_div _ (pow_ne_zero n h)]
+```
+:::
+:::solution
+```
+rw [cond_apply, le_add_true, Bool.cond_true]
+rw [geom_memoryless, geom_tail p hp]
+rw [← mass_pow]
+rw [mass_mul_div _ (pow_ne_zero n h)]
+```
+:::
+::::
+
 ::::leanonly (proof := "(p : I) : geom p = (do let x ← coin p; bif x then pure 0 else (do let Y ← geom p; pure (1 + Y)))") (lemma := "geom_first") (group := "chance.count") (uses := "coin_bind_apply, Bool.cond_true, Bool.cond_false, pure_self, shift_zero, mul_zero, add_zero, mul_one, geom_zero, pure_zero_succ, shift_succ, zero_add, geom_succ, one_mul, <;>, cases, ext, rw, simp")
 :::en
 *Boss: waiting for the first true.* Throw once: on `true` it is $`0`; on `false`, start again, and add one. The geometric distribution is the one that does this: it is defined by its masses, and here it is a `do` block that calls itself.

@@ -193,7 +193,7 @@ back: a balance.
 
 **Open.** No board. The general mass (with binomial coefficients) is not there.
 
-## Draft: Conditioning (8 levels)
+## Draft: Conditioning (9 levels; von Neumann before Bayes; memoryless as `cond` in Geometric 11)
 
 **Goal.** What is left of a distribution when an event `A` (a test `A : α → Bool`) happened:
 `cond μ A`, the mass on `A` divided by the mass of `A`, `(μ.map A) true`. On a two-stage tree: Bayes.
@@ -207,7 +207,7 @@ event that always happens (`div_one`); on itself (`ENNReal.div_self`), surely `t
 Conditioning as rejection (`μ|A = do let x ← μ; if A x then pure x else μ|A`) is proved for `A = id`
 only, outside the game. No board yet.
 
-## Draft: Uniform (6 levels; after Hypergeometric)
+## Draft: Uniform (7 levels; after Hypergeometric)
 
 **Goal.** `unif n`, a ticket out of `0, …, n`, built as the tickets come in: ticket `n + 1` is taken
 with chance `frac 1 (n + 1)`, else `unif n` stays (`unif_zero`, `unif_succ`). Boss: every ticket has
@@ -216,9 +216,10 @@ the same chance, `unif (k + m) k = frac 1 (k + m)` (`unif_apply`).
 **Path.** `unif 0 0 = 1`; the two ways of a new ticket (`unif_succ_apply`); nothing above `n`
 (`unif_above`, as `binom_above`); the newest ticket (`unif_top`, `cases n`); not taken, then taken
 (`frac_step`, in `ℝ` with `field_simp`); boss by induction on the tickets after `k` (`pure_below`).
+Encore: rejection, `cond (unif (k + m + 1)) (· ≤ k + m) k = unif (k + m) k` (rules `unif_tail`,
+`symm_frac_ne_zero`, `mass_mul_div`).
 
-**Open.** A board; a die (`unif 5`, shifted by one); `cond`: the uniform distribution conditioned on
-`k ≤ m` is `unif m`.
+**Open.** A board; a die (`unif 5`, shifted by one).
 
 ## Across the worlds
 

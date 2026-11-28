@@ -469,6 +469,23 @@
       localStorage.setItem('pg:moved:2026-11-29w', '1')
     }
   } catch {}
+  // (since 2026-11-29: conditioning in the distributions: von Neumann in Conditioning (before Bayes),
+  // memoryless in Geometric (before its boss), rejection at the end of Uniform)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29x')) {
+      const TO = { Conditioning: 7, Geometric: 10 }
+      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), at = m && TO[m[2]]
+        if (at === undefined || at === null || Number(m[3]) < at) continue
+        moved.push([k, `pg:${m[1]}${m[2]}/:${Number(m[3]) + 1}${m[4]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29x', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3632,6 +3649,15 @@
     "unif_top": "theorem unif_top (n : ℕ) : (unif n) n = ↑(frac 1 n)",
     "frac_step": "theorem frac_step (n : ℕ) : ↑(σ (frac 1 (n + 1))) * ↑(frac 1 n) = ↑(frac 1 (n + 1))",
     "unif_apply": "theorem unif_apply (k m : ℕ) : (unif (k + m)) k = ↑(frac 1 (k + m))",
+    "tree_tf": "theorem tree_tf (p q r : I) : (tree p q r) (true, false) = ↑p * ↑(σ q)",
+    "tree_ft": "theorem tree_ft (p q r : I) : (tree p q r) (false, true) = ↑(σ p) * ↑r",
+    "le_add_true": "theorem le_add_true (n k : ℕ) : decide (n ≤ n + k) = true",
+    "mass_mul_div": "theorem mass_mul_div (p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a",
+    "mass_pow": "theorem mass_pow (p : I) (n : ℕ) : ↑(p ^ n) = ↑p ^ n",
+    "pow_ne_zero": "theorem pow_ne_zero {M₀ : Type u_1} [MonoidWithZero M₀] {a : M₀} [IsReduced M₀] (n : ℕ) (h : a ≠ 0) : a ^ n ≠ 0",
+    "geom_tail": "theorem geom_tail (p : I) (h : p ≠ 0) (n : ℕ) : ((geom p).map fun j => decide (n ≤ j)) true = ↑(σ p) ^ n",
+    "unif_tail": "theorem unif_tail (n : ℕ) : ((unif (n + 1)).map fun i => decide (i ≤ n)) true = ↑(σ (frac 1 (n + 1)))",
+    "symm_frac_ne_zero": "theorem symm_frac_ne_zero (n : ℕ) : σ (frac 1 (n + 1)) ≠ 0",
     "cond_apply": "theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : α → Bool) (a : α) : (cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true",
     "ENNReal.zero_div": "theorem ENNReal.zero_div {a : ℝ≥0∞} : 0 / a = 0",
     "div_one": "theorem div_one {G : Type u_3} [DivInvOneMonoid G] (a : G) : a / 1 = a",
@@ -3900,6 +3926,15 @@
     { name: 'unif_top', kind: 'lemma', sig: 'unif n n = ↑(frac 1 n)', en: 'Proved by you in Uniform: the newest ticket.', de: 'Von dir bewiesen in „Gleichverteilung“: das neueste Los.' },
     { name: 'frac_step', kind: 'lemma', sig: '↑(σ (frac 1 (n + 1))) * ↑(frac 1 n) = ↑(frac 1 (n + 1))', en: 'Proved by you in Uniform: not taken, then taken.', de: 'Von dir bewiesen in „Gleichverteilung“: nicht genommen, dann genommen.' },
     { name: 'unif_apply', kind: 'lemma', sig: 'unif (k + m) k = ↑(frac 1 (k + m))', en: 'Proved by you in Uniform: every ticket has the same chance.', de: 'Von dir bewiesen in „Gleichverteilung“: jedes Los hat dieselbe Chance.' },
+    { name: 'tree_tf', kind: 'rule', sig: 'tree p q r (true, false) = ↑p * ↑(σ q)', en: 'The path true, false of the tree.', de: 'Der Pfad true, false des Baums.' },
+    { name: 'tree_ft', kind: 'rule', sig: 'tree p q r (false, true) = ↑(σ p) * ↑r', en: 'The path false, true of the tree.', de: 'Der Pfad false, true des Baums.' },
+    { name: 'le_add_true', kind: 'rule', sig: 'decide (n ≤ n + k) = true', en: 'n ≤ n + k, as a test.', de: 'n ≤ n + k, als Test.' },
+    { name: 'mass_mul_div', kind: 'rule', sig: 'p ≠ 0 → ↑p * a / ↑p = a', en: 'A mass, taken and divided away again.', de: 'Eine Masse, genommen und wieder weggeteilt.' },
+    { name: 'mass_pow', kind: 'rule', sig: '↑(p ^ n) = ↑p ^ n', en: 'The mass of a power.', de: 'Die Masse einer Potenz.' },
+    { name: 'pow_ne_zero', kind: 'rule', sig: 'pow_ne_zero n : a ≠ 0 → a ^ n ≠ 0', en: 'A power of a number that is not 0 is not 0.', de: 'Eine Potenz einer Zahl, die nicht 0 ist, ist nicht 0.' },
+    { name: 'geom_tail', kind: 'rule', sig: 'p ≠ 0 → ((geom p).map (fun j => decide (n ≤ j))) true = ↑(σ p) ^ n', en: 'Waiting at least n throws: the first n are false.', de: 'Mindestens n Würfe warten: Die ersten n sind false.' },
+    { name: 'unif_tail', kind: 'rule', sig: '((unif (n + 1)).map (fun i => decide (i ≤ n))) true = ↑(σ (frac 1 (n + 1)))', en: 'The tickets up to n: the new ticket not taken.', de: 'Die Lose bis n: das neue Los nicht genommen.' },
+    { name: 'symm_frac_ne_zero', kind: 'rule', sig: 'σ (frac 1 (n + 1)) ≠ 0', en: 'The new ticket is not taken for sure.', de: 'Das neue Los wird nicht sicher genommen.' },
     { name: 'cond_apply', kind: 'lemma', sig: '(cond μ A) a = (bif A a then μ a else 0) / (μ.map A) true', en: 'Proved by you in Conditioning: the definition of conditioning.', de: 'Von dir bewiesen in „Bedingen“: die Definition des Bedingens.' },
     { name: 'ENNReal.zero_div', kind: 'rule', sig: '0 / a = 0', en: 'Zero divided.', de: 'Null geteilt.' },
     { name: 'div_one', kind: 'rule', sig: 'a / 1 = a', en: 'Divided by one.', de: 'Durch eins geteilt.' },
@@ -5305,11 +5340,11 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels8:${path}`
+  const levelsKey = path => `pg:levels9:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'Real-Numbers'], 'Real-Numbers': ['ENNReal'], 'Uniform': ['Hypergeometric'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial'] }
+  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'Real-Numbers'], 'Real-Numbers': ['ENNReal'], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial'] }
   const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Real-Numbers': 1, 'Hypergeometric': 1, 'Uniform': 1 }
   const fetched = new Set()
   function worldMap() {

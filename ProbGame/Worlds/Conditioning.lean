@@ -234,6 +234,36 @@ rw [bind_true, coin_true, coin_false, Bool.cond_true, Bool.cond_false, coin_true
 :::
 :::::
 
+::::leanonly (proof := "(p : I) : cond (tree p p p) (fun z => z.1 != z.2) (true, false) = cond (tree p p p) (fun z => z.1 != z.2) (false, true)") (new := "tree_tf, tree_ft") (uses := "cond_apply, tree_tf, tree_ft, mul_comm, rfl, rw")
+:::en
+*A fair coin from an unfair one.* Throw `coin p` twice (`tree p p p`), and keep only when the two
+throws differ. Then `true, false` is as likely as `false, true`, whatever $`p` is: the first throw
+is a fair coin (von Neumann).
+:::
+
+:::de
+*Eine faire Münze aus einer unfairen.* Wirf `coin p` zweimal (`tree p p p`) und behalte nur, wenn die
+beiden Würfe verschieden sind. Dann ist `true, false` so wahrscheinlich wie `false, true`, was auch
+immer $`p` ist: Der erste Wurf ist eine faire Münze (von Neumann).
+:::
+
+:::proofen
+The new rules `tree_tf : tree p q r (true, false) = ↑p * ↑(σ q)` and `tree_ft : tree p q r (false,
+true) = ↑(σ p) * ↑r`. The tests `true != false` and `false != true` are both `true`: `rfl` sees it.
+:::
+
+:::proofde
+Die neuen Regeln `tree_tf : tree p q r (true, false) = ↑p * ↑(σ q)` und `tree_ft : tree p q r (false,
+true) = ↑(σ p) * ↑r`. Die Tests `true != false` und `false != true` sind beide `true`: `rfl` sieht es.
+:::
+:::solution
+```
+rw [cond_apply, cond_apply, tree_tf, tree_ft, mul_comm]
+rfl
+```
+:::
+::::
+
 :::::leanonly (proof := "(p q r : I) : (cond (tree p q r) (fun z => z.2)) (true, true) = (↑p * ↑q / (↑p * ↑q + ↑(σ p) * ↑r) : ℝ≥0∞)") (new := "tree_tt") (uses := "cond_apply, tree_snd, tree_tt, rfl, rw")
 :::en
 *Boss: Bayes.* The second coin showed `true`. How likely is it now that the first showed `true` too?

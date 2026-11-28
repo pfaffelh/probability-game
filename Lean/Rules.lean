@@ -763,6 +763,81 @@ theorem unif_apply (k m : ℕ) : unif (k + m) k = ↑(frac 1 (k + m)) := by
   rw [add_zero, unif_top]
   rw [← add_assoc, unif_succ_apply, pure_below, ih, mul_zero, zero_add, frac_step]
 
+
+/-! ## Conditioning in the distributions -/
+
+/-- The path true, false of the tree. -/
+theorem tree_tf (p q r : I) : tree p q r (true, false) = (↑p * ↑(σ q) : ℝ≥0∞) := by
+  unfold tree
+  rw [bind_apply, Fintype.sum_bool]
+  simp only [Bool.cond_true, Bool.cond_false, coin_true, coin_false]
+  rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
+  simp [pure_apply, coin_true, coin_false]
+
+/-- The path false, true of the tree. -/
+theorem tree_ft (p q r : I) : tree p q r (false, true) = (↑(σ p) * ↑r : ℝ≥0∞) := by
+  unfold tree
+  rw [bind_apply, Fintype.sum_bool]
+  simp only [Bool.cond_true, Bool.cond_false, coin_true, coin_false]
+  rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
+  simp [pure_apply, coin_true, coin_false]
+
+/-- `n ≤ n + k`, as a test. -/
+theorem le_add_true (n k : ℕ) : decide (n ≤ n + k) = true := decide_eq_true (Nat.le_add_right n k)
+
+/-- A mass, taken and divided away again. -/
+theorem mass_mul_div (p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a :=
+  by rw [mul_comm]; exact ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)
+
+/-- The mass of a power. -/
+theorem mass_pow (p : I) (n : ℕ) : (↑(p ^ n) : ℝ≥0∞) = ↑p ^ n := by
+  induction n with
+  | zero => rw [pow_zero, pow_zero, mass_one]
+  | succ n ih => rw [pow_succ, pow_succ, mass_mul, ih]
+
+/-- Geometric: the first `true` comes at `n` or later, when the first `n` throws are `false`. -/
+theorem geom_tail (p : I) (h : p ≠ 0) (n : ℕ) :
+    ((geom p).map (fun j => decide (n ≤ j))) true = ↑(σ p) ^ n := by
+  rw [MeasureTheory.DiscreteMeasure.map_apply_eq_tsum_mul]
+  have e : ∀ a, geom p a * ({true} : Set Bool).indicator 1 (decide (n ≤ a)) = if n ≤ a then geom p a else 0 := by
+    intro a; by_cases ha : n ≤ a <;> simp [ha, Set.indicator]
+  simp_rw [e]
+  rw [← Summable.sum_add_tsum_nat_add' (f := fun a => if n ≤ a then geom p a else 0) (k := n) ENNReal.summable]
+  rw [Finset.sum_eq_zero (fun i hi => by simp [Nat.not_le.mpr (Finset.mem_range.mp hi)])]
+  simp only [zero_add, Nat.le_add_left, ite_true]
+  simp_rw [add_comm _ n, geom_memoryless]
+  rw [ENNReal.tsum_mul_left, geom_total p h, mul_one]
+
+/-- Uniform: every ticket is at most `n` (and so at most `n + j`). -/
+theorem unif_le (n j : ℕ) : (unif n).map (fun i => decide (i ≤ n + j)) = pure true := by
+  induction n generalizing j with
+  | zero => rw [unif_zero, map_pure]; simp
+  | succ n ih =>
+    rw [unif_succ, map_bind]
+    have e : (fun X : Bool => (bif X then (pure (n + 1) : DiscreteMeasure ℕ) else unif n).map (fun i => decide (i ≤ n + 1 + j)))
+        = fun _ => pure true := by
+      funext X; cases X
+      · simp only [Bool.cond_false]; rw [show n + 1 + j = n + (j + 1) by omega, ih]
+      · simp only [Bool.cond_true]; rw [map_pure]; simp
+    rw [e, coin_unused]
+
+/-- Uniform: the tickets up to `n`, when ticket `n + 1` is there too. -/
+theorem unif_tail (n : ℕ) :
+    ((unif (n + 1)).map (fun i => decide (i ≤ n))) true = ↑(σ (frac 1 (n + 1))) := by
+  have e := unif_le n 0
+  rw [add_zero] at e
+  rw [unif_succ, map_bind, coin_bind_apply, Bool.cond_true, Bool.cond_false, map_pure, e]
+  simp [pure_apply]
+
+/-- The new ticket is not taken for sure. -/
+theorem symm_frac_ne_zero (n : ℕ) : σ (frac 1 (n + 1)) ≠ 0 := by
+  intro h
+  have := congrArg (fun x : I => (x : ℝ)) h
+  simp only [symm_real, frac_real, Set.Icc.coe_zero] at this
+  push_cast at this
+  field_simp at this
+  linarith
+
 end ProbGame
 
 open ProbGame
