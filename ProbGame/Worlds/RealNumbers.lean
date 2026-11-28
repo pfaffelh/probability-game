@@ -4,11 +4,12 @@ import ProbGame.Level
 open Verso.Genre Manual
 open ProbGame
 
-#doc (Manual) "Real Numbers" =>
+#doc (Manual) "ℝ" =>
 
 %%%
 htmlSplit := .never
 number := false
+file := "Real-Numbers"
 %%%
 
 :::en

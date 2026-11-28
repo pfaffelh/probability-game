@@ -261,11 +261,11 @@ Später in dieser Welt kommt $`B(2, p)` schon gebaut.
 :::
 
 :::proofen
-Three throws are `binom p 3`: as for two, now with `add_assoc` (from *ENNReal*) as well.
+Three throws are `binom p 3`: as for two, now with `add_assoc` (from *ℝ≥0∞*) as well.
 :::
 
 :::proofde
-Drei Würfe sind `binom p 3`: wie bei zweien, jetzt auch mit `add_assoc` (aus *ENNReal*).
+Drei Würfe sind `binom p 3`: wie bei zweien, jetzt auch mit `add_assoc` (aus *ℝ≥0∞*).
 :::
 :::solution
 ```

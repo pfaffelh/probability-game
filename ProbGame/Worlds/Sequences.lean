@@ -129,7 +129,7 @@ simp [seq_succ_apply, seq_zero_nil, mul_one]
 :::
 ::::
 
-::::leanonly (proof := "(l : List Bool) : ((true :: l).count true, (true :: l).count false) = (1 + l.count true, l.count false)") (new := "count_true_cons, Bool.toNat_true, count_false_cons, Bool.toNat_false") (group := "chance.count") (uses := "count_true_cons, Bool.toNat_true, count_false_cons, Bool.not_true, Bool.toNat_false, zero_add, Bool.not_false, add_zero, mul_zero, rw, simp")
+::::leanonly (proof := "(l : List Bool) : (true :: l).count true = 1 + l.count true ∧ (true :: l).count false = l.count false") (new := "count_true_cons, Bool.toNat_true, count_false_cons, Bool.toNat_false") (group := "chance.count") (uses := "count_true_cons, Bool.toNat_true, count_false_cons, Bool.not_true, Bool.toNat_false, zero_add, Bool.not_false, add_zero, mul_zero, constructor, rw, simp")
 :::en
 *Counting true and false.* `l.count true` is the number of `true` in the list `l`. One in front counts as its number, `toNat`; a `true` in front is no `false` more.
 :::
@@ -147,12 +147,16 @@ simp [seq_succ_apply, seq_zero_nil, mul_one]
 :::
 :::solution
 ```
-rw [count_true_cons, Bool.toNat_true, count_false_cons, Bool.not_true, Bool.toNat_false, zero_add]
+constructor
+rw [count_true_cons, Bool.toNat_true]
+rw [count_false_cons, Bool.not_true, Bool.toNat_false, zero_add]
 ```
 :::
 :::solution
 ```
-simp [count_true_cons, Bool.toNat_true, count_false_cons, Bool.toNat_false]
+constructor
+simp [count_true_cons, Bool.toNat_true]
+simp [count_false_cons, Bool.toNat_false]
 ```
 :::
 ::::

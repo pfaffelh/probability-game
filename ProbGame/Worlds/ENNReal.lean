@@ -4,11 +4,12 @@ import ProbGame.Level
 open Verso.Genre Manual
 open ProbGame
 
-#doc (Manual) "ENNReal" =>
+#doc (Manual) "ℝ≥0∞" =>
 
 %%%
 htmlSplit := .never
 number := false
+file := "ENNReal"
 %%%
 
 :::en
@@ -175,7 +176,7 @@ der Regel ihre Leerstellen: `rw [add_comm b c]`.
 ::::
 :::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) : (1 * a, 0 * a) = (⟦a ‖ a, 1, 0⟧, ⟦0 ‖ a, 1, 0⟧)") (lemma := "one_mul, zero_mul") (new := "mul_one, mul_comm, mul_zero") (uses := "mul_comm, mul_one, mul_zero, one_mul, zero_add, rw")
+::::leanonly (proof := "(a : ℝ≥0∞) : 1 * a = ⟦a ‖ a, 1, 0⟧ ∧ 0 * a = ⟦0 ‖ a, 1, 0⟧") (lemma := "one_mul, zero_mul") (new := "mul_one, mul_comm, mul_zero") (uses := "mul_comm, mul_one, mul_zero, one_mul, zero_add, constructor, rw")
 :::en
 *One times, zero times.* Multiplying: you get `mul_one : a * 1 = a`, `mul_zero : a * 0 = 0` and `mul_comm : a * b = b * a`; the factor on the left is yours to prove.
 :::
@@ -193,11 +194,14 @@ Dein Ergebnis wird zu den Lemmas `one_mul` und `zero_mul`.
 :::
 :::solution
 ```
-rw [mul_comm, mul_one, mul_comm, mul_zero]
+constructor
+rw [mul_comm, mul_one]
+rw [mul_comm, mul_zero]
 ```
 :::
 :::solution
 ```
+constructor
 rw [mul_comm]
 rw [mul_one]
 rw [mul_comm]

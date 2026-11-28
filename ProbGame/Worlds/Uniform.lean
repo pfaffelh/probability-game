@@ -146,12 +146,12 @@ davor war es Los $`k`, Chance $`1 / (n + 1)`: zusammen eins zu $`n + 2`.
 :::
 
 :::proofen
-To `ℝ`, as in *Real Numbers* and *Hypergeometric*: `mass_mul_real`, `mass_eq_ofReal`, `congr 1`;
+To `ℝ`, as in *ℝ* and *Hypergeometric*: `mass_mul_real`, `mass_eq_ofReal`, `congr 1`;
 then `symm_real`, `frac_real`, the casts, and fractions.
 :::
 
 :::proofde
-Nach `ℝ`, wie in *Reelle Zahlen* und *Hypergeometrisch*: `mass_mul_real`, `mass_eq_ofReal`,
+Nach `ℝ`, wie in *ℝ* und *Hypergeometrisch*: `mass_mul_real`, `mass_eq_ofReal`,
 `congr 1`; dann `symm_real`, `frac_real`, die Casts und Brüche.
 :::
 :::solution

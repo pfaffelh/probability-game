@@ -1009,7 +1009,7 @@ rw [← map_eq_pure_bind, map_id]
 :::
 :::::
 
-::::leanonly (proof := "(p q r : I) : ((do let x ← coin p; bif x then coin q else coin r) true, (do let x ← coin p; bif x then coin q else coin r) false) = ((↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞), (↑p * ↑(σ q) + ↑(σ p) * ↑(σ r) : ℝ≥0∞))") (uses := "bind_apply, Fintype.sum_bool, bind_true, rw, simp")
+::::leanonly (proof := "(p q r : I) : (do let x ← coin p; bif x then coin q else coin r) true = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞) ∧ (do let x ← coin p; bif x then coin q else coin r) false = (↑p * ↑(σ q) + ↑(σ p) * ↑(σ r) : ℝ≥0∞)") (uses := "bind_true, bind_apply, Fintype.sum_bool, <;>, constructor, rw, simp")
 :::en
 *One step forward.* A chain starts with `coin p`. From `true` the next step is `coin q`, from `false` it is `coin r`. The start distribution is carried one step forward: at `true` arrives $`p q + (1 - p) r`, at `false` $`p (1 - q) + (1 - p)(1 - r)`.
 :::
@@ -1027,19 +1027,16 @@ Wie auf den Spielfeldern davor: nach der ersten Münze teilen, dann rechnen. Bei
 :::
 :::solution
 ```
-rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
+constructor
+rw [bind_true]
+simp
+rw [bind_apply, Fintype.sum_bool]
 simp
 ```
 :::
 :::solution
 ```
-rw [bind_true, bind_apply, Fintype.sum_bool]
-simp
-```
-:::
-:::solution
-```
-simp [bind_apply, Fintype.sum_bool]
+constructor <;> simp [bind_apply, Fintype.sum_bool]
 ```
 :::
 ::::

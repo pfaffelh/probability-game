@@ -90,7 +90,7 @@ rfl
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : (hyper w b 1 1, hyper w b 1 0) = (⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧, ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧)") (lemma := "hyper_one_one, hyper_one_zero") (new := "pure_one_zero") (group := "chance.count") (uses := "hyper_succ, hyper_zero, pure_one_zero, rw, simp")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b 1 1 = ⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧ ∧ hyper w b 1 0 = ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧") (lemma := "hyper_one_one, hyper_one_zero") (new := "pure_one_zero") (group := "chance.count") (uses := "hyper_succ, hyper_zero, pure_one_zero, <;>, constructor, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 One ball drawn: with which chance is it white, with which not?
@@ -119,12 +119,14 @@ Eine Kugel gezogen: Mit welcher Chance ist sie weiß, mit welcher nicht?
 :::solution
 ```
 rw [hyper_succ]
+constructor
+simp [hyper_zero]
 simp [hyper_zero, pure_one_zero]
 ```
 :::
 :::solution
 ```
-simp [hyper_succ, hyper_zero, pure_one_zero]
+constructor <;> simp [hyper_succ, hyper_zero, pure_one_zero]
 ```
 :::
 :::::
@@ -175,7 +177,7 @@ rw [hyper_succ, coin_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hy
 :::
 :::::
 
-::::leanonly (proof := "(w b : ℕ) : (coin (frac 0 b), coin (frac (w + 1) 0)) = (pure false, pure true)") (new := "frac_zero, frac_white") (group := "chance.count") (uses := "frac_zero, coin_zero, frac_white, coin_one, rw, simp")
+::::leanonly (proof := "(w b : ℕ) : coin (frac 0 b) = pure false ∧ coin (frac (w + 1) 0) = pure true") (new := "frac_zero, frac_white") (group := "chance.count") (uses := "frac_zero, coin_zero, frac_white, coin_one, constructor, rw, simp")
 :::en
 *No white ball, no black ball.* Without white balls, the ball drawn is surely black; without black balls (and with at least one white one), surely white.
 :::
@@ -193,12 +195,16 @@ rw [hyper_succ, coin_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hy
 :::
 :::solution
 ```
-rw [frac_zero, coin_zero, frac_white, coin_one]
+constructor
+rw [frac_zero, coin_zero]
+rw [frac_white, coin_one]
 ```
 :::
 :::solution
 ```
-simp [frac_zero, coin_zero, frac_white, coin_one]
+constructor
+simp [frac_zero, coin_zero]
+simp [frac_white, coin_one]
 ```
 :::
 ::::
@@ -388,21 +394,21 @@ rw [coin_unused]
 
 ::::leanonly (proof := "(w b : ℕ) : 1 - ((frac (w + 1) b : I) : ℝ) = (b : ℝ) / ((w : ℝ) + 1 + b)") (new := "frac_real") (group := "chance.count") (uses := "frac_real, Nat.cast_add, Nat.cast_one, field_simp, push_cast, ring, rw, simp")
 :::en
-*The share of black.* As in *Real Numbers*, chances are compared as real numbers. One minus the share of white is the share of black. ($`w + 1` white balls: an empty urn has no shares.)
+*The share of black.* As in *ℝ*, chances are compared as real numbers. One minus the share of white is the share of black. ($`w + 1` white balls: an empty urn has no shares.)
 :::
 
 :::de
-*Der Anteil der schwarzen.* Wie in *Reelle Zahlen* werden Chancen als reelle Zahlen verglichen. Eins minus der Anteil der weißen ist der Anteil der schwarzen. ($`w + 1` weiße Kugeln: Eine leere Urne hat keine Anteile.)
+*Der Anteil der schwarzen.* Wie in *ℝ* werden Chancen als reelle Zahlen verglichen. Eins minus der Anteil der weißen ist der Anteil der schwarzen. ($`w + 1` weiße Kugeln: Eine leere Urne hat keine Anteile.)
 :::
 
 :::proofen
 `frac_real : ↑(frac w b) = ↑w / (↑w + ↑b)`, in `ℝ`; `Nat.cast_add` and `Nat.cast_one` write
-`↑(w + 1)` as `↑w + 1`. Then an equation between fractions, as in *Real Numbers*.
+`↑(w + 1)` as `↑w + 1`. Then an equation between fractions, as in *ℝ*.
 :::
 
 :::proofde
 `frac_real : ↑(frac w b) = ↑w / (↑w + ↑b)`, in `ℝ`; `Nat.cast_add` und `Nat.cast_one` schreiben
-`↑(w + 1)` als `↑w + 1`. Dann eine Gleichung zwischen Brüchen, wie in *Reelle Zahlen*.
+`↑(w + 1)` als `↑w + 1`. Dann eine Gleichung zwischen Brüchen, wie in *ℝ*.
 :::
 :::solution
 ```
@@ -501,12 +507,12 @@ Erst Weiß, dann Schwarz, oder erst Schwarz, dann Weiß; und $`y` ist $`1 - x`.
 :::
 
 :::proofen
-A hypothesis and a computation: `linear_combination`, from *Real Numbers*. This time the factor in front
+A hypothesis and a computation: `linear_combination`, from *ℝ*. This time the factor in front
 of `h` is not a number.
 :::
 
 :::proofde
-Eine Annahme und eine Rechnung: `linear_combination`, aus *Reelle Zahlen*. Diesmal ist der Faktor
+Eine Annahme und eine Rechnung: `linear_combination`, aus *ℝ*. Diesmal ist der Faktor
 vor `h` keine Zahl.
 :::
 :::solution

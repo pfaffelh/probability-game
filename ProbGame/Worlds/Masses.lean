@@ -232,11 +232,11 @@ Sie ist höchstens eins, und eins ist endlich.
 :::
 
 :::proofen
-As in *ENNReal*: `apply ne_top_of_le_ne_top ENNReal.one_ne_top`, and what is left is `μ b ≤ 1`.
+As in *ℝ≥0∞*: `apply ne_top_of_le_ne_top ENNReal.one_ne_top`, and what is left is `μ b ≤ 1`.
 :::
 
 :::proofde
-Wie in *ENNReal*: `apply ne_top_of_le_ne_top ENNReal.one_ne_top`, und übrig bleibt `μ b ≤ 1`.
+Wie in *ℝ≥0∞*: `apply ne_top_of_le_ne_top ENNReal.one_ne_top`, und übrig bleibt `μ b ≤ 1`.
 :::
 :::solution
 ```
@@ -361,7 +361,7 @@ rw [h]
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) : ((pure b : DiscreteMeasure Bool) true, (pure b : DiscreteMeasure Bool) false) = (bif b then ⟦1 ‖ 0, 1⟧ else ⟦0 ‖ 0, 1⟧, bif b then ⟦0 ‖ 0, 1⟧ else ⟦1 ‖ 0, 1⟧)") (new := "pure_apply") (lemma := "pure_true, pure_false") (uses := "pure_apply, <;>, cases, rfl, rw")
+:::::leanonly (proof := "(b : Bool) : (pure b : DiscreteMeasure Bool) true = (bif b then ⟦1 ‖ 0, 1⟧ else ⟦0 ‖ 0, 1⟧) ∧ (pure b : DiscreteMeasure Bool) false = (bif b then ⟦0 ‖ 0, 1⟧ else ⟦1 ‖ 0, 1⟧)") (new := "pure_apply") (lemma := "pure_true, pure_false") (uses := "pure_apply, beq_true, <;>, cases, constructor, rfl, rw")
 ::::hint (anchor := "statement")
 :::en
 `pure b : DiscreteMeasure Bool` is the distribution that puts mass `1` on `b`.
@@ -413,16 +413,16 @@ ist die Masse `1` auf der Menge `{a}` und `0` außerhalb. Das Spiel schreibt das
 :::
 :::solution
 ```
-rw [pure_apply, pure_apply]
+constructor
+rw [pure_apply, beq_true]
+rw [pure_apply]
 cases b <;> rfl
 ```
 :::
 :::solution
 ```
 rw [pure_apply, pure_apply]
-cases b
-rfl
-rfl
+cases b <;> constructor <;> rfl
 ```
 :::
 :::::

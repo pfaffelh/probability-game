@@ -105,7 +105,7 @@ rfl
 :::
 :::::
 
-:::::circuit (height := "400") (inputs := "x") (gates := "not") (table := "10") (goal := "!x") (shape := "!x") (proof := ": ((!true), (!false)) = (false, true)") (lemma := "Bool.not_true, Bool.not_false") (play := "a=not; x>a.0; a>out") (uses := "rfl")
+:::::circuit (height := "400") (inputs := "x") (gates := "not") (table := "10") (goal := "!x") (shape := "!x") (proof := ": (!true) = false ∧ (!false) = true") (lemma := "Bool.not_true, Bool.not_false") (new := "constructor") (play := "a=not; x>a.0; a>out") (uses := "constructor, rfl")
 :::en
 *Not.* The output is to be the other value: `false` for `true`, and `true` for `false`. Drag `not`
 onto the board, then wire `x` to it and it to the output.
@@ -139,7 +139,8 @@ Funktion `fun | true => false | false => true`.
 ::::
 
 :::proofen
-In Lean, both columns at once, as a pair: `(!true, !false) = (false, true)`. Now the two sides are not the same as they stand: `!true` on the left, `false` on the right. But
+In Lean, both columns at once, joined by `∧` (and): `(!true) = false ∧ (!false) = true`. The new
+tactic `constructor` splits `A ∧ B` into two goals, first `A`, then `B`. In each, the two sides are not the same as they stand: `!true` on the left, `false` on the right. But
 `rfl` also *reduces*: it computes with the definitions. `not` is defined by its two cases,
 
 `fun | true => false | false => true`
@@ -150,7 +151,8 @@ same. Your result becomes two lemmas, `Bool.not_true` and `Bool.not_false`.
 :::
 
 :::proofde
-In Lean beide Spalten auf einmal, als Paar: `(!true, !false) = (false, true)`. Jetzt sind die beiden Seiten nicht so, wie sie dastehen, gleich: links `!true`, rechts `false`. Aber
+In Lean beide Spalten auf einmal, verbunden mit `∧` (und): `(!true) = false ∧ (!false) = true`. Die
+neue Taktik `constructor` teilt `A ∧ B` in zwei Ziele, erst `A`, dann `B`. In jedem sind die beiden Seiten nicht so, wie sie dastehen, gleich: links `!true`, rechts `false`. Aber
 `rfl` *reduziert* auch: Es rechnet mit den Definitionen. `not` ist durch seine zwei Fälle definiert,
 
 `fun | true => false | false => true`
@@ -161,6 +163,8 @@ beide Seiten gleich. Dein Ergebnis wird zu zwei Lemmas, `Bool.not_true` und `Boo
 :::
 :::solution
 ```
+constructor
+rfl
 rfl
 ```
 :::
@@ -314,25 +318,28 @@ rfl
 :::
 :::::
 
-::::leanonly (proof := "(a b : Bool) : ((bif true then a else b), (bif false then a else b)) = (⟦a ‖ a, b, true, false⟧, ⟦b ‖ a, b, true, false⟧)") (lemma := "Bool.cond_true, Bool.cond_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "cases, rfl")
+::::leanonly (proof := "(a b : Bool) : (bif true then a else b) = ⟦a ‖ a, b, true, false⟧ ∧ (bif false then a else b) = ⟦b ‖ a, b, true, false⟧") (lemma := "Bool.cond_true, Bool.cond_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "cases, constructor, rfl")
 :::en
 *bif with true and with false.* `bif` is Lean's *Boolean if*: `bif c then a else b` is if-then-else with a
-condition `c : Bool`. Both cases at once, as a pair: with `true`, and with `false`.
+condition `c : Bool`. Both cases, joined by `∧`.
 :::
 
 :::de
 *bif mit true und mit false.* `bif` ist Leans *Boolean if*: `bif c then a else b` ist Wenn-dann-sonst mit einer
-Bedingung `c : Bool`. Beide Fälle auf einmal, als Paar: mit `true` und mit `false`.
+Bedingung `c : Bool`. Beide Fälle, verbunden mit `∧`.
 :::
-
 :::solution
 ```
+constructor
+rfl
 rfl
 ```
 :::
 :::solution
 ```
+constructor
 cases a
+rfl
 rfl
 rfl
 ```
@@ -434,7 +441,7 @@ rfl
 :::
 :::::
 
-:::::leanonly (proof := "(x : Bool) : ((true && x), (false && x), (true || x), (false || x)) = (⟦x ‖ x, true, false⟧, ⟦false ‖ false, true, x⟧, ⟦true ‖ true, false, x⟧, ⟦x ‖ x, true, false⟧)") (lemma := "Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, rfl")
+:::::leanonly (proof := "(x : Bool) : (true && x) = ⟦x ‖ x, true, false⟧ ∧ (false && x) = ⟦false ‖ false, true, x⟧ ∧ (true || x) = ⟦true ‖ true, false, x⟧ ∧ (false || x) = ⟦x ‖ x, true, false⟧") (lemma := "Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, constructor, rfl")
 ::::hint (anchor := "gap")
 :::en
 `&&` and `||` look at their left side first.
@@ -458,33 +465,38 @@ umgekehrt. Mit diesen vier Regeln rechnest du `&&` und `||` Schritt für Schritt
 :::
 
 :::proofen
-Four statements as one, a tuple. `&&` is defined by cases of its *left* side: `true && b` is `b`,
+Four statements joined by `∧`: `constructor` splits off the first. `&&` is defined by cases of its *left* side: `true && b` is `b`,
 `false && b` is `false`; `||` likewise. So `rfl` computes `true && x`, with `true` on the left, but
 not `x && true`: there the left side is `x`, and Lean does not know it. Your result becomes four
 lemmas: `Bool.true_and`, `Bool.false_and`, `Bool.true_or`, `Bool.false_or`.
 :::
 
 :::proofde
-Vier Aussagen als eine, ein Tupel. `&&` ist durch Fälle seiner *linken* Seite definiert: `true && b`
+Vier Aussagen, verbunden mit `∧`: `constructor` trennt die erste ab. `&&` ist durch Fälle seiner *linken* Seite definiert: `true && b`
 ist `b`, `false && b` ist `false`; `||` ebenso. Also rechnet `rfl` `true && x` aus, mit `true` links,
 aber nicht `x && true`: Dort ist die linke Seite `x`, und Lean kennt es nicht. Dein Ergebnis wird zu
 vier Lemmas: `Bool.true_and`, `Bool.false_and`, `Bool.true_or`, `Bool.false_or`.
 :::
 :::solution
 ```
+constructor
+rfl
+constructor
+rfl
+constructor
+rfl
 rfl
 ```
 :::
 :::solution
 ```
+constructor
 cases x <;> rfl
-```
-:::
-:::solution
-```
-cases x
-rfl
-rfl
+constructor
+cases x <;> rfl
+constructor
+cases x <;> rfl
+cases x <;> rfl
 ```
 :::
 :::::
@@ -535,7 +547,7 @@ rw [Bool.cond_true]
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) : ((b == b), (b == true), (true == b), (false == b)) = (⟦true ‖ true, false, b⟧, ⟦b ‖ b, !b, true⟧, ⟦b ‖ b, !b, true⟧, ⟦!b ‖ !b, b, false⟧)") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, rfl")
+:::::leanonly (proof := "(b : Bool) : (b == b) = ⟦true ‖ true, false, b⟧ ∧ (b == true) = ⟦b ‖ b, !b, true⟧ ∧ (true == b) = ⟦b ‖ b, !b, true⟧ ∧ (false == b) = ⟦!b ‖ !b, b, false⟧") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, constructor, rfl")
 ::::hint (anchor := "word:b == b")
 :::en
 `a == b` compares `a` and `b` and gives `true` or `false`.
@@ -571,14 +583,13 @@ Lean beide Seiten aus. Dein Ergebnis wird zu vier Lemmas: `beq_self_eq_true`, `b
 :::
 :::solution
 ```
+constructor
 cases b <;> rfl
-```
-:::
-:::solution
-```
-cases b
-rfl
-rfl
+constructor
+cases b <;> rfl
+constructor
+cases b <;> rfl
+cases b <;> rfl
 ```
 :::
 :::::

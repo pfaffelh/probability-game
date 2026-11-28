@@ -33,7 +33,7 @@ from `and`, `or`, `not`, with its table. Lemma levels whose lemma goes into simp
 
 **Open.** The boss has the same proof line as De Morgan before it; it is harder on the board only.
 
-## 2. ENNReal (14 levels)
+## 2. ℝ≥0∞ (ENNReal, 14 levels)
 
 **Goal.** Computing with masses: numbers in `[0, ∞]` (`ℝ≥0∞`), where taking away stops at 0 and `∞`
 swallows.
@@ -47,7 +47,7 @@ swallows.
 `add_symm_eq_one` and `mass_one`; `mass_mul`, `mass_zero`; `symm_twice`, `one_sub_symm`; `mass_finite`
 (as the hypothesis of `ENNReal.add_sub_cancel_left`). Boss: a computation with them, on a probability.
 
-## 3. Real Numbers (10 levels; training, beside ENNReal; before: Balance)
+## 3. ℝ (Real Numbers, 10 levels; training, beside ENNReal; before: Balance)
 
 **Goal.** Masses taken from `[0, ∞]` to `ℝ`, computed there, and back. No probability: training for
 *Multi-Stage Experiments* (`coin_stays`) and *Hypergeometric*.

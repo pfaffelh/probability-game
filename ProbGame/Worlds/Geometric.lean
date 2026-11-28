@@ -18,7 +18,7 @@ How long until the first `true`? A coin that is thrown again while it shows `fal
 Wie lange bis zum ersten `true`? Eine Münze, die nochmal geworfen wird, solange sie `false` zeigt: die zweite Stufe aus *Mehrstufige Experimente*, immer wieder. Die geometrische Verteilung: ihre Massen Schritt für Schritt, ihre Formel, ihre Gedächtnislosigkeit, und der `do`-Block, der wartet. Nur in Lean.
 :::
 
-::::leanonly (proof := "(p : I) : ((do let x ← coin p; bif x then pure false else coin p) true, (do let x ← coin p; bif x then pure false else (do let y ← coin p; bif y then pure false else coin p)) true) = ((⟦↑(σ p) * ↑p ‖ ↑p * ↑p, ↑(σ p) * ↑p, ↑(σ p), ↑p⟧ : ℝ≥0∞), (⟦↑(σ p) * (↑(σ p) * ↑p) ‖ ↑(σ p) * ↑p, ↑p * (↑p * ↑(σ p)), ↑(σ p) * (↑(σ p) * ↑p), ↑(σ p) * ↑(σ p)⟧ : ℝ≥0∞))") (group := "chance.count") (uses := "bind_true, rw, simp")
+::::leanonly (proof := "(p : I) : (do let x ← coin p; bif x then pure false else coin p) true = (⟦↑(σ p) * ↑p ‖ ↑p * ↑p, ↑(σ p) * ↑p, ↑(σ p), ↑p⟧ : ℝ≥0∞) ∧ (do let x ← coin p; bif x then pure false else (do let y ← coin p; bif y then pure false else coin p)) true = (⟦↑(σ p) * (↑(σ p) * ↑p) ‖ ↑(σ p) * ↑p, ↑p * (↑p * ↑(σ p)), ↑(σ p) * (↑(σ p) * ↑p), ↑(σ p) * ↑(σ p)⟧ : ℝ≥0∞)") (group := "chance.count") (uses := "bind_true, <;>, constructor, rw, simp")
 :::en
 *At the second throw, at the third.* Throw a coin `p` until it shows `true`. The first block says `true` exactly when that happens at the second throw: a `true` at once does not count, and after a `false` the second throw decides. The second block: at the third throw, an experiment in three stages.
 :::
@@ -36,18 +36,21 @@ Stufen, wie in *Mehrstufige Experimente*; im zweiten Block ist, was dem ersten W
 :::
 :::solution
 ```
-simp [bind_true]
+constructor <;> simp [bind_true]
 ```
 :::
 :::solution
 ```
-rw [bind_true, bind_true]
+constructor
+rw [bind_true]
+simp
+rw [bind_true]
 simp [bind_true]
 ```
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (k : ℕ) : (geom p 0, geom p (k + 1)) = (⟦↑p ‖ ↑(σ p), ↑p, 1, 0⟧, ⟦↑(σ p) ‖ ↑p, ↑(σ p), ↑(σ p) ^ k, 1⟧ * geom p k)") (lemma := "geom_zero, geom_succ") (group := "chance.count") (uses := "rfl")
+::::leanonly (proof := "(p : I) (k : ℕ) : geom p 0 = ⟦↑p ‖ ↑(σ p), ↑p, 1, 0⟧ ∧ geom p (k + 1) = ⟦↑(σ p) ‖ ↑p, ↑(σ p), ↑(σ p) ^ k, 1⟧ * geom p k") (lemma := "geom_zero, geom_succ") (group := "chance.count") (uses := "<;>, constructor, rfl")
 :::en
 *The geometric distribution.* Now with a number: `geom p` is the number of `false` before the first `true`. Its masses are defined step by step, as you just computed them: `true` at once, no `false` before; and one `false` more, one factor more.
 :::
@@ -85,7 +88,14 @@ def geom (p : I) : DiscreteMeasure ℕ := ⟨geomMass p⟩
 :::
 :::solution
 ```
+constructor
 rfl
+rfl
+```
+:::
+:::solution
+```
+constructor <;> rfl
 ```
 :::
 ::::

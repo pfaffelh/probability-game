@@ -149,12 +149,12 @@ rfl
 :::
 
 :::proofen
-The rule `add_symm_eq_one p : ↑p + ↑(σ p) = 1` from *ENNReal*. First write the masses of the coin as
+The rule `add_symm_eq_one p : ↑p + ↑(σ p) = 1` from *ℝ≥0∞*. First write the masses of the coin as
 `↑p` and `↑(σ p)`. What you prove is unlocked as `coin_total`.
 :::
 
 :::proofde
-Die Regel `add_symm_eq_one p : ↑p + ↑(σ p) = 1` aus *ENNReal*. Schreib zuerst die Massen der Münze als
+Die Regel `add_symm_eq_one p : ↑p + ↑(σ p) = 1` aus *ℝ≥0∞*. Schreib zuerst die Massen der Münze als
 `↑p` und `↑(σ p)`. Was du beweist, wird als `coin_total`
 freigeschaltet.
 :::
@@ -192,12 +192,12 @@ So the coins are all there is on `Bool`.
 
 :::proofen
 Your lemma `bool_ext` says: `μ = ν`, if `μ true = ν true`. The goal here is `μ = coin p`, an
-equation of two distributions on `Bool`: `apply` (from *ENNReal*) uses the lemma from its end.
+equation of two distributions on `Bool`: `apply` (from *ℝ≥0∞*) uses the lemma from its end.
 :::
 
 :::proofde
 Dein Lemma `bool_ext` sagt: `μ = ν`, wenn `μ true = ν true`. Das Ziel hier ist `μ = coin p`, eine
-Gleichung zweier Verteilungen auf `Bool`: `apply` (aus *ENNReal*) benutzt das Lemma von seinem Ende
+Gleichung zweier Verteilungen auf `Bool`: `apply` (aus *ℝ≥0∞*) benutzt das Lemma von seinem Ende
 her.
 :::
 :::solution
@@ -247,11 +247,11 @@ exact bool_ext μ (coin p) h
 :::
 
 :::proofen
-Compare the masses at `true` (`bool_ext`); `mass_one : ↑(1 : I) = 1` is from *ENNReal*. What you prove is unlocked as `coin_one`.
+Compare the masses at `true` (`bool_ext`); `mass_one : ↑(1 : I) = 1` is from *ℝ≥0∞*. What you prove is unlocked as `coin_one`.
 :::
 
 :::proofde
-Vergleiche die Massen bei `true` (`bool_ext`); `mass_one : ↑(1 : I) = 1` ist aus *ENNReal*. Was du beweist, wird als `coin_one` freigeschaltet.
+Vergleiche die Massen bei `true` (`bool_ext`); `mass_one : ↑(1 : I) = 1` ist aus *ℝ≥0∞*. Was du beweist, wird als `coin_one` freigeschaltet.
 :::
 :::solution
 ```
@@ -718,7 +718,7 @@ Prove it for two coins `p` and `q` (on the board both were `p`): both `true` wit
 $`p \cdot q`. It becomes your lemma `coin_and`, independence itself.
 
 Compare the masses at `true`; every draw splits into its two ways (`bind_true`). The rule
-`mass_mul : ↑(p * q) = ↑p * ↑q` from *ENNReal* carries no mark simp: `simp [h]` takes a rule `h` along for one call.
+`mass_mul : ↑(p * q) = ↑p * ↑q` from *ℝ≥0∞* carries no mark simp: `simp [h]` takes a rule `h` along for one call.
 :::
 
 :::proofde
@@ -729,7 +729,7 @@ unabhängig von den anderen. Beweise es für zwei Münzen `p` und `q` (auf dem S
 Unabhängigkeit selbst.
 
 Vergleiche die Massen bei `true`; jeder Zug teilt sich in seine zwei Wege (`bind_true`). Die Regel
-`mass_mul : ↑(p * q) = ↑p * ↑q` aus *ENNReal* trägt keine Marke simp: `simp [h]` nimmt eine Regel `h` für einen Aufruf mit.
+`mass_mul : ↑(p * q) = ↑p * ↑q` aus *ℝ≥0∞* trägt keine Marke simp: `simp [h]` nimmt eine Regel `h` für einen Aufruf mit.
 :::
 :::solution
 ```
@@ -773,12 +773,12 @@ Er würde das Produkt endlos umdrehen.
 :::
 
 :::proofen
-`ring`, from *Real Numbers*, works for masses too: an equation that holds by computing with `+`,
+`ring`, from *ℝ*, works for masses too: an equation that holds by computing with `+`,
 `*` and powers alone. It does not know what a coin or a mass is. So first the rules of the game, with `rw` and `simp`; then `ring` for what is left.
 :::
 
 :::proofde
-`ring`, aus *Reelle Zahlen*, geht auch für Massen: eine Gleichung, die allein durch Rechnen mit `+`,
+`ring`, aus *ℝ*, geht auch für Massen: eine Gleichung, die allein durch Rechnen mit `+`,
 `*` und Potenzen gilt. Sie weiß nicht, was eine Münze oder eine Masse ist. Also zuerst die Regeln des Spiels, mit `rw` und
 `simp`; dann `ring` für den Rest.
 :::
