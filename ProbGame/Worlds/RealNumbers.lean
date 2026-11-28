@@ -123,6 +123,40 @@ rw [ENNReal.ofReal_mul ha]
 :::
 ::::
 
+::::leanonly (proof := "(a : ℝ) (ha : 0 ≤ a) : ENNReal.ofReal 1 - ENNReal.ofReal a = ENNReal.ofReal (1 - a)") (new := "ENNReal.ofReal_sub") (uses := "ENNReal.ofReal_sub, rw")
+:::en
+*Differences, from `ℝ` to `ℝ≥0∞`.* A difference of masses is the mass of the difference, when the
+number taken away is $`\ge 0`. Even for $`a > 1` both sides agree: on the left the minus of `ℝ≥0∞`
+stops at $`0`, on the right `ENNReal.ofReal` makes the negative number $`0`.
+:::
+
+:::de
+*Differenzen, von `ℝ` nach `ℝ≥0∞`.* Eine Differenz von Massen ist die Masse der Differenz, wenn die
+abgezogene Zahl $`\ge 0` ist. Sogar für $`a > 1` stimmen beide Seiten überein: Links hört das Minus
+von `ℝ≥0∞` bei $`0` auf, rechts macht `ENNReal.ofReal` die negative Zahl zu $`0`.
+:::
+
+:::proofen
+`ENNReal.ofReal_sub (p : ℝ) (hq : 0 ≤ q) : ENNReal.ofReal (p - q) = ENNReal.ofReal p - ENNReal.ofReal q`;
+here `p` is `1`.
+:::
+
+:::proofde
+`ENNReal.ofReal_sub (p : ℝ) (hq : 0 ≤ q) : ENNReal.ofReal (p - q) = ENNReal.ofReal p - ENNReal.ofReal q`;
+hier ist `p` gleich `1`.
+:::
+:::solution
+```
+rw [ENNReal.ofReal_sub 1 ha]
+```
+:::
+:::solution
+```
+rw [← ENNReal.ofReal_sub 1 ha]
+```
+:::
+::::
+
 ::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal a * ENNReal.ofReal b + ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (2 * a * b)") (new := "mul_nonneg, congr") (uses := "ENNReal.ofReal_mul, ENNReal.ofReal_add, mul_nonneg, congr, ring, rw")
 :::en
 *A computation, carried to `ℝ`.* Bring the whole left side into one `ENNReal.ofReal`, then compare

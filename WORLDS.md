@@ -47,7 +47,7 @@ swallows.
 `add_symm_eq_one` and `mass_one`; `mass_mul`, `mass_zero`; `symm_twice`, `one_sub_symm`; `mass_finite`
 (as the hypothesis of `ENNReal.add_sub_cancel_left`). Boss: a computation with them, on a probability.
 
-## 3. ℝ (Real Numbers, 9 levels; ring, then the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, congr 1); training, beside ENNReal; before: Balance)
+## 3. ℝ (Real Numbers, 10 levels; ring, then the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, ENNReal.ofReal_sub, congr 1); training, beside ENNReal; before: Balance)
 
 **Goal.** Masses taken from `[0, ∞]` to `ℝ`, computed there, and back. No probability: training for
 *Multi-Stage Experiments* (`coin_stays`) and *Hypergeometric*.

@@ -627,6 +627,20 @@
       localStorage.setItem('pg:moved:2026-11-29ag', '1')
     }
   } catch {}
+  // (since 2026-11-29: ℝ 4 is ENNReal.ofReal_sub)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29ah')) {
+      const re = /^pg:(\/[^/]+\/)Real-Numbers\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), i = m && Number(m[2])
+        if (m && i >= 3) moved.push([k, `pg:${m[1]}Real-Numbers/:${i + 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29ah', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3814,6 +3828,7 @@
     "geom_tail": "theorem geom_tail (p : I) (h : p ≠ 0) (n : ℕ) : (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n",
     "unif_tail": "theorem unif_tail (n : ℕ) : (unif (n + 1)).prob {i | i ≤ n} = ↑(σ (frac 1 (n + 1)))",
     "symm_frac_ne_zero": "theorem symm_frac_ne_zero (n : ℕ) : σ (frac 1 (n + 1)) ≠ 0",
+    "ENNReal.ofReal_sub": "theorem ENNReal.ofReal_sub (p : ℝ) {q : ℝ} (hq : 0 ≤ q) : ENNReal.ofReal (p - q) = ENNReal.ofReal p - ENNReal.ofReal q",
     "ENNReal.ofReal_mul": "theorem ENNReal.ofReal_mul {p q : ℝ} (hp : 0 ≤ p) : ENNReal.ofReal (p * q) = ENNReal.ofReal p * ENNReal.ofReal q",
     "mul_nonneg": "theorem mul_nonneg {α : Type u_1} [MulZeroClass α] {a b : α} [Preorder α] [PosMulMono α] (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b",
     "cond_apply": "theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) : (cond μ A) a = (if a ∈ A then μ a else 0) / μ.prob A",
@@ -4105,6 +4120,7 @@
     { name: 'geom_tail', kind: 'rule', sig: 'p ≠ 0 → (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n', en: 'Waiting at least n throws: the first n are false.', de: 'Mindestens n Würfe warten: Die ersten n sind false.' },
     { name: 'unif_tail', kind: 'rule', sig: '(unif (n + 1)).prob {i | i ≤ n} = ↑(σ (frac 1 (n + 1)))', en: 'The tickets up to n: the new ticket not taken.', de: 'Die Lose bis n: das neue Los nicht genommen.' },
     { name: 'symm_frac_ne_zero', kind: 'rule', sig: 'σ (frac 1 (n + 1)) ≠ 0', en: 'The new ticket is not taken for sure.', de: 'Das neue Los wird nicht sicher genommen.' },
+    { name: 'ENNReal.ofReal_sub', kind: 'rule', sig: '0 ≤ q → ENNReal.ofReal (p - q) = ENNReal.ofReal p - ENNReal.ofReal q', en: 'A difference of real numbers as a mass: for q ≥ 0.', de: 'Eine Differenz reeller Zahlen als Masse: für q ≥ 0.' },
     { name: 'ENNReal.ofReal_mul', kind: 'rule', sig: '0 ≤ a → ENNReal.ofReal (a * b) = ENNReal.ofReal a * ENNReal.ofReal b', en: 'A product of real numbers as a mass.', de: 'Ein Produkt reeller Zahlen als Masse.' },
     { name: 'mul_nonneg', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → 0 ≤ a * b', en: 'A product of numbers ≥ 0 is ≥ 0.', de: 'Ein Produkt von Zahlen ≥ 0 ist ≥ 0.' },
     { name: 'cond_apply', kind: 'lemma', sig: 'cond μ A a = (if a ∈ A then μ a else 0) / μ.prob A', en: 'Proved by you in Conditioning: the definition of conditioning.', de: 'Von dir bewiesen in „Bedingen“: die Definition des Bedingens.' },
@@ -5530,7 +5546,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels18:${path}`
+  const levelsKey = path => `pg:levels19:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
