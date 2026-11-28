@@ -594,6 +594,25 @@
       localStorage.setItem('pg:moved:2026-11-29ae', '1')
     }
   } catch {}
+  // (since 2026-11-29: [0, 1] has the statements about I that the game needs: mass_symm and
+  // one_sub_symm, eq_symm_of_add (from Multi-Stage Experiments 13), mass_mul_div; its levels in a new order)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29af')) {
+      const U = 'Unit-Interval', M = 'Multi-Stage-Experiments'
+      const TO = { [U]: i => [U, [0, 9, 1, 2, 3, 4, 5, 6, 11][i]], [M]: i => i < 12 ? [M, i] : i === 12 ? [U, 8] : [M, i - 1] }
+      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), to = m && TO[m[2]]
+        if (!to) continue
+        const w = to(Number(m[3]))
+        moved.push([k, w && w[1] !== undefined ? `pg:${m[1]}${w[0]}/:${w[1]}${m[4]}` : null, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29af', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3742,6 +3761,9 @@
     "mul_assoc": "theorem mul_assoc {G : Type u_1} [Semigroup G] (a b c : G) : a * b * c = a * (b * c)",
     "ENNReal.tsum_geometric": "theorem ENNReal.tsum_geometric (r : ℝ≥0∞) : ∑' (n : ℕ), r ^ n = (1 - r)⁻¹",
     "one_sub_symm": "theorem one_sub_symm (p : I) : 1 - ↑(σ p) = ↑p",
+    "mass_symm": "theorem mass_symm (p : I) : ↑(σ p) = 1 - ↑p",
+    "ENNReal.add_sub_cancel_right": "theorem ENNReal.add_sub_cancel_right {a b : ℝ≥0∞} (hb : b ≠ ∞) : a + b - b = a",
+    "ENNReal.mul_div_cancel_right": "theorem ENNReal.mul_div_cancel_right {a b : ℝ≥0∞} (hb₀ : b ≠ 0) (hb : b ≠ ∞) : a * b / b = a",
     "ENNReal.tsum_mul_right": "theorem ENNReal.tsum_mul_right {α : Type u_1} {a : ℝ≥0∞} {f : α → ℝ≥0∞} : ∑' (i : α), f i * a = (∑' (i : α), f i) * a",
     "ENNReal.inv_mul_cancel": "theorem ENNReal.inv_mul_cancel {a : ℝ≥0∞} (h0 : a ≠ 0) (ht : a ≠ ∞) : a⁻¹ * a = 1",
     "mass_ne_zero": "theorem mass_ne_zero {p : ↑I} (h : p ≠ 0) : ↑p ≠ 0",
@@ -3912,7 +3934,7 @@
     { name: 'add_add_add_comm', kind: 'rule', sig: 'a + b + (c + d) = a + c + (b + d)', en: 'Two sums of two, regrouped.', de: 'Zwei Summen aus zwei, umgruppiert.' },
     { name: 'add_mul', kind: 'rule', sig: '(a + b) * c = a * c + b * c', en: 'Multiplying out a sum.', de: 'Eine Summe ausmultiplizieren.' },
     { name: 'mul_add', kind: 'rule', sig: 'a * (b + c) = a * b + a * c', en: 'Multiplying out, from the left.', de: 'Ausmultiplizieren, von links.' },
-    { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + ↑p = 1) : a = ↑(σ p)', en: 'Proved by you in Multi-Stage Experiments: what adds up with p to 1 is σ p.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Was sich mit p zu 1 ergänzt, ist σ p.' },
+    { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + ↑p = 1) : a = ↑(σ p)', en: 'Proved by you in [0, 1]: what is left to one.', de: 'Von dir bewiesen in „[0, 1]“: was zu eins fehlt.' },
     { name: 'map_bind', kind: 'lemma', sig0: 'f <$> (s >>= g) = s >>= fun a => f <$> g a', en0: 'A move after a walk goes into it.', de0: 'Ein Zug nach einem Weg wandert in ihn hinein.', sig: '(do let x ← μ; g x).map f = (do let x ← μ; (g x).map f)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: A move after a do block goes into it.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do-Block wandert in ihn hinein.' },
     { name: 'coin_unused', kind: 'lemma', sig: '(do let _ ← coin p; ν) = ν', en: 'Proved by you in Multi-Stage Experiments: A coin whose result is not used changes nothing.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Eine Münze, deren Ergebnis nicht benutzt wird, ändert nichts.' },
     { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = pure 0', en: 'Proved by you in Counting: no throw, surely 0.', de: 'Von dir bewiesen in „Zählen“: kein Wurf, sicher 0.' },
@@ -4022,7 +4044,10 @@
     { name: "pow_succ'", kind: 'rule', sig: 'a ^ (n + 1) = a * a ^ n', en: 'One factor more, at the front.', de: 'Ein Faktor mehr, vorne.' },
     { name: 'mul_assoc', kind: 'rule', sig: 'a * b * c = a * (b * c)', en: 'Brackets in a product.', de: 'Klammern in einem Produkt.' },
     { name: 'ENNReal.tsum_geometric', kind: 'rule', sig: "∑' k, r ^ k = (1 - r)⁻¹", en: 'The geometric series.', de: 'Die geometrische Reihe.' },
-    { name: 'one_sub_symm', kind: 'rule', sig: '1 - ↑(σ p) = ↑p', en: '1 - (1 - p) = p, as masses.', de: '1 - (1 - p) = p, als Massen.' },
+    { name: 'one_sub_symm', kind: 'lemma', sig: '1 - ↑(σ p) = ↑p', en: 'Proved by you in [0, 1]: the rest of the rest, as a mass.', de: 'Von dir bewiesen in „[0, 1]“: der Rest vom Rest, als Masse.' },
+    { name: 'mass_symm', kind: 'lemma', sig: '↑(σ p) = 1 - ↑p', en: 'Proved by you in [0, 1]: the rest of p to one, as a mass.', de: 'Von dir bewiesen in „[0, 1]“: der Rest von p bis eins, als Masse.' },
+    { name: 'ENNReal.add_sub_cancel_right', kind: 'rule', sig: 'b ≠ ∞ → a + b - b = a', en: 'Added and taken back, on the right: for a finite b.', de: 'Dazu und wieder weg, rechts: für ein endliches b.' },
+    { name: 'ENNReal.mul_div_cancel_right', kind: 'rule', sig: 'b ≠ 0 → b ≠ ∞ → a * b / b = a', en: 'Multiplied and divided away: for b neither 0 nor ∞.', de: 'Multipliziert und weggeteilt: für b weder 0 noch ∞.' },
     { name: 'ENNReal.tsum_mul_right', kind: 'rule', sig: "∑' k, f k * a = (∑' k, f k) * a", en: 'Factoring out of a sum.', de: 'Aus einer Summe ausklammern.' },
     { name: 'ENNReal.inv_mul_cancel', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → a⁻¹ * a = 1', en: 'One over a, times a.', de: 'Eins durch a, mal a.' },
     { name: 'mass_ne_zero', kind: 'rule', sig: 'p ≠ 0 → ↑p ≠ 0', en: 'A number ≠ 0 is a mass ≠ 0.', de: 'Eine Zahl ≠ 0 ist eine Masse ≠ 0.' },
@@ -4058,7 +4083,7 @@
     { name: 'Set.mem_univ', kind: 'rule', sig: 'a ∈ Set.univ', en: 'Every point is in everything.', de: 'Jeder Punkt liegt in allem.' },
     { name: 'ENNReal.sum_div', kind: 'rule', sig: '(∑ i, f i) / a = ∑ i, f i / a', en: 'A sum divided: each summand divided.', de: 'Eine Summe geteilt: jeder Summand geteilt.' },
     { name: 'Fintype.sum_prod_type', kind: 'rule', sig: '∑ z, f z = ∑ x, ∑ y, f (x, y)', en: 'A sum over pairs: over the first, then the second.', de: 'Eine Summe über Paare: über das erste, dann das zweite.' },
-    { name: 'mass_mul_div', kind: 'rule', sig: 'p ≠ 0 → ↑p * a / ↑p = a', en: 'A mass, taken and divided away again.', de: 'Eine Masse, genommen und wieder weggeteilt.' },
+    { name: 'mass_mul_div', kind: 'lemma', sig: 'p ≠ 0 → ↑p * a / ↑p = a', en: 'Proved by you in [0, 1]: a mass, taken and divided away again.', de: 'Von dir bewiesen in „[0, 1]“: eine Masse, genommen und wieder weggeteilt.' },
     { name: 'mass_pow', kind: 'rule', sig: '↑(p ^ n) = ↑p ^ n', en: 'The mass of a power.', de: 'Die Masse einer Potenz.' },
     { name: 'pow_ne_zero', kind: 'rule', sig: 'pow_ne_zero n : a ≠ 0 → a ^ n ≠ 0', en: 'A power of a number that is not 0 is not 0.', de: 'Eine Potenz einer Zahl, die nicht 0 ist, ist nicht 0.' },
     { name: 'geom_tail', kind: 'rule', sig: 'p ≠ 0 → (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n', en: 'Waiting at least n throws: the first n are false.', de: 'Mindestens n Würfe warten: Die ersten n sind false.' },
@@ -5474,7 +5499,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels16:${path}`
+  const levelsKey = path => `pg:levels17:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

@@ -79,13 +79,15 @@ true of each output by the choice μ true, μ false, 1, 0 (the one at false foll
 `map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
-## 4b. [0, 1] (Unit-Interval, 9 levels; training, after DiscreteMeasure, before Coins)
+## 4b. [0, 1] (Unit-Interval, 12 levels; training, after DiscreteMeasure, before Coins)
 
-**Goal.** Probabilities `p : I` as masses `↑p` and as real numbers. Levels from ℝ≥0∞ (`push_cast` with
-`mass_mul`, `mass_zero`, `mass_one`; `symm_twice`, `one_sub_symm`; `mass_finite`) and from ℝ
-(`mass_eq_ofReal`, `mass_mul_real`, `ENNReal.ofReal_add`, `add_symm_real`, the proof of
-`add_symm_eq_one`); boss: the old ℝ≥0∞ boss with `↑p`. ℝ≥0∞ is now masses only (its boss without `I`),
-ℝ real numbers only (first level: `ring`).
+**Goal.** The statements about `p : I` that the game uses later, proved here where possible. Masses of
+products, `0`, `1` and powers (`push_cast` with `mass_mul`, `mass_zero`, `mass_one`, `mass_pow`);
+`mass_finite`; masses as real numbers (`mass_eq_ofReal`, `mass_mul_real`, `ENNReal.ofReal_add`,
+`add_symm_real`) up to `add_symm_eq_one`; then `mass_symm ∧ one_sub_symm` (`ENNReal.add_sub_cancel_right`),
+`eq_symm_of_add` (before: Multi-Stage Experiments 13), the rest of the rest (`symm_twice`),
+`mass_mul_div` (`mass_ne_zero`); boss: compute with `↑p`. Given rules: `mass_*`, `symm_twice`,
+`symm_real`, `mass_ne_zero`, `mass_finite`.
 
 ## 5. Coins (17 levels)
 
@@ -103,7 +105,7 @@ used twice (`bind_pure`). `do` is `bind`; `bind_true`, with a board of its own (
 block (`map_eq_pure_bind`), and on the board `(do let x ← coin p; pure (!x)) = coin (σ p)`.
 `coin_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
 
-## 6. Multi-Stage Experiments (27 levels)
+## 6. Multi-Stage Experiments (26 levels)
 
 **Goal.** A circuit is rebuilt, not computed: laws between moves and draws, and a coin that is not
 used. Then two-stage experiments: which coin is thrown second depends on the first; the mass of the

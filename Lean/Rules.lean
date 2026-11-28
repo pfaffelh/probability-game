@@ -494,6 +494,10 @@ theorem mass_ne_zero {p : I} (h : p ≠ 0) : (↑p : ENNReal) ≠ 0 := by
 /-- A number in `[0, 1]` is a finite mass. -/
 theorem mass_finite (p : I) : (↑p : ENNReal) ≠ ⊤ := ENNReal.ofReal_ne_top
 
+/-- The rest of `p` to one, as a mass. -/
+theorem mass_symm (p : I) : (↑(σ p) : ENNReal) = 1 - ↑p := by
+  rw [← add_symm_eq_one p, ENNReal.add_sub_cancel_left (mass_finite p)]
+
 /-- The mass of `1` is `1` (a rule of the game, in *One Coin*). -/
 theorem mass_one : ((1 : I) : ENNReal) = 1 := by
   show ENNReal.ofReal 1 = 1
@@ -869,7 +873,7 @@ theorem symm_frac_ne_zero (n : ℕ) : σ (frac 1 (n + 1)) ≠ 0 := by
   linarith
 
 -- (`push_cast` moves the arrows of masses inward, and knows `σ (σ p) = p`)
-attribute [push_cast] mass_mul mass_zero mass_one symm_twice
+attribute [push_cast] mass_mul mass_zero mass_one symm_twice mass_pow
 
 end ProbGame
 

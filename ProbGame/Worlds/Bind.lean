@@ -617,35 +617,6 @@ simp
 :::
 ::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (uses := "coin_false, mass_not, Bool.not_false, coin_true, add_comm, ENNReal.add_sub_cancel_left, mass_ne_top, coin_total, Bool.not_true, add_assoc, rw")
-:::en
-*What is left to one.* If `a` and `p` add up to `1`, then `a` is the mass `σ p`, that is $`1 - p`.
-:::
-
-:::de
-*Was zu eins fehlt.* Ergeben `a` und `p` zusammen `1`, dann ist `a` die Masse `σ p`, also $`1 - p`.
-:::
-
-:::proofen
-`σ p` is the mass of `coin p` at `false`, and `mass_not` (from *DiscreteMeasure*) writes it as `1 - …`. Then
-`h`, and take away what was added: `ENNReal.add_sub_cancel_left`. Your result becomes the lemma
-`eq_symm_of_add`.
-:::
-
-:::proofde
-`σ p` ist die Masse von `coin p` bei `false`, und `mass_not` (aus *DiscreteMeasure*) schreibt sie als
-`1 - …`. Dann `h`, und nimm weg, was dazukam: `ENNReal.add_sub_cancel_left`. Dein Ergebnis wird das
-Lemma `eq_symm_of_add`.
-:::
-:::solution
-```
-rw [← coin_false, mass_not (coin p) false, Bool.not_false]
-rw [← h, ← coin_true]
-rw [add_comm, ENNReal.add_sub_cancel_left mass_ne_top]
-```
-:::
-::::
-
 ::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x || y)) = coin (σ (σ p * σ p))") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, eq_symm_of_add, mass_mul, add_assoc, mul_add, coin_not, coin_and, bind_map_left, map_bind, map_pure, Bool.not_and, Bool.not_not, add_comm, add_right_comm, apply, rw, simp, simp_rw")
 :::en
 *At least one `true`.* `false` only when both show `false`: $`(1 - p)^2`.

@@ -320,7 +320,7 @@ simp [ENNReal.tsum_mul_right, one_sub_symm]
 :::
 ::::
 
-:::::leanonly (proof := "(p : I) (h : p ≠ 0) : ∑' k, geom p k = 1") (new := "ENNReal.inv_mul_cancel, mass_ne_zero") (group := "chance.count") (uses := "geom_formula, ENNReal.tsum_mul_right, ENNReal.tsum_geometric, one_sub_symm, ENNReal.inv_mul_cancel, mass_ne_zero, mass_finite, apply, exact, rw, simp, simp_rw")
+:::::leanonly (proof := "(p : I) (h : p ≠ 0) : ∑' k, geom p k = 1") (new := "ENNReal.inv_mul_cancel") (group := "chance.count") (uses := "geom_formula, ENNReal.tsum_mul_right, ENNReal.tsum_geometric, one_sub_symm, ENNReal.inv_mul_cancel, mass_ne_zero, mass_finite, apply, exact, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp_rw")
 :::en
 `rw` does not rewrite under `∑' k`, where `k` is a bound name; `simp_rw` does.
@@ -377,7 +377,7 @@ rw [ENNReal.inv_mul_cancel (mass_ne_zero h) (mass_finite p)]
 :::
 :::::
 
-::::leanonly (proof := "(p : I) (hp : p ≠ 0) (h : σ p ≠ 0) (n k : ℕ) : cond (geom p) {j | n ≤ j} (n + k) = geom p k") (new := "geom_tail, mem_ge, mass_pow, mass_mul_div, pow_ne_zero") (group := "chance.count") (uses := "cond_apply, ite_eq_left, mem_ge, geom_memoryless, geom_tail, mass_pow, mass_mul_div, pow_ne_zero, rw")
+::::leanonly (proof := "(p : I) (hp : p ≠ 0) (h : σ p ≠ 0) (n k : ℕ) : cond (geom p) {j | n ≤ j} (n + k) = geom p k") (new := "geom_tail, mem_ge, pow_ne_zero") (group := "chance.count") (uses := "cond_apply, ite_eq_left, mem_ge, geom_memoryless, geom_tail, mass_pow, mass_mul_div, pow_ne_zero, rw")
 :::en
 *Without memory, conditioned.* You waited $`n` throws and saw no `true`. From now on, the wait is
 `geom p` again: the coin has forgotten the throws before.
@@ -391,14 +391,12 @@ Wartezeit wieder `geom p`: Die Münze hat die Würfe davor vergessen.
 :::proofen
 `cond_apply`; `n + k` is in the event: `mem_ge n k : n + k ∈ {j | n ≤ j}`, so `ite_eq_left (mem_ge n k)`. The mass of waiting at least
 $`n` throws is the new rule `geom_tail : (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n`.
-Then `mass_pow : ↑(p ^ n) = ↑p ^ n` and `mass_mul_div : ↑p * a / ↑p = a` (for `p ≠ 0`; here
-`pow_ne_zero n h`).
+Then `mass_pow` and your `mass_mul_div` from *\[0, 1\]* (for `p ≠ 0`; here `pow_ne_zero n h`).
 :::
 
 :::proofde
 `cond_apply`; `n + k` liegt im Ereignis: `mem_ge n k : n + k ∈ {j | n ≤ j}`, also `ite_eq_left (mem_ge n k)`. Die Masse, mindestens $`n`
-Würfe zu warten, ist die neue Regel `geom_tail : (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n`. Dann `mass_pow : ↑(p ^ n) = ↑p ^ n` und `mass_mul_div : ↑p * a / ↑p = a` (für `p ≠ 0`;
-hier `pow_ne_zero n h`).
+Würfe zu warten, ist die neue Regel `geom_tail : (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n`. Dann `mass_pow` und dein `mass_mul_div` aus *\[0, 1\]* (für `p ≠ 0`; hier `pow_ne_zero n h`).
 :::
 :::solution
 ```
