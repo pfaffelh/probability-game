@@ -929,41 +929,6 @@ cases b <;> decide
 :::
 ::::
 
-::::leanonly (proof := "(f : Bool → Bool) (x : Bool) : ((bif f true then x else false) || (bif f true then false else x)) = ⟦x ‖ x, f true, !x⟧") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.cond_false, Bool.false_or, Bool.cond_true, <;>, cases, rfl, rw")
-:::en
-*A test is `true` or `false`.* `x` behind the test `f true`, once in the `then` branch and once in
-the `else` branch. What `f` does is unknown.
-:::
-
-:::de
-*Ein Test ist `true` oder `false`.* `x` hinter dem Test `f true`, einmal im `then`-Zweig und einmal im
-`else`-Zweig. Was `f` tut, ist unbekannt.
-:::
-
-:::proofen
-`f true` is not a variable, but it is a `Bool`, so it is `true` or `false`: `cases f true` goes
-through both values, as `cases x` does for a variable.
-:::
-
-:::proofde
-`f true` ist keine Variable, aber ein `Bool`, also `true` oder `false`: `cases f true` geht beide
-Werte durch, wie `cases x` für eine Variable.
-:::
-:::solution
-```
-cases f true <;> cases x <;> rfl
-```
-:::
-:::solution
-```
-cases f true
-rw [Bool.cond_false, Bool.cond_false, Bool.false_or]
-rw [Bool.cond_true, Bool.cond_true]
-cases x <;> rfl
-```
-:::
-::::
-
 ::::quiz (tactic := "cases x <;> rfl") (statements := "(x : Bool) : (x && x) = x ;; (x : Bool) : x = true ;; (x : Bool) : (x || !x) = true ;; (x y : Bool) : (x && y) = (y && x) ;; (x : Bool) : (!x) = x ;; (x : Bool) : (true && x) = x") (answer := "1, 3, 6")
 :::en
 *Which ones?* Which of these statements does `cases x <;> rfl` prove?

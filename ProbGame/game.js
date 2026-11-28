@@ -455,18 +455,22 @@
       localStorage.setItem('pg:moved:2026-11-29v', '1')
     }
   } catch {}
-  // (since 2026-11-29: coin_stays is a rule of Hypergeometric; Multi-Stage Experiments 25 is gone)
+  // (since 2026-11-29: Multi-Stage Experiments 25 (coin_stays) is back, after a short time without it:
+  // its levels from 25 on move up again where they had moved down; Bool 25 (a test is true or false) is gone)
   try {
-    if (!localStorage.getItem('pg:moved:2026-11-29w')) {
-      const re = /^pg:(\/[^/]+\/)Multi-Stage-Experiments\/:(\d+)((?::.*)?)$/
+    if (!localStorage.getItem('pg:moved:2026-11-29y')) {
+      const back = !!localStorage.getItem('pg:moved:2026-11-29w')
+      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
       const moved = []
       for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 24) moved.push([k, i === 24 ? null : `pg:${m[1]}Multi-Stage-Experiments/:${i - 1}${m[3]}`, localStorage.getItem(k)])
+        const m = re.exec(k); if (!m) continue
+        const i = Number(m[3])
+        if (back && m[2] === 'Multi-Stage-Experiments' && i >= 24) moved.push([k, `pg:${m[1]}${m[2]}/:${i + 1}${m[4]}`, localStorage.getItem(k)])
+        if (m[2] === 'Circuits' && i >= 24) moved.push([k, i === 24 ? null : `pg:${m[1]}${m[2]}/:${i - 1}${m[4]}`, localStorage.getItem(k)])
       }
       for (const [k] of moved) localStorage.removeItem(k)
       for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29w', '1')
+      localStorage.setItem('pg:moved:2026-11-29y', '1')
     }
   } catch {}
   // (since 2026-11-29: conditioning in the distributions: von Neumann in Conditioning (before Bayes),
@@ -3947,7 +3951,7 @@
     { name: 'real_nonneg', kind: 'rule', sig: '0 ≤ (p : ℝ)', en: 'A number of [0, 1] is ≥ 0.', de: 'Eine Zahl aus [0, 1] ist ≥ 0.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
     { name: 'balance', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → p * q + (1 - p) * r = p', en: 'Proved by you in Real Numbers: in balance, the mass at true stays (in ℝ).', de: 'Von dir bewiesen in „Reelle Zahlen“: Im Gleichgewicht bleibt die Masse bei true (in ℝ).' },
-    { name: 'coin_stays', kind: 'rule', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'A rule of the game: in balance, the coin stays (in Multi-Stage Experiments you proved it with the hypothesis on masses).', de: 'Eine Spielregel: Im Gleichgewicht bleibt die Münze (in „Mehrstufige Experimente“ hast du es mit der Annahme über Massen bewiesen).' },
+    { name: 'coin_stays', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt.' },
     { name: 'coin_thin', kind: 'lemma', sig: '(do let x ← coin p; bif x then coin q else pure false) = coin (p * q)', en: 'Proved by you in Thinning: a coin p, kept with probability q.', de: 'Von dir bewiesen in „Ausdünnen“: eine Münze p, behalten mit Wahrscheinlichkeit q.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) 0 = ↑(σ p) * binom p n 0', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', sig: 'binom p (n + 1) (k + 1) = ↑p * binom p n k + ↑(σ p) * binom p n (k + 1)', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
@@ -5340,7 +5344,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels9:${path}`
+  const levelsKey = path => `pg:levels10:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

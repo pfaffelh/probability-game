@@ -17,7 +17,7 @@ For each world: its goal, the tactics, how the levels get there, and what is ope
 proposals of the first version of this file are carried out, and after them the thin tactics got
 their levels (see the end); "open" is what is left. 13 worlds, 184 levels.
 
-## 1. Bool (29 levels)
+## 1. Bool (28 levels)
 
 **Goal.** A circuit is a function, and a function on `Bool` is its truth table: two circuits are
 equal when all rows agree.
@@ -95,7 +95,7 @@ used twice (`bind_pure`). `do` is `bind`; `bind_true`, with a board of its own (
 block (`map_eq_pure_bind`), and on the board `(do let x ← coin p; pure (!x)) = coin (σ p)`.
 `coin_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
 
-## 6. Multi-Stage Experiments (27 levels)
+## 6. Multi-Stage Experiments (28 levels)
 
 **Goal.** A circuit is rebuilt, not computed: laws between moves and draws, and a coin that is not
 used. Then two-stage experiments: which coin is thrown second depends on the first; the mass of the
@@ -108,7 +108,7 @@ result is the sum over the two ways, `p · q + (1 − p) · r` (total probabilit
 Each law (`pure_bind`, `bind_assoc`, `bind_map_left`, `map_bind`, `coin_unused`; `map_eq_pure_bind`
 is in Coins), proved on `Bool` and then used on a board, in one line. `eq_symm_of_add`, at least one
 `true`. Then the stages (levels 15–27, before the world of this name): the `bind` gate without coins,
-waiting coins on the board, the same in general at `true` and at `false`, a distribution that stays,
+waiting coins on the board, the same in general at `true` and at `false`, a distribution that stays, the same with a balance in `ℝ` (`coin_stays`),
 forgetting. Boss: three tries.
 
 **Open.** Long; the two halves meet only through the laws. The boss has the same proof as *A chain*.
