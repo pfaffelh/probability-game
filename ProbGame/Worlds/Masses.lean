@@ -800,7 +800,7 @@ simp_rw [Bool.cond_true]
 :::
 ::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) (f g : Bool → Bool) : (μ.map f).map g = μ.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g⟧") (lemma := "map_map") (uses := "map_bool, Bool.false_beq, Bool.not_true, beq_self_eq_true, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add_cond, Bool.true_beq, Bool.not_false, add_comm, beq_true, add_zero, mul_zero, add_assoc, cases, ext, rw, simp_rw")
+::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (f g : Bool → Bool) : (μ.map f).map g = μ.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add_cond, Bool.true_beq, add_zero, add_comm, Bool.not_true, beq_self_eq_true, beq_true, mul_zero, add_assoc, apply, cases, ext, rw, simp_rw")
 :::en
 *Boss: two moves are one.* First the move `f`, then the move `g`: which one move is that?
 :::
@@ -810,17 +810,36 @@ simp_rw [Bool.cond_true]
 :::
 
 :::proofen
-Compare the masses at every point (`ext b`), with `map_bool`. Then the cases `f true` and `f false`
+One bar is enough (`bool_ext`, with `map_true` and `map_bool`), or compare the masses at every
+point (`ext b`, with `map_bool`). Then the cases `f true` and `f false`
 (`cases f true`, from *Bool*); where two masses stand behind the same test, `cond_add_cond` (the
 level before) makes them one. You prove it on `Bool`; it holds for every type, and it is unlocked as
 `map_map` in this general form.
 :::
 
 :::proofde
-Vergleiche die Massen an jedem Punkt (`ext b`), mit `map_bool`. Dann die Fälle `f true` und `f false`
+Eine Säule genügt (`bool_ext`, mit `map_true` und `map_bool`), oder vergleiche die Massen an jedem
+Punkt (`ext b`, mit `map_bool`). Dann die Fälle `f true` und `f false`
 (`cases f true`, aus *Bool*); wo zwei Massen hinter demselben Test stehen, macht `cond_add_cond` (das
 Level davor) eine daraus. Du beweist es auf `Bool`; es gilt für jeden Typ und wird in dieser allgemeinen
 Form als `map_map` freigeschaltet.
+:::
+:::solution
+```
+apply bool_ext
+rw [map_true, map_true, map_true, map_bool]
+cases f true
+cases f false
+simp_rw [Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true]
+rw [zero_add, Bool.cond_self, zero_add, cond_add_cond]
+simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true]
+rw [zero_add, add_zero, add_comm]
+cases f false
+simp_rw [Bool.true_beq, Bool.false_beq, Bool.not_false, Bool.cond_true, Bool.cond_false]
+rw [add_zero, zero_add]
+simp_rw [Bool.true_beq, Bool.cond_true, Bool.cond_false]
+rw [zero_add, Bool.cond_self, add_zero, cond_add_cond]
+```
 :::
 :::solution
 ```
@@ -843,6 +862,7 @@ simp_rw [Bool.cond_false, Bool.cond_true]
 rw [zero_add, Bool.cond_self, add_comm, zero_add, cond_add_cond]
 ```
 :::
+
 :::solution
 ```
 ext b
@@ -862,27 +882,6 @@ rw [add_comm (μ true), zero_add, zero_add]
 rw [beq_true, Bool.true_beq]
 simp_rw [Bool.cond_false, Bool.cond_true]
 rw [zero_add, Bool.cond_self, add_comm, zero_add, cond_add_cond]
-```
-:::
-:::solution
-```
-ext b
-simp_rw [map_bool]
-cases f true
-cases f false
-rw [Bool.false_beq, Bool.not_true, beq_self_eq_true]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, zero_add, cond_add_cond]
-simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_true, Bool.not_false]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, add_zero, add_comm]
-cases f false
-simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_true, Bool.not_false]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [add_zero, zero_add]
-simp_rw [Bool.true_beq]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, add_zero, cond_add_cond]
 ```
 :::
 ::::
