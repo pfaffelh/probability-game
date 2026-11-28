@@ -5240,8 +5240,8 @@
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Balance': ['Multi-Stage-Experiments'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Balance'] }
-  const COLUMN = { 'Balance': 1, 'Hypergeometric': 1 }
+  const PREDS = { 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'ENNReal'], 'Balance': ['Multi-Stage-Experiments'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Multi-Stage-Experiments'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Balance'] }
+  const COLUMN = { 'ENNReal': 1, 'Balance': 1, 'Hypergeometric': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
@@ -5294,7 +5294,7 @@
         g.append(svg('path', { d: `M${x},${y - r} A${r},${r} 0 ${frac > 0.5 ? 1 : 0} 1 ${ex},${ey}`, class: 'pg-map-ring' }))
       }
       // (the worlds before chance have no number: a sign of their own)
-      const sign = /True-and-False\/$/.test(w.path) ? '⊤' : /Walking-on-the-Grid\/$/.test(w.path) ? '⌗' : /Circuits\/$/.test(w.path) ? '∧' : /(Masses|DiscreteMeasure)\/$/.test(w.path) ? 'μ' : '•'
+      const sign = /True-and-False\/$/.test(w.path) ? '⊤' : /Walking-on-the-Grid\/$/.test(w.path) ? '⌗' : /Circuits\/$/.test(w.path) ? '∧' : /(Masses|DiscreteMeasure)\/$/.test(w.path) ? 'μ' : /ENNReal\/$/.test(w.path) ? '∞' : '•'
       g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' }, w.num || sign))
       // (a long name in two lines: *Mehrstufige Experimente* does not fit beside the tree)
       const two = name.length > 18 && name.includes(' ') ? [name.slice(0, name.indexOf(' ')), name.slice(name.indexOf(' ') + 1)] : null
