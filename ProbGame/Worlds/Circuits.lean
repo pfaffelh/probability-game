@@ -713,24 +713,26 @@ cases b <;> decide
 :::
 ::::
 
-::::leanonly (proof := "(x y : Bool) : (!(x && y)) = (!x || !y)") (lemma := "Bool.not_and") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_true, Bool.false_or, <;>, cases, rfl, rw")
+::::circuit (inputs := "x y") (gates := "not, or") (table := "1110") (goal := "!(x && y)") (shape := "!x || !y") (proof := "(x y : Bool) : (!(x && y)) = (!x || !y)") (lemma := "Bool.not_and") (play := "a=not; b=not; c=or; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_true, Bool.false_or, <;>, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 
 :::en
-*De Morgan.* Not both `true` means: at least one of them is not `true`.
+*De Morgan.* Not both `true` means: at least one of them is not `true`. Build it without `and`: from
+`not` and `or` alone. Two inputs now, and four rows.
 :::
 
 :::de
-*De Morgan.* Nicht beide `true` heißt: Mindestens eines von ihnen ist nicht `true`.
+*De Morgan.* Nicht beide `true` heißt: Mindestens eines von ihnen ist nicht `true`. Bau es ohne `und`:
+nur aus `nicht` und `oder`. Jetzt mit zwei Eingängen und vier Zeilen.
 :::
 
 :::proofen
-Your result becomes the lemma `Bool.not_and`.
+Two variables, so four cases: with `<;>` in one line. Your result becomes the lemma `Bool.not_and`.
 :::
 
 :::proofde
-Dein Ergebnis wird das Lemma `Bool.not_and`.
+Zwei Variablen, also vier Fälle: mit `<;>` in einer Zeile. Dein Ergebnis wird das Lemma `Bool.not_and`.
 :::
 :::solution
 ```
@@ -754,81 +756,6 @@ cases x <;> rfl
 cases x
 rw [Bool.false_and, Bool.not_false, Bool.true_or]
 rfl
-```
-:::
-::::
-
-::::circuit (inputs := "x y") (gates := "not, and") (table := "0111") (goal := "x || y") (shape := "!(!x && !y)") (proof := "(x y : Bool) : (x || y) = !(!x && !y)") (lemma := "or_eq") (play := "a=not; b=not; c=and; d=not; x>a.0; y>b.0; a>c.0; b>c.1; c>d.0; d>out") (uses := "Bool.not_false, Bool.not_true, Bool.true_and, Bool.not_not, Bool.false_or, Bool.false_and, Bool.true_or, Bool.not_and, <;>, cases, rfl, rw")
-:::hint (anchor := "none")
-:::
-
-:::en
-*`or` from `and`.* An `or`, built without `or`: from `not` and `and` alone. Two inputs now.
-:::
-
-:::de
-*`oder` aus `und`.* Ein `oder`, gebaut ohne `oder`: nur aus `nicht` und `und`. Jetzt mit zwei Eingängen.
-:::
-
-:::proofen
-At least one is `true` exactly when not both are `false`. Two variables, so four cases: with `<;>`
-in one line. Or without cases, with De Morgan from the level before. Your result becomes the lemma
-`or_eq`.
-:::
-
-:::proofde
-Mindestens eins ist `true` genau dann, wenn nicht beide `false` sind. Zwei Variablen, also vier Fälle:
-mit `<;>` in einer Zeile. Oder ohne Fälle, mit De Morgan aus dem Level davor. Dein Ergebnis wird das
-Lemma `or_eq`.
-:::
-:::solution
-```
-cases x <;> cases y <;> rfl
-```
-:::
-:::solution
-```
-cases x
-cases y
-rfl
-rfl
-cases y
-rfl
-rfl
-```
-:::
-:::solution
-```
-cases x <;> cases y
-rw [Bool.not_false]
-rfl
-rw [Bool.not_false, Bool.not_true]
-rfl
-rw [Bool.not_true, Bool.not_false]
-rfl
-rw [Bool.not_true]
-rfl
-```
-:::
-:::solution
-```
-cases x
-rw [Bool.not_false, Bool.true_and, Bool.not_not, Bool.false_or]
-rw [Bool.not_true, Bool.false_and, Bool.not_false, Bool.true_or]
-```
-:::
-:::solution
-```
-cases x
-rw [Bool.not_false, Bool.true_and, Bool.not_not]
-rfl
-rw [Bool.not_true, Bool.false_and, Bool.not_false]
-rfl
-```
-:::
-:::solution
-```
-rw [Bool.not_and, Bool.not_not, Bool.not_not]
 ```
 :::
 ::::

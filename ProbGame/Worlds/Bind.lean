@@ -576,7 +576,7 @@ rw [Bool.true_and, Bool.true_or]
 :::
 :::::
 
-::::circuit (height := "540") (inputs := "x y") (gates := "or, not") (coins := "p p") (target := "bool true:1-p^2 false:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (!x || !y)) = (do let x ← coin p; let y ← coin p; pure (!(x && y)))") (play := "a=not; b=not; c=or; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "or_eq, Bool.not_not, Bool.not_and, bool_ext, bind_true, <;>, apply, cases, congr, ext, rfl, rw, simp, simp_rw")
+::::circuit (height := "540") (inputs := "x y") (gates := "or, not") (coins := "p p") (target := "bool true:1-p^2 false:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (!x || !y)) = (do let x ← coin p; let y ← coin p; pure (!(x && y)))") (play := "a=not; b=not; c=or; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Bool.not_and, bool_ext, bind_true, <;>, apply, cases, congr, ext, rfl, rw, simp, simp_rw")
 :::en
 *Not both `true`*, without an `and`: only `or` and `not` are there.
 :::
@@ -601,11 +601,6 @@ ext x
 congr
 ext y
 cases x <;> cases y <;> rfl
-```
-:::
-:::solution
-```
-simp_rw [or_eq, Bool.not_not]
 ```
 :::
 :::solution
@@ -651,7 +646,7 @@ rw [add_comm, ENNReal.add_sub_cancel_left mass_ne_top]
 :::
 ::::
 
-::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x || y)) = coin (σ (σ p * σ p))") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "coin_not, coin_and, bind_map_left, map_bind, map_pure, or_eq, bool_ext, bind_true, eq_symm_of_add, mass_mul, add_assoc, mul_add, Bool.not_and, Bool.not_not, map_eq_pure_bind, bind_assoc, pure_bind, add_comm, add_right_comm, bind_pure, apply, rw, simp, simp_rw")
+::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x || y)) = coin (σ (σ p * σ p))") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, eq_symm_of_add, mass_mul, add_assoc, mul_add, coin_not, coin_and, bind_map_left, map_bind, map_pure, Bool.not_and, Bool.not_not, add_comm, add_right_comm, apply, rw, simp, simp_rw")
 :::en
 *At least one `true`.* `false` only when both show `false`: $`(1 - p)^2`.
 :::
@@ -674,14 +669,6 @@ und schreib um, bis beide Seiten übereinstimmen. Oder rechne die Massen bei `tr
 
 :::solution
 ```
-rw [← coin_not]
-rw [← coin_and]
-rw [← coin_not]
-simp_rw [bind_map_left, map_bind, map_pure, or_eq]
-```
-:::
-:::solution
-```
 apply bool_ext
 rw [bind_true, bind_true, bind_true]
 simp
@@ -694,12 +681,6 @@ simp
 ```
 rw [← coin_not, ← coin_and, ← coin_not]
 simp_rw [bind_map_left, map_bind, map_pure, Bool.not_and, Bool.not_not]
-```
-:::
-:::solution
-```
-rw [← coin_not, ← coin_and, ← coin_not]
-simp_rw [map_eq_pure_bind, bind_assoc, pure_bind, or_eq]
 ```
 :::
 ::::

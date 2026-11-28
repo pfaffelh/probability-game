@@ -17,7 +17,7 @@ For each world: its goal, the tactics, how the levels get there, and what is ope
 proposals of the first version of this file are carried out, and after them the thin tactics got
 their levels (see the end); "open" is what is left. 13 worlds, 184 levels.
 
-## 1. Bool (19 levels)
+## 1. Bool (18 levels)
 
 **Goal.** A circuit is a function, and a function on `Bool` is its truth table: two circuits are
 equal when all rows agree.
