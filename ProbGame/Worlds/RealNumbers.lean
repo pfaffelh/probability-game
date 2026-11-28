@@ -155,29 +155,27 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (new := "real_nonneg, ENNReal.ofReal_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_add, real_nonneg, add_symm_real, ENNReal.ofReal_one, rw, -add_symm_eq_one, -simp")
+::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (new := "real_nonneg, ENNReal.ofReal_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_add, real_nonneg, add_symm_real, ENNReal.ofReal_one, rw, -add_symm_eq_one, -simp")
 :::en
-*The rule from ENNReal, proved.* `add_symm_eq_one : ↑p + ↑(σ p) = 1` has been a rule of the game since
-*ENNReal*. With masses as real numbers you can prove it now.
+*p and its rest.* `σ p` is the rest of $`p` to one, also as masses. With masses as real numbers you
+can prove it now; your result becomes the lemma `add_symm_eq_one`.
 :::
 
 :::de
-*Die Regel aus ENNReal, bewiesen.* `add_symm_eq_one : ↑p + ↑(σ p) = 1` ist seit *ENNReal* eine
-Spielregel. Mit Massen als reellen Zahlen kannst du sie jetzt beweisen.
+*p und sein Rest.* `σ p` ist der Rest von $`p` bis eins, auch als Massen. Mit Massen als reellen
+Zahlen kannst du das jetzt beweisen; dein Ergebnis wird das Lemma `add_symm_eq_one`.
 :::
 
 :::proofen
 Write both masses as real numbers (`mass_eq_ofReal`) and the sum as one `ENNReal.ofReal`
 (`ENNReal.ofReal_add`, which needs both `≥ 0`: the new rule `real_nonneg p : 0 ≤ (p : ℝ)`). Then your
-lemma `add_symm_real` from the level before, and `ENNReal.ofReal_one : ENNReal.ofReal 1 = 1`. (The
-rule itself, and `simp` with it, are put away here.)
+lemma `add_symm_real` from the level before, and `ENNReal.ofReal_one : ENNReal.ofReal 1 = 1`. (`simp` is put away here.)
 :::
 
 :::proofde
 Schreib beide Massen als reelle Zahlen (`mass_eq_ofReal`) und die Summe als ein `ENNReal.ofReal`
 (`ENNReal.ofReal_add`, das beide `≥ 0` braucht: die neue Regel `real_nonneg p : 0 ≤ (p : ℝ)`). Dann
-dein Lemma `add_symm_real` aus dem Level davor, und `ENNReal.ofReal_one : ENNReal.ofReal 1 = 1`. (Die
-Regel selbst, und `simp` mit ihr, sind hier weggelegt.)
+dein Lemma `add_symm_real` aus dem Level davor, und `ENNReal.ofReal_one : ENNReal.ofReal 1 = 1`. (`simp` ist hier weggelegt.)
 :::
 :::solution
 ```

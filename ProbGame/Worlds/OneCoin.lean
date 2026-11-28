@@ -546,7 +546,8 @@ none applies any more, and it computes with numbers.
 Which rules are in the list? In the inventory they now carry the mark *simp*: rules that you proved
 or were given, such as `zero_add`, `add_zero`, `mul_one` and `Bool.true_and`. Not in the list are
 rules like `bool_ext`, `map_true`, `mass_not` or `add_comm`: they change what you prove, or could go
-on forever, and you apply them yourself. `simp [h]` puts a rule `h` into the list for this one call.
+on forever, and you apply them yourself. `simp [h]` puts a rule `h` into the list for this one call. In the statement of a lemma the mark is
+`@[simp]`, before `theorem`.
 :::
 
 :::proofde
@@ -558,7 +559,7 @@ Welche Regeln stehen in der Liste? Im Inventar tragen sie jetzt die Marke *simp*
 bewiesen oder bekommen hast, etwa `zero_add`, `add_zero`, `mul_one` und `Bool.true_and`. Nicht in der Liste
 sind Regeln wie `bool_ext`, `map_true`, `mass_not` oder `add_comm`: Sie ändern, was du beweist, oder
 könnten endlos laufen, und du wendest sie selbst an. `simp [h]` nimmt eine Regel `h` für diesen
-einen Aufruf in die Liste auf.
+einen Aufruf in die Liste auf. In der Aussage eines Lemmas steht die Marke als `@[simp]` vor `theorem`.
 :::
 :::solution
 ```

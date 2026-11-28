@@ -17,7 +17,7 @@ For each world: its goal, the tactics, how the levels get there, and what is ope
 proposals of the first version of this file are carried out, and after them the thin tactics got
 their levels (see the end); "open" is what is left. 13 worlds, 184 levels.
 
-## 1. Bool (20 levels)
+## 1. Bool (19 levels)
 
 **Goal.** A circuit is a function, and a function on `Bool` is its truth table: two circuits are
 equal when all rows agree.
@@ -33,7 +33,7 @@ from `and`, `or`, `not`, with its table. Lemma levels whose lemma goes into simp
 
 **Open.** The boss has the same proof line as De Morgan before it; it is harder on the board only.
 
-## 2. ENNReal (16 levels)
+## 2. ENNReal (15 levels)
 
 **Goal.** Computing with masses: numbers in `[0, ∞]` (`ℝ≥0∞`), where taking away stops at 0 and `∞`
 swallows.

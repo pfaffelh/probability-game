@@ -838,6 +838,9 @@ theorem symm_frac_ne_zero (n : ℕ) : σ (frac 1 (n + 1)) ≠ 0 := by
   field_simp at this
   linarith
 
+-- (`push_cast` moves the arrows of masses inward, and knows `σ (σ p) = p`)
+attribute [push_cast] mass_mul mass_zero mass_one symm_twice
+
 end ProbGame
 
 open ProbGame

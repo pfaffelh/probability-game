@@ -106,16 +106,6 @@ rfl
 :::::
 
 :::::circuit (height := "400") (inputs := "x") (gates := "not") (table := "10") (goal := "!x") (shape := "!x") (proof := ": ((!true), (!false)) = (false, true)") (lemma := "Bool.not_true, Bool.not_false") (play := "a=not; x>a.0; a>out") (uses := "rfl")
-::::hint (anchor := "statement")
-:::en
-`@[simp]` marks a lemma for the simplifier `simp`, which you meet later: it then uses the lemma by itself.
-:::
-
-:::de
-`@[simp]` markiert ein Lemma für den Simplifier `simp`, den du später kennenlernst: Er benutzt das Lemma dann von selbst.
-:::
-::::
-
 :::en
 *Not.* The output is to be the other value: `false` for `true`, and `true` for `false`. Drag `not`
 onto the board, then wire `x` to it and it to the output.
@@ -176,7 +166,7 @@ rfl
 :::
 :::::
 
-:::::leanonly (proof := ": (!(!true)) = true") (context := "Lean/WorldBool.lean") (group := "bool") (new := "rw") (uses := "Bool.not_true, Bool.not_false, rw, -rfl")
+:::::circuit (height := "500") (inputs := "x") (gates := "not") (table := "01") (goal := "x") (shape := "!(!x)") (start := "a=not; x>a.0") (proof := "(x : Bool) : (!(!x)) = x") (lemma := "Bool.not_not") (new := "cases, rw") (play := "b=not; a>b.0; b>out") (uses := "Bool.not_false, Bool.not_true, cases, rfl, rw")
 ::::hint (anchor := "item:rw")
 :::en
 `rw [h]` rewrites the goal with a theorem `h : a = b`: every `a` becomes `b`.
@@ -187,33 +177,6 @@ rfl
 :::
 ::::
 
-:::en
-*Back again.* Twice `not` on `true`, with the two theorems you proved.
-:::
-
-:::de
-*Wieder zurück.* Zweimal `not` auf `true`, mit den zwei Sätzen, die du bewiesen hast.
-:::
-
-:::proofen
-`rfl` would compute this as well. Here with your theorems: `rw [h]` *rewrites* the goal with a
-theorem `h : a = b`, it replaces the left side `a` by the right side `b`. When both sides of the
-goal are then the same, `rw` closes it.
-:::
-
-:::proofde
-`rfl` würde auch das ausrechnen. Hier mit deinen Sätzen: `rw [h]` *schreibt* das Ziel mit einem Satz
-`h : a = b` *um*, es ersetzt die linke Seite `a` durch die rechte `b`. Sind danach beide Seiten des
-Ziels gleich, schließt `rw` es.
-:::
-:::solution
-```
-rw [Bool.not_true, Bool.not_false]
-```
-:::
-:::::
-
-:::::circuit (height := "500") (inputs := "x") (gates := "not") (table := "01") (goal := "x") (shape := "!(!x)") (start := "a=not; x>a.0") (proof := "(x : Bool) : (!(!x)) = x") (lemma := "Bool.not_not") (new := "cases") (play := "b=not; a>b.0; b>out") (uses := "Bool.not_false, Bool.not_true, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 
@@ -253,14 +216,16 @@ Beweise sie nacheinander.
 `!(!x) = x` for every `x`. Now `rfl` does not help: `not` is defined by its cases, and Lean cannot
 reduce `!x` as long as it does not know `x`. The tactic `cases x` splits into the cases `false` and
 `true`, two goals one after the other, as the two rows of the table. Your result becomes the lemma
-`Bool.not_not`, as it is called in Lean.
+`Bool.not_not`, as it is called in Lean. Instead of `rfl`, also `rw [h]`: it rewrites the goal with a theorem
+`h : a = b`, every `a` becomes `b`; when both sides are then the same, `rw` closes the goal.
 :::
 
 :::proofde
 `!(!x) = x` für jedes `x`. Jetzt hilft `rfl` nicht: `not` ist durch seine Fälle definiert, und Lean
 kann `!x` nicht reduzieren, solange es `x` nicht kennt. Die Taktik `cases x` teilt in die Fälle
 `false` und `true`, zwei Ziele nacheinander, wie die zwei Zeilen der Tafel. Dein Ergebnis wird das
-Lemma `Bool.not_not`, wie es in Lean heißt.
+Lemma `Bool.not_not`, wie es in Lean heißt. Statt `rfl` geht auch `rw [h]`: Es schreibt das Ziel mit einem Satz
+`h : a = b` um, jedes `a` wird zu `b`; sind dann beide Seiten gleich, schließt `rw` das Ziel.
 :::
 :::solution
 ```
@@ -294,7 +259,7 @@ rfl
 :::
 :::::
 
-:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "11") (goal := "true") (proof := "(x : Bool) : (x || !x) = true") (lemma := "Bool.or_not_self") (play := "a=not; b=or; x>a.0; x>b.0; a>b.1; b>out") (uses := "Bool.not_false, Bool.not_true, cases, rfl, rw")
+:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "11") (goal := "true") (shape := "x || !x") (proof := "(x : Bool) : (x || !x) = true") (lemma := "Bool.or_not_self") (play := "a=not; b=or; x>a.0; x>b.0; a>b.1; b>out") (uses := "Bool.not_false, Bool.not_true, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 
@@ -374,7 +339,7 @@ rfl
 :::
 ::::
 
-:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "01") (goal := "x") (proof := "(x : Bool) : (x && x) = x") (lemma := "Bool.and_self") (play := "a=and; x>a.0; x>a.1; a>out") (new := "<;>") (uses := "<;>, cases, rfl")
+:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "01") (goal := "x") (shape := "x && x") (proof := "(x : Bool) : (x && x) = x") (lemma := "Bool.and_self") (play := "a=and; x>a.0; x>a.1; a>out") (new := "<;>") (uses := "<;>, cases, rfl")
 ::::hint (anchor := "item:<;>")
 :::en
 `t₁ <;> t₂` runs `t₂` on every goal that `t₁` leaves.
@@ -415,16 +380,18 @@ rfl
 :::
 :::::
 
-:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "00") (goal := "false") (proof := "(x : Bool) : (x && !x) = false") (lemma := "Bool.and_not_self") (play := "a=not; b=and; x>a.0; x>b.0; a>b.1; b>out") (uses := "Bool.not_false, Bool.not_true, <;>, cases, rfl, rw")
+:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "00") (goal := "false") (start := "b=and; b>out") (shape := "x && !x") (proof := "(x : Bool) : (x && !x) = false") (lemma := "Bool.and_not_self") (play := "a=not; x>a.0; x>b.0; a>b.1") (uses := "Bool.not_false, Bool.not_true, <;>, cases, rfl, rw")
 ::::hint (anchor := "none")
 ::::
 
 :::en
-*Never both.* Always `false`, without always `false`: `x` and its opposite.
+*Never both.* Always `false`, without always `false`: `x` and its opposite. The `and` at the output
+is already on the board and stays there.
 :::
 
 :::de
-*Nie beides.* Immer `false`, ohne immer `false`: `x` und sein Gegenteil.
+*Nie beides.* Immer `false`, ohne immer `false`: `x` und sein Gegenteil. Das `und` am Ausgang liegt
+schon auf dem Spielfeld und bleibt dort.
 :::
 
 :::proofen
@@ -491,13 +458,17 @@ umgekehrt. Mit diesen vier Regeln rechnest du `&&` und `||` Schritt für Schritt
 :::
 
 :::proofen
-Four statements as one, a tuple. Your result becomes four lemmas: `Bool.true_and`, `Bool.false_and`,
-`Bool.true_or`, `Bool.false_or`.
+Four statements as one, a tuple. `&&` is defined by cases of its *left* side: `true && b` is `b`,
+`false && b` is `false`; `||` likewise. So `rfl` computes `true && x`, with `true` on the left, but
+not `x && true`: there the left side is `x`, and Lean does not know it. Your result becomes four
+lemmas: `Bool.true_and`, `Bool.false_and`, `Bool.true_or`, `Bool.false_or`.
 :::
 
 :::proofde
-Vier Aussagen als eine, ein Tupel. Dein Ergebnis wird zu vier Lemmas: `Bool.true_and`,
-`Bool.false_and`, `Bool.true_or`, `Bool.false_or`.
+Vier Aussagen als eine, ein Tupel. `&&` ist durch Fälle seiner *linken* Seite definiert: `true && b`
+ist `b`, `false && b` ist `false`; `||` ebenso. Also rechnet `rfl` `true && x` aus, mit `true` links,
+aber nicht `x && true`: Dort ist die linke Seite `x`, und Lean kennt es nicht. Dein Ergebnis wird zu
+vier Lemmas: `Bool.true_and`, `Bool.false_and`, `Bool.true_or`, `Bool.false_or`.
 :::
 :::solution
 ```
@@ -564,7 +535,17 @@ rw [Bool.cond_true]
 :::
 ::::
 
-::::leanonly (proof := "(b : Bool) : ((b == b), (b == true), (true == b), (false == b)) = (⟦true ‖ true, false, b⟧, ⟦b ‖ b, !b, true⟧, ⟦b ‖ b, !b, true⟧, ⟦!b ‖ !b, b, false⟧)") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, rfl")
+:::::leanonly (proof := "(b : Bool) : ((b == b), (b == true), (true == b), (false == b)) = (⟦true ‖ true, false, b⟧, ⟦b ‖ b, !b, true⟧, ⟦b ‖ b, !b, true⟧, ⟦!b ‖ !b, b, false⟧)") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, rfl")
+::::hint (anchor := "word:b == b")
+:::en
+`a == b` compares `a` and `b` and gives `true` or `false`.
+:::
+
+:::de
+`a == b` vergleicht `a` und `b` und liefert `true` oder `false`.
+:::
+::::
+
 :::en
 *Tests.* `a == b` asks whether `a` and `b` are equal, and answers `true` or `false`: a test, itself
 a `Bool`. Tested against itself; tested against `true`; with `true` in front; with `false` in front,
@@ -600,7 +581,7 @@ rfl
 rfl
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(x y : ℕ) : ∑ a, (bif a then x else y) = x + y") (new := "Fintype.sum_bool") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Fintype.sum_bool, Bool.cond_true, Bool.cond_false, rw, -rfl")
 :::en
@@ -710,6 +691,9 @@ cases b <;> decide
 ::::
 
 ::::quiz (tactic := "revert f b; decide") (statements := "(f : Bool → Bool) (b : Bool) : f (f b) = b ;; (f : Bool → Bool) (b : Bool) : f (f (f (f b))) = f (f b) ;; (f : Bool → Bool) (b : Bool) : f (f b) = f b ;; (f : Bool → Bool) (b : Bool) : (f b && !f b) = false ;; (f : Bool → Bool) (b : Bool) : (f b || f (!b)) = true") (answer := "2, 4") (context := "Lean/WorldBool.lean") (group := "bool")
+:::hint (anchor := "none")
+:::
+
 :::en
 *For every map?* Which of these statements hold for every map `f : Bool → Bool` and every `b`? Go through the four maps. Lean checks your choice with `revert f b` and `decide`.
 :::
@@ -730,6 +714,9 @@ cases b <;> decide
 ::::
 
 ::::leanonly (proof := "(x y : Bool) : (!(x && y)) = (!x || !y)") (lemma := "Bool.not_and") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_true, Bool.false_or, <;>, cases, rfl, rw")
+:::hint (anchor := "none")
+:::
+
 :::en
 *De Morgan.* Not both `true` means: at least one of them is not `true`.
 :::
@@ -771,7 +758,7 @@ rfl
 :::
 ::::
 
-::::circuit (inputs := "x y") (gates := "not, and") (table := "0111") (goal := "x || y") (proof := "(x y : Bool) : (x || y) = !(!x && !y)") (lemma := "or_eq") (play := "a=not; b=not; c=and; d=not; x>a.0; y>b.0; a>c.0; b>c.1; c>d.0; d>out") (uses := "Bool.not_false, Bool.not_true, Bool.true_and, Bool.not_not, Bool.false_or, Bool.false_and, Bool.true_or, Bool.not_and, <;>, cases, rfl, rw")
+::::circuit (inputs := "x y") (gates := "not, and") (table := "0111") (goal := "x || y") (shape := "!(!x && !y)") (proof := "(x y : Bool) : (x || y) = !(!x && !y)") (lemma := "or_eq") (play := "a=not; b=not; c=and; d=not; x>a.0; y>b.0; a>c.0; b>c.1; c>d.0; d>out") (uses := "Bool.not_false, Bool.not_true, Bool.true_and, Bool.not_not, Bool.false_or, Bool.false_and, Bool.true_or, Bool.not_and, <;>, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 

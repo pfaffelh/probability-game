@@ -507,6 +507,24 @@
       localStorage.setItem('pg:moved:2026-11-29z', '1')
     }
   } catch {}
+  // (since 2026-11-29: Bool 3 (not twice on true) gone, rw comes with not_not; ENNReal 12 gone,
+  // add_symm_eq_one is proved in Real Numbers, push_cast and mass_one come in ENNReal 12)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29aa')) {
+      const TO = { Circuits: 2, ENNReal: 11 }
+      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), at = m && TO[m[2]]
+        if (at === undefined || at === null) continue
+        const i = Number(m[3])
+        if (i >= at) moved.push([k, i === at ? null : `pg:${m[1]}${m[2]}/:${i - 1}${m[4]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29aa', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -2870,7 +2888,8 @@
       if (this.gatesOn.some(g => GATES[g.kind].slots && [...Array(GATES[g.kind].slots).keys()].some(i => !g.maps?.[i]))) return false
       return outs.every((o, k) => this.rowOk(k, outs))
     }
-    get shapeOk() { return !this.shape || this.leanExpr().replace(/\s+/g, ' ') === this.shape }
+    // (the circuit of the statement: brackets around a single !x do not count)
+    get shapeOk() { const n = s => s.replace(/\s+/g, ' ').replace(/\((!\w+)\)/g, '$1'); return !this.shape || n(this.leanExpr()) === n(this.shape) }
     get done() {
       if (this.every.length) return this.every.every(m => this.seen.includes(m)) && !!this.shape && this.leanExpr().replace(/\s+/g, ' ') === this.shape
       const outs = this.outputs()
@@ -2878,7 +2897,8 @@
       if (this.gatesOn.some(g => GATES[g.kind].slots && [...Array(GATES[g.kind].slots).keys()].some(i => !g.maps?.[i]))) return false
       // (with `shape`: the circuit of the statement, not only its distribution)
       if (this.random) { const d = this.dist(); return !!d && sameDist(d, this.target) && this.shapeOk }
-      return outs.every((o, k) => this.rowOk(k, outs))
+      // (a circuit that becomes a lemma: the circuit of its statement, else the proof would not be the board's)
+      return outs.every((o, k) => this.rowOk(k, outs)) && this.shapeOk
     }
     // the circuit as Lean writes it
     leanExpr(id = 'out') {
@@ -2977,6 +2997,7 @@
         return tr('At {k}: P = {m}, the target has {t}.', { k, m: String(new Poly((d.mass.get(k) ?? ZERO).c)), t: String(t.mass.get(k) ?? ZERO) })
       }
       const k = outs.filter((o, r) => this.rowOk(r, outs)).length
+      if (k === outs.length && !this.shapeOk) return tr('The right table, but your circuit is {e}, the statement has {s}.', { e: this.leanExpr().replace(/\s+/g, ' '), s: this.shape })
       return tr('{k} of {n} rows are right.', { k, n: outs.length })
     }
     check() {
@@ -3797,7 +3818,7 @@
     { name: 'coin_not', kind: 'lemma', sig: '(coin p).map not = coin (σ p)', en: 'Proved by you: the boss of One Coin. Flipping a coin swaps the masses.', de: 'Von dir bewiesen: der Endgegner von „Eine Münze“. Umdrehen tauscht die Massen.' },
     { name: 'coin_total', kind: 'lemma', sig: '(coin p) true + (coin p) false = 1', en: 'Proved by you in Coins: the total mass of a coin is one.', de: 'Von dir bewiesen in „Münzen“: Die Gesamtmasse einer Münze ist eins.' },
     { name: 'pure_apply', kind: 'rule', sig: '(pure a) b = bif a == b then 1 else 0', en: 'The definition of a point mass: one at its point, zero elsewhere.', de: 'Die Definition einer Punktmasse: eins an ihrem Punkt, null sonst.' },
-    { name: 'add_symm_eq_one', kind: 'rule', sig: 'add_symm_eq_one p : ↑p + ↑(σ p) = 1', en: 'A rule of the game (proved by you in Real Numbers): σ p is the rest of p to one, so the two masses of the coin add up to one.', de: 'Eine Spielregel (von dir bewiesen in „Reelle Zahlen“): σ p ist der Rest von p bis eins; die beiden Massen der Münze ergeben zusammen eins.' },
+    { name: 'add_symm_eq_one', kind: 'lemma', sig: 'add_symm_eq_one p : ↑p + ↑(σ p) = 1', en: 'Proved by you in Real Numbers: σ p is the rest of p to one, so the two masses of the coin add up to one.', de: 'Von dir bewiesen in „Reelle Zahlen“: σ p ist der Rest von p bis eins, also ergeben die zwei Massen der Münze zusammen eins.' },
     { name: 'eq_coin', kind: 'lemma', sig: 'eq_coin μ [Prob μ] p (h : μ true = p) : μ = coin p', en: 'Proved by you in Coins: a distribution on Bool with mass p at true is the coin p.', de: 'Von dir bewiesen in „Münzen“: Eine Verteilung auf Bool mit Masse p bei true ist die Münze p.' },
     { name: 'mass_one', kind: 'rule', sig: '↑(1 : I) = 1', en: 'The number 1, as a mass.', de: 'Die Zahl 1, als Masse.' },
     { name: 'coin_one', kind: 'lemma', sig: 'coin 1 = pure true', en: 'Proved by you in Coins: a coin with chance 1 is surely true.', de: 'Von dir bewiesen in „Münzen“: Eine Münze mit Chance 1 ist sicher true.' },
@@ -3931,7 +3952,7 @@
     { name: 'linear_combination', kind: 'tactic', insert: 'linear_combination h', sig: 'linear_combination h', en: 'Proves the goal from the equation h by computing (with ring): goal and h differ only by computing.', de: 'Beweist das Ziel aus der Gleichung h durch Rechnen (mit ring): Ziel und h unterscheiden sich nur durch Rechnen.' },
     { name: 'linarith', kind: 'tactic', insert: 'linarith', sig: 'linarith', en: 'Proves an equation or inequality that follows from the hypotheses by adding them up with factors (linear arithmetic, over ℝ).', de: 'Beweist eine Gleichung oder Ungleichung, die aus den Annahmen folgt, indem es sie mit Faktoren addiert (lineare Arithmetik, über ℝ).' },
     { name: 'subst', kind: 'tactic', insert: 'subst ', sig: 'subst h', en: 'For h : x = e (or e = x) with a variable x: puts e for x everywhere, and x is gone.', de: 'Für h : x = e (oder e = x) mit einer Variablen x: setzt überall e für x ein, und x ist weg.' },
-    { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ (a natural number as a real number) inward: ↑(n + 1) becomes ↑n + 1.', de: 'Schiebt die Pfeile ↑ (eine natürliche Zahl als reelle Zahl) nach innen: ↑(n + 1) wird zu ↑n + 1.' },
+    { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ inward: ↑(p * q) becomes ↑p * ↑q, ↑(n + 1) becomes ↑n + 1.', de: 'Schiebt die Pfeile ↑ nach innen: ↑(p * q) wird zu ↑p * ↑q, ↑(n + 1) zu ↑n + 1.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
     { name: 'mass_eq_ofReal', kind: 'lemma', sig: '↑p = ENNReal.ofReal p', en: 'Proved by you in Real Numbers: a mass is a real number.', de: 'Von dir bewiesen in „Reelle Zahlen“: Eine Masse ist eine reelle Zahl.' },
     { name: 'mass_mul_real', kind: 'rule', sig: '↑p * ↑q = ENNReal.ofReal (p * q)', en: 'A product of masses, as a real number.', de: 'Ein Produkt von Massen, als reelle Zahl.' },
@@ -3984,6 +4005,7 @@
     Proof: 'Beweis', 'Run': 'Ausführen', 'Inventory': 'Inventar', Tactics: 'Taktiken', Theorems: 'Sätze',
     'Goal': 'Ziel', 'goal {i} of {n}': 'Ziel {i} von {n}', 'Lean is thinking …': 'Lean denkt …',
     'Your lemma {x} is now in your inventory.': 'Dein Lemma {x} ist jetzt in deinem Inventar.',
+    'The right table, but your circuit is {e}, the statement has {s}.': 'Die richtige Tafel, aber deine Schaltung ist {e}, die Aussage hat {s}.',
     'Your lemmas {x} are now in your inventory.': 'Deine Lemmas {x} sind jetzt in deinem Inventar.',
     'To the proof ›': 'Zum Beweis ›', 'Your solution on the board': 'Deine Lösung auf dem Spielfeld', 'Insert': 'Einsetzen', 'Remove the last line': 'Letzte Zeile entfernen',
     'The proof needs Lean: open the game with ?backend=… (the address of a bridge).': 'Der Beweis braucht Lean: Öffne das Spiel mit ?backend=… (der Adresse einer Bridge).',
@@ -4076,9 +4098,12 @@
     get canUndo() { return !this.busy && (this.lines.length > 0 || this.fill.length > 0) }
     get gapsOpen() { return this.fill.length < this.gapCount }
     // (a gap with a choice, ⟦!x ‖ x, !x, false⟧: what is meant, and what is offered)
+    // (several gaps in one statement: each offers the same choices, in the same order, all of them)
     get gapChoices() {
-      const g = (this.template.match(/⟦[^⟧]*⟧/g) ?? [])[this.fill.length]
-      return g && g.includes('‖') ? g.slice(1, -1).split('‖')[1].split(',').map(c => c.trim()).filter(Boolean) : null
+      const gs = this.template.match(/⟦[^⟧]*⟧/g) ?? [], g = gs[this.fill.length]
+      if (!g || !g.includes('‖')) return null
+      const of = x => x.slice(1, -1).split('‖')[1].split(',').map(c => c.trim()).filter(Boolean)
+      return gs.every(x => x.includes('‖')) ? [...new Set(gs.flatMap(of))] : of(g)
     }
     // the statement with the gaps as filled (▢ where not yet)
     filledStatement() {
@@ -5362,7 +5387,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels11:${path}`
+  const levelsKey = path => `pg:levels12:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

@@ -64,6 +64,9 @@ rw [add_comm b a, zero_add]
 ::::
 
 ::::leanonly (proof := "(a : ℝ≥0∞) : a + 0 = ⟦a ‖ a, 0⟧") (lemma := "add_zero") (uses := "add_comm, zero_add, add_assoc, add_zero, mul_zero, rw")
+:::hint (anchor := "none")
+:::
+
 :::en
 *Zero on the right.* You have `zero_add : 0 + a = a`, with the zero on the left. Here it stands on
 the right.
@@ -94,6 +97,9 @@ rw [zero_add]
 ::::
 
 :::::leanonly (proof := "(a b c : ℝ≥0∞) : a + (b + c) = c + (a + b)") (new := "add_assoc") (uses := "add_assoc, add_comm, add_right_comm, rw")
+:::hint (anchor := "none")
+:::
+
 :::en
 *Brackets.* `a + b + c` means `(a + b) + c`, and `add_assoc : a + b + c = a + (b + c)` moves the
 brackets.
@@ -143,6 +149,9 @@ rw [add_comm c, add_assoc]
 :::::
 
 :::::quiz (tactic := "rw [add_comm]") (statements := "(a b : ℝ≥0∞) : a + b = b + a ;; (a b c : ℝ≥0∞) : a + b + c = c + (a + b) ;; (a b c : ℝ≥0∞) : a + (b + c) = a + (c + b) ;; (a : ℝ≥0∞) : 0 + a = a + 0 ;; (a b : ℝ≥0∞) : a * b = b * a") (answer := "1, 2, 4") (context := "Lean/Rules.lean")
+:::hint (anchor := "none")
+:::
+
 :::en
 *Where does `rw` rewrite?* Which of these does `rw [add_comm]` prove, alone?
 :::
@@ -248,7 +257,7 @@ rw [mul_add]
 :::
 ::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) : ⟦a - a + b ‖ a + b - a, b - a + a, a - a + b⟧ = b") (new := "tsub_self, tsub_zero") (uses := "tsub_self, zero_add, add_zero, mul_zero, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) : ⟦a - a + b ‖ a + b - a, b - a + a, a - a + b⟧ = b") (new := "tsub_self") (uses := "tsub_self, zero_add, add_zero, mul_zero, rw")
 :::en
 *Subtracting masses.* In Lean, masses are numbers in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Adding is as
 usual, with `a + ∞ = ∞`. But `a - b : ℝ≥0∞` cannot be negative: `a - b = 0` when `b > a`. And with
@@ -260,16 +269,6 @@ usual, with `a + ∞ = ∞`. But `a - b : ℝ≥0∞` cannot be negative: `a - b
 gewohnt, mit `a + ∞ = ∞`. Aber `a - b : ℝ≥0∞` kann nicht negativ sein: `a - b = 0`, wenn `b > a`. Und
 mit `∞`: `∞ - b = ∞` für ein endliches `b`, `a - ∞ = 0`, insbesondere `∞ - ∞ = 0`.
 :::
-
-::::hint (anchor := "gap")
-:::en
-Which of the three holds for all `a b : ℝ≥0∞`? Try `b < a`, and try `a = ∞`.
-:::
-
-:::de
-Welche der drei gilt für alle `a b : ℝ≥0∞`? Probier `b < a`, und probier `a = ∞`.
-:::
-::::
 
 ::::hint (anchor := "wrong:a + b - a")
 :::en
@@ -307,37 +306,7 @@ rw [tsub_self, zero_add]
 :::
 :::::
 
-::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b") (new := "ENNReal.add_sub_cancel_left, top_add") (uses := "ENNReal.add_sub_cancel_left, rw")
-:::en
-*Taking back.* What was added can be taken away again, if it is finite:
-`ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b`. For `∞` it fails: `∞` swallows,
-`top_add : ∞ + a = ∞`, so `∞ + b - ∞ = ∞ - ∞ = 0`.
-:::
-
-:::de
-*Zurücknehmen.* Was addiert wurde, kann man wieder abziehen, wenn es endlich ist:
-`ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b`. Für `∞` geht es schief: `∞` verschluckt,
-`top_add : ∞ + a = ∞`, also `∞ + b - ∞ = ∞ - ∞ = 0`.
-:::
-
-:::proofen
-`h : a ≠ ∞` is a hypothesis of this level, a rule of this level only. The rule needs it: write it
-behind the rule, `ENNReal.add_sub_cancel_left h`; without it, `rw` leaves it as a second goal.
-:::
-
-:::proofde
-`h : a ≠ ∞` ist eine Annahme dieses Levels, eine Regel nur dieses Levels. Die Regel braucht sie:
-Schreib sie hinter die Regel, `ENNReal.add_sub_cancel_left h`; ohne sie lässt `rw` sie als zweites
-Ziel übrig.
-:::
-:::solution
-```
-rw [ENNReal.add_sub_cancel_left h]
-```
-:::
-::::
-
-:::::leanonly (proof := "(a b : ℝ≥0∞) : a ≤ b + a") (new := "le_self_add, exact") (uses := "add_comm, le_self_add, add_assoc, exact, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b") (new := "ENNReal.add_sub_cancel_left, exact") (uses := "ENNReal.add_sub_cancel_left, exact, rw")
 ::::hint (anchor := "item:exact")
 :::en
 `exact h`: closes a goal that is exactly `h`.
@@ -349,6 +318,43 @@ rw [ENNReal.add_sub_cancel_left h]
 ::::
 
 :::en
+*Taking back.* What was added can be taken away again, if it is finite:
+`ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b`. For `∞` it fails: `∞` swallows,
+`∞ + b = ∞`, so `∞ + b - ∞ = ∞ - ∞ = 0`.
+:::
+
+:::de
+*Zurücknehmen.* Was addiert wurde, kann man wieder abziehen, wenn es endlich ist:
+`ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b`. Für `∞` geht es schief: `∞` verschluckt,
+`∞ + b = ∞`, also `∞ + b - ∞ = ∞ - ∞ = 0`.
+:::
+
+:::proofen
+`h : a ≠ ∞` is a hypothesis of this level, a rule of this level only. The rule needs it: write it
+behind the rule, `ENNReal.add_sub_cancel_left h`; without it, `rw` leaves it as a second goal. Or at once `exact ENNReal.add_sub_cancel_left h`: the new tactic `exact h` closes a
+goal that is exactly `h`.
+:::
+
+:::proofde
+`h : a ≠ ∞` ist eine Annahme dieses Levels, eine Regel nur dieses Levels. Die Regel braucht sie:
+Schreib sie hinter die Regel, `ENNReal.add_sub_cancel_left h`; ohne sie lässt `rw` sie als zweites
+Ziel übrig. Oder gleich `exact ENNReal.add_sub_cancel_left h`: Die neue Taktik `exact h` schließt
+ein Ziel, das genau `h` ist.
+:::
+:::solution
+```
+rw [ENNReal.add_sub_cancel_left h]
+```
+:::
+:::solution
+```
+exact ENNReal.add_sub_cancel_left h
+```
+:::
+:::::
+
+:::::leanonly (proof := "(a b : ℝ≥0∞) : a ≤ b + a") (new := "le_self_add") (uses := "add_comm, le_self_add, add_assoc, exact, rw")
+:::en
 *At most.* `≤` on masses: a summand is at most the sum, `le_self_add : a ≤ a + c`.
 :::
 
@@ -357,11 +363,11 @@ rw [ENNReal.add_sub_cancel_left h]
 :::
 
 :::proofen
-First turn the sum round. The new tactic `exact h` closes a goal that is exactly `h`.
+First turn the sum round, then `exact`.
 :::
 
 :::proofde
-Dreh zuerst die Summe um. Die neue Taktik `exact h` schließt ein Ziel, das genau `h` ist.
+Dreh zuerst die Summe um, dann `exact`.
 :::
 :::solution
 ```
@@ -415,84 +421,57 @@ apply ne_top_of_le_ne_top ENNReal.one_ne_top h
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (a : ℝ≥0∞) : (↑p + ↑(σ p)) * a = ↑(1 : I) * a") (new := "add_symm_eq_one, mass_one") (uses := "add_symm_eq_one, mass_one, rw")
+::::leanonly (proof := "(p q : I) : ↑(p * q) + ↑(0 : I) = (↑q * ↑p : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_zero, mass_one, zero_add, one_mul, push_cast, rw")
 :::en
-*Probabilities as masses.* A probability is a number `p` in `I`, the interval $`[0, 1]`; `↑p` is it as
-a mass in `ℝ≥0∞`, and `σ p` is $`1 - p`, again in `I`. Two rules of the game:
-`add_symm_eq_one : ↑p + ↑(σ p) = 1` (it says what `σ p` is: the rest of $`p` to one) and
+*Probabilities as masses.* A probability is a number `p` in `I`, the interval $`[0, 1]`; `↑p` is it
+as a mass in `ℝ≥0∞`, and `σ p` is $`1 - p`, again in `I`. The product of two probabilities is again
+one: `p * q` is in `I`. As masses: `mass_mul : ↑(p * q) = ↑p * ↑q`, `mass_zero : ↑(0 : I) = 0` and
 `mass_one : ↑(1 : I) = 1`.
 :::
 
 :::de
 *Wahrscheinlichkeiten als Massen.* Eine Wahrscheinlichkeit ist eine Zahl `p` in `I`, dem Intervall
-$`[0, 1]`; `↑p` ist sie als Masse in `ℝ≥0∞`, und `σ p` ist $`1 - p`, wieder in `I`. Zwei Spielregeln:
-`add_symm_eq_one : ↑p + ↑(σ p) = 1` (sie sagt, was `σ p` ist: der Rest von $`p` bis eins) und
-`mass_one : ↑(1 : I) = 1`.
+$`[0, 1]`; `↑p` ist sie als Masse in `ℝ≥0∞`, und `σ p` ist $`1 - p`, wieder in `I`. Das Produkt zweier
+Wahrscheinlichkeiten ist wieder eine: `p * q` liegt in `I`. Als Massen: `mass_mul : ↑(p * q) = ↑p *
+↑q`, `mass_zero : ↑(0 : I) = 0` und `mass_one : ↑(1 : I) = 1`.
 :::
 
 :::proofen
-In Lean both are computations with real numbers; they come in *Real Numbers*. Here they are rules.
+The new tactic `push_cast` moves the arrows `↑` inward with these three rules, all at once.
 :::
 
 :::proofde
-In Lean sind beide Rechnungen mit reellen Zahlen; die kommen in *Reelle Zahlen*. Hier sind sie
-Regeln.
+Die neue Taktik `push_cast` schiebt die Pfeile `↑` mit diesen drei Regeln nach innen, alle auf einmal.
 :::
 :::solution
 ```
-rw [add_symm_eq_one, mass_one]
-```
-:::
-:::solution
-```
-rw [mass_one, add_symm_eq_one]
+push_cast
+rw [add_zero, mul_one, mul_comm]
 ```
 :::
 :::solution
 ```
-rw [add_symm_eq_one]
-rw [mass_one]
+rw [mass_mul, mass_zero, mass_one, add_zero, mul_one, mul_comm]
+```
+:::
+:::solution
+```
+rw [mass_zero, add_zero, mass_one, mul_one]
+push_cast
+rw [mul_comm]
 ```
 :::
 ::::
 
-::::leanonly (proof := "(p q : I) : ↑(p * q) + ↑(0 : I) = (↑q * ↑p : ℝ≥0∞)") (new := "mass_mul, mass_zero") (uses := "mass_mul, mass_zero, add_zero, mul_comm, zero_add, rw")
-:::en
-*Products and zero in `I`.* The product of two probabilities is again one: `p * q` is in `I`. As
-masses: `mass_mul : ↑(p * q) = ↑p * ↑q`, and `mass_zero : ↑(0 : I) = 0`.
-:::
-
-:::de
-*Produkte und Null in `I`.* Das Produkt zweier Wahrscheinlichkeiten ist wieder eine: `p * q` liegt in
-`I`. Als Massen: `mass_mul : ↑(p * q) = ↑p * ↑q`, und `mass_zero : ↑(0 : I) = 0`.
-:::
-:::solution
-```
-rw [mass_mul, mass_zero, add_zero, mul_comm]
-```
-:::
-:::solution
-```
-rw [mass_zero, add_zero, mass_mul, mul_comm]
-```
-:::
-:::solution
-```
-rw [mass_mul, mass_zero]
-rw [add_zero, mul_comm]
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : ↑(σ (σ p)) + (1 - ↑(σ p)) = (↑p + ↑p : ℝ≥0∞)") (new := "symm_twice, one_sub_symm") (uses := "symm_twice, one_sub_symm, rw")
+::::leanonly (proof := "(p : I) : ↑(σ (σ p)) + (1 - ↑(σ p)) = (↑p + ↑p : ℝ≥0∞)") (new := "symm_twice, one_sub_symm") (uses := "symm_twice, one_sub_symm, push_cast, rw")
 :::en
 *The rest of the rest.* The rest of `σ p` to one is `p` again: `symm_twice : σ (σ p) = p`, and as
-masses `one_sub_symm : 1 - ↑(σ p) = ↑p`.
+masses `one_sub_symm : 1 - ↑(σ p) = ↑p`. `push_cast` knows `symm_twice` too.
 :::
 
 :::de
 *Der Rest vom Rest.* Der Rest von `σ p` bis eins ist wieder `p`: `symm_twice : σ (σ p) = p`, und als
-Massen `one_sub_symm : 1 - ↑(σ p) = ↑p`.
+Massen `one_sub_symm : 1 - ↑(σ p) = ↑p`. `push_cast` kennt auch `symm_twice`.
 :::
 :::solution
 ```
@@ -501,7 +480,8 @@ rw [symm_twice, one_sub_symm]
 :::
 :::solution
 ```
-rw [one_sub_symm, symm_twice]
+push_cast
+rw [one_sub_symm]
 ```
 :::
 ::::
@@ -538,6 +518,9 @@ exact mass_finite p
 ::::
 
 ::::leanonly (proof := "(p : I) (b : ℝ≥0∞) : (↑p + b) * ↑(1 : I) - ↑p = 0 + b") (uses := "mass_one, mul_one, ENNReal.add_sub_cancel_left, mass_finite, zero_add, one_mul, add_zero, mul_zero, rw")
+:::hint (anchor := "none")
+:::
+
 :::en
 *Boss: compute.* The rules of this world, one after the other.
 :::
