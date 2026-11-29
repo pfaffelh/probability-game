@@ -5663,7 +5663,8 @@
       return [...(auto && steps.length ? [] : [{ nodes: clone(levels[k].proof?.texts ?? []) }]), ...steps]
     }
     // (the new items as cards, one each; a package of four or more: one card with all of them)
-    const cards = (its, k) => its.length >= 4 ? [{ head: tr('New in this proof'), nodes: its.map(itemCard), anchor: atItem(k, its[0].name) }]
+    // (many new at once: one tip of the level, not pinned to one of them)
+    const cards = (its, k) => its.length >= 4 ? [{ head: tr('New in this proof'), nodes: its.map(itemCard) }]
       : its.map(it => ({ head: tr('New in this proof'), nodes: [itemCard(it)], anchor: atItem(k, it.name) }))
     const tipsOff = () => { try { return localStorage.getItem('pg:tips') === 'off' } catch { return false } }
     const once = (key, f) => {
