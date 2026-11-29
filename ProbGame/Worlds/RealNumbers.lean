@@ -271,17 +271,7 @@ field_simp
 :::
 :::::
 
-:::::leanonly (proof := "(p q r : ℝ) (h : r + 1 - q ≠ 0) (hp : p = ⟦r / (r + 1 - q) ‖ r / (r + 1 - q), r / (1 - q), (1 - q) / (r + 1 - q)⟧) : (1 - p) * r = p * (1 - q)") (new := "subst") (uses := "field_simp, linarith, ring, rw, subst")
-::::hint (anchor := "item:subst")
-:::en
-`subst hp` puts the right side of `hp` for `p` everywhere.
-:::
-
-:::de
-`subst hp` setzt überall die rechte Seite von `hp` für `p` ein.
-:::
-::::
-
+:::::leanonly (proof := "(p q r : ℝ) (h : r + 1 - q ≠ 0) (hp : p = ⟦r / (r + 1 - q) ‖ r / (r + 1 - q), r / (1 - q), (1 - q) / (r + 1 - q)⟧) : (1 - p) * r = p * (1 - q)") (uses := "field_simp, linarith, ring, rw")
 ::::hint (anchor := "gap")
 :::en
 Solve the balance $`(1 - p) r = p (1 - q)` for $`p`.
@@ -312,13 +302,6 @@ dann eine Rechnung.
 :::solution
 ```
 rw [hp]
-field_simp
-ring
-```
-:::
-:::solution
-```
-subst hp
 field_simp
 ring
 ```

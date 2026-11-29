@@ -60,7 +60,7 @@ Packages: ℝ≥0∞ 1 (`zero_add`, `add_comm`, `add_assoc`, `mul_one`, `mul_zer
 **Goal.** Masses taken from `[0, ∞]` to `ℝ`, computed there, and back. No probability: training for
 *Multi-Stage Experiments* (`coin_stays`) and *Hypergeometric*.
 
-**Tactics.** `ring` (new here), `linarith`, `field_simp`, `subst`.
+**Tactics.** `ring` (new here), `linarith`, `field_simp`.
 
 **Path.** A mass as a real number; products; sums. `add_symm_real` (`ring`), then the rule
 `add_symm_eq_one` of ENNReal proved (`mass_eq_ofReal`, `ENNReal.ofReal_add` with `real_nonneg`,
