@@ -138,6 +138,18 @@ Tippe einen Spielstein an oder zieh ihn aufs Spielfeld, um ihn zu benutzen!
 :::
 ::::
 
+::::hint (anchor := "after:constructor")
+:::en
+`constructor` has made two new goals out of one: first `(!true) = false`, then `(!false) = true`.
+Prove them one after the other.
+:::
+
+:::de
+`constructor` hat aus einem Ziel zwei neue gemacht: erst `(!true) = false`, dann `(!false) = true`.
+Beweise sie nacheinander.
+:::
+::::
+
 ::::hint (anchor := "item:rfl")
 :::en
 *Equal* means here: *equal after reduction*. `not` (abbreviated `!` here) is defined as the function
@@ -218,13 +230,11 @@ Lean die zwei Fälle unterscheiden, `x = false` und `x = true`.
 
 ::::hint (anchor := "after:cases")
 :::en
-`cases x` has made two new goals out of one: in the first `x` is `false`, in the second `true`. Prove
-them one after the other.
+Again two goals: in the first `x` is `false`, in the second `true`.
 :::
 
 :::de
-`cases x` hat aus einem Ziel zwei neue gemacht: Im ersten ist `x` gleich `false`, im zweiten `true`.
-Beweise sie nacheinander.
+Wieder zwei Ziele: Im ersten ist `x` gleich `false`, im zweiten `true`.
 :::
 ::::
 
