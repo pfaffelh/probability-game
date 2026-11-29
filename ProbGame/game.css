@@ -357,6 +357,11 @@ html.pg-playing .prev-next-buttons { display: none !important; }
 .pg-map-done .pg-map-n { fill: white; }
 .pg-map-here .pg-map-disc { stroke: #b0782a; stroke-width: 4; }
 .pg-map-n { font-size: 15px; font-weight: bold; fill: #5c3d0e; }
+.pg-map-bf { font-family: 'Times New Roman', serif; font-size: 17px; }
+.pg-map-tree { fill: none; stroke: #5c3d0e; stroke-width: 2; stroke-linecap: round; }
+.pg-map-coin { fill: none; stroke: #b0782a; stroke-width: 1.2; }
+.pg-map-done .pg-map-tree { stroke: white; }
+.pg-map-done .pg-map-coin { stroke: white; }
 .pg-map-name { font-size: 12.5px; fill: #333; font-weight: 600; }
 .pg-map-count { font-size: 10.5px; fill: #777; }
 .pg-map-world:hover .pg-map-disc { stroke: #b0782a; }

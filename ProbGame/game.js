@@ -5864,7 +5864,16 @@
       }
       // (the worlds before chance have no number: a sign of their own)
       const sign = /True-and-False\/$/.test(w.path) ? '⊤' : /Walking-on-the-Grid\/$/.test(w.path) ? '⌗' : /Circuits\/$/.test(w.path) ? '∧' : /(Masses|DiscreteMeasure)\/$/.test(w.path) ? 'μ' : /ENNReal\/$/.test(w.path) ? '∞' : /Real-Numbers\/$/.test(w.path) ? 'ℝ' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
-      g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' }, w.num || sign))
+      // (the worlds of chance: a sign of their own too; a two-stage tree for the stages, a ring for the coin)
+      const SIGNS = { 'Coins': '€', 'Counting': 'ℕ', 'Conditioning': '|', 'Sequences': '[ ]', 'Binomial': 'B', 'Geometric': 'G', 'Thinning': 'T', 'Hypergeometric': 'H', 'Uniform': 'U' }
+      const ws = slug(w)
+      if (ws === 'Multi-Stage-Experiments') {
+        const d = [[0, -9, -7, 0], [0, -9, 7, 0], [-7, 0, -11, 9], [-7, 0, -3, 9], [7, 0, 3, 9], [7, 0, 11, 9]].map(([a, b, c, e]) => `M${x + a},${y + b}L${x + c},${y + e}`).join('')
+        g.append(svg('path', { d, class: 'pg-map-tree' }))
+      } else {
+        if (ws === 'Coins') g.append(svg('circle', { cx: x, cy: y, r: r - 4, class: 'pg-map-coin' }))
+        g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' + (/^(Masses|DiscreteMeasure)$/.test(ws) ? ' pg-map-bf' : '') }, SIGNS[ws] ?? (/^(Masses|DiscreteMeasure)$/.test(ws) ? 'P' : w.num || sign)))
+      }
       // (a long name in two lines: *Mehrstufige Experimente* does not fit beside the tree)
       const two = name.length > 18 && name.includes(' ') ? [name.slice(0, name.indexOf(' ')), name.slice(name.indexOf(' ') + 1)] : null
       if (two) two.forEach((t, j) => g.append(svg('text', { x: lx, y: y - 8 + 13 * j, class: 'pg-map-name' }, t)))
