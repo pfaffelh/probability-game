@@ -15,7 +15,8 @@ file := "Unit-Interval"
 ::::hint (anchor := "intro")
 :::en
 Probabilities are numbers in `I` = $`[0, 1]`, and `σ p` is $`1 - p`, again in `I`. This world proves
-the rules for them that the coins will need.
+the rules for them that the coins will need. Its boss, in two parts: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` and
+`1 - (↑(σ p) : ℝ≥0∞) = ↑p`, $`p` and its rest; every level before prepares it.
 
 *Casts.* In Lean every number has a type, and `p : I` is not a real number: it is a pair, a real
 number and the proof that it lies in $`[0, 1]`. To compute with `p` elsewhere, Lean brings it into
@@ -28,7 +29,9 @@ arrow. Rules such as `mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q` carry 
 
 :::de
 Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`, und `σ p` ist $`1 - p`, wieder in `I`. Diese Welt
-beweist die Regeln für sie, die die Münzen brauchen.
+beweist die Regeln für sie, die die Münzen brauchen. Ihr Endgegner, in zwei Teilen:
+`(↑p + ↑(σ p) : ℝ≥0∞) = 1` und `1 - (↑(σ p) : ℝ≥0∞) = ↑p`, $`p` und sein Rest; jedes Level davor
+bereitet darauf vor.
 
 *Casts.* In Lean hat jede Zahl einen Typ, und `p : I` ist keine reelle Zahl: Es ist ein Paar, eine
 reelle Zahl und der Beweis, dass sie in $`[0, 1]` liegt. Um mit `p` anderswo zu rechnen, bringt Lean
@@ -158,6 +161,26 @@ constructor <;> rfl
 :::
 :::::
 
+::::leanonly (proof := "(p : I) : ↑(σ (σ p)) * ↑(1 : I) = (↑p : ℝ≥0∞)") (new := "symm_twice") (uses := "symm_twice, mass_one, mul_one, one_mul, rw")
+:::en
+*The rest of the rest.* The rest of `σ p` to one is `p` again: `symm_twice : σ (σ p) = p`.
+:::
+
+:::de
+*Der Rest vom Rest.* Der Rest von `σ p` bis eins ist wieder `p`: `symm_twice : σ (σ p) = p`.
+:::
+:::solution
+```
+rw [symm_twice, mass_one, mul_one]
+```
+:::
+:::solution
+```
+rw [mass_one, mul_one, symm_twice]
+```
+:::
+::::
+
 ::::leanonly (proof := "(p : I) : 0 ≤ (p : ℝ) ∧ (p : ℝ) ≤ 1") (lemma := "real_nonneg, real_le_one") (new := "p.2, p.2.1, p.2.2") (uses := "p.2, p.2.1, p.2.2, constructor, exact")
 :::en
 *Between 0 and 1.* A number `p : I` is a pair: the real number `(↑p : ℝ)` and the proof `p.2` that it lies
@@ -180,118 +203,6 @@ exact p.2
 constructor
 exact p.2.1
 exact p.2.2
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal, real_le_one, apply, exact, rw")
-:::en
-*At most one, as a mass.* Write both sides with `ENNReal.ofReal`; then `ENNReal.ofReal_le_ofReal`
-carries `≤` over from `ℝ`.
-:::
-
-:::de
-*Höchstens eins, als Masse.* Schreib beide Seiten mit `ENNReal.ofReal`; dann trägt
-`ENNReal.ofReal_le_ofReal` das `≤` aus `ℝ` herüber.
-:::
-:::solution
-```
-rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
-exact ENNReal.ofReal_le_ofReal (real_le_one p)
-```
-:::
-:::solution
-```
-rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
-apply ENNReal.ofReal_le_ofReal
-exact real_le_one p
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (uses := "ne_top_of_le_one, mass_I_le_one, apply, exact")
-:::en
-*A probability is finite.* At most one, so not `∞`: your lemma `ne_top_of_le_one` from *ℝ≥0∞*.
-:::
-
-:::de
-*Eine Wahrscheinlichkeit ist endlich.* Höchstens eins, also nicht `∞`: dein Lemma `ne_top_of_le_one`
-aus *ℝ≥0∞*.
-:::
-:::solution
-```
-exact ne_top_of_le_one _ (mass_I_le_one p)
-```
-:::
-:::solution
-```
-apply ne_top_of_le_one
-exact mass_I_le_one p
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (↑(σ p) : ℝ≥0∞) = 1 - ↑p") (lemma := "mass_symm") (uses := "mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, real_nonneg, ENNReal.ofReal_one, rw")
-:::en
-*The rest, as a mass.* `σ p` is $`1 - p` as a real number; through `ENNReal.ofReal` the difference
-goes with `ENNReal.ofReal_sub` from *ℝ*. Its condition: `0 ≤ p`.
-:::
-
-:::de
-*Der Rest, als Masse.* `σ p` ist $`1 - p` als reelle Zahl; durch `ENNReal.ofReal` geht die Differenz
-mit `ENNReal.ofReal_sub` aus *ℝ*. Seine Bedingung: `0 ≤ p`.
-:::
-:::solution
-```
-rw [mass_eq_ofReal, symm_real, ENNReal.ofReal_sub 1 (real_nonneg p), ENNReal.ofReal_one, mass_eq_ofReal]
-```
-:::
-:::solution
-```
-rw [mass_eq_ofReal, symm_real]
-rw [ENNReal.ofReal_sub 1 (real_nonneg p)]
-rw [ENNReal.ofReal_one, mass_eq_ofReal]
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1 ∧ 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "add_symm_eq_one, one_sub_symm") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_eq_ofReal, ENNReal.ofReal_add, symm_real, ENNReal.ofReal_one, real_nonneg, apply, congr, constructor, ring, rw, -add_symm_eq_one, -simp")
-:::en
-*p and its rest.* With `mass_symm`, both are about `(↑p : ℝ≥0∞)` and `1 - (↑p : ℝ≥0∞)`. Taking away stops at $`0`, so
-adding back needs `(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`, and
-`ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
-:::
-
-:::de
-*p und sein Rest.* Mit `mass_symm` geht es in beiden um `(↑p : ℝ≥0∞)` und `1 - (↑p : ℝ≥0∞)`. Abziehen hört bei $`0`
-auf, also braucht das Zurück-Addieren `(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`,
-und `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
-:::
-:::solution
-```
-constructor
-rw [mass_symm, add_tsub_cancel_of_le (mass_I_le_one p)]
-rw [mass_symm, ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
-```
-:::
-:::solution
-```
-constructor
-rw [mass_symm]
-rw [add_tsub_cancel_of_le (mass_I_le_one p)]
-rw [mass_symm]
-rw [ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
-```
-:::
-:::solution
-```
-constructor
-rw [mass_eq_ofReal p, mass_eq_ofReal (σ p), ← ENNReal.ofReal_add, symm_real, ← ENNReal.ofReal_one]
-congr 1
-ring
-apply real_nonneg
-apply real_nonneg
-rw [mass_symm, ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
 ```
 :::
 ::::
@@ -370,6 +281,77 @@ rw [ENNReal.ofReal_add] <;> apply real_mul_nonneg
 :::
 ::::
 
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal, real_le_one, apply, exact, rw")
+:::en
+*At most one, as a mass.* Write both sides with `ENNReal.ofReal`; then `ENNReal.ofReal_le_ofReal`
+carries `≤` over from `ℝ`.
+:::
+
+:::de
+*Höchstens eins, als Masse.* Schreib beide Seiten mit `ENNReal.ofReal`; dann trägt
+`ENNReal.ofReal_le_ofReal` das `≤` aus `ℝ` herüber.
+:::
+:::solution
+```
+rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
+exact ENNReal.ofReal_le_ofReal (real_le_one p)
+```
+:::
+:::solution
+```
+rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
+apply ENNReal.ofReal_le_ofReal
+exact real_le_one p
+```
+:::
+::::
+
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (uses := "ne_top_of_le_one, mass_I_le_one, apply, exact")
+:::en
+*A probability is finite.* At most one, so not `∞`: your lemma `ne_top_of_le_one` from *ℝ≥0∞*.
+:::
+
+:::de
+*Eine Wahrscheinlichkeit ist endlich.* Höchstens eins, also nicht `∞`: dein Lemma `ne_top_of_le_one`
+aus *ℝ≥0∞*.
+:::
+:::solution
+```
+exact ne_top_of_le_one _ (mass_I_le_one p)
+```
+:::
+:::solution
+```
+apply ne_top_of_le_one
+exact mass_I_le_one p
+```
+:::
+::::
+
+::::leanonly (proof := "(p : I) : (↑(σ p) : ℝ≥0∞) = 1 - ↑p") (lemma := "mass_symm") (uses := "mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, real_nonneg, ENNReal.ofReal_one, rw")
+:::en
+*The rest, as a mass.* `σ p` is $`1 - p` as a real number; through `ENNReal.ofReal` the difference
+goes with `ENNReal.ofReal_sub` from *ℝ*. Its condition: `0 ≤ p`.
+:::
+
+:::de
+*Der Rest, als Masse.* `σ p` ist $`1 - p` als reelle Zahl; durch `ENNReal.ofReal` geht die Differenz
+mit `ENNReal.ofReal_sub` aus *ℝ*. Seine Bedingung: `0 ≤ p`.
+:::
+:::solution
+```
+rw [mass_eq_ofReal, symm_real, ENNReal.ofReal_sub 1 (real_nonneg p), ENNReal.ofReal_one, mass_eq_ofReal]
+```
+:::
+:::solution
+```
+rw [mass_eq_ofReal, symm_real]
+rw [ENNReal.ofReal_sub 1 (real_nonneg p)]
+rw [ENNReal.ofReal_one, mass_eq_ofReal]
+```
+:::
+::::
+
 ::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (uses := "mass_symm, ENNReal.add_sub_cancel_right, mass_finite, rw")
 :::en
 *What is left to one.* If `a` and `p` add up to `1`, then `a` is the mass `σ p`, that is $`1 - p`.
@@ -391,29 +373,6 @@ das Lemma `eq_symm_of_add`.
 :::solution
 ```
 rw [mass_symm, ← h, ENNReal.add_sub_cancel_right (mass_finite p)]
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : ↑(σ (σ p)) + (1 - ↑(σ p)) = (↑p + ↑p : ℝ≥0∞)") (new := "symm_twice") (uses := "symm_twice, one_sub_symm, push_cast, rw")
-:::en
-*The rest of the rest.* The rest of `σ p` to one is `p` again: `symm_twice : σ (σ p) = p`; and your
-`one_sub_symm : 1 - (↑(σ p) : ℝ≥0∞) = ↑p`. `push_cast` knows `symm_twice` too.
-:::
-
-:::de
-*Der Rest vom Rest.* Der Rest von `σ p` bis eins ist wieder `p`: `symm_twice : σ (σ p) = p`; und dein
-`one_sub_symm : 1 - (↑(σ p) : ℝ≥0∞) = ↑p`. `push_cast` kennt auch `symm_twice`.
-:::
-:::solution
-```
-rw [symm_twice, one_sub_symm]
-```
-:::
-:::solution
-```
-push_cast
-rw [one_sub_symm]
 ```
 :::
 ::::
@@ -454,15 +413,13 @@ rw [mul_comm, ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]
 ::::
 
 ::::leanonly (proof := "(p : I) (b : ℝ≥0∞) : (↑p + b) * ↑(1 : I) - ↑p = 0 + b") (uses := "mass_one, mul_one, ENNReal.add_sub_cancel_left, mass_finite, zero_add, one_mul, add_zero, mul_zero, rw")
-:::hint (anchor := "none")
-:::
 
 :::en
-*Boss: compute.* The rules of this world, one after the other.
+*Taking back, with a condition.* What was added can be taken away again, if it is finite; the boss of this world will need such conditions.
 :::
 
 :::de
-*Endgegner: Rechnen.* Die Regeln dieser Welt, eine nach der anderen.
+*Zurücknehmen, mit einer Bedingung.* Was addiert wurde, kann man wieder abziehen, wenn es endlich ist; der Endgegner dieser Welt braucht solche Bedingungen.
 :::
 :::solution
 ```
@@ -473,6 +430,82 @@ rw [mass_one, mul_one, ENNReal.add_sub_cancel_left (mass_finite p), zero_add]
 ```
 rw [zero_add, mass_one, mul_one]
 rw [ENNReal.add_sub_cancel_left (mass_finite p)]
+```
+:::
+::::
+
+::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, mass_eq_ofReal, ENNReal.ofReal_add, symm_real, ENNReal.ofReal_one, real_nonneg, apply, congr, ring, rw, -simp")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Boss, part 1: p and its rest.* What this world prepared, together: $`p` and its rest $`1 - p` make
+one. Two ways. In `ℝ≥0∞`: `mass_symm` makes the rest `1 - ↑p`, and adding back what was taken away
+needs `(↑p : ℝ≥0∞) ≤ 1`, `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`. Or in `ℝ`: both
+masses as `ENNReal.ofReal`, the sum inside (its conditions: `real_nonneg`), and there `ring`.
+:::
+
+:::de
+*Endgegner, Teil 1: p und sein Rest.* Was diese Welt vorbereitet hat, zusammen: $`p` und sein Rest
+$`1 - p` ergeben eins. Zwei Wege. In `ℝ≥0∞`: `mass_symm` macht den Rest zu `1 - ↑p`, und das
+Zurück-Addieren des Abgezogenen braucht `(↑p : ℝ≥0∞) ≤ 1`, `add_tsub_cancel_of_le (h : a ≤ b) : a +
+(b - a) = b`. Oder in `ℝ`: beide Massen als `ENNReal.ofReal`, die Summe nach innen (ihre Bedingungen:
+`real_nonneg`), und dort `ring`.
+:::
+:::solution
+```
+rw [mass_symm, add_tsub_cancel_of_le (mass_I_le_one p)]
+```
+:::
+:::solution
+```
+rw [mass_symm]
+rw [add_tsub_cancel_of_le (mass_I_le_one p)]
+```
+:::
+:::solution
+```
+rw [mass_eq_ofReal p, mass_eq_ofReal (σ p), ← ENNReal.ofReal_add, symm_real, ← ENNReal.ofReal_one]
+congr 1
+ring
+apply real_nonneg
+apply real_nonneg
+```
+:::
+::::
+
+::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_I_le_one, mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_sub, real_nonneg, symm_real, congr, ring, rw, -simp")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Boss, part 2: the rest of the rest.* One minus the rest is $`p` again. In `ℝ≥0∞`: taking away twice
+needs two conditions, `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`. Or in
+`ℝ`: the difference inside (`ENNReal.ofReal_sub`, its condition `real_nonneg`), and there `ring`.
+:::
+
+:::de
+*Endgegner, Teil 2: der Rest vom Rest.* Eins minus der Rest ist wieder $`p`. In `ℝ≥0∞`: zweimal
+abziehen braucht zwei Bedingungen, `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) =
+a`. Oder in `ℝ`: die Differenz nach innen (`ENNReal.ofReal_sub`, ihre Bedingung `real_nonneg`), und
+dort `ring`.
+:::
+:::solution
+```
+rw [mass_symm, ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
+```
+:::
+:::solution
+```
+rw [mass_symm]
+rw [ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
+```
+:::
+:::solution
+```
+rw [mass_eq_ofReal (σ p), mass_eq_ofReal p, ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (real_nonneg (σ p)), symm_real]
+congr 1
+ring
 ```
 :::
 ::::

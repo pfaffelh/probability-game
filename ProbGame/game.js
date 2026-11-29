@@ -819,6 +819,23 @@
       localStorage.setItem('pg:moved:2026-11-29at', '1')
     }
   } catch {}
+  // (since 2026-11-30: [0, 1] leads up to its boss, p + σ p = 1 and 1 - σ p = p, two levels at the end;
+  // the levels in a new order, the rest of the rest without one_sub_symm)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-30a')) {
+      const TO = [0, 1, 3, 6, 7, 8, null, 4, 5, 9, null, 10, 11]
+      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const j = TO[Number(m[2])]
+        moved.push([k, j === null || j === undefined ? null : `pg:${m[1]}Unit-Interval/:${j}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-30a', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
