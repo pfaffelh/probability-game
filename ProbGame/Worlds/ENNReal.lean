@@ -47,7 +47,7 @@ auf ($`a - b = 0`, wenn $`b \ge a`), und $`\infty` verschluckt ($`\infty + a = \
 übt die Regeln, mit denen die nächsten Welten rechnen.
 :::
 
-::::leanonly (proof := "(a b : ℝ≥0∞) : 0 + (a + b) = b + a") (new := "zero_add, add_comm") (uses := "zero_add, add_comm, add_zero, mul_zero, add_assoc, rw")
+::::leanonly (proof := "(a b : ℝ≥0∞) : 0 + (a + b) = b + a") (new := "zero_add, add_comm, add_assoc, mul_one, mul_zero, mul_comm, add_mul, mul_add") (uses := "zero_add, add_comm, add_zero, mul_zero, add_assoc, rw")
 :::en
 *Adding.* Two rules to start: `zero_add : 0 + a = a` and `add_comm : a + b = b + a`.
 :::
@@ -116,7 +116,7 @@ rw [zero_add]
 :::
 ::::
 
-:::::leanonly (proof := "(a b c : ℝ≥0∞) : a + (b + c) = c + (a + b)") (new := "add_assoc") (uses := "add_assoc, add_comm, add_right_comm, rw")
+:::::leanonly (proof := "(a b c : ℝ≥0∞) : a + (b + c) = c + (a + b)") (uses := "add_assoc, add_comm, add_right_comm, rw")
 :::hint (anchor := "none")
 :::
 
@@ -177,13 +177,13 @@ der Regel ihre Leerstellen: `rw [add_comm b c]`.
 ::::
 :::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) : 1 * a = ⟦a ‖ a, 1, 0⟧ ∧ 0 * a = ⟦0 ‖ a, 1, 0⟧") (lemma := "one_mul, zero_mul") (new := "mul_one, mul_comm, mul_zero") (uses := "mul_comm, mul_one, mul_zero, one_mul, zero_add, constructor, rw")
+::::leanonly (proof := "(a : ℝ≥0∞) : 1 * a = ⟦a ‖ a, 1, 0⟧ ∧ 0 * a = ⟦0 ‖ a, 1, 0⟧") (lemma := "one_mul, zero_mul") (uses := "mul_comm, mul_one, mul_zero, one_mul, zero_add, constructor, rw")
 :::en
-*One times, zero times.* Multiplying: you get `mul_one : a * 1 = a`, `mul_zero : a * 0 = 0` and `mul_comm : a * b = b * a`; the factor on the left is yours to prove.
+*One times, zero times.* The factor on the right is in your inventory; the factor on the left is yours to prove.
 :::
 
 :::de
-*Eins mal, null mal.* Multiplizieren: Du bekommst `mul_one : a * 1 = a`, `mul_zero : a * 0 = 0` und `mul_comm : a * b = b * a`; den Faktor links beweist du selbst.
+*Eins mal, null mal.* Den Faktor rechts hast du im Inventar; den Faktor links beweist du selbst.
 :::
 
 :::proofen
@@ -211,13 +211,13 @@ rw [mul_zero]
 :::
 ::::
 
-::::leanonly (proof := "(a b c d : ℝ≥0∞) : (a + b) * (c + d) = a * c + a * d + (b * c + b * d)") (new := "add_mul, mul_add") (uses := "add_mul, mul_add, rw")
+::::leanonly (proof := "(a b c d : ℝ≥0∞) : (a + b) * (c + d) = a * c + a * d + (b * c + b * d)") (uses := "add_mul, mul_add, rw")
 :::en
-*Multiplying out.* `add_mul : (a + b) * c = a * c + b * c` and `mul_add : a * (b + c) = a * b + a * c`.
+*Multiplying out.* Which rule multiplies out which bracket?
 :::
 
 :::de
-*Ausmultiplizieren.* `add_mul : (a + b) * c = a * c + b * c` und `mul_add : a * (b + c) = a * b + a * c`.
+*Ausmultiplizieren.* Welche Regel multipliziert welche Klammer aus?
 :::
 :::solution
 ```
@@ -233,7 +233,7 @@ rw [mul_add]
 :::
 ::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) : ⟦a - a + b ‖ a + b - a, b - a + a, a - a + b⟧ = b") (new := "tsub_self") (uses := "tsub_self, zero_add, add_zero, mul_zero, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) : ⟦a - a + b ‖ a + b - a, b - a + a, a - a + b⟧ = b") (new := "tsub_self, tsub_zero, ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, add_tsub_cancel_of_le, ENNReal.sub_sub_cancel") (uses := "tsub_self, zero_add, add_zero, mul_zero, rw")
 :::en
 *Subtracting masses.* In Lean, masses are numbers in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Adding is as
 usual, with `a + ∞ = ∞`. But `a - b : ℝ≥0∞` cannot be negative: `a - b = 0` when `b > a`. And with
@@ -267,13 +267,13 @@ Das gilt nicht für alle `a b`: Probier `b < a`.
 ::::
 
 :::proofen
-`tsub_self : a - a = 0` holds for every `a`, also for `a = ∞`. (For a finite `a` also
-`a + b - a = b`: the rule `ENNReal.add_sub_cancel_left`, in *The rest of the mass*.)
+Only one of the three holds for every `a`, also for `a = ∞`. Look in your new rules for the one
+without a condition.
 :::
 
 :::proofde
-`tsub_self : a - a = 0` gilt für jedes `a`, auch für `a = ∞`. (Für ein endliches `a` gilt auch
-`a + b - a = b`: die Regel `ENNReal.add_sub_cancel_left`, in *Der Rest der Masse*.)
+Nur eine der drei gilt für jedes `a`, auch für `a = ∞`. Such unter deinen neuen Regeln die ohne
+Bedingung.
 :::
 :::solution
 ```
@@ -282,7 +282,7 @@ rw [tsub_self, zero_add]
 :::
 :::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b") (new := "ENNReal.add_sub_cancel_left, exact") (uses := "ENNReal.add_sub_cancel_left, exact, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b") (new := "exact") (uses := "ENNReal.add_sub_cancel_left, exact, rw")
 ::::hint (anchor := "item:exact")
 :::en
 `exact h`: closes a goal that is exactly `h`.
@@ -294,28 +294,25 @@ rw [tsub_self, zero_add]
 ::::
 
 :::en
-*Taking back.* What was added can be taken away again, if it is finite:
-`ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b`. For `∞` it fails: `∞` swallows,
+*Taking back.* What was added can be taken away again, if it is finite. For `∞` it fails: `∞` swallows,
 `∞ + b = ∞`, so `∞ + b - ∞ = ∞ - ∞ = 0`.
 :::
 
 :::de
-*Zurücknehmen.* Was addiert wurde, kann man wieder abziehen, wenn es endlich ist:
-`ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b`. Für `∞` geht es schief: `∞` verschluckt,
+*Zurücknehmen.* Was addiert wurde, kann man wieder abziehen, wenn es endlich ist. Für `∞` geht es schief: `∞` verschluckt,
 `∞ + b = ∞`, also `∞ + b - ∞ = ∞ - ∞ = 0`.
 :::
 
 :::proofen
-`h : a ≠ ∞` is a hypothesis of this level, a rule of this level only. The rule needs it: write it
-behind the rule, `ENNReal.add_sub_cancel_left h`; without it, `rw` leaves it as a second goal. Or at once `exact ENNReal.add_sub_cancel_left h`: the new tactic `exact h` closes a
-goal that is exactly `h`.
+`h : a ≠ ∞` is a hypothesis of this level, a rule of this level only. A rule with a condition needs
+it: write it behind the rule, `rule h`; without it, `rw` leaves it as a second goal. Or at once
+`exact rule h`: the new tactic `exact h` closes a goal that is exactly `h`.
 :::
 
 :::proofde
-`h : a ≠ ∞` ist eine Annahme dieses Levels, eine Regel nur dieses Levels. Die Regel braucht sie:
-Schreib sie hinter die Regel, `ENNReal.add_sub_cancel_left h`; ohne sie lässt `rw` sie als zweites
-Ziel übrig. Oder gleich `exact ENNReal.add_sub_cancel_left h`: Die neue Taktik `exact h` schließt
-ein Ziel, das genau `h` ist.
+`h : a ≠ ∞` ist eine Annahme dieses Levels, eine Regel nur dieses Levels. Eine Regel mit Bedingung
+braucht sie: Schreib sie hinter die Regel, `regel h`; ohne sie lässt `rw` sie als zweites Ziel übrig.
+Oder gleich `exact regel h`: Die neue Taktik `exact h` schließt ein Ziel, das genau `h` ist.
 :::
 :::solution
 ```
@@ -329,13 +326,13 @@ exact ENNReal.add_sub_cancel_left h
 :::
 :::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) : a ≤ b + a") (new := "le_self_add") (uses := "add_comm, le_self_add, add_assoc, exact, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) : a ≤ b + a") (new := "le_self_add, top_add, add_top, ne_top_of_le_ne_top, ENNReal.one_ne_top") (uses := "add_comm, le_self_add, add_assoc, exact, rw")
 :::en
-*At most.* `≤` on masses: a summand is at most the sum, `le_self_add : a ≤ a + c`.
+*At most.* `≤` on masses: a summand is at most the sum. New rules about `≤` and `∞` are in your inventory.
 :::
 
 :::de
-*Höchstens.* `≤` bei Massen: Ein Summand ist höchstens die Summe, `le_self_add : a ≤ a + c`.
+*Höchstens.* `≤` bei Massen: Ein Summand ist höchstens die Summe. Neue Regeln zu `≤` und `∞` sind in deinem Inventar.
 :::
 
 :::proofen
@@ -359,7 +356,7 @@ exact le_self_add
 :::
 :::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ⟦∞ ‖ 0, 1, ∞⟧") (lemma := "ne_top_of_le_one") (new := "apply, ne_top_of_le_ne_top, ENNReal.one_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, apply, exact")
+::::leanonly (proof := "(a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ⟦∞ ‖ 0, 1, ∞⟧") (lemma := "ne_top_of_le_one") (new := "apply") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, apply, exact")
 :::en
 *Finite.* What is at most one is finite: one is finite, and below it there is no `∞`.
 :::
@@ -369,15 +366,15 @@ exact le_self_add
 :::
 
 :::proofen
-`ne_top_of_le_ne_top : b ≠ ∞ → a ≤ b → a ≠ ∞`. The new tactic `apply h` works backwards: the goal is
-the conclusion of `h`, and what `h` still needs becomes the new goal. What `h` needs can also be
-given along, `apply h h₁`: here `ENNReal.one_ne_top : 1 ≠ ∞`.
+The new tactic `apply h` works backwards: the goal is the conclusion of `h`, and what `h` still
+needs becomes the new goal. What `h` needs can also be given along, `apply h h₁`. Which rule ends in
+`a ≠ ∞`?
 :::
 
 :::proofde
-`ne_top_of_le_ne_top : b ≠ ∞ → a ≤ b → a ≠ ∞`. Die neue Taktik `apply h` arbeitet rückwärts: Das
-Ziel ist die Folgerung von `h`, und was `h` noch braucht, wird das neue Ziel. Was `h` braucht, kann
-man auch gleich mitgeben, `apply h h₁`: hier `ENNReal.one_ne_top : 1 ≠ ∞`.
+Die neue Taktik `apply h` arbeitet rückwärts: Das Ziel ist die Folgerung von `h`, und was `h` noch
+braucht, wird das neue Ziel. Was `h` braucht, kann man auch gleich mitgeben, `apply h h₁`. Welche
+Regel endet mit `a ≠ ∞`?
 :::
 :::solution
 ```

@@ -71,26 +71,20 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal a + ENNReal.ofReal b = ENNReal.ofReal (b + a)") (new := "ENNReal.ofReal_add") (uses := "ENNReal.ofReal_add, add_comm, add_assoc, rw")
+::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal a + ENNReal.ofReal b = ENNReal.ofReal (b + a)") (new := "ENNReal.ofReal_add, ENNReal.ofReal_mul, ENNReal.ofReal_sub, ENNReal.ofReal_one, ENNReal.ofReal_zero, ENNReal.ofReal_le_ofReal, mul_nonneg, add_nonneg") (uses := "ENNReal.ofReal_add, add_comm, add_assoc, rw")
 :::en
-*Sums, from `ℝ` to `ℝ≥0∞`.* `ENNReal.ofReal a` is the real number $`a` as a mass. A sum of masses is
-the mass of the sum, when both numbers are $`\ge 0`.
+*Sums, from `ℝ` to `ℝ≥0∞`.* `ENNReal.ofReal a` is the real number $`a` as a mass. Your inventory now
+has the rules for the way between `ℝ` and `ℝ≥0∞`; most need conditions $`\ge 0`, and the hypotheses
+`ha`, `hb` go behind the rule. A sum of masses is the mass of the sum, when both numbers are $`\ge 0`.
 :::
 
 :::de
-*Summen, von `ℝ` nach `ℝ≥0∞`.* `ENNReal.ofReal a` ist die reelle Zahl $`a` als Masse. Eine Summe von
-Massen ist die Masse der Summe, wenn beide Zahlen $`\ge 0` sind.
+*Summen, von `ℝ` nach `ℝ≥0∞`.* `ENNReal.ofReal a` ist die reelle Zahl $`a` als Masse. Dein Inventar hat
+jetzt die Regeln für den Weg zwischen `ℝ` und `ℝ≥0∞`; die meisten brauchen Bedingungen $`\ge 0`, und
+die Annahmen `ha`, `hb` kommen hinter die Regel. Eine Summe von Massen ist die Masse der Summe, wenn
+beide Zahlen $`\ge 0` sind.
 :::
 
-:::proofen
-`ENNReal.ofReal_add (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal (a + b) = ENNReal.ofReal a +
-ENNReal.ofReal b`, here from right to left; the hypotheses `ha` and `hb` go behind the rule.
-:::
-
-:::proofde
-`ENNReal.ofReal_add (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal (a + b) = ENNReal.ofReal a +
-ENNReal.ofReal b`, hier von rechts nach links; die Annahmen `ha` und `hb` kommen hinter die Regel.
-:::
 :::solution
 ```
 rw [← ENNReal.ofReal_add ha hb, add_comm]
@@ -98,7 +92,7 @@ rw [← ENNReal.ofReal_add ha hb, add_comm]
 :::
 ::::
 
-::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) : ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (a * b)") (new := "ENNReal.ofReal_mul") (uses := "ENNReal.ofReal_mul, rw")
+::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) : ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (a * b)") (uses := "ENNReal.ofReal_mul, rw")
 :::en
 *Products, from `ℝ` to `ℝ≥0∞`.* A product of masses is the mass of the product; here one factor
 $`\ge 0` is enough.
@@ -109,13 +103,6 @@ $`\ge 0` is enough.
 Faktor $`\ge 0`.
 :::
 
-:::proofen
-`ENNReal.ofReal_mul (ha : 0 ≤ a) : ENNReal.ofReal (a * b) = ENNReal.ofReal a * ENNReal.ofReal b`.
-:::
-
-:::proofde
-`ENNReal.ofReal_mul (ha : 0 ≤ a) : ENNReal.ofReal (a * b) = ENNReal.ofReal a * ENNReal.ofReal b`.
-:::
 :::solution
 ```
 rw [ENNReal.ofReal_mul ha]
@@ -123,7 +110,7 @@ rw [ENNReal.ofReal_mul ha]
 :::
 ::::
 
-::::leanonly (proof := "(a : ℝ) (ha : 0 ≤ a) : ENNReal.ofReal 1 - ENNReal.ofReal a = ENNReal.ofReal (1 - a)") (new := "ENNReal.ofReal_sub") (uses := "ENNReal.ofReal_sub, rw")
+::::leanonly (proof := "(a : ℝ) (ha : 0 ≤ a) : ENNReal.ofReal 1 - ENNReal.ofReal a = ENNReal.ofReal (1 - a)") (uses := "ENNReal.ofReal_sub, rw")
 :::en
 *Differences, from `ℝ` to `ℝ≥0∞`.* A difference of masses is the mass of the difference, when the
 number taken away is $`\ge 0`. Even for $`a > 1` both sides agree: on the left the minus of `ℝ≥0∞`
@@ -136,15 +123,6 @@ abgezogene Zahl $`\ge 0` ist. Sogar für $`a > 1` stimmen beide Seiten überein:
 von `ℝ≥0∞` bei $`0` auf, rechts macht `ENNReal.ofReal` die negative Zahl zu $`0`.
 :::
 
-:::proofen
-`ENNReal.ofReal_sub (p : ℝ) (hq : 0 ≤ q) : ENNReal.ofReal (p - q) = ENNReal.ofReal p - ENNReal.ofReal q`;
-here `p` is `1`.
-:::
-
-:::proofde
-`ENNReal.ofReal_sub (p : ℝ) (hq : 0 ≤ q) : ENNReal.ofReal (p - q) = ENNReal.ofReal p - ENNReal.ofReal q`;
-hier ist `p` gleich `1`.
-:::
 :::solution
 ```
 rw [ENNReal.ofReal_sub 1 ha]
@@ -157,7 +135,7 @@ rw [← ENNReal.ofReal_sub 1 ha]
 :::
 ::::
 
-::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal a * ENNReal.ofReal b + ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (2 * a * b)") (new := "mul_nonneg, congr") (uses := "ENNReal.ofReal_mul, ENNReal.ofReal_add, mul_nonneg, congr, ring, rw")
+::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal a * ENNReal.ofReal b + ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (2 * a * b)") (new := "congr") (uses := "ENNReal.ofReal_mul, ENNReal.ofReal_add, mul_nonneg, congr, ring, rw")
 :::en
 *A computation, carried to `ℝ`.* Bring the whole left side into one `ENNReal.ofReal`, then compare
 what is inside, in `ℝ`, where `ring` computes.
@@ -169,14 +147,14 @@ vergleiche, was drinsteht, in `ℝ`, wo `ring` rechnet.
 :::
 
 :::proofen
-The products with `ENNReal.ofReal_mul`, the sum with `ENNReal.ofReal_add`; it needs both summands
-$`\ge 0`: `mul_nonneg ha hb : 0 ≤ a * b`. Then the new tactic `congr 1`: two sides `f x = f y` become
+The products, then the sum, each into one `ENNReal.ofReal`; the sum needs both summands $`\ge 0`.
+Then the new tactic `congr 1`: two sides `f x = f y` become
 the goal `x = y`, here an equation in `ℝ`.
 :::
 
 :::proofde
-Die Produkte mit `ENNReal.ofReal_mul`, die Summe mit `ENNReal.ofReal_add`; die braucht beide Summanden
-$`\ge 0`: `mul_nonneg ha hb : 0 ≤ a * b`. Dann die neue Taktik `congr 1`: Aus zwei Seiten `f x = f y`
+Erst die Produkte, dann die Summe, jeweils in ein `ENNReal.ofReal`; die Summe braucht beide Summanden
+$`\ge 0`. Dann die neue Taktik `congr 1`: Aus zwei Seiten `f x = f y`
 wird das Ziel `x = y`, hier eine Gleichung in `ℝ`.
 :::
 :::solution
@@ -187,6 +165,33 @@ ring
 ```
 :::
 ::::
+
+:::::quiz (tactic := "ring") (statements := "(a b : ℝ) : (a - b) * (a + b) = a ^ 2 - b ^ 2 ;; (x y : ℝ) (h : x = y + 1) : x - y = 1 ;; (a : ℝ) (h : a ≠ 0) : a / a = 1 ;; (a : ℝ) : a / 2 + a / 2 = a ;; (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + b ^ 2") (answer := "1, 4") (context := "Lean/Rules.lean")
+:::hint (anchor := "none")
+:::
+
+:::en
+*What does `ring` prove?* Which of these does `ring` prove, alone?
+:::
+
+:::de
+*Was beweist `ring`?* Welche davon beweist `ring` allein?
+:::
+
+::::hint (anchor := "solved")
+:::en
+`ring` computes with the rules of a commutative ring, and divides by numbers like `2`. It uses no
+hypothesis (for that: the next levels), and it does not know that `a / a = 1`, since that needs
+`a ≠ 0` (for that: `field_simp`, later). And `(a + b) ^ 2 = a ^ 2 + b ^ 2` is false.
+:::
+
+:::de
+`ring` rechnet mit den Regeln eines kommutativen Rings und teilt durch Zahlen wie `2`. Es benutzt
+keine Annahme (dafür: die nächsten Level), und es weiß nicht, dass `a / a = 1`, denn das braucht
+`a ≠ 0` (dafür: `field_simp`, später). Und `(a + b) ^ 2 = a ^ 2 + b ^ 2` ist falsch.
+:::
+::::
+:::::
 
 ::::leanonly (proof := "(x y : ℝ) (h : x - y = 2) : 2 * x = 2 * y + 4") (new := "linear_combination") (uses := "linear_combination")
 :::en

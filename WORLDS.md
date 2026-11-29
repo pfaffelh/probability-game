@@ -33,6 +33,10 @@ from `and`, `or`, `not`, with its table. Lemma levels whose lemma goes into simp
 
 **Open.** The boss has the same proof line as De Morgan before it; it is harder on the board only.
 
+**Training worlds (ℝ≥0∞, ℝ, [0, 1]).** Their levels show the whole inventory that the world brought so
+far, not only what the solution uses (`TRAINING_WORLDS` in game.js); rules come in packages (one card
+for four or more new items), and the texts do not name the rule to use: the player picks it.
+
 ## 2. ℝ≥0∞ (ENNReal, 11 levels)
 
 **Goal.** Computing with masses: numbers in `[0, ∞]` (`ℝ≥0∞`), where taking away stops at 0 and `∞`
@@ -45,7 +49,13 @@ swallows.
 `tsub_zero`); `ENNReal.add_sub_cancel_left` with a hypothesis `a ≠ ∞` (and `top_add`, why);
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world.
 
-## 3. ℝ (Real Numbers, 10 levels; ring, then the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, ENNReal.ofReal_sub, congr 1); training, beside ENNReal; before: Balance)
+## 3. ℝ (Real Numbers, 11 levels; ring, then the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, ENNReal.ofReal_sub, congr 1); training, beside ENNReal; before: Balance)
+
+Packages: ℝ≥0∞ 1 (`zero_add`, `add_comm`, `add_assoc`, `mul_one`, `mul_zero`, `mul_comm`, `add_mul`,
+`mul_add`), ℝ≥0∞ 7 (taking away: `tsub_self`, `tsub_zero`, `ENNReal.add_sub_cancel_left/right`,
+`add_tsub_cancel_of_le`, `ENNReal.sub_sub_cancel`), ℝ≥0∞ 9 (`le_self_add`, `top_add`, `add_top`,
+`ne_top_of_le_ne_top`, `ENNReal.one_ne_top`), ℝ 2 (`ENNReal.ofReal_add/mul/sub/one/zero/le_ofReal`,
+`mul_nonneg`, `add_nonneg`). ℝ 6: quiz, which statements `ring` proves.
 
 **Goal.** Masses taken from `[0, ∞]` to `ℝ`, computed there, and back. No probability: training for
 *Multi-Stage Experiments* (`coin_stays`) and *Hypergeometric*.

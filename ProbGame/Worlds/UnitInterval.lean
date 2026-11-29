@@ -161,7 +161,7 @@ exact p.2.2
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (new := "ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal") (uses := "mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal, real_le_one, apply, exact, rw")
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal, real_le_one, apply, exact, rw")
 :::en
 *At most one, as a mass.* Write both sides with `ENNReal.ofReal`; then `ENNReal.ofReal_le_ofReal`
 carries `≤` over from `ℝ`.
@@ -232,7 +232,7 @@ rw [ENNReal.ofReal_one, mass_eq_ofReal]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1 ∧ 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "add_symm_eq_one, one_sub_symm") (new := "add_tsub_cancel_of_le, ENNReal.sub_sub_cancel") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, constructor, rw, -add_symm_eq_one, -simp")
+::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1 ∧ 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "add_symm_eq_one, one_sub_symm") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, constructor, rw, -add_symm_eq_one, -simp")
 :::en
 *p and its rest.* With `mass_symm`, both are about `↑p` and `1 - ↑p`. Taking away stops at $`0`, so
 adding back needs `↑p ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`, and
@@ -336,7 +336,7 @@ rw [ENNReal.ofReal_add] <;> apply real_mul_nonneg
 :::
 ::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (new := "ENNReal.add_sub_cancel_right") (uses := "mass_symm, ENNReal.add_sub_cancel_right, mass_finite, rw")
+::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (uses := "mass_symm, ENNReal.add_sub_cancel_right, mass_finite, rw")
 :::en
 *What is left to one.* If `a` and `p` add up to `1`, then `a` is the mass `σ p`, that is $`1 - p`.
 :::
