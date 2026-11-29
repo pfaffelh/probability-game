@@ -613,6 +613,14 @@ theorem symm_real (p : I) : ((σ p : I) : ℝ) = 1 - p := unitInterval.coe_symm_
 /-- Balance: a number of `I` is `≥ 0` (as a real number). -/
 theorem real_nonneg (p : I) : 0 ≤ (p : ℝ) := p.2.1
 
+/-- A number of `I` is `≤ 1` (as a real number). -/
+theorem real_le_one (p : I) : (p : ℝ) ≤ 1 := p.2.2
+
+/-- A number of `I` is at most one as a mass. -/
+theorem mass_I_le_one (p : I) : (↑p : ENNReal) ≤ 1 := by
+  rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
+  exact ENNReal.ofReal_le_ofReal p.2.2
+
 /-- Balance, *1 − p, really*: `p + (1 - p) = 1` in `ℝ`. -/
 theorem add_symm_real (p : I) : (p : ℝ) + (σ p : I) = 1 := by
   rw [symm_real]; ring

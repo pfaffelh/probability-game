@@ -700,6 +700,20 @@
       localStorage.setItem('pg:moved:2026-11-29al', '1')
     }
   } catch {}
+  // (since 2026-11-29: [0, 1] proves p + σ p = 1 from the definitions; kept: the levels that stay)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29am')) {
+      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
+      const to = { 0: 0, 3: 7, 4: 8, 8: 9, 9: 10, 10: 11, 11: 12 }
+      const all = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (m) all.push([k, m, localStorage.getItem(k)])
+      }
+      for (const [k] of all) localStorage.removeItem(k)
+      for (const [, m, v] of all) if (to[m[2]] !== undefined) localStorage.setItem(`pg:${m[1]}Unit-Interval/:${to[m[2]]}${m[3]}`, v)
+      localStorage.setItem('pg:moved:2026-11-29am', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3901,6 +3915,11 @@
     "tree_tt": "theorem tree_tt (p q r : I) : (tree p q r) (true, true) = ↑p * ↑q",
     "add_symm_real": "theorem add_symm_real (p : I) : ↑p + ↑(σ p) = 1",
     "real_nonneg": "theorem real_nonneg (p : I) : 0 ≤ ↑p",
+    "real_le_one": "theorem real_le_one (p : I) : ↑p ≤ 1",
+    "mass_I_le_one": "theorem mass_I_le_one (p : I) : ↑p ≤ 1",
+    "ENNReal.ofReal_le_ofReal": "theorem ENNReal.ofReal_le_ofReal {p q : ℝ} (h : p ≤ q) : ENNReal.ofReal p ≤ ENNReal.ofReal q",
+    "add_tsub_cancel_of_le": "theorem add_tsub_cancel_of_le {α : Type u_1} [AddCommSemigroup α] [PartialOrder α] [ExistsAddOfLE α] [AddLeftMono α] [Sub α] [OrderedSub α] {a b : α} (h : a ≤ b) : a + (b - a) = b",
+    "ENNReal.sub_sub_cancel": "theorem ENNReal.sub_sub_cancel {a b : ℝ≥0∞} (h : a ≠ ∞) (h2 : b ≤ a) : a - (a - b) = b",
     "ENNReal.ofReal_one": "theorem ENNReal.ofReal_one : ENNReal.ofReal 1 = 1",
     "balance": "theorem balance {p q r : ℝ} (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p",
     "coin_stays": "theorem coin_stays (p q r : I) (h : (1 - ↑p) * ↑r = ↑p * (1 - ↑q)) : (do let x ← coin p; bif x then coin q else coin r) = coin p",
@@ -4137,13 +4156,13 @@
     { name: 'mul_assoc', kind: 'rule', sig: 'a * b * c = a * (b * c)', en: 'Brackets in a product.', de: 'Klammern in einem Produkt.' },
     { name: 'ENNReal.tsum_geometric', kind: 'rule', sig: "∑' k, r ^ k = (1 - r)⁻¹", en: 'The geometric series.', de: 'Die geometrische Reihe.' },
     { name: 'one_sub_symm', kind: 'lemma', sig: '1 - ↑(σ p) = ↑p', en: 'Proved by you in [0, 1]: the rest of the rest, as a mass.', de: 'Von dir bewiesen in „[0, 1]“: der Rest vom Rest, als Masse.' },
-    { name: 'mass_symm', kind: 'lemma', sig: '↑(σ p) = 1 - ↑p', en: 'Proved by you in [0, 1]: the rest of p to one, as a mass.', de: 'Von dir bewiesen in „[0, 1]“: der Rest von p bis eins, als Masse.' },
+    { name: 'mass_symm', kind: 'lemma', sig: '↑(σ p) = 1 - ↑p', en: 'Proved by you in [0, 1]: the rest of p to one, as a mass (ENNReal.ofReal_sub).', de: 'Von dir bewiesen in „[0, 1]“: der Rest von p bis eins, als Masse.' },
     { name: 'ENNReal.add_sub_cancel_right', kind: 'rule', sig: 'b ≠ ∞ → a + b - b = a', en: 'Added and taken back, on the right: for a finite b.', de: 'Dazu und wieder weg, rechts: für ein endliches b.' },
     { name: 'ENNReal.mul_div_cancel_right', kind: 'rule', sig: 'b ≠ 0 → b ≠ ∞ → a * b / b = a', en: 'Multiplied and divided away: for b neither 0 nor ∞.', de: 'Multipliziert und weggeteilt: für b weder 0 noch ∞.' },
     { name: 'ENNReal.tsum_mul_right', kind: 'rule', sig: "∑' k, f k * a = (∑' k, f k) * a", en: 'Factoring out of a sum.', de: 'Aus einer Summe ausklammern.' },
     { name: 'ENNReal.inv_mul_cancel', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → a⁻¹ * a = 1', en: 'One over a, times a.', de: 'Eins durch a, mal a.' },
     { name: 'mass_ne_zero', kind: 'rule', sig: 'p ≠ 0 → ↑p ≠ 0', en: 'A number ≠ 0 is a mass ≠ 0.', de: 'Eine Zahl ≠ 0 ist eine Masse ≠ 0.' },
-    { name: 'mass_finite', kind: 'rule', sig: '↑p ≠ ∞', en: 'A number in [0, 1] is a finite mass.', de: 'Eine Zahl in [0, 1] ist eine endliche Masse.' },
+    { name: 'mass_finite', kind: 'lemma', sig: '↑p ≠ ∞', en: 'Proved by you in [0, 1]: a number in [0, 1] is a finite mass.', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl in [0, 1] ist eine endliche Masse.' },
     { name: 'linear_combination', kind: 'tactic', insert: 'linear_combination h', sig: 'linear_combination h', en: 'Proves the goal from the equation h by computing (with ring): goal and h differ only by computing.', de: 'Beweist das Ziel aus der Gleichung h durch Rechnen (mit ring): Ziel und h unterscheiden sich nur durch Rechnen.' },
     { name: 'linarith', kind: 'tactic', insert: 'linarith', sig: 'linarith', en: 'Proves an equation or inequality that follows from the hypotheses by adding them up with factors (linear arithmetic, over ℝ).', de: 'Beweist eine Gleichung oder Ungleichung, die aus den Annahmen folgt, indem es sie mit Faktoren addiert (lineare Arithmetik, über ℝ).' },
     { name: 'subst', kind: 'tactic', insert: 'subst ', sig: 'subst h', en: 'For h : x = e (or e = x) with a variable x: puts e for x everywhere, and x is gone.', de: 'Für h : x = e (oder e = x) mit einer Variablen x: setzt überall e für x ein, und x ist weg.' },
@@ -4153,7 +4172,7 @@
     { name: 'mass_mul_real', kind: 'rule', sig: '↑p * ↑q = ENNReal.ofReal (p * q)', en: 'A product of masses, as a real number.', de: 'Ein Produkt von Massen, als reelle Zahl.' },
     { name: 'ENNReal.ofReal_add', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b', en: 'A sum through ofReal, when both are ≥ 0.', de: 'Eine Summe durch ofReal, wenn beide ≥ 0 sind.' },
     { name: 'real_mul_nonneg', kind: 'rule', sig: '0 ≤ p * q', en: 'A product of numbers in [0, 1] is ≥ 0.', de: 'Ein Produkt von Zahlen aus [0, 1] ist ≥ 0.' },
-    { name: 'symm_real', kind: 'rule', sig: '↑(σ p) = 1 - ↑p', en: '1 - p, as real numbers.', de: '1 - p, als reelle Zahlen.' },
+    { name: 'symm_real', kind: 'lemma', sig: '↑(σ p) = 1 - ↑p', en: 'Proved by you in [0, 1]: σ p is 1 - p, as real numbers, by definition.', de: 'Von dir bewiesen in „[0, 1]“: σ p ist 1 - p, als reelle Zahlen, nach Definition.' },
     { name: 'unif_zero', kind: 'rule', sig: 'unif 0 = pure 0', en: 'One ticket: drawn for sure.', de: 'Ein Los: sicher gezogen.' },
     { name: 'unif_succ', kind: 'rule', sig: 'unif (n + 1) = do let X ← coin (frac 1 (n + 1)); bif X then pure (n + 1) else unif n', en: 'A new ticket: taken with chance one in n + 2, else the old draw stays.', de: 'Ein neues Los: mit Chance eins zu n + 2 genommen, sonst bleibt der alte Zug.' },
     { name: 'pure_above', kind: 'rule', sig: '(pure n) (n + k + 1) = 0', en: 'A point mass has nothing above its point.', de: 'Eine Punktmasse hat über ihrem Punkt nichts.' },
@@ -4193,7 +4212,12 @@
     { name: 'tree_snd', kind: 'lemma', sig: '(tree p q r).prob {z | z.2 = true} = ↑p * ↑q + ↑(σ p) * ↑r', en: 'Proved by you in Conditioning: the second stage shows true, in two ways.', de: 'Von dir bewiesen in „Bedingen“: Die zweite Stufe zeigt true, auf zwei Wegen.' },
     { name: 'tree_tt', kind: 'rule', sig: 'tree p q r (true, true) = ↑p * ↑q', en: 'The path true, true of the tree (a rule in the draft).', de: 'Der Pfad true, true des Baums (im Entwurf eine Regel).' },
     { name: 'add_symm_real', kind: 'lemma', sig: '(p : ℝ) + (σ p : I) = 1', en: 'Proved by you in [0, 1]: p + (1 - p) = 1, as real numbers.', de: 'Von dir bewiesen in „[0, 1]“: p + (1 - p) = 1, als reelle Zahlen.' },
-    { name: 'real_nonneg', kind: 'rule', sig: '0 ≤ (p : ℝ)', en: 'A number of [0, 1] is ≥ 0.', de: 'Eine Zahl aus [0, 1] ist ≥ 0.' },
+    { name: 'real_nonneg', kind: 'lemma', sig: 'real_nonneg p : 0 ≤ (p : ℝ)', en: 'Proved by you in [0, 1]: a number of [0, 1] is ≥ 0 (p.2.1).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist ≥ 0 (p.2.1).' },
+    { name: 'real_le_one', kind: 'lemma', sig: 'real_le_one p : (p : ℝ) ≤ 1', en: 'Proved by you in [0, 1]: a number of [0, 1] is ≤ 1 (p.2.2).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist ≤ 1 (p.2.2).' },
+    { name: 'mass_I_le_one', kind: 'lemma', sig: 'mass_I_le_one p : ↑p ≤ 1', en: 'Proved by you in [0, 1]: a number of [0, 1] is at most one as a mass.', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist als Masse höchstens eins.' },
+    { name: 'ENNReal.ofReal_le_ofReal', kind: 'rule', sig: 'ENNReal.ofReal_le_ofReal (h : a ≤ b) : ENNReal.ofReal a ≤ ENNReal.ofReal b', en: '≤ goes through ENNReal.ofReal.', de: '≤ geht durch ENNReal.ofReal hindurch.' },
+    { name: 'add_tsub_cancel_of_le', kind: 'rule', sig: 'add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b', en: 'Taking away and adding back: when a ≤ b, since taking away stops at 0.', de: 'Abziehen und wieder dazu: wenn a ≤ b, weil Abziehen bei 0 aufhört.' },
+    { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
     { name: 'balance', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → p * q + (1 - p) * r = p', en: 'Proved by you in ℝ: in balance, the mass at true stays (in ℝ).', de: 'Von dir bewiesen in „ℝ“: Im Gleichgewicht bleibt die Masse bei true (in ℝ).' },
     { name: 'coin_stays', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt.' },
@@ -5607,7 +5631,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels23:${path}`
+  const levelsKey = path => `pg:levels24:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
