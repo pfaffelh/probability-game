@@ -13,12 +13,13 @@ from pathlib import Path
 here = Path(__file__).resolve().parent.parent
 journal = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home() / 'Code/lean/journal')
 js = (here / 'ProbGame/game.js').read_text()
-names = list(dict.fromkeys(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)'", js)))
+names = list(dict.fromkeys(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)'", js) + re.findall(r'\{ name: "([^"]+)", kind: \'(?:rule|lemma)\'', js)))
+names = [n for n in names if not re.match(r'^[a-z]\.\d', n)]  # (p.2: the proof of a variable, no theorem)
 rules = (here / 'Lean/Rules.lean').read_text()
 head, sep, tail = rules.rpartition('end ProbGame')
 lines = ['import Journal.Notes.DiscreteMeasure.Thinning'] + head.splitlines()
 first = len(lines) + 1
-lines += ['set_option pp.universes false', 'set_option pp.mvars false'] + [f'#check {n}' for n in names] + [sep + tail]
+lines += ['set_option pp.universes false', 'set_option pp.mvars false', 'set_option pp.coercions.types true'] + [f'#check {n}' for n in names] + [sep + tail]
 with tempfile.NamedTemporaryFile('w', suffix='.lean', delete=False) as f:
     f.write('\n'.join(lines))
 out = subprocess.run(['lake', 'env', 'lean', '--json', f.name], cwd=journal, capture_output=True, text=True).stdout
@@ -26,7 +27,7 @@ sigs = {}
 for l in out.splitlines():
     try: m = json.loads(l)
     except ValueError: continue
-    i = m['pos']['line'] - first - 2
+    i = m['pos']['line'] - first - 3  # (after the three set_option lines)
     if m['severity'] == 'information' and 0 <= i < len(names):
         # (one line: the lines of a do block with `;` between them, as the inventory writes them)
         ls = m['data'].split('\n')
@@ -35,7 +36,10 @@ for l in out.splitlines():
             t += ('; ' if re.match(r'^(.*\bdo\s+)?let\s[^←]*←', prev.strip()) else ' ') + l.strip()
         t = re.sub(r'\s+', ' ', t).strip()
         t = re.sub(r'^ProbGame\.', '', re.sub(r'^(\S+?)\.\{[^}]*\}', r'\1', t))
-        t = t.replace(': ↑I)', ': I)')  # (as the goals show it)
+        # (every arrow with its type, (↑p : ℝ≥0∞); I itself as the goals show it)
+        t = t.replace('(↑I : Type)', 'I').replace(': ↑I)', ': I)')
+        # (a distribution applied to a point, μ a: no type, it is no number)
+        t = re.sub(r'\(([^():]+) : [^():]+ → ℝ≥0∞\)', lambda m: m.group(1) if ' ' not in m.group(1) else f'({m.group(1)})', t)
         sigs[names[i]] = 'theorem ' + names[i] + ' ' + t.split(' ', 1)[1]  # (named as the player writes it)
 missing = [n for n in names if n not in sigs]
 if missing: print('not known to Lean here:', ', '.join(missing), file=sys.stderr)
