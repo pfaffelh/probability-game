@@ -368,7 +368,7 @@ rfl
 :::
 ::::
 
-:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "01") (goal := "x") (shape := "x && x") (proof := "(x : Bool) : (x && x) = x") (lemma := "Bool.and_self") (play := "a=and; x>a.0; x>a.1; a>out") (new := "<;>") (uses := "<;>, cases, rfl")
+:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "01") (goal := "x") (start := "a=and; a>out") (shape := "x && x") (proof := "(x : Bool) : (x && x) = x") (lemma := "Bool.and_self") (play := "x>a.0; x>a.1") (new := "<;>") (uses := "<;>, cases, rfl")
 ::::hint (anchor := "item:<;>")
 :::en
 `t₁ <;> t₂` runs `t₂` on every goal that `t₁` leaves.
@@ -380,11 +380,11 @@ rfl
 ::::
 
 :::en
-*Twice the same.* `x` and `x`: wire `x` into both inputs of an `and`.
+*Twice the same.* `x` and `x`: the `and` is in place, wire `x` into both its inputs.
 :::
 
 :::de
-*Zweimal dasselbe.* `x` und `x`: Verdrahte `x` in beide Eingänge eines `und`.
+*Zweimal dasselbe.* `x` und `x`: Das `und` steht schon, verdrahte `x` in seine beiden Eingänge.
 :::
 
 :::proofen
