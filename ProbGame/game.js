@@ -3780,13 +3780,39 @@
       <path d="M40,190 L40,180" fill="none"/>
     </svg>`,
   }
+  // (portraits from Wikimedia Commons, 300 px, in img/ of the site: the person, a sentence, the credit)
+  const C = 'https://commons.wikimedia.org/wiki/File:'
+  const PD = { en: 'public domain', de: 'gemeinfrei' }
+  const PORTRAITS = {
+    'Circuits': { img: 'boole.jpg', name: 'George Boole', life: '1815–1864', en: 'He turned logic into algebra: true and false as 1 and 0.', de: 'Er machte aus Logik Algebra: wahr und falsch als 1 und 0.', by: 'photo c. 1864', lic: PD, src: C + 'George_Boole_color.jpg' },
+    'Real-Numbers': { img: 'dedekind.jpg', name: 'Richard Dedekind', life: '1831–1916', en: 'He built the real numbers from the rationals, by cuts.', de: 'Er baute die reellen Zahlen aus den rationalen, mit Schnitten.', by: 'photo c. 1900', lic: PD, src: C + 'Richard_Dedekind_1900s.jpg' },
+    'DiscreteMeasure': { img: 'kolmogorov.jpg', name: 'Andrey Kolmogorov', life: '1903–1987', en: 'In 1933 he founded probability on measure theory.', de: '1933 gründete er die Wahrscheinlichkeitstheorie auf die Maßtheorie.', by: 'Konrad Jacobs, Oberwolfach', lic: { en: 'CC BY-SA 2.0 de', de: 'CC BY-SA 2.0 de' }, src: C + 'Andrej_Nikolajewitsch_Kolmogorov.jpg' },
+    'Coins': { img: 'bernoulli.jpg', name: 'Jakob Bernoulli', life: '1655–1705', en: 'A trial with two outcomes bears his name; he proved the first law of large numbers.', de: 'Ein Versuch mit zwei Ausgängen trägt seinen Namen; er bewies das erste Gesetz der großen Zahlen.', by: 'Niklaus Bernoulli, 1687', lic: PD, src: C + 'Jakob_Bernoulli.jpg' },
+    'Multi-Stage-Experiments': { img: 'pascal.jpg', name: 'Blaise Pascal', life: '1623–1662', en: 'In letters with Fermat (1654) he split the stakes of an unfinished game, stage by stage.', de: 'In Briefen mit Fermat (1654) teilte er den Einsatz eines abgebrochenen Spiels auf, Stufe für Stufe.', by: 'after François Quesnel', lic: PD, src: C + 'Blaise_Pascal_Versailles.JPG' },
+    'Counting': { img: 'laplace.jpg', name: 'Pierre-Simon Laplace', life: '1749–1827', en: 'Probability as favourable over possible cases: his classical definition.', de: 'Wahrscheinlichkeit als günstige durch mögliche Fälle: seine klassische Definition.', by: 'Jean-Baptiste Guérin, 1838', lic: PD, src: C + 'Pierre-Simon,_marquis_de_Laplace_(1745-1827)_-_Guérin.jpg' },
+    'Conditioning': { img: 'bayes.gif', name: 'Thomas Bayes', life: '1701–1761', en: 'His rule turns P(B | A) into P(A | B). The only known portrait; whether it shows him is uncertain.', de: 'Seine Regel macht aus P(B | A) ein P(A | B). Das einzige bekannte Bild; ob es ihn zeigt, ist unsicher.', by: 'unknown', lic: PD, src: C + 'Thomas_Bayes.gif' },
+    'Binomial': { img: 'de-moivre.jpg', name: 'Abraham de Moivre', life: '1667–1754', en: 'He approximated the binomial distribution by the bell curve.', de: 'Er näherte die Binomialverteilung durch die Glockenkurve an.', by: 'Joseph Highmore, 1736', lic: PD, src: C + 'Abraham_de_Moivre_by_Joseph_Highmore.jpg' },
+    'Thinning': { img: 'poisson.jpg', name: 'Siméon Denis Poisson', life: '1781–1840', en: 'The distribution of rare events bears his name.', de: 'Die Verteilung seltener Ereignisse trägt seinen Namen.', by: 'F.-S. Delpech after N. E. Maurin', lic: PD, src: C + 'Simeon_Poisson_(cropped).jpg' },
+  }
   const worldSlug = () => location.pathname.split('/').filter(Boolean).pop() ?? ''
-  // (the intro: its text, and the picture of the world when there is one)
+  const imgBase = () => location.pathname.replace(/index\.html$/, '').replace(/[^/]+\/$/, '') + 'img/'
+  const portraitNode = p => {
+    const f = el('figure', 'pg-portrait'), img = el('img'), cap = el('figcaption'), who = el('div', 'pg-portrait-name'), says = el('div', 'pg-portrait-text'), cred = el('div', 'pg-portrait-credit'), a = el('a')
+    img.src = imgBase() + p.img; img.alt = p.name; img.loading = 'lazy'
+    who.textContent = `${p.name} (${p.life})`; says.textContent = p[LANG] ?? p.en
+    a.href = p.src; a.target = '_blank'; a.rel = 'noopener'
+    a.textContent = `${tr('Picture')}: ${tr(p.by)}, ${p.lic[LANG] ?? p.lic.en}, Wikimedia Commons`
+    cred.append(a); cap.append(who, says, cred); f.append(img, cap)
+    return f
+  }
+  // (the intro: its text, and the portrait and the picture of the world when there are)
   const introNodes = nodes => {
-    const a = WORLD_ART[worldSlug()]
-    if (!a) return nodes
+    const a = WORLD_ART[worldSlug()], p = PORTRAITS[worldSlug()]
+    if (!a && !p) return nodes
     const box = el('div', 'pg-intro'), text = el('div', 'pg-intro-text'), pic = el('div', 'pg-intro-art')
-    text.append(...nodes); pic.innerHTML = a
+    text.append(...nodes)
+    if (p) pic.append(portraitNode(p))
+    if (a) pic.insertAdjacentHTML('beforeend', a)
     box.append(pic, text)
     return [box]
   }
@@ -5182,7 +5208,7 @@
     'Not at the flag yet.': 'Noch nicht bei der Fahne.', '{n} points; the target has {m}.': '{n} Punkte; das Ziel hat {m}.',
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
-    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
+    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Picture': 'Bild', 'unknown': 'unbekannt', 'photo c. 1864': 'Foto um 1864', 'photo c. 1900': 'Foto um 1900', 'after François Quesnel': 'nach François Quesnel', 'F.-S. Delpech after N. E. Maurin': 'F.-S. Delpech nach N. E. Maurin', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
     'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',

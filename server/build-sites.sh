@@ -31,6 +31,8 @@ for b in "${branches[@]}"; do
   rm -rf "$dir/_out/html-multi"
   (cd "$dir" && lake exe probgame > /dev/null)
   rm -rf "$sites/$b.new" && cp -r "$dir/_out/html-multi" "$sites/$b.new"
+  # (the portraits of the worlds' intros, which game.js loads from img/)
+  [ -d "$dir/ProbGame/img" ] && cp -r "$dir/ProbGame/img" "$sites/$b.new/img"
   rm -rf "$sites/$b.old" && { [ -d "$sites/$b" ] && mv "$sites/$b" "$sites/$b.old" || true; } && mv "$sites/$b.new" "$sites/$b" && rm -rf "$sites/$b.old"
   (cd "$dir" && sha256sum Lean/Rules.lean Lean/World*.lean) >> "$sites/allowed.txt.new"
   # (the contexts themselves, for the bridge to elaborate ahead: WARM)
