@@ -109,6 +109,11 @@ theorem pure_false (b : Bool) : (pure b : DiscreteMeasure Bool) false = bif b th
 theorem Prob.total {α : Type} (μ : DiscreteMeasure α) [h : Prob μ] : ∑' a, μ a = 1 :=
   h.hasSum.tsum_eq
 
+/-- The same on a finite space: there the sum over all points is a finite sum, `∑`. -/
+theorem Prob.total' {α : Type} [Fintype α] (μ : DiscreteMeasure α) [Prob μ] : ∑ a, μ a = 1 := by
+  have h := Prob.total μ
+  rw [tsum_fintype] at h; exact h
+
 /-- The total mass of a distribution on `Bool` is one. -/
 theorem mass_total (μ : DiscreteMeasure Bool) [hμ : Prob μ] : μ true + μ false = 1 := by
   have a := hμ.hasSum.tsum_eq

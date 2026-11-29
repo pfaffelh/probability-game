@@ -17,7 +17,7 @@ For each world: its goal, the tactics, how the levels get there, and what is ope
 proposals of the first version of this file are carried out, and after them the thin tactics got
 their levels (see the end); "open" is what is left. 14 worlds.
 
-## 1. Bool (17 levels)
+## 1. Bool (16 levels)
 
 **Goal.** A circuit is a function, and a function on `Bool` is its truth table: two circuits are
 equal when all rows agree.
@@ -26,7 +26,7 @@ equal when all rows agree.
 
 **Path.** One input, read off (`rfl`). Rewriting with what is already proved (`rw`). One input,
 both cases (`cases`). The `bif` rules. The truth tables of `&&` and `||` as rules (`Bool.true_and`,
-`Bool.false_and`, `Bool.true_or`, `Bool.false_or`). Tests (`==`): `beq_self_eq_true`, `beq_true`, `Bool.true_beq`, `Bool.false_beq`, for the point tests of `map_apply` in DiscreteMeasure. Sums over `Bool`: `Fintype.sum_bool`, `tsum_bool` (on ℕ), for the masses later. Three times `f` (`Bool.apply_apply_apply`, with `revert`; `decide` comes with the tables of `&&` and `||`), and a quiz: which statements hold for every `f` (`revert f b; decide`); a test `f true` is `true` or `false` (`cases f true`). A quiz on `cases x <;> rfl`. Two inputs, four
+`Bool.false_and`, `Bool.true_or`, `Bool.false_or`). Tests (`==`): `beq_self_eq_true`, `beq_true`, `Bool.true_beq`, `Bool.false_beq`, for the point tests of `map_apply` in DiscreteMeasure. The sum over `Bool`: `Fintype.sum_bool`, for the masses later (DiscreteMeasure 1 takes `Prob.total'`, the finite form of `[Prob μ]`). Three times `f` (`Bool.apply_apply_apply`, with `revert`; `decide` comes with the tables of `&&` and `||`), and a quiz: which statements hold for every `f` (`revert f b; decide`); a test `f true` is `true` or `false` (`cases f true`). A quiz on `cases x <;> rfl`. Two inputs, four
 cases: De Morgan (`Bool.not_and`), then `or` from `and` (`or_eq`, also from De Morgan). Boss: xor
 from `and`, `or`, `not`, with its table. Lemma levels whose lemma goes into simp later show
 `@[simp] theorem`; Bool 2 says what it means.

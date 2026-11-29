@@ -48,7 +48,7 @@ zu ihrem Bild. Diese Welt beweist, was für jedes solche `μ` gilt, und hat ein 
 die sichere Verteilung `pure b`. Die Münzen kommen in der nächsten Welt.
 :::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] : μ true + μ false = 1") (lemma := "mass_total") (new := "Prob.total") (uses := "Prob.total, tsum_bool, add_comm, add_assoc, rw")
+:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] : μ true + μ false = 1") (lemma := "mass_total") (new := "Prob.total'") (uses := "Prob.total', Fintype.sum_bool, rw")
 :::en
 *The whole mass.* `[Prob μ]` says: `μ` is a distribution, its masses add up to one. On `Bool` there
 are two of them.
@@ -73,11 +73,11 @@ Punkt, `μ true` und `μ false`.
 
 ::::hint (anchor := "word:[Prob μ]")
 :::en
-`[Prob μ]` is an assumption about `μ`: its masses add up to one, `Prob.total μ : ∑' a, μ a = 1`.
+`[Prob μ]` is an assumption about `μ`: its masses add up to one, `Prob.total' μ : ∑ a, μ a = 1`.
 :::
 
 :::de
-`[Prob μ]` ist eine Annahme über `μ`: Seine Massen ergeben zusammen eins, `Prob.total μ : ∑' a, μ a = 1`.
+`[Prob μ]` ist eine Annahme über `μ`: Seine Massen ergeben zusammen eins, `Prob.total' μ : ∑ a, μ a = 1`.
 :::
 ::::
 
@@ -92,9 +92,10 @@ structure DiscreteMeasure (α : Type) where
 `ℝ≥0∞` (in Lean `ENNReal`) are the numbers from 0 to ∞, ∞ included: a mass is never negative.
 (`μ x` is `μ.weight x`.)
 
-`Prob.total μ : ∑' a, μ a = 1` is a sum over all points, `∑'`; read from right to left, it makes the
-`1` of the goal this sum. `tsum_bool` (from *Bool*) writes a sum over `Bool` as its two terms, `false` first;
-`add_comm : a + b = b + a` turns them round.
+`Prob.total' μ : ∑ a, μ a = 1` is a sum over all points; read from right to left, it makes the `1` of
+the goal this sum. `Fintype.sum_bool` (from *Bool*) writes a sum over `Bool` as its two terms.
+(`[Prob μ]` itself speaks of `∑'`, a sum that may be infinite, `Prob.total μ : ∑' a, μ a = 1`; on a
+finite space such as `Bool` it is the finite sum `∑`.)
 :::
 
 :::proofde
@@ -108,25 +109,20 @@ structure DiscreteMeasure (α : Type) where
 `ℝ≥0∞` (in Lean `ENNReal`) sind die Zahlen von 0 bis ∞, ∞ eingeschlossen: Eine Masse ist nie negativ.
 (`μ x` ist `μ.weight x`.)
 
-`Prob.total μ : ∑' a, μ a = 1` ist eine Summe über alle Punkte, `∑'`; von rechts nach links gelesen
-macht sie die `1` des Ziels zu dieser Summe. `tsum_bool` (aus *Bool*) schreibt eine Summe über
-`Bool` als ihre zwei Summanden, `false` zuerst; `add_comm : a + b = b + a` dreht sie um.
+`Prob.total' μ : ∑ a, μ a = 1` ist eine Summe über alle Punkte; von rechts nach links gelesen macht
+sie die `1` des Ziels zu dieser Summe. `Fintype.sum_bool` (aus *Bool*) schreibt eine Summe über `Bool`
+als ihre zwei Summanden. (`[Prob μ]` selbst spricht von `∑'`, einer Summe, die unendlich sein darf,
+`Prob.total μ : ∑' a, μ a = 1`; auf einem endlichen Raum wie `Bool` ist sie die endliche Summe `∑`.)
 :::
 :::solution
 ```
-rw [← Prob.total μ, tsum_bool, add_comm]
-```
-:::
-:::solution
-```
-rw [← Prob.total μ]
-rw [tsum_bool]
-rw [add_comm]
+rw [← Prob.total' μ, Fintype.sum_bool]
 ```
 :::
 :::solution
 ```
-rw [add_comm, ← tsum_bool, Prob.total]
+rw [← Prob.total' μ]
+rw [Fintype.sum_bool]
 ```
 :::
 :::::

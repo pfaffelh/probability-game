@@ -532,7 +532,7 @@ cases x <;> decide
 :::
 :::::
 
-::::leanonly (proof := "(c a : Bool) : (bif c then a else a) = ⟦a ‖ a, c, true, false⟧") (lemma := "Bool.cond_self") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.cond_false, Bool.cond_true, cases, rw, rfl")
+::::leanonly (proof := "(c a : Bool) : (bif c then a else a) = ⟦a ‖ a, c, true, false⟧") (lemma := "Bool.cond_self") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.cond_false, Bool.cond_true, cases, rw")
 :::hint (anchor := "none")
 :::
 
@@ -638,33 +638,6 @@ rw [Fintype.sum_bool, Bool.cond_true, Bool.cond_false]
 :::solution
 ```
 rw [Fintype.sum_bool, Bool.cond_false, Bool.cond_true]
-```
-:::
-::::
-
-::::leanonly (proof := "(x y : ℕ) : ∑' a, (bif a then x else y) = y + x") (new := "tsum_bool") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "tsum_bool, Bool.cond_false, Bool.cond_true, rw, -rfl")
-:::en
-*A sum over all points.* `∑' a, g a`, with a prime, is the sum over all points of any type, also of
-infinitely many (in Mathlib `tsum`). Over `Bool` it is the sum of two terms, `false` first:
-
-`tsum_bool : ∑' a, g a = g false + g true`.
-:::
-
-:::de
-*Eine Summe über alle Punkte.* `∑' a, g a`, mit Strich, ist die Summe über alle Punkte eines
-beliebigen Typs, auch über unendlich viele (in Mathlib `tsum`). Über `Bool` ist es die Summe zweier
-Summanden, `false` zuerst:
-
-`tsum_bool : ∑' a, g a = g false + g true`.
-:::
-:::solution
-```
-rw [tsum_bool, Bool.cond_false, Bool.cond_true]
-```
-:::
-:::solution
-```
-rw [tsum_bool, Bool.cond_true, Bool.cond_false]
 ```
 :::
 ::::
