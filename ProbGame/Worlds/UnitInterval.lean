@@ -158,7 +158,7 @@ constructor <;> rfl
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : 0 ≤ p ∧ p ≤ 1") (lemma := "nonneg_I, le_one_I") (uses := "constructor, exact")
+::::leanonly (proof := "(p : I) : 0 ≤ p ∧ p ≤ 1") (lemma := "nonneg_I, le_one_I") (new := "p.2, p.2.1, p.2.2") (uses := "p.2, p.2.1, p.2.2, constructor, exact")
 :::en
 *Between 0 and 1.* A number `p : I` is a pair: the real number `↑p` and the proof `p.2` that it lies
 in $`[0, 1]`, that is `0 ≤ ↑p ∧ ↑p ≤ 1`. Its two halves are `p.2.1` and `p.2.2`. In `I`, `p ≤ q`
@@ -184,7 +184,7 @@ exact p.2.2
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : 0 ≤ (p : ℝ) ∧ (p : ℝ) ≤ 1") (lemma := "real_nonneg, real_le_one") (uses := "nonneg_I, le_one_I, constructor, exact")
+::::leanonly (proof := "(p : I) : 0 ≤ (p : ℝ) ∧ (p : ℝ) ≤ 1") (lemma := "real_nonneg, real_le_one") (uses := "nonneg_I, le_one_I, p.2, constructor, exact")
 :::en
 *The same, in ℝ.* `p ≤ 1` in `I` means `↑p ≤ 1` in `ℝ`: by definition, so your lemmas from the level
 before fit as they are.
