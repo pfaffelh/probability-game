@@ -93,14 +93,7 @@ rw [← ENNReal.ofReal_add ha hb, add_comm]
 ::::
 
 ::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) : ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (a * b)") (uses := "ENNReal.ofReal_mul, rw")
-:::en
-*Products, from `ℝ` to `ℝ≥0∞`.* A product of masses is the mass of the product; here one factor
-$`\ge 0` is enough.
-:::
-
-:::de
-*Produkte, von `ℝ` nach `ℝ≥0∞`.* Ein Produkt von Massen ist die Masse des Produkts; hier reicht ein
-Faktor $`\ge 0`.
+:::hint (anchor := "none")
 :::
 
 :::solution
