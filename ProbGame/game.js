@@ -641,6 +641,20 @@
       localStorage.setItem('pg:moved:2026-11-29ah', '1')
     }
   } catch {}
+  // (since 2026-11-29: [0, 1] 3 is lift)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29ai')) {
+      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), i = m && Number(m[2])
+        if (m && i >= 2) moved.push([k, `pg:${m[1]}Unit-Interval/:${i + 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29ai', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3663,6 +3677,7 @@
     "tsub_self": "theorem tsub_self {α : Type u_1} [AddCommMonoid α] [PartialOrder α] [CanonicallyOrderedAdd α] [Sub α] [OrderedSub α] (a : α) : a - a = 0",
     "tsub_add_eq_max": "theorem tsub_add_eq_max {α : Type u_1} [AddCommMonoid α] [LinearOrder α] [CanonicallyOrderedAdd α] [Sub α] [OrderedSub α] {a b : α} : a - b + b = max a b",
     "top_add": "theorem top_add {α : Type u_2} [LinearOrderedAddCommMonoidWithTop α] (a : α) : ⊤ + a = ⊤",
+    "add_tsub_cancel_right": "theorem add_tsub_cancel_right {α : Type u_1} [PartialOrder α] [AddCommSemigroup α] [Sub α] [OrderedSub α] [AddLeftReflectLE α] (a b : α) : a + b - b = a",
     "ENNReal.add_sub_cancel_left": "theorem ENNReal.add_sub_cancel_left {a b : ℝ≥0∞} (ha : a ≠ ∞) : a + b - a = b",
     "bind_apply": "theorem bind_apply {α β : Type} [Fintype α] (μ : DiscreteMeasure α) (f : α → DiscreteMeasure β) (b : β) : (do let a ← μ; f a) b = ∑ a, μ a * (f a) b",
     "bind_true": "theorem bind_true (μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) : (do let x ← μ; f x) true = μ true * (f true) true + μ false * (f false) true",
@@ -3917,6 +3932,7 @@
     { name: 'tsub_self', kind: 'rule', sig: 'tsub_self a : a - a = 0', en: 'Taking a away from itself leaves 0, for every a in [0, ∞], also ∞.', de: 'a von sich selbst abgezogen lässt 0, für jedes a in [0, ∞], auch ∞.' },
     { name: 'tsub_add_eq_max', kind: 'rule', sig: 'tsub_add_eq_max : b - a + a = max b a', en: 'Taking a away and putting it back gives the larger of the two (a - b is 0 when b > a).', de: 'a wegnehmen und wieder dazu gibt das größere der beiden (a - b ist 0, wenn b > a).' },
     { name: 'top_add', kind: 'rule', sig: '∞ + a = ∞', en: '∞ swallows what is added to it.', de: '∞ verschluckt, was dazukommt.' },
+    { name: 'add_tsub_cancel_right', kind: 'rule', sig: 'add_tsub_cancel_right a b : a + b - b = a', en: 'Adding b and taking it away again, in ℝ≥0 without any condition: there is no ∞.', de: 'b dazu und wieder weg, in ℝ≥0 ohne Bedingung: Dort gibt es kein ∞.' },
     { name: 'ENNReal.add_sub_cancel_left', kind: 'rule', sig: 'ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b', en: 'Adding a and taking it away again: for a finite a.', de: 'a dazu und wieder weg: für ein endliches a.' },
     { name: 'bind_apply', kind: 'rule', sig: '(do let a ← μ; f a) b = ∑ a, μ a * f a b', en: 'The definition of a bind: the mass at b is the sum over the first steps a of the mass of a times the mass of f a at b.', de: 'Die Definition eines bind: Die Masse bei b ist die Summe über die ersten Schritte a von der Masse von a mal der Masse von f a bei b.' },
     { name: 'bind_true', kind: 'lemma', sig: '(do let x ← μ; f x) true = μ true * f true true + μ false * f false true', en: 'Proved by you in Coins: the mass of a bind at true, the way through true (mass μ true, then f true) and the way through false.', de: 'Von dir bewiesen in „Münzen“: die Masse eines bind bei true, der Weg über true (Masse μ true, dann f true) und der Weg über false.' },
@@ -4086,6 +4102,8 @@
     { name: 'linear_combination', kind: 'tactic', insert: 'linear_combination h', sig: 'linear_combination h', en: 'Proves the goal from the equation h by computing (with ring): goal and h differ only by computing.', de: 'Beweist das Ziel aus der Gleichung h durch Rechnen (mit ring): Ziel und h unterscheiden sich nur durch Rechnen.' },
     { name: 'linarith', kind: 'tactic', insert: 'linarith', sig: 'linarith', en: 'Proves an equation or inequality that follows from the hypotheses by adding them up with factors (linear arithmetic, over ℝ).', de: 'Beweist eine Gleichung oder Ungleichung, die aus den Annahmen folgt, indem es sie mit Faktoren addiert (lineare Arithmetik, über ℝ).' },
     { name: 'subst', kind: 'tactic', insert: 'subst ', sig: 'subst h', en: 'For h : x = e (or e = x) with a variable x: puts e for x everywhere, and x is gone.', de: 'Für h : x = e (oder e = x) mit einer Variablen x: setzt überall e für x ein, und x ist weg.' },
+    { name: 'lift', kind: 'tactic', insert: 'lift ', sig: 'lift e to ℝ≥0 using h with x', en: 'Writes e : ℝ≥0∞ as ↑x with x : ℝ≥0; h : e ≠ ∞ pays for it. For a variable a: lift a to ℝ≥0 using h.', de: 'Schreibt e : ℝ≥0∞ als ↑x mit x : ℝ≥0; h : e ≠ ∞ bezahlt dafür. Für eine Variable a: lift a to ℝ≥0 using h.' },
+    { name: 'norm_cast', kind: 'tactic', insert: 'norm_cast', sig: 'norm_cast', en: 'Moves the arrows ↑ outward, the other way than push_cast: ↑x + ↑y = ↑z becomes x + y = z.', de: 'Schiebt die Pfeile ↑ nach außen, andersherum als push_cast: ↑x + ↑y = ↑z wird zu x + y = z.' },
     { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ inward: ↑(p * q) becomes ↑p * ↑q, ↑(n + 1) becomes ↑n + 1.', de: 'Schiebt die Pfeile ↑ nach innen: ↑(p * q) wird zu ↑p * ↑q, ↑(n + 1) zu ↑n + 1.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
     { name: 'mass_eq_ofReal', kind: 'lemma', sig: '↑p = ENNReal.ofReal p', en: 'Proved by you in [0, 1]: a mass is a real number.', de: 'Von dir bewiesen in „[0, 1]“: Eine Masse ist eine reelle Zahl.' },
@@ -5546,7 +5564,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels19:${path}`
+  const levelsKey = path => `pg:levels20:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

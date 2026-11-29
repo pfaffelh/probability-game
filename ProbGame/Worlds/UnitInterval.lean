@@ -134,6 +134,52 @@ exact mass_finite p
 :::
 ::::
 
+::::leanonly (proof := "(p q : I) : ↑p + ↑q - ↑q - ↑p = (0 : ℝ≥0∞)") (new := "lift, norm_cast, add_tsub_cancel_right") (uses := "mass_finite, add_tsub_cancel_right, tsub_self, add_comm, ENNReal.add_sub_cancel_left, add_assoc, lift, norm_cast, rw")
+:::en
+*Without ∞.* `lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x` writes the mass `↑p` as `↑x` with
+`x : ℝ≥0`; `mass_finite p` pays for it. In `ℝ≥0` there is no `∞`, so taking away again works without
+a condition: `add_tsub_cancel_right : a + b - b = a`. `norm_cast` moves the arrows outward, the other
+way than `push_cast`, and the goal becomes one in `ℝ≥0`.
+:::
+
+:::de
+*Ohne ∞.* `lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x` schreibt die Masse `↑p` als `↑x` mit
+`x : ℝ≥0`; `mass_finite p` bezahlt dafür. In `ℝ≥0` gibt es kein `∞`, also klappt das Wieder-Abziehen
+ohne Bedingung: `add_tsub_cancel_right : a + b - b = a`. `norm_cast` schiebt die Pfeile nach außen,
+andersherum als `push_cast`, und das Ziel wird eines in `ℝ≥0`.
+:::
+
+:::proofen
+Lift `↑p` and `↑q`, then `norm_cast`.
+:::
+
+:::proofde
+Hebe `↑p` und `↑q` an, dann `norm_cast`.
+:::
+:::solution
+```
+lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x
+lift (↑q : ℝ≥0∞) to ℝ≥0 using mass_finite q with y
+norm_cast
+rw [add_tsub_cancel_right, tsub_self]
+```
+:::
+:::solution
+```
+lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x
+lift (↑q : ℝ≥0∞) to ℝ≥0 using mass_finite q with y
+norm_cast
+rw [add_tsub_cancel_right]
+rw [tsub_self]
+```
+:::
+:::solution
+```
+rw [add_comm, ENNReal.add_sub_cancel_left (mass_finite q), tsub_self]
+```
+:::
+::::
+
 ::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ)") (lemma := "mass_eq_ofReal") (uses := "rfl")
 :::en
 *A mass is a real number.* Masses live in $`[0, \infty]` (`ℝ≥0∞`): there is no minus there that would undo a plus, and `ring` cannot use $`p + (1 - p) = 1`. Real numbers (`ℝ`) can. The way there: `↑p` is the real number $`p`, made a mass by `ENNReal.ofReal`.
