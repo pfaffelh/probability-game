@@ -33,13 +33,13 @@ def ENNReal.ofReal (r : ℝ) : ℝ≥0∞
 
 :::en
 The real numbers `ℝ`, where a minus undoes a plus, unlike in $`[0, \infty]`. This world is training:
-computing with `ring`, `linear_combination`, `linarith` and `field_simp`. You need it in *\[0, 1\]*,
+computing with `ring`, `linarith` and `field_simp`. You need it in *\[0, 1\]*,
 in *Multi-Stage Experiments* (a coin that stays) and in *Hypergeometric*. In Lean only.
 :::
 
 :::de
 Die reellen Zahlen `ℝ`, in denen ein Minus ein Plus rückgängig macht, anders als in $`[0, \infty]`.
-Diese Welt ist Training: Rechnen mit `ring`, `linear_combination`, `linarith` und `field_simp`. Du
+Diese Welt ist Training: Rechnen mit `ring`, `linarith` und `field_simp`. Du
 brauchst sie in *\[0, 1\]*, in *Mehrstufige Experimente* (eine Münze, die bleibt) und in
 *Hypergeometrisch*. Nur in Lean.
 :::
@@ -169,53 +169,21 @@ keine Annahme (dafür: die nächsten Level), und es weiß nicht, dass `a / a = 1
 ::::
 :::::
 
-::::leanonly (proof := "(x y : ℝ) (h : x - y = 2) : 2 * x = 2 * y + 4") (new := "linear_combination") (uses := "linear_combination")
+::::leanonly (proof := "(p q r : ℝ) (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p") (lemma := "balance") (uses := "ring, rw")
 :::en
-*Twice a hypothesis.* From $`x - y = 2` follows $`2x = 2y + 4`: take the hypothesis twice. In the real numbers that is computing, and a tactic does it.
+*Computing with a hypothesis.* The goal follows from `h` by computing: put `h` in, then compute.
 :::
 
 :::de
-*Zweimal eine Annahme.* Aus $`x - y = 2` folgt $`2x = 2y + 4`: Nimm die Annahme zweimal. In den reellen Zahlen ist das Rechnen, und eine Taktik erledigt es.
+*Rechnen mit einer Annahme.* Das Ziel folgt aus `h` durch Rechnen: Setz `h` ein, dann rechne.
 :::
 
 :::proofen
-The new tactic `linear_combination e`: the goal follows from the hypotheses in `e` by computing.
-With `e = c * h`: the goal, left minus right, is `c` times `h`, left minus right; `ring` checks it.
-Which `c`? With `1` it fails: try it.
+What you prove is unlocked as `balance`.
 :::
 
 :::proofde
-Die neue Taktik `linear_combination e`: Das Ziel folgt durch Rechnen aus den Annahmen in `e`. Mit
-`e = c * h`: Das Ziel, links minus rechts, ist `c`-mal `h`, links minus rechts; `ring` prüft es.
-Welches `c`? Mit `1` scheitert es: Probier es aus.
-:::
-:::solution
-```
-linear_combination 2 * h
-```
-:::
-::::
-
-::::leanonly (proof := "(p q r : ℝ) (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p") (lemma := "balance") (uses := "linear_combination, ring, rw")
-:::en
-*Computing with a hypothesis.* The goal follows from `h` by computing: add `h` to it, and both sides agree.
-:::
-
-:::de
-*Rechnen mit einer Annahme.* Das Ziel folgt aus `h` durch Rechnen: Zähl `h` dazu, und beide Seiten stimmen überein.
-:::
-
-:::proofen
-Now `h` once is enough. What you prove is unlocked as `balance`.
-:::
-
-:::proofde
-Jetzt reicht `h` einmal. Was du beweist, wird als `balance` freigeschaltet.
-:::
-:::solution
-```
-linear_combination h
-```
+Was du beweist, wird als `balance` freigeschaltet.
 :::
 :::solution
 ```
@@ -225,7 +193,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(a b : ℝ) (h : a + b = 1) (k : a = 2 * b) : a = ⟦2/3 ‖ 1/3, 1/2, 2/3⟧") (new := "linarith") (uses := "linarith, linear_combination, rw")
+:::::leanonly (proof := "(a b : ℝ) (h : a + b = 1) (k : a = 2 * b) : a = ⟦2/3 ‖ 1/3, 1/2, 2/3⟧") (new := "linarith") (uses := "linarith, rw")
 ::::hint (anchor := "item:linarith")
 :::en
 `linarith` finds the factors by itself.
@@ -255,18 +223,13 @@ Bei `true` doppelt so viel wie bei `false`, und zusammen eins.
 :::
 
 :::proofen
-Two hypotheses: `linear_combination` also takes a sum of them, such as `(c * h + d * k) / e`. Which
-sum gets rid of $`b`?
+Two hypotheses, and the goal follows from them by adding and multiplying with numbers. The new
+tactic `linarith` finds how by itself.
 :::
 
 :::proofde
-Zwei Annahmen: `linear_combination` nimmt auch eine Summe davon, etwa `(c * h + d * k) / e`. Welche
-Summe wird $`b` los?
-:::
-:::solution
-```
-linear_combination (2 * h + k) / 3
-```
+Zwei Annahmen, und das Ziel folgt aus ihnen durch Addieren und Malnehmen mit Zahlen. Die neue
+Taktik `linarith` findet selbst, wie.
 :::
 :::solution
 ```
@@ -277,7 +240,7 @@ linarith
 ```
 rw [k] at h
 rw [k]
-linear_combination 2 * h / 3
+linarith
 ```
 :::
 :::::

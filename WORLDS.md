@@ -60,12 +60,12 @@ Packages: ℝ≥0∞ 1 (`zero_add`, `add_comm`, `add_assoc`, `mul_one`, `mul_zer
 **Goal.** Masses taken from `[0, ∞]` to `ℝ`, computed there, and back. No probability: training for
 *Multi-Stage Experiments* (`coin_stays`) and *Hypergeometric*.
 
-**Tactics.** `ring` (new here), `linear_combination`, `linarith`, `field_simp`, `subst`.
+**Tactics.** `ring` (new here), `linarith`, `field_simp`, `subst`.
 
 **Path.** A mass as a real number; products; sums. `add_symm_real` (`ring`), then the rule
 `add_symm_eq_one` of ENNReal proved (`mass_eq_ofReal`, `ENNReal.ofReal_add` with `real_nonneg`,
-`ENNReal.ofReal_one`; the rule and `simp` put away there). `linear_combination`: twice a hypothesis,
-the balance in `ℝ` (the lemma `balance`), two hypotheses (a gap). Fractions: shares add up to one
+`ENNReal.ofReal_one`; the rule and `simp` put away there). With a hypothesis: the balance in `ℝ`
+(the lemma `balance`, `rw [h]; ring`), two hypotheses (`linarith`, a gap). Fractions: shares add up to one
 (`field_simp`), and a balance solved for `p` (a gap: `p = r / (r + 1 − q)`).
 
 ## 4. DiscreteMeasure (17 levels)
@@ -203,12 +203,12 @@ geometric stays geometric, a binomial stays binomial (`binom_thin`).
 white balls left. And still the second ball is white as often as the first.
 
 **Tactics.** `simp` with lemmas given by hand, `induction'` with `generalizing`, `field_simp`,
-`apply coin_stays`, `linear_combination`.
+`apply coin_stays`, `rw [← h]; ring`.
 
 **Path.** `hyper_zero`; `hyper_succ` with gaps for the urn after a white ball. One draw, white and
 black. One of each: the first mass with both colours, as a gap. The edges: only black, only white,
 all balls. The share of black (`frac_real`, `field_simp`). Put back: the second ball as the first
-(`apply coin_stays`), and two colours (`linear_combination`, a gap). Boss: the second ball, not put
+(`apply coin_stays`), and two colours (`rw [← h]; ring`, a gap). Boss: the second ball, not put
 back: a balance.
 
 **Open.** No board. The general mass (with binomial coefficients) is not there.
@@ -318,7 +318,7 @@ Then, for the tactics that occurred too seldom:
 
 7. *Balance*: two hypotheses for `linear_combination`; `field_simp` introduced here, on shares, and
    used for "which coin is in balance?"; the lemma `balance`, used by `apply` in the boss.
-8. *Hypergeometric*: put back (`apply coin_stays`), two colours (`linear_combination`).
+8. *Hypergeometric*: put back (`apply coin_stays`), two colours (`rw [← h]; ring`).
 9. `constructor` introduced in *Binomial* 2, where `∧` is first needed; `exact` introduced on
    `mass_le_one` (`exact le_self_add`).
 10. *DiscreteMeasure*: a quiz, where `rw` fails. `tests/tactics.py`: three meetings.

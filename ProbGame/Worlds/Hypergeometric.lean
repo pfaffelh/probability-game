@@ -511,7 +511,7 @@ simp [Bool.cond_self, coin_unused]
 :::
 :::::
 
-:::::leanonly (proof := "(x y : ℝ) (h : x + y = 1) : x * y + y * x = ⟦2 * x * (1 - x) ‖ x * (1 - x), 2 * x * (1 - x), 1 - x * x⟧") (group := "chance.count") (uses := "linear_combination, ring, rw")
+:::::leanonly (proof := "(x y : ℝ) (h : x + y = 1) : x * y + y * x = ⟦2 * x * (1 - x) ‖ x * (1 - x), 2 * x * (1 - x), 1 - x * x⟧") (group := "chance.count") (uses := "ring, rw")
 ::::hint (anchor := "gap")
 :::en
 White then black, or black then white; and $`y` is $`1 - x`.
@@ -531,18 +531,11 @@ Erst Weiß, dann Schwarz, oder erst Schwarz, dann Weiß; und $`y` ist $`1 - x`.
 :::
 
 :::proofen
-A hypothesis and a computation: `linear_combination`, from *ℝ*. This time the factor in front
-of `h` is not a number.
+A hypothesis and a computation: put `h` in where `1` stands, then `ring`, from *ℝ*.
 :::
 
 :::proofde
-Eine Annahme und eine Rechnung: `linear_combination`, aus *ℝ*. Diesmal ist der Faktor
-vor `h` keine Zahl.
-:::
-:::solution
-```
-linear_combination 2 * x * h
-```
+Eine Annahme und eine Rechnung: Setz `h` ein, wo `1` steht, dann `ring`, aus *ℝ*.
 :::
 :::solution
 ```
