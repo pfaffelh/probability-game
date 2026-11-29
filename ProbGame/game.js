@@ -787,6 +787,23 @@
       localStorage.setItem('pg:moved:2026-11-29ar', '1')
     }
   } catch {}
+  // (since 2026-11-29: balance is proved in Multi-Stage Experiments, right before coin_stays (its level 23);
+  // ℝ 7 is an example in its place)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29as')) {
+      const re = /^pg:(\/[^/]+\/)(Real-Numbers|Multi-Stage-Experiments)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const i = Number(m[3])
+        if (m[2] === 'Real-Numbers' && i === 6) moved.push([k, null, null])
+        if (m[2] === 'Multi-Stage-Experiments' && i >= 22) moved.push([k, `pg:${m[1]}${m[2]}/:${i + 1}${m[4]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29as', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -4418,7 +4435,7 @@
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
     { name: 'ENNReal.ofReal_zero', kind: 'rule', sig: 'ENNReal.ofReal 0 = 0', en: 'The real number 0, as a mass.', de: 'Die reelle Zahl 0, als Masse.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
-    { name: 'balance', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → p * q + (1 - p) * r = p', en: 'Proved by you in ℝ: in balance, the mass at true stays (in ℝ).', de: 'Von dir bewiesen in „ℝ“: Im Gleichgewicht bleibt die Masse bei true (in ℝ).' },
+    { name: 'balance', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → p * q + (1 - p) * r = p', en: 'Proved by you in Multi-Stage Experiments: in balance, the mass at true stays (in ℝ).', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Im Gleichgewicht bleibt die Masse bei true (in ℝ).' },
     { name: 'coin_stays', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt.' },
     { name: 'coin_thin', kind: 'lemma', sig: '(do let x ← coin p; bif x then coin q else pure false) = coin (p * q)', en: 'Proved by you in Thinning: a coin p, kept with probability q.', de: 'Von dir bewiesen in „Ausdünnen“: eine Münze p, behalten mit Wahrscheinlichkeit q.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) 0 = ↑(σ p) * binom p n 0', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },

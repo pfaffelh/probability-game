@@ -64,8 +64,7 @@ Packages: ℝ≥0∞ 1 (`zero_add`, `add_comm`, `add_assoc`, `mul_one`, `mul_zer
 
 **Path.** A mass as a real number; products; sums. `add_symm_real` (`ring`), then the rule
 `add_symm_eq_one` of ENNReal proved (`mass_eq_ofReal`, `ENNReal.ofReal_add` with `real_nonneg`,
-`ENNReal.ofReal_one`; the rule and `simp` put away there). With a hypothesis: the balance in `ℝ`
-(the lemma `balance`, `rw [h]; ring`), two hypotheses (`linarith`, a gap). Fractions: shares add up to one
+`ENNReal.ofReal_one`; the rule and `simp` put away there). With a hypothesis (`rw [h]; ring`), two hypotheses (`linarith`, a gap). Fractions: shares add up to one
 (`field_simp`), and a balance solved for `p` (a gap: `p = r / (r + 1 − q)`).
 
 ## 4. DiscreteMeasure (17 levels)
@@ -115,7 +114,7 @@ used twice (`bind_pure`). `do` is `bind`; `bind_true`, with a board of its own (
 block (`map_eq_pure_bind`), and on the board `(do let x ← coin p; pure (!x)) = coin (σ p)`.
 `coin_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
 
-## 6. Multi-Stage Experiments (26 levels)
+## 6. Multi-Stage Experiments (27 levels)
 
 **Goal.** A circuit is rebuilt, not computed: laws between moves and draws, and a coin that is not
 used. Then two-stage experiments: which coin is thrown second depends on the first; the mass of the
@@ -128,7 +127,7 @@ result is the sum over the two ways, `p · q + (1 − p) · r` (total probabilit
 Each law (`pure_bind`, `bind_assoc`, `bind_map_left`, `map_bind`, `coin_unused`; `map_eq_pure_bind`
 is in Coins), proved on `Bool` and then used on a board, in one line. `eq_symm_of_add`, at least one
 `true`. Then the stages (levels 15–27, before the world of this name): the `bind` gate without coins,
-waiting coins on the board, the same in general at `true` and at `false`, a distribution that stays, the same with a balance in `ℝ` (`coin_stays`),
+waiting coins on the board, the same in general at `true` and at `false`, a distribution that stays, the balance in `ℝ` (the lemma `balance`, right before it is used), the same with a balance in `ℝ` (`coin_stays`),
 forgetting. Boss: three tries.
 
 **Open.** Long; the two halves meet only through the laws. The boss has the same proof as *A chain*.

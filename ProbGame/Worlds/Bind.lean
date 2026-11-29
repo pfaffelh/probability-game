@@ -1082,6 +1082,34 @@ exact h
 :::
 ::::
 
+::::leanonly (proof := "(p q r : ℝ) (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p") (lemma := "balance") (uses := "ring, rw")
+:::en
+*A balance, in `ℝ`.* For the next level: what flows from `false` to `true`, $`(1 - p) r`, is what
+flows back, $`p (1 - q)`. Then the mass at `true` stays $`p`. The goal follows from `h` by
+computing: put `h` in, then compute.
+:::
+
+:::de
+*Ein Gleichgewicht, in `ℝ`.* Für das nächste Level: Was von `false` nach `true` fließt, $`(1 - p) r`,
+ist gleich dem, was zurückfließt, $`p (1 - q)`. Dann bleibt die Masse bei `true` gleich $`p`. Das Ziel
+folgt aus `h` durch Rechnen: Setz `h` ein, dann rechne.
+:::
+
+:::proofen
+What you prove is unlocked as `balance`.
+:::
+
+:::proofde
+Was du beweist, wird als `balance` freigeschaltet.
+:::
+:::solution
+```
+rw [h]
+ring
+```
+:::
+::::
+
 ::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, mass_mul_real, ENNReal.ofReal_add, real_mul_nonneg, symm_real, mass_eq_ofReal, balance, eq_coin, apply, congr, exact, linarith, rw, simp")
 :::en
 *A balance that stays.* The same question, the hypothesis now a balance in `ℝ`: what flows from
@@ -1097,13 +1125,13 @@ bleibt `coin p`.
 :::proofen
 As in the level before, up to the mass at `true`. Then to `ℝ`, with your lemmas from *Real
 Numbers*: products (`mass_mul_real`), the sum (`ENNReal.ofReal_add`), `σ p` as `1 - p`
-(`symm_real`), and `balance` or `linarith` with `h`.
+(`symm_real`), and `balance` from the level before, or `linarith` with `h`.
 :::
 
 :::proofde
 Wie im Level davor, bis zur Masse bei `true`. Dann nach `ℝ`, mit deinen Lemmas aus *Reelle
 Zahlen*: Produkte (`mass_mul_real`), die Summe (`ENNReal.ofReal_add`), `σ p` als `1 - p`
-(`symm_real`), und `balance` oder `linarith` mit `h`.
+(`symm_real`), und `balance` aus dem Level davor, oder `linarith` mit `h`.
 :::
 :::solution
 ```

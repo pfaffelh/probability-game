@@ -169,21 +169,13 @@ keine Annahme (dafür: die nächsten Level), und es weiß nicht, dass `a / a = 1
 ::::
 :::::
 
-::::leanonly (proof := "(p q r : ℝ) (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p") (lemma := "balance") (uses := "ring, rw")
+::::leanonly (proof := "(p q r : ℝ) (h : p * r = q * (1 - p)) : p * r + q * p = q") (uses := "ring, rw")
 :::en
 *Computing with a hypothesis.* The goal follows from `h` by computing: put `h` in, then compute.
 :::
 
 :::de
 *Rechnen mit einer Annahme.* Das Ziel folgt aus `h` durch Rechnen: Setz `h` ein, dann rechne.
-:::
-
-:::proofen
-What you prove is unlocked as `balance`.
-:::
-
-:::proofde
-Was du beweist, wird als `balance` freigeschaltet.
 :::
 :::solution
 ```
