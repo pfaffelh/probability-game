@@ -282,11 +282,11 @@ rw [add_assoc, add_comm 1 m, ← add_assoc, geom_succ, ih, ← mul_assoc, ← po
 :::
 
 :::proofen
-`ENNReal.tsum_geometric : ∑' k, r ^ k = (1 - r)⁻¹`, and `one_sub_symm : 1 - ↑(σ p) = ↑p`.
+`ENNReal.tsum_geometric : ∑' k, r ^ k = (1 - r)⁻¹`, and `one_sub_symm : 1 - (↑(σ p) : ℝ≥0∞) = ↑p`.
 :::
 
 :::proofde
-`ENNReal.tsum_geometric : ∑' k, r ^ k = (1 - r)⁻¹` und `one_sub_symm : 1 - ↑(σ p) = ↑p`.
+`ENNReal.tsum_geometric : ∑' k, r ^ k = (1 - r)⁻¹` und `one_sub_symm : 1 - (↑(σ p) : ℝ≥0∞) = ↑p`.
 :::
 :::solution
 ```
@@ -360,11 +360,11 @@ simp [ENNReal.tsum_mul_right, one_sub_symm]
 :::
 
 :::proofen
-Your formula under the sum (`simp_rw`, it rewrites under `∑'`), the last level, and `ENNReal.inv_mul_cancel (h₀ : a ≠ 0) (h₁ : a ≠ ∞) : a⁻¹ * a = 1`, with `mass_ne_zero h : ↑p ≠ 0` and `mass_finite p : ↑p ≠ ∞`.
+Your formula under the sum (`simp_rw`, it rewrites under `∑'`), the last level, and `ENNReal.inv_mul_cancel (h₀ : a ≠ 0) (h₁ : a ≠ ∞) : a⁻¹ * a = 1`, with `mass_ne_zero h : (↑p : ℝ≥0∞) ≠ 0` and `mass_finite p : (↑p : ℝ≥0∞) ≠ ∞`.
 :::
 
 :::proofde
-Deine Formel unter der Summe (`simp_rw`, es schreibt unter `∑'` um), das letzte Level, und `ENNReal.inv_mul_cancel (h₀ : a ≠ 0) (h₁ : a ≠ ∞) : a⁻¹ * a = 1`, mit `mass_ne_zero h : ↑p ≠ 0` und `mass_finite p : ↑p ≠ ∞`.
+Deine Formel unter der Summe (`simp_rw`, es schreibt unter `∑'` um), das letzte Level, und `ENNReal.inv_mul_cancel (h₀ : a ≠ 0) (h₁ : a ≠ ∞) : a⁻¹ * a = 1`, mit `mass_ne_zero h : (↑p : ℝ≥0∞) ≠ 0` und `mass_finite p : (↑p : ℝ≥0∞) ≠ ∞`.
 :::
 :::solution
 ```
@@ -410,13 +410,13 @@ Wartezeit wieder `geom p`: Die Münze hat die Würfe davor vergessen.
 
 :::proofen
 `cond_apply`; `n + k` is in the event: `mem_ge n k : n + k ∈ {j | n ≤ j}`, so `ite_eq_left (mem_ge n k)`. The mass of waiting at least
-$`n` throws is the new rule `geom_tail : (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n`.
+$`n` throws is the new rule `geom_tail : (geom p).prob {j | n ≤ j} = (↑(σ p) : ℝ≥0∞) ^ n`.
 Then `mass_pow` and your `mass_mul_div` from *\[0, 1\]* (for `p ≠ 0`; here `pow_ne_zero n h`).
 :::
 
 :::proofde
 `cond_apply`; `n + k` liegt im Ereignis: `mem_ge n k : n + k ∈ {j | n ≤ j}`, also `ite_eq_left (mem_ge n k)`. Die Masse, mindestens $`n`
-Würfe zu warten, ist die neue Regel `geom_tail : (geom p).prob {j | n ≤ j} = ↑(σ p) ^ n`. Dann `mass_pow` und dein `mass_mul_div` aus *\[0, 1\]* (für `p ≠ 0`; hier `pow_ne_zero n h`).
+Würfe zu warten, ist die neue Regel `geom_tail : (geom p).prob {j | n ≤ j} = (↑(σ p) : ℝ≥0∞) ^ n`. Dann `mass_pow` und dein `mass_mul_div` aus *\[0, 1\]* (für `p ≠ 0`; hier `pow_ne_zero n h`).
 :::
 :::solution
 ```

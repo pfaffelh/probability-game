@@ -226,13 +226,13 @@ ist. Was du behältst, ist `unif n`: Verwerfen lässt den Zug gleichverteilt.
 
 :::proofen
 `cond_apply`; `k` is in the event, `mem_le k m : k ∈ {i | i ≤ k + m}`, as for `geom` in *Geometric*. The mass of the tickets up to $`n` is the
-new rule `unif_tail : (unif (n + 1)).prob {i | i ≤ n} = ↑(σ (frac 1 (n + 1)))`,
+new rule `unif_tail : (unif (n + 1)).prob {i | i ≤ n} = (↑(σ (frac 1 (n + 1))) : ℝ≥0∞)`,
 and that is not $`0`: `symm_frac_ne_zero`.
 :::
 
 :::proofde
 `cond_apply`; `k` liegt im Ereignis, `mem_le k m : k ∈ {i | i ≤ k + m}`, wie bei `geom` in *Geometrisch*. Die Masse der Lose bis $`n` ist die
-neue Regel `unif_tail : (unif (n + 1)).prob {i | i ≤ n} = ↑(σ (frac 1 (n + 1)))`,
+neue Regel `unif_tail : (unif (n + 1)).prob {i | i ≤ n} = (↑(σ (frac 1 (n + 1))) : ℝ≥0∞)`,
 und die ist nicht $`0`: `symm_frac_ne_zero`.
 :::
 :::solution

@@ -503,14 +503,14 @@ ring
 
 :::proofen
 `Nat.choose_zero_right : n.choose 0 = 1` and `Nat.choose_self : n.choose n = 1` are about natural
-numbers; in the statement they stand as masses, `(↑(n.choose 0) : ℝ≥0∞)`. `Nat.cast_one : ↑1 = 1`
+numbers; in the statement they stand as masses, `(↑(n.choose 0) : ℝ≥0∞)`. `Nat.cast_one : (↑1 : ℝ≥0∞) = 1`
 makes the natural number `1` the mass `1`. And `one_mul : 1 * a = a`. Two statements again.
 :::
 
 :::proofde
 `Nat.choose_zero_right : n.choose 0 = 1` und `Nat.choose_self : n.choose n = 1` handeln von
 natürlichen Zahlen; in der Aussage stehen sie als Massen, `(↑(n.choose 0) : ℝ≥0∞)`.
-`Nat.cast_one : ↑1 = 1` macht aus der natürlichen Zahl `1` die Masse `1`. Und `one_mul : 1 * a = a`.
+`Nat.cast_one : (↑1 : ℝ≥0∞) = 1` macht aus der natürlichen Zahl `1` die Masse `1`. Und `one_mul : 1 * a = a`.
 Wieder zwei Aussagen.
 :::
 :::solution
@@ -572,11 +572,11 @@ Eines der $`n + 1` ist das erste. Es wird gewählt oder nicht: Wie viele sind da
 :::
 
 :::proofen
-`Nat.choose_succ_succ' : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)`, for natural numbers. Then the sum stands inside `↑`: `Nat.cast_add : ↑(a + b) = ↑a + ↑b` takes it out.
+`Nat.choose_succ_succ' : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)`, for natural numbers. Then the sum stands inside `↑`: `Nat.cast_add : (↑(a + b) : ℝ≥0∞) = ↑a + ↑b` takes it out.
 :::
 
 :::proofde
-`Nat.choose_succ_succ' : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)`, für natürliche Zahlen. Dann steht die Summe in `↑`: `Nat.cast_add : ↑(a + b) = ↑a + ↑b` holt sie heraus.
+`Nat.choose_succ_succ' : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)`, für natürliche Zahlen. Dann steht die Summe in `↑`: `Nat.cast_add : (↑(a + b) : ℝ≥0∞) = ↑a + ↑b` holt sie heraus.
 :::
 :::solution
 ```

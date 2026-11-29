@@ -22,7 +22,7 @@ number and the proof that it lies in $`[0, 1]`. To compute with `p` elsewhere, L
 another type: a *cast*, written `↑p`. The same arrow stands for two casts here: `↑p : ℝ` is the real
 number, without its proof, and `↑p : ℝ≥0∞` is $`p` as a mass (`ENNReal.ofReal` of the real number).
 Which one is meant, the arrow does not say: the switch `↑:` in the tool bar shows the type at every
-arrow. Rules such as `mass_mul : ↑(p * q) = ↑p * ↑q` carry a computation through a cast, and
+arrow. Rules such as `mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q` carry a computation through a cast, and
 `push_cast` moves the arrows inward. In Lean:
 :::
 
@@ -35,7 +35,7 @@ reelle Zahl und der Beweis, dass sie in $`[0, 1]` liegt. Um mit `p` anderswo zu 
 es in einen anderen Typ: ein *Cast*, geschrieben `↑p`. Derselbe Pfeil steht hier für zwei Casts:
 `↑p : ℝ` ist die reelle Zahl, ohne ihren Beweis, und `↑p : ℝ≥0∞` ist $`p` als Masse (`ENNReal.ofReal`
 der reellen Zahl). Welcher gemeint ist, sagt der Pfeil nicht: Der Schalter `↑:` in der Werkzeugleiste
-zeigt den Typ an jedem Pfeil. Regeln wie `mass_mul : ↑(p * q) = ↑p * ↑q` tragen eine Rechnung durch
+zeigt den Typ an jedem Pfeil. Regeln wie `mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q` tragen eine Rechnung durch
 einen Cast, und `push_cast` schiebt die Pfeile nach innen. In Lean:
 :::
 
@@ -51,14 +51,14 @@ def unitInterval.symm : I → I :=
 ::::
 
 :::en
-Probabilities are numbers in `I` = $`[0, 1]`. A coin computes with them: `↑p` is $`p` as a mass in
+Probabilities are numbers in `I` = $`[0, 1]`. A coin computes with them: `(↑p : ℝ≥0∞)` is $`p` as a mass in
 `ℝ≥0∞`, `(p : ℝ)` the same number as a real number, and `σ p` is $`1 - p`, again in `I`. This world
 practises the rules for them, as masses and as real numbers; the next worlds with coins use them.
 In Lean only.
 :::
 
 :::de
-Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`. Eine Münze rechnet mit ihnen: `↑p` ist $`p` als
+Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`. Eine Münze rechnet mit ihnen: `(↑p : ℝ≥0∞)` ist $`p` als
 Masse in `ℝ≥0∞`, `(p : ℝ)` dieselbe Zahl als reelle Zahl, und `σ p` ist $`1 - p`, wieder in `I`.
 Diese Welt übt die Regeln für sie, als Massen und als reelle Zahlen; die nächsten Welten mit Münzen
 benutzen sie. Nur in Lean.
@@ -99,17 +99,17 @@ einmal an, um sie wieder auszublenden.
 ::::
 
 :::en
-*Probabilities as masses.* A probability is a number `p` in `I`, the interval $`[0, 1]`; `↑p` is it
+*Probabilities as masses.* A probability is a number `p` in `I`, the interval $`[0, 1]`; `(↑p : ℝ≥0∞)` is it
 as a mass in `ℝ≥0∞`, and `σ p` is $`1 - p`, again in `I`. The product of two probabilities is again
-one: `p * q` is in `I`. As masses: `mass_mul : ↑(p * q) = ↑p * ↑q`, `mass_zero : ↑(0 : I) = 0`,
-`mass_one : ↑(1 : I) = 1` and `mass_pow : ↑(p ^ n) = ↑p ^ n`.
+one: `p * q` is in `I`. As masses: `mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q`, `mass_zero : (↑(0 : I) : ℝ≥0∞) = 0`,
+`mass_one : (↑(1 : I) : ℝ≥0∞) = 1` and `mass_pow : (↑(p ^ n) : ℝ≥0∞) = ↑p ^ n`.
 :::
 
 :::de
 *Wahrscheinlichkeiten als Massen.* Eine Wahrscheinlichkeit ist eine Zahl `p` in `I`, dem Intervall
-$`[0, 1]`; `↑p` ist sie als Masse in `ℝ≥0∞`, und `σ p` ist $`1 - p`, wieder in `I`. Das Produkt zweier
-Wahrscheinlichkeiten ist wieder eine: `p * q` liegt in `I`. Als Massen: `mass_mul : ↑(p * q) = ↑p *
-↑q`, `mass_zero : ↑(0 : I) = 0`, `mass_one : ↑(1 : I) = 1` und `mass_pow : ↑(p ^ n) = ↑p ^ n`.
+$`[0, 1]`; `(↑p : ℝ≥0∞)` ist sie als Masse in `ℝ≥0∞`, und `σ p` ist $`1 - p`, wieder in `I`. Das Produkt zweier
+Wahrscheinlichkeiten ist wieder eine: `p * q` liegt in `I`. Als Massen: `mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p *
+↑q`, `mass_zero : (↑(0 : I) : ℝ≥0∞) = 0`, `mass_one : (↑(1 : I) : ℝ≥0∞) = 1` und `mass_pow : (↑(p ^ n) : ℝ≥0∞) = ↑p ^ n`.
 :::
 
 :::proofen
@@ -135,12 +135,12 @@ rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 :::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ) ∧ ((σ p : I) : ℝ) = 1 - p") (lemma := "mass_eq_ofReal, symm_real") (uses := "<;>, constructor, rfl")
 ::::hint (anchor := "word:σ p")
 :::en
-`σ p` is $`1 - p`, but of type `I`: the real number `1 - ↑p` with the proof that it lies in $`[0, 1]`
+`σ p` is $`1 - p`, but of type `I`: the real number `1 - (↑p : ℝ)` with the proof that it lies in $`[0, 1]`
 again.
 :::
 
 :::de
-`σ p` ist $`1 - p`, aber vom Typ `I`: die reelle Zahl `1 - ↑p` mit dem Beweis, dass sie wieder in
+`σ p` ist $`1 - p`, aber vom Typ `I`: die reelle Zahl `1 - (↑p : ℝ)` mit dem Beweis, dass sie wieder in
 $`[0, 1]` liegt.
 :::
 ::::
@@ -160,17 +160,17 @@ constructor <;> rfl
 
 ::::leanonly (proof := "(p : I) : 0 ≤ p ∧ p ≤ 1") (lemma := "nonneg_I, le_one_I, real_nonneg, real_le_one") (new := "p.2, p.2.1, p.2.2") (uses := "p.2, p.2.1, p.2.2, constructor, exact")
 :::en
-*Between 0 and 1.* A number `p : I` is a pair: the real number `↑p` and the proof `p.2` that it lies
-in $`[0, 1]`, that is `0 ≤ ↑p ∧ ↑p ≤ 1`. Its two halves are `p.2.1` and `p.2.2`. In `I`, `p ≤ q`
-means `↑p ≤ ↑q`: so your result holds in `ℝ` as well, and becomes four lemmas, `nonneg_I`, `le_one_I`
-and, for `↑p` in `ℝ`, `real_nonneg`, `real_le_one`.
+*Between 0 and 1.* A number `p : I` is a pair: the real number `(↑p : ℝ)` and the proof `p.2` that it lies
+in $`[0, 1]`, that is `0 ≤ (↑p : ℝ) ∧ ↑p ≤ 1`. Its two halves are `p.2.1` and `p.2.2`. In `I`, `p ≤ q`
+means `(↑p : ℝ) ≤ ↑q`: so your result holds in `ℝ` as well, and becomes four lemmas, `nonneg_I`, `le_one_I`
+and, for `(↑p : ℝ)`, `real_nonneg`, `real_le_one`.
 :::
 
 :::de
-*Zwischen 0 und 1.* Eine Zahl `p : I` ist ein Paar: die reelle Zahl `↑p` und der Beweis `p.2`, dass
-sie in $`[0, 1]` liegt, also `0 ≤ ↑p ∧ ↑p ≤ 1`. Seine zwei Hälften sind `p.2.1` und `p.2.2`. In `I`
-heißt `p ≤ q`: `↑p ≤ ↑q`. Dein Ergebnis gilt also auch in `ℝ` und wird zu vier Lemmas, `nonneg_I`,
-`le_one_I` und, für `↑p` in `ℝ`, `real_nonneg`, `real_le_one`.
+*Zwischen 0 und 1.* Eine Zahl `p : I` ist ein Paar: die reelle Zahl `(↑p : ℝ)` und der Beweis `p.2`, dass
+sie in $`[0, 1]` liegt, also `0 ≤ (↑p : ℝ) ∧ ↑p ≤ 1`. Seine zwei Hälften sind `p.2.1` und `p.2.2`. In `I`
+heißt `p ≤ q`: `(↑p : ℝ) ≤ ↑q`. Dein Ergebnis gilt also auch in `ℝ` und wird zu vier Lemmas, `nonneg_I`,
+`le_one_I` und, für `(↑p : ℝ)`, `real_nonneg`, `real_le_one`.
 :::
 :::solution
 ```
@@ -259,14 +259,14 @@ rw [ENNReal.ofReal_one, mass_eq_ofReal]
 
 ::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1 ∧ 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "add_symm_eq_one, one_sub_symm") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, constructor, rw, -add_symm_eq_one, -simp")
 :::en
-*p and its rest.* With `mass_symm`, both are about `↑p` and `1 - ↑p`. Taking away stops at $`0`, so
-adding back needs `↑p ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`, and
+*p and its rest.* With `mass_symm`, both are about `(↑p : ℝ≥0∞)` and `1 - (↑p : ℝ≥0∞)`. Taking away stops at $`0`, so
+adding back needs `(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`, and
 `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
 :::
 
 :::de
-*p und sein Rest.* Mit `mass_symm` geht es in beiden um `↑p` und `1 - ↑p`. Abziehen hört bei $`0`
-auf, also braucht das Zurück-Addieren `↑p ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`,
+*p und sein Rest.* Mit `mass_symm` geht es in beiden um `(↑p : ℝ≥0∞)` und `1 - (↑p : ℝ≥0∞)`. Abziehen hört bei $`0`
+auf, also braucht das Zurück-Addieren `(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`,
 und `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
 :::
 :::solution
@@ -297,11 +297,11 @@ rw [ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
 :::
 
 :::proofen
-`mass_mul_real : ↑p * ↑q = ENNReal.ofReal (p * q)`.
+`mass_mul_real : (↑p : ℝ≥0∞) * ↑q = ENNReal.ofReal (p * q)`.
 :::
 
 :::proofde
-`mass_mul_real : ↑p * ↑q = ENNReal.ofReal (p * q)`.
+`mass_mul_real : (↑p : ℝ≥0∞) * ↑q = ENNReal.ofReal (p * q)`.
 :::
 :::solution
 ```
@@ -389,12 +389,12 @@ rw [mass_symm, ← h, ENNReal.add_sub_cancel_right (mass_finite p)]
 ::::leanonly (proof := "(p : I) : ↑(σ (σ p)) + (1 - ↑(σ p)) = (↑p + ↑p : ℝ≥0∞)") (new := "symm_twice") (uses := "symm_twice, one_sub_symm, push_cast, rw")
 :::en
 *The rest of the rest.* The rest of `σ p` to one is `p` again: `symm_twice : σ (σ p) = p`; and your
-`one_sub_symm : 1 - ↑(σ p) = ↑p`. `push_cast` knows `symm_twice` too.
+`one_sub_symm : 1 - (↑(σ p) : ℝ≥0∞) = ↑p`. `push_cast` knows `symm_twice` too.
 :::
 
 :::de
 *Der Rest vom Rest.* Der Rest von `σ p` bis eins ist wieder `p`: `symm_twice : σ (σ p) = p`; und dein
-`one_sub_symm : 1 - ↑(σ p) = ↑p`. `push_cast` kennt auch `symm_twice`.
+`one_sub_symm : 1 - (↑(σ p) : ℝ≥0∞) = ↑p`. `push_cast` kennt auch `symm_twice`.
 :::
 :::solution
 ```
@@ -422,13 +422,13 @@ durch sie, und nichts hat sich geändert.
 
 :::proofen
 `ENNReal.mul_div_cancel_right (h₀ : b ≠ 0) (h₁ : b ≠ ∞) : a * b / b = b`, so turn the product round
-first. `↑p ≠ 0` is `mass_ne_zero h`, and `↑p ≠ ∞` is `mass_finite p`. Your result becomes the lemma
+first. `(↑p : ℝ≥0∞) ≠ 0` is `mass_ne_zero h`, and `(↑p : ℝ≥0∞) ≠ ∞` is `mass_finite p`. Your result becomes the lemma
 `mass_mul_div`.
 :::
 
 :::proofde
 `ENNReal.mul_div_cancel_right (h₀ : b ≠ 0) (h₁ : b ≠ ∞) : a * b / b = b`, also dreh das Produkt zuerst
-um. `↑p ≠ 0` ist `mass_ne_zero h`, und `↑p ≠ ∞` ist `mass_finite p`. Dein Ergebnis wird das Lemma
+um. `(↑p : ℝ≥0∞) ≠ 0` ist `mass_ne_zero h`, und `(↑p : ℝ≥0∞) ≠ ∞` ist `mass_finite p`. Dein Ergebnis wird das Lemma
 `mass_mul_div`.
 :::
 :::solution

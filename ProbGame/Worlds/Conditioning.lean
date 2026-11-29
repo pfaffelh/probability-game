@@ -217,14 +217,14 @@ Verteilung beider Ergebnisse, ein Paar in `Bool × Bool`. Das Ereignis: Die zwei
 :::proofen
 `Bool × Bool` is finite: `prob_fintype`, and the sum over pairs is a sum over the first and one over
 the second (`Fintype.sum_prod_type`), each over `Bool` (`Fintype.sum_bool`). Four summands; the rules
-`tree_tt : tree p q r (true, true) = ↑p * ↑q`, `tree_ft`, `tree_tf` give the paths, and `simp` decides
+`tree_tt : tree p q r (true, true) = (↑p : ℝ≥0∞) * ↑q`, `tree_ft`, `tree_tf` give the paths, and `simp` decides
 which pairs are in the event. Your result becomes the lemma `tree_snd`.
 :::
 
 :::proofde
 `Bool × Bool` ist endlich: `prob_fintype`, und die Summe über Paare ist eine Summe über das erste und
 eine über das zweite (`Fintype.sum_prod_type`), jede über `Bool` (`Fintype.sum_bool`). Vier Summanden;
-die Regeln `tree_tt : tree p q r (true, true) = ↑p * ↑q`, `tree_ft`, `tree_tf` geben die Pfade, und
+die Regeln `tree_tt : tree p q r (true, true) = (↑p : ℝ≥0∞) * ↑q`, `tree_ft`, `tree_tf` geben die Pfade, und
 `simp` entscheidet, welche Paare im Ereignis liegen. Dein Ergebnis wird das Lemma `tree_snd`.
 :::
 :::solution
@@ -249,12 +249,12 @@ immer $`p` ist: Der erste Wurf ist eine faire Münze (von Neumann).
 :::
 
 :::proofen
-`tree_tf : tree p q r (true, false) = ↑p * ↑(σ q)` and `tree_ft : tree p q r (false, true) = ↑(σ p) *
+`tree_tf : tree p q r (true, false) = (↑p : ℝ≥0∞) * ↑(σ q)` and `tree_ft : tree p q r (false, true) = (↑(σ p) : ℝ≥0∞) *
 ↑r`; both pairs are in the event, and `simp` sees it.
 :::
 
 :::proofde
-`tree_tf : tree p q r (true, false) = ↑p * ↑(σ q)` und `tree_ft : tree p q r (false, true) = ↑(σ p) *
+`tree_tf : tree p q r (true, false) = (↑p : ℝ≥0∞) * ↑(σ q)` und `tree_ft : tree p q r (false, true) = (↑(σ p) : ℝ≥0∞) *
 ↑r`; beide Paare liegen im Ereignis, und `simp` sieht es.
 :::
 :::solution

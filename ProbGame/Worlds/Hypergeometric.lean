@@ -426,13 +426,13 @@ rw [coin_unused]
 :::
 
 :::proofen
-`frac_real : ↑(frac w b) = ↑w / (↑w + ↑b)`, in `ℝ`; `Nat.cast_add` and `Nat.cast_one` write
-`↑(w + 1)` as `↑w + 1`. Then an equation between fractions, as in *ℝ*.
+`frac_real : (↑(frac w b) : ℝ) = ↑w / (↑w + ↑b)`, in `ℝ`; `Nat.cast_add` and `Nat.cast_one` write
+`(↑(w + 1) : ℝ)` as `(↑w : ℝ) + 1`. Then an equation between fractions, as in *ℝ*.
 :::
 
 :::proofde
-`frac_real : ↑(frac w b) = ↑w / (↑w + ↑b)`, in `ℝ`; `Nat.cast_add` und `Nat.cast_one` schreiben
-`↑(w + 1)` als `↑w + 1`. Dann eine Gleichung zwischen Brüchen, wie in *ℝ*.
+`frac_real : (↑(frac w b) : ℝ) = ↑w / (↑w + ↑b)`, in `ℝ`; `Nat.cast_add` und `Nat.cast_one` schreiben
+`(↑(w + 1) : ℝ)` als `(↑w : ℝ) + 1`. Dann eine Gleichung zwischen Brüchen, wie in *ℝ*.
 :::
 :::solution
 ```

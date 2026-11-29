@@ -648,13 +648,13 @@ simp
 :::proofen
 Two ways. With the laws: build the right side from moves and draws (`coin_not`, `coin_and`) and
 rewrite until both sides agree. Or compute the masses at `true`; at the end `eq_symm_of_add` turns
-`↑(σ …)` into a sum that must give `1`.
+`(↑(σ …) : ℝ≥0∞)` into a sum that must give `1`.
 :::
 
 :::proofde
 Zwei Wege. Mit den Gesetzen: Bau die rechte Seite aus Zügen und Ziehungen (`coin_not`, `coin_and`)
 und schreib um, bis beide Seiten übereinstimmen. Oder rechne die Massen bei `true` aus; am Ende macht
-`eq_symm_of_add` aus `↑(σ …)` eine Summe, die `1` ergeben muss.
+`eq_symm_of_add` aus `(↑(σ …) : ℝ≥0∞)` eine Summe, die `1` ergeben muss.
 :::
 
 :::solution
