@@ -20,3 +20,7 @@ credit under the picture, linked to the file's page on Commons.
 | polya.jpg | George Pólya | Thane Plambeck | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:George_Pólya_ca_1973.jpg |
 | paul-ehrenfest.jpg | Paul Ehrenfest | unknown, photo c. 1910 | public domain | https://commons.wikimedia.org/wiki/File:Paul_Ehrenfest.jpg |
 | tatiana-ehrenfest.jpg | Tatiana Ehrenfest | unknown, photo c. 1910 | public domain | https://commons.wikimedia.org/wiki/File:Tatiana_Ehrenfest_cropped.jpg |
+| dedekind-signature.png | signature of Richard Dedekind | Richard Dedekind | public domain | https://commons.wikimedia.org/wiki/File:Signature_of_Richard_Dedekind.png |
+| pascal-signature.png | signature of Blaise Pascal | Blaise Pascal | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_signature.svg |
+| laplace-signature.png | signature of Pierre-Simon Laplace | Pierre-Simon Laplace; vector version by Scewing | public domain | https://commons.wikimedia.org/wiki/File:Pierre-Simon_Laplace_signature.svg |
+| poisson-signature.png | signature of Siméon Denis Poisson | Siméon Denis Poisson | public domain | https://commons.wikimedia.org/wiki/File:Signature_Siméon_Denis_Poisson.svg |
