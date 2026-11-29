@@ -45,7 +45,7 @@ swallows.
 `tsub_zero`); `ENNReal.add_sub_cancel_left` with a hypothesis `a ≠ ∞` (and `top_add`, why);
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world.
 
-## 3. ℝ (Real Numbers, 11 levels; ring, then the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, ENNReal.ofReal_sub, congr 1); last, the second way, without ∞: lift a to ℝ≥0 using ne_top_of_le_one a ha, norm_cast, add_tsub_cancel_right; training, beside ENNReal; before: Balance)
+## 3. ℝ (Real Numbers, 10 levels; ring, then the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, ENNReal.ofReal_sub, congr 1); training, beside ENNReal; before: Balance)
 
 **Goal.** Masses taken from `[0, ∞]` to `ℝ`, computed there, and back. No probability: training for
 *Multi-Stage Experiments* (`coin_stays`) and *Hypergeometric*.
@@ -77,11 +77,11 @@ true of each output by the choice μ true, μ false, 1, 0 (the one at false foll
 `map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
-## 4b. [0, 1] (Unit-Interval, 13 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
+## 4b. [0, 1] (Unit-Interval, 12 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
 
 **Goal.** The statements about `p : I` that the game uses later, proved here where possible. Masses of
 products, `0`, `1` and powers (`push_cast` with `mass_mul`, `mass_zero`, `mass_one`, `mass_pow`);
-`mass_finite`; without `∞` (`lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x`, as in ℝ); masses as real numbers (`mass_eq_ofReal`, `mass_mul_real`, `ENNReal.ofReal_add`,
+`mass_finite`; masses as real numbers (`mass_eq_ofReal`, `mass_mul_real`, `ENNReal.ofReal_add`,
 `add_symm_real`) up to `add_symm_eq_one`; then `mass_symm ∧ one_sub_symm` (`ENNReal.add_sub_cancel_right`),
 `eq_symm_of_add` (before: Multi-Stage Experiments 13), the rest of the rest (`symm_twice`),
 `mass_mul_div` (`mass_ne_zero`); boss: compute with `↑p`. Given rules: `mass_*`, `symm_twice`,

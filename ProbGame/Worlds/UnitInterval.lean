@@ -134,58 +134,6 @@ exact mass_finite p
 :::
 ::::
 
-::::leanonly (proof := "(p q : I) : ↑p + ↑q - ↑q - ↑p = (0 : ℝ≥0∞)") (uses := "mass_finite, add_tsub_cancel_right, tsub_self, add_comm, ENNReal.add_sub_cancel_left, add_assoc, exact, lift, norm_cast, rw")
-:::en
-*Without ∞, for masses.* As in ℝ, now with `mass_finite`. `↑p` is not a variable: give the new
-number a name, `lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x`.
-:::
-
-:::de
-*Ohne ∞, für Massen.* Wie in ℝ, jetzt mit `mass_finite`. `↑p` ist keine Variable: Gib der neuen
-Zahl einen Namen, `lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x`.
-:::
-
-:::proofen
-Lift `↑p` and `↑q`, then `norm_cast`.
-:::
-
-:::proofde
-Hebe `↑p` und `↑q` an, dann `norm_cast`.
-:::
-:::solution
-```
-lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x
-lift (↑q : ℝ≥0∞) to ℝ≥0 using mass_finite q with y
-norm_cast
-rw [add_tsub_cancel_right, tsub_self]
-```
-:::
-:::solution
-```
-lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x
-lift (↑q : ℝ≥0∞) to ℝ≥0 using mass_finite q with y
-norm_cast
-rw [add_tsub_cancel_right]
-rw [tsub_self]
-```
-:::
-:::solution
-```
-rw [add_comm, ENNReal.add_sub_cancel_left (mass_finite q), tsub_self]
-```
-:::
-:::solution
-```
-lift (↑p : ℝ≥0∞) to ℝ≥0 with x
-exact mass_finite p
-lift (↑q : ℝ≥0∞) to ℝ≥0 with y
-exact mass_finite q
-norm_cast
-rw [add_tsub_cancel_right, tsub_self]
-```
-:::
-::::
-
 ::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ)") (lemma := "mass_eq_ofReal") (uses := "rfl")
 :::en
 *A mass is a real number.* Masses live in $`[0, \infty]` (`ℝ≥0∞`): there is no minus there that would undo a plus, and `ring` cannot use $`p + (1 - p) = 1`. Real numbers (`ℝ`) can. The way there: `↑p` is the real number $`p`, made a mass by `ENNReal.ofReal`.
