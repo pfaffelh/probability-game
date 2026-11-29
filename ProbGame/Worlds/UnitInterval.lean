@@ -255,7 +255,7 @@ rw [ENNReal.ofReal_one, mass_eq_ofReal]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1 ∧ 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "add_symm_eq_one, one_sub_symm") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_eq_ofReal, ENNReal.ofReal_add, p.2.1, symm_real, ENNReal.ofReal_one, congr, constructor, ring, rw, -add_symm_eq_one, -simp")
+::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1 ∧ 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "add_symm_eq_one, one_sub_symm") (new := "(σ p).2.1, (σ p).2.2") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_eq_ofReal, ENNReal.ofReal_add, p.2.1, symm_real, ENNReal.ofReal_one, congr, constructor, ring, rw, -add_symm_eq_one, -simp")
 :::en
 *p and its rest.* With `mass_symm`, both are about `(↑p : ℝ≥0∞)` and `1 - (↑p : ℝ≥0∞)`. Taking away stops at $`0`, so
 adding back needs `(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`, and
