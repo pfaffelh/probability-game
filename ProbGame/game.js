@@ -3799,7 +3799,10 @@
     .sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=\\s|\\[|$)`)
   // (the switch ↑ of the tool bar: Lean writes the type at every arrow, (↑p : ℝ≥0∞) or (↑p : ℝ); the
   // statement goes to Lean with the option, and the goals come back with it)
-  const typesOn = () => { try { return localStorage.getItem('pg:types') === '1' } catch { return false } }
+  // (the switch comes in [0, 1], where the casts ↑ come in: not in the worlds before)
+  const TYPES_LATER = new Set(['Circuits', 'ENNReal', 'Real-Numbers', 'DiscreteMeasure', 'Masses', 'True-and-False', 'Walking-on-the-Grid'])
+  const typesHere = () => !TYPES_LATER.has(location.pathname.split('/').filter(Boolean).pop() ?? '')
+  const typesOn = () => { if (!typesHere()) return false; try { return localStorage.getItem('pg:types') === '1' } catch { return false } }
   const leanStatement = s => `${typesOn() ? 'set_option pp.coercions.types true in\n' : ''}example ${s}`
   // (with the option, a variable p : I reads p : (↑I : Type); back to ↑I)
   const cleanGoal = g => g.replace(/\(↑(\w+) : Type\)/g, '↑$1')
@@ -5635,7 +5638,7 @@
     // (hints in the proof: at an item, `item:rfl`; at the gap to fill, `gap`; at the keys, `keys`; at the statement, `statement`)
     // (and `lean`: a tip of the proof at nothing, in the middle)
     // (`back`: at the key ←)
-    const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', lean: null }
+    const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', types: '.pg-types-button', lean: null }
     // (`word:DiscreteMeasure`: at this word of the statement)
     const proofHint = h => h.dataset.at.startsWith('item:') || h.dataset.at.startsWith('word:') || h.dataset.at in PROOF_AT
     const boardHints = k => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint:not([data-at="none"])')].filter(h => !proofHint(h) && !/^(after|old|wrong):/.test(h.dataset.at) && h.dataset.at !== 'solved')
@@ -5684,7 +5687,7 @@
       const all = [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].filter(proofHint)
       const hints = all.filter(h => h.dataset.at.startsWith('item:')), hinted = new Set(hints.map(h => h.dataset.at.slice(5)))
       const at = h => () => (h.dataset.at.startsWith('word:') ? visible(roots[k].querySelector(`.pg-proof-statement .pg-word[data-word="${CSS.escape(h.dataset.at.slice(5))}"]`)) ?? visible(roots[k].querySelector('.pg-proof-statement'))
-        : PROOF_AT[h.dataset.at] ? visible(roots[k].querySelector(PROOF_AT[h.dataset.at])) : null)
+        : PROOF_AT[h.dataset.at] ? visible(roots[k].querySelector(PROOF_AT[h.dataset.at]) ?? document.querySelector(PROOF_AT[h.dataset.at])) : null)
       // (a new item with a hint of its own: the hint alone, without the card of the item)
       const steps = [...all.filter(h => !h.dataset.at.startsWith('item:')).map(h => ({ nodes: hintText(h), anchor: at(h) })), ...hints.map(h => { const it = INVENTORY.find(i => i.name === h.dataset.at.slice(5)); return { head: it && newItems(k).includes(it) ? tr('New in this proof') : undefined, nodes: hintText(h), anchor: atItem(k, h.dataset.at.slice(5)) } }),
         ...cards(newItems(k).filter(it => !hinted.has(it.name)), k)]
@@ -5795,7 +5798,7 @@
       undo.disabled = v === 'proof' ? !l.proof.canUndo : !l.canUndo
       restart.disabled = v === 'proof' ? !l.proof.canUndo : !(l.canReset ?? l.canUndo)
       lean.hidden = v === 'proof'
-      types.hidden = v !== 'proof'; types.setAttribute('aria-pressed', String(typesOn()))
+      types.hidden = v !== 'proof' || !typesHere(); types.setAttribute('aria-pressed', String(typesOn()))
       add.hidden = !(l instanceof Circuit) || v === 'proof'
       pBox.hidden = !(l instanceof Circuit && l.random) || v === 'proof'
       pIn.value = String(P); pVal.textContent = `p = ${P.toFixed(2)}`

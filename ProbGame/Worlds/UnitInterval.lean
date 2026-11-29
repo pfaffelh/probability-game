@@ -14,21 +14,39 @@ file := "Unit-Interval"
 
 ::::hint (anchor := "intro")
 :::en
-Probabilities are numbers in `I` = $`[0, 1]`. `↑p` is $`p` as a mass, and `σ p` is $`1 - p`, again
-in `I`. This world proves the rules for them that the coins will need. In Lean:
+Probabilities are numbers in `I` = $`[0, 1]`, and `σ p` is $`1 - p`, again in `I`. This world proves
+the rules for them that the coins will need.
+
+*Casts.* In Lean every number has a type, and `p : I` is not a real number: it is a pair, a real
+number and the proof that it lies in $`[0, 1]`. To compute with `p` elsewhere, Lean brings it into
+another type: a *cast*, written `↑p`. The same arrow stands for two casts here: `↑p : ℝ` is the real
+number, without its proof, and `↑p : ℝ≥0∞` is $`p` as a mass (`ENNReal.ofReal` of the real number).
+Which one is meant, the arrow does not say: the switch `↑:` in the tool bar shows the type at every
+arrow. Rules such as `mass_mul : ↑(p * q) = ↑p * ↑q` carry a computation through a cast, and
+`push_cast` moves the arrows inward. In Lean:
 :::
 
 :::de
-Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`. `↑p` ist $`p` als Masse, und `σ p` ist $`1 - p`,
-wieder in `I`. Diese Welt beweist die Regeln für sie, die die Münzen brauchen. In Lean:
+Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`, und `σ p` ist $`1 - p`, wieder in `I`. Diese Welt
+beweist die Regeln für sie, die die Münzen brauchen.
+
+*Casts.* In Lean hat jede Zahl einen Typ, und `p : I` ist keine reelle Zahl: Es ist ein Paar, eine
+reelle Zahl und der Beweis, dass sie in $`[0, 1]` liegt. Um mit `p` anderswo zu rechnen, bringt Lean
+es in einen anderen Typ: ein *Cast*, geschrieben `↑p`. Derselbe Pfeil steht hier für zwei Casts:
+`↑p : ℝ` ist die reelle Zahl, ohne ihren Beweis, und `↑p : ℝ≥0∞` ist $`p` als Masse (`ENNReal.ofReal`
+der reellen Zahl). Welcher gemeint ist, sagt der Pfeil nicht: Der Schalter `↑:` in der Werkzeugleiste
+zeigt den Typ an jedem Pfeil. Regeln wie `mass_mul : ↑(p * q) = ↑p * ↑q` tragen eine Rechnung durch
+einen Cast, und `push_cast` schiebt die Pfeile nach innen. In Lean:
 :::
 
 ```
--- I
+-- I: the real numbers from 0 to 1, each with its proof
 abbrev unitInterval : Set ℝ := Set.Icc 0 1
 -- σ
 def unitInterval.symm : I → I :=
   fun t => ⟨1 - t, …⟩
+-- ↑p : ℝ    the real number of p
+-- ↑p : ℝ≥0∞ the mass of p, ENNReal.ofReal ↑p
 ```
 ::::
 
@@ -47,6 +65,17 @@ benutzen sie. Nur in Lean.
 :::
 
 :::::leanonly (proof := "(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one, mass_pow") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_pow, mass_zero, mass_one, zero_add, one_mul, push_cast, rw")
+::::hint (anchor := "types")
+:::en
+New: the switch `↑:` shows the type at every arrow, `(↑p : ℝ)` or `(↑p : ℝ≥0∞)`. Tap it again to hide them.
+:::
+
+:::de
+Neu: Der Schalter `↑:` zeigt an jedem Pfeil den Typ, `(↑p : ℝ)` oder `(↑p : ℝ≥0∞)`. Tippe ihn noch
+einmal an, um sie wieder auszublenden.
+:::
+::::
+
 ::::hint (anchor := "item:push_cast")
 :::en
 `push_cast` moves the arrows `↑` inward.
