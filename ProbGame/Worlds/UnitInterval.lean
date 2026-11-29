@@ -134,14 +134,14 @@ exact mass_finite p
 :::
 ::::
 
-::::leanonly (proof := "(p q : I) : ↑p + ↑q - ↑q - ↑p = (0 : ℝ≥0∞)") (uses := "mass_finite, add_tsub_cancel_right, tsub_self, add_comm, ENNReal.add_sub_cancel_left, add_assoc, lift, norm_cast, rw")
+::::leanonly (proof := "(p q : I) : ↑p + ↑q - ↑q - ↑p = (0 : ℝ≥0∞)") (uses := "mass_finite, add_tsub_cancel_right, tsub_self, add_comm, ENNReal.add_sub_cancel_left, add_assoc, exact, lift, norm_cast, rw")
 :::en
-*Without ∞, for masses.* As in ℝ≥0∞, now with `mass_finite`. `↑p` is not a variable: give the new
+*Without ∞, for masses.* As in ℝ, now with `mass_finite`. `↑p` is not a variable: give the new
 number a name, `lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x`.
 :::
 
 :::de
-*Ohne ∞, für Massen.* Wie in ℝ≥0∞, jetzt mit `mass_finite`. `↑p` ist keine Variable: Gib der neuen
+*Ohne ∞, für Massen.* Wie in ℝ, jetzt mit `mass_finite`. `↑p` ist keine Variable: Gib der neuen
 Zahl einen Namen, `lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x`.
 :::
 

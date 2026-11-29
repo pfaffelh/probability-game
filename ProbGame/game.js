@@ -669,6 +669,21 @@
       localStorage.setItem('pg:moved:2026-11-29aj', '1')
     }
   } catch {}
+  // (since 2026-11-29: the lift level goes from ℝ≥0∞ 11 to ℝ 11)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29ak')) {
+      const re = /^pg:(\/[^/]+\/)ENNReal\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), i = m && Number(m[2])
+        if (m && i === 10) moved.push([k, `pg:${m[1]}Real-Numbers/:10${m[3]}`, localStorage.getItem(k)])
+        else if (m && i > 10) moved.push([k, `pg:${m[1]}ENNReal/:${i - 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29ak', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -5599,7 +5614,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels21:${path}`
+  const levelsKey = path => `pg:levels22:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
