@@ -742,6 +742,21 @@
       localStorage.setItem('pg:moved:2026-11-29ao', '1')
     }
   } catch {}
+  // (since 2026-11-29: Bool 9, the quiz on which side && and || look at, is gone)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29ap')) {
+      const re = /^pg:(\/[^/]+\/)Circuits\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const i = Number(m[2])
+        if (i >= 8) moved.push([k, i === 8 ? null : `pg:${m[1]}Circuits/:${i - 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29ap', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',

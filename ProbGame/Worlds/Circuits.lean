@@ -532,32 +532,6 @@ cases x <;> decide
 :::
 :::::
 
-:::::quiz (tactic := "rfl") (statements := "(x : Bool) : (true && x) = x ;; (x : Bool) : (x && true) = x ;; (x : Bool) : (false || x) = x ;; (x : Bool) : (x || false) = x ;; (x : Bool) : (bif true then x else false) = x ;; (x : Bool) : (!(!x)) = x") (answer := "1, 3, 5") (context := "Lean/WorldBool.lean") (group := "bool")
-:::en
-*What does `rfl` see?* `rfl` closes a goal whose two sides are the same after computing. Which of
-these does it prove?
-:::
-
-:::de
-*Was sieht `rfl`?* `rfl` schließt ein Ziel, dessen Seiten nach dem Ausrechnen gleich sind. Welche
-davon beweist es?
-:::
-
-::::hint (anchor := "solved")
-:::en
-`&&`, `||` and `bif` are defined by cases of the value on the *left*: `true && x` computes to `x`. In
-`x && true` the left value `x` is unknown, so nothing computes; there `cases x` helps. The same for
-`!(!x)`.
-:::
-
-:::de
-`&&`, `||` und `bif` sind durch Fälle des Werts *links* definiert: `true && x` rechnet sich zu `x`. In
-`x && true` ist der linke Wert `x` unbekannt, also rechnet sich nichts; dort hilft `cases x`. Ebenso
-bei `!(!x)`.
-:::
-::::
-:::::
-
 ::::leanonly (proof := "(c a : Bool) : (bif c then a else a) = ⟦a ‖ a, c, true, false⟧") (lemma := "Bool.cond_self") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.cond_false, Bool.cond_true, cases, rw, rfl")
 :::hint (anchor := "none")
 :::
