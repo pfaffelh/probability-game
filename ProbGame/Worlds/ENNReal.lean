@@ -178,20 +178,7 @@ der Regel ihre Leerstellen: `rw [add_comm b c]`.
 :::::
 
 ::::leanonly (proof := "(a : ℝ≥0∞) : 1 * a = ⟦a ‖ a, 1, 0⟧ ∧ 0 * a = ⟦0 ‖ a, 1, 0⟧") (lemma := "one_mul, zero_mul") (uses := "mul_comm, mul_one, mul_zero, one_mul, zero_add, constructor, rw")
-:::en
-*One times, zero times.* The factor on the right is in your inventory; the factor on the left is yours to prove.
-:::
-
-:::de
-*Eins mal, null mal.* Den Faktor rechts hast du im Inventar; den Faktor links beweist du selbst.
-:::
-
-:::proofen
-Your result becomes the lemmas `one_mul` and `zero_mul`.
-:::
-
-:::proofde
-Dein Ergebnis wird zu den Lemmas `one_mul` und `zero_mul`.
+:::hint (anchor := "none")
 :::
 :::solution
 ```
