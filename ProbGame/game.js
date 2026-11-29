@@ -3750,6 +3750,7 @@
   // (the training worlds: their levels show all that the world brought so far, not only what the
   // solution uses)
   const TRAINING_WORLDS = new Set(['ProbGame.Worlds.ENNReal', 'ProbGame.Worlds.RealNumbers', 'ProbGame.Worlds.UnitInterval'])
+  const TRAINING_STRICT = new Set(['ProbGame.Worlds.ENNReal'])
   const SIMP_ITEMS = ['coin_true', 'coin_false', 'pure_true', 'pure_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
     'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_pure', 'pure_bind', 'Bool.and_not_self',
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
@@ -4571,6 +4572,9 @@
       if (this.without.has(item.name)) return false
       // (a training world: all that this world brought up to here, so the player picks what fits)
       if (TRAINING_WORLDS.has(this.world) && this.worldEarned.has(item.name)) return true
+      // (ℝ≥0∞, the first of them: only that, the packages of its levels 1 and 7 and the lemmas proved here;
+      // nothing that a level needs besides, so the inventory gives no solution away)
+      if (TRAINING_STRICT.has(this.world)) return false
       // (theorems: those that a solution of the level uses; every level lists its natural solutions)
       return !this.uses || this.uses.has(item.name)
     }
@@ -4580,7 +4584,9 @@
       const s = new Set()
       for (const e of document.querySelectorAll('[data-world][data-new]')) {
         if (e.dataset.world !== this.world) continue
-        for (const x of e.dataset.new.split(',')) if (x.trim()) s.add(x.trim())
+        // (data-new is a JSON list)
+        let xs; try { xs = JSON.parse(e.dataset.new) } catch { xs = e.dataset.new.split(',') }
+        for (const x of xs) if (x.trim()) s.add(x.trim())
         if (e === this.root) break
         for (const x of (e.dataset.lemma ?? '').split(',')) if (x.trim()) s.add(x.trim())
       }
