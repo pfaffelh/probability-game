@@ -4118,7 +4118,7 @@
     { name: 'linear_combination', kind: 'tactic', insert: 'linear_combination h', sig: 'linear_combination h', en: 'Proves the goal from the equation h by computing (with ring): goal and h differ only by computing.', de: 'Beweist das Ziel aus der Gleichung h durch Rechnen (mit ring): Ziel und h unterscheiden sich nur durch Rechnen.' },
     { name: 'linarith', kind: 'tactic', insert: 'linarith', sig: 'linarith', en: 'Proves an equation or inequality that follows from the hypotheses by adding them up with factors (linear arithmetic, over ℝ).', de: 'Beweist eine Gleichung oder Ungleichung, die aus den Annahmen folgt, indem es sie mit Faktoren addiert (lineare Arithmetik, über ℝ).' },
     { name: 'subst', kind: 'tactic', insert: 'subst ', sig: 'subst h', en: 'For h : x = e (or e = x) with a variable x: puts e for x everywhere, and x is gone.', de: 'Für h : x = e (oder e = x) mit einer Variablen x: setzt überall e für x ein, und x ist weg.' },
-    { name: 'lift', kind: 'tactic', insert: 'lift ', sig: 'lift e to ℝ≥0 using h with x', en: 'Writes e : ℝ≥0∞ as ↑x with x : ℝ≥0; h : e ≠ ∞ pays for it. For a variable a: lift a to ℝ≥0 using h.', de: 'Schreibt e : ℝ≥0∞ als ↑x mit x : ℝ≥0; h : e ≠ ∞ bezahlt dafür. Für eine Variable a: lift a to ℝ≥0 using h.' },
+    { name: 'lift', kind: 'tactic', insert: 'lift ', sig: 'lift e to ℝ≥0 using h with x', en: 'Writes e : ℝ≥0∞ as ↑x with x : ℝ≥0; h : e ≠ ∞ pays for it. For a variable a: lift a to ℝ≥0 using h. Without using h, e ≠ ∞ is the next goal.', de: 'Schreibt e : ℝ≥0∞ als ↑x mit x : ℝ≥0; h : e ≠ ∞ bezahlt dafür. Für eine Variable a: lift a to ℝ≥0 using h. Ohne using h ist e ≠ ∞ das nächste Ziel.' },
     { name: 'norm_cast', kind: 'tactic', insert: 'norm_cast', sig: 'norm_cast', en: 'Moves the arrows ↑ outward: ↑x + ↑y = ↑z becomes x + y = z.', de: 'Schiebt die Pfeile ↑ nach außen: ↑x + ↑y = ↑z wird zu x + y = z.' },
     { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ inward: ↑(p * q) becomes ↑p * ↑q, ↑(n + 1) becomes ↑n + 1.', de: 'Schiebt die Pfeile ↑ nach innen: ↑(p * q) wird zu ↑p * ↑q, ↑(n + 1) zu ↑n + 1.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
@@ -4591,6 +4591,25 @@
           const ns = this.vars().filter(x => /^(ℕ|Nat)$/.test(x.type)).map(x => `induction' ${x.name} with ${x.name} ih`)
           return ns.length ? ask(ns, o => o.split(' ')[1]) : this.nothing(tr('No natural number in this goal for induction.'))
         }
+        // (lift: a cloze `lift _ to ℝ≥0 using _`, filled by taps: first what is lifted, a number of ℝ≥0∞
+        // or the mass ↑p of a p : I (with a name for the new number), then the proof that it is not ∞,
+        // or ?: without `using`, that proof is the next goal)
+        case 'lift': {
+          const vs = this.vars(), nt = x => new RegExp(`^${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} ≠ (∞|⊤)$`)
+          const proofs = (e, short) => [
+            ...vs.filter(h => nt(e).test(h.type)).map(h => h.name),
+            ...vs.filter(h => new RegExp(`^${short} ≤ 1$`).test(h.type)).map(h => `ne_top_of_le_one ${short} ${h.name}`)]
+          const cands = [
+            ...vs.filter(x => /^(ℝ≥0∞|ENNReal)$/.test(x.type)).map(x => ({ e: x.name, label: x.name, ps: proofs(x.name, x.name), tail: '' })),
+            ...vs.filter(x => /^↑?I$/.test(x.type)).map(x => ({ e: `(↑${x.name} : ℝ≥0∞)`, label: `↑${x.name}`, ps: [`mass_finite ${x.name}`], tail: ` with ${this.fresh('x', 'y', 'z', 'w')}` }))]
+          if (!cands.length) return this.nothing(tr('Nothing in this goal to lift to ℝ≥0.'))
+          this.put('lift _ to ℝ≥0 using _')
+          this.choice = { from: it.name, options: cands.map(c => ({ label: c.label, text: `lift ${c.e} to ℝ≥0 using _${c.tail}`,
+            next: [...c.ps.map(p => ({ label: p, text: `lift ${c.e} to ℝ≥0 using ${p}${c.tail}`, set: true })),
+              // (?: no `using`, the proof that it is not ∞ becomes the next goal)
+              { label: '?', text: `lift ${c.e} to ℝ≥0${c.tail}`, set: true }] })) }
+          return this.render()
+        }
         case 'decide': return this.put('decide')
         case 'revert': {
           // (all the names of the goal, in their order: the player may take some away)
@@ -4660,7 +4679,7 @@
         const c = el('button', 'pg-chip pg-chip-choice', o.label); c.type = 'button'; c.title = o.text
         // (an option with a second choice: `f`, then `true` or `false`)
         c.addEventListener('click', () => {
-          if (o.next) { this.choice = { from: this.choice.from, options: o.next }; this.render() }
+          if (o.next) { if (o.text) this.input.value = this.typed = o.text; this.choice = { from: this.choice.from, options: o.next }; this.render() }
           // (in an open line, rw [← …: the input as it is, with the choice)
           else if (o.set) { this.choice = null; this.input.value = this.typed = o.text; this.render() }
           else this.put(o.text)
@@ -5019,7 +5038,7 @@
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
     'Tips': 'Tipps', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
-    'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
+    'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', 'Nothing in this goal to lift to ℝ≥0.': 'In diesem Ziel gibt es nichts, was sich nach ℝ≥0 anheben ließe.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',

@@ -174,6 +174,16 @@ rw [tsub_self]
 rw [add_comm, ENNReal.add_sub_cancel_left (mass_finite q), tsub_self]
 ```
 :::
+:::solution
+```
+lift (↑p : ℝ≥0∞) to ℝ≥0 with x
+exact mass_finite p
+lift (↑q : ℝ≥0∞) to ℝ≥0 with y
+exact mass_finite q
+norm_cast
+rw [add_tsub_cancel_right, tsub_self]
+```
+:::
 ::::
 
 ::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ)") (lemma := "mass_eq_ofReal") (uses := "rfl")
