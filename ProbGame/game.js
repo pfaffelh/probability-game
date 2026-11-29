@@ -804,6 +804,21 @@
       localStorage.setItem('pg:moved:2026-11-29as', '1')
     }
   } catch {}
+  // (since 2026-11-29: [0, 1] 4, the same as 3 in ℝ, is gone: 3 unlocks real_nonneg and real_le_one too)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29at')) {
+      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const i = Number(m[2])
+        if (i >= 3) moved.push([k, i === 3 ? null : `pg:${m[1]}Unit-Interval/:${i - 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29at', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',

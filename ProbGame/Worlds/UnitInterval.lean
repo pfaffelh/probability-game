@@ -158,17 +158,19 @@ constructor <;> rfl
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : 0 ≤ p ∧ p ≤ 1") (lemma := "nonneg_I, le_one_I") (new := "p.2, p.2.1, p.2.2") (uses := "p.2, p.2.1, p.2.2, constructor, exact")
+::::leanonly (proof := "(p : I) : 0 ≤ p ∧ p ≤ 1") (lemma := "nonneg_I, le_one_I, real_nonneg, real_le_one") (new := "p.2, p.2.1, p.2.2") (uses := "p.2, p.2.1, p.2.2, constructor, exact")
 :::en
 *Between 0 and 1.* A number `p : I` is a pair: the real number `↑p` and the proof `p.2` that it lies
 in $`[0, 1]`, that is `0 ≤ ↑p ∧ ↑p ≤ 1`. Its two halves are `p.2.1` and `p.2.2`. In `I`, `p ≤ q`
-means `↑p ≤ ↑q`.
+means `↑p ≤ ↑q`: so your result holds in `ℝ` as well, and becomes four lemmas, `nonneg_I`, `le_one_I`
+and, for `↑p` in `ℝ`, `real_nonneg`, `real_le_one`.
 :::
 
 :::de
 *Zwischen 0 und 1.* Eine Zahl `p : I` ist ein Paar: die reelle Zahl `↑p` und der Beweis `p.2`, dass
 sie in $`[0, 1]` liegt, also `0 ≤ ↑p ∧ ↑p ≤ 1`. Seine zwei Hälften sind `p.2.1` und `p.2.2`. In `I`
-heißt `p ≤ q`: `↑p ≤ ↑q`.
+heißt `p ≤ q`: `↑p ≤ ↑q`. Dein Ergebnis gilt also auch in `ℝ` und wird zu vier Lemmas, `nonneg_I`,
+`le_one_I` und, für `↑p` in `ℝ`, `real_nonneg`, `real_le_one`.
 :::
 :::solution
 ```
@@ -180,30 +182,6 @@ exact p.2
 constructor
 exact p.2.1
 exact p.2.2
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : 0 ≤ (p : ℝ) ∧ (p : ℝ) ≤ 1") (lemma := "real_nonneg, real_le_one") (uses := "nonneg_I, le_one_I, p.2, constructor, exact")
-:::en
-*The same, in ℝ.* `p ≤ 1` in `I` means `↑p ≤ 1` in `ℝ`: by definition, so your lemmas from the level
-before fit as they are.
-:::
-
-:::de
-*Dasselbe, in ℝ.* `p ≤ 1` in `I` heißt `↑p ≤ 1` in `ℝ`: nach Definition, also passen deine Lemmas aus
-dem Level davor, wie sie sind.
-:::
-:::solution
-```
-constructor
-exact nonneg_I p
-exact le_one_I p
-```
-:::
-:::solution
-```
-exact p.2
 ```
 :::
 ::::
