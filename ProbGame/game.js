@@ -3740,6 +3740,56 @@
   const leanStatement = s => `${typesOn() ? 'set_option pp.coercions.types true in\n' : ''}example ${s}`
   // (with the option, a variable p : I reads p : (↑I : Type); back to ↑I)
   const cleanGoal = g => g.replace(/\(↑(\w+) : Type\)/g, '↑$1')
+  // (the pictures of the worlds' intros: beside the text on a large screen, above it on a phone)
+  const ARROW = '<defs><marker id="pg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a16"/></marker></defs>'
+  const WORLD_ART = {
+    'ENNReal': `<svg viewBox="0 0 360 260" role="img" aria-label="[0, ∞]">${ARROW}
+      <line x1="30" y1="120" x2="262" y2="120" stroke="#5c3d0e" stroke-width="3"/>
+      <line x1="270" y1="120" x2="300" y2="120" stroke="#5c3d0e" stroke-width="3" stroke-dasharray="3 6"/>
+      ${[0, 1, 2, 3].map(k => `<line x1="${40 + 70 * k}" y1="112" x2="${40 + 70 * k}" y2="128" stroke="#5c3d0e" stroke-width="2"/><text x="${40 + 70 * k}" y="150" text-anchor="middle" class="pg-art-num">${k}</text>`).join('')}
+      <circle cx="330" cy="120" r="9" fill="#b0782a"/><text x="330" y="100" text-anchor="middle" class="pg-art-num">∞</text>
+      <path d="M110,100 C95,60 55,60 42,100" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#pg-ah)"/>
+      <line x1="30" y1="96" x2="30" y2="134" stroke="#c0392b" stroke-width="4"/>
+      <text x="76" y="50" text-anchor="middle" class="pg-art-label">1 − 2 = 0</text>
+      <path d="M180,160 C220,225 300,225 328,136" fill="none" stroke="#8a5a16" stroke-width="2.5" marker-end="url(#pg-ah)"/>
+      <text x="252" y="232" text-anchor="middle" class="pg-art-label">∞ + a = ∞</text>
+    </svg>`,
+    'Real-Numbers': `<svg viewBox="0 0 360 260" role="img" aria-label="ℝ → ℝ≥0∞">${ARROW}
+      <text x="12" y="64" class="pg-art-label">ℝ</text>
+      <line x1="40" y1="60" x2="345" y2="60" stroke="#5c3d0e" stroke-width="3"/>
+      ${[-2, -1, 0, 1, 2].map(k => `<line x1="${170 + 60 * k}" y1="53" x2="${170 + 60 * k}" y2="67" stroke="#5c3d0e" stroke-width="2"/><text x="${170 + 60 * k}" y="40" text-anchor="middle" class="pg-art-num">${k < 0 ? '−' + -k : k}</text>`).join('')}
+      <text x="4" y="204" class="pg-art-label">ℝ≥0∞</text>
+      <line x1="170" y1="200" x2="320" y2="200" stroke="#5c3d0e" stroke-width="3"/>
+      <circle cx="340" cy="200" r="7" fill="#b0782a"/>
+      ${[0, 1, 2].map(k => `<line x1="${170 + 60 * k}" y1="193" x2="${170 + 60 * k}" y2="207" stroke="#5c3d0e" stroke-width="2"/><text x="${170 + 60 * k}" y="230" text-anchor="middle" class="pg-art-num">${k}</text>`).join('')}
+      <text x="340" y="230" text-anchor="middle" class="pg-art-num">∞</text>
+      ${[[-2, 0], [-1, 0], [0, 0], [1, 1], [2, 2]].map(([a, b]) => `<line x1="${170 + 60 * a}" y1="72" x2="${170 + 60 * b}" y2="186" stroke="${a < 0 ? '#c0392b' : '#2e6fb8'}" stroke-width="2" marker-end="url(#pg-ah)"/>`).join('')}
+      <text x="14" y="150" class="pg-art-label">ofReal</text>
+    </svg>`,
+    'Unit-Interval': `<svg viewBox="0 0 360 260" role="img" aria-label="p and σ p in [0, 1]">${ARROW}
+      <line x1="40" y1="130" x2="320" y2="130" stroke="#5c3d0e" stroke-width="4"/>
+      <line x1="40" y1="118" x2="40" y2="142" stroke="#5c3d0e" stroke-width="3"/><line x1="320" y1="118" x2="320" y2="142" stroke="#5c3d0e" stroke-width="3"/>
+      <text x="40" y="166" text-anchor="middle" class="pg-art-num">0</text><text x="320" y="166" text-anchor="middle" class="pg-art-num">1</text>
+      <line x1="180" y1="70" x2="180" y2="190" stroke="#8f7a55" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <circle cx="124" cy="130" r="8" fill="#2e6fb8"/><text x="124" y="166" text-anchor="middle" class="pg-art-label">p</text>
+      <circle cx="236" cy="130" r="8" fill="#b0782a"/><text x="236" y="166" text-anchor="middle" class="pg-art-label">σ p</text>
+      <path d="M130,112 C150,70 210,70 230,112" fill="none" stroke="#8a5a16" stroke-width="2.5" marker-end="url(#pg-ah)"/>
+      <text x="180" y="62" text-anchor="middle" class="pg-art-label">σ</text>
+      <path d="M40,200 L40,210 L124,210 L124,200" fill="none" stroke="#2e6fb8" stroke-width="2"/><text x="82" y="234" text-anchor="middle" class="pg-art-num">p</text>
+      <path d="M236,200 L236,210 L320,210 L320,200" fill="none" stroke="#2e6fb8" stroke-width="2"/><text x="278" y="234" text-anchor="middle" class="pg-art-num">p</text>
+      <path d="M40,190 L40,180" fill="none"/>
+    </svg>`,
+  }
+  const worldSlug = () => location.pathname.split('/').filter(Boolean).pop() ?? ''
+  // (the intro: its text, and the picture of the world when there is one)
+  const introNodes = nodes => {
+    const a = WORLD_ART[worldSlug()]
+    if (!a) return nodes
+    const box = el('div', 'pg-intro'), text = el('div', 'pg-intro-text'), pic = el('div', 'pg-intro-art')
+    text.append(...nodes); pic.innerHTML = a
+    box.append(pic, text)
+    return [box]
+  }
   const theoremHead = lemma => lemma.includes(',') ? 'example' : `${SIMP.has(lemma) ? '@[simp] ' : ''}theorem ${lemma}`
   // the rules of the game's simp with the inventory `inv`, without those new in the level (`newHere`)
   const simpRulesOf = (inv, newHere) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n))].filter(n => !newHere.has(n))
@@ -5458,7 +5508,7 @@
     const worldHint = () => world.querySelector(':scope > .pg-hint[data-at="world"]')
     // (`:::hint (anchor := "intro")` of a world: its opening text, the first tip of its first level, on the whole screen)
     const introHint = () => world.querySelector(':scope > .pg-hint[data-at="intro"]')
-    const introSteps = k => k === 0 && introHint() ? [{ head: worldTitle.textContent, nodes: hintText(introHint()), full: true }] : []
+    const introSteps = k => k === 0 && introHint() ? [{ head: worldTitle.textContent, nodes: introNodes(hintText(introHint())), full: true }] : []
     // (`move:not`: at the move or building block not, in place of its card)
     // (hints in the proof: at an item, `item:rfl`; at the gap to fill, `gap`; at the keys, `keys`; at the statement, `statement`)
     // (and `lean`: a tip of the proof at nothing, in the middle)
