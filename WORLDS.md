@@ -33,19 +33,18 @@ from `and`, `or`, `not`, with its table. Lemma levels whose lemma goes into simp
 
 **Open.** The boss has the same proof line as De Morgan before it; it is harder on the board only.
 
-## 2. ℝ≥0∞ (ENNReal, 14 levels)
+## 2. ℝ≥0∞ (ENNReal, 12 levels)
 
 **Goal.** Computing with masses: numbers in `[0, ∞]` (`ℝ≥0∞`), where taking away stops at 0 and `∞`
 swallows.
 
-**Tactics.** `rw` (with `←`), `exact`, `apply` (both introduced here, on easy statements).
+**Tactics.** `rw` (with `←`), `exact`, `apply` (both introduced here, on easy statements), `lift`, `norm_cast`.
 
 **Path.** `zero_add`, `add_comm`; `add_zero` (proved); `add_assoc` with `←`; a quiz: where does `rw [add_comm]` rewrite; `one_mul`, `zero_mul`
 (proved, from `mul_one`, `mul_zero`, `mul_comm`); `add_mul`, `mul_add`; taking away (`tsub_self`,
 `tsub_zero`); `ENNReal.add_sub_cancel_left` with a hypothesis `a ≠ ∞` (and `top_add`, why);
-`a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`). Probabilities as masses: `I`, `↑p`, `σ p`, the rules
-`add_symm_eq_one` and `mass_one`; `mass_mul`, `mass_zero`; `symm_twice`, `one_sub_symm`; `mass_finite`
-(as the hypothesis of `ENNReal.add_sub_cancel_left`). Boss: a computation with them, on a probability.
+`a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); without `∞`: `lift a to ℝ≥0 using ne_top_of_le_one a ha`, `norm_cast`,
+`add_tsub_cancel_right`. Boss: a computation with the rules of the world.
 
 ## 3. ℝ (Real Numbers, 10 levels; ring, then the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, ENNReal.ofReal_sub, congr 1); training, beside ENNReal; before: Balance)
 
@@ -83,7 +82,7 @@ Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_
 
 **Goal.** The statements about `p : I` that the game uses later, proved here where possible. Masses of
 products, `0`, `1` and powers (`push_cast` with `mass_mul`, `mass_zero`, `mass_one`, `mass_pow`);
-`mass_finite`; without `∞` (`lift … to ℝ≥0 using mass_finite p`, `norm_cast`, `add_tsub_cancel_right`); masses as real numbers (`mass_eq_ofReal`, `mass_mul_real`, `ENNReal.ofReal_add`,
+`mass_finite`; without `∞` (`lift (↑p : ℝ≥0∞) to ℝ≥0 using mass_finite p with x`, as in ℝ≥0∞); masses as real numbers (`mass_eq_ofReal`, `mass_mul_real`, `ENNReal.ofReal_add`,
 `add_symm_real`) up to `add_symm_eq_one`; then `mass_symm ∧ one_sub_symm` (`ENNReal.add_sub_cancel_right`),
 `eq_symm_of_add` (before: Multi-Stage Experiments 13), the rest of the rest (`symm_twice`),
 `mass_mul_div` (`mass_ne_zero`); boss: compute with `↑p`. Given rules: `mass_*`, `symm_twice`,

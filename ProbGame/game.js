@@ -655,6 +655,20 @@
       localStorage.setItem('pg:moved:2026-11-29ai', '1')
     }
   } catch {}
+  // (since 2026-11-29: ℝ≥0∞ 11 is lift)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29aj')) {
+      const re = /^pg:(\/[^/]+\/)ENNReal\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), i = m && Number(m[2])
+        if (m && i >= 10) moved.push([k, `pg:${m[1]}ENNReal/:${i + 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29aj', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3710,6 +3724,7 @@
     "coin_not": "theorem coin_not (p : I) : (coin p).map not = coin (σ p)",
     "coin_total": "theorem coin_total (p : I) : (coin p) true + (coin p) false = 1",
     "pure_apply": "theorem pure_apply {α : Type} [DecidableEq α] (a b : α) : (pure a) b = bif a == b then 1 else 0",
+    "ne_top_of_le_one": "theorem ne_top_of_le_one (a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ∞",
     "add_symm_eq_one": "theorem add_symm_eq_one (p : I) : ↑p + ↑(σ p) = 1",
     "eq_coin": "theorem eq_coin (μ : DiscreteMeasure Bool) [Prob μ] (p : I) (h : μ true = ↑p) : μ = coin p",
     "mass_one": "theorem mass_one : ↑1 = 1",
@@ -3965,6 +3980,7 @@
     { name: 'coin_not', kind: 'lemma', sig: '(coin p).map not = coin (σ p)', en: 'Proved by you: the boss of One Coin. Flipping a coin swaps the masses.', de: 'Von dir bewiesen: der Endgegner von „Eine Münze“. Umdrehen tauscht die Massen.' },
     { name: 'coin_total', kind: 'lemma', sig: '(coin p) true + (coin p) false = 1', en: 'Proved by you in Coins: the total mass of a coin is one.', de: 'Von dir bewiesen in „Münzen“: Die Gesamtmasse einer Münze ist eins.' },
     { name: 'pure_apply', kind: 'rule', sig: '(pure a) b = bif a == b then 1 else 0', en: 'The definition of a point mass: one at its point, zero elsewhere.', de: 'Die Definition einer Punktmasse: eins an ihrem Punkt, null sonst.' },
+    { name: 'ne_top_of_le_one', kind: 'lemma', sig: 'ne_top_of_le_one a (h : a ≤ 1) : a ≠ ∞', en: 'Proved by you in ℝ≥0∞: what is at most one is finite.', de: 'Von dir bewiesen in „ℝ≥0∞“: Was höchstens eins ist, ist endlich.' },
     { name: 'add_symm_eq_one', kind: 'lemma', sig: 'add_symm_eq_one p : ↑p + ↑(σ p) = 1', en: 'Proved by you in [0, 1]: σ p is the rest of p to one, so the two masses of the coin add up to one.', de: 'Von dir bewiesen in „[0, 1]“: σ p ist der Rest von p bis eins, also ergeben die zwei Massen der Münze zusammen eins.' },
     { name: 'eq_coin', kind: 'lemma', sig: 'eq_coin μ [Prob μ] p (h : μ true = p) : μ = coin p', en: 'Proved by you in Coins: a distribution on Bool with mass p at true is the coin p.', de: 'Von dir bewiesen in „Münzen“: Eine Verteilung auf Bool mit Masse p bei true ist die Münze p.' },
     { name: 'mass_one', kind: 'rule', sig: '↑(1 : I) = 1', en: 'The number 1, as a mass.', de: 'Die Zahl 1, als Masse.' },
@@ -4103,7 +4119,7 @@
     { name: 'linarith', kind: 'tactic', insert: 'linarith', sig: 'linarith', en: 'Proves an equation or inequality that follows from the hypotheses by adding them up with factors (linear arithmetic, over ℝ).', de: 'Beweist eine Gleichung oder Ungleichung, die aus den Annahmen folgt, indem es sie mit Faktoren addiert (lineare Arithmetik, über ℝ).' },
     { name: 'subst', kind: 'tactic', insert: 'subst ', sig: 'subst h', en: 'For h : x = e (or e = x) with a variable x: puts e for x everywhere, and x is gone.', de: 'Für h : x = e (oder e = x) mit einer Variablen x: setzt überall e für x ein, und x ist weg.' },
     { name: 'lift', kind: 'tactic', insert: 'lift ', sig: 'lift e to ℝ≥0 using h with x', en: 'Writes e : ℝ≥0∞ as ↑x with x : ℝ≥0; h : e ≠ ∞ pays for it. For a variable a: lift a to ℝ≥0 using h.', de: 'Schreibt e : ℝ≥0∞ als ↑x mit x : ℝ≥0; h : e ≠ ∞ bezahlt dafür. Für eine Variable a: lift a to ℝ≥0 using h.' },
-    { name: 'norm_cast', kind: 'tactic', insert: 'norm_cast', sig: 'norm_cast', en: 'Moves the arrows ↑ outward, the other way than push_cast: ↑x + ↑y = ↑z becomes x + y = z.', de: 'Schiebt die Pfeile ↑ nach außen, andersherum als push_cast: ↑x + ↑y = ↑z wird zu x + y = z.' },
+    { name: 'norm_cast', kind: 'tactic', insert: 'norm_cast', sig: 'norm_cast', en: 'Moves the arrows ↑ outward: ↑x + ↑y = ↑z becomes x + y = z.', de: 'Schiebt die Pfeile ↑ nach außen: ↑x + ↑y = ↑z wird zu x + y = z.' },
     { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ inward: ↑(p * q) becomes ↑p * ↑q, ↑(n + 1) becomes ↑n + 1.', de: 'Schiebt die Pfeile ↑ nach innen: ↑(p * q) wird zu ↑p * ↑q, ↑(n + 1) zu ↑n + 1.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
     { name: 'mass_eq_ofReal', kind: 'lemma', sig: '↑p = ENNReal.ofReal p', en: 'Proved by you in [0, 1]: a mass is a real number.', de: 'Von dir bewiesen in „[0, 1]“: Eine Masse ist eine reelle Zahl.' },
@@ -5564,7 +5580,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels20:${path}`
+  const levelsKey = path => `pg:levels21:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

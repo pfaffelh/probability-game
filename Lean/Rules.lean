@@ -491,6 +491,9 @@ theorem mass_ne_zero {p : I} (h : p ≠ 0) : (↑p : ENNReal) ≠ 0 := by
   rw [ne_eq, ENNReal.ofReal_eq_zero, not_le]
   exact lt_of_le_of_ne p.2.1 (fun e => h (Subtype.ext e.symm))
 
+/-- Proved by the player in ℝ≥0∞: what is at most one is finite. -/
+theorem ne_top_of_le_one (a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ∞ := ne_top_of_le_ne_top ENNReal.one_ne_top h
+
 /-- A number in `[0, 1]` is a finite mass. -/
 theorem mass_finite (p : I) : (↑p : ENNReal) ≠ ⊤ := ENNReal.ofReal_ne_top
 

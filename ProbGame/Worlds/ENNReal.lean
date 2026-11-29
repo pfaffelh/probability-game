@@ -359,7 +359,7 @@ exact le_self_add
 :::
 :::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ⟦∞ ‖ 0, 1, ∞⟧") (new := "apply, ne_top_of_le_ne_top, ENNReal.one_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, apply, exact")
+::::leanonly (proof := "(a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ⟦∞ ‖ 0, 1, ∞⟧") (lemma := "ne_top_of_le_one") (new := "apply, ne_top_of_le_ne_top, ENNReal.one_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, apply, exact")
 :::en
 *Finite.* What is at most one is finite: one is finite, and below it there is no `∞`.
 :::
@@ -393,6 +393,52 @@ exact ne_top_of_le_ne_top ENNReal.one_ne_top h
 :::solution
 ```
 apply ne_top_of_le_ne_top ENNReal.one_ne_top h
+```
+:::
+::::
+
+::::leanonly (proof := "(a b : ℝ≥0∞) (ha : a ≤ 1) (hb : b ≤ 1) : a + b - b - a = 0") (new := "lift, norm_cast, add_tsub_cancel_right") (uses := "ne_top_of_le_one, add_tsub_cancel_right, tsub_self, add_comm, ENNReal.add_sub_cancel_left, add_assoc, lift, norm_cast, rw")
+:::en
+*Without ∞.* `ℝ≥0` is `ℝ≥0∞` without `∞`. `lift a to ℝ≥0 using h` turns `a` into `↑a` with
+`a : ℝ≥0`; the proof `h : a ≠ ∞` pays for it, here your lemma `ne_top_of_le_one a ha`. In `ℝ≥0`,
+taking away again holds without a condition: `add_tsub_cancel_right : a + b - b = a`. `norm_cast`
+moves the arrows `↑` outward, and the goal becomes one in `ℝ≥0`.
+:::
+
+:::de
+*Ohne ∞.* `ℝ≥0` ist `ℝ≥0∞` ohne `∞`. `lift a to ℝ≥0 using h` macht aus `a` ein `↑a` mit `a : ℝ≥0`;
+der Beweis `h : a ≠ ∞` bezahlt dafür, hier dein Lemma `ne_top_of_le_one a ha`. In `ℝ≥0` gilt das
+Wieder-Abziehen ohne Bedingung: `add_tsub_cancel_right : a + b - b = a`. `norm_cast` schiebt die
+Pfeile `↑` nach außen, und das Ziel wird eines in `ℝ≥0`.
+:::
+
+:::proofen
+Lift `a` and `b`, then `norm_cast`.
+:::
+
+:::proofde
+Hebe `a` und `b` an, dann `norm_cast`.
+:::
+:::solution
+```
+lift a to ℝ≥0 using ne_top_of_le_one a ha
+lift b to ℝ≥0 using ne_top_of_le_one b hb
+norm_cast
+rw [add_tsub_cancel_right, tsub_self]
+```
+:::
+:::solution
+```
+lift a to ℝ≥0 using ne_top_of_le_one a ha
+lift b to ℝ≥0 using ne_top_of_le_one b hb
+norm_cast
+rw [add_tsub_cancel_right]
+rw [tsub_self]
+```
+:::
+:::solution
+```
+rw [add_comm, ENNReal.add_sub_cancel_left (ne_top_of_le_one b hb), tsub_self]
 ```
 :::
 ::::
