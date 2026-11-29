@@ -2473,7 +2473,7 @@
       if (this.verdicts) return
       if (!BACKEND) { this.verdicts = this.statements.map((_, i) => ({ ok: this.answer.has(i), text: '' })); return }
       this.verdicts = await Promise.all(this.statements.map(async s => {
-        const st = await this.post('/start', { context: this.context, statement: `example ${s}` })
+        const st = await this.post('/start', { context: this.context, statement: leanStatement(s) })
         if (st.error) return { ok: false, text: st.error.message }
         const r = await this.post('/check', { session: st.session, proof: this.lean })
         if (r.error) return { ok: false, text: r.error.message }
@@ -2482,7 +2482,7 @@
         // (t₁ <;> t₂ that fails: the goals t₂ does not close, with t₁ <;> try (t₂))
         const k = this.lean.lastIndexOf('<;>'), kt = this.tactic.lastIndexOf('<;>')
         if (k >= 0) {
-          const st2 = await this.post('/start', { context: this.context, statement: `example ${s}` })
+          const st2 = await this.post('/start', { context: this.context, statement: leanStatement(s) })
           const r2 = st2.error ? st2 : await this.post('/check', { session: st2.session, proof: `${this.lean.slice(0, k)}<;> try (${this.lean.slice(k + 3).trim()})` })
           const gs = r2.error ? [] : r2.steps[r2.steps.length - 1].goals.map(g => g.goal.text.split('\n').filter(l => !/^case /.test(l)).join('\n'))
           if (gs.length) return { ok: false, text: tr('{t} does not close:', { t: this.tactic.slice(kt + 3).trim() }) + '\n' + gs.join('\n\n') }
@@ -3720,6 +3720,12 @@
   let TACTIC_RE = null
   const TACTIC_HEAD = () => TACTIC_RE ??= new RegExp(`^(${['simp only', 'norm_num', ...INVENTORY.filter(i => i.kind === 'tactic' && i.name !== '<;>').map(i => i.name)]
     .sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=\\s|\\[|$)`)
+  // (the switch ↑ of the tool bar: Lean writes the type at every arrow, (↑p : ℝ≥0∞) or (↑p : ℝ); the
+  // statement goes to Lean with the option, and the goals come back with it)
+  const typesOn = () => { try { return localStorage.getItem('pg:types') === '1' } catch { return false } }
+  const leanStatement = s => `${typesOn() ? 'set_option pp.coercions.types true in\n' : ''}example ${s}`
+  // (with the option, a variable p : I reads p : (↑I : Type); back to ↑I)
+  const cleanGoal = g => g.replace(/\(↑(\w+) : Type\)/g, '↑$1')
   const theoremHead = lemma => lemma.includes(',') ? 'example' : `${SIMP.has(lemma) ? '@[simp] ' : ''}theorem ${lemma}`
   // the rules of the game's simp with the inventory `inv`, without those new in the level (`newHere`)
   const simpRulesOf = (inv, newHere) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n))].filter(n => !newHere.has(n))
@@ -4447,6 +4453,7 @@
       else if (!show) this.box.hidden = true
       // Lean is asked only for the level shown
       if (show && !this.started && !this.root.hidden) { this.started = true; this.begin() }
+      else if (show && this.session && !this.busy && !this.root.hidden && this.typesAt !== typesOn()) this.begin()
     }
     focus() { this.box.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => this.input?.focus({ preventScroll: true }), 400) }
 
@@ -4468,9 +4475,9 @@
       if (!BACKEND || this.gapsOpen) { this.render(); return }
       this.busy = true; this.render()
       try {
-        const r = await this.post('/start', { context: this.context, statement: `example ${this.statement}` })
+        const r = await this.post('/start', { context: this.context, statement: leanStatement(this.statement) })
         if (r.error) { this.error = r.error.message; this.goals = null }
-        else { this.session = r.session; this.goals = r.state.goals; await this.check(this.lines, true) }
+        else { this.session = r.session; this.typesAt = typesOn(); this.goals = r.state.goals.map(cleanGoal); await this.check(this.lines, true) }
       } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: String(e) }) }
       this.busy = false; this.render()
     }
@@ -4484,7 +4491,7 @@
       let r = await this.post('/check', { session: this.session, proof: sent })
       // (Lean on the server has forgotten the proof, after a restart: start it anew and ask once more)
       if (r.error?.kind === 'session') {
-        const s = await this.post('/start', { context: this.context, statement: `example ${this.statement}` })
+        const s = await this.post('/start', { context: this.context, statement: leanStatement(this.statement) })
         if (s.error) { this.error = s.error.message; return false }
         this.session = s.session
         r = await this.post('/check', { session: this.session, proof: sent })
@@ -4496,15 +4503,15 @@
         // (restoring saved lines: keep those before the first that fails; step i is the state after line i - 1)
         if (quiet) {
           const i = r.steps.findIndex(st => st.diags.some(d => d.severity === 1)), k = Math.max(1, i < 0 ? r.steps.length : i)
-          this.lines = lines.slice(0, k - 1); this.goals = r.steps[k - 1].goals.map(g => g.goal.text)
-          this.states = r.steps.slice(0, k).map(st => st.goals.map(g => g.goal.text))
+          this.lines = lines.slice(0, k - 1); this.goals = r.steps[k - 1].goals.map(g => cleanGoal(g.goal.text))
+          this.states = r.steps.slice(0, k).map(st => st.goals.map(g => cleanGoal(g.goal.text)))
         }
         return false
       }
       this.lines = lines; this.error = ''
-      this.goals = r.steps[r.steps.length - 1].goals.map(g => g.goal.text)
+      this.goals = r.steps[r.steps.length - 1].goals.map(g => cleanGoal(g.goal.text))
       // (the goals after each line, for the steps of the proof: states[0] before the first line)
-      this.states = r.steps.map(st => st.goals.map(g => g.goal.text))
+      this.states = r.steps.map(st => st.goals.map(g => cleanGoal(g.goal.text)))
       if (this.view >= this.states.length - 1) this.view = null
       try { localStorage.setItem(this.key, JSON.stringify(lines)) } catch {}
       if (r.completed && !this.proved) {
@@ -5107,7 +5114,7 @@
     'Not at the flag yet.': 'Noch nicht bei der Fahne.', '{n} points; the target has {m}.': '{n} Punkte; das Ziel hat {m}.',
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
-    'Tips': 'Tipps', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
+    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
     'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
@@ -5515,6 +5522,7 @@
     const undo = barButton('pg-undo', '↶', tr('Undo')), restart = barButton('pg-restart', '⟲', tr('Start over'), tr('Restart'))
     const lean = barButton('pg-lean-button', 'λ', 'Lean'), tips = barButton('pg-tips-button', '💡', tr('Tips'))
     const next = barButton('pg-next-button', '›', tr('Next ›'), tr('Next'))
+    const types = barButton('pg-types-button', '↑:', tr('Types at the arrows'), tr('Types'))
     const nextWorld = document.querySelector('nav.prev-next-buttons a[rel="next"]')
     // On phones the gates of a circuit are behind ＋ (as in the IPM): a popover above the tool bar;
     // a tap takes a gate, a finger held on one drags it onto the board.
@@ -5544,6 +5552,7 @@
     restart.addEventListener('click', () => { const l = levels[current]; if (view() === 'proof') l.proof.restart(); else l.reset() })
     let leanOpen = false
     try { leanOpen = localStorage.getItem('pg:lean') === '1' } catch {}
+    types.addEventListener('click', () => { try { localStorage.setItem('pg:types', typesOn() ? '0' : '1') } catch {}; refresh(); levels[current].proof?.update() })
     lean.addEventListener('click', () => { leanOpen = !leanOpen; try { localStorage.setItem('pg:lean', leanOpen ? '1' : '0') } catch {}; refresh() })
     // (the button Tips: the same tips as those that came by themselves; in a level without any, the
     // text of the level)
@@ -5571,7 +5580,7 @@
     })
     pBox.title = tr('(only an example; the masses hold for every p)')
     pBox.append(pVal, pIn)
-    bar.append(undo, restart, pBox, tips, next)
+    bar.append(undo, restart, pBox, types, tips, next)
     bar.before(pop)
 
     const refresh = () => {
@@ -5595,6 +5604,7 @@
       undo.disabled = v === 'proof' ? !l.proof.canUndo : !l.canUndo
       restart.disabled = v === 'proof' ? !l.proof.canUndo : !(l.canReset ?? l.canUndo)
       lean.hidden = v === 'proof'
+      types.hidden = v !== 'proof'; types.setAttribute('aria-pressed', String(typesOn()))
       add.hidden = !(l instanceof Circuit) || v === 'proof'
       pBox.hidden = !(l instanceof Circuit && l.random) || v === 'proof'
       pIn.value = String(P); pVal.textContent = `p = ${P.toFixed(2)}`
