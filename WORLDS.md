@@ -86,7 +86,7 @@ true of each output by the choice μ true, μ false, 1, 0 (the one at false foll
 `map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
-## 4b. [0, 1] (Unit-Interval, 14 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
+## 4b. [0, 1] (Unit-Interval, 13 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
 
 **Goal.** The statements about `p : I` that the game uses later, proved here, `p + σ p = 1` from the
 definitions. Masses of products, `0`, `1` and powers (`push_cast` with `mass_mul`, `mass_zero`,
