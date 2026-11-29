@@ -3849,7 +3849,9 @@
   // the rules of the game's simp with the inventory `inv`, without those new in the level (`newHere`)
   const simpRulesOf = (inv, newHere) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n))].filter(n => !newHere.has(n))
   // a line as Lean gets it: the game's simp as simp only with its rules
-  const simpToLean = (line, rules) => line.split('<;>').map(p => p.replace(/^(\s*)simp(?:\s*\[(.*)\])?\s*$/, (_, sp, args) => `${sp}simp only [${[...rules, ...(args ? [args] : [])].join(', ')}] `)).join('<;>')
+  // (and the game's constructor as apply And.intro: Lean's constructor also closes a = a, by Eq.refl, as rfl
+  // would, even in a level without rfl; the game's splits A ∧ B, and nothing else)
+  const simpToLean = (line, rules) => line.split('<;>').map(p => p.replace(/^(\s*)simp(?:\s*\[(.*)\])?\s*$/, (_, sp, args) => `${sp}simp only [${[...rules, ...(args ? [args] : [])].join(', ')}] `).replace(/^(\s*)constructor\s*$/, '$1apply And.intro ')).join('<;>')
   let HOVER = null
   function hoverShow(chip, sig, text) {
     hoverHide()
@@ -4216,6 +4218,8 @@
     // world 0 only
     { name: 'constructor', kind: 'tactic', insert: 'constructor', sig: 'constructor',
       en: 'For a goal A ∧ B: the two goals A and B, one after the other.', de: 'Für ein Ziel A ∧ B: die zwei Ziele A und B, eines nach dem anderen.' },
+    { name: 'and_intros', kind: 'tactic', insert: 'and_intros', sig: 'and_intros',
+      en: 'For a goal A ∧ B ∧ C ∧ …: all the parts at once, as goals one after the other.', de: 'Für ein Ziel A ∧ B ∧ C ∧ …: alle Teile auf einmal, als Ziele eines nach dem anderen.' },
     { name: 'exists', kind: 'tactic', insert: 'exists ', sig: 'exists a',
       en: 'For a goal ∃ x, P x: names the x, and leaves P a.', de: 'Für ein Ziel ∃ x, P x: nennt das x und lässt P a übrig.' },
     { name: 'intro', kind: 'tactic', insert: 'intro h', sig: 'intro h',
@@ -4622,7 +4626,7 @@
       if (r.error) { this.error = r.error.message; return false }
       const bad = r.steps.flatMap(s => s.diags.filter(d => d.severity === 1).map(d => d.message.text))
       if (bad.length) {
-        this.error = bad[0]
+        this.error = /And\.intro/.test(bad[0]) ? tr('constructor splits a goal A ∧ B, and only such a goal.') : bad[0]
         // (restoring saved lines: keep those before the first that fails; step i is the state after line i - 1)
         if (quiet) {
           const i = r.steps.findIndex(st => st.diags.some(d => d.severity === 1)), k = Math.max(1, i < 0 ? r.steps.length : i)
@@ -5237,7 +5241,7 @@
     'Not at the flag yet.': 'Noch nicht bei der Fahne.', '{n} points; the target has {m}.': '{n} Punkte; das Ziel hat {m}.',
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
-    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Picture': 'Bild', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'photo c. 1864': 'Foto um 1864', 'photo c. 1900': 'Foto um 1900', 'after François Quesnel': 'nach François Quesnel', 'F.-S. Delpech after N. E. Maurin': 'F.-S. Delpech nach N. E. Maurin', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
+    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'photo c. 1864': 'Foto um 1864', 'photo c. 1900': 'Foto um 1900', 'after François Quesnel': 'nach François Quesnel', 'F.-S. Delpech after N. E. Maurin': 'F.-S. Delpech nach N. E. Maurin', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
     'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',

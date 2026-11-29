@@ -549,7 +549,7 @@ bei `!(!x)`.
 ::::
 :::::
 
-::::leanonly (proof := "(c a : Bool) : (bif c then a else a) = ⟦a ‖ a, c, true, false⟧") (lemma := "Bool.cond_self") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.cond_false, Bool.cond_true, cases, rw, -rfl")
+::::leanonly (proof := "(c a : Bool) : (bif c then a else a) = ⟦a ‖ a, c, true, false⟧") (lemma := "Bool.cond_self") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.cond_false, Bool.cond_true, cases, rw, rfl")
 :::hint (anchor := "none")
 :::
 
@@ -569,7 +569,7 @@ rw [Bool.cond_true]
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) : (b == b) = ⟦true ‖ true, false, b⟧ ∧ (b == true) = ⟦b ‖ b, !b, true⟧ ∧ (true == b) = ⟦b ‖ b, !b, true⟧ ∧ (false == b) = ⟦!b ‖ !b, b, false⟧") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, constructor, rfl")
+:::::leanonly (proof := "(b : Bool) : (b == b) = ⟦true ‖ true, false, b⟧ ∧ (b == true) = ⟦b ‖ b, !b, true⟧ ∧ (true == b) = ⟦b ‖ b, !b, true⟧ ∧ (false == b) = ⟦!b ‖ !b, b, false⟧") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq") (context := "Lean/WorldBool.lean") (group := "bool") (new := "and_intros") (uses := "<;>, and_intros, cases, constructor, rfl")
 ::::hint (anchor := "word:b == b")
 :::en
 `a == b` compares `a` and `b` and gives `true` or `false`.
@@ -594,13 +594,15 @@ vorne, wo der Test `b` umdreht.
 
 :::proofen
 `==` on `Bool` is defined by cases, as `&&` and `||`: two cases for `b`, and in each Lean computes
-both sides. Your result becomes four lemmas: `beq_self_eq_true`, `beq_true`, `Bool.true_beq`,
+both sides. Four parts joined by `∧`: instead of `constructor` three times, the new tactic
+`and_intros` splits them all at once. Your result becomes four lemmas: `beq_self_eq_true`, `beq_true`, `Bool.true_beq`,
 `Bool.false_beq`.
 :::
 
 :::proofde
 `==` ist auf `Bool` durch Fälle definiert, wie `&&` und `||`: zwei Fälle für `b`, und in jedem rechnet
-Lean beide Seiten aus. Dein Ergebnis wird zu vier Lemmas: `beq_self_eq_true`, `beq_true`,
+Lean beide Seiten aus. Vier Teile, verbunden mit `∧`: Statt dreimal `constructor` teilt die neue
+Taktik `and_intros` sie alle auf einmal. Dein Ergebnis wird zu vier Lemmas: `beq_self_eq_true`, `beq_true`,
 `Bool.true_beq`, `Bool.false_beq`.
 :::
 :::solution
@@ -612,6 +614,16 @@ cases b <;> rfl
 constructor
 cases b <;> rfl
 cases b <;> rfl
+```
+:::
+:::solution
+```
+and_intros <;> cases b <;> rfl
+```
+:::
+:::solution
+```
+cases b <;> and_intros <;> rfl
 ```
 :::
 :::::
