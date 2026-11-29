@@ -3784,25 +3784,54 @@
   const C = 'https://commons.wikimedia.org/wiki/File:'
   const PD = { en: 'public domain', de: 'gemeinfrei' }
   const PORTRAITS = {
-    'Circuits': { img: 'boole.jpg', name: 'George Boole', life: '1815–1864', en: 'He turned logic into algebra: true and false as 1 and 0.', de: 'Er machte aus Logik Algebra: wahr und falsch als 1 und 0.', by: 'photo c. 1864', lic: PD, src: C + 'George_Boole_color.jpg' },
-    'Real-Numbers': { img: 'dedekind.jpg', name: 'Richard Dedekind', life: '1831–1916', en: 'He built the real numbers from the rationals, by cuts.', de: 'Er baute die reellen Zahlen aus den rationalen, mit Schnitten.', by: 'photo c. 1900', lic: PD, src: C + 'Richard_Dedekind_1900s.jpg' },
-    'DiscreteMeasure': { img: 'kolmogorov.jpg', name: 'Andrey Kolmogorov', life: '1903–1987', en: 'In 1933 he founded probability on measure theory.', de: '1933 gründete er die Wahrscheinlichkeitstheorie auf die Maßtheorie.', by: 'Konrad Jacobs, Oberwolfach', lic: { en: 'CC BY-SA 2.0 de', de: 'CC BY-SA 2.0 de' }, src: C + 'Andrej_Nikolajewitsch_Kolmogorov.jpg' },
-    'Coins': { img: 'bernoulli.jpg', name: 'Jakob Bernoulli', life: '1655–1705', en: 'A trial with two outcomes bears his name; he proved the first law of large numbers.', de: 'Ein Versuch mit zwei Ausgängen trägt seinen Namen; er bewies das erste Gesetz der großen Zahlen.', by: 'Niklaus Bernoulli, 1687', lic: PD, src: C + 'Jakob_Bernoulli.jpg' },
-    'Multi-Stage-Experiments': { img: 'pascal.jpg', name: 'Blaise Pascal', life: '1623–1662', en: 'In letters with Fermat (1654) he split the stakes of an unfinished game, stage by stage.', de: 'In Briefen mit Fermat (1654) teilte er den Einsatz eines abgebrochenen Spiels auf, Stufe für Stufe.', by: 'after François Quesnel', lic: PD, src: C + 'Blaise_Pascal_Versailles.JPG' },
-    'Counting': { img: 'laplace.jpg', name: 'Pierre-Simon Laplace', life: '1749–1827', en: 'Probability as favourable over possible cases: his classical definition.', de: 'Wahrscheinlichkeit als günstige durch mögliche Fälle: seine klassische Definition.', by: 'Jean-Baptiste Guérin, 1838', lic: PD, src: C + 'Pierre-Simon,_marquis_de_Laplace_(1745-1827)_-_Guérin.jpg' },
-    'Conditioning': { img: 'bayes.gif', name: 'Thomas Bayes', life: '1701–1761', en: 'His rule turns P(B | A) into P(A | B). The only known portrait; whether it shows him is uncertain.', de: 'Seine Regel macht aus P(B | A) ein P(A | B). Das einzige bekannte Bild; ob es ihn zeigt, ist unsicher.', by: 'unknown', lic: PD, src: C + 'Thomas_Bayes.gif' },
-    'Binomial': { img: 'de-moivre.jpg', name: 'Abraham de Moivre', life: '1667–1754', en: 'He approximated the binomial distribution by the bell curve.', de: 'Er näherte die Binomialverteilung durch die Glockenkurve an.', by: 'Joseph Highmore, 1736', lic: PD, src: C + 'Abraham_de_Moivre_by_Joseph_Highmore.jpg' },
-    'Thinning': { img: 'poisson.jpg', name: 'Siméon Denis Poisson', life: '1781–1840', en: 'The distribution of rare events bears his name.', de: 'Die Verteilung seltener Ereignisse trägt seinen Namen.', by: 'F.-S. Delpech after N. E. Maurin', lic: PD, src: C + 'Simeon_Poisson_(cropped).jpg' },
+    'Circuits': { img: 'boole.jpg', name: 'George Boole', life: '1815–1864',
+      en: { at: 'Born in Lincoln, from 1849 professor in Cork, died near Cork.', world: 'The type Bool bears his name: he computed with true and false as with 1 and 0, the algebra of the circuits here.' },
+      de: { at: 'Geboren in Lincoln, ab 1849 Professor in Cork, gestorben bei Cork.', world: 'Der Typ Bool trägt seinen Namen: Er rechnete mit wahr und falsch wie mit 1 und 0, die Algebra der Schaltungen hier.' },
+      by: 'photo c. 1864', lic: PD, src: C + 'George_Boole_color.jpg' },
+    'Real-Numbers': { img: 'dedekind.jpg', name: 'Richard Dedekind', life: '1831–1916',
+      en: { at: 'Born and died in Braunschweig; doctorate under Gauss in Göttingen, professor in Zürich, then in Braunschweig.', world: 'In 1872 he built the real numbers from the rationals, by cuts: ℝ without gaps, the numbers of this world.' },
+      de: { at: 'Geboren und gestorben in Braunschweig; Promotion bei Gauß in Göttingen, Professor in Zürich, dann in Braunschweig.', world: '1872 baute er die reellen Zahlen aus den rationalen, mit Schnitten: ℝ ohne Lücken, die Zahlen dieser Welt.' },
+      by: 'photo c. 1900', lic: PD, src: C + 'Richard_Dedekind_1900s.jpg' },
+    'DiscreteMeasure': { img: 'kolmogorov.jpg', name: 'Andrey Kolmogorov', life: '1903–1987',
+      en: { at: 'Born in Tambov, professor in Moscow, died in Moscow.', world: 'His axioms of 1933: a distribution is a measure with total mass 1. A DiscreteMeasure with [Prob μ] is that, on a countable space.' },
+      de: { at: 'Geboren in Tambow, Professor in Moskau, gestorben in Moskau.', world: 'Seine Axiome von 1933: Eine Verteilung ist ein Maß mit Gesamtmasse 1. Ein DiscreteMeasure mit [Prob μ] ist genau das, auf einem abzählbaren Raum.' },
+      by: 'Konrad Jacobs, Oberwolfach', lic: { en: 'CC BY-SA 2.0 de', de: 'CC BY-SA 2.0 de' }, src: C + 'Andrej_Nikolajewitsch_Kolmogorov.jpg' },
+    'Coins': { img: 'bernoulli.jpg', name: 'Jakob Bernoulli', life: '1655–1705',
+      en: { at: 'Born and died in Basel, professor of mathematics in Basel; travels to France, the Netherlands and England.', world: 'A coin p is a Bernoulli trial: true with probability p. In his Ars Conjectandi (1713) he proved that the share of true comes close to p.' },
+      de: { at: 'Geboren und gestorben in Basel, Professor der Mathematik in Basel; Reisen nach Frankreich, in die Niederlande und nach England.', world: 'Eine Münze coin p ist ein Bernoulli-Experiment: true mit Wahrscheinlichkeit p. In seiner Ars Conjectandi (1713) bewies er, dass der Anteil der true nahe an p kommt.' },
+      by: 'Niklaus Bernoulli, 1687', lic: PD, src: C + 'Jakob_Bernoulli.jpg' },
+    'Multi-Stage-Experiments': { img: 'de-moivre.jpg', name: 'Abraham de Moivre', life: '1667–1754',
+      en: { at: 'Born in Vitry-le-François in Champagne; as a Huguenot he fled to London in 1688, where he died.', world: 'In The Doctrine of Chances (1718) he multiplied along the stages: the chance of the second event given the first. That is the do-block of this world.' },
+      de: { at: 'Geboren in Vitry-le-François in der Champagne; als Hugenotte floh er 1688 nach London, wo er starb.', world: 'In The Doctrine of Chances (1718) multiplizierte er entlang der Stufen: die Chance des zweiten Ereignisses, wenn das erste eingetreten ist. Das ist der do-Block dieser Welt.' },
+      by: 'Joseph Highmore, 1736', lic: PD, src: C + 'Abraham_de_Moivre_by_Joseph_Highmore.jpg' },
+    'Conditioning': { img: 'bayes.gif', sig: 'bayes-signature.png', sigSrc: C + 'Bayes_sig.svg', name: 'Thomas Bayes', life: '1701–1761',
+      en: { at: 'Probably born in London, studied in Edinburgh, minister in Tunbridge Wells, died there.', world: 'His essay, printed in 1763 after his death, reverses a two-stage tree: from P(B | A) to P(A | B). The only known portrait; whether it shows him is uncertain.' },
+      de: { at: 'Vermutlich in London geboren, Studium in Edinburgh, Pfarrer in Tunbridge Wells, dort gestorben.', world: 'Sein Aufsatz, 1763 nach seinem Tod gedruckt, dreht einen zweistufigen Baum um: von P(B | A) zu P(A | B). Das einzige bekannte Bild; ob es ihn zeigt, ist unsicher.' },
+      by: 'unknown', lic: PD, src: C + 'Thomas_Bayes.gif' },
+    'Binomial': { img: 'pascal.jpg', name: 'Blaise Pascal', life: '1623–1662',
+      en: { at: 'Born in Clermont in Auvergne, lived in Rouen and Paris, died in Paris.', world: 'His Traité du triangle arithmétique (1654) is the triangle of this world, and with Fermat he founded the calculus of chances in the same year.' },
+      de: { at: 'Geboren in Clermont in der Auvergne, lebte in Rouen und Paris, gestorben in Paris.', world: 'Sein Traité du triangle arithmétique (1654) ist das Dreieck dieser Welt, und mit Fermat begründete er im selben Jahr die Wahrscheinlichkeitsrechnung.' },
+      by: 'after François Quesnel', lic: PD, src: C + 'Blaise_Pascal_Versailles.JPG' },
+    'Thinning': { img: 'poisson.jpg', name: 'Siméon Denis Poisson', life: '1781–1840',
+      en: { at: 'Born in Pithiviers, student and professor at the École polytechnique in Paris, died in Sceaux near Paris.', world: 'The distribution of rare events bears his name, the limit of binomials with small p. It too stays what it is when thinned, like the coin, the geometric and the binomial here.' },
+      de: { at: 'Geboren in Pithiviers, Student und Professor an der École polytechnique in Paris, gestorben in Sceaux bei Paris.', world: 'Die Verteilung seltener Ereignisse trägt seinen Namen, die Grenze von Binomialverteilungen mit kleinem p. Auch sie bleibt beim Ausdünnen, was sie ist, wie hier Münze, geometrische und binomiale.' },
+      by: 'F.-S. Delpech after N. E. Maurin', lic: PD, src: C + 'Simeon_Poisson_(cropped).jpg' },
+    'Uniform': { img: 'laplace.jpg', name: 'Pierre-Simon Laplace', life: '1749–1827',
+      en: { at: 'Born in Beaumont-en-Auge in Normandy, studied in Caen, worked in Paris, died there.', world: 'Favourable over possible cases, when all are equally likely: his classical probability. A die with equal chances is a Laplace experiment, unif n here.' },
+      de: { at: 'Geboren in Beaumont-en-Auge in der Normandie, Studium in Caen, wirkte in Paris, dort gestorben.', world: 'Günstige durch mögliche Fälle, wenn alle gleich wahrscheinlich sind: seine klassische Wahrscheinlichkeit. Ein Würfel mit gleichen Chancen ist ein Laplace-Experiment, hier unif n.' },
+      by: 'Jean-Baptiste Guérin, 1838', lic: PD, src: C + 'Pierre-Simon,_marquis_de_Laplace_(1745-1827)_-_Guérin.jpg' },
   }
   const worldSlug = () => location.pathname.split('/').filter(Boolean).pop() ?? ''
   const imgBase = () => location.pathname.replace(/index\.html$/, '').replace(/[^/]+\/$/, '') + 'img/'
   const portraitNode = p => {
-    const f = el('figure', 'pg-portrait'), img = el('img'), cap = el('figcaption'), who = el('div', 'pg-portrait-name'), says = el('div', 'pg-portrait-text'), cred = el('div', 'pg-portrait-credit'), a = el('a')
+    const t = p[LANG] ?? p.en, f = el('figure', 'pg-portrait'), img = el('img'), cap = el('figcaption'), cred = el('div', 'pg-portrait-credit')
     img.src = imgBase() + p.img; img.alt = p.name; img.loading = 'lazy'
-    who.textContent = `${p.name} (${p.life})`; says.textContent = p[LANG] ?? p.en
-    a.href = p.src; a.target = '_blank'; a.rel = 'noopener'
-    a.textContent = `${tr('Picture')}: ${tr(p.by)}, ${p.lic[LANG] ?? p.lic.en}, Wikimedia Commons`
-    cred.append(a); cap.append(who, says, cred); f.append(img, cap)
+    const link = (href, text) => { const a = el('a', null, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a }
+    cap.append(el('div', 'pg-portrait-name', `${p.name} (${p.life})`), el('div', 'pg-portrait-at', t.at), el('div', 'pg-portrait-text', t.world))
+    if (p.sig) { const s = el('img', 'pg-portrait-sig'); s.src = imgBase() + p.sig; s.alt = `${tr('Signature')}: ${p.name}`; s.loading = 'lazy'; cap.append(s) }
+    cred.append(link(p.src, `${tr('Picture')}: ${tr(p.by)}, ${p.lic[LANG] ?? p.lic.en}, Wikimedia Commons`))
+    if (p.sig) cred.append(' · ', link(p.sigSrc, `${tr('Signature')}: ${PD[LANG] ?? PD.en}, Wikimedia Commons`))
+    cap.append(cred); f.append(img, cap)
     return f
   }
   // (the intro: its text, and the portrait and the picture of the world when there are)
@@ -5208,7 +5237,7 @@
     'Not at the flag yet.': 'Noch nicht bei der Fahne.', '{n} points; the target has {m}.': '{n} Punkte; das Ziel hat {m}.',
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
-    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Picture': 'Bild', 'unknown': 'unbekannt', 'photo c. 1864': 'Foto um 1864', 'photo c. 1900': 'Foto um 1900', 'after François Quesnel': 'nach François Quesnel', 'F.-S. Delpech after N. E. Maurin': 'F.-S. Delpech nach N. E. Maurin', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
+    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Picture': 'Bild', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'photo c. 1864': 'Foto um 1864', 'photo c. 1900': 'Foto um 1900', 'after François Quesnel': 'nach François Quesnel', 'F.-S. Delpech after N. E. Maurin': 'F.-S. Delpech nach N. E. Maurin', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
     'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
