@@ -158,17 +158,17 @@ constructor <;> rfl
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : 0 ≤ p ∧ p ≤ 1") (new := "p.2, p.2.1, p.2.2") (uses := "p.2, p.2.1, p.2.2, constructor, exact")
+::::leanonly (proof := "(p : I) : 0 ≤ (p : ℝ) ∧ (p : ℝ) ≤ 1") (lemma := "real_nonneg, real_le_one") (new := "p.2, p.2.1, p.2.2") (uses := "p.2, p.2.1, p.2.2, constructor, exact")
 :::en
 *Between 0 and 1.* A number `p : I` is a pair: the real number `(↑p : ℝ)` and the proof `p.2` that it lies
-in $`[0, 1]`, that is `0 ≤ (↑p : ℝ) ∧ ↑p ≤ 1`. Its two halves are `p.2.1` and `p.2.2`. In `I`, `p ≤ q`
-means `(↑p : ℝ) ≤ ↑q`: so `p.2.1` and `p.2.2` serve in `ℝ` as well.
+in $`[0, 1]`, that is `0 ≤ (↑p : ℝ) ∧ ↑p ≤ 1`. Its two halves are `p.2.1` and `p.2.2`. Your result becomes the
+lemmas `real_nonneg` and `real_le_one`, for every number of `I`, also for `σ p`.
 :::
 
 :::de
 *Zwischen 0 und 1.* Eine Zahl `p : I` ist ein Paar: die reelle Zahl `(↑p : ℝ)` und der Beweis `p.2`, dass
-sie in $`[0, 1]` liegt, also `0 ≤ (↑p : ℝ) ∧ ↑p ≤ 1`. Seine zwei Hälften sind `p.2.1` und `p.2.2`. In `I`
-heißt `p ≤ q`: `(↑p : ℝ) ≤ ↑q`. Also taugen `p.2.1` und `p.2.2` auch in `ℝ`.
+sie in $`[0, 1]` liegt, also `0 ≤ (↑p : ℝ) ∧ ↑p ≤ 1`. Seine zwei Hälften sind `p.2.1` und `p.2.2`. Dein Ergebnis wird
+zu den Lemmas `real_nonneg` und `real_le_one`, für jede Zahl aus `I`, auch für `σ p`.
 :::
 :::solution
 ```
@@ -184,7 +184,7 @@ exact p.2.2
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal, p.2.2, apply, exact, rw")
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal, real_le_one, apply, exact, rw")
 :::en
 *At most one, as a mass.* Write both sides with `ENNReal.ofReal`; then `ENNReal.ofReal_le_ofReal`
 carries `≤` over from `ℝ`.
@@ -197,14 +197,14 @@ carries `≤` over from `ℝ`.
 :::solution
 ```
 rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
-exact ENNReal.ofReal_le_ofReal (p.2.2)
+exact ENNReal.ofReal_le_ofReal (real_le_one p)
 ```
 :::
 :::solution
 ```
 rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
 apply ENNReal.ofReal_le_ofReal
-exact p.2.2
+exact real_le_one p
 ```
 :::
 ::::
@@ -231,7 +231,7 @@ exact mass_I_le_one p
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑(σ p) : ℝ≥0∞) = 1 - ↑p") (lemma := "mass_symm") (uses := "mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, p.2.1, ENNReal.ofReal_one, rw")
+::::leanonly (proof := "(p : I) : (↑(σ p) : ℝ≥0∞) = 1 - ↑p") (lemma := "mass_symm") (uses := "mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, real_nonneg, ENNReal.ofReal_one, rw")
 :::en
 *The rest, as a mass.* `σ p` is $`1 - p` as a real number; through `ENNReal.ofReal` the difference
 goes with `ENNReal.ofReal_sub` from *ℝ*. Its condition: `0 ≤ p`.
@@ -243,19 +243,19 @@ mit `ENNReal.ofReal_sub` aus *ℝ*. Seine Bedingung: `0 ≤ p`.
 :::
 :::solution
 ```
-rw [mass_eq_ofReal, symm_real, ENNReal.ofReal_sub 1 (p.2.1), ENNReal.ofReal_one, mass_eq_ofReal]
+rw [mass_eq_ofReal, symm_real, ENNReal.ofReal_sub 1 (real_nonneg p), ENNReal.ofReal_one, mass_eq_ofReal]
 ```
 :::
 :::solution
 ```
 rw [mass_eq_ofReal, symm_real]
-rw [ENNReal.ofReal_sub 1 (p.2.1)]
+rw [ENNReal.ofReal_sub 1 (real_nonneg p)]
 rw [ENNReal.ofReal_one, mass_eq_ofReal]
 ```
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1 ∧ 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "add_symm_eq_one, one_sub_symm") (new := "(σ p).2.1, (σ p).2.2") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_eq_ofReal, ENNReal.ofReal_add, p.2.1, symm_real, ENNReal.ofReal_one, congr, constructor, ring, rw, -add_symm_eq_one, -simp")
+::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1 ∧ 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "add_symm_eq_one, one_sub_symm") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_eq_ofReal, ENNReal.ofReal_add, symm_real, ENNReal.ofReal_one, real_nonneg, apply, congr, constructor, ring, rw, -add_symm_eq_one, -simp")
 :::en
 *p and its rest.* With `mass_symm`, both are about `(↑p : ℝ≥0∞)` and `1 - (↑p : ℝ≥0∞)`. Taking away stops at $`0`, so
 adding back needs `(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`, and
@@ -286,9 +286,11 @@ rw [ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
 :::solution
 ```
 constructor
-rw [mass_eq_ofReal p, mass_eq_ofReal (σ p), ← ENNReal.ofReal_add p.2.1 (σ p).2.1, symm_real, ← ENNReal.ofReal_one]
+rw [mass_eq_ofReal p, mass_eq_ofReal (σ p), ← ENNReal.ofReal_add, symm_real, ← ENNReal.ofReal_one]
 congr 1
 ring
+apply real_nonneg
+apply real_nonneg
 rw [mass_symm, ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
 ```
 :::
