@@ -154,14 +154,6 @@ rw [add_comm c, add_assoc]
 :::hint (anchor := "none")
 :::
 
-:::en
-*Where does `rw` rewrite?* Which of these does `rw [add_comm]` prove, alone?
-:::
-
-:::de
-*Wo schreibt `rw` um?* Welche davon beweist `rw [add_comm]` allein?
-:::
-
 ::::hint (anchor := "solved")
 :::en
 `rw [add_comm]` turns round the *first* sum it finds, reading from the left, and then every copy of

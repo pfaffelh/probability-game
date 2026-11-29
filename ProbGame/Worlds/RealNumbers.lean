@@ -170,14 +170,6 @@ ring
 :::hint (anchor := "none")
 :::
 
-:::en
-*What does `ring` prove?* Which of these does `ring` prove, alone?
-:::
-
-:::de
-*Was beweist `ring`?* Welche davon beweist `ring` allein?
-:::
-
 ::::hint (anchor := "solved")
 :::en
 `ring` computes with the rules of a commutative ring, and divides by numbers like `2`. It uses no

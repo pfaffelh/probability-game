@@ -255,17 +255,7 @@ simp [binom_succ, binom_zero, bind_assoc]
 ::::
 
 ::::quiz (tactic := "simp [binom_succ, binom_zero, bind_assoc]") (statements := "(p : I) : binom p 2 = (do let x ← coin p; let y ← coin p; pure (x.toNat + y.toNat)) ;; (p : I) : binom p 2 = (do let x ← coin p; pure (x.toNat + x.toNat)) ;; (p : I) : binom p 1 = (do let x ← coin p; pure x.toNat) ;; (p : I) : binom p 2 = (do let x ← coin p; let y ← coin p; pure (x && y).toNat) ;; (p : I) : binom p 2 = (do let x ← coin p; let y ← coin (σ p); pure (x.toNat + y.toNat)) ;; (p : I) : binom p 3 = (do let x ← coin p; let y ← coin p; let z ← coin p; pure (x.toNat + (y.toNat + z.toNat)))") (answer := "1, 3, 6") (context := "Lean/Rules.lean") (group := "chance.count")
-:::en
-*Which circuits?* Which of these `do` blocks is a binomial distribution `binom p n`? The tactic
-unfolds `binom` and cleans up the `do` blocks, as in the level before: `simp` with `binom_succ`,
-`binom_zero` and `bind_assoc` added.
-:::
 
-:::de
-*Welche Schaltungen?* Welcher dieser `do`-Blöcke ist eine Binomialverteilung `binom p n`? Die Taktik
-wickelt `binom` aus und räumt die `do`-Blöcke auf, wie im Level davor: `simp`, dazu `binom_succ`,
-`binom_zero` und `bind_assoc`.
-:::
 ::::
 
 ::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "toNat, plus") (coins := "p p p") (target := "nat 0:(1-p)^3 1:3p(1-p)^2 2:3p^2(1-p) 3:p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; let z ← coin p; pure (x.toNat + y.toNat + z.toNat)) = binom p 3") (play := "a=toNat; b=toNat; c=toNat; d=plus; e=plus; x>a.0; y>b.0; z>c.0; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "binom_succ, binom_zero, bind_assoc, pure_bind, add_zero, add_assoc, bind_pure, zero_add, add_comm, add_right_comm, congr, ext, rw, simp, simp_rw")

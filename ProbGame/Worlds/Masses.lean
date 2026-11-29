@@ -128,15 +128,6 @@ rw [Fintype.sum_bool]
 :::::
 
 :::::quiz (tactic := "exact mass_total _") (statements := "(μ : DiscreteMeasure Bool) [Prob μ] : μ true + μ false = 1 ;; (μ : DiscreteMeasure Bool) [Prob μ] : μ false + μ true = 1 ;; (μ : DiscreteMeasure Bool) [Prob μ] : 1 = μ true + μ false ;; (b : Bool) : (pure b : DiscreteMeasure Bool) true + (pure b : DiscreteMeasure Bool) false = 1 ;; (μ : DiscreteMeasure Bool) [Prob μ] : (μ.map not) true + (μ.map not) false = 1") (answer := "1, 4, 5") (context := "Lean/Rules.lean")
-:::en
-*Exactly.* `exact mass_total _` closes a goal that is exactly `mass_total` for some distribution; the
-blank `_` Lean fills in itself. Which of these does it prove?
-:::
-
-:::de
-*Genau.* `exact mass_total _` schließt ein Ziel, das genau `mass_total` für eine Verteilung ist; die
-Leerstelle `_` füllt Lean selbst. Welche davon beweist es?
-:::
 
 ::::hint (anchor := "solved")
 :::en
@@ -578,13 +569,7 @@ Warum zwei scheitern: In `fun b => !(!b)` ist das `b` *gebunden*, ein Name, den 
 Variablen der Aussage. Das nächste Level bringt eine Taktik, die unter `fun` umschreibt.
 :::
 ::::
-:::en
-*Where does `rw` fail?* Your lemma from *Bool*, `Bool.not_not : (!(!b)) = b`. Every statement here has a `!(!…)` in it, and yet `rw [Bool.not_not]` proves only some of them. Which? Look at where the `b` comes from.
-:::
 
-:::de
-*Wo scheitert `rw`?* Dein Lemma aus *Bool*, `Bool.not_not : (!(!b)) = b`. Jede Aussage hier enthält ein `!(!…)`, und doch beweist `rw [Bool.not_not]` nur manche. Welche? Schau, woher das `b` kommt.
-:::
 :::::
 
 ::::leanonly (proof := "(μ : DiscreteMeasure Bool) : μ.map (fun x => !(!x)) = ⟦μ ‖ μ, μ.map not⟧") (new := "simp_rw") (uses := "Bool.not_not, map_id, exact, rw, simp_rw")
