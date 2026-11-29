@@ -5355,7 +5355,7 @@
       const at = [...levelHints(k), ...newMoves(k).filter(m => !hinted.has(m[0].slice(m[0].indexOf(':') + 1))).map(m => ({ head: tr('New in this level'), nodes: [moveCard(m)], anchor: atMove(k, m[0]) }))]
       const first = auto && k === 0 && worldHint() ? [{ nodes: hintText(worldHint()) }]
         : auto && at.length ? []
-        : [{ nodes: [...levelText(k), ...(withWorld && !auto && worldText().length ? [el('div', 'pg-tip-sub', tr('This world')), ...worldText()] : [])] }]
+        : [{ nodes: [...levelText(k), ...(withWorld && !auto && !introHint() && worldText().length ? [el('div', 'pg-tip-sub', tr('This world')), ...worldText()] : [])] }]
       return [...first, ...at]
     }
     // (hints at an item of the inventory: `:::hint (anchor := "item:rfl")`; the tip that comes by

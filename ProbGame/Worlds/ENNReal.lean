@@ -15,17 +15,19 @@ file := "ENNReal"
 ::::hint (anchor := "intro")
 :::en
 Measures in Lean take values in $`[0, \infty]` ≡ `ℝ≥0∞`. This has the advantage that summability in
-`ℝ≥0∞` always holds. The downside is that some calculations need dummy results. E.g., we have
+`ℝ≥0∞` always holds, and (non-probability) measures must allow for $`\infty` anyway. The downside is that some calculations need dummy results. E.g., we have
 $`a - b = 0` for $`b > a`, because the result must be of type `ℝ≥0∞`. In Lean:
 :::
 
 :::de
 Maße nehmen in Lean Werte in $`[0, \infty]` ≡ `ℝ≥0∞` an. Das hat den Vorteil, dass Summierbarkeit in
-`ℝ≥0∞` immer gilt. Der Nachteil ist, dass manche Rechnungen Ersatzergebnisse brauchen. Zum Beispiel
+`ℝ≥0∞` immer gilt, und (Nicht-Wahrscheinlichkeits-)Maße müssen $`\infty` ohnehin zulassen. Der Nachteil ist, dass manche Rechnungen Ersatzergebnisse brauchen. Zum Beispiel
 ist $`a - b = 0` für $`b > a`, weil das Ergebnis vom Typ `ℝ≥0∞` sein muss. In Lean:
 :::
 
 ```
+-- written ℝ≥0: the real numbers r with 0 ≤ r
+def NNReal := { r : ℝ // 0 ≤ r }
 -- written ℝ≥0∞: [0, ∞), and ∞ on top
 def ENNReal := WithTop ℝ≥0
 ```
@@ -118,16 +120,6 @@ rw [zero_add]
 :::hint (anchor := "none")
 :::
 
-:::en
-*Brackets.* `a + b + c` means `(a + b) + c`, and `add_assoc : a + b + c = a + (b + c)` moves the
-brackets.
-:::
-
-:::de
-*Klammern.* `a + b + c` heißt `(a + b) + c`, und `add_assoc : a + b + c = a + (b + c)` verschiebt die
-Klammern.
-:::
-
 ::::hint (anchor := "back")
 :::en
 New: `←`. `rw [← h]` rewrites from right to left: it puts the left side of `h` where its right side
@@ -140,14 +132,6 @@ ihre rechte steht. Tippe `←` an, oder tippe `\l`.
 :::
 ::::
 
-:::proofen
-From right to left, `← add_assoc` puts the brackets to the left; then `add_comm` turns the sum round.
-:::
-
-:::proofde
-Von rechts nach links setzt `← add_assoc` die Klammern nach links; dann dreht `add_comm` die Summe
-um.
-:::
 :::solution
 ```
 rw [← add_assoc, add_comm]
