@@ -104,16 +104,7 @@ rw [ENNReal.ofReal_mul ha]
 ::::
 
 ::::leanonly (proof := "(a : ℝ) (ha : 0 ≤ a) : ENNReal.ofReal 1 - ENNReal.ofReal a = ENNReal.ofReal (1 - a)") (uses := "ENNReal.ofReal_sub, rw")
-:::en
-*Differences, from `ℝ` to `ℝ≥0∞`.* A difference of masses is the mass of the difference, when the
-number taken away is $`\ge 0`. Even for $`a > 1` both sides agree: on the left the minus of `ℝ≥0∞`
-stops at $`0`, on the right `ENNReal.ofReal` makes the negative number $`0`.
-:::
-
-:::de
-*Differenzen, von `ℝ` nach `ℝ≥0∞`.* Eine Differenz von Massen ist die Masse der Differenz, wenn die
-abgezogene Zahl $`\ge 0` ist. Sogar für $`a > 1` stimmen beide Seiten überein: Links hört das Minus
-von `ℝ≥0∞` bei $`0` auf, rechts macht `ENNReal.ofReal` die negative Zahl zu $`0`.
+:::hint (anchor := "none")
 :::
 
 :::solution
