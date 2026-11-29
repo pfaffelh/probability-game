@@ -381,26 +381,30 @@ apply ne_top_of_le_ne_top ENNReal.one_ne_top h
 :::
 ::::
 
-::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : (a + b) * 1 - a = 0 + b") (uses := "mul_one, ENNReal.add_sub_cancel_left, zero_add, one_mul, add_zero, mul_zero, exact, rw")
+::::leanonly (proof := "(a b c : ℝ≥0∞) (h : a ≤ 1) : b ≤ (c + (b + a)) * 1 - a + 0 * c") (uses := "mul_one, zero_mul, add_zero, add_assoc, ENNReal.add_sub_cancel_right, ne_top_of_le_one, add_comm, le_self_add, one_mul, zero_add, add_right_comm, exact, rw")
 :::hint (anchor := "none")
 :::
 
 :::en
-*Boss: compute.* The rules of this world, one after the other.
+*Boss.* Compute, take back, at most: the rules of this world together. What may be taken back here?
 :::
 
 :::de
-*Endgegner: Rechnen.* Die Regeln dieser Welt, eine nach der anderen.
+*Endgegner.* Rechnen, zurücknehmen, höchstens: die Regeln dieser Welt zusammen. Was darf man hier
+zurücknehmen?
 :::
 :::solution
 ```
-rw [mul_one, ENNReal.add_sub_cancel_left h, zero_add]
+rw [mul_one, zero_mul, add_zero, ← add_assoc, ENNReal.add_sub_cancel_right (ne_top_of_le_one a h), add_comm]
+exact le_self_add
 ```
 :::
 :::solution
 ```
-rw [zero_add, mul_one]
-exact ENNReal.add_sub_cancel_left h
+rw [zero_mul, add_zero, mul_one]
+rw [← add_assoc, add_comm c b]
+rw [ENNReal.add_sub_cancel_right (ne_top_of_le_one a h)]
+exact le_self_add
 ```
 :::
 ::::
