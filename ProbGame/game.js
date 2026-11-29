@@ -728,6 +728,20 @@
       localStorage.setItem('pg:moved:2026-11-29an', '1')
     }
   } catch {}
+  // (since 2026-11-29: [0, 1] 3 is 0 ≤ p ∧ p ≤ 1 in I)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-11-29ao')) {
+      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), i = m && Number(m[2])
+        if (m && i >= 2) moved.push([k, `pg:${m[1]}Unit-Interval/:${i + 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-29ao', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3940,6 +3954,8 @@
     "tree_tt": "theorem tree_tt (p q r : I) : (tree p q r) (true, true) = ↑p * ↑q",
     "add_symm_real": "theorem add_symm_real (p : I) : ↑p + ↑(σ p) = 1",
     "real_nonneg": "theorem real_nonneg (p : I) : 0 ≤ ↑p",
+    "nonneg_I": "theorem nonneg_I (p : I) : 0 ≤ p",
+    "le_one_I": "theorem le_one_I (p : I) : p ≤ 1",
     "real_le_one": "theorem real_le_one (p : I) : ↑p ≤ 1",
     "mass_I_le_one": "theorem mass_I_le_one (p : I) : ↑p ≤ 1",
     "ENNReal.ofReal_le_ofReal": "theorem ENNReal.ofReal_le_ofReal {p q : ℝ} (h : p ≤ q) : ENNReal.ofReal p ≤ ENNReal.ofReal q",
@@ -4241,6 +4257,8 @@
     { name: 'tree_tt', kind: 'rule', sig: 'tree p q r (true, true) = ↑p * ↑q', en: 'The path true, true of the tree (a rule in the draft).', de: 'Der Pfad true, true des Baums (im Entwurf eine Regel).' },
     { name: 'add_symm_real', kind: 'lemma', sig: '(p : ℝ) + (σ p : I) = 1', en: 'Proved by you in [0, 1]: p + (1 - p) = 1, as real numbers.', de: 'Von dir bewiesen in „[0, 1]“: p + (1 - p) = 1, als reelle Zahlen.' },
     { name: 'real_nonneg', kind: 'lemma', sig: 'real_nonneg p : 0 ≤ (p : ℝ)', en: 'Proved by you in [0, 1]: a number of [0, 1] is ≥ 0 (p.2.1).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist ≥ 0 (p.2.1).' },
+    { name: 'nonneg_I', kind: 'lemma', sig: 'nonneg_I p : 0 ≤ p', en: 'Proved by you in [0, 1]: a number of I is ≥ 0 (p.2.1).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus I ist ≥ 0 (p.2.1).' },
+    { name: 'le_one_I', kind: 'lemma', sig: 'le_one_I p : p ≤ 1', en: 'Proved by you in [0, 1]: a number of I is ≤ 1 (p.2.2).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus I ist ≤ 1 (p.2.2).' },
     { name: 'real_le_one', kind: 'lemma', sig: 'real_le_one p : (p : ℝ) ≤ 1', en: 'Proved by you in [0, 1]: a number of [0, 1] is ≤ 1 (p.2.2).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist ≤ 1 (p.2.2).' },
     { name: 'mass_I_le_one', kind: 'lemma', sig: 'mass_I_le_one p : ↑p ≤ 1', en: 'Proved by you in [0, 1]: a number of [0, 1] is at most one as a mass.', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist als Masse höchstens eins.' },
     { name: 'ENNReal.ofReal_le_ofReal', kind: 'rule', sig: 'ENNReal.ofReal_le_ofReal (h : a ≤ b) : ENNReal.ofReal a ≤ ENNReal.ofReal b', en: '≤ goes through ENNReal.ofReal.', de: '≤ geht durch ENNReal.ofReal hindurch.' },
@@ -5682,7 +5700,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels25:${path}`
+  const levelsKey = path => `pg:levels26:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

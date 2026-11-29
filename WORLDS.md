@@ -87,12 +87,12 @@ true of each output by the choice μ true, μ false, 1, 0 (the one at false foll
 `map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
-## 4b. [0, 1] (Unit-Interval, 13 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
+## 4b. [0, 1] (Unit-Interval, 14 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
 
 **Goal.** The statements about `p : I` that the game uses later, proved here, `p + σ p = 1` from the
 definitions. Masses of products, `0`, `1` and powers (`push_cast` with `mass_mul`, `mass_zero`,
 `mass_one`, `mass_pow`); by definition (`rfl`): `mass_eq_ofReal ∧ symm_real`; `p.2`:
-`real_nonneg ∧ real_le_one`; `mass_I_le_one` (`ENNReal.ofReal_le_ofReal`); `mass_finite` (with
+`nonneg_I ∧ le_one_I` (the order of `I`), then `real_nonneg ∧ real_le_one`; `mass_I_le_one` (`ENNReal.ofReal_le_ofReal`); `mass_finite` (with
 `ne_top_of_le_one` from ℝ≥0∞); `mass_symm` (`ENNReal.ofReal_sub` from ℝ); `add_symm_eq_one ∧
 one_sub_symm` (`add_tsub_cancel_of_le`, `ENNReal.sub_sub_cancel`); `mass_mul_real`; sums with
 `ENNReal.ofReal_add` (for `coin_stays`); `eq_symm_of_add` (`ENNReal.add_sub_cancel_right`); the rest of
