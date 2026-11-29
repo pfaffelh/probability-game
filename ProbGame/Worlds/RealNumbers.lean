@@ -196,21 +196,14 @@ ring
 :::::leanonly (proof := "(a b : ℝ) (h : a + b = 1) (k : a = 2 * b) : a = ⟦2/3 ‖ 1/3, 1/2, 2/3⟧") (new := "linarith") (uses := "linarith, rw")
 ::::hint (anchor := "item:linarith")
 :::en
-`linarith` finds the factors by itself.
+Two equations, two unknowns: solve them for $`a` and fill in the gap. Then `linarith` proves it: it
+adds the hypotheses and multiplies them by numbers until the goal comes out, as you did by hand.
 :::
 
 :::de
-`linarith` findet die Faktoren selbst.
-:::
-::::
-
-::::hint (anchor := "gap")
-:::en
-At `true` twice as much as at `false`, and together one.
-:::
-
-:::de
-Bei `true` doppelt so viel wie bei `false`, und zusammen eins.
+Zwei Gleichungen, zwei Unbekannte: Löse sie nach $`a` auf und füll die Lücke. Dann beweist es
+`linarith`: Es addiert die Annahmen und nimmt sie mit Zahlen mal, bis das Ziel herauskommt, wie du von
+Hand.
 :::
 ::::
 
