@@ -132,26 +132,18 @@ rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ) ∧ ((σ p : I) : ℝ) = 1 - p") (lemma := "mass_eq_ofReal, symm_real") (uses := "<;>, constructor, rfl")
+:::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ) ∧ ((σ p : I) : ℝ) = 1 - p") (lemma := "mass_eq_ofReal, symm_real") (uses := "<;>, constructor, rfl")
+::::hint (anchor := "word:σ p")
 :::en
-*By definition.* `↑p` is the real number $`p`, made a mass by `ENNReal.ofReal`; and `σ p` is defined
-as $`1 - p`, with the proof that it lies in $`[0, 1]` again:
-
-`def unitInterval.symm : I → I := fun t => ⟨1 - ↑t, ⋯⟩`
-
-So both hold by definition. (Two arrows, two meanings: `(p : ℝ)` is $`p` as a real number,
-`(↑p : ℝ≥0∞)` as a mass.)
+`σ p` is $`1 - p`, but of type `I`: the real number `1 - ↑p` with the proof that it lies in $`[0, 1]`
+again.
 :::
 
 :::de
-*Nach Definition.* `↑p` ist die reelle Zahl $`p`, durch `ENNReal.ofReal` zur Masse gemacht; und
-`σ p` ist definiert als $`1 - p`, mit dem Beweis, dass es wieder in $`[0, 1]` liegt:
-
-`def unitInterval.symm : I → I := fun t => ⟨1 - ↑t, ⋯⟩`
-
-Also gilt beides nach Definition. (Zwei Pfeile, zwei Bedeutungen: `(p : ℝ)` ist $`p` als reelle Zahl,
-`(↑p : ℝ≥0∞)` als Masse.)
+`σ p` ist $`1 - p`, aber vom Typ `I`: die reelle Zahl `1 - ↑p` mit dem Beweis, dass sie wieder in
+$`[0, 1]` liegt.
 :::
+::::
 :::solution
 ```
 constructor
@@ -164,7 +156,7 @@ rfl
 constructor <;> rfl
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(p : I) : 0 ≤ p ∧ p ≤ 1") (lemma := "nonneg_I, le_one_I") (uses := "constructor, exact")
 :::en
