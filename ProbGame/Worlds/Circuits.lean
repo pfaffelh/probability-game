@@ -463,7 +463,7 @@ rfl
 :::
 :::::
 
-:::::leanonly (proof := "(x : Bool) : (true && x) = ⟦x ‖ x, true, false⟧ ∧ (false && x) = ⟦false ‖ false, true, x⟧ ∧ (true || x) = ⟦true ‖ true, false, x⟧ ∧ (false || x) = ⟦x ‖ x, true, false⟧") (lemma := "Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, constructor, rfl")
+:::::leanonly (proof := "(x : Bool) : (true && x) = ⟦x ‖ x, true, false⟧ ∧ (false && x) = ⟦false ‖ false, true, x⟧ ∧ (true || x) = ⟦true ‖ true, false, x⟧ ∧ (false || x) = ⟦x ‖ x, true, false⟧") (lemma := "Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or") (context := "Lean/WorldBool.lean") (group := "bool") (new := "decide") (uses := "<;>, cases, constructor, decide, rfl")
 ::::hint (anchor := "gap")
 :::en
 `&&` and `||` look at their left side first.
@@ -489,14 +489,18 @@ umgekehrt. Mit diesen vier Regeln rechnest du `&&` und `||` Schritt für Schritt
 :::proofen
 Four statements joined by `∧`: `constructor` splits off the first. `&&` is defined by cases of its *left* side: `true && b` is `b`,
 `false && b` is `false`; `||` likewise. So `rfl` computes `true && x`, with `true` on the left, but
-not `x && true`: there the left side is `x`, and Lean does not know it. Your result becomes four
+not `x && true`: there the left side is `x`, and Lean does not know it. Faster with the new tactic
+`decide`: it computes a whole statement, `∧` included, until it is `true` or `false`; but only
+without variables, so `cases x` first. Your result becomes four
 lemmas: `Bool.true_and`, `Bool.false_and`, `Bool.true_or`, `Bool.false_or`.
 :::
 
 :::proofde
 Vier Aussagen, verbunden mit `∧`: `constructor` trennt die erste ab. `&&` ist durch Fälle seiner *linken* Seite definiert: `true && b`
 ist `b`, `false && b` ist `false`; `||` ebenso. Also rechnet `rfl` `true && x` aus, mit `true` links,
-aber nicht `x && true`: Dort ist die linke Seite `x`, und Lean kennt es nicht. Dein Ergebnis wird zu
+aber nicht `x && true`: Dort ist die linke Seite `x`, und Lean kennt es nicht. Schneller mit der neuen
+Taktik `decide`: Sie rechnet eine ganze Aussage aus, `∧` eingeschlossen, bis sie `true` oder `false`
+ist; aber nur ohne Variablen, also erst `cases x`. Dein Ergebnis wird zu
 vier Lemmas: `Bool.true_and`, `Bool.false_and`, `Bool.true_or`, `Bool.false_or`.
 :::
 :::solution
@@ -519,6 +523,11 @@ cases x <;> rfl
 constructor
 cases x <;> rfl
 cases x <;> rfl
+```
+:::
+:::solution
+```
+cases x <;> decide
 ```
 :::
 :::::
@@ -569,7 +578,7 @@ rw [Bool.cond_true]
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) : (b == b) = ⟦true ‖ true, false, b⟧ ∧ (b == true) = ⟦b ‖ b, !b, true⟧ ∧ (true == b) = ⟦b ‖ b, !b, true⟧ ∧ (false == b) = ⟦!b ‖ !b, b, false⟧") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq") (context := "Lean/WorldBool.lean") (group := "bool") (new := "and_intros") (uses := "<;>, and_intros, cases, constructor, rfl")
+:::::leanonly (proof := "(b : Bool) : (b == b) = ⟦true ‖ true, false, b⟧ ∧ (b == true) = ⟦b ‖ b, !b, true⟧ ∧ (true == b) = ⟦b ‖ b, !b, true⟧ ∧ (false == b) = ⟦!b ‖ !b, b, false⟧") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, constructor, decide, rfl")
 ::::hint (anchor := "word:b == b")
 :::en
 `a == b` compares `a` and `b` and gives `true` or `false`.
@@ -594,15 +603,13 @@ vorne, wo der Test `b` umdreht.
 
 :::proofen
 `==` on `Bool` is defined by cases, as `&&` and `||`: two cases for `b`, and in each Lean computes
-both sides. Four parts joined by `∧`: instead of `constructor` three times, the new tactic
-`and_intros` splits them all at once. Your result becomes four lemmas: `beq_self_eq_true`, `beq_true`, `Bool.true_beq`,
+both sides. Your result becomes four lemmas: `beq_self_eq_true`, `beq_true`, `Bool.true_beq`,
 `Bool.false_beq`.
 :::
 
 :::proofde
 `==` ist auf `Bool` durch Fälle definiert, wie `&&` und `||`: zwei Fälle für `b`, und in jedem rechnet
-Lean beide Seiten aus. Vier Teile, verbunden mit `∧`: Statt dreimal `constructor` teilt die neue
-Taktik `and_intros` sie alle auf einmal. Dein Ergebnis wird zu vier Lemmas: `beq_self_eq_true`, `beq_true`,
+Lean beide Seiten aus. Dein Ergebnis wird zu vier Lemmas: `beq_self_eq_true`, `beq_true`,
 `Bool.true_beq`, `Bool.false_beq`.
 :::
 :::solution
@@ -618,12 +625,7 @@ cases b <;> rfl
 :::
 :::solution
 ```
-and_intros <;> cases b <;> rfl
-```
-:::
-:::solution
-```
-cases b <;> and_intros <;> rfl
+cases b <;> decide
 ```
 :::
 :::::
@@ -693,32 +695,32 @@ rw [tsum_bool, Bool.cond_true, Bool.cond_false]
 :::
 ::::
 
-::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : f (f (f b)) = ⟦f b ‖ b, f b, f (f b)⟧") (lemma := "Bool.apply_apply_apply") (new := "revert, decide") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, decide, revert")
+::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : f (f (f b)) = ⟦f b ‖ b, f b, f (f b)⟧") (lemma := "Bool.apply_apply_apply") (new := "revert") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, decide, revert")
 :::en
 *Three times.* Whatever map `f : Bool → Bool` is: what does it do, applied three times? Check it for
-`not` and for always `true`. In Lean the new tactics `revert` and `decide` check it, in every case at once.
+`not` and for always `true`. In Lean the new tactic `revert` and `decide` check it, in every case at once.
 :::
 
 :::de
 *Dreimal.* Welche Abbildung `f : Bool → Bool` auch immer: Was tut sie, dreimal angewandt? Prüf es
-für `not` und für immer `true`. In Lean prüfen es die neuen Taktiken `revert` und `decide`, in allen Fällen auf einmal.
+für `not` und für immer `true`. In Lean prüfen es die neue Taktik `revert` und `decide`, in allen Fällen auf einmal.
 :::
 
 :::proofen
 No rule says what `f` does, so there is nothing to rewrite. But there are only four maps
-`Bool → Bool`, and with the two values of `b` these are eight cases. Two new tactics: `revert f b`
-takes the variables back into the statement, here `∀ f b, f (f (f b)) = f b`; `decide` reduces a
-statement about finitely many cases until it is `true` or `false`, and so checks every case. (For
-one unknown `f` there is nothing to compute: `decide` alone does not work.) Your result is unlocked
+`Bool → Bool`, and with the two values of `b` these are eight cases. The new tactic `revert f b`
+takes the variables back into the statement, here `∀ f b, f (f (f b)) = f b`; then there is no
+variable left, and `decide` checks the statement about finitely many cases, every case. (For one
+unknown `f` there is nothing to compute: `decide` alone does not work.) Your result is unlocked
 as `Bool.apply_apply_apply`.
 :::
 
 :::proofde
 Keine Regel sagt, was `f` tut; es gibt also nichts umzuschreiben. Aber es gibt nur vier Abbildungen
-`Bool → Bool`, und mit den zwei Werten von `b` sind das acht Fälle. Zwei neue Taktiken: `revert f b`
-nimmt die Variablen zurück in die Aussage, hier `∀ f b, f (f (f b)) = f b`; `decide` reduziert eine
-Aussage über endlich viele Fälle, bis sie `true` oder `false` ist, und prüft so jeden Fall. (Für ein
-unbekanntes `f` gibt es nichts auszurechnen: `decide` allein geht nicht.) Dein Ergebnis wird als
+`Bool → Bool`, und mit den zwei Werten von `b` sind das acht Fälle. Die neue Taktik `revert f b`
+nimmt die Variablen zurück in die Aussage, hier `∀ f b, f (f (f b)) = f b`; dann ist keine Variable
+mehr übrig, und `decide` prüft die Aussage über endlich viele Fälle, jeden Fall. (Für ein unbekanntes
+`f` gibt es nichts auszurechnen: `decide` allein geht nicht.) Dein Ergebnis wird als
 `Bool.apply_apply_apply` freigeschaltet.
 :::
 :::solution

@@ -4085,7 +4085,7 @@
     }
   // LEAN_SIGS end
   // the tactics kept in every world, once earned (the others only in the worlds that use them)
-  const TACTICS_KEPT = new Set(['rfl', 'exact', 'rw', 'cases', 'ring'])
+  const TACTICS_KEPT = new Set(['rfl', 'exact', 'rw', 'cases', 'ring', 'decide'])
   const INVENTORY = [
     { name: 'rw', kind: 'tactic', insert: 'rw []', sig: 'rw [h]   rw [← h]   rw [h₁, h₂]',
       en: 'Rewrites the goal with the equation h: its left side becomes its right side (with ←, the other way round). Closes the goal when it then reads a = a. It does not rewrite under bound names (fun x => …, a do block): there, simp_rw (the rules in the order given) or simp only (in any order).',
@@ -4218,8 +4218,6 @@
     // world 0 only
     { name: 'constructor', kind: 'tactic', insert: 'constructor', sig: 'constructor',
       en: 'For a goal A ∧ B: the two goals A and B, one after the other.', de: 'Für ein Ziel A ∧ B: die zwei Ziele A und B, eines nach dem anderen.' },
-    { name: 'and_intros', kind: 'tactic', insert: 'and_intros', sig: 'and_intros',
-      en: 'For a goal A ∧ B ∧ C ∧ …: all the parts at once, as goals one after the other.', de: 'Für ein Ziel A ∧ B ∧ C ∧ …: alle Teile auf einmal, als Ziele eines nach dem anderen.' },
     { name: 'exists', kind: 'tactic', insert: 'exists ', sig: 'exists a',
       en: 'For a goal ∃ x, P x: names the x, and leaves P a.', de: 'Für ein Ziel ∃ x, P x: nennt das x und lässt P a übrig.' },
     { name: 'intro', kind: 'tactic', insert: 'intro h', sig: 'intro h',
