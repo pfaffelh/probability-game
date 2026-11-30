@@ -853,6 +853,19 @@
       for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
       localStorage.setItem('pg:moved:2026-11-30c', '1')
     }
+    if (!localStorage.getItem('pg:moved:2026-12-01a')) {
+      // [0, 1]: 5 now proves mass_mul_real (its progress is dropped), a new 7 (ofReal_eq_mass): 7 and later move down
+      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const i = Number(m[2]); if (i < 4 || i === 5) continue
+        moved.push([k, i === 4 ? null : `pg:${m[1]}Unit-Interval/:${i + 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-12-01a', '1')
+    }
   } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
@@ -3833,6 +3846,8 @@
   // solution uses)
   const TRAINING_WORLDS = new Set(['ProbGame.Worlds.ENNReal', 'ProbGame.Worlds.RealNumbers', 'ProbGame.Worlds.UnitInterval'])
   const TRAINING_STRICT = new Set(['ProbGame.Worlds.ENNReal'])
+  // the worlds where a proof is normalised after each line (Proof.toLean)
+  const NORM_WORLDS = new Set(['ProbGame.Worlds.UnitInterval', 'ProbGame.Worlds.Bind', 'ProbGame.Worlds.Uniform'])
   const SIMP_ITEMS = ['coin_true', 'coin_false', 'pure_true', 'pure_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
     'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_pure', 'pure_bind', 'Bool.and_not_self',
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
@@ -4134,6 +4149,7 @@
     "mass_finite": "theorem mass_finite (p : I) : (↑p : ℝ≥0∞) ≠ ∞",
     "mass_eq_ofReal": "theorem mass_eq_ofReal (p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (↑p : ℝ)",
     "mass_mul_real": "theorem mass_mul_real (p q : I) : (↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))",
+    "ofReal_eq_mass": "theorem ofReal_eq_mass {x : ℝ} {p : I} (h : x = (↑p : ℝ)) : ENNReal.ofReal x = (↑p : ℝ≥0∞)",
     "ENNReal.ofReal_add": "theorem ENNReal.ofReal_add {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : ENNReal.ofReal (p + q) = ENNReal.ofReal p + ENNReal.ofReal q",
     "real_mul_nonneg": "theorem real_mul_nonneg (p q : I) : 0 ≤ (↑p : ℝ) * (↑q : ℝ)",
     "symm_real": "theorem symm_real (p : I) : (↑(σ p) : ℝ) = 1 - (↑p : ℝ)",
@@ -4441,7 +4457,8 @@
     { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ inward, from a cast of a computation to a computation with casts: (↑(p * q) : ℝ≥0∞) (compute in I, then make a mass) becomes ↑p * ↑q (make masses, then compute in ℝ≥0∞); (↑(n + 1) : ℝ) becomes ↑n + 1. Afterwards the rules of the target type apply.', de: 'Schiebt die Pfeile ↑ nach innen, vom Cast einer Rechnung zur Rechnung mit Casts: (↑(p * q) : ℝ≥0∞) (in I rechnen, dann zur Masse machen) wird zu ↑p * ↑q (zu Massen machen, dann in ℝ≥0∞ rechnen); (↑(n + 1) : ℝ) wird zu ↑n + 1. Danach greifen die Regeln des Zieltyps.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
     { name: 'mass_eq_ofReal', kind: 'lemma', sig: '(↑p : ℝ≥0∞) = ENNReal.ofReal (↑p : ℝ)', en: 'Proved by you in [0, 1], by rfl: the mass of p is its real number, made a mass by ENNReal.ofReal.', de: 'Von dir bewiesen in „[0, 1]“, mit rfl: Die Masse von p ist seine reelle Zahl, mit ENNReal.ofReal zur Masse gemacht.' },
-    { name: 'mass_mul_real', kind: 'rule', sig: '(↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))', en: 'Left: two masses, multiplied in ℝ≥0∞. Right: the two real numbers, multiplied in ℝ, and the product made a mass by ENNReal.ofReal. Both are the same.', de: 'Links: zwei Massen, multipliziert in ℝ≥0∞. Rechts: die zwei reellen Zahlen, multipliziert in ℝ, und das Produkt mit ENNReal.ofReal zur Masse gemacht. Beides ist dasselbe.' },
+    { name: 'mass_mul_real', kind: 'lemma', sig: '(↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))', en: 'Proved by you in [0, 1]. Left: two masses, multiplied in ℝ≥0∞. Right: the two real numbers, multiplied in ℝ, and the product made a mass by ENNReal.ofReal. Both are the same.', de: 'Von dir bewiesen in „[0, 1]“. Links: zwei Massen, multipliziert in ℝ≥0∞. Rechts: die zwei reellen Zahlen, multipliziert in ℝ, und das Produkt mit ENNReal.ofReal zur Masse gemacht. Beides ist dasselbe.' },
+    { name: 'ofReal_eq_mass', kind: 'lemma', sig: '(h : x = (↑p : ℝ)) : ENNReal.ofReal x = (↑p : ℝ≥0∞)', en: 'Proved by you in [0, 1]: back from ℝ to a mass. apply ofReal_eq_mass turns the goal ENNReal.ofReal x = ↑p into x = ↑p, in ℝ.', de: 'Von dir bewiesen in „[0, 1]“: zurück von ℝ zu einer Masse. apply ofReal_eq_mass macht aus dem Ziel ENNReal.ofReal x = ↑p das Ziel x = ↑p, in ℝ.' },
     { name: 'ENNReal.ofReal_add', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b', en: 'A sum through ofReal, when both are ≥ 0.', de: 'Eine Summe durch ofReal, wenn beide ≥ 0 sind.' },
     { name: 'real_mul_nonneg', kind: 'rule', sig: '0 ≤ (↑p : ℝ) * (↑q : ℝ)', en: 'A product of numbers in [0, 1] is ≥ 0.', de: 'Ein Produkt von Zahlen aus [0, 1] ist ≥ 0.' },
     { name: 'symm_real', kind: 'lemma', sig: '(↑(σ p) : ℝ) = 1 - ↑p', en: 'Proved by you in [0, 1]: σ p is 1 - p, as real numbers, by definition.', de: 'Von dir bewiesen in „[0, 1]“: σ p ist 1 - p, als reelle Zahlen, nach Definition.' },
@@ -4737,7 +4754,15 @@
     // the rules of the game's simp in this level (see SIMP_ITEMS)
     simpRules() { return simpRulesOf(this.inventory, this.newHere) }
     // a line as Lean gets it: the game's simp as simp only with its rules
-    toLean(line) { return simpToLean(line, this.simpRules()) }
+    // (in the worlds where ℝ and ℝ≥0∞ meet, the game normalises after each line: `ENNReal.ofReal ↑p` is
+    // written back as the mass `↑p`, one form for one mass; `-norm` in `uses` switches it off)
+    get normalises() { return NORM_WORLDS.has(this.world) && !this.without.has('norm') }
+    toLean(line) {
+      const l = simpToLean(line, this.simpRules())
+      if (!this.normalises || !l.trim()) return l
+      const m = /^(\s*(?:·\s*)?)(.*)$/.exec(l)
+      return `${m[1]}(${m[2]}) <;> try (repeat rw [← mass_eq_ofReal])`
+    }
     // Lean on the proof `lines`: on success they become the proof, else the error is shown
     async check(lines, quiet = false) {
       const sent = lines.map(l => this.toLean(l)).join('\n')

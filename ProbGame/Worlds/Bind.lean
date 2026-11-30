@@ -1110,7 +1110,7 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, mass_mul_real, ENNReal.ofReal_add, real_mul_nonneg, symm_real, mass_eq_ofReal, balance, eq_coin, apply, congr, exact, linarith, rw, simp")
+::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, mass_mul_real, ENNReal.ofReal_add, real_mul_nonneg, symm_real, ofReal_eq_mass, balance, eq_coin, apply, exact, linarith, rw, simp")
 :::en
 *A balance that stays.* The same question, the hypothesis now a balance in `ℝ`: what flows from
 `false` to `true`, $`(1 - p) r`, is what flows back, $`p (1 - q)`. Then `coin p` stays.
@@ -1125,21 +1125,21 @@ bleibt `coin p`.
 :::proofen
 As in the level before, up to the mass at `true`. Then to `ℝ`, with your lemmas from *\[0,
 1\]*: products (`mass_mul_real`), the sum (`ENNReal.ofReal_add`), `σ p` as `1 - p`
-(`symm_real`), and `balance` from the level before, or `linarith` with `h`.
+(`symm_real`), back with `ofReal_eq_mass`, and `balance` from the level before, or `linarith` with `h`.
 :::
 
 :::proofde
 Wie im Level davor, bis zur Masse bei `true`. Dann nach `ℝ`, mit deinen Lemmas aus *\[0,
 1\]*: Produkte (`mass_mul_real`), die Summe (`ENNReal.ofReal_add`), `σ p` als `1 - p`
-(`symm_real`), und `balance` aus dem Level davor, oder `linarith` mit `h`.
+(`symm_real`), zurück mit `ofReal_eq_mass`, und `balance` aus dem Level davor, oder `linarith` mit `h`.
 :::
 :::solution
 ```
 apply bool_ext
 rw [bind_true]
 simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, mass_eq_ofReal]
-congr
+rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real]
+apply ofReal_eq_mass
 apply balance
 exact h
 ```
@@ -1149,8 +1149,8 @@ exact h
 apply bool_ext
 rw [bind_true]
 simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, mass_eq_ofReal]
-congr
+rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real]
+apply ofReal_eq_mass
 linarith
 ```
 :::
@@ -1159,8 +1159,8 @@ linarith
 apply eq_coin
 rw [bind_true]
 simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, mass_eq_ofReal]
-congr
+rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real]
+apply ofReal_eq_mass
 apply balance
 exact h
 ```
@@ -1170,7 +1170,7 @@ exact h
 apply bool_ext
 rw [bind_true]
 simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, balance h, mass_eq_ofReal]
+rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, balance h]
 ```
 :::
 ::::

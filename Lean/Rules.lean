@@ -608,6 +608,10 @@ theorem prob_unused {β : Type} (μ : DiscreteMeasure Bool) [h : Prob μ] (ν : 
 
 theorem mass_eq_ofReal (p : I) : (↑p : ENNReal) = ENNReal.ofReal (p : ℝ) := rfl
 
+/-- [0, 1]: back from a real number to a mass. -/
+theorem ofReal_eq_mass {x : ℝ} {p : I} (h : x = p) : ENNReal.ofReal x = ↑p := by
+  subst h; rfl
+
 theorem mass_mul_real (p q : I) : (↑p : ENNReal) * ↑q = ENNReal.ofReal ((p : ℝ) * q) :=
   (ENNReal.ofReal_mul p.2.1).symm
 

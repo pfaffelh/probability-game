@@ -146,7 +146,7 @@ rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ) ∧ ((σ p : I) : ℝ) = 1 - p") (lemma := "mass_eq_ofReal, symm_real") (uses := "<;>, constructor, rfl")
+:::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ) ∧ ((σ p : I) : ℝ) = 1 - p") (lemma := "mass_eq_ofReal, symm_real") (uses := "<;>, constructor, rfl, -norm")
 ::::hint (anchor := "word:σ p")
 :::en
 `σ p` is $`1 - p`, but of type `I`: the real number `1 - (↑p : ℝ)` with the proof that it lies in $`[0, 1]`
@@ -158,6 +158,21 @@ again.
 $`[0, 1]` liegt.
 :::
 ::::
+
+:::en
+*Two forms, one mass.* `(↑p : ℝ≥0∞)` is defined as `ENNReal.ofReal (↑p : ℝ)`: the same value, so `rfl`
+proves it. `rw` does not see that; it looks for the written form. So from the next level on, the game
+writes `ENNReal.ofReal (↑p : ℝ)` after each line as `(↑p : ℝ≥0∞)` again: one form for one mass.
+`ENNReal.ofReal` stays only in front of a computation in `ℝ`, such as `ENNReal.ofReal (↑p * ↑q)`.
+:::
+
+:::de
+*Zwei Schreibweisen, eine Masse.* `(↑p : ℝ≥0∞)` ist als `ENNReal.ofReal (↑p : ℝ)` definiert: derselbe
+Wert, deshalb beweist `rfl` es. `rw` sieht das nicht; es sucht die geschriebene Form. Deshalb schreibt
+das Spiel ab dem nächsten Level nach jeder Zeile `ENNReal.ofReal (↑p : ℝ)` wieder als `(↑p : ℝ≥0∞)`:
+eine Schreibweise für eine Masse. `ENNReal.ofReal` bleibt nur vor einer Rechnung in `ℝ` stehen, etwa
+`ENNReal.ofReal (↑p * ↑q)`.
+:::
 :::solution
 ```
 constructor
@@ -221,7 +236,7 @@ exact p.2.2
 :::
 ::::
 
-::::leanonly (proof := "(p q : I) : (↑p * ↑q : ℝ≥0∞) = ENNReal.ofReal ((p : ℝ) * q)") (new := "mass_mul_real") (uses := "mass_mul_real, mass_mul, exact, rfl, rw")
+::::leanonly (proof := "(p q : I) : (↑p * ↑q : ℝ≥0∞) = ENNReal.ofReal ((p : ℝ) * q)") (lemma := "mass_mul_real") (new := "ENNReal.ofReal_mul") (uses := "ENNReal.ofReal_mul, real_nonneg, apply, rw")
 :::en
 *Products.* A product of masses is the mass of the product of the real numbers.
 :::
@@ -231,26 +246,26 @@ exact p.2.2
 :::
 
 :::proofen
-`mass_mul_real : (↑p : ℝ≥0∞) * ↑q = ENNReal.ofReal (p * q)`.
+`ENNReal.ofReal_mul (hp : 0 ≤ a) : ENNReal.ofReal (a * b) = ENNReal.ofReal a * ENNReal.ofReal b` takes
+the product on the right apart; its condition is `real_nonneg p`. After the line the game writes
+`ENNReal.ofReal ↑p` as `↑p` again, and both sides agree. Your result becomes the lemma `mass_mul_real`.
 :::
 
 :::proofde
-`mass_mul_real : (↑p : ℝ≥0∞) * ↑q = ENNReal.ofReal (p * q)`.
+`ENNReal.ofReal_mul (hp : 0 ≤ a) : ENNReal.ofReal (a * b) = ENNReal.ofReal a * ENNReal.ofReal b` nimmt
+das Produkt rechts auseinander; seine Bedingung ist `real_nonneg p`. Nach der Zeile schreibt das Spiel
+`ENNReal.ofReal ↑p` wieder als `↑p`, und beide Seiten stimmen überein. Dein Ergebnis wird das Lemma
+`mass_mul_real`.
 :::
 :::solution
 ```
-rw [mass_mul_real]
+rw [ENNReal.ofReal_mul (real_nonneg p)]
 ```
 :::
 :::solution
 ```
-rw [← mass_mul]
-rfl
-```
-:::
-:::solution
-```
-exact mass_mul_real p q
+rw [ENNReal.ofReal_mul]
+apply real_nonneg
 ```
 :::
 ::::
@@ -295,25 +310,53 @@ rw [ENNReal.ofReal_add] <;> apply real_mul_nonneg
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal, real_le_one, apply, exact, rw")
+::::leanonly (proof := "(x : ℝ) (p : I) (h : x = ↑p) : ENNReal.ofReal x = ↑p") (lemma := "ofReal_eq_mass") (uses := "rw")
 :::en
-*At most one, as a mass.* Write both sides with `ENNReal.ofReal`; then `ENNReal.ofReal_le_ofReal`
-carries `≤` over from `ℝ`.
+*Back to a mass.* A computation in `ℝ` that comes out as the number of `p` is the mass `↑p`.
 :::
 
 :::de
-*Höchstens eins, als Masse.* Schreib beide Seiten mit `ENNReal.ofReal`; dann trägt
-`ENNReal.ofReal_le_ofReal` das `≤` aus `ℝ` herüber.
+*Zurück zur Masse.* Eine Rechnung in `ℝ`, die die Zahl von `p` ergibt, ist die Masse `↑p`.
+:::
+
+:::proofen
+After `rw [h]` the left side is `ENNReal.ofReal ↑p`, and the game writes it as `↑p`. Your result becomes
+the lemma `ofReal_eq_mass`: `apply ofReal_eq_mass` turns a goal `ENNReal.ofReal x = ↑p` into `x = ↑p`, in `ℝ`.
+:::
+
+:::proofde
+Nach `rw [h]` steht links `ENNReal.ofReal ↑p`, und das Spiel schreibt es als `↑p`. Dein Ergebnis wird das
+Lemma `ofReal_eq_mass`: `apply ofReal_eq_mass` macht aus einem Ziel `ENNReal.ofReal x = ↑p` das Ziel
+`x = ↑p`, in `ℝ`.
 :::
 :::solution
 ```
-rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
+rw [h]
+```
+:::
+::::
+
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (uses := "ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal, real_le_one, apply, exact, rw")
+:::en
+*At most one, as a mass.* Write `1` as `ENNReal.ofReal 1` (`ENNReal.ofReal_one`, backwards). `↑p` is
+`ENNReal.ofReal ↑p` by definition, and `exact` and `apply` see through definitions: so
+`ENNReal.ofReal_le_ofReal` carries `≤` over from `ℝ`.
+:::
+
+:::de
+*Höchstens eins, als Masse.* Schreib `1` als `ENNReal.ofReal 1` (`ENNReal.ofReal_one`, rückwärts). `↑p`
+ist nach Definition `ENNReal.ofReal ↑p`, und `exact` und `apply` sehen durch Definitionen hindurch: also
+trägt `ENNReal.ofReal_le_ofReal` das `≤` aus `ℝ` herüber.
+:::
+:::solution
+```
+rw [← ENNReal.ofReal_one]
 exact ENNReal.ofReal_le_ofReal (real_le_one p)
 ```
 :::
 :::solution
 ```
-rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
+rw [← ENNReal.ofReal_one]
 apply ENNReal.ofReal_le_ofReal
 exact real_le_one p
 ```
@@ -344,13 +387,15 @@ exact mass_I_le_one p
 
 ::::leanonly (proof := "(p : I) : (↑(σ p) : ℝ≥0∞) = 1 - ↑p") (lemma := "mass_symm") (uses := "mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, real_nonneg, ENNReal.ofReal_one, rw")
 :::en
-*The rest, as a mass.* `σ p` is $`1 - p` as a real number; through `ENNReal.ofReal` the difference
-goes with `ENNReal.ofReal_sub` from *ℝ*. Its condition: `0 ≤ p`.
+*The rest, as a mass.* `σ p` is $`1 - p` as a real number. Open the mass with `mass_eq_ofReal`, and
+in the same line write `σ p` as `1 - p`; through `ENNReal.ofReal` the difference goes with
+`ENNReal.ofReal_sub` from *ℝ*. Its condition: `0 ≤ p`.
 :::
 
 :::de
-*Der Rest, als Masse.* `σ p` ist $`1 - p` als reelle Zahl; durch `ENNReal.ofReal` geht die Differenz
-mit `ENNReal.ofReal_sub` aus *ℝ*. Seine Bedingung: `0 ≤ p`.
+*Der Rest, als Masse.* `σ p` ist $`1 - p` als reelle Zahl. Öffne die Masse mit `mass_eq_ofReal` und
+schreib in derselben Zeile `σ p` als `1 - p`; durch `ENNReal.ofReal` geht die Differenz mit
+`ENNReal.ofReal_sub` aus *ℝ*. Seine Bedingung: `0 ≤ p`.
 :::
 :::solution
 ```
@@ -361,7 +406,7 @@ rw [mass_eq_ofReal, symm_real, ENNReal.ofReal_sub 1 (real_nonneg p), ENNReal.ofR
 ```
 rw [mass_eq_ofReal, symm_real]
 rw [ENNReal.ofReal_sub 1 (real_nonneg p)]
-rw [ENNReal.ofReal_one, mass_eq_ofReal]
+rw [ENNReal.ofReal_one]
 ```
 :::
 ::::
@@ -433,16 +478,16 @@ rw [mul_comm, ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]
 :::en
 *Boss, part 1: p and its rest.* What this world prepared, together: $`p` and its rest $`1 - p` make
 one. Two ways. In `ℝ≥0∞`: `mass_symm` makes the rest `1 - ↑p`, and adding back what was taken away
-needs `(↑p : ℝ≥0∞) ≤ 1`, `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`. Or in `ℝ`: both
-masses as `ENNReal.ofReal`, the sum inside (its conditions: `real_nonneg`), and there `ring`.
+needs `(↑p : ℝ≥0∞) ≤ 1`, `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`. Or in `ℝ`: in one
+`rw` both masses as `ENNReal.ofReal` and the sum inside (its conditions: `real_nonneg`), then `ring`.
 :::
 
 :::de
 *Endgegner, Teil 1: p und sein Rest.* Was diese Welt vorbereitet hat, zusammen: $`p` und sein Rest
 $`1 - p` ergeben eins. Zwei Wege. In `ℝ≥0∞`: `mass_symm` macht den Rest zu `1 - ↑p`, und das
 Zurück-Addieren des Abgezogenen braucht `(↑p : ℝ≥0∞) ≤ 1`, `add_tsub_cancel_of_le (h : a ≤ b) : a +
-(b - a) = b`. Oder in `ℝ`: beide Massen als `ENNReal.ofReal`, die Summe nach innen (ihre Bedingungen:
-`real_nonneg`), und dort `ring`.
+(b - a) = b`. Oder in `ℝ`: in einem `rw` beide Massen als `ENNReal.ofReal` und die
+Summe nach innen (ihre Bedingungen: `real_nonneg`), dann `ring`.
 :::
 :::solution
 ```
@@ -466,21 +511,22 @@ apply real_nonneg
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_I_le_one, mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_sub, real_nonneg, symm_real, congr, ring, rw, -simp")
+::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_I_le_one, mass_eq_ofReal, ENNReal.ofReal_one, ENNReal.ofReal_sub, real_nonneg, symm_real, ofReal_eq_mass, apply, ring, rw, -simp")
 :::hint (anchor := "none")
 :::
 
 :::en
 *Boss, part 2: the rest of the rest.* One minus the rest is $`p` again. In `ℝ≥0∞`: taking away twice
 needs two conditions, `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`. Or in
-`ℝ`: the difference inside (`ENNReal.ofReal_sub`, its condition `real_nonneg`), and there `ring`.
+`ℝ`: in one `rw` the difference inside (`ENNReal.ofReal_sub`, its condition `real_nonneg`), back with
+`ofReal_eq_mass`, and `ring`.
 :::
 
 :::de
 *Endgegner, Teil 2: der Rest vom Rest.* Eins minus der Rest ist wieder $`p`. In `ℝ≥0∞`: zweimal
 abziehen braucht zwei Bedingungen, `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) =
-a`. Oder in `ℝ`: die Differenz nach innen (`ENNReal.ofReal_sub`, ihre Bedingung `real_nonneg`), und
-dort `ring`.
+a`. Oder in `ℝ`: in einem `rw` die Differenz nach innen (`ENNReal.ofReal_sub`, ihre Bedingung
+`real_nonneg`), zurück mit `ofReal_eq_mass`, und `ring`.
 :::
 :::solution
 ```
@@ -495,8 +541,8 @@ rw [ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
 :::
 :::solution
 ```
-rw [mass_eq_ofReal (σ p), mass_eq_ofReal p, ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (real_nonneg (σ p)), symm_real]
-congr 1
+rw [mass_eq_ofReal (σ p), ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (real_nonneg (σ p)), symm_real]
+apply ofReal_eq_mass
 ring
 ```
 :::
