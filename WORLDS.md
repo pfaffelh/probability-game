@@ -93,7 +93,7 @@ Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_
 `add_tsub_cancel_of_le` / `ENNReal.sub_sub_cancel` with `mass_I_le_one`) or in `ℝ` (`mass_eq_ofReal`,
 `ENNReal.ofReal_add` / `ENNReal.ofReal_sub` with `real_nonneg`, `congr 1`, `ring`). Before it: masses
 of products, `0`, `1` and powers (`push_cast`); by definition (`rfl`): `mass_eq_ofReal ∧ symm_real`;
-the rest of the rest (`symm_twice`); `p.2`: `real_nonneg ∧ real_le_one`; `mass_mul_real`; sums with
+the rest of the rest (`symm_twice`, by `Subtype.ext` in ℝ); `p.2`: `real_nonneg ∧ real_le_one`; `mass_mul_real`; sums with
 `ENNReal.ofReal_add` and its conditions (for `coin_stays`); `mass_I_le_one`
 (`ENNReal.ofReal_le_ofReal`); `mass_finite` (`ne_top_of_le_one`); `mass_symm` (`ENNReal.ofReal_sub`);
 `eq_symm_of_add` (`ENNReal.add_sub_cancel_right`); `mass_mul_div` (`mass_ne_zero`); taking back with a

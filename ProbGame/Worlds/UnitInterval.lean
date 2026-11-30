@@ -172,22 +172,25 @@ constructor <;> rfl
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : ↑(σ (σ p)) * ↑(1 : I) = (↑p : ℝ≥0∞)") (new := "symm_twice") (uses := "symm_twice, mass_one, mul_one, one_mul, rw")
+::::leanonly (proof := "(p : I) : σ (σ p) = p") (lemma := "symm_twice") (new := "Subtype.ext") (uses := "Subtype.ext, symm_real, apply, ring, rw")
 :::en
-*The rest of the rest.* The rest of `σ p` to one is `p` again: `symm_twice : σ (σ p) = p`.
+*The rest of the rest.* The rest of `σ p` to one is `p` again: `σ (σ p) = p`. Both sides are numbers
+of `I`, and two numbers of `I` are equal when their real numbers are:
+`Subtype.ext : (↑a : ℝ) = ↑b → a = b`. After `apply Subtype.ext` the goal is in `ℝ`, where `symm_real`
+and `ring` compute. Your result becomes the lemma `symm_twice`.
 :::
 
 :::de
-*Der Rest vom Rest.* Der Rest von `σ p` bis eins ist wieder `p`: `symm_twice : σ (σ p) = p`.
+*Der Rest vom Rest.* Der Rest von `σ p` bis eins ist wieder `p`: `σ (σ p) = p`. Beide Seiten sind
+Zahlen in `I`, und zwei Zahlen in `I` sind gleich, wenn ihre reellen Zahlen gleich sind:
+`Subtype.ext : (↑a : ℝ) = ↑b → a = b`. Nach `apply Subtype.ext` steht das Ziel in `ℝ`, wo `symm_real`
+und `ring` rechnen. Dein Ergebnis wird zum Lemma `symm_twice`.
 :::
 :::solution
 ```
-rw [symm_twice, mass_one, mul_one]
-```
-:::
-:::solution
-```
-rw [mass_one, mul_one, symm_twice]
+apply Subtype.ext
+rw [symm_real, symm_real]
+ring
 ```
 :::
 ::::

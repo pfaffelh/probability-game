@@ -835,6 +835,11 @@
       for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
       localStorage.setItem('pg:moved:2026-11-30a', '1')
     }
+    if (!localStorage.getItem('pg:moved:2026-11-30b')) {
+      // [0, 1] 3 now proves symm_twice: progress on the old level 3 is dropped
+      for (const k of Object.keys(localStorage)) if (/^pg:\/[^/]+\/Unit-Interval\/:2(:.*)?$/.test(k)) localStorage.removeItem(k)
+      localStorage.setItem('pg:moved:2026-11-30b', '1')
+    }
   } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
@@ -4102,6 +4107,7 @@
     "geom_memoryless": "theorem geom_memoryless (p : I) (k m : ℕ) : (geom p) (k + m) = (↑(σ p) : ℝ≥0∞) ^ k * (geom p) m",
     "bind_comm": "theorem bind_comm {α β γ : Type} (μ : DiscreteMeasure α) (ν : DiscreteMeasure β) (f : α → β → DiscreteMeasure γ) : (do let x ← μ; let y ← ν; f x y) = do let y ← ν; let x ← μ; f x y",
     "symm_twice": "theorem symm_twice (p : I) : σ (σ p) = p",
+    "Subtype.ext": "theorem Subtype.ext {α : Sort u} {p : α → Prop} {a1 a2 : { x // p x }} : (↑a1 : α) = (↑a2 : α) → a1 = a2",
     "Nat.choose_symm_add": "theorem Nat.choose_symm_add {a b : ℕ} : (a + b).choose a = (a + b).choose b",
     "mul_assoc": "theorem mul_assoc {G : Type u_1} [Semigroup G] (a b c : G) : a * b * c = a * (b * c)",
     "ENNReal.tsum_geometric": "theorem ENNReal.tsum_geometric (r : ℝ≥0∞) : ∑' (n : ℕ), r ^ n = (1 - r)⁻¹",
@@ -4404,7 +4410,8 @@
     { name: 'geom_formula', kind: 'lemma', sig: 'geom p k = (↑(σ p) : ℝ≥0∞) ^ k * ↑p', en: 'Proved by you in Geometric: the masses of the geometric distribution.', de: 'Von dir bewiesen in „Geometrisch“: die Massen der geometrischen Verteilung.' },
     { name: 'geom_memoryless', kind: 'lemma', sig: 'geom p (k + m) = (↑(σ p) : ℝ≥0∞) ^ k * geom p m', en: 'Proved by you in Geometric: without memory.', de: 'Von dir bewiesen in „Geometrisch“: ohne Gedächtnis.' },
     { name: 'bind_comm', kind: 'rule', sig: '(do let x ← μ; let y ← ν; f x y) = (do let y ← ν; let x ← μ; f x y)', en: 'Two independent draws, in the other order.', de: 'Zwei unabhängige Ziehungen, in der anderen Reihenfolge.' },
-    { name: 'symm_twice', kind: 'rule', sig: 'σ (σ p) = p', en: '1 - (1 - p) = p.', de: '1 - (1 - p) = p.' },
+    { name: 'symm_twice', kind: 'lemma', sig: 'σ (σ p) = p', en: 'Proved by you in [0, 1]: the rest of the rest, 1 - (1 - p) = p.', de: 'Von dir bewiesen in „[0, 1]“: der Rest vom Rest, 1 - (1 - p) = p.' },
+    { name: 'Subtype.ext', kind: 'rule', insert: 'Subtype.ext', sig: '(↑a : ℝ) = ↑b → a = b', en: 'Two numbers a, b of I are equal when their real numbers are: after apply Subtype.ext the goal is (↑a : ℝ) = ↑b.', de: 'Zwei Zahlen a, b in I sind gleich, wenn ihre reellen Zahlen gleich sind: Nach apply Subtype.ext ist das Ziel (↑a : ℝ) = ↑b.' },
     { name: 'Nat.choose_symm_add', kind: 'rule', sig: '(m + k).choose m = (m + k).choose k', en: 'Choosing m of m + k is leaving out k.', de: 'm aus m + k wählen heißt k weglassen.' },
     { name: "pow_succ'", kind: 'rule', sig: 'a ^ (n + 1) = a * a ^ n', en: 'One factor more, at the front.', de: 'Ein Faktor mehr, vorne.' },
     { name: 'mul_assoc', kind: 'rule', sig: 'a * b * c = a * (b * c)', en: 'Brackets in a product.', de: 'Klammern in einem Produkt.' },
