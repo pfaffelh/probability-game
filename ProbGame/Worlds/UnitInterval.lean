@@ -81,11 +81,11 @@ einmal an, um sie wieder auszublenden.
 
 ::::hint (anchor := "item:push_cast")
 :::en
-`push_cast` moves the arrows `↑` inward.
+`push_cast` turns `↑(p * q)` into `↑p * ↑q`: first each number a mass, then compute.
 :::
 
 :::de
-`push_cast` schiebt die Pfeile `↑` nach innen.
+`push_cast` macht aus `↑(p * q)` das Produkt `↑p * ↑q`: erst jede Zahl eine Masse, dann rechnen.
 :::
 ::::
 
@@ -116,11 +116,22 @@ Wahrscheinlichkeiten ist wieder eine: `p * q` liegt in `I`. Als Massen: `mass_mu
 :::
 
 :::proofen
-The new tactic `push_cast` moves the arrows `↑` inward with these four rules, all at once.
+*`push_cast`.* `(↑(p * q) : ℝ≥0∞)` first computes `p * q` in `I` and then makes the result a mass;
+`(↑p * ↑q : ℝ≥0∞)` first makes `p` and `q` masses and then multiplies in `ℝ≥0∞`. By `mass_mul` both
+are the same. The new tactic `push_cast` rewrites the first form into the second, at every arrow
+and with the four rules at once: the arrow moves inward, onto the single letters. Here
+`↑(p ^ 2 * q)` becomes `↑p ^ 2 * ↑q`, `↑(0 : I)` becomes `0` and `↑(1 : I)` becomes `1`. After that
+the rules of `ℝ≥0∞` such as `add_zero` and `mul_comm` apply; they do not look inside an arrow.
 :::
 
 :::proofde
-Die neue Taktik `push_cast` schiebt die Pfeile `↑` mit diesen vier Regeln nach innen, alle auf einmal.
+*`push_cast`.* `(↑(p * q) : ℝ≥0∞)` rechnet erst `p * q` in `I` aus und macht das Ergebnis dann zu
+einer Masse; `(↑p * ↑q : ℝ≥0∞)` macht erst `p` und `q` zu Massen und multipliziert dann in `ℝ≥0∞`.
+Nach `mass_mul` ist beides dasselbe. Die neue Taktik `push_cast` schreibt die erste Form in die
+zweite um, an jedem Pfeil und mit den vier Regeln auf einmal: Der Pfeil wandert nach innen, auf die
+einzelnen Buchstaben. Hier wird `↑(p ^ 2 * q)` zu `↑p ^ 2 * ↑q`, `↑(0 : I)` zu `0` und `↑(1 : I)`
+zu `1`. Danach greifen die Regeln von `ℝ≥0∞` wie `add_zero` und `mul_comm`; in einen Pfeil
+hinein schauen sie nicht.
 :::
 :::solution
 ```
