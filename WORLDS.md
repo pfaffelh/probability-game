@@ -86,7 +86,7 @@ true of each output by the choice μ true, μ false, 1, 0 (the one at false foll
 `map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
-## 4b. [0, 1] (Unit-Interval, 14 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
+## 4b. [0, 1] (Unit-Interval, 13 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
 
 **Goal.** Everything leads up to the boss, in two levels at the end: `(↑p + ↑(σ p) : ℝ≥0∞) = 1`
 (`add_symm_eq_one`) and `1 - ↑(σ p) = ↑p` (`one_sub_symm`), each in `ℝ≥0∞` (`mass_symm`, then
@@ -96,9 +96,8 @@ of products, `0`, `1` and powers (`push_cast`); by definition (`rfl`): `mass_eq_
 the rest of the rest (`symm_twice`, by `Subtype.ext` in ℝ); `p.2`: `real_nonneg ∧ real_le_one`; `mass_mul_real`; sums with
 `ENNReal.ofReal_add` and its conditions (for `coin_stays`); `mass_I_le_one`
 (`ENNReal.ofReal_le_ofReal`); `mass_finite` (`ne_top_of_le_one`); `mass_symm` (`ENNReal.ofReal_sub`);
-`eq_symm_of_add` (`ENNReal.add_sub_cancel_right`); `mass_mul_div` (`mass_ne_zero`); taking back with a
-condition (`ENNReal.add_sub_cancel_left`, `mass_finite`). Given rules:
-`mass_*`, `symm_twice`, `real_mul_nonneg`, `mass_ne_zero`.
+`eq_symm_of_add` (`ENNReal.add_sub_cancel_right`); `mass_mul_div` (`mass_ne_zero`). Given rules:
+`mass_*`, `Subtype.ext`, `real_mul_nonneg`, `mass_ne_zero`.
 
 ## 5. Coins (17 levels)
 

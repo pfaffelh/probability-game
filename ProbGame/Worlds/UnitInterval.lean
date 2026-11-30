@@ -426,28 +426,6 @@ rw [mul_comm, ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (b : ℝ≥0∞) : (↑p + b) * ↑(1 : I) - ↑p = 0 + b") (uses := "mass_one, mul_one, ENNReal.add_sub_cancel_left, mass_finite, zero_add, one_mul, add_zero, mul_zero, rw")
-
-:::en
-*Taking back, with a condition.* What was added can be taken away again, if it is finite; the boss of this world will need such conditions.
-:::
-
-:::de
-*Zurücknehmen, mit einer Bedingung.* Was addiert wurde, kann man wieder abziehen, wenn es endlich ist; der Endgegner dieser Welt braucht solche Bedingungen.
-:::
-:::solution
-```
-rw [mass_one, mul_one, ENNReal.add_sub_cancel_left (mass_finite p), zero_add]
-```
-:::
-:::solution
-```
-rw [zero_add, mass_one, mul_one]
-rw [ENNReal.add_sub_cancel_left (mass_finite p)]
-```
-:::
-::::
-
 ::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, mass_eq_ofReal, ENNReal.ofReal_add, symm_real, ENNReal.ofReal_one, real_nonneg, apply, congr, ring, rw, -simp")
 :::hint (anchor := "none")
 :::

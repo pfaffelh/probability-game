@@ -840,6 +840,19 @@
       for (const k of Object.keys(localStorage)) if (/^pg:\/[^/]+\/Unit-Interval\/:2(:.*)?$/.test(k)) localStorage.removeItem(k)
       localStorage.setItem('pg:moved:2026-11-30b', '1')
     }
+    if (!localStorage.getItem('pg:moved:2026-11-30c')) {
+      // [0, 1] 12 (taking back with a condition) removed: 12 is dropped, 13 and 14 move up
+      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const i = Number(m[2]); if (i < 11) continue
+        moved.push([k, i === 11 ? null : `pg:${m[1]}Unit-Interval/:${i - 1}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-11-30c', '1')
+    }
   } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
