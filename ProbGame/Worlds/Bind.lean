@@ -1123,14 +1123,14 @@ bleibt `coin p`.
 :::
 
 :::proofen
-As in the level before, up to the mass at `true`. Then to `ℝ`, with your lemmas from *Real
-Numbers*: products (`mass_mul_real`), the sum (`ENNReal.ofReal_add`), `σ p` as `1 - p`
+As in the level before, up to the mass at `true`. Then to `ℝ`, with your lemmas from *\[0,
+1\]*: products (`mass_mul_real`), the sum (`ENNReal.ofReal_add`), `σ p` as `1 - p`
 (`symm_real`), and `balance` from the level before, or `linarith` with `h`.
 :::
 
 :::proofde
-Wie im Level davor, bis zur Masse bei `true`. Dann nach `ℝ`, mit deinen Lemmas aus *Reelle
-Zahlen*: Produkte (`mass_mul_real`), die Summe (`ENNReal.ofReal_add`), `σ p` als `1 - p`
+Wie im Level davor, bis zur Masse bei `true`. Dann nach `ℝ`, mit deinen Lemmas aus *\[0,
+1\]*: Produkte (`mass_mul_real`), die Summe (`ENNReal.ofReal_add`), `σ p` als `1 - p`
 (`symm_real`), und `balance` aus dem Level davor, oder `linarith` mit `h`.
 :::
 :::solution
