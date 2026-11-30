@@ -38,6 +38,10 @@ fi
 
 git -C $L/journal pull -q --ff-only
 (cd $L/journal && lake exe cache get >/dev/null && lake build Journal.Notes.DiscreteMeasure.Thinning)
+# the REPL at the tag of the journal's Lean version (when the REPL has one), built with that toolchain
+v=$(sed 's/.*://' $L/journal/lean-toolchain)
+git -C $L/repl fetch -q --tags origin || true
+if git -C $L/repl rev-parse -q --verify "refs/tags/$v" >/dev/null; then git -C $L/repl checkout -q -f "$v"; fi
 cp $L/journal/lean-toolchain $L/repl/lean-toolchain && (cd $L/repl && lake build)
 $L/probability-game/server/build-sites.sh $L/sites show main monad
 cp $L/sites/allowed.txt $L/allowed.txt
