@@ -373,7 +373,7 @@ apply ne_top_of_le_ne_top ENNReal.one_ne_top h
 :::
 ::::
 
-::::leanonly (proof := "(a b c : ℝ≥0∞) (h : a ≤ 1) : b ≤ (c + (b + a)) * 1 - a + 0 * c") (uses := "mul_one, zero_mul, add_zero, add_assoc, ENNReal.add_sub_cancel_right, ne_top_of_le_one, add_comm, le_self_add, one_mul, zero_add, add_right_comm, exact, rw")
+::::leanonly (proof := "(a b c : ℝ≥0∞) (h : a ≤ 1) : b ≤ (c + (b + a)) * 1 - a + 0 * c") (uses := "mul_one, zero_mul, add_zero, add_assoc, ENNReal.add_sub_cancel_right, ne_top_of_le_one, add_comm, le_self_add, one_mul, zero_add, add_right_comm, apply, exact, rw")
 :::hint (anchor := "none")
 :::
 
@@ -384,6 +384,16 @@ apply ne_top_of_le_ne_top ENNReal.one_ne_top h
 :::de
 *Endgegner.* Rechnen, zurücknehmen, höchstens: die Regeln dieser Welt zusammen. Was darf man hier
 zurücknehmen?
+:::
+
+:::proofen
+*Only tapping.* A rule with a condition goes into `rw` without its argument too: then Lean asks
+for the condition afterwards, as a goal of its own.
+:::
+
+:::proofde
+*Nur antippen.* Eine Regel mit Bedingung geht auch ohne ihr Argument in `rw`: Dann fragt Lean die
+Bedingung danach ab, als eigenes Ziel.
 :::
 :::solution
 ```
@@ -397,6 +407,15 @@ rw [zero_mul, add_zero, mul_one]
 rw [← add_assoc, add_comm c b]
 rw [ENNReal.add_sub_cancel_right (ne_top_of_le_one a h)]
 exact le_self_add
+```
+:::
+:::solution
+```
+rw [mul_one, zero_mul, add_zero, ← add_assoc, ENNReal.add_sub_cancel_right]
+rw [add_comm]
+exact le_self_add
+apply ne_top_of_le_one
+exact h
 ```
 :::
 ::::
