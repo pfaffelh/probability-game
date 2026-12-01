@@ -258,7 +258,7 @@ simp [binom_succ, binom_zero, bind_assoc]
 
 ::::
 
-::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "toNat, plus") (coins := "p p p") (target := "nat 0:(1-p)^3 1:3p(1-p)^2 2:3p^2(1-p) 3:p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; let z ← coin p; pure (x.toNat + y.toNat + z.toNat)) = binom p 3") (play := "a=toNat; b=toNat; c=toNat; d=plus; e=plus; x>a.0; y>b.0; z>c.0; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "binom_succ, binom_zero, bind_assoc, pure_bind, add_zero, add_assoc, bind_pure, zero_add, add_comm, add_right_comm, congr, ext, rw, simp, simp_rw")
+::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "toNat, plus") (coins := "p p p") (target := "nat 0:(1-p)^3 1:3p(1-p)^2 2:3p^2(1-p) 3:p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; let z ← coin p; pure (x.toNat + y.toNat + z.toNat)) = binom p 3") (play := "a=toNat; b=toNat; c=toNat; d=plus; e=plus; x>a.0; y>b.0; z>c.0; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "binom_succ, binom_zero, bind_assoc, pure_bind, add_zero, add_assoc, bind_pure, zero_add, add_comm, add_right_comm, rw, simp, simp_rw")
 :::en
 *Three coins.* Count the `true`s among three coins. Throw $`n` coins and count how often `true`
 comes up: that is the *binomial distribution* $`B(n, p)`, with
@@ -297,22 +297,36 @@ rw [binom_succ, binom_succ, binom_succ, binom_zero]
 simp [bind_assoc, add_assoc]
 ```
 :::
+::::
+
+::::leanonly (proof := "(x y z : Bool) : decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)") (lemma := "majority_count") (uses := "<;>, cases, rfl")
+:::en
+*The majority, counted.* At least two of three `true`s: counted with `toNat`, or with `&&` and `||`.
+Both give the same, in all eight cases.
+:::
+
+:::de
+*Die Mehrheit, gezählt.* Mindestens zwei von drei `true`: gezählt mit `toNat`, oder mit `&&` und `||`.
+Beides ergibt dasselbe, in allen acht Fällen.
+:::
+
+:::proofen
+Eight cases: `cases x <;> cases y <;> cases z`, and each by `rfl`. Your result becomes the lemma
+`majority_count`.
+:::
+
+:::proofde
+Acht Fälle: `cases x <;> cases y <;> cases z`, und jeder mit `rfl`. Dein Ergebnis wird das Lemma
+`majority_count`.
+:::
 :::solution
 ```
-rw [binom_succ, binom_succ, binom_succ, binom_zero]
-simp_rw [bind_assoc, pure_bind, add_zero]
-congr
-ext x
-congr
-ext y
-congr
-ext z
-rw [add_assoc]
+cases x <;> cases y <;> cases z <;> rfl
 ```
 :::
 ::::
 
-::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "and, or") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; let z ← coin p; pure ((x && y) || (x && z) || (y && z))) = (binom p 3).map (fun n => decide (2 ≤ n))") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "binom_succ, binom_zero, map_bind, bind_assoc, pure_bind, map_pure, add_zero, map_eq_pure_bind, bind_map_left, bind_pure, zero_add, <;>, cases, congr, ext, rfl, rw, simp, simp_rw")
+::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "and, or") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; let z ← coin p; pure ((x && y) || (x && z) || (y && z))) = (binom p 3).map (fun n => decide (2 ≤ n))") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "binom_succ, binom_zero, map_bind, bind_assoc, pure_bind, map_pure, add_zero, majority_count, rw, simp, simp_rw")
 :::en
 *The majority of three.* `true` when at least two of three coins show `true`. Each coin has to
 go into two functions.
@@ -325,66 +339,19 @@ muss in zwei Funktionen gehen.
 :::proofen
 The majority is a move on the number of `true`: at least two of three. The move at the end goes into
 the `do` block, with `map_bind` and `map_pure` from *Multi-Stage Experiments*. Then both sides throw the same
-three coins and differ only in what they compute.
+three coins and differ only in what they compute: `majority_count` from the level before.
 :::
 
 :::proofde
 Die Mehrheit ist ein Zug auf der Anzahl der `true`: mindestens zwei von dreien. Der Zug am Ende
 wandert in den `do`-Block, mit `map_bind` und `map_pure` aus *Mehrstufige Experimente*. Dann werfen beide
-Seiten dieselben drei Münzen und unterscheiden sich nur darin, was sie rechnen.
+Seiten dieselben drei Münzen und unterscheiden sich nur darin, was sie rechnen: `majority_count` aus
+dem Level davor.
 :::
 :::solution
 ```
 rw [binom_succ, binom_succ, binom_succ, binom_zero]
-simp_rw [map_bind, bind_assoc, pure_bind, map_pure, add_zero]
-congr
-ext x
-congr
-ext y
-congr
-ext z
-cases x <;> cases y <;> cases z <;> rfl
-```
-:::
-:::solution
-```
-rw [map_eq_pure_bind]
-rw [binom_succ, binom_succ, binom_succ, binom_zero]
-simp_rw [bind_assoc, pure_bind, add_zero]
-congr
-ext x
-congr
-ext y
-congr
-ext z
-cases x <;> cases y <;> cases z <;> rfl
-```
-:::
-:::solution
-```
-rw [binom_succ, binom_succ, binom_succ, binom_zero]
-simp_rw [bind_assoc, pure_bind, add_zero]
-simp_rw [map_bind, map_pure]
-congr
-ext x
-congr
-ext y
-congr
-ext z
-cases x <;> cases y <;> cases z <;> rfl
-```
-:::
-:::solution
-```
-rw [binom_succ, binom_succ, binom_succ, binom_zero]
-simp [map_bind, bind_assoc, map_pure]
-congr
-ext x
-congr
-ext y
-congr
-ext z
-cases x <;> cases y <;> cases z <;> rfl
+simp_rw [map_bind, bind_assoc, pure_bind, map_pure, add_zero, majority_count]
 ```
 :::
 ::::

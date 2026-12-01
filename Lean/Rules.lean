@@ -655,6 +655,11 @@ theorem balance_of_real (p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) :
     (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q) := by
   rw [mass_mul_real, mass_mul_real, symm_real, symm_real, h]
 
+/-- Counting: the majority of three, counted, is the majority with `&&` and `||`. -/
+theorem majority_count (x y z : Bool) :
+    decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z) := by
+  cases x <;> cases y <;> cases z <;> rfl
+
 /-! Rules of 2026-11-22: a first induction, the mass of a list, one draw from the urn. -/
 
 /-- Counting: a coin that never shows `true` is never counted. -/
