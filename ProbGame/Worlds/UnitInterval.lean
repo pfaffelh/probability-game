@@ -61,17 +61,6 @@ die nächsten Welten mit Münzen benutzen sie. Nur in Lean.
 :::
 
 :::::leanonly (proof := "(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one, mass_pow") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_pow, mass_zero, mass_one, zero_add, one_mul, push_cast, rw")
-::::hint (anchor := "types")
-:::en
-New: the switch `↑:` shows the type at every arrow, here `(↑p : ℝ≥0∞)`. Tap it again to hide them.
-:::
-
-:::de
-Neu: Der Schalter `↑:` zeigt an jedem Pfeil den Typ, hier `(↑p : ℝ≥0∞)`. Tippe ihn noch einmal an,
-um sie wieder auszublenden.
-:::
-::::
-
 ::::hint (anchor := "item:push_cast")
 :::en
 `push_cast` turns `↑(p * q)` into `↑p * ↑q`: first each number a mass, then compute.
@@ -139,7 +128,7 @@ rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (new := "simp, mass_I_le_one, mass_symm, symm_twice") (uses := "ne_top_of_le_one, mass_I_le_one, exact, simp")
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (new := "mass_I_le_one, mass_symm, symm_twice") (uses := "ne_top_of_le_one, mass_I_le_one, exact")
 :::en
 *A probability is finite.* At most one, so not `∞`: your lemma `ne_top_of_le_one` from *ℝ≥0∞*, with
 its condition.
@@ -158,26 +147,6 @@ aus *ℝ≥0∞*, mit seiner Bedingung.
 dasselbe in *DiscreteMeasure*: `mass_le_one` und `mass_not`.
 :::
 
-:::proofen
-*`simp` with a list.* New: `simp`, the simplifier. Tap it: a list of the statements at hand opens.
-`simp` rewrites with its own rules anyway; tick those it needs besides, and it rewrites with them as
-long as it can. A rule with a condition, such as `ne_top_of_le_one (h : a ≤ 1) : a ≠ ∞`, `simp` uses
-only where it can prove the condition, again from what is ticked. Your result becomes the lemma
-`mass_finite`.
-:::
-
-:::proofde
-*`simp` mit Liste.* Neu: `simp`, der Simplifier. Tippe ihn an: Eine Liste der Aussagen, die du hast,
-geht auf. `simp` schreibt ohnehin mit seinen eigenen Regeln um; hake die an, die es zusätzlich
-braucht, und es schreibt mit ihnen um, solange es geht. Eine Regel mit Bedingung, wie
-`ne_top_of_le_one (h : a ≤ 1) : a ≠ ∞`, benutzt `simp` nur dort, wo es die Bedingung beweisen kann,
-wieder aus dem Angehakten. Dein Ergebnis wird das Lemma `mass_finite`.
-:::
-:::solution
-```
-simp [ne_top_of_le_one, mass_I_le_one]
-```
-:::
 :::solution
 ```
 exact ne_top_of_le_one _ (mass_I_le_one p)
@@ -185,7 +154,7 @@ exact ne_top_of_le_one _ (mass_I_le_one p)
 :::
 ::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (uses := "mass_symm, ENNReal.add_sub_cancel_right, mass_finite, rw, simp")
+::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (uses := "mass_symm, ENNReal.add_sub_cancel_right, mass_finite, rw")
 :::en
 *What is left to one.* If `a` and `p` add up to `1`, then `a` is the mass `σ p`, that is $`1 - p`.
 :::
@@ -205,17 +174,12 @@ braucht eine endliche Masse. Dein Ergebnis wird das Lemma `eq_symm_of_add`.
 :::
 :::solution
 ```
-simp [mass_symm, ← h, ENNReal.add_sub_cancel_right, mass_finite]
-```
-:::
-:::solution
-```
 rw [mass_symm, ← h, ENNReal.add_sub_cancel_right (mass_finite p)]
 ```
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a") (lemma := "mass_mul_div") (new := "mass_ne_zero, ENNReal.mul_div_cancel_right") (uses := "mul_comm, ENNReal.mul_div_cancel_right, mass_ne_zero, mass_finite, rw, simp")
+::::leanonly (proof := "(p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a") (lemma := "mass_mul_div") (new := "mass_ne_zero, ENNReal.mul_div_cancel_right") (uses := "mul_comm, ENNReal.mul_div_cancel_right, mass_ne_zero, mass_finite, rw")
 :::en
 *Taken and divided away.* A probability that is not $`0`: multiply by it and divide by it, and nothing
 has changed.
@@ -228,19 +192,16 @@ durch sie, und nichts hat sich geändert.
 
 :::proofen
 `ENNReal.mul_div_cancel_right (h₀ : b ≠ 0) (h₁ : b ≠ ∞) : a * b / b = a` has the factor on the right:
-`simp` turns the product round with `mul_comm`. Its two conditions, for the mass `↑p`. Your result
+turn the product round with `mul_comm`. Its two conditions are about the mass `↑p`, but `h : p ≠ 0`
+is about `p` in `I`, without the arrow: `mass_ne_zero h : ↑p ≠ 0` carries it over. Your result
 becomes the lemma `mass_mul_div`.
 :::
 
 :::proofde
-`ENNReal.mul_div_cancel_right (h₀ : b ≠ 0) (h₁ : b ≠ ∞) : a * b / b = a` hat den Faktor rechts: `simp`
-dreht das Produkt mit `mul_comm` um. Dazu seine zwei Bedingungen, für die Masse `↑p`. Dein Ergebnis
-wird das Lemma `mass_mul_div`.
-:::
-:::solution
-```
-simp [mul_comm, ENNReal.mul_div_cancel_right, mass_ne_zero, h, mass_finite]
-```
+`ENNReal.mul_div_cancel_right (h₀ : b ≠ 0) (h₁ : b ≠ ∞) : a * b / b = a` hat den Faktor rechts: Dreh
+das Produkt mit `mul_comm` um. Seine zwei Bedingungen handeln von der Masse `↑p`, aber `h : p ≠ 0`
+handelt von `p` in `I`, ohne Pfeil: `mass_ne_zero h : ↑p ≠ 0` trägt es hinüber. Dein Ergebnis wird
+das Lemma `mass_mul_div`.
 :::
 :::solution
 ```
@@ -249,7 +210,7 @@ rw [mul_comm, ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, rw, simp")
+::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, rw")
 :::hint (anchor := "none")
 :::
 
@@ -266,17 +227,12 @@ $`1 - p` ergeben eins. Der Rest ist `1 - ↑p`; das Abgezogene wieder dazuzuzäh
 :::
 :::solution
 ```
-simp [mass_symm, add_tsub_cancel_of_le, mass_I_le_one]
-```
-:::
-:::solution
-```
 rw [mass_symm, add_tsub_cancel_of_le (mass_I_le_one p)]
 ```
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, mass_I_le_one, ENNReal.one_ne_top, rw, simp")
+::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, mass_I_le_one, ENNReal.one_ne_top, rw")
 :::hint (anchor := "none")
 :::
 
@@ -288,11 +244,6 @@ conditions: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a)
 :::de
 *Endgegner, Teil 2: der Rest vom Rest.* Eins minus der Rest ist wieder $`p`. Zweimal abziehen braucht
 zwei Bedingungen: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
-:::
-:::solution
-```
-simp [mass_symm, ENNReal.sub_sub_cancel, mass_I_le_one]
-```
 :::
 :::solution
 ```

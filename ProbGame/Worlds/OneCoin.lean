@@ -540,7 +540,7 @@ exact Fintype.sum_bool _
 :::
 ::::
 
-:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x || y)) true = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bind_true, coin_true, coin_false, coin_total, rw, simp, simp_rw")
+:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x || y)) true = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (new := "simp") (uses := "bind_true, coin_true, coin_false, coin_total, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp")
 :::en
 `simp`: the simplifier, with all rules marked simp.
@@ -564,7 +564,7 @@ The right side is the two ways: `bind_true`, once for each draw. What is left is
 now on the simplifier does it: `simp` rewrites with a whole list of rules, again and again, until
 none applies any more, and it computes with numbers.
 
-Which rules are in the list? In the inventory they carry the mark *simp*: rules that you proved
+Which rules are in the list? In the inventory they now carry the mark *simp*: rules that you proved
 or were given, such as `zero_add`, `add_zero`, `mul_one` and `Bool.true_and`. Not in the list are
 rules like `bool_ext`, `map_true`, `mass_not` or `add_comm`: they change what you prove, or could go
 on forever, and you apply them yourself. `simp [h]` puts a rule `h` into the list for this one call. In the statement of a lemma the mark is
@@ -576,7 +576,7 @@ Die rechte Seite sind die zwei Wege: `bind_true`, einmal für jeden Zug. Was ble
 das macht ab jetzt der Simplifier: `simp` schreibt mit einer ganzen Liste von Regeln um, immer
 wieder, bis keine mehr passt, und er rechnet mit Zahlen.
 
-Welche Regeln stehen in der Liste? Im Inventar tragen sie die Marke *simp*: Regeln, die du
+Welche Regeln stehen in der Liste? Im Inventar tragen sie jetzt die Marke *simp*: Regeln, die du
 bewiesen oder bekommen hast, etwa `zero_add`, `add_zero`, `mul_one` und `Bool.true_and`. Nicht in der Liste
 sind Regeln wie `bool_ext`, `map_true`, `mass_not` oder `add_comm`: Sie ändern, was du beweist, oder
 könnten endlos laufen, und du wendest sie selbst an. `simp [h]` nimmt eine Regel `h` für diesen
@@ -774,7 +774,7 @@ rw [mass_mul]
 :::
 ::::
 
-::::leanonly (proof := "(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b") (uses := "ring")
+::::leanonly (proof := "(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b") (new := "ring") (uses := "ring")
 :::en
 *The same product twice.* `a * b` and `b * a` are the same number. The simplifier does not use that:
 it would turn the product round for ever.
@@ -786,13 +786,13 @@ Er würde das Produkt endlos umdrehen.
 :::
 
 :::proofen
-`ring`, from *ℝ*, works for masses too: an equation that holds by computing with `+`,
-`*` and powers alone. It does not know what a coin or a mass is. So first the rules of the game, with `rw` and `simp`; then `ring` for what is left.
+A new tactic, `ring`. It proves an equation that holds by computing with `+`, `*` and powers alone,
+whatever the letters are. It does not know what a coin or a mass is. So first the rules of the game, with `rw` and `simp`; then `ring` for what is left.
 :::
 
 :::proofde
-`ring`, aus *ℝ*, geht auch für Massen: eine Gleichung, die allein durch Rechnen mit `+`,
-`*` und Potenzen gilt. Sie weiß nicht, was eine Münze oder eine Masse ist. Also zuerst die Regeln des Spiels, mit `rw` und
+Eine neue Taktik, `ring`. Sie beweist eine Gleichung, die allein durch Rechnen mit `+`, `*` und
+Potenzen gilt, was auch immer die Buchstaben sind. Sie weiß nicht, was eine Münze oder eine Masse ist. Also zuerst die Regeln des Spiels, mit `rw` und
 `simp`; dann `ring` für den Rest.
 :::
 :::solution

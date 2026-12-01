@@ -33,18 +33,18 @@ def ENNReal.ofReal (r : ℝ) : ℝ≥0∞
 
 :::en
 The real numbers `ℝ`, where a minus undoes a plus, unlike in $`[0, \infty]`. This world is training:
-computing with `ring`, `linarith` and `field_simp`. You need it in *\[0, 1\]*,
-in *Multi-Stage Experiments* (a coin that stays) and in *Hypergeometric*. In Lean only.
+computing with `ring`, `linarith` and `field_simp`. You need it in *Multi-Stage
+Experiments* (a coin that stays), in *Hypergeometric* and in *Uniform*. In Lean only.
 :::
 
 :::de
 Die reellen Zahlen `ℝ`, in denen ein Minus ein Plus rückgängig macht, anders als in $`[0, \infty]`.
 Diese Welt ist Training: Rechnen mit `ring`, `linarith` und `field_simp`. Du
-brauchst sie in *\[0, 1\]*, in *Mehrstufige Experimente* (eine Münze, die bleibt) und in
-*Hypergeometrisch*. Nur in Lean.
+brauchst sie in *Mehrstufige Experimente* (eine Münze, die bleibt), in *Hypergeometrisch* und in
+*Gleichverteilung*. Nur in Lean.
 :::
 
-::::leanonly (proof := "(a b : ℝ) : (a + b) * (a + b) = a * a + 2 * a * b + b * b") (new := "ring") (uses := "ring")
+::::leanonly (proof := "(a b : ℝ) : (a + b) * (a + b) = a * a + 2 * a * b + b * b") (uses := "ring")
 :::en
 *Multiplying out.* In the real numbers you compute as you know it: the binomial formula.
 :::
@@ -54,15 +54,13 @@ brauchst sie in *\[0, 1\]*, in *Mehrstufige Experimente* (eine Münze, die bleib
 :::
 
 :::proofen
-A new tactic, `ring`. It proves an equation that holds by the laws of computing alone, whatever the
-letters are: order of summands and factors, brackets, multiplying out. It uses no hypothesis and no
-rule of the game.
+`ring`, from *Coins*, works in `ℝ` too: order of summands and factors, brackets, multiplying out. It
+uses no hypothesis and no rule of the game.
 :::
 
 :::proofde
-Eine neue Taktik, `ring`. Sie beweist eine Gleichung, die allein durch die Rechengesetze gilt, was
-auch immer die Buchstaben sind: Reihenfolge von Summanden und Faktoren, Klammern, Ausmultiplizieren.
-Sie benutzt keine Annahme und keine Spielregel.
+`ring`, aus *Münzen*, geht auch in `ℝ`: Reihenfolge von Summanden und Faktoren, Klammern,
+Ausmultiplizieren. Sie benutzt keine Annahme und keine Spielregel.
 :::
 :::solution
 ```

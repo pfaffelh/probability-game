@@ -3878,7 +3878,7 @@
   // (the worlds where simp asks which statements it uses besides its own rules: a tap on simp opens a list
   // of the theorems at hand and the facts of the goal, the player ticks those it needs; simp then also
   // proves the conditions of a rule from them, 0 ≤ ↑p, ↑p ≠ ∞, …, which is why ≠ is opened by itself)
-  const SIMP_PICK = new Set(['ProbGame.Worlds.UnitInterval'])
+  const SIMP_PICK = new Set([])
   const SIMP_PICK_ALWAYS = ['ne_eq', 'not_false_eq_true']
   const SIMP_ITEMS = ['coin_true', 'coin_false', 'pure_true', 'pure_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
     'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_pure', 'pure_bind', 'Bool.and_not_self',
@@ -3896,9 +3896,8 @@
     .sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=\\s|\\[|$)`)
   // (the switch ↑ of the tool bar: Lean writes the type at every arrow, (↑p : ℝ≥0∞) or (↑p : ℝ); the
   // statement goes to Lean with the option, and the goals come back with it)
-  // (the switch comes in [0, 1], where the casts ↑ come in: not in the worlds before)
-  const TYPES_LATER = new Set(['Circuits', 'ENNReal', 'Real-Numbers', 'DiscreteMeasure', 'Masses', 'True-and-False', 'Walking-on-the-Grid'])
-  const typesHere = () => !TYPES_LATER.has(location.pathname.split('/').filter(Boolean).pop() ?? '')
+  // (off since 2026-12-01: [0, 1] has one cast only, ↑p : ℝ≥0∞, and the user found it not needed)
+  const typesHere = () => false
   const typesOn = () => { if (!typesHere()) return false; try { return localStorage.getItem('pg:types') === '1' } catch { return false } }
   const leanStatement = s => `${typesOn() ? 'set_option pp.coercions.types true in\n' : ''}example ${s}`
   // (with the option, a variable p : I reads p : (↑I : Type); back to ↑I)
@@ -4256,7 +4255,7 @@
     }
   // LEAN_SIGS end
   // the tactics kept in every world, once earned (the others only in the worlds that use them)
-  const TACTICS_KEPT = new Set(['rfl', 'exact', 'apply', 'rw', 'cases', 'ring', 'decide'])
+  const TACTICS_KEPT = new Set(['rfl', 'exact', 'apply', 'rw', 'cases', 'ring'])
   const INVENTORY = [
     { name: 'rw', kind: 'tactic', insert: 'rw []', sig: 'rw [h]   rw [← h]   rw [h₁, h₂]',
       en: 'Rewrites the goal with the equation h: its left side becomes its right side (with ←, the other way round). Closes the goal when it then reads a = a. It does not rewrite under bound names (fun x => …, a do block): there, simp_rw (the rules in the order given) or simp only (in any order).',
@@ -6070,7 +6069,7 @@
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'Real-Numbers'], 'Real-Numbers': ['ENNReal'], 'Unit-Interval': ['Real-Numbers'], 'Coins': ['DiscreteMeasure', 'Unit-Interval'], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial'] }
+  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'ENNReal'], 'Unit-Interval': ['ENNReal'], 'Coins': ['DiscreteMeasure', 'Unit-Interval'], 'Real-Numbers': ['Unit-Interval'], 'Multi-Stage-Experiments': ['Coins', 'Real-Numbers'], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial'] }
   const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Real-Numbers': 1, 'Unit-Interval': 1, 'Hypergeometric': 1, 'Uniform': 1 }
   const fetched = new Set()
   function worldMap() {
