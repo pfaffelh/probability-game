@@ -12,70 +12,63 @@ number := false
 file := "Unit-Interval"
 %%%
 
+
 ::::hint (anchor := "intro")
 :::en
-Probabilities are numbers in `I` = $`[0, 1]`, and `σ p` is $`1 - p`, again in `I`. This world proves
-the rules for them that the coins will need. Its boss, in two parts: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` and
-`1 - (↑(σ p) : ℝ≥0∞) = ↑p`, $`p` and its rest; every level before prepares it.
+Probabilities are numbers in `I` = $`[0, 1]`, and `σ p` is $`1 - p`, again in `I`. A coin computes with
+them as masses, `↑p : ℝ≥0∞`. This world stays in `ℝ≥0∞`: the rules of the world *ℝ≥0∞*, now for
+masses of `I`. Its boss, in two parts: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` and `1 - (↑(σ p) : ℝ≥0∞) = ↑p`,
+$`p` and its rest.
 
-*Casts.* In Lean every number has a type, and `p : I` is not a real number: it is a pair, a real
-number and the proof that it lies in $`[0, 1]`. To compute with `p` elsewhere, Lean brings it into
-another type: a *cast*, written `↑p`. The same arrow stands for two casts here: `↑p : ℝ` is the real
-number, without its proof, and `↑p : ℝ≥0∞` is $`p` as a mass (`ENNReal.ofReal` of the real number).
-Which one is meant, the arrow does not say: the switch `↑:` in the tool bar shows the type at every
-arrow. Rules such as `mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q` carry a computation through a cast, and
-`push_cast` moves the arrows inward. In Lean:
+*Casts.* In Lean every number has a type, and `p : I` is not a mass. To compute with `p` as a mass,
+Lean brings it into `ℝ≥0∞`: a *cast*, written `↑p`. Rules such as
+`mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q` carry a computation through a cast, and `push_cast` moves the
+arrows inward. In Lean:
 :::
 
 :::de
-Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`, und `σ p` ist $`1 - p`, wieder in `I`. Diese Welt
-beweist die Regeln für sie, die die Münzen brauchen. Ihr Endgegner, in zwei Teilen:
-`(↑p + ↑(σ p) : ℝ≥0∞) = 1` und `1 - (↑(σ p) : ℝ≥0∞) = ↑p`, $`p` und sein Rest; jedes Level davor
-bereitet darauf vor.
+Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`, und `σ p` ist $`1 - p`, wieder in `I`. Eine
+Münze rechnet mit ihnen als Massen, `↑p : ℝ≥0∞`. Diese Welt bleibt in `ℝ≥0∞`: die Regeln der Welt
+*ℝ≥0∞*, jetzt für Massen aus `I`. Ihr Endgegner, in zwei Teilen: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` und
+`1 - (↑(σ p) : ℝ≥0∞) = ↑p`, $`p` und sein Rest.
 
-*Casts.* In Lean hat jede Zahl einen Typ, und `p : I` ist keine reelle Zahl: Es ist ein Paar, eine
-reelle Zahl und der Beweis, dass sie in $`[0, 1]` liegt. Um mit `p` anderswo zu rechnen, bringt Lean
-es in einen anderen Typ: ein *Cast*, geschrieben `↑p`. Derselbe Pfeil steht hier für zwei Casts:
-`↑p : ℝ` ist die reelle Zahl, ohne ihren Beweis, und `↑p : ℝ≥0∞` ist $`p` als Masse (`ENNReal.ofReal`
-der reellen Zahl). Welcher gemeint ist, sagt der Pfeil nicht: Der Schalter `↑:` in der Werkzeugleiste
-zeigt den Typ an jedem Pfeil. Regeln wie `mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q` tragen eine Rechnung durch
-einen Cast, und `push_cast` schiebt die Pfeile nach innen. In Lean:
+*Casts.* In Lean hat jede Zahl einen Typ, und `p : I` ist keine Masse. Um mit `p` als Masse zu
+rechnen, bringt Lean es nach `ℝ≥0∞`: ein *Cast*, geschrieben `↑p`. Regeln wie
+`mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q` tragen eine Rechnung durch einen Cast, und `push_cast`
+schiebt die Pfeile nach innen. In Lean:
 :::
 
 ```
--- I: the real numbers from 0 to 1, each with its proof
+-- I: the numbers from 0 to 1
 abbrev unitInterval : Set ℝ := Set.Icc 0 1
--- σ
+-- σ p = 1 - p
 def unitInterval.symm : I → I :=
   fun t => ⟨1 - t, …⟩
--- ↑p : ℝ    the real number of p
--- ↑p : ℝ≥0∞ the mass of p, ENNReal.ofReal ↑p
+-- ↑p : ℝ≥0∞   p as a mass
 ```
 ::::
 
 :::en
-Probabilities are numbers in `I` = $`[0, 1]`. A coin computes with them: `(↑p : ℝ≥0∞)` is $`p` as a mass in
-`ℝ≥0∞`, `(p : ℝ)` the same number as a real number, and `σ p` is $`1 - p`, again in `I`. This world
-practises the rules for them, as masses and as real numbers; the next worlds with coins use them.
-In Lean only.
+Probabilities are numbers in `I` = $`[0, 1]`. A coin computes with them: `(↑p : ℝ≥0∞)` is $`p` as a
+mass, and `σ p` is $`1 - p`, again in `I`. This world practises the rules for them in `ℝ≥0∞`; the next
+worlds with coins use them. In Lean only.
 :::
 
 :::de
-Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`. Eine Münze rechnet mit ihnen: `(↑p : ℝ≥0∞)` ist $`p` als
-Masse in `ℝ≥0∞`, `(p : ℝ)` dieselbe Zahl als reelle Zahl, und `σ p` ist $`1 - p`, wieder in `I`.
-Diese Welt übt die Regeln für sie, als Massen und als reelle Zahlen; die nächsten Welten mit Münzen
-benutzen sie. Nur in Lean.
+Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`. Eine Münze rechnet mit ihnen: `(↑p : ℝ≥0∞)` ist
+$`p` als Masse, und `σ p` ist $`1 - p`, wieder in `I`. Diese Welt übt die Regeln für sie in `ℝ≥0∞`;
+die nächsten Welten mit Münzen benutzen sie. Nur in Lean.
 :::
 
 :::::leanonly (proof := "(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one, mass_pow") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_pow, mass_zero, mass_one, zero_add, one_mul, push_cast, rw")
 ::::hint (anchor := "types")
 :::en
-New: the switch `↑:` shows the type at every arrow, `(↑p : ℝ)` or `(↑p : ℝ≥0∞)`. Tap it again to hide them.
+New: the switch `↑:` shows the type at every arrow, here `(↑p : ℝ≥0∞)`. Tap it again to hide them.
 :::
 
 :::de
-Neu: Der Schalter `↑:` zeigt an jedem Pfeil den Typ, `(↑p : ℝ)` oder `(↑p : ℝ≥0∞)`. Tippe ihn noch
-einmal an, um sie wieder auszublenden.
+Neu: Der Schalter `↑:` zeigt an jedem Pfeil den Typ, hier `(↑p : ℝ≥0∞)`. Tippe ihn noch einmal an,
+um sie wieder auszublenden.
 :::
 ::::
 
@@ -146,176 +139,39 @@ rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (p : ℝ) ∧ ((σ p : I) : ℝ) = 1 - p") (lemma := "mass_eq_ofReal, symm_real") (new := "symm_twice, real_nonneg, real_le_one") (uses := "<;>, constructor, rfl, -norm")
-::::hint (anchor := "word:σ p")
-:::en
-`σ p` is $`1 - p`, but of type `I`: the real number `1 - (↑p : ℝ)` with the proof that it lies in $`[0, 1]`
-again.
-:::
-
-:::de
-`σ p` ist $`1 - p`, aber vom Typ `I`: die reelle Zahl `1 - (↑p : ℝ)` mit dem Beweis, dass sie wieder in
-$`[0, 1]` liegt.
-:::
-::::
-
-:::en
-*Two forms, one mass.* `(↑p : ℝ≥0∞)` is defined as `ENNReal.ofReal (↑p : ℝ)`: the same value, so `rfl`
-proves it. `rw` does not see that; it looks for the written form. So from the next level on, the game
-writes `ENNReal.ofReal (↑p : ℝ)` after each line as `(↑p : ℝ≥0∞)` again: one form for one mass.
-`ENNReal.ofReal` stays only in front of a computation in `ℝ`, such as `ENNReal.ofReal (↑p * ↑q)`.
-
-*Given.* Three facts about `I` come with the game: `symm_twice : σ (σ p) = p`,
-`real_nonneg p : 0 ≤ (↑p : ℝ)` and `real_le_one p : (↑p : ℝ) ≤ 1`.
-:::
-
-:::de
-*Zwei Schreibweisen, eine Masse.* `(↑p : ℝ≥0∞)` ist als `ENNReal.ofReal (↑p : ℝ)` definiert: derselbe
-Wert, deshalb beweist `rfl` es. `rw` sieht das nicht; es sucht die geschriebene Form. Deshalb schreibt
-das Spiel ab dem nächsten Level nach jeder Zeile `ENNReal.ofReal (↑p : ℝ)` wieder als `(↑p : ℝ≥0∞)`:
-eine Schreibweise für eine Masse. `ENNReal.ofReal` bleibt nur vor einer Rechnung in `ℝ` stehen, etwa
-`ENNReal.ofReal (↑p * ↑q)`.
-
-*Gegeben.* Drei Tatsachen über `I` bringt das Spiel mit: `symm_twice : σ (σ p) = p`,
-`real_nonneg p : 0 ≤ (↑p : ℝ)` und `real_le_one p : (↑p : ℝ) ≤ 1`.
-:::
-:::solution
-```
-constructor
-rfl
-rfl
-```
-:::
-:::solution
-```
-constructor <;> rfl
-```
-:::
-:::::
-
-::::leanonly (proof := "(p q : I) : (↑p * ↑q : ℝ≥0∞) = ENNReal.ofReal ((p : ℝ) * q)") (lemma := "mass_mul_real") (new := "simp, ENNReal.ofReal_mul") (uses := "ENNReal.ofReal_mul, real_nonneg, rw, simp")
-:::en
-*Products.* A product of masses is the mass of the product of the real numbers.
-:::
-
-:::de
-*Produkte.* Ein Produkt von Massen ist die Masse des Produkts der reellen Zahlen.
-:::
-
-:::proofen
-*`simp` with a list.* New: `simp`, the simplifier. Tap it: a list of the statements at hand opens. `simp` rewrites with its own
-rules anyway; tick those it needs besides, and it rewrites with them as long as it can. A rule with a
-condition, such as `ENNReal.ofReal_mul (hp : 0 ≤ a)`, `simp` uses only where it can prove the
-condition, again from what is ticked. Your result becomes the lemma `mass_mul_real`.
-:::
-
-:::proofde
-*`simp` mit Liste.* Neu: `simp`, der Simplifier. Tippe ihn an: Eine Liste der Aussagen, die du hast, geht auf. `simp` schreibt
-ohnehin mit seinen eigenen Regeln um; hake die an, die es zusätzlich braucht, und es schreibt mit ihnen
-um, solange es geht. Eine Regel mit Bedingung, wie `ENNReal.ofReal_mul (hp : 0 ≤ a)`, benutzt `simp`
-nur dort, wo es die Bedingung beweisen kann, wieder aus dem Angehakten. Dein Ergebnis wird das Lemma
-`mass_mul_real`.
-:::
-:::solution
-```
-simp [ENNReal.ofReal_mul, real_nonneg]
-```
-:::
-:::solution
-```
-rw [ENNReal.ofReal_mul (real_nonneg p)]
-```
-:::
-::::
-
-::::leanonly (proof := "(p q r s : I) : ENNReal.ofReal ((p : ℝ) * q) + ENNReal.ofReal ((r : ℝ) * s) = ENNReal.ofReal ((p : ℝ) * q + r * s)") (new := "real_mul_nonneg") (uses := "ENNReal.ofReal_add, real_mul_nonneg, rw, simp")
-:::en
-*Sums, with a condition.* `ENNReal.ofReal` turns a negative number into $`0`; so a sum goes through it
-only when both summands are $`\ge 0`. `simp` proves such a condition when the statement for it is ticked.
-:::
-
-:::de
-*Summen, mit einer Bedingung.* `ENNReal.ofReal` macht aus einer negativen Zahl $`0`; deshalb geht eine
-Summe nur hindurch, wenn beide Summanden $`\ge 0` sind. `simp` beweist so eine Bedingung, wenn die
-Aussage dafür angehakt ist.
-:::
-:::solution
-```
-simp [ENNReal.ofReal_add, real_mul_nonneg]
-```
-:::
-:::solution
-```
-rw [ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg r s)]
-```
-:::
-::::
-
-::::leanonly (proof := "(x : ℝ) (p : I) (h : x = ↑p) : ENNReal.ofReal x = ↑p") (lemma := "ofReal_eq_mass") (uses := "rw, simp")
-:::en
-*Back to a mass.* A computation in `ℝ` that comes out as the number of `p` is the mass `↑p`. A fact of
-the goal, such as `h`, is in the list of `simp` too.
-:::
-
-:::de
-*Zurück zur Masse.* Eine Rechnung in `ℝ`, die die Zahl von `p` ergibt, ist die Masse `↑p`. Eine
-Tatsache des Ziels wie `h` steht auch in der Liste von `simp`.
-:::
-
-:::proofen
-Your result becomes the lemma `ofReal_eq_mass`: `apply ofReal_eq_mass` turns a goal
-`ENNReal.ofReal x = ↑p` into `x = ↑p`, in `ℝ`.
-:::
-
-:::proofde
-Dein Ergebnis wird das Lemma `ofReal_eq_mass`: `apply ofReal_eq_mass` macht aus einem Ziel
-`ENNReal.ofReal x = ↑p` das Ziel `x = ↑p`, in `ℝ`.
-:::
-:::solution
-```
-simp [h]
-```
-:::
-:::solution
-```
-rw [h]
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (new := "ENNReal.ofReal_le_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_le_one, real_le_one, rw, exact, simp, -norm")
-:::en
-*At most one, as a mass.* Open the mass `↑p` as `ENNReal.ofReal ↑p`; then `≤ 1` is a question about the
-real number.
-:::
-
-:::de
-*Höchstens eins, als Masse.* Öffne die Masse `↑p` als `ENNReal.ofReal ↑p`; dann ist `≤ 1` eine Frage
-an die reelle Zahl.
-:::
-:::solution
-```
-simp [mass_eq_ofReal, ENNReal.ofReal_le_one, real_le_one]
-```
-:::
-:::solution
-```
-rw [mass_eq_ofReal]
-rw [ENNReal.ofReal_le_one]
-exact real_le_one p
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (uses := "ne_top_of_le_one, mass_I_le_one, exact, simp")
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (new := "simp, mass_I_le_one, mass_symm, symm_twice") (uses := "ne_top_of_le_one, mass_I_le_one, exact, simp")
 :::en
 *A probability is finite.* At most one, so not `∞`: your lemma `ne_top_of_le_one` from *ℝ≥0∞*, with
 its condition.
+
+*Given.* Three facts about `I` come with the game: `mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1`,
+`mass_symm p : (↑(σ p) : ℝ≥0∞) = 1 - ↑p` and `symm_twice : σ (σ p) = p`. For `μ b` you had the
+same in *DiscreteMeasure*: `mass_le_one` and `mass_not`.
 :::
 
 :::de
 *Eine Wahrscheinlichkeit ist endlich.* Höchstens eins, also nicht `∞`: dein Lemma `ne_top_of_le_one`
 aus *ℝ≥0∞*, mit seiner Bedingung.
+
+*Gegeben.* Drei Tatsachen über `I` bringt das Spiel mit: `mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1`,
+`mass_symm p : (↑(σ p) : ℝ≥0∞) = 1 - ↑p` und `symm_twice : σ (σ p) = p`. Für `μ b` hattest du
+dasselbe in *DiscreteMeasure*: `mass_le_one` und `mass_not`.
+:::
+
+:::proofen
+*`simp` with a list.* New: `simp`, the simplifier. Tap it: a list of the statements at hand opens.
+`simp` rewrites with its own rules anyway; tick those it needs besides, and it rewrites with them as
+long as it can. A rule with a condition, such as `ne_top_of_le_one (h : a ≤ 1) : a ≠ ∞`, `simp` uses
+only where it can prove the condition, again from what is ticked. Your result becomes the lemma
+`mass_finite`.
+:::
+
+:::proofde
+*`simp` mit Liste.* Neu: `simp`, der Simplifier. Tippe ihn an: Eine Liste der Aussagen, die du hast,
+geht auf. `simp` schreibt ohnehin mit seinen eigenen Regeln um; hake die an, die es zusätzlich
+braucht, und es schreibt mit ihnen um, solange es geht. Eine Regel mit Bedingung, wie
+`ne_top_of_le_one (h : a ≤ 1) : a ≠ ∞`, benutzt `simp` nur dort, wo es die Bedingung beweisen kann,
+wieder aus dem Angehakten. Dein Ergebnis wird das Lemma `mass_finite`.
 :::
 :::solution
 ```
@@ -325,34 +181,6 @@ simp [ne_top_of_le_one, mass_I_le_one]
 :::solution
 ```
 exact ne_top_of_le_one _ (mass_I_le_one p)
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : (↑(σ p) : ℝ≥0∞) = 1 - ↑p") (lemma := "mass_symm") (uses := "mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, real_nonneg, ENNReal.ofReal_one, rw, simp, -norm")
-:::en
-*The rest, as a mass.* The way goes through ℝ: open the mass `↑(σ p)`, write `σ p` as `1 - p`, take the
-difference out of `ENNReal.ofReal`, with its condition, and close again: `ENNReal.ofReal 1` is `1`, and
-the right side `↑p` opens to `ENNReal.ofReal ↑p` as well.
-:::
-
-:::de
-*Der Rest, als Masse.* Der Weg führt über ℝ: Öffne die Masse `↑(σ p)`, schreib `σ p` als `1 - p`, hol
-die Differenz aus `ENNReal.ofReal` heraus, mit ihrer Bedingung, und schließe wieder: `ENNReal.ofReal 1`
-ist `1`, und auch die rechte Seite `↑p` öffnet sich zu `ENNReal.ofReal ↑p`.
-:::
-:::solution
-```
-simp [mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, real_nonneg, ENNReal.ofReal_one]
-```
-:::
-:::solution
-```
-rw [mass_eq_ofReal]
-rw [symm_real]
-rw [ENNReal.ofReal_sub 1 (real_nonneg p)]
-rw [ENNReal.ofReal_one]
-rw [mass_eq_ofReal]
 ```
 :::
 ::::

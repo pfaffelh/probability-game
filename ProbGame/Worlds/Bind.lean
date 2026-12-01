@@ -1110,7 +1110,7 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, mass_mul_real, ENNReal.ofReal_add, real_mul_nonneg, symm_real, ofReal_eq_mass, balance, eq_coin, apply, exact, linarith, rw, simp")
+::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (new := "mass_mul_real, ofReal_eq_mass, symm_real, real_mul_nonneg") (uses := "bool_ext, bind_true, mass_mul_real, ENNReal.ofReal_add, real_mul_nonneg, symm_real, ofReal_eq_mass, balance, eq_coin, apply, exact, linarith, rw, simp")
 :::en
 *A balance that stays.* The same question, the hypothesis now a balance in `ℝ`: what flows from
 `false` to `true`, $`(1 - p) r`, is what flows back, $`p (1 - q)`. Then `coin p` stays.
@@ -1123,15 +1123,17 @@ bleibt `coin p`.
 :::
 
 :::proofen
-As in the level before, up to the mass at `true`. Then to `ℝ`, with your lemmas from *\[0,
-1\]*: products (`mass_mul_real`), the sum (`ENNReal.ofReal_add`), `σ p` as `1 - p`
-(`symm_real`), back with `ofReal_eq_mass`, and `balance` from the level before, or `linarith` with `h`.
+As in the level before, up to the mass at `true`. Then to `ℝ`, where `balance` computes. Given for
+the way there and back: products (`mass_mul_real`, with `real_mul_nonneg`), `σ p` as `1 - p`
+(`symm_real`) and back with `ofReal_eq_mass`; the sum with `ENNReal.ofReal_add` from *ℝ*. Then
+`balance` from the level before, or `linarith` with `h`.
 :::
 
 :::proofde
-Wie im Level davor, bis zur Masse bei `true`. Dann nach `ℝ`, mit deinen Lemmas aus *\[0,
-1\]*: Produkte (`mass_mul_real`), die Summe (`ENNReal.ofReal_add`), `σ p` als `1 - p`
-(`symm_real`), zurück mit `ofReal_eq_mass`, und `balance` aus dem Level davor, oder `linarith` mit `h`.
+Wie im Level davor, bis zur Masse bei `true`. Dann nach `ℝ`, wo `balance` rechnet. Gegeben für
+den Weg hin und zurück: Produkte (`mass_mul_real`, mit `real_mul_nonneg`), `σ p` als `1 - p`
+(`symm_real`) und zurück mit `ofReal_eq_mass`; die Summe mit `ENNReal.ofReal_add` aus *ℝ*. Dann
+`balance` aus dem Level davor, oder `linarith` mit `h`.
 :::
 :::solution
 ```

@@ -86,31 +86,31 @@ true of each output by the choice μ true, μ false, 1, 0 (the one at false foll
 `map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
-## 4b. [0, 1] (Unit-Interval, 12 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
+## 4b. [0, 1] (Unit-Interval, 6 levels; training, beside DiscreteMeasure: after ℝ, before Coins)
 
-**Goal.** Everything leads up to the boss, in two levels at the end: `(↑p + ↑(σ p) : ℝ≥0∞) = 1`
-(`add_symm_eq_one`) and `1 - ↑(σ p) = ↑p` (`one_sub_symm`): `mass_symm`, then
-`add_tsub_cancel_of_le` / `ENNReal.sub_sub_cancel` with `mass_I_le_one`. Before it: masses of products,
-`0`, `1` and powers (`push_cast`); by definition (`rfl`): `mass_eq_ofReal ∧ symm_real`, with the given
-facts of `I` (`symm_twice`, `real_nonneg`, `real_le_one`: no subtypes); `mass_mul_real`
-(`ENNReal.ofReal_mul`); sums with `ENNReal.ofReal_add` and its conditions (for `coin_stays`); back to
-a mass, `ofReal_eq_mass`; `mass_I_le_one` (`ENNReal.ofReal_le_one`); `mass_finite`
-(`ne_top_of_le_one`); `mass_symm` (`ENNReal.ofReal_sub`); `eq_symm_of_add`
-(`ENNReal.add_sub_cancel_right`); `mass_mul_div` (`mass_ne_zero`).
+**Goal.** The world stays in `ℝ≥0∞`: the rules of the world ℝ≥0∞, now for masses of `I`, as
+DiscreteMeasure had them for `μ b`. No `ℝ`, no `ENNReal.ofReal`, no subtypes. Given (cards "Given"):
+`mass_I_le_one : ↑p ≤ 1`, `mass_symm : ↑(σ p) = 1 - ↑p`, `symm_twice`. Levels: masses of products,
+`0`, `1` and powers (`push_cast`); `mass_finite` (`ne_top_of_le_one`, simp comes in here);
+`eq_symm_of_add` (`ENNReal.add_sub_cancel_right`); `mass_mul_div` (`mass_ne_zero`); the boss in two
+levels, `add_symm_eq_one` (`add_tsub_cancel_of_le`) and `one_sub_symm` (`ENNReal.sub_sub_cancel`).
+The way through `ℝ` (until 2026-12-01 six levels here) is needed only where `ring`, `field_simp` or
+`linarith` compute: `coin_stays` in Multi-Stage Experiments brings `mass_mul_real`,
+`ofReal_eq_mass`, `symm_real`, `real_mul_nonneg` as given; `frac_step` in Uniform uses them.
 
-**simp with a list.** `simp` comes in at level 3 (the practice for simp in One Coin). In this world
+**simp with a list.** `simp` comes in at level 2 (the practice for simp in One Coin). In this world
 (`SIMP_PICK` in game.js) a tap on `simp` opens a list: the facts of the goal (`h`, `← h`) and the
 theorems at hand (this world's and those its levels use); the player ticks those simp needs besides
 its own rules, and simp proves the conditions of a rule from them (`ne_eq`, `not_false_eq_true` are
-added by the game). Every level from 3 on has a `simp [...]` solution and an `rw` one. A ticked rule that simp did not
-use is refused (the game sends `simp? only`, Lean's `Try this` comes back through the bridge), so
-ticking everything is no way. All statements of the world and of the list are in simp normal form
-for simp's own rules, up to `≠`, which `ne_eq` opens (Mathlib's convention).
+added by the game). Every level from 2 on has a `simp [...]` solution and an `rw`/`exact` one. A
+ticked rule that simp did not use is refused (the game sends `simp? only`, Lean's `Try this` comes
+back through the bridge), so ticking everything is no way. All statements of the world and of the
+list are in simp normal form for simp's own rules, up to `≠`, which `ne_eq` opens (Mathlib's
+convention).
 
-**Normal form.** From level 3 on (and in Multi-Stage and Uniform) the game rewrites after each line
-`ENNReal.ofReal ↑p` back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in
-game.js; `-norm` in `uses` switches it off, as in level 2). `ENNReal.ofReal` stays only in front of a
-computation in `ℝ`.
+**Normal form.** In Multi-Stage and Uniform the game rewrites after each line `ENNReal.ofReal ↑p`
+back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in game.js; `-norm` in
+`uses` switches it off). `ENNReal.ofReal` stays only in front of a computation in `ℝ`.
 
 ## 5. Coins (17 levels)
 

@@ -879,6 +879,20 @@
       for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
       localStorage.setItem('pg:moved:2026-12-01b', '1')
     }
+    if (!localStorage.getItem('pg:moved:2026-12-01c')) {
+      // [0, 1] stays in ℝ≥0∞: the levels through ℝ (2-6, 8) are gone, their facts given; 7, 9-12 become 2-6
+      const TO = [0, null, null, null, null, null, 1, null, 2, 3, 4, 5]
+      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const j = TO[Number(m[2])]
+        moved.push([k, j === null || j === undefined ? null : `pg:${m[1]}Unit-Interval/:${j}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-12-01c', '1')
+    }
   } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
@@ -3860,7 +3874,7 @@
   const TRAINING_WORLDS = new Set(['ProbGame.Worlds.ENNReal', 'ProbGame.Worlds.RealNumbers', 'ProbGame.Worlds.UnitInterval'])
   const TRAINING_STRICT = new Set(['ProbGame.Worlds.ENNReal'])
   // the worlds where a proof is normalised after each line (Proof.toLean)
-  const NORM_WORLDS = new Set(['ProbGame.Worlds.UnitInterval', 'ProbGame.Worlds.Bind', 'ProbGame.Worlds.Uniform'])
+  const NORM_WORLDS = new Set(['ProbGame.Worlds.Bind', 'ProbGame.Worlds.Uniform'])
   // (the worlds where simp asks which statements it uses besides its own rules: a tap on simp opens a list
   // of the theorems at hand and the facts of the goal, the player ticks those it needs; simp then also
   // proves the conditions of a rule from them, 0 ≤ ↑p, ↑p ≠ ∞, …, which is why ≠ is opened by itself)
@@ -4465,7 +4479,7 @@
     { name: 'mul_assoc', kind: 'rule', sig: 'a * b * c = a * (b * c)', en: 'Brackets in a product.', de: 'Klammern in einem Produkt.' },
     { name: 'ENNReal.tsum_geometric', kind: 'rule', sig: "∑' k, r ^ k = (1 - r)⁻¹", en: 'The geometric series.', de: 'Die geometrische Reihe.' },
     { name: 'one_sub_symm', kind: 'lemma', sig: '1 - (↑(σ p) : ℝ≥0∞) = ↑p', en: 'Proved by you in [0, 1]: the rest of the rest, as a mass.', de: 'Von dir bewiesen in „[0, 1]“: der Rest vom Rest, als Masse.' },
-    { name: 'mass_symm', kind: 'lemma', sig: '(↑(σ p) : ℝ≥0∞) = 1 - ↑p', en: 'Proved by you in [0, 1]: the rest of p to one, as a mass (ENNReal.ofReal_sub).', de: 'Von dir bewiesen in „[0, 1]“: der Rest von p bis eins, als Masse.' },
+    { name: 'mass_symm', kind: 'rule', sig: '(↑(σ p) : ℝ≥0∞) = 1 - ↑p', en: 'Given: the rest of p to one, as a mass.', de: 'Gegeben: der Rest von p bis eins, als Masse.' },
     { name: 'ENNReal.add_sub_cancel_right', kind: 'rule', sig: 'b ≠ ∞ → a + b - b = a', en: 'Added and taken back, on the right: for a finite b.', de: 'Dazu und wieder weg, rechts: für ein endliches b.' },
     { name: 'ENNReal.mul_div_cancel_right', kind: 'rule', sig: 'b ≠ 0 → b ≠ ∞ → a * b / b = a', en: 'Multiplied and divided away: for b neither 0 nor ∞.', de: 'Multipliziert und weggeteilt: für b weder 0 noch ∞.' },
     { name: 'ENNReal.tsum_mul_right', kind: 'rule', sig: "∑' k, f k * a = (∑' k, f k) * a", en: 'Factoring out of a sum.', de: 'Aus einer Summe ausklammern.' },
@@ -4476,11 +4490,11 @@
     { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ inward, from a cast of a computation to a computation with casts: (↑(p * q) : ℝ≥0∞) (compute in I, then make a mass) becomes ↑p * ↑q (make masses, then compute in ℝ≥0∞); (↑(n + 1) : ℝ) becomes ↑n + 1. Afterwards the rules of the target type apply.', de: 'Schiebt die Pfeile ↑ nach innen, vom Cast einer Rechnung zur Rechnung mit Casts: (↑(p * q) : ℝ≥0∞) (in I rechnen, dann zur Masse machen) wird zu ↑p * ↑q (zu Massen machen, dann in ℝ≥0∞ rechnen); (↑(n + 1) : ℝ) wird zu ↑n + 1. Danach greifen die Regeln des Zieltyps.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
     { name: 'mass_eq_ofReal', kind: 'lemma', sig: '(↑p : ℝ≥0∞) = ENNReal.ofReal (↑p : ℝ)', en: 'Proved by you in [0, 1], by rfl: the mass of p is its real number, made a mass by ENNReal.ofReal.', de: 'Von dir bewiesen in „[0, 1]“, mit rfl: Die Masse von p ist seine reelle Zahl, mit ENNReal.ofReal zur Masse gemacht.' },
-    { name: 'mass_mul_real', kind: 'lemma', sig: '(↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))', en: 'Proved by you in [0, 1]. Left: two masses, multiplied in ℝ≥0∞. Right: the two real numbers, multiplied in ℝ, and the product made a mass by ENNReal.ofReal. Both are the same.', de: 'Von dir bewiesen in „[0, 1]“. Links: zwei Massen, multipliziert in ℝ≥0∞. Rechts: die zwei reellen Zahlen, multipliziert in ℝ, und das Produkt mit ENNReal.ofReal zur Masse gemacht. Beides ist dasselbe.' },
-    { name: 'ofReal_eq_mass', kind: 'lemma', sig: '(h : x = (↑p : ℝ)) : ENNReal.ofReal x = (↑p : ℝ≥0∞)', en: 'Proved by you in [0, 1]: back from ℝ to a mass. apply ofReal_eq_mass turns the goal ENNReal.ofReal x = ↑p into x = ↑p, in ℝ.', de: 'Von dir bewiesen in „[0, 1]“: zurück von ℝ zu einer Masse. apply ofReal_eq_mass macht aus dem Ziel ENNReal.ofReal x = ↑p das Ziel x = ↑p, in ℝ.' },
+    { name: 'mass_mul_real', kind: 'rule', sig: '(↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))', en: 'Given. Left: two masses, multiplied in ℝ≥0∞. Right: the two real numbers, multiplied in ℝ, and the product made a mass by ENNReal.ofReal. Both are the same.', de: 'Gegeben. Links: zwei Massen, multipliziert in ℝ≥0∞. Rechts: die zwei reellen Zahlen, multipliziert in ℝ, und das Produkt mit ENNReal.ofReal zur Masse gemacht. Beides ist dasselbe.' },
+    { name: 'ofReal_eq_mass', kind: 'rule', sig: '(h : x = (↑p : ℝ)) : ENNReal.ofReal x = (↑p : ℝ≥0∞)', en: 'Given: back from ℝ to a mass. apply ofReal_eq_mass turns the goal ENNReal.ofReal x = ↑p into x = ↑p, in ℝ.', de: 'Gegeben: zurück von ℝ zu einer Masse. apply ofReal_eq_mass macht aus dem Ziel ENNReal.ofReal x = ↑p das Ziel x = ↑p, in ℝ.' },
     { name: 'ENNReal.ofReal_add', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b', en: 'A sum through ofReal, when both are ≥ 0.', de: 'Eine Summe durch ofReal, wenn beide ≥ 0 sind.' },
     { name: 'real_mul_nonneg', kind: 'rule', sig: '0 ≤ (↑p : ℝ) * (↑q : ℝ)', en: 'A product of numbers in [0, 1] is ≥ 0.', de: 'Ein Produkt von Zahlen aus [0, 1] ist ≥ 0.' },
-    { name: 'symm_real', kind: 'lemma', sig: '(↑(σ p) : ℝ) = 1 - ↑p', en: 'Proved by you in [0, 1]: σ p is 1 - p, as real numbers, by definition.', de: 'Von dir bewiesen in „[0, 1]“: σ p ist 1 - p, als reelle Zahlen, nach Definition.' },
+    { name: 'symm_real', kind: 'rule', sig: '(↑(σ p) : ℝ) = 1 - ↑p', en: 'Given: σ p is 1 - p, as real numbers, by definition.', de: 'Gegeben: σ p ist 1 - p, als reelle Zahlen, nach Definition.' },
     { name: 'unif_zero', kind: 'rule', sig: 'unif 0 = pure 0', en: 'One ticket: drawn for sure.', de: 'Ein Los: sicher gezogen.' },
     { name: 'unif_succ', kind: 'rule', sig: 'unif (n + 1) = do let X ← coin (frac 1 (n + 1)); bif X then pure (n + 1) else unif n', en: 'A new ticket: taken with chance one in n + 2, else the old draw stays.', de: 'Ein neues Los: mit Chance eins zu n + 2 genommen, sonst bleibt der alte Zug.' },
     { name: 'pure_above', kind: 'rule', sig: '(pure n) (n + k + 1) = 0', en: 'A point mass has nothing above its point.', de: 'Eine Punktmasse hat über ihrem Punkt nichts.' },
@@ -4528,7 +4542,7 @@
     { name: 'nonneg_I', kind: 'lemma', sig: 'nonneg_I p : 0 ≤ p', en: 'Proved by you in [0, 1]: a number of I is ≥ 0 (p.2.1).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus I ist ≥ 0 (p.2.1).' },
     { name: 'le_one_I', kind: 'lemma', sig: 'le_one_I p : p ≤ 1', en: 'Proved by you in [0, 1]: a number of I is ≤ 1 (p.2.2).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus I ist ≤ 1 (p.2.2).' },
     { name: 'real_le_one', kind: 'rule', sig: 'real_le_one p : (p : ℝ) ≤ 1', en: 'Given: a number of [0, 1] is ≤ 1.', de: 'Gegeben: Eine Zahl aus [0, 1] ist ≤ 1.' },
-    { name: 'mass_I_le_one', kind: 'lemma', sig: 'mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1', en: 'Proved by you in [0, 1]: a number of [0, 1] is at most one as a mass.', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist als Masse höchstens eins.' },
+    { name: 'mass_I_le_one', kind: 'rule', sig: 'mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1', en: 'Given: a number of [0, 1] is at most one as a mass.', de: 'Gegeben: Eine Zahl aus [0, 1] ist als Masse höchstens eins.' },
     { name: 'ENNReal.ofReal_le_ofReal', kind: 'rule', sig: 'ENNReal.ofReal_le_ofReal (h : a ≤ b) : ENNReal.ofReal a ≤ ENNReal.ofReal b', en: '≤ goes through ENNReal.ofReal.', de: '≤ geht durch ENNReal.ofReal hindurch.' },
     { name: 'add_tsub_cancel_of_le', kind: 'rule', sig: 'add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b', en: 'Taking away and adding back: when a ≤ b, since taking away stops at 0.', de: 'Abziehen und wieder dazu: wenn a ≤ b, weil Abziehen bei 0 aufhört.' },
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },

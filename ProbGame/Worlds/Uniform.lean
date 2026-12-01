@@ -166,12 +166,12 @@ davor war es Los $`k`, Chance $`1 / (n + 1)`: zusammen eins zu $`n + 2`.
 :::
 
 :::proofen
-To `ℝ`, as in *\[0, 1\]*: `mass_mul_real`, back with `ofReal_eq_mass`;
+To `ℝ`, as in *Multi-Stage Experiments*: `mass_mul_real`, back with `ofReal_eq_mass`;
 then `symm_real`, `frac_real`, the casts, and fractions.
 :::
 
 :::proofde
-Nach `ℝ`, wie in *\[0, 1\]*: `mass_mul_real`, zurück mit `ofReal_eq_mass`;
+Nach `ℝ`, wie in *Mehrstufige Experimente*: `mass_mul_real`, zurück mit `ofReal_eq_mass`;
 dann `symm_real`, `frac_real`, die Casts und Brüche.
 :::
 :::solution
