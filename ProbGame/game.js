@@ -4791,6 +4791,9 @@
           // (h and ← h: one of them)
           const other = c.name.startsWith('← ') ? c.name.slice(2) : `← ${c.name}`
           this.simpPick = on.has(c.name) ? this.simpPick.filter(x => x !== c.name) : [...this.simpPick.filter(x => x !== other), c.name]
+          // (the line as it is now, in the input: Run runs it, as the button below the list)
+          const now = new Set(this.simpPick), ns = cands.map(d => d.name).filter(n => now.has(n))
+          this.input.value = this.typed = ns.length ? `simp [${ns.join(', ')}]` : 'simp'
           this.render()
         })
         box.append(r)
@@ -4884,6 +4887,7 @@
       this.input.value = this.typed = ''; this.choice = null; this.render()
     }
     async run() {
+      this.simpPick = null
       // (a gap open: the input fills it; with the last one Lean starts on the statement as filled)
       if (this.gapsOpen) {
         const v = this.input.value.trim()
@@ -5031,7 +5035,11 @@
         case 'simp_rw': return this.put('simp_rw [')
         case 'norm_num': return this.put('norm_num')
         case 'simp':
-          if (SIMP_PICK.has(this.world)) { this.choice = null; this.simpPick = this.simpPick ? null : []; return this.render() }
+          if (SIMP_PICK.has(this.world)) {
+            this.choice = null; this.simpPick = this.simpPick ? null : []
+            this.input.value = this.typed = this.simpPick ? 'simp' : ''
+            return this.render()
+          }
           return this.put('simp')
         case 'apply': case 'exists': return this.put(it.name + ' ')
         default: return this.put(it.insert.trim())
@@ -5376,8 +5384,10 @@
         inv.append(group)
       }
       parts.push(...(STAGE ? [head] : []), hist, goals, err)
-      // (simp in a world where it asks: the list to tick, wide, above the input)
-      if (this.simpPick && !this.done && !this.busy) parts.push(this.simpPanel(sigOf))
+      // (simp in a world where it asks: the list to tick, wide, above the input; on a phone below the
+      // input, in the place of the keys and the inventory, where the tap was)
+      const pick = this.simpPick && !this.done && !this.busy ? this.simpPanel(sigOf) : null
+      if (pick && !(STAGE && PHONE())) parts.push(pick)
       const below = STAGE && PHONE()
       if (!this.done && !below) parts.push(row)
       if (!STAGE) parts.push(tools)
@@ -5395,7 +5405,8 @@
         main.append(scroll)
         // (a phone: only the input stays; the keys scroll with the inventory under it; on a large
         // screen the keys head the inventory column: the same inventory everywhere, all by clicks)
-        if (below) { const rest = el('div', 'pg-side-scroll'); if (!this.done) { if (later.childElementCount) rest.append(later); rest.append(this.keys()) } rest.append(inv); side.append(foot, rest) }
+        if (below && pick) { const rest = el('div', 'pg-side-scroll'); rest.append(pick); side.append(foot, rest) }
+        else if (below) { const rest = el('div', 'pg-side-scroll'); if (!this.done) { if (later.childElementCount) rest.append(later); rest.append(this.keys()) } rest.append(inv); side.append(foot, rest) }
         else { if (!this.done) { main.append(foot); side.append(this.keys()) } side.append(inv) }
         // (where the proof and the inventory were scrolled to stays, after a tap)
         const top = this.box.querySelector('.pg-proof-scroll')?.scrollTop, oldInv = this.box.querySelector('.pg-side-scroll, .pg-proof-side .pg-inventory')?.scrollTop, oldSide = this.box.querySelector('.pg-proof-side')?.scrollTop
@@ -5408,7 +5419,8 @@
         new ResizeObserver(() => { if (scroll.clientHeight && !this.keptAt) end() }).observe(scroll)
         scroll.addEventListener('scroll', () => { this.keptAt = scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 4 }, { passive: true })
         this.keptAt = false
-        if (oldInv) (side.querySelector('.pg-side-scroll') ?? inv).scrollTop = oldInv
+        if (oldInv && !(below && pick && !this.pickShown)) (side.querySelector('.pg-side-scroll') ?? inv).scrollTop = oldInv
+        this.pickShown = !!(below && pick)
         if (oldSide) side.scrollTop = oldSide
         this.level.onRendered?.()
         return
