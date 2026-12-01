@@ -539,7 +539,7 @@ simp
 :::
 ::::
 
-:::::leanonly (proof := "(p : I) : (do let x ← coin p; pure (x && x)) = (do let x ← coin p; pure ⟦x || x ‖ x || x, !x, x && !x⟧)") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, <;>, cases, congr, ext, rfl, rw, simp")
+:::::leanonly (proof := "(p : I) : (do let x ← coin p; pure (x && x)) = (do let x ← coin p; pure ⟦x || x ‖ x || x, !x, x && !x⟧)") (new := "congr") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, <;>, cases, congr, ext, rfl, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 Which result is the same as `x && x`, for every `x`?
@@ -1082,78 +1082,33 @@ exact h
 :::
 ::::
 
-::::leanonly (proof := "(p q r : ℝ) (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p") (lemma := "balance") (uses := "ring, rw")
+::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, eq_coin, mul_add, add_symm_eq_one, mul_one, apply, rw, simp")
 :::en
-*A balance, in `ℝ`.* For the next level: what flows from `false` to `true`, $`(1 - p) r`, is what
-flows back, $`p (1 - q)`. Then the mass at `true` stays $`p`. The goal follows from `h` by
-computing: put `h` in, then compute.
+*A balance that stays.* The same question, the hypothesis now a balance: what flows from `false` to
+`true`, $`(1 - p) r`, is what flows back, $`p (1 - q)`. Then `coin p` stays.
 :::
 
 :::de
-*Ein Gleichgewicht, in `ℝ`.* Für das nächste Level: Was von `false` nach `true` fließt, $`(1 - p) r`,
-ist gleich dem, was zurückfließt, $`p (1 - q)`. Dann bleibt die Masse bei `true` gleich $`p`. Das Ziel
-folgt aus `h` durch Rechnen: Setz `h` ein, dann rechne.
+*Ein Gleichgewicht, das bleibt.* Dieselbe Frage, die Annahme jetzt ein Gleichgewicht: Was von
+`false` nach `true` fließt, $`(1 - p) r`, ist gleich dem, was zurückfließt, $`p (1 - q)`. Dann bleibt
+`coin p`.
 :::
 
 :::proofen
-What you prove is unlocked as `balance`.
+As in the level before, up to the mass at `true`. Then `h`, `p` taken out of the sum (`mul_add`
+backwards), and `q` with its rest is `1`.
 :::
 
 :::proofde
-Was du beweist, wird als `balance` freigeschaltet.
-:::
-:::solution
-```
-rw [h]
-ring
-```
-:::
-::::
-
-::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (new := "mass_mul_real, ofReal_eq_mass, symm_real, real_mul_nonneg") (uses := "bool_ext, bind_true, mass_mul_real, ENNReal.ofReal_add, real_mul_nonneg, symm_real, ofReal_eq_mass, balance, eq_coin, apply, exact, linarith, rw, simp")
-:::en
-*A balance that stays.* The same question, the hypothesis now a balance in `ℝ`: what flows from
-`false` to `true`, $`(1 - p) r`, is what flows back, $`p (1 - q)`. Then `coin p` stays.
-:::
-
-:::de
-*Ein Gleichgewicht, das bleibt.* Dieselbe Frage, die Annahme jetzt ein Gleichgewicht in `ℝ`: Was
-von `false` nach `true` fließt, $`(1 - p) r`, ist gleich dem, was zurückfließt, $`p (1 - q)`. Dann
-bleibt `coin p`.
-:::
-
-:::proofen
-As in the level before, up to the mass at `true`. Then to `ℝ`, where `balance` computes. Given for
-the way there and back: products (`mass_mul_real`, with `real_mul_nonneg`), `σ p` as `1 - p`
-(`symm_real`) and back with `ofReal_eq_mass`; the sum with `ENNReal.ofReal_add` from *ℝ*. Then
-`balance` from the level before, or `linarith` with `h`.
-:::
-
-:::proofde
-Wie im Level davor, bis zur Masse bei `true`. Dann nach `ℝ`, wo `balance` rechnet. Gegeben für
-den Weg hin und zurück: Produkte (`mass_mul_real`, mit `real_mul_nonneg`), `σ p` als `1 - p`
-(`symm_real`) und zurück mit `ofReal_eq_mass`; die Summe mit `ENNReal.ofReal_add` aus *ℝ*. Dann
-`balance` aus dem Level davor, oder `linarith` mit `h`.
+Wie im Level davor, bis zur Masse bei `true`. Dann `h`, `p` aus der Summe herausgezogen (`mul_add`
+rückwärts), und `q` mit seinem Rest ist `1`.
 :::
 :::solution
 ```
 apply bool_ext
 rw [bind_true]
 simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real]
-apply ofReal_eq_mass
-apply balance
-exact h
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [bind_true]
-simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real]
-apply ofReal_eq_mass
-linarith
+rw [h, ← mul_add, add_symm_eq_one, mul_one]
 ```
 :::
 :::solution
@@ -1161,18 +1116,7 @@ linarith
 apply eq_coin
 rw [bind_true]
 simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real]
-apply ofReal_eq_mass
-apply balance
-exact h
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [bind_true]
-simp
-rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r), symm_real, balance h]
+rw [h, ← mul_add, add_symm_eq_one, mul_one]
 ```
 :::
 ::::

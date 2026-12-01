@@ -893,6 +893,21 @@
       for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
       localStorage.setItem('pg:moved:2026-12-01c', '1')
     }
+    if (!localStorage.getItem('pg:moved:2026-12-01d')) {
+      // Multi-Stage 23 (balance, in ℝ) gone: coin_stays asks for the balance of the masses; Hypergeometric
+      // has a new 12 (balance_of_real): its 12 and later move down one
+      const re = /^pg:(\/[^/]+\/)(Multi-Stage-Experiments|Hypergeometric)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const i = Number(m[3])
+        if (m[2] === 'Multi-Stage-Experiments' && i >= 22) moved.push([k, i === 22 ? null : `pg:${m[1]}${m[2]}/:${i - 1}${m[4]}`, localStorage.getItem(k)])
+        if (m[2] === 'Hypergeometric' && i >= 11) moved.push([k, `pg:${m[1]}${m[2]}/:${i + 1}${m[4]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-12-01d', '1')
+    }
   } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
@@ -4236,7 +4251,8 @@
     "ENNReal.ofReal_le_one": "theorem ENNReal.ofReal_le_one {r : ℝ} : ENNReal.ofReal r ≤ 1 ↔ r ≤ 1",
     "ENNReal.ofReal_one": "theorem ENNReal.ofReal_one : ENNReal.ofReal 1 = 1",
     "balance": "theorem balance {p q r : ℝ} (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p",
-    "coin_stays": "theorem coin_stays (p q r : I) (h : (1 - (↑p : ℝ)) * (↑r : ℝ) = (↑p : ℝ) * (1 - (↑q : ℝ))) : (do let x ← coin p; bif x then coin q else coin r) = coin p",
+    "coin_stays": "theorem coin_stays (p q r : I) (h : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)) : (do let x ← coin p; bif x then coin q else coin r) = coin p",
+    "balance_of_real": "theorem balance_of_real (p q r : I) (h : (1 - (↑p : ℝ)) * (↑r : ℝ) = (↑p : ℝ) * (1 - (↑q : ℝ))) : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)",
     "coin_thin": "theorem coin_thin (p q : I) : (do let x ← coin p; bif x then coin q else pure false) = coin (p * q)",
     "binom_succ_zero": "theorem binom_succ_zero (p : I) (n : ℕ) : (binom p (n + 1) : ℕ → ℝ≥0∞) 0 = (↑(σ p) : ℝ≥0∞) * (binom p n) 0",
     "binom_succ_succ": "theorem binom_succ_succ (p : I) (n k : ℕ) : (binom p (n + 1) : ℕ → ℝ≥0∞) (k + 1) = (↑p : ℝ≥0∞) * (binom p n) k + (↑(σ p) : ℝ≥0∞) * (binom p n) (k + 1)",
@@ -4549,7 +4565,8 @@
     { name: 'ENNReal.ofReal_le_one', kind: 'rule', sig: 'ENNReal.ofReal r ≤ 1 ↔ r ≤ 1', en: 'A real number as a mass is at most one when the real number is.', de: 'Eine reelle Zahl als Masse ist höchstens eins, wenn die reelle Zahl es ist.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
     { name: 'balance', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → p * q + (1 - p) * r = p', en: 'Proved by you in Multi-Stage Experiments: in balance, the mass at true stays (in ℝ).', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Im Gleichgewicht bleibt die Masse bei true (in ℝ).' },
-    { name: 'coin_stays', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt.' },
+    { name: 'coin_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
+    { name: 'balance_of_real', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → ↑(σ p) * ↑r = ↑p * ↑(σ q)', en: 'Proved by you in Hypergeometric: a balance in ℝ is a balance of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Ein Gleichgewicht in ℝ ist eines der Massen.' },
     { name: 'coin_thin', kind: 'lemma', sig: '(do let x ← coin p; bif x then coin q else pure false) = coin (p * q)', en: 'Proved by you in Thinning: a coin p, kept with probability q.', de: 'Von dir bewiesen in „Ausdünnen“: eine Münze p, behalten mit Wahrscheinlichkeit q.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) 0 = (↑(σ p) : ℝ≥0∞) * binom p n 0', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', sig: 'binom p (n + 1) (k + 1) = (↑p : ℝ≥0∞) * binom p n k + ↑(σ p) * binom p n (k + 1)', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
@@ -6069,7 +6086,7 @@
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'ENNReal'], 'Unit-Interval': ['ENNReal'], 'Coins': ['DiscreteMeasure', 'Unit-Interval'], 'Real-Numbers': ['Unit-Interval'], 'Multi-Stage-Experiments': ['Coins', 'Real-Numbers'], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial'] }
+  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'ENNReal'], 'Unit-Interval': ['ENNReal'], 'Coins': ['DiscreteMeasure', 'Unit-Interval'], 'Real-Numbers': ['Unit-Interval'], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Real-Numbers'] }
   const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Real-Numbers': 1, 'Unit-Interval': 1, 'Hypergeometric': 1, 'Uniform': 1 }
   const fetched = new Set()
   function worldMap() {

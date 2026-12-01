@@ -86,8 +86,6 @@ notation, monad, Mathlib.
 
 {include 1 ProbGame.Worlds.OneCoin}
 
-{include 1 ProbGame.Worlds.RealNumbers}
-
 {include 1 ProbGame.Worlds.Bind}
 
 {include 1 ProbGame.Worlds.Counting}
@@ -101,6 +99,8 @@ notation, monad, Mathlib.
 {include 1 ProbGame.Worlds.Geometric}
 
 {include 1 ProbGame.Worlds.Thinning}
+
+{include 1 ProbGame.Worlds.RealNumbers}
 
 {include 1 ProbGame.Worlds.Hypergeometric}
 

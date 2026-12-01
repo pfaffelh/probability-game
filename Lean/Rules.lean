@@ -642,16 +642,18 @@ theorem add_symm_real (p : I) : (p : ℝ) + (σ p : I) = 1 := by
 theorem balance {p q r : ℝ} (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p := by
   linear_combination h
 
-/-- Real numbers, the boss: a coin that stays, from the balance of what flows. -/
-theorem coin_stays (p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) :
+/-- Multi-Stage Experiments: a coin that stays, from the balance of what flows (as masses). -/
+theorem coin_stays (p q r : I) (h : (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q)) :
     (do let x ← coin p; bif x then coin q else coin r) = coin p := by
   apply bool_ext
   rw [bind_true, Bool.cond_true, Bool.cond_false]
   rw [coin_true, coin_true, coin_true, coin_false]
-  rw [mass_mul_real, mass_mul_real, ← ENNReal.ofReal_add (real_mul_nonneg p q) (real_mul_nonneg (σ p) r),
-    symm_real, mass_eq_ofReal]
-  congr 1
-  linear_combination h
+  rw [h, ← mul_add, add_symm_eq_one, mul_one]
+
+/-- Hypergeometric: a balance in `ℝ` is a balance of the masses. -/
+theorem balance_of_real (p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) :
+    (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q) := by
+  rw [mass_mul_real, mass_mul_real, symm_real, symm_real, h]
 
 /-! Rules of 2026-11-22: a first induction, the mass of a list, one draw from the urn. -/
 
@@ -702,6 +704,7 @@ theorem second_ball (w b : ℕ) :
     (do let X ← coin (frac (w + 1) (b + 1)); bif X then coin (frac w (b + 1)) else coin (frac (w + 1) b)) =
       coin (frac (w + 1) (b + 1)) := by
   apply coin_stays
+  apply balance_of_real
   rw [frac_real, frac_real, frac_real]
   simp only [Nat.cast_add, Nat.cast_one]
   field_simp

@@ -49,7 +49,7 @@ swallows.
 `tsub_zero`); `ENNReal.add_sub_cancel_left` with a hypothesis `a ≠ ∞` (and `top_add`, why);
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world.
 
-## 3. ℝ (Real Numbers, 10 levels; after Coins, before Multi-Stage since 2026-12-01: needed first there (coin_stays); ring comes in at Coins; the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, ENNReal.ofReal_sub, congr 1); training)
+## 3. ℝ (Real Numbers, 10 levels; since 2026-12-01 after Thinning, right before Hypergeometric: ℝ is needed only for fractions (Hypergeometric, Uniform); ring comes in at Coins, congr at Multi-Stage; the way from ℝ≥0∞ (ENNReal.ofReal_add, ENNReal.ofReal_mul, ENNReal.ofReal_sub, congr 1); training)
 
 Packages: ℝ≥0∞ 1 (`zero_add`, `add_comm`, `add_assoc`, `mul_one`, `mul_zero`, `mul_comm`, `add_mul`,
 `mul_add`), ℝ≥0∞ 7 (taking away: `tsub_self`, `tsub_zero`, `ENNReal.add_sub_cancel_left/right`,
@@ -94,9 +94,10 @@ DiscreteMeasure had them for `μ b`. No `ℝ`, no `ENNReal.ofReal`, no subtypes.
 `0`, `1` and powers (`push_cast`); `mass_finite` (`ne_top_of_le_one`);
 `eq_symm_of_add` (`ENNReal.add_sub_cancel_right`); `mass_mul_div` (`mass_ne_zero`); the boss in two
 levels, `add_symm_eq_one` (`add_tsub_cancel_of_le`) and `one_sub_symm` (`ENNReal.sub_sub_cancel`).
-The way through `ℝ` (until 2026-12-01 six levels here) is needed only where `ring`, `field_simp` or
-`linarith` compute: `coin_stays` in Multi-Stage Experiments brings `mass_mul_real`,
-`ofReal_eq_mass`, `symm_real`, `real_mul_nonneg` as given; `frac_step` in Uniform uses them.
+The way through `ℝ` (until 2026-12-01 six levels here) is needed only for fractions: `coin_stays`
+(Multi-Stage) asks for the balance of the masses `↑(σ p) * ↑r = ↑p * ↑(σ q)` (no ℝ, no `balance`);
+Hypergeometric proves `balance_of_real` (given `mass_mul_real`, `symm_real`) for its urn; `frac_step`
+in Uniform brings `ofReal_eq_mass`.
 
 **No simp.** Each level is one or two lines `rw`/`exact`; `simp` comes in at One Coin (again since
 2026-12-01). The pick list for simp (`SIMP_PICK` in game.js, `simp? only`, unused picks refused) stays

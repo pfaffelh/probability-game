@@ -154,7 +154,7 @@ rw [unif_succ_apply, pure_self, unif_above _ 0, mul_one, mul_zero, add_zero]
 :::
 ::::
 
-::::leanonly (proof := "(n : ℕ) : ↑(σ (frac 1 (n + 1))) * ↑(frac 1 n) = (↑(frac 1 (n + 1)) : ℝ≥0∞)") (group := "chance.count") (lemma := "frac_step") (uses := "mass_mul_real, ofReal_eq_mass, symm_real, frac_real, Nat.cast_add, Nat.cast_one, apply, field_simp, ring, rw")
+::::leanonly (proof := "(n : ℕ) : ↑(σ (frac 1 (n + 1))) * ↑(frac 1 n) = (↑(frac 1 (n + 1)) : ℝ≥0∞)") (group := "chance.count") (lemma := "frac_step") (new := "ofReal_eq_mass") (uses := "mass_mul_real, ofReal_eq_mass, symm_real, frac_real, Nat.cast_add, Nat.cast_one, apply, field_simp, ring, rw")
 :::en
 *Not taken, then taken.* The new ticket is not taken, chance $`(n + 1) / (n + 2)`, and before it
 ticket $`k` was, chance $`1 / (n + 1)`: together one in $`n + 2`.
@@ -166,12 +166,12 @@ davor war es Los $`k`, Chance $`1 / (n + 1)`: zusammen eins zu $`n + 2`.
 :::
 
 :::proofen
-To `ℝ`, as in *Multi-Stage Experiments*: `mass_mul_real`, back with `ofReal_eq_mass`;
+To `ℝ` with `mass_mul_real`, as in *Hypergeometric*, and back with `ofReal_eq_mass` (given);
 then `symm_real`, `frac_real`, the casts, and fractions.
 :::
 
 :::proofde
-Nach `ℝ`, wie in *Mehrstufige Experimente*: `mass_mul_real`, zurück mit `ofReal_eq_mass`;
+Nach `ℝ` mit `mass_mul_real`, wie in *Hypergeometrisch*, und zurück mit `ofReal_eq_mass` (gegeben);
 dann `symm_real`, `frac_real`, die Casts und Brüche.
 :::
 :::solution

@@ -479,12 +479,12 @@ ring
 :::
 
 :::proofen
-A coin that stays: your lemma `coin_stays` from *Multi-Stage Experiments*. What it asks for is the balance, in `ℝ`.
+A coin that stays: your lemma `coin_stays` from *Multi-Stage Experiments*. What it asks for is the balance of the masses.
 :::
 
 :::proofde
 Eine Münze, die bleibt: dein Lemma `coin_stays` aus *Mehrstufige Experimente*. Was es verlangt, ist das
-Gleichgewicht, in `ℝ`.
+Gleichgewicht der Massen.
 :::
 :::solution
 ```
@@ -545,7 +545,46 @@ ring
 :::
 :::::
 
-::::leanonly (proof := "(w b : ℕ) : (do let X ← coin (frac (w + 1) (b + 1)); bif X then coin (frac w (b + 1)) else coin (frac (w + 1) b)) = coin (⟦frac (w + 1) (b + 1) ‖ frac w (b + 1), frac (w + 1) b, frac (w + 1) (b + 1), frac w b⟧)") (group := "chance.count") (uses := "coin_stays, frac_real, Nat.cast_add, Nat.cast_one, apply, field_simp, push_cast, ring, rw, simp, simp_rw")
+::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)") (group := "chance.count") (lemma := "balance_of_real") (new := "mass_mul_real, symm_real") (uses := "mass_mul_real, symm_real, rw")
+:::en
+*From `ℝ` to the masses.* Fractions are computed in `ℝ`, so the next level states its balance there.
+`coin_stays` asks for it as masses: a balance in `ℝ` is one of the masses too.
+
+*Given.* `mass_mul_real : ↑p * ↑q = ENNReal.ofReal (↑p * ↑q)`, a product of masses as the mass of
+the product in `ℝ`, and `symm_real : (↑(σ p) : ℝ) = 1 - ↑p`.
+:::
+
+:::de
+*Von `ℝ` zu den Massen.* Brüche rechnet man in `ℝ`, deshalb steht das Gleichgewicht im nächsten
+Level dort. `coin_stays` verlangt es als Massen: Ein Gleichgewicht in `ℝ` ist auch eines der Massen.
+
+*Gegeben.* `mass_mul_real : ↑p * ↑q = ENNReal.ofReal (↑p * ↑q)`, ein Produkt von Massen als Masse des
+Produkts in `ℝ`, und `symm_real : (↑(σ p) : ℝ) = 1 - ↑p`.
+:::
+
+:::proofen
+Both products to `ℝ`, both `σ` as `1 - …`, then `h`. Your result becomes the lemma `balance_of_real`.
+:::
+
+:::proofde
+Beide Produkte nach `ℝ`, beide `σ` als `1 - …`, dann `h`. Dein Ergebnis wird das Lemma
+`balance_of_real`.
+:::
+:::solution
+```
+rw [mass_mul_real, mass_mul_real, symm_real, symm_real, h]
+```
+:::
+:::solution
+```
+rw [mass_mul_real, mass_mul_real]
+rw [symm_real, symm_real]
+rw [h]
+```
+:::
+::::
+
+::::leanonly (proof := "(w b : ℕ) : (do let X ← coin (frac (w + 1) (b + 1)); bif X then coin (frac w (b + 1)) else coin (frac (w + 1) b)) = coin (⟦frac (w + 1) (b + 1) ‖ frac w (b + 1), frac (w + 1) b, frac (w + 1) (b + 1), frac w b⟧)") (group := "chance.count") (uses := "balance_of_real, coin_stays, frac_real, Nat.cast_add, Nat.cast_one, apply, field_simp, push_cast, ring, rw, simp, simp_rw")
 :::en
 *Boss: the second ball.* An urn with $`w + 1` white and $`b + 1` black balls. The first ball is drawn and put aside, unseen. The second ball: white with which chance?
 :::
@@ -556,6 +595,7 @@ ring
 :::solution
 ```
 apply coin_stays
+apply balance_of_real
 rw [frac_real, frac_real, frac_real]
 simp
 field_simp
@@ -565,6 +605,7 @@ ring
 :::solution
 ```
 apply coin_stays
+apply balance_of_real
 rw [frac_real, frac_real, frac_real]
 push_cast
 field_simp
@@ -574,6 +615,7 @@ ring
 :::solution
 ```
 apply coin_stays
+apply balance_of_real
 simp_rw [frac_real]
 push_cast
 field_simp
@@ -583,6 +625,7 @@ ring
 :::solution
 ```
 apply coin_stays
+apply balance_of_real
 rw [frac_real, frac_real, frac_real, Nat.cast_add, Nat.cast_add, Nat.cast_one]
 field_simp
 ring

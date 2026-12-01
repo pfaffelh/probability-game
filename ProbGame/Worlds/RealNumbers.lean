@@ -33,15 +33,14 @@ def ENNReal.ofReal (r : ℝ) : ℝ≥0∞
 
 :::en
 The real numbers `ℝ`, where a minus undoes a plus, unlike in $`[0, \infty]`. This world is training:
-computing with `ring`, `linarith` and `field_simp`. You need it in *Multi-Stage
-Experiments* (a coin that stays), in *Hypergeometric* and in *Uniform*. In Lean only.
+computing with `ring`, `linarith` and `field_simp`. You need it for fractions, in
+*Hypergeometric* and in *Uniform*. In Lean only.
 :::
 
 :::de
 Die reellen Zahlen `ℝ`, in denen ein Minus ein Plus rückgängig macht, anders als in $`[0, \infty]`.
 Diese Welt ist Training: Rechnen mit `ring`, `linarith` und `field_simp`. Du
-brauchst sie in *Mehrstufige Experimente* (eine Münze, die bleibt), in *Hypergeometrisch* und in
-*Gleichverteilung*. Nur in Lean.
+brauchst sie für Brüche, in *Hypergeometrisch* und in *Gleichverteilung*. Nur in Lean.
 :::
 
 ::::leanonly (proof := "(a b : ℝ) : (a + b) * (a + b) = a * a + 2 * a * b + b * b") (uses := "ring")
@@ -117,7 +116,7 @@ rw [← ENNReal.ofReal_sub 1 ha]
 :::
 ::::
 
-::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal a * ENNReal.ofReal b + ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (2 * a * b)") (new := "congr") (uses := "ENNReal.ofReal_mul, ENNReal.ofReal_add, mul_nonneg, congr, ring, rw")
+::::leanonly (proof := "(a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : ENNReal.ofReal a * ENNReal.ofReal b + ENNReal.ofReal a * ENNReal.ofReal b = ENNReal.ofReal (2 * a * b)") (uses := "ENNReal.ofReal_mul, ENNReal.ofReal_add, mul_nonneg, congr, ring, rw")
 :::en
 *A computation, carried to `ℝ`.* Bring the whole left side into one `ENNReal.ofReal`, then compare
 what is inside, in `ℝ`, where `ring` computes.
@@ -130,13 +129,13 @@ vergleiche, was drinsteht, in `ℝ`, wo `ring` rechnet.
 
 :::proofen
 The products, then the sum, each into one `ENNReal.ofReal`; the sum needs both summands $`\ge 0`.
-Then the new tactic `congr 1`: two sides `f x = f y` become
+Then `congr 1`, from *Multi-Stage Experiments*: two sides `f x = f y` become
 the goal `x = y`, here an equation in `ℝ`.
 :::
 
 :::proofde
 Erst die Produkte, dann die Summe, jeweils in ein `ENNReal.ofReal`; die Summe braucht beide Summanden
-$`\ge 0`. Dann die neue Taktik `congr 1`: Aus zwei Seiten `f x = f y`
+$`\ge 0`. Dann `congr 1`, aus *Mehrstufige Experimente*: Aus zwei Seiten `f x = f y`
 wird das Ziel `x = y`, hier eine Gleichung in `ℝ`.
 :::
 :::solution
