@@ -866,6 +866,19 @@
       for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
       localStorage.setItem('pg:moved:2026-12-01a', '1')
     }
+    if (!localStorage.getItem('pg:moved:2026-12-01b')) {
+      // [0, 1] 3 (σ (σ p) = p) and 4 (p.2) removed, their lemmas are given: 3 and 4 are dropped, the rest moves up two
+      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k); if (!m) continue
+        const i = Number(m[2]); if (i < 2) continue
+        moved.push([k, i < 4 ? null : `pg:${m[1]}Unit-Interval/:${i - 2}${m[3]}`, localStorage.getItem(k)])
+      }
+      for (const [k] of moved) localStorage.removeItem(k)
+      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-12-01b', '1')
+    }
   } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
@@ -3848,6 +3861,11 @@
   const TRAINING_STRICT = new Set(['ProbGame.Worlds.ENNReal'])
   // the worlds where a proof is normalised after each line (Proof.toLean)
   const NORM_WORLDS = new Set(['ProbGame.Worlds.UnitInterval', 'ProbGame.Worlds.Bind', 'ProbGame.Worlds.Uniform'])
+  // (the worlds where simp asks which statements it uses besides its own rules: a tap on simp opens a list
+  // of the theorems at hand and the facts of the goal, the player ticks those it needs; simp then also
+  // proves the conditions of a rule from them, 0 ≤ ↑p, ↑p ≠ ∞, …, which is why ≠ is opened by itself)
+  const SIMP_PICK = new Set(['ProbGame.Worlds.UnitInterval'])
+  const SIMP_PICK_ALWAYS = ['ne_eq', 'not_false_eq_true']
   const SIMP_ITEMS = ['coin_true', 'coin_false', 'pure_true', 'pure_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
     'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_pure', 'pure_bind', 'Bool.and_not_self',
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
@@ -4202,6 +4220,7 @@
     "add_tsub_cancel_of_le": "theorem add_tsub_cancel_of_le {α : Type u_1} [AddCommSemigroup α] [PartialOrder α] [ExistsAddOfLE α] [AddLeftMono α] [Sub α] [OrderedSub α] {a b : α} (h : a ≤ b) : a + (b - a) = b",
     "ENNReal.sub_sub_cancel": "theorem ENNReal.sub_sub_cancel {a b : ℝ≥0∞} (h : a ≠ ∞) (h2 : b ≤ a) : a - (a - b) = b",
     "ENNReal.ofReal_zero": "theorem ENNReal.ofReal_zero : ENNReal.ofReal 0 = 0",
+    "ENNReal.ofReal_le_one": "theorem ENNReal.ofReal_le_one {r : ℝ} : ENNReal.ofReal r ≤ 1 ↔ r ≤ 1",
     "ENNReal.ofReal_one": "theorem ENNReal.ofReal_one : ENNReal.ofReal 1 = 1",
     "balance": "theorem balance {p q r : ℝ} (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p",
     "coin_stays": "theorem coin_stays (p q r : I) (h : (1 - (↑p : ℝ)) * (↑r : ℝ) = (↑p : ℝ) * (1 - (↑q : ℝ))) : (do let x ← coin p; bif x then coin q else coin r) = coin p",
@@ -4439,7 +4458,7 @@
     { name: 'geom_formula', kind: 'lemma', sig: 'geom p k = (↑(σ p) : ℝ≥0∞) ^ k * ↑p', en: 'Proved by you in Geometric: the masses of the geometric distribution.', de: 'Von dir bewiesen in „Geometrisch“: die Massen der geometrischen Verteilung.' },
     { name: 'geom_memoryless', kind: 'lemma', sig: 'geom p (k + m) = (↑(σ p) : ℝ≥0∞) ^ k * geom p m', en: 'Proved by you in Geometric: without memory.', de: 'Von dir bewiesen in „Geometrisch“: ohne Gedächtnis.' },
     { name: 'bind_comm', kind: 'rule', sig: '(do let x ← μ; let y ← ν; f x y) = (do let y ← ν; let x ← μ; f x y)', en: 'Two independent draws, in the other order.', de: 'Zwei unabhängige Ziehungen, in der anderen Reihenfolge.' },
-    { name: 'symm_twice', kind: 'lemma', sig: 'σ (σ p) = p', en: 'Proved by you in [0, 1]: the rest of the rest, 1 - (1 - p) = p.', de: 'Von dir bewiesen in „[0, 1]“: der Rest vom Rest, 1 - (1 - p) = p.' },
+    { name: 'symm_twice', kind: 'rule', sig: 'σ (σ p) = p', en: 'Given: the rest of the rest, 1 - (1 - p) = p.', de: 'Gegeben: der Rest vom Rest, 1 - (1 - p) = p.' },
     { name: 'Subtype.ext', kind: 'rule', insert: 'Subtype.ext', sig: '(↑a : ℝ) = ↑b → a = b', en: 'Two numbers a, b of I are equal when their real numbers are: after apply Subtype.ext the goal is (↑a : ℝ) = ↑b.', de: 'Zwei Zahlen a, b in I sind gleich, wenn ihre reellen Zahlen gleich sind: Nach apply Subtype.ext ist das Ziel (↑a : ℝ) = ↑b.' },
     { name: 'Nat.choose_symm_add', kind: 'rule', sig: '(m + k).choose m = (m + k).choose k', en: 'Choosing m of m + k is leaving out k.', de: 'm aus m + k wählen heißt k weglassen.' },
     { name: "pow_succ'", kind: 'rule', sig: 'a ^ (n + 1) = a * a ^ n', en: 'One factor more, at the front.', de: 'Ein Faktor mehr, vorne.' },
@@ -4502,18 +4521,19 @@
     { name: 'tree_snd', kind: 'lemma', sig: '(tree p q r).prob {z | z.2 = true} = (↑p : ℝ≥0∞) * ↑q + ↑(σ p) * ↑r', en: 'Proved by you in Conditioning: the second stage shows true, in two ways.', de: 'Von dir bewiesen in „Bedingen“: Die zweite Stufe zeigt true, auf zwei Wegen.' },
     { name: 'tree_tt', kind: 'rule', sig: 'tree p q r (true, true) = (↑p : ℝ≥0∞) * ↑q', en: 'The path true, true of the tree (a rule in the draft).', de: 'Der Pfad true, true des Baums (im Entwurf eine Regel).' },
     { name: 'add_symm_real', kind: 'lemma', sig: '(p : ℝ) + (σ p : I) = 1', en: 'Proved by you in [0, 1]: p + (1 - p) = 1, as real numbers.', de: 'Von dir bewiesen in „[0, 1]“: p + (1 - p) = 1, als reelle Zahlen.' },
-    { name: 'real_nonneg', kind: 'lemma', sig: 'real_nonneg p : 0 ≤ (p : ℝ)', en: 'Proved by you in [0, 1]: a number of [0, 1] is ≥ 0 (p.2.1).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist ≥ 0 (p.2.1).' },
+    { name: 'real_nonneg', kind: 'rule', sig: 'real_nonneg p : 0 ≤ (p : ℝ)', en: 'Given: a number of [0, 1] is ≥ 0.', de: 'Gegeben: Eine Zahl aus [0, 1] ist ≥ 0.' },
     { name: 'p.2', kind: 'rule', insert: 'p.2', sig: 'p.2 : 0 ≤ (↑p : ℝ) ∧ ↑p ≤ 1   (p : I)', en: 'The proof that comes with p : I: p lies in [0, 1]. Every number of I has one: q.2 for q, (σ p).2 for σ p.', de: 'Der Beweis, der zu p : I gehört: p liegt in [0, 1]. Jede Zahl aus I hat einen: q.2 für q, (σ p).2 für σ p.' },
     { name: 'p.2.1', kind: 'rule', insert: 'p.2.1', sig: 'p.2.1 : 0 ≤ (↑p : ℝ)   (p : I)', en: 'The first half of p.2: p is ≥ 0.', de: 'Die erste Hälfte von p.2: p ist ≥ 0.' },
     { name: 'p.2.2', kind: 'rule', insert: 'p.2.2', sig: 'p.2.2 : (↑p : ℝ) ≤ 1   (p : I)', en: 'The second half of p.2: p is ≤ 1.', de: 'Die zweite Hälfte von p.2: p ist ≤ 1.' },
     { name: 'nonneg_I', kind: 'lemma', sig: 'nonneg_I p : 0 ≤ p', en: 'Proved by you in [0, 1]: a number of I is ≥ 0 (p.2.1).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus I ist ≥ 0 (p.2.1).' },
     { name: 'le_one_I', kind: 'lemma', sig: 'le_one_I p : p ≤ 1', en: 'Proved by you in [0, 1]: a number of I is ≤ 1 (p.2.2).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus I ist ≤ 1 (p.2.2).' },
-    { name: 'real_le_one', kind: 'lemma', sig: 'real_le_one p : (p : ℝ) ≤ 1', en: 'Proved by you in [0, 1]: a number of [0, 1] is ≤ 1 (p.2.2).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist ≤ 1 (p.2.2).' },
+    { name: 'real_le_one', kind: 'rule', sig: 'real_le_one p : (p : ℝ) ≤ 1', en: 'Given: a number of [0, 1] is ≤ 1.', de: 'Gegeben: Eine Zahl aus [0, 1] ist ≤ 1.' },
     { name: 'mass_I_le_one', kind: 'lemma', sig: 'mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1', en: 'Proved by you in [0, 1]: a number of [0, 1] is at most one as a mass.', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist als Masse höchstens eins.' },
     { name: 'ENNReal.ofReal_le_ofReal', kind: 'rule', sig: 'ENNReal.ofReal_le_ofReal (h : a ≤ b) : ENNReal.ofReal a ≤ ENNReal.ofReal b', en: '≤ goes through ENNReal.ofReal.', de: '≤ geht durch ENNReal.ofReal hindurch.' },
     { name: 'add_tsub_cancel_of_le', kind: 'rule', sig: 'add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b', en: 'Taking away and adding back: when a ≤ b, since taking away stops at 0.', de: 'Abziehen und wieder dazu: wenn a ≤ b, weil Abziehen bei 0 aufhört.' },
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
     { name: 'ENNReal.ofReal_zero', kind: 'rule', sig: 'ENNReal.ofReal 0 = 0', en: 'The real number 0, as a mass.', de: 'Die reelle Zahl 0, als Masse.' },
+    { name: 'ENNReal.ofReal_le_one', kind: 'rule', sig: 'ENNReal.ofReal r ≤ 1 ↔ r ≤ 1', en: 'A real number as a mass is at most one when the real number is.', de: 'Eine reelle Zahl als Masse ist höchstens eins, wenn die reelle Zahl es ist.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
     { name: 'balance', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → p * q + (1 - p) * r = p', en: 'Proved by you in Multi-Stage Experiments: in balance, the mass at true stays (in ℝ).', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Im Gleichgewicht bleibt die Masse bei true (in ℝ).' },
     { name: 'coin_stays', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt.' },
@@ -4752,7 +4772,37 @@
       this.busy = false; this.render()
     }
     // the rules of the game's simp in this level (see SIMP_ITEMS)
-    simpRules() { return simpRulesOf(this.inventory, this.newHere) }
+    simpRules() { return [...simpRulesOf(this.inventory, this.newHere), ...(SIMP_PICK.has(this.world) ? SIMP_PICK_ALWAYS : [])] }
+    // (the list of simp in such a world: the facts of the goal, forwards and backwards, and the theorems
+    // at hand that are not simp's own rules)
+    simpCandidates(sigOf) {
+      const facts = this.vars().filter(v => isFact(v.type)).flatMap(v => [{ name: v.name, sig: v.type }, { name: `← ${v.name}`, sig: tr('{h}, backwards', { h: v.name }) }])
+      const thms = INVENTORY.filter(i => i.kind !== 'tactic' && this.available(i) && !SIMP.has(i.name)).map(i => ({ name: i.name, sig: sigOf(i) }))
+      return [...facts, ...thms]
+    }
+    simpPanel(sigOf) {
+      const cands = this.simpCandidates(sigOf), on = new Set(this.simpPick)
+      const box = el('div', 'pg-chip-peek pg-simp-pick')
+      box.append(el('div', 'pg-simp-pick-head', tr('simp uses its own rules. Which statements does it need besides? Tick them.')))
+      for (const c of cands) {
+        const r = el('button', 'pg-simp-row' + (on.has(c.name) ? ' pg-on' : '')); r.type = 'button'; r.dataset.pick = c.name
+        r.append(el('span', 'pg-simp-box', on.has(c.name) ? '☑' : '☐'), el('span', 'pg-simp-name', c.name), el('code', 'pg-inv-sig', c.sig))
+        r.addEventListener('click', () => {
+          // (h and ← h: one of them)
+          const other = c.name.startsWith('← ') ? c.name.slice(2) : `← ${c.name}`
+          this.simpPick = on.has(c.name) ? this.simpPick.filter(x => x !== c.name) : [...this.simpPick.filter(x => x !== other), c.name]
+          this.render()
+        })
+        box.append(r)
+      }
+      const picked = cands.map(c => c.name).filter(n => on.has(n))
+      const line = picked.length ? `simp [${picked.join(', ')}]` : 'simp'
+      const go = el('button', 'pg-chip pg-simp-go', line); go.type = 'button'
+      go.addEventListener('click', () => { this.simpPick = null; this.put(line); this.run() })
+      const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.addEventListener('click', () => { this.simpPick = null; this.render() })
+      box.append(go, x)
+      return box
+    }
     // a line as Lean gets it: the game's simp as simp only with its rules
     // (in the worlds where ℝ and ℝ≥0∞ meet, the game normalises after each line: `ENNReal.ofReal ↑p` is
     // written back as the mass `↑p`, one form for one mass; `-norm` in `uses` switches it off)
@@ -4980,7 +5030,9 @@
         case 'simp only': return this.put('simp only [')
         case 'simp_rw': return this.put('simp_rw [')
         case 'norm_num': return this.put('norm_num')
-        case 'simp': return this.put('simp')
+        case 'simp':
+          if (SIMP_PICK.has(this.world)) { this.choice = null; this.simpPick = this.simpPick ? null : []; return this.render() }
+          return this.put('simp')
         case 'apply': case 'exists': return this.put(it.name + ' ')
         default: return this.put(it.insert.trim())
       }
@@ -5324,6 +5376,8 @@
         inv.append(group)
       }
       parts.push(...(STAGE ? [head] : []), hist, goals, err)
+      // (simp in a world where it asks: the list to tick, wide, above the input)
+      if (this.simpPick && !this.done && !this.busy) parts.push(this.simpPanel(sigOf))
       const below = STAGE && PHONE()
       if (!this.done && !below) parts.push(row)
       if (!STAGE) parts.push(tools)
@@ -5393,7 +5447,7 @@
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
     'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'photo c. 1864': 'Foto um 1864', 'photo c. 1900': 'Foto um 1900', 'after François Quesnel': 'nach François Quesnel', 'F.-S. Delpech after N. E. Maurin': 'F.-S. Delpech nach N. E. Maurin', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
-    'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
+    'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'simp uses its own rules. Which statements does it need besides? Tick them.': 'simp benutzt seine eigenen Regeln. Welche Aussagen braucht es zusätzlich? Hake sie an.', '{h}, backwards': '{h}, rückwärts', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',

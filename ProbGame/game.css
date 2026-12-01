@@ -641,6 +641,15 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-chip-peek { flex-basis: 100%; display: flex; flex-direction: column; gap: 0.2rem; position: relative; margin: 0.2rem 0; padding: 0.4rem 1.6rem 0.4rem 0.6rem; border: 1.5px solid #2e6fb8; border-radius: 8px; background: #f3f7fd; font-size: 0.9em; }
 .pg-chip-peek .pg-chip-x { position: absolute; right: 0.3rem; top: 0.2rem; }
 .pg-chip-peek .pg-inv-sig { overflow-wrap: anywhere; }
+.pg-simp-pick { gap: 0.15rem; }
+.pg-simp-pick-head { margin-bottom: 0.2rem; }
+.pg-simp-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; width: 100%; text-align: left; padding: 0.25rem 0.3rem; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pg-simp-row:hover { border-color: #2e6fb8; }
+.pg-simp-row.pg-on { background: #dfeafa; }
+.pg-simp-box { flex: none; }
+.pg-simp-name { flex: none; font-family: var(--verso-code-font-family, monospace); font-weight: 600; }
+.pg-simp-row .pg-inv-sig { flex: 1 1 14rem; min-width: 0; }
+.pg-simp-go { align-self: flex-start; margin-top: 0.3rem; font-family: var(--verso-code-font-family, monospace); }
 .pg-ccaption { font-size: 11px; font-weight: normal; }
 
 .pg-ccol-hit { fill: transparent !important; stroke: none !important; cursor: pointer; }
