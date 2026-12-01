@@ -102,7 +102,10 @@ a mass, `ofReal_eq_mass`; `mass_I_le_one` (`ENNReal.ofReal_le_one`); `mass_finit
 (`SIMP_PICK` in game.js) a tap on `simp` opens a list: the facts of the goal (`h`, `← h`) and the
 theorems at hand (this world's and those its levels use); the player ticks those simp needs besides
 its own rules, and simp proves the conditions of a rule from them (`ne_eq`, `not_false_eq_true` are
-added by the game). Every level from 3 on has a `simp [...]` solution and an `rw` one.
+added by the game). Every level from 3 on has a `simp [...]` solution and an `rw` one. A ticked rule that simp did not
+use is refused (the game sends `simp? only`, Lean's `Try this` comes back through the bridge), so
+ticking everything is no way. All statements of the world and of the list are in simp normal form
+for simp's own rules, up to `≠`, which `ne_eq` opens (Mathlib's convention).
 
 **Normal form.** From level 3 on (and in Multi-Stage and Uniform) the game rewrites after each line
 `ENNReal.ofReal ↑p` back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in
