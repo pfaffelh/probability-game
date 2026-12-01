@@ -283,7 +283,7 @@ rw [h]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (new := "ENNReal.ofReal_le_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_le_one, real_le_one, simp")
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (new := "ENNReal.ofReal_le_one") (uses := "mass_eq_ofReal, ENNReal.ofReal_le_one, real_le_one, rw, exact, simp, -norm")
 :::en
 *At most one, as a mass.* Open the mass `↑p` as `ENNReal.ofReal ↑p`; then `≤ 1` is a question about the
 real number.
@@ -296,6 +296,13 @@ an die reelle Zahl.
 :::solution
 ```
 simp [mass_eq_ofReal, ENNReal.ofReal_le_one, real_le_one]
+```
+:::
+:::solution
+```
+rw [mass_eq_ofReal]
+rw [ENNReal.ofReal_le_one]
+exact real_le_one p
 ```
 :::
 ::::
@@ -322,16 +329,17 @@ exact ne_top_of_le_one _ (mass_I_le_one p)
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑(σ p) : ℝ≥0∞) = 1 - ↑p") (lemma := "mass_symm") (uses := "mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, real_nonneg, ENNReal.ofReal_one, rw, simp")
+::::leanonly (proof := "(p : I) : (↑(σ p) : ℝ≥0∞) = 1 - ↑p") (lemma := "mass_symm") (uses := "mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, real_nonneg, ENNReal.ofReal_one, rw, simp, -norm")
 :::en
-*The rest, as a mass.* `σ p` is $`1 - p` as a real number. Open the mass, write `σ p` as `1 - p`, and take
-the difference out of `ENNReal.ofReal`, with its condition; at the end `ENNReal.ofReal 1` is `1`.
+*The rest, as a mass.* The way goes through ℝ: open the mass `↑(σ p)`, write `σ p` as `1 - p`, take the
+difference out of `ENNReal.ofReal`, with its condition, and close again: `ENNReal.ofReal 1` is `1`, and
+the right side `↑p` opens to `ENNReal.ofReal ↑p` as well.
 :::
 
 :::de
-*Der Rest, als Masse.* `σ p` ist $`1 - p` als reelle Zahl. Öffne die Masse, schreib `σ p` als `1 - p`
-und hol die Differenz aus `ENNReal.ofReal` heraus, mit ihrer Bedingung; am Ende ist `ENNReal.ofReal 1`
-gleich `1`.
+*Der Rest, als Masse.* Der Weg führt über ℝ: Öffne die Masse `↑(σ p)`, schreib `σ p` als `1 - p`, hol
+die Differenz aus `ENNReal.ofReal` heraus, mit ihrer Bedingung, und schließe wieder: `ENNReal.ofReal 1`
+ist `1`, und auch die rechte Seite `↑p` öffnet sich zu `ENNReal.ofReal ↑p`.
 :::
 :::solution
 ```
@@ -340,7 +348,11 @@ simp [mass_eq_ofReal, symm_real, ENNReal.ofReal_sub, real_nonneg, ENNReal.ofReal
 :::
 :::solution
 ```
-rw [mass_eq_ofReal, symm_real, ENNReal.ofReal_sub 1 (real_nonneg p), ENNReal.ofReal_one, mass_eq_ofReal]
+rw [mass_eq_ofReal]
+rw [symm_real]
+rw [ENNReal.ofReal_sub 1 (real_nonneg p)]
+rw [ENNReal.ofReal_one]
+rw [mass_eq_ofReal]
 ```
 :::
 ::::
