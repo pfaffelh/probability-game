@@ -236,8 +236,11 @@ class Session:
             elif errors_of(r):
                 self.cache[key] = {'error': {'kind': 'lean', 'message': '\n'.join(errors_of(r))}}
             else:
+                # (Lean's infos with it, such as simp?'s `Try this: simp only [...]`: the game reads
+                # from it which of the rules given to simp it used)
                 self.cache[key] = {'state': {'id': r['proofState'], 'goals': r.get('goals', []),
-                                             'solved': r.get('proofStatus') == 'Completed'}}
+                                             'solved': r.get('proofStatus') == 'Completed',
+                                             'infos': [m['data'] for m in r.get('messages', []) if m.get('severity') == 'info']}}
         return self.cache[key]
 
     def check(self, proof):
@@ -258,7 +261,7 @@ class Session:
                     'message': {'text': r['error']['message']}}]})
                 return {'steps': steps, 'diagnostics': [], 'completed': False}
             state = r['state']
-            steps.append({'line': i + 1, 'goals': goals(state['goals']), 'diags': []})
+            steps.append({'line': i + 1, 'goals': goals(state['goals']), 'diags': [], 'infos': state.get('infos', [])})
             solved = state['solved']
         return {'steps': steps, 'diagnostics': [], 'completed': solved}
 

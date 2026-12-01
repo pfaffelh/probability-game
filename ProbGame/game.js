@@ -4775,6 +4775,22 @@
     simpRules() { return [...simpRulesOf(this.inventory, this.newHere), ...(SIMP_PICK.has(this.world) ? SIMP_PICK_ALWAYS : [])] }
     // (the list of simp in such a world: the facts of the goal, forwards and backwards, and the theorems
     // at hand that are not simp's own rules)
+    // the first line whose simp [a, b] has a rule that simp did not use (Lean's `Try this: simp only [...]`
+    // after the line), with those rules; null when there is none
+    unusedPicks(lines, steps) {
+      if (!SIMP_PICK.has(this.world)) return null
+      const norm = x => x.replace(/\s+/g, '')
+      for (const [k, line] of lines.entries()) {
+        const m = /^\s*simp\s*\[(.*)\]\s*$/.exec(line)
+        if (!m) continue
+        const picks = m[1].split(',').map(x => x.trim()).filter(Boolean)
+        const info = (steps[k + 1]?.infos ?? []).map(t => /simp only \[([^\]]*)\]/.exec(t)).find(Boolean)
+        const used = new Set(info ? info[1].split(',').map(norm) : [])
+        const unused = picks.filter(p => !used.has(norm(p)))
+        if (unused.length) return { line: k, unused }
+      }
+      return null
+    }
     simpCandidates(sigOf) {
       const facts = this.vars().filter(v => isFact(v.type)).flatMap(v => [{ name: v.name, sig: v.type }, { name: `← ${v.name}`, sig: tr('{h}, backwards', { h: v.name }) }])
       const thms = INVENTORY.filter(i => i.kind !== 'tactic' && this.available(i) && !SIMP.has(i.name)).map(i => ({ name: i.name, sig: sigOf(i) }))
@@ -4811,7 +4827,9 @@
     // written back as the mass `↑p`, one form for one mass; `-norm` in `uses` switches it off)
     get normalises() { return NORM_WORLDS.has(this.world) && !this.without.has('norm') }
     toLean(line) {
-      const l = simpToLean(line, this.simpRules())
+      let l = simpToLean(line, this.simpRules())
+      // (simp with its list: as simp?, which tells which rules it used; see unusedPicks)
+      if (SIMP_PICK.has(this.world)) l = l.replace(/(^|<;>)(\s*)simp only \[/g, '$1$2simp? only [')
       if (!this.normalises || !l.trim()) return l
       const m = /^(\s*(?:·\s*)?)(.*)$/.exec(l)
       return `${m[1]}(${m[2]}) <;> try (repeat rw [← mass_eq_ofReal])`
@@ -4837,6 +4855,13 @@
           this.lines = lines.slice(0, k - 1); this.goals = r.steps[k - 1].goals.map(g => cleanGoal(g.goal.text))
           this.states = r.steps.slice(0, k).map(st => st.goals.map(g => cleanGoal(g.goal.text)))
         }
+        return false
+      }
+      // (simp with its list: a ticked rule that simp did not use is refused, so that ticking all is no way)
+      const un = this.unusedPicks(lines, r.steps)
+      if (un) {
+        this.error = tr(un.unused.length > 1 ? 'simp did not need {x}. Leave them out.' : 'simp did not need {x}. Leave it out.', { x: un.unused.join(', ') })
+        if (quiet) { const k = un.line; this.lines = lines.slice(0, k); this.goals = r.steps[k].goals.map(g => cleanGoal(g.goal.text)); this.states = r.steps.slice(0, k + 1).map(st => st.goals.map(g => cleanGoal(g.goal.text))) }
         return false
       }
       this.lines = lines; this.error = ''
@@ -5459,7 +5484,7 @@
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
     'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'photo c. 1864': 'Foto um 1864', 'photo c. 1900': 'Foto um 1900', 'after François Quesnel': 'nach François Quesnel', 'F.-S. Delpech after N. E. Maurin': 'F.-S. Delpech nach N. E. Maurin', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
-    'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'simp uses its own rules. Which statements does it need besides? Tick them.': 'simp benutzt seine eigenen Regeln. Welche Aussagen braucht es zusätzlich? Hake sie an.', '{h}, backwards': '{h}, rückwärts', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
+    'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'simp uses its own rules. Which statements does it need besides? Tick them.': 'simp benutzt seine eigenen Regeln. Welche Aussagen braucht es zusätzlich? Hake sie an.', '{h}, backwards': '{h}, rückwärts', 'simp did not need {x}. Leave it out.': 'simp hat {x} nicht gebraucht. Lass es weg.', 'simp did not need {x}. Leave them out.': 'simp hat {x} nicht gebraucht. Lass sie weg.', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',
