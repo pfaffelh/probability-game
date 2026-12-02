@@ -14,7 +14,6 @@ def config : RenderConfig where
   emitHtmlMulti := .immediately
   -- One page per world.
   htmlDepth := 1
-  -- the edition of the game, for `game.js` (see `ProbGame.edition`)
-  extraHead := #[{{<link rel="icon" type="image/svg+xml" href={{favicon}}/>}}, {{<meta name="pg-edition" content={{ProbGame.edition}}/>}}]
+  extraHead := #[html%{<link rel="icon" type="image/svg+xml" href={favicon}/>}]
 
 def main := manualMain (%doc ProbGame) (config := config)

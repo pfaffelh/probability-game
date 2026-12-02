@@ -20,12 +20,7 @@ import ProbGame.Lexicon
 open Verso.Genre Manual
 open ProbGame
 
-/-! This file is the edition of the game: its worlds and its front page. It is the file in which the
-branches differ (see `BRANCHES.md`): `main` (the worlds of chance, with proofs), `monad` (with the
-grid and its monads), `show` (the boards alone, without proofs). -/
-
-/-- The edition: `"show"` plays the boards alone, without Lean and without proofs (see `game.js`). -/
-def ProbGame.edition : String := "main"
+/-! The game: its worlds and its front page. -/
 
 #doc (Manual) "The Probability Game" =>
 

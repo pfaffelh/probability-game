@@ -3,23 +3,25 @@ import VersoManual
 /-!
 # Levels of the probability game
 
-`::::level (start := "bernoulli p") (target := "bernoulli 1-p") (moves := "not")` embeds a level
-for `game.js`: a distribution is shown as a bar chart, a bar over each point of its space, and a move
-applies a map to it, so that the mass goes to the images: the distribution becomes its image
-measure (pushforward). The level is solved when the distribution is the target (in exactly
-`count` moves, when it is given).
-
-Distributions are written as `bernoulli p`, `pure true`, or as a space with points and masses
-`a + b·p` (written `p`, `1-p`, `1/2`, …): `bool true:p false:1-p`, `nat 1:p 0:1-p`, `int 5:p -2:1-p`. The moves are names of the
-catalogue in `game.js` (`id`, `not`, `heads`, `tails`, `toNat`, `payoff 5 -2`).
-
-`lean` is the statement of the level in Lean, for every `p`; it is shown when the level is solved.
+The directives of a world's page: `::::circuit` (a board of gates and coins, with the proof of its
+statement), `::::leanonly` (a proof alone, or with a board of maps to fill in: `board := "maps"`),
+`::::quiz` (which statements does a tactic prove?), and inside a level `:::en`, `:::de`,
+`:::proofen`, `:::proofde`, `:::hint` and `:::solution`; `::::lexicon` on its page. `game.js` plays
+them.
 
 ````
-::::level (start := "bernoulli p") (target := "bernoulli 1-p") (moves := "not")
-  (lean := "(bernoulli p h).map not = bernoulli (1 - p) _")
-:::en
-Flip the coin.
+::::leanonly (proof := "(p : I) (b : Bool) : (coin p).map (fun _ => b) = pure b") (lemma := "coin_const")
+:::proofen
+Always `b`: the coin is not needed.
+:::
+:::proofde
+Immer `b`: Die Münze wird nicht gebraucht.
+:::
+:::solution
+```
+apply bool_ext
+…
+```
 :::
 ::::
 ````
@@ -106,196 +108,6 @@ is not shown (not even in the page): `check-proofs.sh` and the tests read it fro
 def solution : DirectiveExpanderOf Unit
   | (), _ => ``(Verso.Doc.Block.concat #[])
 
--- A level: the distribution at the start, the target, the moves offered, and the Lean statement;
--- `leanStart` and `leanTarget` are the start and the target as `DiscreteMeasure`s, which Lean
--- compares after normalising them with the rules of the world (`context`).
-block_extension Block.level (start target moves count lean leanStart leanTarget new proof lemma context proofContext world : String) where
-  data := Json.mkObj [("start", start), ("target", target), ("moves", moves), ("count", count), ("lean", lean),
-    ("leanStart", leanStart), ("leanTarget", leanTarget), ("new", new), ("proof", proof), ("lemma", lemma),
-    ("context", context), ("proofContext", proofContext), ("world", world), ("group", "chance")]
-  traverse id data _ := do registerLevel id data; pure none
-  extraJs := {JS.mk gameJs}
-  extraCss := {CSS.mk gameCss}
-  toHtml := some fun _ goB id data content => do
-    let get (k : String) := (data.getObjValAs? String k).toOption.getD ""
-    pure <| .tag "div" (#[("class", "pg-level"), ("data-start", get "start"), ("data-target", get "target"),
-        ("data-moves", get "moves"), ("data-count", get "count"), ("data-lean", get "lean"), ("data-lean-start", get "leanStart"),
-        ("data-lean-target", get "leanTarget"), ("data-context", get "context")] ++ proofAttrs id (← Doc.Html.HtmlT.state) data (get "proofContext")) <|
-      .seq #[.tag "div" #[("class", "pg-text")] (← content.mapM goB), .tag "div" #[("class", "pg-board")] .empty]
-  toTeX := none
-
-structure LevelConfig where
-  start : String
-  target : String
-  moves : String
-  count : String
-  lean : String
-  leanStart : String
-  leanTarget : String
-  new : String
-  proof : String
-  lemma : String
-  context : String
-  proofContext : String
-  play : String
-
-instance : FromArgs LevelConfig DocElabM where
-  fromArgs := LevelConfig.mk <$> .named `start .string false <*> .named `target .string false <*>
-    .named `moves .string false <*> .namedD `count .string "" <*> .namedD `lean .string "" <*> .namedD `leanStart .string "coin p" <*>
-    .namedD `leanTarget .string "" <*> .namedD `new .string "" <*> .namedD `proof .string "" <*> .namedD `lemma .string "" <*>
-    .namedD `context .string "Lean/Rules.lean" <*> .namedD `proofContext .string "Lean/Rules.lean" <*> .namedD `play .string ""
-
-/-- A level of the probability game; see the module documentation. -/
-@[directive]
-def level : DirectiveExpanderOf LevelConfig
-  | cfg, contents => do
-    let blocks ← contents.mapM elabBlock
-    let context ← readContext cfg.context
-    let proofContext ← readContext cfg.proofContext
-    let world ← worldOf
-    ``(Verso.Doc.Block.other (Block.level $(quote cfg.start) $(quote cfg.target) $(quote cfg.moves) $(quote cfg.count) $(quote cfg.lean)
-        $(quote cfg.leanStart) $(quote cfg.leanTarget) $(quote cfg.new) $(quote cfg.proof) $(quote cfg.lemma)
-        $(quote context) $(quote proofContext) $(quote world))
-        #[$blocks,*])
-
--- A level of the building site: the target, the functions offered and the number of coins allowed
--- (`""`: as many as wanted), or else the sources offered with their numbers (`"coin:1, binom2:2"`). The player lays down coins and applies functions to them, into a network
--- that runs into the target; `game.js` checks it exactly, for every `p`.
-block_extension Block.build (target moves coins sources new proof lemma proofContext world : String) where
-  data := Json.mkObj [("target", target), ("moves", moves), ("coins", coins), ("sources", sources),
-    ("new", new), ("proof", proof), ("lemma", lemma), ("proofContext", proofContext), ("world", world), ("group", "chance")]
-  traverse id data _ := do registerLevel id data; pure none
-  extraJs := {JS.mk gameJs}
-  extraCss := {CSS.mk gameCss}
-  toHtml := some fun _ goB id data content => do
-    let get (k : String) := (data.getObjValAs? String k).toOption.getD ""
-    pure <| .tag "div" (#[("class", "pg-level pg-build"), ("data-target", get "target"), ("data-moves", get "moves"),
-        ("data-coins", get "coins"), ("data-sources", get "sources")] ++ proofAttrs id (← Doc.Html.HtmlT.state) data (get "proofContext")) <|
-      .seq #[.tag "div" #[("class", "pg-text")] (← content.mapM goB), .tag "div" #[("class", "pg-board")] .empty]
-  toTeX := none
-
-structure BuildConfig where
-  target : String
-  moves : String
-  coins : String
-  sources : String
-  new : String
-  proof : String
-  lemma : String
-  proofContext : String
-  play : String
-
-instance : FromArgs BuildConfig DocElabM where
-  fromArgs := BuildConfig.mk <$> .named `target .string false <*> .named `moves .string false <*>
-    .namedD `coins .string "" <*> .namedD `sources .string "" <*>
-    .namedD `new .string "" <*> .namedD `proof .string "" <*> .namedD `lemma .string "" <*>
-    .namedD `proofContext .string "Lean/Rules.lean" <*> .namedD `play .string ""
-
-/-- A level of the building site: `::::build (target := "bool true:p^2 false:1-p^2") (moves := "and, or, not")
-(coins := "2")`, or with other sources: `(sources := "coin:1, binom2:2")`; the functions are those of
-`FUNS` in `game.js`, the sources those of `source`. -/
-@[directive]
-def build : DirectiveExpanderOf BuildConfig
-  | cfg, contents => do
-    let blocks ← contents.mapM elabBlock
-    let proofContext ← readContext cfg.proofContext
-    let world ← worldOf
-    ``(Verso.Doc.Block.other (Block.build $(quote cfg.target) $(quote cfg.moves) $(quote cfg.coins) $(quote cfg.sources)
-        $(quote cfg.new) $(quote cfg.proof) $(quote cfg.lemma) $(quote proofContext) $(quote world)) #[$blocks,*])
-
--- A level of world 0, walking on the grid: the figure starts at `start` (`"0,0"`), the target is a
--- point or a set of points (`"1,1"`, `"2,0 0,0 1,1 1,-1"`), the moves are `north, east, south, west`
--- and `step` (all four ways), `walls` are fields the figure cannot enter. In the monad `Id` the
--- figure is at one point; in `Set` it is at all the points it can reach. `colours := "yes"` draws
--- the grid as a chessboard. Lean normalises the walk after each move, in `Lean/WorldWalk.lean`.
-block_extension Block.walk (monad start target moves walls colours new proof lemma context world : String) where
-  data := Json.mkObj [("monad", monad), ("start", start), ("target", target), ("moves", moves), ("walls", walls),
-    ("colours", colours), ("new", new), ("proof", proof), ("lemma", lemma), ("context", context), ("world", world), ("group", "walk")]
-  traverse id data _ := do registerLevel id data; pure none
-  extraJs := {JS.mk gameJs}
-  extraCss := {CSS.mk gameCss}
-  toHtml := some fun _ goB id data content => do
-    let get (k : String) := (data.getObjValAs? String k).toOption.getD ""
-    pure <| .tag "div" (#[("class", "pg-level pg-walk"), ("data-monad", get "monad"), ("data-start", get "start"),
-        ("data-target", get "target"), ("data-moves", get "moves"), ("data-walls", get "walls"),
-        ("data-colours", get "colours"), ("data-context", get "context")] ++
-        proofAttrs id (← Doc.Html.HtmlT.state) data (get "context")) <|
-      .seq #[.tag "div" #[("class", "pg-text")] (← content.mapM goB), .tag "div" #[("class", "pg-board")] .empty]
-  toTeX := none
-
-structure WalkConfig where
-  monad : String
-  start : String
-  target : String
-  moves : String
-  walls : String
-  colours : String
-  new : String
-  proof : String
-  lemma : String
-  context : String
-  play : String
-
-instance : FromArgs WalkConfig DocElabM where
-  fromArgs := WalkConfig.mk <$> .namedD `monad .string "Id" <*> .namedD `start .string "0,0" <*>
-    .named `target .string false <*> .named `moves .string false <*> .namedD `walls .string "" <*>
-    .namedD `colours .string "" <*> .namedD `new .string "" <*> .namedD `proof .string "" <*> .namedD `lemma .string "" <*>
-    .namedD `context .string "Lean/WorldWalk.lean" <*> .namedD `play .string ""
-
-/-- A level of world 0: `::::walk (monad := "Set") (target := "1,0 -1,0 0,1 0,-1") (moves := "step")`. -/
-@[directive]
-def walk : DirectiveExpanderOf WalkConfig
-  | cfg, contents => do
-    let blocks ← contents.mapM elabBlock
-    let context ← readContext cfg.context
-    let world ← worldOf
-    ``(Verso.Doc.Block.other (Block.walk $(quote cfg.monad) $(quote cfg.start) $(quote cfg.target) $(quote cfg.moves)
-        $(quote cfg.walls) $(quote cfg.colours) $(quote cfg.new) $(quote cfg.proof) $(quote cfg.lemma) $(quote context) $(quote world)) #[$blocks,*])
-
--- A level of the first world: a coin lies surely on one side, for each value of `inputs` ("true",
--- or "false true" for every `b`), and the moves are maps `Bool → Bool`; the level is solved when
--- each row lies on its value of `target` (after exactly `count` moves, when it is given).
-block_extension Block.bool (inputs target moves count new proof lemma context world : String) where
-  data := Json.mkObj [("inputs", inputs), ("target", target), ("moves", moves), ("count", count),
-    ("new", new), ("proof", proof), ("lemma", lemma), ("context", context), ("world", world), ("group", "bool")]
-  traverse id data _ := do registerLevel id data; pure none
-  extraJs := {JS.mk gameJs}
-  extraCss := {CSS.mk gameCss}
-  toHtml := some fun _ goB id data content => do
-    let get (k : String) := (data.getObjValAs? String k).toOption.getD ""
-    pure <| .tag "div" (#[("class", "pg-level pg-bool"), ("data-inputs", get "inputs"), ("data-target", get "target"),
-        ("data-moves", get "moves"), ("data-count", get "count"), ("data-context", get "context")] ++
-        proofAttrs id (← Doc.Html.HtmlT.state) data (get "context")) <|
-      .seq #[.tag "div" #[("class", "pg-text")] (← content.mapM goB), .tag "div" #[("class", "pg-board")] .empty]
-  toTeX := none
-
-structure BoolConfig where
-  inputs : String
-  target : String
-  moves : String
-  count : String
-  new : String
-  proof : String
-  lemma : String
-  context : String
-  play : String
-
-instance : FromArgs BoolConfig DocElabM where
-  fromArgs := BoolConfig.mk <$> .namedD `inputs .string "true" <*> .named `target .string false <*>
-    .named `moves .string false <*> .namedD `count .string "" <*> .namedD `new .string "" <*>
-    .namedD `proof .string "" <*> .namedD `lemma .string "" <*> .namedD `context .string "Lean/WorldBool.lean" <*>
-    .namedD `play .string ""
-
-/-- A level of the first world: `::::boolean (inputs := "false true") (target := "true true") (moves := "not, false")`. -/
-@[directive]
-def boolean : DirectiveExpanderOf BoolConfig
-  | cfg, contents => do
-    let blocks ← contents.mapM elabBlock
-    let context ← readContext cfg.context
-    let world ← worldOf
-    ``(Verso.Doc.Block.other (Block.bool $(quote cfg.inputs) $(quote cfg.target) $(quote cfg.moves)
-        $(quote cfg.count) $(quote cfg.new) $(quote cfg.proof) $(quote cfg.lemma) $(quote context) $(quote world)) #[$blocks,*])
-
 -- A circuit: inputs above (`x y`), gates that the player drags onto the board and wires, and an
 -- output below. Without coins the target is a truth table (`table := "0110"`: the output for the
 -- rows ff, ft, tf, tt), the goal in Lean is `goal` (`x ^^ y`), and the group is that of the first
@@ -311,11 +123,11 @@ block_extension Block.circuit (inputs gates table goal coins target new proof le
   extraCss := {CSS.mk gameCss}
   toHtml := some fun _ goB id data content => do
     let get (k : String) := (data.getObjValAs? String k).toOption.getD ""
-    pure <| .tag "div" (#[("class", "pg-level pg-circuit"), ("data-inputs", get "inputs"), ("data-gates", get "gates"),
+    pure <| .element "div" (#[("class", "pg-level pg-circuit"), ("data-inputs", get "inputs"), ("data-gates", get "gates"),
         ("data-table", get "table"), ("data-goal", get "goal"), ("data-coins", get "coins"), ("data-target", get "target"),
         ("data-shape", get "shape"), ("data-maps", get "maps"), ("data-start", get "start"), ("data-size", get "size"), ("data-height", get "height")] ++
         proofAttrs id (← Doc.Html.HtmlT.state) data (get "context")) <|
-      .seq #[.tag "div" #[("class", "pg-text")] (← content.mapM goB), .tag "div" #[("class", "pg-board")] .empty]
+      .seq #[.element "div" #[("class", "pg-text")] (← content.mapM goB), .element "div" #[("class", "pg-board")] .empty]
   toTeX := none
 
 structure CircuitConfig where
@@ -371,8 +183,8 @@ block_extension Block.leanOnly (new proof lemma context world group uses board :
   toHtml := some fun _ goB id data content => do
     let get (k : String) := (data.getObjValAs? String k).toOption.getD ""
     let cls := if (get "board").isEmpty then "pg-level pg-leanonly" else "pg-level pg-fill"
-    pure <| .tag "div" (#[("class", cls), ("data-board", get "board")] ++ proofAttrs id (← Doc.Html.HtmlT.state) data (get "context")) <|
-      .seq #[.tag "div" #[("class", "pg-text")] (← content.mapM goB), .tag "div" #[("class", "pg-board")] .empty]
+    pure <| .element "div" (#[("class", cls), ("data-board", get "board")] ++ proofAttrs id (← Doc.Html.HtmlT.state) data (get "context")) <|
+      .seq #[.element "div" #[("class", "pg-text")] (← content.mapM goB), .element "div" #[("class", "pg-board")] .empty]
   toTeX := none
 
 structure LeanOnlyConfig where
@@ -413,10 +225,10 @@ block_extension Block.quiz (tactic statements answer new context world group : S
     let get (k : String) := (data.getObjValAs? String k).toOption.getD ""
     let stmts := (get "statements").splitOn ";;" |>.map (·.trimAscii.toString) |>.filter (!·.isEmpty)
     let (inv, new) := inventoryOf id (← Doc.Html.HtmlT.state)
-    pure <| .tag "div" #[("class", "pg-level pg-quiz"), ("data-world", get "world"), ("data-group", get "group"),
+    pure <| .element "div" #[("class", "pg-level pg-quiz"), ("data-world", get "world"), ("data-group", get "group"),
         ("data-tactic", get "tactic"), ("data-statements", (toJson stmts).compress), ("data-answer", get "answer"),
         ("data-context", get "context"), ("data-inventory", inv), ("data-new", new)] <|
-      .seq #[.tag "div" #[("class", "pg-text")] (← content.mapM goB), .tag "div" #[("class", "pg-board")] .empty]
+      .seq #[.element "div" #[("class", "pg-text")] (← content.mapM goB), .element "div" #[("class", "pg-board")] .empty]
   toTeX := none
 
 structure QuizConfig where
@@ -456,7 +268,7 @@ block_extension Block.lexicon where
       | _ => #[]
     let str (l : Json) (k : String) := (l.getObjValAs? String k).toOption.getD ""
     let items := levels.foldl (fun acc l => acc ++ namesIn (str l "new") ++ namesIn (str l "lemma")) #[]
-    pure <| .tag "div" #[("class", "pg-lexicon"), ("data-items", (toJson items).compress)] (← content.mapM goB)
+    pure <| .element "div" #[("class", "pg-lexicon"), ("data-items", (toJson items).compress)] (← content.mapM goB)
   toTeX := none
 
 /-- The lexicon of the game, filled by `game.js`. -/
@@ -476,7 +288,7 @@ block_extension Block.hint (anchor : String) where
   extraCss := {CSS.mk gameCss}
   toHtml := some fun _ goB _ data content => do
     let anchor := data.getStr?.toOption.getD ""
-    pure <| .tag "div" #[("class", "pg-hint"), ("data-at", anchor)] (← content.mapM goB)
+    pure <| .element "div" #[("class", "pg-hint"), ("data-at", anchor)] (← content.mapM goB)
   toTeX := none
 
 structure HintConfig where
@@ -500,7 +312,7 @@ block_extension Block.lang (lang : String) where
   extraCss := {CSS.mk gameCss}
   toHtml := some fun _ goB _ data content => do
     let lang := data.getStr?.toOption.getD "en"
-    pure <| .tag "div" #[("class", s!"pg-lang pg-lang-{lang}"), ("lang", lang)] (← content.mapM goB)
+    pure <| .element "div" #[("class", s!"pg-lang pg-lang-{lang}"), ("lang", lang)] (← content.mapM goB)
   toTeX := none
 
 -- The text of the proof of a level, in one language: `:::proofen` and `:::proofde` (inside the
@@ -512,7 +324,7 @@ block_extension Block.proofLang (lang : String) where
   extraCss := {CSS.mk gameCss}
   toHtml := some fun _ goB _ data content => do
     let lang := data.getStr?.toOption.getD "en"
-    pure <| .tag "div" #[("class", s!"pg-proof-text pg-lang pg-lang-{lang}"), ("lang", lang)] (← content.mapM goB)
+    pure <| .element "div" #[("class", s!"pg-proof-text pg-lang pg-lang-{lang}"), ("lang", lang)] (← content.mapM goB)
   toTeX := none
 
 /-- The English text of the proof of a level. -/
@@ -542,31 +354,5 @@ def de : DirectiveExpanderOf Unit
   | (), contents => do
     let blocks ← contents.mapM elabBlock
     ``(Verso.Doc.Block.other (Block.lang "de") #[$blocks,*])
-
--- What belongs to one edition only (`ProbGame.edition`: `show`, or `main` for the editions with
--- proofs), e.g. a level: `:::::only (edition := "show")` around it. Every edition has the page;
--- `game.js` removes the part in the other editions, before it counts the levels.
-block_extension Block.only (edition : String) where
-  data := Json.str edition
-  traverse _ _ _ := pure none
-  extraJs := {JS.mk gameJs}
-  extraCss := {CSS.mk gameCss}
-  toHtml := some fun _ goB _ data content => do
-    let edition := data.getStr?.toOption.getD "main"
-    pure <| .tag "div" #[("class", "pg-only"), ("data-edition", edition)] (← content.mapM goB)
-  toTeX := none
-
-structure OnlyConfig where
-  edition : String
-
-instance : FromArgs OnlyConfig DocElabM where
-  fromArgs := OnlyConfig.mk <$> .named `edition .string false
-
-/-- A part of the page for one edition only: `show`, or `main` (the editions with proofs). -/
-@[directive]
-def only : DirectiveExpanderOf OnlyConfig
-  | cfg, contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other (Block.only $(quote cfg.edition)) #[$blocks,*])
 
 end ProbGame

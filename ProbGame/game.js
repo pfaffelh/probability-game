@@ -937,18 +937,11 @@
     'Task: bring the distribution into the shape of the target': 'Aufgabe: Bring die Verteilung in die Form des Ziels',
     'surely {b}': 'sicher {b}', 'the picture for p =': 'das Bild für p =', '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)',
   }
-  // The edition of the site (`ProbGame.edition`, a meta tag in the head of every page, read in `init`,
-  // when the head is there): `show` plays the boards alone, without Lean and without proofs; the
-  // other editions have both.
-  let SHOW = false
   // a screen large enough for the stage's two columns (as in game.css)
   const WIDE = window.matchMedia('(min-width: 761px) and (min-height: 501px)')
-  // whether a part of a page (a level, …) belongs to this edition: not inside an `:::::only` of another
-  const ours = e => { const o = e.closest('.pg-only'); return !o || o.dataset.edition === (SHOW ? 'show' : 'main') }
   const tr = (s, vars = {}) => (LANG === 'de' ? DE[s] ?? s : s).replace(/\{(\w+)\}/g, (_, k) => vars[k])
   const applyLang = () => {
     document.documentElement.classList.toggle('pg-de', LANG === 'de')
-    document.documentElement.classList.toggle('pg-show', SHOW)
     document.documentElement.lang = LANG
   }
   // Headings of the site, which come from Verso.
@@ -1007,8 +1000,7 @@
 
   // A backend with Lean (server/bridge.py, with the journal's DiscreteMeasure as base): on a server,
   // `/lean` next to the site; else `?backend=http://127.0.0.1:8091` in the address (kept;
-  // `?backend=` switches it off). After each move it normalises the state with the rules of the
-  // world; a level is solved when the state and the target have the same normal form, for every p.
+  // `?backend=` switches it off). It checks the proofs line by line.
   let BACKEND = (() => {
     const local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
     const served = local ? null : location.origin + '/lean'
@@ -1019,39 +1011,6 @@
       return stored === null ? served : stored || null
     } catch { return served }
   })()
-  const RULES = "coin_not', unitInterval.symm_symm, ProbGame.coin_map_const, ProbGame.map_fun_id, map_pure, Bool.not_true, Bool.not_false, Bool.toNat_true, Bool.toNat_false"
-  // a term of DiscreteMeasure as the game writes it: `map f μ` and `(μ).map f` as `μ.map f`
-  const functorForm = t => {
-    t = t.trim().replace(/DiscreteMeasure\.pure/g, 'pure')
-    // the next argument: a bracket, or a word
-    const arg = s => {
-      s = s.trimStart()
-      if (s[0] !== '(') { const m = /^\S+/.exec(s)[0]; return [m, s.slice(m.length)] }
-      let d = 0
-      for (let i = 0; i < s.length; i++) { d += s[i] === '(' ? 1 : s[i] === ')' ? -1 : 0; if (!d) return [s.slice(0, i + 1), s.slice(i + 1)] }
-      return [s, '']
-    }
-    const unbracket = s => (s[0] === '(' && arg(s)[1].trim() === '' ? s.slice(1, -1) : s)
-    const atom = x => (/^[\w.']+$/.test(x) ? x : `(${x})`)
-    if (t.startsWith('map ')) {
-      const [f, rest] = arg(t.slice(4)), [mu] = arg(rest)
-      return `${atom(functorForm(unbracket(mu)))}.map ${f}`
-    }
-    // (μ).map f, as the moves are written
-    const m = /^\((.*)\)\.map (.*)$/.exec(t)
-    if (m) return `${atom(functorForm(m[1]))}.map ${m[2]}`
-    return t
-  }
-  const normalForms = new Map()
-  // the normal form of a Lean expression (a promise of { result } or { error })
-  const normalise = (context, expr, how = { open: 'MeasureTheory DiscreteMeasure unitInterval', vars: '(p : unitInterval)', rules: RULES }) => {
-    if (!BACKEND) return Promise.resolve({ error: { message: 'no backend' } })
-    if (!normalForms.has(expr))
-      normalForms.set(expr, fetch(BACKEND.replace(/\/$/, '') + '/simp', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ context, ...how, expr }) })
-        .then(r => r.json()).catch(e => ({ error: { message: String(e) } })))
-    return normalForms.get(expr)
-  }
 
   // ---------------------------------------------------------------- exact fractions
 
@@ -1068,7 +1027,6 @@
     get value() { return this.n / this.d }
     toString() { return this.d === 1 ? String(this.n) : `${this.n}/${this.d}` }
   }
-  const parseQ = s => { const [n, d] = s.split('/'); return new Q(Number(n), Number(d ?? 1)) }
   const neg = q => new Q(-q.n, q.d)
 
   // A mass: a polynomial in p with exact fractions as coefficients (c[i] at p^i), the same for every
@@ -1120,8 +1078,6 @@
     })
     return out
   }
-  // a mass as a term of a sum: in brackets when it is a sum itself
-  const paren = m => (/ [+−] /.test(m.toString().replace(/\([^)]*\)/g, '')) ? `(${m})` : m.toString())
   // `p`, `1-p`, `p^2`, `2p(1-p)`, `(1-p)^2`, `1/2`, `3p^2-2p^3`; shown as written
   function parsePoly(str) {
     const r = parsePoly1(str)
@@ -1159,7 +1115,7 @@
     }
     return expr()
   }
-  const ONE = new Poly([new Q(1)]), ZERO = new Poly([]), PP = new Poly([new Q(0), new Q(1)])
+  const ONE = new Poly([new Q(1)]), ZERO = new Poly([])
   const complement = m => ONE.sub(m)
   // the example p of the picture
   let P = 0.3
@@ -1186,33 +1142,7 @@
   const pointName = (space, k) => k
   const spaceName = s => ({ bool: 'Bool', nat: 'ℕ', int: 'ℤ' })[s]
 
-  // ---------------------------------------------------------------- moves
 
-  // A move: a map from one space to another, with its name and its Lean form.
-  // (each move keeps its spec, `not` or `payoff 5 -2`, as `spec`)
-  function parseMove(spec) { return { ...parseMove0(spec), spec: spec.trim() } }
-  function parseMove0(spec) {
-    const w = spec.trim().split(/\s+/)
-    switch (w[0]) {
-      case 'id': return { from: 'bool', to: 'bool', f: k => k, lean: '(fun x => x)', label: () => tr('do nothing') }
-      case 'not': return { from: 'bool', to: 'bool', f: k => (k === 'true' ? 'false' : 'true'), lean: 'not', label: () => tr('not: swap the sides') }
-      case 'heads': return { from: 'bool', to: 'bool', f: () => 'true', lean: '(fun _ => true)', label: () => tr('always true') }
-      case 'tails': return { from: 'bool', to: 'bool', f: () => 'false', lean: '(fun _ => false)', label: () => tr('always false') }
-      case 'toNat': return { from: 'bool', to: 'nat', f: k => (k === 'true' ? '1' : '0'), lean: 'Bool.toNat', label: () => tr('toNat: false = 0, true = 1') }
-      case 'payoff': {
-        const [a, b] = [w[1], w[2]]
-        return { from: 'bool', to: 'int', f: k => (k === 'true' ? a : b), lean: `(fun b => if b then (${a} : ℤ) else ${b})`,
-          label: () => tr('true: win {a}, false: {b}', { a, b }) }
-      }
-    }
-    throw new Error(`unknown move ${spec}`)
-  }
-  // the image measure: the mass of each point goes to its image
-  const push = (dist, move) => {
-    const mass = new Map()
-    for (const [k, m] of dist.mass) { const b = move.f(k); mass.set(b, (mass.get(b) ?? ZERO).add(m)) }
-    return { space: move.to, mass }
-  }
 
   // ---------------------------------------------------------------- the coin
 
@@ -1237,8 +1167,6 @@
     text.textContent = face
     text.setAttribute('font-size', Math.round(Number(g.dataset.r) * (face.length === 1 ? 0.95 : face.length === 2 ? 0.7 : 0.5)))
   }
-  const otherSide = v => (v === 'true' ? 'false' : v === 'false' ? 'true' : v)
-  const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
   // an animation: its parts one after the other, each { T: ms, f: t => … } with t from 0 to 1
   function run(parts, done) {
     const T = matchMedia?.('(prefers-reduced-motion: reduce)').matches ? () => 1 : p => p.T
@@ -1274,1177 +1202,11 @@
     })
     return g
   }
-  // the arrow head of the arrows: an id of its own in each picture (the levels of a page are all in
-  // it, and a marker of a hidden one is not drawn); `defs.dataset.url` refers to it
-  let ARROWS = 0
-  function arrowDefs() {
-    const defs = svg('defs'), id = `pg-head-${++ARROWS}`
-    defs.dataset.url = `url(#${id})`
-    const mk = svg('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' })
-    mk.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'pg-arrowhead' }))
-    defs.append(mk)
-    return defs
-  }
-
-  // ---------------------------------------------------------------- one level
-
-  const W = 560, H = 210, BASE = 250, BAR = 74
-  // where the coin is thrown from, left of the axis
-  const LX = 62, LY = 112
-  const layout = (keys) => {
-    const gap = Math.min(150, (W - 40) / Math.max(1, keys.length))
-    const x0 = W / 2 - (gap * (keys.length - 1)) / 2
-    return Object.fromEntries(keys.map((k, i) => [k, x0 + i * gap]))
-  }
-
-  class Level {
-    constructor(root, index, onSolved) {
-      this.root = root; this.index = index; this.onSolved = onSolved
-      this.start = parseDist(root.dataset.start)
-      this.target = parseDist(root.dataset.target)
-      this.moves = root.dataset.moves.split(',').map(parseMove)
-      this.count = Number(root.dataset.count || 0)  // the number of moves, when it is prescribed
-      this.leanStatement = root.dataset.lean
-      this.startSpec = root.dataset.start
-      this.steps = []  // the moves played: { move, before }
-      this.dist = this.start
-      this.picked = null
-      this.board = root.querySelector('.pg-board')
-      this.key = `pg:${location.pathname}:${index}`
-      this.context = root.dataset.context ?? ''
-      this.leanStart = root.dataset.leanStart || 'coin p'
-      this.leanTarget = root.dataset.leanTarget
-      this.leanNow = null; this.leanGoal = null
-      this.counts = new Map(); this.thrown = 0  // the throws: where they landed (after the moves played)
-      if (this.leanTarget) normalise(this.context, this.leanTarget).then(r => { this.leanGoal = r; this.render() })
-      this.updateLean()
-      this.render()
-    }
-
-    get solved() { try { return localStorage.getItem(this.key) === '1' } catch { return false } }
-
-    // the keys on the axis now (and the target's, when it lives on the same space)
-    keys(dist = this.dist) {
-      const ks = [...dist.mass.keys()]
-      if (dist.space === this.target.space) ks.push(...this.target.mass.keys())
-      return axis(dist.space, ks)
-    }
-
-    // the moves played, as a DiscreteMeasure, normalised by Lean
-    leanState() {
-      let e = this.leanStart
-      for (const s of this.steps) e = `(${e}).map ${s.move.lean}`
-      return e
-    }
-    updateLean() {
-      const expr = this.leanState()
-      this.leanNow = null
-      normalise(this.context, expr).then(r => { if (this.leanState() === expr) { this.leanNow = r; this.render(); this.check() } })
-    }
-    // whether Lean agrees: null while it is asked or not connected
-    leanAgrees() {
-      if (!BACKEND || !this.leanTarget || !this.leanNow?.result || !this.leanGoal?.result) return null
-      return this.leanNow.result === this.leanGoal.result
-    }
-
-    play(move) {
-      if (this.animating) return
-      if (move.from !== this.dist.space) { this.flash(tr('This move needs a coin, not a number.')); return }
-      const before = this.dist, after = push(before, move)
-      this.steps.push({ move, before })
-      this.picked = null; this.clearThrows()
-      this.updateLean()
-      this.animate(before, after, move, () => { this.dist = after; this.render(); this.check() })
-    }
-    undo() { if (this.animating || !this.steps.length) return; this.dist = this.steps.pop().before; this.picked = null; this.clearThrows(); this.updateLean(); this.render() }
-    reset() { if (this.animating) return; this.steps = []; this.dist = this.start; this.picked = null; this.clearThrows(); this.updateLean(); this.render() }
-    get canUndo() { return this.steps.length > 0 }
-
-    // Throwing the coin: a point of the start, drawn with its mass (for the p of the picture), then
-    // the moves played, one after the other; it lands at its image. The throws are counted, and their
-    // frequencies are drawn as thin bars beside the masses (they change nothing in the level).
-    clearThrows() { this.counts = new Map(); this.thrown = 0 }
-    sample(d) {
-      let u = Math.random(), last = null
-      for (const [k, m] of d.mass) { last = k; u -= m.value(P); if (u < 0) return k }
-      return last
-    }
-    throwPath() { const path = [this.sample(this.start)]; for (const s of this.steps) path.push(s.move.f(path[path.length - 1])); return path }
-    land(v, n = 1) { this.counts.set(v, (this.counts.get(v) ?? 0) + n); this.thrown += n }
-    throwMany(n) { if (this.animating) return; for (let j = 0; j < n; j++) this.land(this.throwPath().at(-1)); this.render() }
-    get sureStart() { return this.start.mass.size === 1 ? [...this.start.mass.keys()][0] : null }
-    throwOne() {
-      if (this.animating) return
-      const path = this.throwPath(), c = this.svg?.querySelector('.pg-launch .pg-coin'), say = this.svg?.querySelector('.pg-launch-move')
-      if (!c) { this.land(path.at(-1)); this.render(); return }
-      const xs = layout(this.keys()), v = path.at(-1), parts = []
-      // up, turning over and over, and down on its face
-      const turns = 3
-      parts.push({ T: 900, f: t => { const a = 2 * Math.PI * turns * t; pose(c, LX, LY - 80 * Math.sin(Math.PI * t), Math.cos(a), Math.cos(a) >= 0 ? path[0] : otherSide(path[0])) } })
-      // the moves played: a move that changes the side turns the coin over; toNat and the like make a number of it
-      this.steps.forEach((s, j) => {
-        const a = path[j], b = path[j + 1]
-        parts.push({ T: a === b ? 250 : 420, f: t => {
-          say.textContent = t < 1 ? s.move.spec : ''
-          if (a !== b) pose(c, LX, LY, Math.cos(Math.PI * t), t < 0.5 ? a : b)
-        } })
-      })
-      // into its place: beside the bar of the point where it landed
-      const x1 = xs[v] + BAR / 2 + 15, y1 = BASE - ((this.counts.get(v) ?? 0) + 1) / (this.thrown + 1) * H - 12
-      parts.push({ T: 520, f: t => { const e = ease(t); pose(c, LX + (x1 - LX) * e, LY + (y1 - LY) * e - 50 * Math.sin(Math.PI * e), 1, undefined, 1 - 0.6 * e) } })
-      this.animating = true
-      run(parts, () => { this.animating = false; this.land(v); this.render() })
-    }
-
-    // what to do next, in a line below the board
-    status() {
-      if (this.done) return 'goals accomplished 🎉'
-      if (!this.steps.length) return tr('Tap a move.')
-      if (this.count && this.steps.length > this.count) return tr('Too many moves: undo, or start over.')
-      const d = this.dist, t = this.target
-      if (d.space !== t.space) return tr('The distribution lives on {a}, the target on {b}.', { a: spaceName(d.space), b: spaceName(t.space) })
-      if (sameDist(d, t)) {
-        if (this.count && this.steps.length !== this.count) return tr('The right shape, but in {n} moves, please.', { n: this.count })
-        return this.leanAgrees() === false ? tr('Lean disagrees.') : tr('Lean is checking …')
-      }
-      const k = axis(t.space, [...d.mass.keys(), ...t.mass.keys()]).find(k => !(d.mass.get(k) ?? ZERO).eq(t.mass.get(k) ?? ZERO))
-      return tr('At {k}: P = {m}, the target has {t}.', { k: pointName(t.space, k), m: String(d.mass.get(k) ?? ZERO), t: String(t.mass.get(k) ?? ZERO) })
-    }
-
-    // solved: the distribution is the target, and Lean agrees (if it is connected)
-    get done() { return this.steps.length > 0 && (!this.count || this.steps.length === this.count) && sameDist(this.dist, this.target) && this.leanAgrees() !== false && (!BACKEND || !this.leanTarget || this.leanAgrees() === true) }
-
-    check() {
-      if (this.animating || !this.done) return
-      const first = !this.solved
-      try { localStorage.setItem(this.key, '1') } catch {}
-      this.render()
-      this.onSolved?.(first)
-    }
-
-    flash(text) { this.info.textContent = text; this.info.classList.add('pg-warn'); setTimeout(() => this.info.classList.remove('pg-warn'), 1200) }
-
-    // The mass of each point goes to its image, adding up there (900 ms).
-    animate(before, after, move, done) {
-      const ka = this.keys(before), kb = this.keys(after), xa = layout(ka), xb = layout(kb)
-      const g = svg('g', { class: 'pg-flow' })
-      this.svg.querySelectorAll('.pg-bar, .pg-mass, .pg-target').forEach(e => e.classList.add('pg-fading'))
-      const stack = {}, parts = []
-      for (const k of ka) {
-        const m = before.mass.get(k)
-        if (!m || m.zero) continue
-        const b = move.f(k), h = m.value(P) * H
-        const y0 = BASE - h, y1 = BASE - (stack[b] ?? 0) - h
-        stack[b] = (stack[b] ?? 0) + h
-        const r = svg('rect', { class: 'pg-mass', x: xa[k] - BAR / 2, y: y0, width: BAR, height: h, rx: 3 })
-        const a = svg('line', { class: 'pg-arrow', x1: xa[k], y1: BASE + 8, x2: xb[b], y2: BASE + 8, 'marker-end': this.arrowUrl })
-        g.append(a, r)
-        parts.push({ r, x0: xa[k], x1: xb[b], y0, y1 })
-      }
-      this.svg.append(g)
-      this.animating = true
-      const t0 = performance.now(), T = matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 1 : 900
-      const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
-      const step = now => {
-        const t = Math.min(1, (now - t0) / T), e = ease(t)
-        for (const p of parts) { p.r.setAttribute('x', p.x0 + (p.x1 - p.x0) * e - BAR / 2); p.r.setAttribute('y', p.y0 + (p.y1 - p.y0) * e) }
-        if (t < 1) requestAnimationFrame(step)
-        else { this.animating = false; done() }
-      }
-      requestAnimationFrame(step)
-    }
-
-    targetPicture() { return targetChart([{ dist: this.target }]) }
-
-    render() {
-      if (this.animating) return  // (drawn when the animation ends: an answer of Lean must not cut it short)
-      const d = this.dist, keys = this.keys(), xs = layout(keys)
-      const done = this.done
-      const s = svg('svg', { viewBox: `0 0 ${W} 300`, class: 'pg-svg' + (done ? ' pg-done' : '') })
-      const defs = arrowDefs(); this.arrowUrl = defs.dataset.url
-      s.append(defs)
-      s.append(svg('line', { x1: 10, x2: W - 10, y1: BASE, y2: BASE, class: 'pg-axis' }))
-      s.append(svg('text', { x: W - 12, y: BASE + 42, 'text-anchor': 'end', class: 'pg-space' }, spaceName(d.space)))
-      // the target, dashed, where it lives on the same space
-      if (d.space === this.target.space)
-        for (const k of keys) {
-          const m = this.target.mass.get(k)
-          if (!m || m.zero) continue
-          s.append(svg('rect', { class: 'pg-target', x: xs[k] - BAR / 2 - 6, y: BASE - m.value(P) * H - 6, width: BAR + 12, height: m.value(P) * H + 6, rx: 6 }))
-        }
-      for (const k of keys) {
-        const m = d.mass.get(k) ?? ZERO, h = m.value(P) * H
-        const bar = svg('g', { class: 'pg-bar' + (this.picked === k ? ' pg-picked' : '') })
-        bar.append(svg('rect', { class: 'pg-hit', x: xs[k] - BAR / 2 - 8, y: 20, width: BAR + 16, height: BASE - 20 }))
-        if (h > 0) bar.append(svg('rect', { class: 'pg-mass', x: xs[k] - BAR / 2, y: BASE - h, width: BAR, height: h, rx: 3 }))
-        bar.append(svg('text', { x: xs[k], y: BASE - h - 8, 'text-anchor': 'middle', class: 'pg-mass' }, m.toString()))
-        bar.append(svg('text', { x: xs[k], y: BASE + 24, 'text-anchor': 'middle', class: 'pg-point' }, pointName(d.space, k)))
-        bar.addEventListener('click', () => { this.picked = this.picked === k ? null : k; this.render() })
-        s.append(bar)
-        // how often the throws landed here: a thin bar, and the number below the point
-        if (this.thrown) {
-          const c = this.counts.get(k) ?? 0, fh = c / this.thrown * H
-          if (fh > 0) s.append(svg('rect', { class: 'pg-freq', x: xs[k] + BAR / 2 + 9, y: BASE - fh, width: 12, height: fh, rx: 2 }))
-          s.append(svg('text', { x: xs[k], y: BASE + 44, 'text-anchor': 'middle', class: 'pg-freq-text' }, `${c}×`))
-        }
-      }
-      // the coin, left of the axis
-      if (this.start.space === 'bool') {
-        const launch = svg('g', { class: 'pg-launch' }), c = coin(this.sureStart ?? '?')
-        pose(c, LX, LY, 1, this.sureStart ?? '?')
-        launch.append(svg('text', { class: 'pg-launch-move', x: LX, y: LY - 40, 'text-anchor': 'middle' }), c,
-          svg('text', { class: 'pg-launch-label', x: LX, y: LY + COIN_R + 20, 'text-anchor': 'middle' }, this.leanStart))
-        s.append(launch)
-      }
-      this.svg = s
-
-      const moves = el('div', 'pg-moves')
-      for (const m of this.moves) {
-        const b = el('button', 'pg-move' + (m.from === d.space ? '' : ' pg-move-off'), m.label())
-        b.type = 'button'; b.dataset.move = m.spec
-        b.title = `map ${m.lean}`
-        b.addEventListener('click', () => this.play(m))
-        moves.append(b)
-      }
-      const tools = el('div', 'pg-tools')
-      const undo = el('button', 'pg-tool', '↶ ' + tr('Undo')), reset = el('button', 'pg-tool', '⟲ ' + tr('Start over'))
-      undo.type = reset.type = 'button'
-      undo.disabled = reset.disabled = !this.steps.length
-      undo.addEventListener('click', () => this.undo()); reset.addEventListener('click', () => this.reset())
-      tools.append(undo, reset)
-
-      // what a tapped bar is made of: its preimage under the last move
-      this.info = el('div', 'pg-info')
-      if (this.picked !== null) {
-        const m = d.mass.get(this.picked) ?? ZERO, name = pointName(d.space, this.picked)
-        const last = this.steps[this.steps.length - 1]
-        if (last) {
-          const pre = axis(last.before.space, [...last.before.mass.keys()]).filter(k => last.before.mass.has(k) && last.move.f(k) === this.picked)
-          const from = `{${pre.map(k => pointName(last.before.space, k)).join(', ')}}`
-          const sum = pre.length > 1 ? `${pre.map(k => { const q = last.before.mass.get(k); return paren(q) }).join(' + ')} = ` : ''
-          this.info.textContent = pre.length ? tr('{b}: the mass comes from {from}, P = {sum}{m}', { b: name, from, sum, m: m.toString() })
-            : `${name}: ${tr('no mass comes here')}`
-        } else this.info.textContent = `${name}: P = ${m} (${tr('the start')})`
-      } else this.info.textContent = tr('Tap a bar to see where its mass came from.')
-
-      const lean = el('pre', 'pg-lean', functorForm(this.leanState()))
-      // what Lean makes of the state: its normal form
-      const ln = el('div', 'pg-lean-state')
-      if (!BACKEND) ln.textContent = tr('Lean is not connected: the board checks for every p by itself, without Lean.')
-      else if (!this.leanNow) ln.textContent = tr('Lean is normalising …')
-      else if (this.leanNow.error) ln.textContent = `Lean: ${this.leanNow.error.message}`
-      else {
-        ln.append(el('span', 'pg-lean-label', tr('Lean:') + ' '), el('code', '', functorForm(this.leanNow.result)))
-        if (sameDist(d, this.target) && this.leanAgrees() === false) ln.append(el('div', 'pg-warn', `${tr('Lean disagrees: the target is')} ${functorForm(this.leanGoal.result)}`))
-      }
-      // the task, in words, and the target as a picture of its own (always, also on another space)
-      const task = el('div', 'pg-task')
-      const tk = axis(this.target.space, [...this.target.mass.keys()]).filter(k => !(this.target.mass.get(k) ?? ZERO).zero)
-      task.append(el('b', '', tr('Task: bring the distribution into the shape of the target') + (this.count ? ' (' + tr('in exactly {n} moves', { n: this.count }) + ')' : '') + ': '),
-        tk.length === 1 && (this.target.mass.get(tk[0]) ?? ZERO).eq(ONE) ? tr('surely {b}', { b: pointName(this.target.space, tk[0]) })
-          : tk.map(k => `P(${pointName(this.target.space, k)}) = ${this.target.mass.get(k)}`).join(', '))
-      const row = el('div', 'pg-row')
-      row.append(s, this.targetPicture())
-      // the example p of the picture
-      const slider = el('label', 'pg-slider')
-      const input = el('input'); input.type = 'range'; input.min = '0.05'; input.max = '0.95'; input.step = '0.05'; input.value = String(P)
-      input.addEventListener('input', () => { P = Number(input.value); this.clearThrows(); try { localStorage.setItem('pg:p', input.value) } catch {}; this.render() })
-      slider.append(`${tr('the picture for p =')} ${P.toFixed(2)} `, input, el('span', 'pg-slider-note', ' ' + tr('(only an example; the masses hold for every p)')))
-      // throwing the coin
-      const throws = el('div', 'pg-throws')
-      const many = el('button', 'pg-tool pg-throw', '🪙 ' + tr('Throw 100 times'))
-      many.type = 'button'
-      many.addEventListener('click', () => this.throwMany(100))
-      throws.append(many, el('span', 'pg-throws-note', this.thrown ? tr('{n} throws; the thin bars: how often.', { n: this.thrown }) : tr('Where does the coin land, after your moves?')))
-      this.picture = row
-      const parts = [task, row, slider, throws, this.info, ...(SHOW ? [] : [ln]), el('div', 'pg-moves-head', tr('Moves')), moves, tools, ...(SHOW ? [] : [lean])]
-      if (done) {
-        const box = el('div', 'pg-solved')
-        box.append(el('div', 'pg-solved-head', 'goals accomplished 🎉' + (this.leanAgrees() ? ` (${tr('confirmed by Lean, for every p')})` : '')))
-        // what Lean has confirmed: the moves played are the target, for every p (or, without Lean, the
-        // statement of the level, proved in Proofs/)
-        const statement = this.leanAgrees() ? `${functorForm(this.leanState())} = ${functorForm(this.leanGoal.result)}` : this.leanStatement
-        if (statement && !SHOW) {
-          box.append(el('div', 'pg-solved-lean-head', tr('In Lean, for every p:')))
-          box.append(el('pre', 'pg-lean', statement))
-        }
-        const next = el('button', 'pg-next', tr('Next ›'))
-        next.type = 'button'
-        next.addEventListener('click', () => this.onNext?.())
-        box.append(next)
-        parts.push(box)
-      }
-      showBoard(this, parts)
-    }
-  }
-
-  // ---------------------------------------------------------------- the building site
-
-  // A level of the building site (`::::build`): the player lays down coins, all with the same p and
-  // independent of each other, and applies functions to one or several of them; each result is a new
-  // node, to which functions apply again. A coin may feed several functions, so the nodes form a
-  // network, which runs into the target. "Check" compares the distribution of the chosen node (the
-  // one selected, or else the newest) with the target, exactly, for every p. The distribution of a
-  // node is found by going through all outcomes of the coins below it.
-
-  // The functions: their arity (a number, or the least number of inputs), the space of their inputs and
-  // of their value, the value, and the forms for the card and for Lean.
-  const FUNS = {
-    not: { sym: '¬', arity: 1, from: 'bool', to: 'bool', f: ([a]) => !a, show: ([a]) => `¬${a}`, lean: ([a]) => `!${a}`, label: 'not' },
-    and: { sym: '∧', arity: 2, more: true, from: 'bool', to: 'bool', f: xs => xs.every(x => x), show: xs => xs.join(' ∧ '), lean: xs => xs.join(' && '), label: 'and' },
-    or: { sym: '∨', arity: 2, more: true, from: 'bool', to: 'bool', f: xs => xs.some(x => x), show: xs => xs.join(' ∨ '), lean: xs => xs.join(' || '), label: 'or' },
-    xor: { sym: '⊕', arity: 2, more: true, from: 'bool', to: 'bool', f: xs => xs.filter(x => x).length % 2 === 1, show: xs => xs.join(' ⊕ '),
-      lean: xs => xs.slice(1).reduce((e, x) => `xor (${e}) ${x}`, xs[0]), label: 'xor' },
-    toNat: { sym: 'ℕ', arity: 1, from: 'bool', to: 'nat', f: ([a]) => (a ? 1 : 0), show: ([a]) => `𝟙(${a})`, lean: ([a]) => `${a}.toNat`, label: 'toNat: false = 0, true = 1' },
-    count: { sym: '#', arity: 1, more: true, from: 'bool', to: 'nat', f: xs => xs.filter(x => x).length, show: xs => `#(${xs.join(', ')})`,
-      lean: xs => `[${xs.join(', ')}].count true`, label: 'number of true' },
-    add: { sym: '+', arity: 2, more: true, from: 'nat', to: 'nat', f: xs => xs.reduce((a, b) => a + b, 0), show: xs => xs.join(' + '), lean: xs => xs.join(' + '), label: 'add' },
-    pos: { sym: '≥1', arity: 1, from: 'nat', to: 'bool', f: ([a]) => a >= 1, show: ([a]) => `${a} ≥ 1`, lean: ([a]) => `decide (1 ≤ ${a})`, label: 'at least 1' },
-    max: { sym: 'max', arity: 2, more: true, from: 'nat', to: 'nat', f: xs => Math.max(...xs), show: xs => `max(${xs.join(', ')})`,
-      lean: xs => xs.slice(1).reduce((e, x) => `max (${e}) ${x}`, xs[0]), label: 'maximum' },
-  }
-  Object.assign(DE, {
-    not: 'nicht', and: 'und', or: 'oder', xor: 'genau eins', add: 'addieren',
-    'number of true': 'Anzahl true', 'at least 1': 'mindestens 1', maximum: 'Maximum', 'p-coin': 'p-Münze', Functions: 'Funktionen', Check: 'Prüfen', 'Remove the last': 'Letztes entfernen',
-    '{n} left': 'noch {n}', 'Building blocks': 'Bausteine',
-    'Lay down a coin with “p-coin”. Tap lines to choose them (in this order), then a function.': 'Leg mit „p-Münze“ eine Münze hin. Tippe Leitungen an, um sie auszuwählen (in dieser Reihenfolge), dann eine Funktion.',
-    'Choose {n} lines first (tap them).': 'Wähle erst {n} Leitungen aus (antippen).', 'Choose at least {n} lines first (tap them).': 'Wähle erst mindestens {n} Leitungen aus (antippen).',
-    'This function needs coins (true/false).': 'Diese Funktion braucht Münzen (true/false).', 'This function needs numbers.': 'Diese Funktion braucht Zahlen.',
-    'No more of these in this level.': 'Davon gibt es in diesem Level keine weiteren.', 'There is nothing to check yet.': 'Es gibt noch nichts zu prüfen.',
-    'Checked: {x}. It lives on {a}, the target on {b}.': 'Geprüft: {x}. Es lebt auf {a}, das Ziel auf {b}.',
-    'Checked: {x}. At {k} it has P = {m}, the target {t}.': 'Geprüft: {x}. Bei {k} hat es P = {m}, das Ziel {t}.',
-    'Check compares {x} with the target.': 'Prüfen vergleicht {x} mit dem Ziel.',
-    'Check compares one chosen line with the target.': 'Prüfen vergleicht eine ausgewählte Leitung mit dem Ziel.',
-    'Choose exactly one line to check it.': 'Wähle genau eine Leitung aus, um sie zu prüfen.',
-    'As a do block in Lean:': 'Als do-Block in Lean:',
-    'Task: build the target:': 'Aufgabe: Bau das Ziel:',
-  })
-  // The sources: a coin, or a binomial B(n, p), each new one independent of the others.
-  const choose = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r }
-  const pow = (m, k) => { let r = ONE; for (let i = 0; i < k; i++) r = r.mul(m); return r }
-  const source = spec => {
-    if (spec === 'coin') return { space: 'bool', prefix: 'M', lean: 'coin p', label: () => tr('p-coin'),
-      outcomes: () => [[false, complement(PP)], [true, PP]] }
-    const n = Number(/^binom(\d+)$/.exec(spec)?.[1])
-    if (n) return { space: 'nat', prefix: 'B', lean: `binom p ${n}`, label: () => `B(${n}, p)`,
-      outcomes: () => Array.from({ length: n + 1 }, (_, k) => [k, new Poly([new Q(choose(n, k))]).mul(pow(PP, k)).mul(pow(complement(PP), n - k))]) }
-    throw new Error(`unknown source ${spec}`)
-  }
-  const funLabel = f => `${FUNS[f].sym}  ${tr(FUNS[f].label)}`
-  const COLORS = ['#b0782a', '#2e6fb8', '#8e44ad', '#c0392b', '#16a085', '#d35400', '#34495e', '#7d6608']
-
-  class Builder {
-    constructor(root, index, onSolved) {
-      this.root = root; this.index = index; this.onSolved = onSolved
-      this.target = parseDist(root.dataset.target)
-      this.funs = root.dataset.moves.split(',').map(x => x.trim()).filter(x => FUNS[x])
-      // the sources offered, with how many of each (`coin:3, binom2:2`; no number: as many as wanted)
-      this.sources = (root.dataset.sources || `coin:${root.dataset.coins || ''}`).split(',').map(x => {
-        const [k, m] = x.trim().split(':'); return { spec: k, max: Number(m || 0) || Infinity }
-      })
-      this.board = root.querySelector('.pg-board')
-      this.key = `pg:${location.pathname}:${index}`
-      // { src } (a source) or { fun, inputs: [indices] }: the sources of the level lie there from the
-      // start (as many of each as the level has), the functions come after them
-      this.nodes = this.initial()
-      try {
-        const saved = JSON.parse(localStorage.getItem(this.key + ':tree') ?? 'null')
-        if (saved && JSON.stringify(saved.slice(0, this.nodes.length)) === JSON.stringify(this.nodes)) this.nodes = saved
-      } catch {}
-      this.selected = []   // indices, in the order chosen
-      this.checked = null  // { node, ok }
-      this.message = ''
-      // a tap beside the lines (or Escape) chooses none
-      document.addEventListener('click', e => {
-        if (!this.selected.length || !this.root.offsetParent || e.target.closest?.('.pg-card, button, input, a, .pg-tip-overlay')) return
-        this.selected = []; this.message = ''; this.render()
-      })
-      // Escape chooses none; Delete (or Backspace) deletes what is chosen
-      document.addEventListener('keydown', e => {
-        if (!this.selected.length || !this.root.offsetParent || document.querySelector('.pg-tip-overlay') || e.target.closest?.('input, textarea')) return
-        if (e.key === 'Escape') { this.selected = []; this.message = ''; this.render() }
-        if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.remove() }
-      })
-      WIDE.addEventListener?.('change', () => this.render())
-      this.render()
-    }
-
-    // the sources the level starts with: all of each that has a number (those without one are laid
-    // down with a button, as many as wanted)
-    initial() { return this.sources.flatMap(src => (src.max < Infinity ? Array.from({ length: src.max }, () => ({ src: src.spec })) : [])) }
-
-    get solved() { try { return localStorage.getItem(this.key) === '1' } catch { return false } }
-    save() { try { localStorage.setItem(this.key + ':tree', JSON.stringify(this.nodes)) } catch {} }
-
-    // names: coins M1, M2, …; binomials B1, …; results Z1, Z2, …
-    prefix(i) { const n = this.nodes[i]; return n.src ? source(n.src).prefix : 'Z' }
-    name(i) { return this.prefix(i) + this.nodes.slice(0, i + 1).filter((_, j) => this.prefix(j) === this.prefix(i)).length }
-    space(i) { const n = this.nodes[i]; return n.src ? source(n.src).space : FUNS[n.fun].to }
-    // the nodes below i (with i), in their order
-    below(i) {
-      const seen = new Set(), go = j => { if (seen.has(j)) return; seen.add(j); (this.nodes[j].inputs ?? []).forEach(go) }
-      go(i)
-      return [...seen].sort((a, b) => a - b)
-    }
-    // the outcomes of node j, given the values of its inputs: [value, mass] (a function has one, of mass 1;
-    // a coin two; later sources and random functions (kernels) more)
-    outcomes(j, val) {
-      const n = this.nodes[j]
-      if (n.src) return source(n.src).outcomes()
-      return [[FUNS[n.fun].f(n.inputs.map(k => val.get(k))), ONE]]
-    }
-    // the distribution of node i: the nodes below it, one after the other as in a do block, each
-    // branching over its outcomes
-    dist(i) {
-      const order = this.below(i), mass = new Map(), val = new Map()
-      const go = (k, w) => {
-        if (k === order.length) { const v = String(val.get(i)); mass.set(v, (mass.get(v) ?? ZERO).add(w)); return }
-        for (const [v, m] of this.outcomes(order[k], val)) { val.set(order[k], v); go(k + 1, w.mul(m)) }
-      }
-      go(0, ONE)
-      for (const [k, m] of mass) if (m.zero) mass.delete(k)
-      return { space: this.space(i), mass }
-    }
-    // the formula of a result, in the names of its inputs
-    formula(i) { const n = this.nodes[i]; return n.src ? '' : FUNS[n.fun].show(n.inputs.map(j => this.name(j))) }
-    // node i as a do block of DiscreteMeasure
-    lean(i) {
-      const lines = this.below(i).map(j => {
-        const n = this.nodes[j], x = this.name(j).toLowerCase()
-        return n.src ? `  let ${x} ← ${source(n.src).lean}` : `  let ${x} := ${FUNS[n.fun].lean(n.inputs.map(k => this.name(k).toLowerCase()))}`
-      })
-      return ['do', ...lines, `  return ${this.name(i).toLowerCase()}`].join('\n')
-    }
-
-    changed() { this.checked = null; this.message = ''; this.save(); this.render() }
-    left(src) { return src.max - this.nodes.filter(n => n.src === src.spec).length }
-    addSource(src) {
-      if (this.left(src) <= 0) { this.message = tr('No more of these in this level.'); this.render(); return }
-      this.nodes.push({ src: src.spec }); this.changed()
-    }
-    apply(f) {
-      const F = FUNS[f], sel = this.selected
-      const bad = sel.length < F.arity || (!F.more && sel.length > F.arity) ? tr(F.more ? 'Choose at least {n} lines first (tap them).' : 'Choose {n} lines first (tap them).', { n: F.arity })
-        : sel.some(j => this.space(j) !== F.from) ? tr(F.from === 'bool' ? 'This function needs coins (true/false).' : 'This function needs numbers.') : null
-      if (bad) { this.message = bad; this.render(); return }
-      this.nodes.push({ fun: f, inputs: sel.slice() }); this.selected = []; this.changed()
-    }
-    pick(i) {
-      const k = this.selected.indexOf(i)
-      if (k >= 0) this.selected.splice(k, 1); else this.selected.push(i)
-      this.message = ''; this.render()
-    }
-    // Deletes the chosen lines and all that is built on them. The coins of the level stay (they
-    // belong to it): for a chosen coin, what is built on it goes.
-    remove() {
-      if (!this.selected.length) return
-      const fixed = this.initial().length, chosen = new Set(this.selected), gone = new Set()
-      this.nodes.forEach((n, j) => {
-        if ((chosen.has(j) && !(n.src && j < fixed)) || n.inputs?.some(k => gone.has(k) || chosen.has(k))) gone.add(j)
-      })
-      this.selected = []
-      if (!gone.size) { this.message = tr('The coins of the level stay; nothing is built on this one yet.'); this.render(); return }
-      const keep = this.nodes.map((_, j) => j).filter(j => !gone.has(j)), at = new Map(keep.map((j, k) => [j, k]))
-      this.nodes = keep.map(j => { const n = this.nodes[j]; return n.inputs ? { ...n, inputs: n.inputs.map(k => at.get(k)) } : n })
-      this.changed()
-    }
-    removeLast() { if (!this.canUndo) return; this.nodes.pop(); this.selected = this.selected.filter(j => j < this.nodes.length); this.changed() }
-    reset() { this.nodes = this.initial(); this.selected = []; this.changed() }
-    undo() { this.removeLast() }
-    get canUndo() { return this.nodes.length > this.initial().length }
-    status() {
-      if (this.checked?.ok) return 'goals accomplished 🎉'
-      if (!this.nodes.length) return tr('Lay down a building block.')
-      if (this.selected.length === 1) return tr('1 chosen: now a function, Check, or Delete.')
-      if (this.selected.length) return tr('{n} chosen: now a function, or Delete.', { n: this.selected.length })
-      return tr('Tap lines to choose them, then a function. Check compares one chosen line with the target.')
-    }
-
-    check() {
-      // the one line chosen (Check can only be pressed then)
-      if (this.selected.length !== 1) { this.message = tr('Choose exactly one line to check it.'); this.render(); return }
-      const i = this.selected[0]
-      const d = this.dist(i), t = this.target, x = this.name(i)
-      const ok = sameDist(d, t)
-      this.checked = { node: i, ok }
-      if (ok) {
-        this.message = ''
-        const first = !this.solved
-        try { localStorage.setItem(this.key, '1') } catch {}
-        this.onSolved?.(first)
-      } else if (d.space !== t.space) this.message = tr('Checked: {x}. It lives on {a}, the target on {b}.', { x, a: spaceName(d.space), b: spaceName(t.space) })
-      else {
-        const k = axis(t.space, [...d.mass.keys(), ...t.mass.keys()]).find(k => !(d.mass.get(k) ?? ZERO).eq(t.mass.get(k) ?? ZERO))
-        this.message = tr('Checked: {x}. At {k} it has P = {m}, the target {t}.', { x, k: pointName(t.space, k), m: String(d.mass.get(k) ?? ZERO), t: String(t.mass.get(k) ?? ZERO) })
-      }
-      this.render()
-    }
-
-    // a small picture of a distribution, at (x, y): its width is returned
-    chart(g, d, x, y, cls) {
-      const ks = axis(d.space, [...d.mass.keys()])
-      const gap = Math.max(46, ...ks.map(k => String(d.mass.get(k) ?? ZERO).length * 6 + 8)), w = Math.max(96, gap * ks.length), base = y + 14, bh = 30
-      const x0 = x + w / 2 - (gap * (ks.length - 1)) / 2, bw = Math.min(26, gap - 14)
-      const c = svg('g', { class: 'pg-mini ' + cls })
-      c.append(svg('line', { x1: x, x2: x + w, y1: base, y2: base, class: 'pg-axis-thin' }))
-      ks.forEach((k, j) => {
-        const m = d.mass.get(k) ?? ZERO, xx = x0 + j * gap, hh = m.value(P) * bh
-        if (hh > 0) c.append(svg('rect', { class: 'pg-mini-mass', x: xx - bw / 2, y: base - hh, width: bw, height: hh, rx: 2 }))
-        c.append(svg('text', { x: xx, y: base - hh - 3, 'text-anchor': 'middle', class: 'pg-mini-mass' }, m.toString()))
-        c.append(svg('text', { x: xx, y: base + 12, 'text-anchor': 'middle', class: 'pg-mini-point' }, pointName(d.space, k)))
-      })
-      g.append(c)
-      return w
-    }
-
-    // The circuit: a line per node (coins and results), in the order they were made; a column per
-    // function, with a dot on each line it takes, ending in a box with its symbol, from which its
-    // result runs on as a new line. At the end of each line, its distribution. Lines a column only
-    // crosses carry no dot (and the column passes over them).
-    circuit() {
-      // a result says below its name how it was made (= ¬M1), in the free room left of its box: the
-      // column of names is only as wide as the longest of these needs beyond that room
-      const forms = this.nodes.map((_, i) => this.formula(i))
-      const RH = 64, TOP = 14, GW = 50, n = this.nodes.length
-      const fcols = this.nodes.map((m, i) => (m.src ? -1 : i)).filter(i => i >= 0)
-      const LAB = Math.max(40, ...forms.map((f, i) => (f ? Math.ceil(8 + (f.length + 2) * 6.2 + 16 - fcols.indexOf(i) * GW - GW / 2) : 0)))
-      const funs = this.nodes.map((m, i) => (m.src ? -1 : i)).filter(i => i >= 0)
-      const col = i => funs.indexOf(i)
-      // where a line starts: a result at its column, a coin after the columns made before it
-      const start = i => this.nodes[i].src ? LAB + this.nodes.slice(0, i).filter(m => !m.src).length * GW : LAB + col(i) * GW + GW / 2 + 13
-      const xe = LAB + funs.length * GW + 14, y = i => TOP + i * RH + RH / 2
-      const focus = this.checked?.ok ? new Set(this.below(this.checked.node))
-        : this.selected.length ? new Set(this.selected.flatMap(j => this.below(j))) : null
-      const dim = i => (focus && !focus.has(i) ? ' pg-dim' : '')
-      const g = svg('g')
-      const dists = this.nodes.map((_, i) => this.dist(i))
-      // the rows: a band to tap, the name, the line, the distribution
-      let wmax = 0
-      const rows = svg('g'), cols = svg('g'), charts = svg('g')
-      this.nodes.forEach((m, i) => {
-        const sel = this.selected.indexOf(i), ok = this.checked?.ok && focus.has(i), bad = this.checked && !this.checked.ok && this.checked.node === i
-        const row = svg('g', { class: 'pg-card' + (sel >= 0 ? ' pg-card-sel' : '') + (ok ? ' pg-card-ok' : '') + (bad ? ' pg-card-bad' : '') + dim(i), 'data-node': i })
-        row.append(svg('rect', { class: 'pg-row-band', x: 0, y: y(i) - RH / 2 + 2, width: 10, height: RH - 4, rx: 8 }))
-        row.append(svg('text', { x: 8, y: y(i) + 5, class: 'pg-row-name', fill: COLORS[i % COLORS.length] }, this.name(i)))
-        if (forms[i]) row.append(svg('text', { x: 8, y: y(i) + 21, class: 'pg-row-formula' }, '= ' + forms[i]))
-        if (sel >= 0) {
-          row.append(svg('circle', { cx: LAB - 6, cy: y(i) - 14, r: 8, class: 'pg-row-badge' }))
-          row.append(svg('text', { x: LAB - 6, y: y(i) - 10.5, 'text-anchor': 'middle', class: 'pg-row-badge-text' }, String(sel + 1)))
-        }
-        row.append(svg('line', { x1: start(i), x2: xe, y1: y(i), y2: y(i), class: 'pg-line', stroke: COLORS[i % COLORS.length] }))
-        if (m.src) row.append(svg('circle', { cx: start(i), cy: y(i), r: 5, class: 'pg-source', fill: COLORS[i % COLORS.length] }))
-        const t = el('title'); t.textContent = m.src ? `${this.name(i)} ← ${source(m.src).lean}` : `${this.name(i)} = ${this.formula(i)}`; row.append(t)
-        row.addEventListener('click', () => this.pick(i))
-        rows.append(row)
-        wmax = Math.max(wmax, this.chart(charts, dists[i], xe + 12, y(i) - RH / 2 + 8, (ok ? 'pg-ok' : '') + dim(i)))
-      })
-      // the columns: a halo where they pass over lines, the dots on their inputs, the box
-      funs.forEach(i => {
-        const m = this.nodes[i], x = LAB + col(i) * GW + GW / 2, top = Math.min(...m.inputs.map(y)), c = COLORS[i % COLORS.length]
-        const cg = svg('g', { class: 'pg-colm' + dim(i) })
-        cg.append(svg('line', { x1: x, x2: x, y1: top, y2: y(i) - 12, class: 'pg-colm-halo' }))
-        cg.append(svg('line', { x1: x, x2: x, y1: top, y2: y(i) - 12, class: 'pg-colm-line', stroke: c }))
-        for (const j of m.inputs) cg.append(svg('circle', { cx: x, cy: y(j), r: 5.5, class: 'pg-dot-in', fill: COLORS[j % COLORS.length] }))
-        const sym = FUNS[m.fun].sym, bw = Math.max(24, sym.length * 9 + 8)
-        cg.append(svg('rect', { x: x - bw / 2, y: y(i) - 12, width: bw, height: 24, rx: 6, class: 'pg-gate', stroke: c }))
-        cg.append(svg('text', { x, y: y(i) + 5, 'text-anchor': 'middle', class: 'pg-gate-sym' }, sym))
-        cols.append(cg)
-      })
-      g.append(rows, cols, charts)
-      // checked: an arrow from the end of the line, towards the target
-      const W = xe + 12 + wmax + 40
-      rows.querySelectorAll('.pg-row-band').forEach(b => b.setAttribute('width', W))
-      if (this.checked) {
-        const yy = y(this.checked.node)
-        g.append(svg('text', { x: W - 30, y: yy + 6, class: this.checked.ok ? 'pg-arrow-ok' : 'pg-arrow-bad' }, this.checked.ok ? '✓ ▶' : '✗'))
-      }
-      const s = svg('svg', { viewBox: `0 0 ${W} ${TOP + n * RH + 6}`, class: 'pg-circuit', width: W })
-      s.append(g)
-      return s
-    }
-
-    render() {
-      const done = this.checked?.ok
-      // the task
-      const task = el('div', 'pg-task'), t = this.target
-      const tk = axis(t.space, [...t.mass.keys()]).filter(k => !(t.mass.get(k) ?? ZERO).zero)
-      task.append(el('b', '', tr('Task: build the target:') + ' '),
-        tk.length === 1 && (t.mass.get(tk[0]) ?? ZERO).eq(ONE) ? tr('surely {b}', { b: pointName(t.space, tk[0]) })
-          : tk.map(k => `P(${pointName(t.space, k)}) = ${t.mass.get(k)}`).join(', '))
-
-      // the building blocks
-      const blocks = el('div', 'pg-blocks')
-      blocks.append(el('div', 'pg-moves-head', tr('Functions')))
-      for (const src of this.sources) {
-        if (src.max < Infinity) continue
-        const b = el('button', 'pg-move pg-coin-btn', '+ ' + source(src.spec).label() + (src.max < Infinity ? ` (${tr('{n} left', { n: this.left(src) })})` : ''))
-        b.type = 'button'; b.disabled = this.left(src) <= 0
-        b.addEventListener('click', () => this.addSource(src))
-        blocks.append(b)
-      }
-      for (const f of this.funs) {
-        const F = FUNS[f], fits = this.selected.length >= F.arity && (F.more || this.selected.length === F.arity) && this.selected.every(j => this.space(j) === F.from)
-        const b = el('button', 'pg-move' + (fits ? '' : ' pg-move-off'), funLabel(f))
-        b.type = 'button'; b.dataset.move = f
-        b.addEventListener('click', () => this.apply(f))
-        blocks.append(b)
-      }
-
-      // the circuit, and the target beside it
-      const site = el('div', 'pg-site')
-      site.append(this.nodes.length ? this.circuit() : el('div', 'pg-site-empty', tr('Lay down a coin with “p-coin”. Tap lines to choose them (in this order), then a function.')))
-      this.targetBox = el('div', 'pg-target-box' + (done ? ' pg-card-ok' : ''))
-      this.targetBox.append(this.targetPicture())
-      // on the stage of a large screen the target stands in the column of the functions, so that the
-      // circuit has the whole width; else above it (phones) or beside it
-      const area = el('div', 'pg-build-area')
-      const beside = STAGE && WIDE.matches
-      if (beside) { this.targetBox.classList.add('pg-palette-target'); area.append(site) } else area.append(site, this.targetBox)
-
-      const tools = el('div', 'pg-tools')
-      const check = el('button', 'pg-check', tr('Check')), undo = el('button', 'pg-tool', '↶ ' + tr('Remove the last')), reset = el('button', 'pg-tool', '⟲ ' + tr('Start over'))
-      const del = el('button', 'pg-delete', '🗑 ' + tr('Delete'))
-      check.type = undo.type = reset.type = del.type = 'button'
-      undo.disabled = reset.disabled = !this.canUndo
-      del.disabled = !this.selected.length
-      check.disabled = this.selected.length !== 1
-      del.title = tr('Deletes the chosen lines, and what is built on them.')
-      del.addEventListener('click', () => this.remove())
-      check.addEventListener('click', () => this.check())
-      undo.addEventListener('click', () => this.removeLast()); reset.addEventListener('click', () => this.reset())
-      tools.append(check, del, undo, reset)
-
-      const now = this.selected.length === 1 ? this.selected[0] : null
-      const info = el('div', 'pg-info' + (this.message ? ' pg-warn' : ''),
-        this.message || (now !== null ? tr('Check compares {x} with the target.', { x: this.name(now) + (this.nodes[now].src ? '' : ` = ${this.formula(now)}`) })
-          : tr('Check compares one chosen line with the target.')))
-
-      const slider = el('label', 'pg-slider')
-      const input = el('input'); input.type = 'range'; input.min = '0.05'; input.max = '0.95'; input.step = '0.05'; input.value = String(P)
-      input.addEventListener('input', () => { P = Number(input.value); try { localStorage.setItem('pg:p', input.value) } catch {}; this.render() })
-      slider.append(`${tr('the picture for p =')} ${P.toFixed(2)} `, input, el('span', 'pg-slider-note', ' ' + tr('(only an example; the masses hold for every p)')))
-
-      this.picture = area
-      const parts = [...(beside ? [this.targetBox] : []), task, blocks, area, tools, info, slider]
-      if (done) {
-        const box = el('div', 'pg-solved')
-        box.append(el('div', 'pg-solved-head', 'goals accomplished 🎉'))
-        if (!SHOW) {
-          box.append(el('div', 'pg-solved-lean-head', tr('As a do block in Lean:')))
-          box.append(el('pre', 'pg-lean', this.lean(this.checked.node)))
-        }
-        const next = el('button', 'pg-next', tr('Next ›'))
-        next.type = 'button'
-        next.addEventListener('click', () => this.onNext?.())
-        box.append(next)
-        parts.push(box)
-      }
-      showBoard(this, parts)
-    }
-  }
-  Builder.prototype.targetPicture = Level.prototype.targetPicture
-
-  // ---------------------------------------------------------------- world 0: walking on the grid
-
-  // A level of world 0 (`::::walk`): a figure on the grid ℤ × ℤ, moved by north, east, south, west
-  // (sure moves) and step (all four ways). In the monad Id it is at one point; in Set at all the
-  // points it can reach. Lean normalises the walk `pure (0, 0) >>= north >>= …` after each move,
-  // in Lean/World0.lean; its normal form is `pure (x, y)` or a set `{(x, y), …}`, read back as points.
-  // The level is solved when the points are the target and Lean agrees.
-  const RULES0 = 'pure_bind, north, south, east, west, step, Set.pure_def, ProbGame.singleton_bind, ProbGame.insert_bind, ' +
-    'Set.singleton_union, Set.insert_union, Set.insert_eq_of_mem, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq, ' +
-    'zero_add, add_zero, Int.reduceAdd, Int.reduceSub, Int.reduceNeg, Int.reduceEq, eq_self_iff_true, and_self, and_true, true_and, ' +
-    'and_false, false_and, or_true, true_or, or_false, false_or'
-  const STEPS = { north: [[0, 1]], south: [[0, -1]], east: [[1, 0]], west: [[-1, 0]], step: [[1, 0], [-1, 0], [0, 1], [0, -1]] }
-  Object.assign(DE, {
-    '↑ north': '↑ Norden', '↓ south': '↓ Süden', '→ east': '→ Osten', '← west': '← Westen', '✳ step: all four ways': '✳ step: alle vier Richtungen',
-    'A wall is in the way.': 'Da ist eine Wand im Weg.', 'Task: bring the figure to the flag.': 'Aufgabe: Bring die Figur zur Fahne.',
-    'Task: reach exactly the marked points ({n}).': 'Aufgabe: Erreiche genau die markierten Punkte ({n}).',
-    'In Lean:': 'In Lean:', 'confirmed by Lean': 'von Lean bestätigt',
-    'Tap a point to see its coordinates.': 'Tippe einen Punkt an, um seine Koordinaten zu sehen.',
-    '{n} points': '{n} Punkte', 'dark: x + y odd': 'dunkel: x + y ungerade', 'light: x + y even': 'hell: x + y gerade',
-    'The figure moves with sure moves only; step needs the monad Set.': 'Die Figur geht nur mit sicheren Zügen; step braucht die Monade Set.',
-  })
-  const LABEL0 = { north: '↑ north', south: '↓ south', east: '→ east', west: '← west', step: '✳ step: all four ways' }
-  const key0 = (x, y) => `${x},${y}`
-  const point0 = k => k.split(',').map(Number)
-  // a target: points `x,y x,y …`, or `walk n`, the points after n steps
-  function parseTarget0(spec) {
-    const m = /^walk (\d+)$/.exec(spec.trim())
-    if (m) {
-      const n = Number(m[1]), r = new Set()
-      for (let x = -n; x <= n; x++) for (let y = -n; y <= n; y++) if (Math.abs(x) + Math.abs(y) <= n && (x + y + n) % 2 === 0) r.add(key0(x, y))
-      return r
-    }
-    return new Set(spec.trim().split(/\s+/).filter(Boolean))
-  }
-  // the points of a normal form `pure (1, 2)` or `{(1, 0), (-1, 0)}`; null when it is something else
-  function readPoints0(s) {
-    const t = s.replace(/\s+/g, ' ').trim()
-    if (!/^(pure \(-?\d+, -?\d+\)|\{\(-?\d+, -?\d+\)(, \(-?\d+, -?\d+\))*\})$/.test(t)) return null
-    return new Set([...t.matchAll(/\((-?\d+), (-?\d+)\)/g)].map(m => key0(m[1], m[2])))
-  }
-  const sameSet = (a, b) => a.size === b.size && [...a].every(k => b.has(k))
-
-  class Grid {
-    constructor(root, index, onSolved) {
-      this.root = root; this.index = index; this.onSolved = onSolved
-      const d = root.dataset
-      this.monad = d.monad === 'Set' ? 'Set' : 'Id'
-      this.start = d.start || '0,0'
-      this.target = parseTarget0(d.target)
-      this.walls = new Set((d.walls ?? '').split(/\s+/).filter(Boolean))
-      this.colours = !!d.colours
-      this.moves = d.moves.split(',').map(s => s.trim()).filter(m => STEPS[m])
-      this.context = d.context ?? ''
-      this.board = root.querySelector('.pg-board')
-      this.key = `pg:${location.pathname}:${index}`
-      this.steps = []; this.picked = null; this.leanNow = null
-      this.pts = new Set([this.start])
-      // the part of the grid shown: start, target and walls, with a margin; it grows when the points leave it
-      const all = [this.start, ...this.target, ...this.walls].map(point0)
-      this.box = [Math.min(-2, ...all.map(p => p[0])) - 1, Math.max(2, ...all.map(p => p[0])) + 1, Math.min(-2, ...all.map(p => p[1])) - 1, Math.max(2, ...all.map(p => p[1])) + 1]
-      this.updateLean()
-      this.render()
-    }
-
-    get solved() { try { return localStorage.getItem(this.key) === '1' } catch { return false } }
-
-    // the walk as Lean writes it
-    leanState() { return `pure (${this.start.replace(',', ', ')}) >>= ${this.steps.join(' >>= ')}`.replace(/ >>= $/, '') }
-    leanExpr() { return `(${this.leanState()} : ${this.monad} Pos)` }
-    updateLean() {
-      const expr = this.leanExpr()
-      this.leanNow = null
-      normalise(this.context, expr, { open: '', vars: '', rules: RULES0 }).then(r => {
-        if (this.leanExpr() === expr) { this.leanNow = r; this.render(); this.check() }
-      })
-    }
-    // the points of Lean's normal form; whether they are the target (null while Lean is asked)
-    leanPoints() { return this.leanNow?.result ? readPoints0(this.leanNow.result) : null }
-    leanAgrees() {
-      if (!BACKEND) return null
-      const p = this.leanPoints()
-      return p ? sameSet(p, this.target) : null
-    }
-    get done() { return sameSet(this.pts, this.target) && (!BACKEND || this.leanAgrees() === true) }
-
-    play(name) {
-      if (this.animating) return
-      if (this.monad === 'Id' && name === 'step') { this.flash(tr('The figure moves with sure moves only; step needs the monad Set.')); return }
-      const next = new Set()
-      for (const k of this.pts) { const [x, y] = point0(k); for (const [dx, dy] of STEPS[name]) next.add(key0(x + dx, y + dy)) }
-      if ([...next].some(k => this.walls.has(k))) { this.flash(tr('A wall is in the way.')); return }
-      const before = this.pts
-      this.steps.push(name); this.picked = null
-      this.updateLean()
-      this.animate(before, name, () => { this.pts = next; this.render(); this.check() })
-    }
-    recompute() {
-      let pts = new Set([this.start])
-      for (const s of this.steps) {
-        const next = new Set()
-        for (const k of pts) { const [x, y] = point0(k); for (const [dx, dy] of STEPS[s]) next.add(key0(x + dx, y + dy)) }
-        pts = next
-      }
-      this.pts = pts
-    }
-    undo() { if (this.animating || !this.steps.length) return; this.steps.pop(); this.recompute(); this.picked = null; this.updateLean(); this.render() }
-    reset() { if (this.animating) return; this.steps = []; this.recompute(); this.picked = null; this.updateLean(); this.render() }
-    get canUndo() { return this.steps.length > 0 }
-    status() {
-      if (this.done) return 'goals accomplished 🎉'
-      if (!this.steps.length) return tr('Tap a move.')
-      if (sameSet(this.pts, this.target)) return tr('Lean is checking …')
-      return this.monad === 'Id' ? tr('Not at the flag yet.') : tr('{n} points; the target has {m}.', { n: this.pts.size, m: this.target.size })
-    }
-
-    check() {
-      if (this.animating || !this.done) return
-      const first = !this.solved
-      try { localStorage.setItem(this.key, '1') } catch {}
-      this.render()
-      this.onSolved?.(first)
-    }
-    flash(text) { this.info.textContent = text; this.info.classList.add('pg-warn'); setTimeout(() => this.info.classList.remove('pg-warn'), 1200) }
-
-    // the geometry: a cell per point of the box, y upwards
-    geometry() {
-      for (const k of this.pts) {
-        const [x, y] = point0(k)
-        this.box = [Math.min(this.box[0], x - 1), Math.max(this.box[1], x + 1), Math.min(this.box[2], y - 1), Math.max(this.box[3], y + 1)]
-      }
-      const [x0, x1, y0, y1] = this.box, cols = x1 - x0 + 1, rows = y1 - y0 + 1
-      const c = Math.min(46, 520 / cols)
-      return { c, w: cols * c, h: rows * c, cx: x => (x - x0 + 0.5) * c, cy: y => (y1 - y + 0.5) * c }
-    }
-
-    // each point moves to its images (300 ms)
-    animate(before, name, done) {
-      const g = this.geometry(), layer = svg('g', { class: 'pg-walk-flow' })
-      this.svg.querySelectorAll('.pg-walk-pt, .pg-figure').forEach(e => e.classList.add('pg-fading'))
-      const parts = []
-      for (const k of before) {
-        const [x, y] = point0(k)
-        for (const [dx, dy] of STEPS[name]) {
-          const e = this.monad === 'Id' ? svg('circle', { class: 'pg-figure', r: g.c * 0.32 }) : svg('circle', { class: 'pg-walk-pt', r: g.c * 0.2 })
-          layer.append(e); parts.push({ e, x0: g.cx(x), y0: g.cy(y), x1: g.cx(x + dx), y1: g.cy(y + dy) })
-        }
-      }
-      this.svg.append(layer)
-      this.animating = true
-      const t0 = performance.now(), T = matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 1 : 350
-      const frame = now => {
-        const t = Math.min(1, (now - t0) / T), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
-        for (const p of parts) { p.e.setAttribute('cx', p.x0 + (p.x1 - p.x0) * e); p.e.setAttribute('cy', p.y0 + (p.y1 - p.y0) * e) }
-        if (t < 1) requestAnimationFrame(frame)
-        else { this.animating = false; done() }
-      }
-      requestAnimationFrame(frame)
-    }
-
-    render() {
-      const done = this.done, g = this.geometry(), [x0, x1, y0, y1] = this.box
-      const s = svg('svg', { viewBox: `0 0 ${g.w} ${g.h}`, class: 'pg-svg pg-grid' + (done ? ' pg-done' : '') })
-      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
-        const k = key0(x, y), dark = this.colours && Math.abs(x + y) % 2 === 1
-        const cell = svg('rect', { class: 'pg-cell' + (dark ? ' pg-cell-dark' : '') + (this.walls.has(k) ? ' pg-wall' : '') + (x === 0 && y === 0 ? ' pg-home' : ''),
-          x: (x - x0) * g.c, y: (y1 - y) * g.c, width: g.c, height: g.c })
-        cell.addEventListener('click', () => { this.picked = this.picked === k ? null : k; this.render() })
-        s.append(cell)
-      }
-      // the target: a flag (Id), or rings (Set)
-      for (const k of this.target) {
-        const [x, y] = point0(k)
-        if (this.monad === 'Id') s.append(svg('text', { class: 'pg-flag', x: g.cx(x), y: g.cy(y) + g.c * 0.22, 'text-anchor': 'middle', 'font-size': g.c * 0.62 }, '⚑'))
-        else s.append(svg('circle', { class: 'pg-walk-target', cx: g.cx(x), cy: g.cy(y), r: g.c * 0.34 }))
-      }
-      for (const k of this.pts) {
-        const [x, y] = point0(k)
-        const e = this.monad === 'Id' ? svg('circle', { class: 'pg-figure', cx: g.cx(x), cy: g.cy(y), r: g.c * 0.32 })
-          : svg('circle', { class: 'pg-walk-pt' + (this.target.has(k) ? '' : ' pg-walk-off'), cx: g.cx(x), cy: g.cy(y), r: g.c * 0.2 })
-        e.addEventListener('click', () => { this.picked = this.picked === k ? null : k; this.render() })
-        s.append(e)
-      }
-      if (this.picked) { const [x, y] = point0(this.picked); s.append(svg('rect', { class: 'pg-cell-picked', x: (x - x0) * g.c + 2, y: (y1 - y) * g.c + 2, width: g.c - 4, height: g.c - 4, rx: 4 })) }
-      this.svg = s
-
-      const moves = el('div', 'pg-moves')
-      for (const m of this.moves) {
-        const b = el('button', 'pg-move' + (this.monad === 'Id' && m === 'step' ? ' pg-move-off' : ''), tr(LABEL0[m]))
-        b.type = 'button'; b.title = m; b.dataset.move = m
-        b.addEventListener('click', () => this.play(m))
-        moves.append(b)
-      }
-      const tools = el('div', 'pg-tools')
-      const undo = el('button', 'pg-tool', '↶ ' + tr('Undo')), reset = el('button', 'pg-tool', '⟲ ' + tr('Start over'))
-      undo.type = reset.type = 'button'
-      undo.disabled = reset.disabled = !this.steps.length
-      undo.addEventListener('click', () => this.undo()); reset.addEventListener('click', () => this.reset())
-      tools.append(undo, reset)
-
-      this.info = el('div', 'pg-info')
-      if (this.picked) {
-        const [x, y] = point0(this.picked)
-        this.info.textContent = `(${x}, ${y})` + (this.colours ? ` · ${tr(Math.abs(x + y) % 2 ? 'dark: x + y odd' : 'light: x + y even')}` : '') +
-          (this.monad === 'Set' ? ` · ${this.pts.has(this.picked) ? '∈' : '∉'}` : '')
-      } else this.info.textContent = this.monad === 'Set' ? `${tr('{n} points', { n: this.pts.size })} · ${tr('Tap a point to see its coordinates.')}` : tr('Tap a point to see its coordinates.')
-
-      const ln = el('div', 'pg-lean-state')
-      if (!BACKEND) ln.textContent = tr('Lean is not connected: the board checks by itself, without Lean.')
-      else if (!this.leanNow) ln.textContent = tr('Lean is normalising …')
-      else if (this.leanNow.error) ln.textContent = `Lean: ${this.leanNow.error.message}`
-      else {
-        ln.append(el('span', 'pg-lean-label', tr('Lean:') + ' '), el('code', '', this.leanNow.result.replace(/\s+/g, ' ')))
-        const p = this.leanPoints()
-        if (p && sameSet(this.pts, this.target) && !sameSet(p, this.target)) ln.append(el('div', 'pg-warn', tr('Lean disagrees.')))
-      }
-      const task = el('div', 'pg-task')
-      task.append(el('b', '', this.monad === 'Id' ? tr('Task: bring the figure to the flag.') : tr('Task: reach exactly the marked points ({n}).', { n: this.target.size })))
-      this.picture = s
-      const parts = [task, s, this.info, ...(SHOW ? [] : [ln]), el('div', 'pg-moves-head', tr('Moves')), moves, tools, ...(SHOW ? [] : [el('pre', 'pg-lean', this.leanState())])]
-      if (done) {
-        const box = el('div', 'pg-solved')
-        box.append(el('div', 'pg-solved-head', 'goals accomplished 🎉' + (this.leanAgrees() ? ` (${tr('confirmed by Lean')})` : '')))
-        if (this.leanAgrees()) {
-          box.append(el('div', 'pg-solved-lean-head', tr('In Lean:')))
-          box.append(el('pre', 'pg-lean', `${this.leanState()} = ${this.leanNow.result.replace(/\s+/g, ' ')}`))
-        }
-        const next = el('button', 'pg-next', tr('Next ›'))
-        next.type = 'button'
-        next.addEventListener('click', () => this.onNext?.())
-        box.append(next)
-        parts.push(box)
-      }
-      showBoard(this, parts)
-    }
-  }
-  Object.assign(DE, {
-    'Lean is not connected: the board checks by itself, without Lean.': 'Lean ist nicht verbunden: Das Spielfeld prüft selbst, aber ohne Lean.',
-    'Lean disagrees.': 'Lean widerspricht.',
-  })
-
-  // ---------------------------------------------------------------- the first world: true and false
-
-  // A coin lies surely on one side, once for each input (one row, or two rows: for every b); a move is
-  // a map Bool → Bool. Lean normalises the value or the map after each move (`RULESB`). The board is
-  // that of the worlds of chance: the axis false | true, and all the mass, 1, where the coin lies (a
-  // sure coin is the distribution `pure b`); the coin lies in its bar and turns over when it changes
-  // sides.
-  const RULESB = 'id_eq, Bool.not_not, Bool.not_true, Bool.not_false'
-  const arg = e => (/^\w+$/.test(e) ? e : `(${e})`)
-  const MOVESB = {
-    not: { f: b => !b, lean: e => `!${arg(e)}`, label: 'not: swap the sides', short: 'not' },
-    true: { f: () => true, lean: e => `(fun _ => true) ${arg(e)}`, label: 'always true', short: 'always true' },
-    false: { f: () => false, lean: e => `(fun _ => false) ${arg(e)}`, label: 'always false', short: 'always false' },
-  }
-  Object.assign(DE, {
-    'Throw': 'Werfen', 'Throw 100 times': '100-mal werfen', '{n} throws; the thin bars: how often.': '{n} Würfe; die schmalen Säulen: wie oft.',
-    'Where does the coin land, after your moves?': 'Wo landet die Münze, nach deinen Zügen?',
-    'Task: build a chain of gates that brings the coin into the target.': 'Aufgabe: Bau eine Kette von Bausteinen, die die Münze ins Ziel bringt.',
-    'Task: build a chain of gates that brings each coin into its ring.': 'Aufgabe: Bau eine Kette von Bausteinen, die jede Münze in ihren Ring bringt.',
-    'Gates': 'Bausteine', 'Tap a gate.': 'Tippe einen Baustein an.', 'in exactly {n} gates': 'mit genau {n} Bausteinen',
-    'As in the target, but in {n} moves, please.': 'Wie im Ziel, aber bitte in {n} Zügen.', 'not as in the target yet.': 'noch nicht wie im Ziel.', 'Not as in the target yet.': 'Noch nicht wie im Ziel.',
-    'in exactly {n} moves': 'in genau {n} Zügen',
-    '{n} moves so far': 'bisher {n} Züge',
-    'Too many moves: undo, or start over.': 'Zu viele Züge: zurücknehmen oder neu anfangen.',
-    'for b = {b}': 'für b = {b}', 'start': 'Start',
-  })
-  class Bools {
-    constructor(root, index, onSolved) {
-      this.root = root; this.index = index; this.onSolved = onSolved
-      const d = root.dataset
-      this.inputs = d.inputs.split(/\s+/).filter(Boolean).map(x => x === 'true')
-      this.target = d.target.split(/\s+/).filter(Boolean).map(x => x === 'true')
-      this.moves = d.moves.split(',').map(s => s.trim()).filter(m => MOVESB[m])
-      this.count = Number(d.count) || 0
-      this.context = d.context ?? ''
-      this.board = root.querySelector('.pg-board')
-      this.key = `pg:${location.pathname}:${index}`
-      this.steps = []; this.leanNow = null
-      this.updateLean()
-      this.render()
-    }
-    get solved() { try { return localStorage.getItem(this.key) === '1' } catch { return false } }
-    get rows() { return this.inputs.length > 1 }
-    // where each coin lies now
-    get values() { return this.inputs.map(b => this.steps.reduce((v, m) => MOVESB[m].f(v), b)) }
-    // the moves as Lean writes them: the value (one row), or the map (for every b)
-    leanState() {
-      const e = this.steps.reduce((e, m) => MOVESB[m].lean(e), this.rows ? 'b' : String(this.inputs[0]))
-      return this.rows ? `fun (b : Bool) => ${e}` : e
-    }
-    updateLean() {
-      if (!this.steps.length) { this.leanNow = null; return }
-      const expr = `id (${this.leanState()})`
-      this.leanNow = null
-      normalise(this.context, expr, { open: '', vars: '', rules: RULESB }).then(r => {
-        if (this.steps.length && `id (${this.leanState()})` === expr) { this.leanNow = r; this.render(); this.check() }
-      })
-    }
-    // the values of Lean's normal form, `true` or `fun b => !b`
-    leanValues() {
-      const r = this.leanNow?.result?.replace(/\s+/g, ' ').trim()
-      if (!r) return null
-      const body = this.rows ? /^fun b => (.*)$/.exec(r)?.[1] : r
-      const val = (t, b) => t === 'true' ? true : t === 'false' ? false : t === 'b' ? b : t === '!b' ? !b : null
-      return this.inputs.map(b => val(body, b))
-    }
-    leanAgrees() {
-      if (!BACKEND) return null
-      const v = this.leanValues()
-      return v ? v.every((x, i) => x === this.target[i]) : null
-    }
-    get onTarget() { return this.values.every((x, i) => x === this.target[i]) }
-    get done() {
-      return this.steps.length > 0 && (!this.count || this.steps.length === this.count) && this.onTarget &&
-        (!BACKEND || this.leanAgrees() === true)
-    }
-
-    // The moves are gates in a chain, from the start above to the target below. A gate tapped goes
-    // into the gap chosen (the last one, unless another is chosen with its ＋); ✕ takes a gate out.
-    // Each change is kept for Undo; after it the coins run through the whole chain anew.
-    play(m) {
-      if (this.animating) { (this.queue ??= []).push(m); return }
-      if (this.count && this.steps.length >= this.count) { this.queue = []; this.flash(tr('Too many moves: undo, or start over.')); return }
-      const at = Math.min(this.gap ?? this.steps.length, this.steps.length)
-      this.change([...this.steps.slice(0, at), m, ...this.steps.slice(at)], at + 1)
-    }
-    remove(k) { if (!this.animating) this.change(this.steps.filter((_, j) => j !== k), k) }
-    change(steps, gap) {
-      (this.history ??= []).push({ steps: this.steps, gap: this.gap })
-      this.steps = steps; this.gap = gap >= steps.length ? null : gap
-      this.updateLean()
-      this.travel(() => { this.render(); this.check(); const q = this.queue?.shift(); if (q) this.play(q) })
-    }
-    undo() {
-      if (this.animating || !this.history?.length) return
-      const h = this.history.pop(); this.steps = h.steps; this.gap = h.gap; this.updateLean(); this.render()
-    }
-    reset() {
-      if (this.animating || !this.steps.length) return
-      this.history.push({ steps: this.steps, gap: this.gap }); this.steps = []; this.gap = null; this.updateLean(); this.render()
-    }
-    get canUndo() { return !!this.history?.length }
-    get canReset() { return this.steps.length > 0 }
-    status() {
-      if (this.done) return 'goals accomplished 🎉'
-      if (!this.steps.length) return tr('Tap a gate.')
-      if (this.count && this.steps.length > this.count) return tr('Too many moves: undo, or start over.')
-      if (this.onTarget) return this.count && this.steps.length !== this.count ? tr('As in the target, but in {n} moves, please.', { n: this.count }) : tr('Lean is checking …')
-      return this.count ? tr('{n} moves so far', { n: this.steps.length }) + ' · ' + tr('not as in the target yet.') : tr('Not as in the target yet.')
-    }
-    check() {
-      if (this.animating || !this.done) return
-      const first = !this.solved
-      try { localStorage.setItem(this.key, '1') } catch {}
-      this.render()
-      this.onSolved?.(first)
-    }
-    flash(text) { this.info.textContent = text; this.info.classList.add('pg-warn'); setTimeout(() => this.info.classList.remove('pg-warn'), 1200) }
-
-    // The board, from above: the start (a coin on its lane, or one for each b), the gates one under
-    // the other, each with its wires from the lanes above to the lanes below, and the target, a box with
-    // rings where the coins are to land. Two lanes, false left and true right.
-    geometry() {
-      const n = this.steps.length, lane = { false: 175, true: 275 }, r = 20, GH = 66, GG = 30, top = 76
-      const gate = k => top + GG + k * (GH + GG)  // the upper edge of gate k
-      const rest = top + GG + n * (GH + GG) + 62  // where the coins land
-      return { n, lane, r, GH, GG, top, gate, gap: k => gate(k) - GG / 2, rest, h: rest + r + 46, w: 450 }
-    }
-    // with two coins, each has the colour of where it starts (b = false, b = true), and so has its ring
-    who(b) { return this.rows ? [`pg-who-${b ? 1 : 0}`] : [] }
-    // the coins after k gates (or k = 0, at the start), side by side where they share a lane
-    stage(k) { return this.inputs.map(b => this.steps.slice(0, k).reduce((v, m) => MOVESB[m].f(v), b)) }
-    at(values, i, y) {
-      const g = this.geometry(), v = values[i], j = values.slice(0, i).filter(w => w === v).length, n = values.filter(w => w === v).length
-      return [g.lane[v] + (j - (n - 1) / 2) * (2 * g.r + 22), y]
-    }
-    // the coins run from the start through each gate (along its wires, turning over where a wire goes
-    // to the other lane) down into the target
-    travel(done) {
-      this.render({ start: true })
-      const g = this.geometry(), coins = [...this.svg.querySelectorAll('.pg-run-coin')], parts = []
-      const stages = Array.from({ length: g.n + 1 }, (_, k) => this.stage(k))
-      const line = (k, y0, y1, T) => parts.push({ T, f: t => coins.forEach((c, i) => {
-        const [x0] = this.at(stages[k], i, 0), [x1] = this.at(stages[k], i, 0)
-        pose(c, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 1, stages[k][i])
-      }) })
-      const Tg = Math.max(180, Math.min(380, 1500 / Math.max(1, g.n)))
-      line(0, g.top - 24, g.n ? g.gate(0) : g.rest, g.n ? 160 : 260)
-      for (let k = 0; k < g.n; k++) {
-        const y0 = g.gate(k), y1 = y0 + g.GH
-        parts.push({ T: Tg, f: t => coins.forEach((c, i) => {
-          const [x0] = this.at(stages[k], i, 0), [x1] = this.at(stages[k + 1], i, 0), a = stages[k][i], b = stages[k + 1][i]
-          // along the wire: a curve from (x0, y0) to (x1, y1)
-          const u = 1 - t, x = u * u * u * x0 + 3 * u * u * t * x0 + 3 * u * t * t * x1 + t * t * t * x1
-          const y = u * u * u * y0 + 3 * u * u * t * (y0 + g.GH / 2) + 3 * u * t * t * (y1 - g.GH / 2) + t * t * t * y1
-          pose(c, x, y, a !== b ? Math.cos(Math.PI * t) : 1, a !== b && t >= 0.5 ? b : a)
-        }) })
-        line(k + 1, y1, k + 1 < g.n ? g.gate(k + 1) : g.rest, k + 1 < g.n ? 120 : 220)
-      }
-      this.animating = true
-      run(parts, () => { this.animating = false; done() })
-    }
-
-    render(opts = {}) {
-      if (this.animating) return  // (drawn when the animation ends)
-      const done = this.done, g = this.geometry(), values = this.values, L = g.lane
-      const s = svg('svg', { viewBox: `0 0 ${g.w} ${g.h}`, class: 'pg-svg pg-gates' + (done ? ' pg-done' : '') })
-      // the lanes, behind everything
-      for (const v of [false, true]) s.append(svg('line', { class: 'pg-lane', x1: L[v], x2: L[v], y1: g.top - 20, y2: g.rest }))
-      // the start
-      this.inputs.forEach(b => {
-        s.append(svg('text', { class: 'pg-point ' + this.who(b).join(' '), x: L[b], y: 18, 'text-anchor': 'middle' }, this.rows ? `b = ${b}` : tr('start')))
-        const c = coin(b, g.r); c.classList.add('pg-start-coin', ...this.who(b)); pose(c, L[b], g.top - 24, 1, b); s.append(c)
-      })
-      // the gates, with their wires; ✕ takes one out
-      this.steps.forEach((m, k) => {
-        const y = g.gate(k), gate = svg('g', { class: 'pg-gate' })
-        gate.append(svg('rect', { class: 'pg-gate-box', x: L.false - 52, y, width: L.true - L.false + 104, height: g.GH, rx: 12 }))
-        for (const a of [false, true]) {
-          const b = MOVESB[m].f(a)
-          gate.append(svg('path', { class: 'pg-wire', d: `M${L[a]},${y} C${L[a]},${y + g.GH / 2} ${L[b]},${y + g.GH / 2} ${L[b]},${y + g.GH}` }))
-        }
-        gate.append(svg('text', { class: 'pg-gate-name', x: L.true + 64, y: y + g.GH / 2 + 5 }, tr(MOVESB[m].short)))
-        const x = svg('g', { class: 'pg-gate-x' })
-        x.append(svg('circle', { cx: L.false - 76, cy: y + g.GH / 2, r: 12 }), svg('text', { x: L.false - 76, y: y + g.GH / 2 + 5, 'text-anchor': 'middle' }, '✕'))
-        x.addEventListener('click', () => this.remove(k))
-        gate.append(x)
-        s.append(gate)
-      })
-      // the gaps, where a new gate goes (with gates on the board)
-      if (g.n) for (let k = 0; k <= g.n; k++) {
-        const chosen = (this.gap ?? g.n) === k, gp = svg('g', { class: 'pg-gap' + (chosen ? ' pg-gap-chosen' : '') })
-        gp.append(svg('circle', { cx: L.false - 76, cy: g.gap(k), r: 10 }), svg('text', { x: L.false - 76, y: g.gap(k) + 5, 'text-anchor': 'middle' }, '+'))
-        gp.addEventListener('click', () => { this.gap = k === g.n ? null : k; this.render() })
-        s.append(gp)
-      }
-      // the target: a box, with rings where the coins are to land
-      const boxTop = g.rest - g.r - 30
-      s.append(svg('rect', { class: 'pg-goal-box', x: 40, y: boxTop, width: g.w - 80, height: g.h - boxTop - 6, rx: 12 }))
-      s.append(svg('text', { class: 'pg-target-title', x: 52, y: boxTop + 20 }, tr('Target')))
-      this.inputs.forEach((b, i) => {
-        const [x, y] = this.at(this.target, i, g.rest)
-        s.append(svg('circle', { class: 'pg-target ' + this.who(b).join(' '), cx: x, cy: y, r: g.r + 5 }))
-        if (this.rows) s.append(svg('text', { class: 'pg-ring-label ' + this.who(b).join(' '), x, y: y + g.r + 17, 'text-anchor': 'middle' }, `b = ${b}`))
-      })
-      for (const v of [false, true]) s.append(svg('text', { class: 'pg-point', x: L[v] + (v ? 1 : -1) * 92, y: g.rest + 5, 'text-anchor': 'middle' }, String(v)))
-      // the coins: where they land (or at the start, before they run)
-      this.inputs.forEach((b, i) => {
-        const v = opts.start ? b : values[i], [x, y] = opts.start ? [L[b], g.top - 24] : this.at(values, i, g.rest)
-        const c = coin(v, g.r); c.classList.add('pg-run-coin', ...this.who(b)); pose(c, x, y, 1, v); s.append(c)
-        // which b it came from (two coins)
-        if (this.rows && !opts.start) s.append(svg('text', { class: 'pg-coin-label ' + this.who(b).join(' '), x, y: y - g.r - 6, 'text-anchor': 'middle' }, `b = ${b}`))
-      })
-      this.svg = s
-
-      const moves = el('div', 'pg-moves')
-      for (const m of this.moves) {
-        const b = el('button', 'pg-move', tr(MOVESB[m].label)); b.type = 'button'; b.title = m; b.dataset.move = m
-        b.addEventListener('click', () => this.play(m))
-        moves.append(b)
-      }
-      const tools = el('div', 'pg-tools')
-      const undo = el('button', 'pg-tool', '↶ ' + tr('Undo')), reset = el('button', 'pg-tool', '⟲ ' + tr('Start over'))
-      undo.type = reset.type = 'button'
-      undo.disabled = reset.disabled = !this.steps.length
-      undo.addEventListener('click', () => this.undo()); reset.addEventListener('click', () => this.reset())
-      tools.append(undo, reset)
-      this.info = el('div', 'pg-info', this.count ? tr('{n} moves so far', { n: this.steps.length }) : '')
-
-      const ln = el('div', 'pg-lean-state')
-      if (!BACKEND) ln.textContent = tr('Lean is not connected: the board checks by itself, without Lean.')
-      else if (!this.steps.length) ln.append(el('span', 'pg-lean-label', tr('Lean:') + ' '), el('code', '', this.leanState()))
-      else if (!this.leanNow) ln.textContent = tr('Lean is normalising …')
-      else if (this.leanNow.error) ln.textContent = `Lean: ${this.leanNow.error.message}`
-      else {
-        ln.append(el('span', 'pg-lean-label', tr('Lean:') + ' '), el('code', '', this.leanNow.result.replace(/\s+/g, ' ')))
-        if (this.onTarget && this.leanAgrees() === false) ln.append(el('div', 'pg-warn', tr('Lean disagrees.')))
-      }
-      const task = el('div', 'pg-task')
-      task.append(el('b', '', tr(this.rows ? 'Task: build a chain of gates that brings each coin into its ring.' : 'Task: build a chain of gates that brings the coin into the target.') +
-        (this.count ? ' (' + tr('in exactly {n} gates', { n: this.count }) + ')' : '')))
-      this.picture = s
-      const parts = [task, s, this.info, ...(SHOW ? [] : [ln]), el('div', 'pg-moves-head', tr('Gates')), moves, tools, ...(SHOW ? [] : [el('pre', 'pg-lean', this.leanState())])]
-      if (done) {
-        const box = el('div', 'pg-solved')
-        box.append(el('div', 'pg-solved-head', 'goals accomplished 🎉' + (this.leanAgrees() ? ` (${tr('confirmed by Lean')})` : '')))
-        if (this.leanAgrees()) {
-          box.append(el('div', 'pg-solved-lean-head', tr('In Lean:')))
-          box.append(el('pre', 'pg-lean', `${this.leanState()} = ${this.leanNow.result.replace(/\s+/g, ' ')}`))
-        }
-        const next = el('button', 'pg-next', tr('Next ›'))
-        next.type = 'button'
-        next.addEventListener('click', () => this.onNext?.())
-        box.append(next)
-        parts.push(box)
-      }
-      showBoard(this, parts)
-    }
-  }
 
   // ---------------------------------------------------------------- circuits
+
+  // a Lean argument, in brackets unless it is a word
+  const arg = e => (/^\w+$/.test(e) ? e : `(${e})`)
 
   // A circuit, as the proofs of the IPM: the inputs above (a coin for each), gates that are dragged
   // onto the board from the side (or tapped there), wires from an output (below a block) to an input
@@ -3759,7 +2521,7 @@
       const task = el('div', 'pg-task')
       if (this.random) task.append(el('b', '', tr('Task: build a circuit whose output has the distribution of the target.')))
       this.picture = rowEl
-      const parts = [...(this.random ? [task] : []), rowEl, this.info, ...(SHOW ? [] : [ln]), el('div', 'pg-moves-head', tr('Gates')), moves, tools]
+      const parts = [...(this.random ? [task] : []), rowEl, this.info, ln, el('div', 'pg-moves-head', tr('Gates')), moves, tools]
       // the proof is about the circuit built (without coins)
       if (done && !this.random && this.proof && !this.shape) this.proof.setStatement(this.statement())
       // (on the stage the status line, the green frame and Next say it: nothing new below the board, so
@@ -3767,7 +2529,7 @@
       if (done && !STAGE) {
         const box = el('div', 'pg-solved')
         box.append(el('div', 'pg-solved-head', 'goals accomplished 🎉'))
-        if (!SHOW) {
+        {
           box.append(el('div', 'pg-solved-lean-head', tr(this.random ? 'In Lean, for every p:' : 'In Lean:')))
           box.append(el('pre', 'pg-lean', this.random ? `${this.leanState()}\n  -- ${tr('a coin: true with probability')} ${new Poly(this.target.mass.get('true')?.c ?? [])}` : `${this.proof?.lemma ? theoremHead(this.proof.lemma) : 'example'} ${this.shape ? this.root.dataset.proof.replace(/⟦[^⟧]*⟧/g, '▢') : this.statement()}`))
         }
@@ -4301,8 +3063,8 @@
       en: 'For a goal g = h between functions: it suffices that g x = h x for every x.',
       de: 'Für ein Ziel g = h zwischen Funktionen: Es genügt, dass g x = h x für jedes x.' },
     { name: 'cases', kind: 'tactic', insert: 'cases x', sig: 'cases x',
-      en0: 'Splits a hypothesis h into its cases. For h : false = true there is no case: the goal is done.',
-      de0: 'Teilt eine Annahme h in ihre Fälle. Für h : false = true gibt es keinen Fall: Das Ziel ist erledigt.',
+     
+     
       en: 'Splits into the cases of x: for x : Bool, the goals for false and for true, one after the other.',
       de: 'Teilt in die Fälle von x: für x : Bool die Ziele für false und für true, eines nach dem anderen.' },
     { name: 'decide', kind: 'tactic', insert: 'decide', sig: 'decide',
@@ -4384,10 +3146,10 @@
     { name: 'coin_one', kind: 'lemma', sig: 'coin 1 = pure true', en: 'Proved by you in Coins: a coin with chance 1 is surely true.', de: 'Von dir bewiesen in „Münzen“: Eine Münze mit Chance 1 ist sicher true.' },
     { name: 'pure_true', kind: 'lemma', sig: '(pure b) true = bif b then 1 else 0', en: 'Proved by you in DiscreteMeasure: the mass of a point mass at true.', de: 'Von dir bewiesen in „DiscreteMeasure“: die Masse einer Punktmasse bei true.' },
     { name: 'pure_false', kind: 'lemma', sig: '(pure b) false = bif b then 0 else 1', en: 'Proved by you in DiscreteMeasure: the mass of a point mass at false.', de: 'Von dir bewiesen in „DiscreteMeasure“: die Masse einer Punktmasse bei false.' },
-    { name: 'map_pure', kind: 'lemma', sig: '(pure a).map f = pure (f a)', en0: 'A move on a sure point moves the point.', de0: 'Ein Zug auf einem sicheren Punkt verschiebt den Punkt.', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: a move on a point mass moves the point.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Ein Zug auf einer Punktmasse verschiebt den Punkt.' },
+    { name: 'map_pure', kind: 'lemma', sig: '(pure a).map f = pure (f a)', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: a move on a point mass moves the point.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Ein Zug auf einer Punktmasse verschiebt den Punkt.' },
     { name: 'map_id', kind: 'lemma', sig: 'μ.map (fun x => x) = μ', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: a move that does nothing.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: ein Zug, der nichts tut.' },
     { name: 'Bool.false_beq', kind: 'lemma', sig: '(false == b) = !b', en: 'Proved by you in Bool: testing false against b gives !b.', de: 'Von dir bewiesen in „Bool“: Der Test von false gegen b gibt !b.' },
-    { name: 'map_map', kind: 'lemma', sig: '(μ.map f).map g = μ.map (fun x => g (f x))', sig0: 'g <$> (f <$> s) = (fun x => g (f x)) <$> s', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
+    { name: 'map_map', kind: 'lemma', sig: '(μ.map f).map g = μ.map (fun x => g (f x))', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
     { name: 'cond_add_cond', kind: 'lemma', sig: '(bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0', en: 'Proved by you in DiscreteMeasure: two masses behind one test.', de: 'Von dir bewiesen in „DiscreteMeasure“: zwei Massen hinter einem Test.' },
     { name: 'coin_and', kind: 'lemma', sig: '(do let x ← coin p; let y ← coin q; pure (x && y)) = coin (p * q)', en: 'Proved by you in Coins: independence, both true with probability p · q.', de: 'Von dir bewiesen in „Münzen“: Unabhängigkeit, beide true mit Wahrscheinlichkeit p · q.' },
     { name: 'bind_map_left', kind: 'lemma', sig: '(do let x ← μ.map f; g x) = (do let x ← μ; g (f x))', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
@@ -4395,17 +3157,17 @@
     { name: 'add_mul', kind: 'rule', sig: '(a + b) * c = a * c + b * c', en: 'Multiplying out a sum.', de: 'Eine Summe ausmultiplizieren.' },
     { name: 'mul_add', kind: 'rule', sig: 'a * (b + c) = a * b + a * c', en: 'Multiplying out, from the left.', de: 'Ausmultiplizieren, von links.' },
     { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + (↑p : ℝ≥0∞) = 1) : a = ↑(σ p)', en: 'Proved by you in [0, 1]: what is left to one.', de: 'Von dir bewiesen in „[0, 1]“: was zu eins fehlt.' },
-    { name: 'map_bind', kind: 'lemma', sig0: 'f <$> (s >>= g) = s >>= fun a => f <$> g a', en0: 'A move after a walk goes into it.', de0: 'Ein Zug nach einem Weg wandert in ihn hinein.', sig: '(do let x ← μ; g x).map f = (do let x ← μ; (g x).map f)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: A move after a do block goes into it.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do-Block wandert in ihn hinein.' },
+    { name: 'map_bind', kind: 'lemma', sig: '(do let x ← μ; g x).map f = (do let x ← μ; (g x).map f)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: A move after a do block goes into it.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do-Block wandert in ihn hinein.' },
     { name: 'coin_unused', kind: 'lemma', sig: '(do let _ ← coin p; ν) = ν', en: 'Proved by you in Multi-Stage Experiments: A coin whose result is not used changes nothing.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Eine Münze, deren Ergebnis nicht benutzt wird, ändert nichts.' },
     { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = pure 0', en: 'Proved by you in Counting: no throw, surely 0.', de: 'Von dir bewiesen in „Zählen“: kein Wurf, sicher 0.' },
     { name: 'binom_succ', kind: 'lemma', sig: 'binom p (n + 1) = do let X ← coin p; let Y ← binom p n; pure (X.toNat + Y)', en: 'Proved by you in Counting: one throw more.', de: 'Von dir bewiesen in „Zählen“: ein Wurf mehr.' },
     { name: 'bind_assoc', kind: 'lemma', sig: '(do let y ← (do let x ← μ; f x); g y) = (do let x ← μ; let y ← f x; g y)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a do block in a do block is one do block.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein do-Block in einem do-Block ist ein do-Block.' },
-    { name: 'pure_bind', kind: 'lemma', sig: '(do let x ← pure a; f x) = f a', sig0: 'pure a >>= f = f a',
-      en0: 'Starting at a, then f: that is f at a.', de0: 'In a anfangen, dann f: Das ist f bei a.', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
+    { name: 'pure_bind', kind: 'lemma', sig: '(do let x ← pure a; f x) = f a',
+      en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
     { name: 'add_zero', kind: 'lemma', sig: 'a + 0 = a', en: 'Proved by you in DiscreteMeasure: adding zero.', de: 'Von dir bewiesen in „DiscreteMeasure“: Null addieren.' },
     { name: 'add_assoc', kind: 'rule', sig: 'a + b + c = a + (b + c)', en: 'Brackets in sums.', de: 'Klammern in Summen.' },
-    { name: 'map_eq_pure_bind', kind: 'lemma', sig: 'μ.map f = do let x ← μ; pure (f x)', sig0: 'f <$> s = s >>= fun x => pure (f x)',
-      en0: 'Applying f to every point, as a walk.', de0: 'f auf jeden Punkt anwenden, als Weg.', en: 'Proved by you in Coins, for Bool; it holds for every type: a move as a do block.', de: 'Von dir bewiesen in „Münzen“, für Bool; es gilt für jeden Typ: ein Zug als do-Block.' },
+    { name: 'map_eq_pure_bind', kind: 'lemma', sig: 'μ.map f = do let x ← μ; pure (f x)',
+      en: 'Proved by you in Coins, for Bool; it holds for every type: a move as a do block.', de: 'Von dir bewiesen in „Münzen“, für Bool; es gilt für jeden Typ: ein Zug als do-Block.' },
     { name: 'bind_pure', kind: 'rule', sig: '(do let x ← μ; pure x) = μ', en: 'Draw and give back: that is μ itself.', de: 'Ziehen und zurückgeben: Das ist μ selbst.' },
     { name: "binom_succ'", kind: 'lemma', sig: "(do let X ← binom p n; let Y ← coin p; pure (X + Y.toNat)) = binom p (n + 1)", en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
     // the first world only
@@ -4425,21 +3187,7 @@
     { name: 'have', kind: 'tactic', insert: 'have h2 := ', sig: 'have h2 := rule args',
       en: 'Adds a new fact h2 to the hypotheses, here a rule applied to its arguments.',
       de: 'Fügt den Annahmen eine neue Tatsache h2 hinzu, hier eine Regel, angewandt auf ihre Argumente.' },
-    { name: 'north', kind: 'rule', sig: 'north (x, y) = pure (x, y + 1)', en: 'One step north.', de: 'Ein Schritt nach Norden.' },
-    { name: 'east', kind: 'rule', sig: 'east (x, y) = pure (x + 1, y)', en: 'One step east.', de: 'Ein Schritt nach Osten.' },
-    { name: 'south', kind: 'rule', sig: 'south (x, y) = pure (x, y - 1)', en: 'One step south.', de: 'Ein Schritt nach Süden.' },
-    { name: 'west', kind: 'rule', sig: 'west (x, y) = pure (x - 1, y)', en: 'One step west.', de: 'Ein Schritt nach Westen.' },
-    { name: 'step', kind: 'rule', sig: 'step (x, y) = {(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)}', en: 'One step, all four ways.', de: 'Ein Schritt, alle vier Richtungen.' },
-    { name: 'step_east', kind: 'rule', sig: '(x + 1, y) ∈ step (x, y)', en: 'East is one of the ways of step.', de: 'Osten ist einer der Wege von step.' },
-    { name: 'step_west', kind: 'rule', sig: '(x - 1, y) ∈ step (x, y)', en: 'West is one of the ways of step.', de: 'Westen ist einer der Wege von step.' },
-    { name: 'mem_bind', kind: 'rule', sig: 'b ∈ s >>= f ↔ ∃ a ∈ s, b ∈ f a', en: 'Reachable: there is a way.', de: 'Erreichbar: Es gibt einen Weg.' },
-    { name: 'odd_step', kind: 'rule', sig: 'odd <$> step p = pure (!odd p)', en: 'A step changes the colour.', de: 'Ein Schritt wechselt die Farbe.' },
-    { name: 'walk_zero', kind: 'rule', sig: 'walk 0 = pure (0, 0)', en: 'No step.', de: 'Kein Schritt.' },
-    { name: 'walk_succ', kind: 'rule', sig: 'walk (n + 1) = walk n >>= step', en: 'One step more.', de: 'Ein Schritt mehr.' },
     { name: 'Nat.bodd_succ', kind: 'rule', sig: '(n + 1).bodd = !n.bodd', en: 'Odd and even alternate.', de: 'Gerade und ungerade wechseln sich ab.' },
-    { name: 'mem_map', kind: 'rule', sig: 'mem_map f (h : a ∈ s) : f a ∈ f <$> s', en: 'What lies in s lies, moved by f, in f <$> s.', de: 'Was in s liegt, liegt, mit f bewegt, in f <$> s.' },
-    { name: 'odd_bind_step', kind: 'lemma', sig: 'odd <$> (μ >>= step) = not <$> (odd <$> μ)', en: 'Proved by you in Walking on the Grid.', de: 'Von dir bewiesen in „Gehen auf dem Gitter“.' },
-    { name: 'odd_walk', kind: 'lemma', sig: 'odd <$> walk n = pure n.bodd', en: 'Proved by you: the boss of Walking on the Grid.', de: 'Von dir bewiesen: der Endgegner von „Gehen auf dem Gitter“.' },
     { name: 'ring', kind: 'tactic', insert: 'ring', sig: 'ring', en: 'Proves an equation that holds by computing with + and * alone (commutative, associative, distributive, powers), whatever the letters are.', de: 'Beweist eine Gleichung, die allein durch Rechnen mit + und * gilt (kommutativ, assoziativ, distributiv, Potenzen), was auch immer die Buchstaben sind.' },
     { name: 'mass_zero', kind: 'rule', sig: '(↑(0 : I) : ℝ≥0∞) = 0', en: 'The number 0, as a mass.', de: 'Die Zahl 0, als Masse.' },
     { name: 'mass_mul', kind: 'rule', sig: '(↑(p * q) : ℝ≥0∞) = ↑p * ↑q', en: 'A product of numbers in [0, 1], as a mass.', de: 'Ein Produkt von Zahlen in [0, 1], als Masse.' },
@@ -4775,7 +3523,6 @@
       return this._worldTactics = s.size ? s : null
     }
     // where an item comes in: world 0 has an inventory of its own (`w0`), the other worlds share one (`at`)
-    get world0() { return this.group === 'walk' }
     get worldB() { return this.group === 'bool' }
 
     // shown once the board is solved
@@ -5363,7 +4110,7 @@
       const row = el('div', 'pg-proof-input')
       // (a text field that grows with what is typed, so that all of it stays in sight; Enter runs it)
       this.input = el('textarea'); this.input.rows = 1; this.input.spellcheck = false; this.input.autocapitalize = 'off'; this.input.autocomplete = 'off'; this.input.enterKeyHint = 'go'; this.input.setAttribute('autocorrect', 'off')
-      this.input.placeholder = this.gapsOpen ? (this.gapChoices ? tr('what goes into ▢: choose it above') : tr('what goes into ▢, e.g. p')) : this.world0 ? tr('a tactic, e.g. rw [pure_bind]') : this.worldB ? tr('a tactic, e.g. rfl') : tr('a tactic, e.g. rw [coin_true]')
+      this.input.placeholder = this.gapsOpen ? (this.gapChoices ? tr('what goes into ▢: choose it above') : tr('what goes into ▢, e.g. p')) : this.worldB ? tr('a tactic, e.g. rfl') : tr('a tactic, e.g. rw [coin_true]')
       this.input.value = this.typed ?? ''
       // (on a phone: no keyboard, unless asked for with ⌨)
       if (TOUCH() && !KEYBOARD) { this.input.readOnly = true; this.input.inputMode = 'none' }
@@ -5403,12 +4150,12 @@
       st.addEventListener('click', () => { try { localStorage.setItem('pg:sigs', sigs ? 'off' : 'on') } catch {}; this.render() })
       ihead.append(' ', st)
       inv.append(ihead)
-      const sigOf = item => (this.world0 && item.sig0) || item.sig || ''
+      const sigOf = item => item.sig || ''
       // (a theorem: its whole statement in Lean, as Lean prints it; a tactic: how it is written)
       // (but where Lean states a monad law for every monad m, as the core of Lean does, the game's own form)
-      const fullOf = item => (!this.world0 && LEAN_SIGS[item.name] && !/>>=|<\$>|Monad m/.test(LEAN_SIGS[item.name]) && LEAN_SIGS[item.name]) || sigOf(item)
+      const fullOf = item => (LEAN_SIGS[item.name] && !/>>=|<\$>|Monad m/.test(LEAN_SIGS[item.name]) && LEAN_SIGS[item.name]) || sigOf(item)
       const simpOn = this.available(INVENTORY.find(i => i.name === 'simp')), isSimp = item => simpOn && SIMP.has(item.name)
-      const textOf0 = item => this.world0 && item.en0 ? (LANG === 'de' ? item.de0 : item.en0) : this.worldB && item.enb ? (LANG === 'de' ? item.deb : item.enb) : (LANG === 'de' ? item.de : item.en)
+      const textOf0 = item => this.worldB && item.enb ? (LANG === 'de' ? item.deb : item.enb) : (LANG === 'de' ? item.de : item.en)
       const textOf = item => (textOf0(item) ?? '') + (isSimp(item) ? ' ' + tr('simp: the simplifier uses it by itself.') : '')
       for (const [kind, title] of [['tactic', tr('Tactics')], ['rule', tr('Theorems')]]) {
         const group = el('div', 'pg-inv-group')
@@ -5578,32 +4325,10 @@
     'walk:step': ['All four ways at once: in Set the figure is wherever it can be.', 'Alle vier Richtungen zugleich: In Set ist die Figur überall, wo sie sein kann.'],
   }
   // A picture of a map Bool → …: the two sides on top, arrows to their images below.
-  function mapPicture(f, to = 'bool') {
-    const from = ['false', 'true'], imgs = axis(to, from.map(f)), W2 = 150, x = (ks, k) => W2 / 2 + (ks.indexOf(k) - (ks.length - 1) / 2) * 62
-    const g = svg('svg', { viewBox: `0 0 ${W2} 74`, class: 'pg-map-picture', width: W2 })
-    const defs = svg('defs'), mk = svg('marker', { id: 'pg-map-head', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' })
-    mk.append(svg('path', { d: 'M0,0 L10,5 L0,10 z', class: 'pg-arrowhead' })); defs.append(mk); g.append(defs)
-    for (const k of from) {
-      g.append(svg('text', { x: x(from, k), y: 14, 'text-anchor': 'middle', class: 'pg-map-point' }, k))
-      g.append(svg('line', { x1: x(from, k), y1: 20, x2: x(imgs, f(k)), y2: 52, class: 'pg-arrow', 'marker-end': 'url(#pg-map-head)' }))
-    }
-    for (const k of imgs) g.append(svg('text', { x: x(imgs, k), y: 68, 'text-anchor': 'middle', class: 'pg-map-point' }, k))
-    return g
-  }
   // the moves and building blocks a level offers: [key, label, picture]
   function movesOf(level) {
-    const r = level.root
-    if (level instanceof Builder) return [
-      ...level.sources.filter(x => x.max !== 0).map(x => [/^binom/.test(x.spec) ? 'src:binom' : 'src:' + x.spec, source(x.spec).label(), null]),
-      ...level.funs.map(f => ['build:' + f, funLabel(f), el('div', 'pg-map-sym', FUNS[f].sym)])]
-    if (level instanceof Grid) return level.moves.map(m => ['walk:' + m, tr(LABEL0[m]), null])
-    if (level instanceof Bools) return level.moves.map(m => ['bool:' + m, tr(MOVESB[m].label), mapPicture(k => String(MOVESB[m].f(k === 'true')))])
-    if (level instanceof LeanOnly || level instanceof Quiz || level instanceof Fill) return []
     if (level instanceof Circuit) return level.gates.map(g => ['circuit:' + g, tr(GATES[g].label), el('div', 'pg-map-sym', GATES[g].sym)])
-    return r.dataset.moves.split(',').map(x => x.trim()).filter(Boolean).map(spec => {
-      const m = parseMove(spec)
-      return ['level:' + spec.split(/\s+/)[0], m.label(), mapPicture(m.f, m.to)]
-    })
+    return []
   }
   const moveCard = ([key, label, pic]) => {
     const card = el('div', 'pg-tip-move'), doc = MOVE_DOC[key]
@@ -5792,7 +4517,7 @@
     if (!roots.length) return
     STAGE = true
     // (a level whose saved state no longer fits it, after the level changed: started afresh, its state forgotten)
-    const make = (r, i) => new (r.classList.contains('pg-build') ? Builder : r.classList.contains('pg-walk') ? Grid : r.classList.contains('pg-bool') ? Bools : r.classList.contains('pg-circuit') ? Circuit : r.classList.contains('pg-leanonly') ? LeanOnly : r.classList.contains('pg-quiz') ? Quiz : r.classList.contains('pg-fill') ? Fill : Level)(r, i, () => refresh())
+    const make = (r, i) => new (r.classList.contains('pg-circuit') ? Circuit : r.classList.contains('pg-quiz') ? Quiz : r.classList.contains('pg-fill') ? Fill : LeanOnly)(r, i, () => refresh())
     const levels = roots.map((r, i) => {
       try { return make(r, i) } catch (e) {
         console.warn('level', i + 1, 'started afresh:', e)
@@ -5801,7 +4526,7 @@
         return make(r, i)
       }
     })
-    levels.forEach(l => { if (l.root.dataset.proof && !SHOW) l.proof = new Proof(l, () => refresh()) })
+    levels.forEach(l => { if (l.root.dataset.proof) l.proof = new Proof(l, () => refresh()) })
     const done = l => l.solved && (!l.proof || l.proof.proved)
 
     // the stage, in place of the heading, the text of the world and the levels
@@ -6109,7 +4834,7 @@
       fetched.add(w.path)
       fetch(w.a.href.replace(/#.*$/, '')).then(r => r.text()).then(html => {
         const doc = new DOMParser().parseFromString(html, 'text/html')
-        const levels = [...doc.querySelectorAll('.pg-level')].filter(ours).map(r => r.classList.contains('pg-leanonly') ? 2 : r.dataset.proof ? 1 : 0)
+        const levels = [...doc.querySelectorAll('.pg-level')].map(r => r.classList.contains('pg-leanonly') ? 2 : r.dataset.proof ? 1 : 0)
         try { localStorage.setItem(levelsKey(w.path), JSON.stringify(levels)) } catch {}
         worldMap()
       }).catch(() => {})
@@ -6119,7 +4844,7 @@
       const levels = info(w)
       if (!levels) return null
       // (a level in Lean only: solved when its proof is; 2 in the list, 1 a level with a proof, 0 one without)
-      return [levels.filter((kind, i) => (kind === 2 || ls(`pg:${w.path}:${i}`) === '1') && (SHOW || !kind || ls(`pg:${w.path}:${i}:proofd`) === '1')).length, levels.length]
+      return [levels.filter((kind, i) => (kind === 2 || ls(`pg:${w.path}:${i}`) === '1') && (!kind || ls(`pg:${w.path}:${i}:proofd`) === '1')).length, levels.length]
     }
     const slug = w => /([^/]+)\/$/.exec(w.path)?.[1] ?? ''
     const r = 16, dx = 36, dy = 54, x0 = 22, y0 = 24
@@ -6227,7 +4952,7 @@
   // ---------------------------------------------------------------- the lexicon
 
   // Every move and building block (with its picture), and every tactic and rule, of the worlds of
-  // this edition; the same texts as in the tips.
+  // the game; the same texts as in the tips.
   Object.assign(DE, {
     'Moves and building blocks': 'Züge und Bausteine', 'Moves on a coin': 'Züge auf einer Münze', 'Building blocks of the circuits': 'Bausteine der Schaltpläne',
     'Moves of a sure coin': 'Züge einer sicheren Münze', 'Moves on the grid': 'Züge auf dem Gitter', 'Tactics and rules': 'Taktiken und Regeln',
@@ -6236,16 +4961,12 @@
   function lexicon() {
     const box = document.querySelector('.pg-lexicon')
     if (!box) return
-    const has = slug => [...document.querySelectorAll('#toc a')].some(a => new URL(a.href).pathname.endsWith(`/${slug}/`))
-    const bool = has('True-and-False'), walk = has('Walking-on-the-Grid'), coin = has('One-Coin')
     const parts = [el('h2', '', tr('Moves and building blocks'))]
     const group = (title, cards) => { if (cards.length) parts.push(el('h3', '', title), ...cards.map(moveCard)) }
-    if (bool) group(tr('Moves of a sure coin'), Object.keys(MOVESB).map(m => ['bool:' + m, tr(MOVESB[m].label), mapPicture(k => String(MOVESB[m].f(k === 'true')))]))
-    if (walk) group(tr('Moves on the grid'), Object.keys(LABEL0).map(m => ['walk:' + m, tr(LABEL0[m]), null]))
     // the gates of the circuits (all worlds of coins and circuits are played as circuits)
     group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'xor', 'alwaysT', 'alwaysF', 'toNat', 'plus', 'bind', 'f']
       .filter(g => GATES[g]).map(g => ['circuit:' + g, tr(GATES[g].label), gateIcon(g)]))
-    if (!SHOW) {
+    {
       parts.push(el('h2', '', tr('Tactics and rules')))
       // what the levels of this edition bring (ProbGame/Level.lean)
       let items = new Set()
@@ -6257,8 +4978,8 @@
         parts.push(el('h3', '', title))
         for (const it of items) {
           const card = el('div', 'pg-tip-item')
-          const text = LANG === 'de' ? it.de ?? it.deb ?? it.de0 : it.en ?? it.enb ?? it.en0
-          card.append(el('b', '', it.name + ' '), el('code', 'pg-inv-sig', it.sig ?? it.sig0 ?? ''), el('div', '', text ?? ''))
+          const text = LANG === 'de' ? it.de ?? it.deb : it.en ?? it.enb
+          card.append(el('b', '', it.name + ' '), el('code', 'pg-inv-sig', it.sig ?? ''), el('div', '', text ?? ''))
           parts.push(card)
         }
       }
@@ -6267,12 +4988,6 @@
   }
 
   function init() {
-    SHOW = document.querySelector('meta[name="pg-edition"]')?.content === 'show'
-    if (SHOW) BACKEND = null
-    // the parts of other editions go, those of this one stay (`:::::only`, ProbGame/Level.lean)
-    document.querySelectorAll('.pg-only').forEach(d => { if (ours(d)) d.replaceWith(...d.childNodes); else d.remove() })
-    // (the edition without Lean has no levels in Lean only)
-    if (SHOW) document.querySelectorAll('.pg-leanonly').forEach(d => d.remove())
     applyLang()
     translatePage()
     languageSwitch()

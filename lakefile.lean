@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
-require verso from git "https://github.com/leanprover/verso.git" @ "v4.34.0"
+require verso from git "https://github.com/leanprover/verso.git" @ "v4.36.0"
 
 package probgame where
 

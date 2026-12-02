@@ -32,8 +32,3 @@ What each world is for and how its levels go: [WORLDS.md](WORLDS.md). The plan o
 - Uniform: a board; a die (`unif 5`, shifted by one).
 - The table of tactics in WORLDS.md: counted on 2026-11-22, to be counted again
   (`python3 tests/tactics.py`).
-
-## Code
-
-- `::::level`, `::::build`, `::::walk` (boards of the old editions `show` and `monad`) are not used
-  any more; they and their code in `game.js` (`Level`, `Builder`, `Grid`) can go.

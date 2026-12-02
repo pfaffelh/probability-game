@@ -40,21 +40,20 @@ rules new in it. The proof has the inventory in a column beside it (below on pho
 In place of the table of contents, a *map of the worlds*: a circle per world with the share of its
 levels done (☰ on phones). The front page has one big button, *Start* or *Continue* (where one left
 off). The *lexicon* (`ProbGame/Lexicon.lean`, filled by `game.js`) shows every move and building
-block with its picture, and every tactic and rule, of the worlds of the edition.
+block with its picture, and every tactic and rule, of the game.
 
 ## How it works
 
-* The site is a static [Verso](https://github.com/leanprover/verso) document (Lean v4.34.0, the
-  Verso of the IPM); a level is a directive of `ProbGame/Level.lean` (`::::boolean`, `::::circuit`,
-  `::::leanonly`, `::::quiz`; `::::level`, `::::build`, `::::walk` from the old editions), with
-  `:::en` and `:::de` texts.
+* The site is a static [Verso](https://github.com/leanprover/verso) document (Lean v4.36.0, as the
+  journal); a level is a directive of `ProbGame/Level.lean` (`::::circuit`, `::::leanonly`,
+  `::::quiz`), with `:::en` and `:::de` texts.
 * `ProbGame/game.js` plays it in the browser: exact fractions, the moves as maps, the pushforward,
   the animation, the preimage of a tapped bar, the Lean expression of the moves played, one
   level at a time with a dot per level, progress in the browser, English or German (the switch EN | DE in the header, as in the IPM; texts in `:::en` and `:::de`, headings translated by `game.js`).
 * `Lean/*.lean` are the Lean contexts of the levels (`Lean/WorldBool.lean` for the Bool boards,
   `Lean/Rules.lean` for everything else). They are not modules: they have no `import`, the bridge
-  puts `import Journal.Notes.DiscreteMeasure.Thinning` in front (Lean v4.36, Mathlib), and this
-  project (Verso, Lean v4.34) does not have the journal. So the editor shows them with errors;
+  puts `import Journal.Notes.DiscreteMeasure.Thinning` in front, and this project (Verso) does not
+  have the journal and Mathlib. So the editor shows them with errors;
   `./check-proofs.sh` checks them, and every solution of the levels, in the journal.
 
 ## The proofs

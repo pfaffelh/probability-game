@@ -404,7 +404,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(p q r : I) : (do let z ← coin r; let x ← coin p; let y ← coin q; pure (z && x && !y)) = (do let z ← coin r; let y ← coin q; let x ← coin p; pure (z && x && !y))") (group := "chance.count") (uses := "bind_comm, bool_ext, apply, congr, ext, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(p q r : I) : (do let z ← coin r; let x ← coin p; let y ← coin q; pure (z && x && !y)) = (do let z ← coin r; let y ← coin q; let x ← coin p; pure (z && x && !y))") (group := "chance.count") (uses := "bind_comm, bool_ext, apply, ring, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp_rw")
 :::en
 `rw` does not rewrite under `let z ← coin r`, where `z` is a bound name; `simp_rw` does.
@@ -436,13 +436,6 @@ finden soll, schreibt man `_`.)
 :::solution
 ```
 simp_rw [bind_comm (coin p) (coin q)]
-```
-:::
-:::solution
-```
-congr
-ext z
-rw [bind_comm]
 ```
 :::
 :::solution

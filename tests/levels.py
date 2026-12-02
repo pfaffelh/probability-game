@@ -9,11 +9,9 @@ import json, re, sys
 from pathlib import Path
 
 here = Path(__file__).resolve().parent.parent
-HEAD = re.compile(r'^(::::+)(level|build|boolean|walk|circuit|leanonly|quiz) ')
+HEAD = re.compile(r'^(::::+)(circuit|leanonly|quiz) ')
 # the rules the proofs of a kind of level are checked in, when the level names none
-CONTEXT = {'level': ('proofContext', 'Lean/Rules.lean'), 'build': ('proofContext', 'Lean/Rules.lean'),
-           'boolean': ('context', 'Lean/WorldBool.lean'), 'walk': ('context', 'Lean/WorldWalk.lean'),
-           'circuit': ('context', 'Lean/WorldBool.lean'), 'leanonly': ('context', 'Lean/Rules.lean'),
+CONTEXT = {'circuit': ('context', 'Lean/WorldBool.lean'), 'leanonly': ('context', 'Lean/Rules.lean'),
            'quiz': ('context', 'Lean/WorldBool.lean')}
 
 
