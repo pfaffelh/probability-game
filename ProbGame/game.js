@@ -6100,8 +6100,8 @@
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'ENNReal'], 'Unit-Interval': ['DiscreteMeasure'], 'Coins': ['Unit-Interval'], 'Real-Numbers': ['ENNReal'], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Real-Numbers'] }
-  const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Real-Numbers': 1, 'Hypergeometric': 1, 'Uniform': 1 }
+  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'DiscreteMeasure': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Coins': ['DiscreteMeasure', 'Unit-Interval'], 'Real-Numbers': [], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Real-Numbers'] }
+  const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Unit-Interval': 1, 'Real-Numbers': 1, 'Hypergeometric': 1, 'Uniform': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
