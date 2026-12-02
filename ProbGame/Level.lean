@@ -13,8 +13,7 @@ Distributions are written as `bernoulli p`, `pure true`, or as a space with poin
 `a + b·p` (written `p`, `1-p`, `1/2`, …): `bool true:p false:1-p`, `nat 1:p 0:1-p`, `int 5:p -2:1-p`. The moves are names of the
 catalogue in `game.js` (`id`, `not`, `heads`, `tails`, `toNat`, `payoff 5 -2`).
 
-`lean` is the statement of the level in Lean, for every `p` (with Mathlib's `PMF`); it is shown
-when the level is solved and proved in `Proofs/`.
+`lean` is the statement of the level in Lean, for every `p`; it is shown when the level is solved.
 
 ````
 ::::level (start := "bernoulli p") (target := "bernoulli 1-p") (moves := "not")
@@ -144,7 +143,7 @@ instance : FromArgs LevelConfig DocElabM where
   fromArgs := LevelConfig.mk <$> .named `start .string false <*> .named `target .string false <*>
     .named `moves .string false <*> .namedD `count .string "" <*> .namedD `lean .string "" <*> .namedD `leanStart .string "coin p" <*>
     .namedD `leanTarget .string "" <*> .namedD `new .string "" <*> .namedD `proof .string "" <*> .namedD `lemma .string "" <*>
-    .namedD `context .string "Lean/WorldCoin.lean" <*> .namedD `proofContext .string "Lean/Rules.lean" <*> .namedD `play .string ""
+    .namedD `context .string "Lean/Rules.lean" <*> .namedD `proofContext .string "Lean/Rules.lean" <*> .namedD `play .string ""
 
 /-- A level of the probability game; see the module documentation. -/
 @[directive]

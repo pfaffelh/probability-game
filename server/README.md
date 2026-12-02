@@ -32,9 +32,8 @@ git clone https://github.com/leanprover-community/repl.git
 ~/lean/probability-game/server/deploy.sh --start
 ```
 
-After that, `~/lean/probability-game/server/deploy.sh` brings the server to the newest commits of
-all three branches (`show`, `main`, `monad`, see `BRANCHES.md`), served at `/show/`, `/main/`,
-`/monad/`.
+After that, `~/lean/probability-game/server/deploy.sh` brings the server to the newest commit of
+`main`, served at `/main/` (`/show/` and `/monad/`, editions until 2026-12-02, lead there).
 `journalctl --user -u probgame-bridge -f` shows what Lean is asked (a line per request).
 
 ## The sandbox

@@ -340,7 +340,7 @@ theorem shift_succ (μ : DiscreteMeasure ℕ) (k : ℕ) : (do let Y ← μ; pure
 /-- One more is never `0`. -/
 theorem shift_zero (μ : DiscreteMeasure ℕ) : (do let Y ← μ; pure (1 + Y)) 0 = 0 := by
   rw [← MeasureTheory.DiscreteMeasure.bind_eq_bind, MeasureTheory.DiscreteMeasure.bind_apply]
-  apply ENNReal.tsum_eq_zero.mpr
+  apply tsum_eq_zero_iff.mpr
   intro b
   erw [MeasureTheory.DiscreteMeasure.pure_apply_nonself (by omega), mul_zero]
 
@@ -638,10 +638,6 @@ theorem mass_I_le_one (p : I) : (↑p : ENNReal) ≤ 1 := by
 theorem add_symm_real (p : I) : (p : ℝ) + (σ p : I) = 1 := by
   rw [symm_real]; ring
 
-/-- Balance, *Computing with a hypothesis*: in balance, the mass at `true` stays (in `ℝ`). -/
-theorem balance {p q r : ℝ} (h : (1 - p) * r = p * (1 - q)) : p * q + (1 - p) * r = p := by
-  linear_combination h
-
 /-- Multi-Stage Experiments: a coin that stays, from the balance of what flows (as masses). -/
 theorem coin_stays (p q r : I) (h : (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q)) :
     (do let x ← coin p; bif x then coin q else coin r) = coin p := by
@@ -855,7 +851,7 @@ theorem geom_tail_map (p : I) (h : p ≠ 0) (n : ℕ) :
   have e : ∀ a, geom p a * ({true} : Set Bool).indicator 1 (decide (n ≤ a)) = if n ≤ a then geom p a else 0 := by
     intro a; by_cases ha : n ≤ a <;> simp [ha, Set.indicator]
   simp_rw [e]
-  rw [← Summable.sum_add_tsum_nat_add' (f := fun a => if n ≤ a then geom p a else 0) (k := n) ENNReal.summable]
+  rw [← Summable.sum_add_tsum_nat_add' (f := fun a => if n ≤ a then geom p a else 0) (k := n) CompleteLattice.summable]
   rw [Finset.sum_eq_zero (fun i hi => by simp [Nat.not_le.mpr (Finset.mem_range.mp hi)])]
   simp only [zero_add, Nat.le_add_left, ite_true]
   simp_rw [add_comm _ n, geom_memoryless]

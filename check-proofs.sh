@@ -1,6 +1,5 @@
 #!/bin/sh
 # Checks the Lean side of the game against Mathlib and the journal's DiscreteMeasure:
-# * Proofs/*.lean: the statements of the levels with Mathlib's PMF;
 # * Lean/Rules.lean and Lean/World*.lean: the contexts (the rules of the proofs and of the boards);
 # * the solutions of the levels (`:::solution` in ProbGame/Worlds/*.lean), as a player types them,
 #   each in the rules of its level;
@@ -10,10 +9,6 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd)
 project=${1:-$HOME/Code/lean/journal}
 cd "$project"
-for f in "$here"/Proofs/*.lean; do
-  echo "checking $(basename "$f") with $(cat lean-toolchain)"
-  lake env lean "$f"
-done
 tmp=$(mktemp -d)
 for f in "$here"/Lean/Rules.lean "$here"/Lean/World*.lean; do
   echo "checking the rules $(basename "$f")"

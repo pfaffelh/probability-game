@@ -3,10 +3,9 @@
 #   journal/            the journal (DiscreteMeasure), branch master, with Mathlib from the cache
 #   repl/               leanprover-community/repl, built with the journal's toolchain
 #   probability-game/   this repository, branch main (the bridge runs from here)
-#   probability-game-branches/<branch>   worktrees of the other branches (show, monad)
-#   sites/<branch>      the built sites, served at /<branch>/ (server/build-sites.sh)
+#   sites/main          the built site, served at /main/ (server/build-sites.sh)
 #   nginx/              nginx's prefix: `sites` links ~/lean/sites
-#   allowed.txt         the contexts the bridge accepts (Lean/Rules.lean, Lean/World*.lean of all branches)
+#   allowed.txt         the contexts the bridge accepts (Lean/Rules.lean, Lean/World*.lean)
 #   contexts/           these contexts, which the bridge elaborates ahead (WARM)
 # The first time: clone the three repositories into ~/lean (see server/README.md).
 set -euo pipefail
@@ -43,7 +42,7 @@ v=$(sed 's/.*://' $L/journal/lean-toolchain)
 git -C $L/repl fetch -q --tags origin || true
 if git -C $L/repl rev-parse -q --verify "refs/tags/$v" >/dev/null; then git -C $L/repl checkout -q -f "$v"; fi
 cp $L/journal/lean-toolchain $L/repl/lean-toolchain && (cd $L/repl && lake build)
-$L/probability-game/server/build-sites.sh $L/sites show main monad
+$L/probability-game/server/build-sites.sh $L/sites main
 cp $L/sites/allowed.txt $L/allowed.txt
 rm -rf $L/contexts && mv $L/sites/contexts $L/contexts
 mkdir -p $L/nginx/tmp && ln -sfn $L/sites $L/nginx/sites

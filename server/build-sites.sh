@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the site of each branch into <sites>/<branch> (`show`, `main`, `monad`, or those given), each
+# Builds the site of each branch into <sites>/<branch> (`main`, or the branches given), each
 # from its own git worktree, and writes <sites>/allowed.txt: the Lean contexts of all branches, for
 # the bridge (`ALLOWED`). A branch checked out somewhere already is built there; else a worktree is
 # made in <repo>/../probability-game-branches/<branch>, at the newest commit of origin/<branch>.
@@ -8,7 +8,7 @@
 set -euo pipefail
 sites=$(realpath -m "$1"); shift
 branches=("$@")
-[ ${#branches[@]} -eq 0 ] && branches=(show main monad)
+[ ${#branches[@]} -eq 0 ] && branches=(main)
 repo=$(cd "$(dirname "$0")/.." && pwd)
 trees=$(realpath -m "$repo/../probability-game-branches")
 mkdir -p "$sites"
