@@ -3,8 +3,8 @@
 
 The context in which the levels are proved (base: `DiscreteMeasure` of the journal,
 `import Journal.Notes.DiscreteMeasure.Thinning`). The player sees `coin p`, `binom p n`, `pure`,
-`do` blocks and `μ.map f`; the rules below are stated in these forms, with the monad laws of Lean's
-core (`pure_bind`, `bind_pure`, `bind_assoc`) and those of a move, stated here with `μ.map f`
+`do` blocks and `P.map f`; the rules below are stated in these forms, with the monad laws of Lean's
+core (`pure_bind`, `bind_pure`, `bind_assoc`) and those of a move, stated here with `P.map f`
 (`map_pure`, `bind_map_left`, `map_bind`, `map_map`).
 
 Rules that are given (the axioms of the game, as Peano's in the Natural Number Game) and lemmas
@@ -17,11 +17,11 @@ open MeasureTheory.DiscreteMeasure (coin binom iidSequence)
 open unitInterval
 open scoped ENNReal NNReal
 
-/-- A move is printed as the game writes it: `μ.map f`, not `DiscreteMeasure.map f μ`. -/
+/-- A move is printed as the game writes it: `P.map f`, not `DiscreteMeasure.map f P`. -/
 @[app_unexpander MeasureTheory.DiscreteMeasure.map]
 def ProbGame.unexpandMap : Lean.PrettyPrinter.Unexpander
-  | `($_ $f $μ:ident) => `($(Lean.mkIdent (μ.getId ++ `map)) $f)
-  | `($_ $f $μ) => `(($μ).$(Lean.mkIdent `map):ident $f)
+  | `($_ $f $P:ident) => `($(Lean.mkIdent (P.getId ++ `map)) $f)
+  | `($_ $f $P) => `(($P).$(Lean.mkIdent `map):ident $f)
   | _ => throw ()
 
 /-- The names in a piece of syntax (for `unexpandBind`). -/
@@ -31,8 +31,8 @@ partial def ProbGame.namesIn : Lean.Syntax → List Lean.Name
   | _ => []
 
 /-- A bind is printed as the game writes it, as a `do` block, also where the function after it is not
-written out: `μ >>= f`, `μ >>= pure`, or a hole `?f` in a message of Lean (a `fun` Lean prints as a
-`do` block itself). The draw gets a name that `μ` and `f` do not use. -/
+written out: `P >>= f`, `P >>= pure`, or a hole `?f` in a message of Lean (a `fun` Lean prints as a
+`do` block itself). The draw gets a name that `P` and `f` do not use. -/
 @[app_unexpander Bind.bind]
 def ProbGame.unexpandBind : Lean.PrettyPrinter.Unexpander
   | `($_ $m $f) => do
@@ -45,11 +45,11 @@ def ProbGame.unexpandBind : Lean.PrettyPrinter.Unexpander
         $body:term)
   | _ => throw ()
 
-/-- A functor map is printed as the game writes a move: `μ.map f`, not `f <$> μ`. -/
+/-- A functor map is printed as the game writes a move: `P.map f`, not `f <$> P`. -/
 @[app_unexpander Functor.map]
 def ProbGame.unexpandFunctorMap : Lean.PrettyPrinter.Unexpander
-  | `($_ $f $μ:ident) => `($(Lean.mkIdent (μ.getId ++ `map)) $f)
-  | `($_ $f $μ) => `(($μ).$(Lean.mkIdent `map):ident $f)
+  | `($_ $f $P:ident) => `($(Lean.mkIdent (P.getId ++ `map)) $f)
+  | `($_ $f $P) => `(($P).$(Lean.mkIdent `map):ident $f)
   | _ => throw ()
 
 namespace ProbGame
@@ -60,19 +60,19 @@ namespace ProbGame
 @[coe] noncomputable def mass (p : I) : ENNReal := ENNReal.ofReal p
 noncomputable instance : CoeTC I ENNReal := ⟨mass⟩
 
-/-- `μ` is a distribution: its total mass is one. -/
-class Prob {α : Type} (μ : DiscreteMeasure α) : Prop where
-  hasSum : HasSum μ.weight 1
+/-- `P` is a distribution: its total mass is one. -/
+class Prob {α : Type} (P : DiscreteMeasure α) : Prop where
+  hasSum : HasSum P.weight 1
 
 instance (p : I) : Prob (coin p) := ⟨MeasureTheory.DiscreteMeasure.hasSum_coin p⟩
-instance {α β : Type} (μ : DiscreteMeasure α) [h : Prob μ] (f : α → β) : Prob (μ.map f) :=
+instance {α β : Type} (P : DiscreteMeasure α) [h : Prob P] (f : α → β) : Prob (P.map f) :=
   ⟨MeasureTheory.DiscreteMeasure.hasSum_map h.hasSum f⟩
 instance {α : Type} (a : α) : Prob (pure a : DiscreteMeasure α) := ⟨MeasureTheory.DiscreteMeasure.hasSum_pure a⟩
-instance {α β : Type} (μ : DiscreteMeasure α) [h : Prob μ] (f : α → DiscreteMeasure β) [hf : ∀ a, Prob (f a)] :
-    Prob (μ >>= f) :=
+instance {α β : Type} (P : DiscreteMeasure α) [h : Prob P] (f : α → DiscreteMeasure β) [hf : ∀ a, Prob (f a)] :
+    Prob (P >>= f) :=
   ⟨MeasureTheory.DiscreteMeasure.hasSum_bind h.hasSum (fun a _ => (hf a).hasSum)⟩
-instance {α : Type} (c : Bool) (μ ν : DiscreteMeasure α) [h : Prob μ] [h' : Prob ν] :
-    Prob (bif c then μ else ν) := by
+instance {α : Type} (c : Bool) (P Q : DiscreteMeasure α) [h : Prob P] [h' : Prob Q] :
+    Prob (bif c then P else Q) := by
   cases c
   · exact h'
   · exact h
@@ -105,12 +105,12 @@ theorem pure_true (b : Bool) : (pure b : DiscreteMeasure Bool) true = bif b then
 theorem pure_false (b : Bool) : (pure b : DiscreteMeasure Bool) false = bif b then 0 else 1 := by
   rw [pure_apply]; cases b <;> rfl
 
-/-- What `Prob μ` says, as a sum that may be infinite (`∑'`); not in the game. -/
-theorem Prob.tsum_eq {α : Type} (μ : DiscreteMeasure α) [h : Prob μ] : ∑' a, μ a = 1 :=
+/-- What `Prob P` says, as a sum that may be infinite (`∑'`); not in the game. -/
+theorem Prob.tsum_eq {α : Type} (P : DiscreteMeasure α) [h : Prob P] : ∑' a, P a = 1 :=
   h.hasSum.tsum_eq
 
-/-- What `Prob μ` says on a finite space: the masses of `μ`, summed over all points, give one. -/
-theorem prob_iff {α : Type} [Fintype α] (μ : DiscreteMeasure α) : Prob μ ↔ ∑ a, μ a = 1 := by
+/-- What `Prob P` says on a finite space: the masses of `P`, summed over all points, give one. -/
+theorem prob_iff {α : Type} [Fintype α] (P : DiscreteMeasure α) : Prob P ↔ ∑ a, P a = 1 := by
   constructor
   · intro h
     have h' := h.hasSum.tsum_eq
@@ -118,14 +118,14 @@ theorem prob_iff {α : Type} [Fintype α] (μ : DiscreteMeasure α) : Prob μ �
     simpa only [MeasureTheory.DiscreteMeasure.weight_eq] using h'
   · intro h
     refine ⟨?_⟩
-    have h' := hasSum_fintype μ.weight
+    have h' := hasSum_fintype P.weight
     simp only [MeasureTheory.DiscreteMeasure.weight_eq] at h'
     rw [h] at h'
     exact h'
 
-/-- On `Bool` (proved by the player in *DiscreteMeasure*): `μ` is a distribution when its two masses
+/-- On `Bool` (proved by the player in *DiscreteMeasure*): `P` is a distribution when its two masses
 add up to one. -/
-theorem prob_bool (μ : DiscreteMeasure Bool) : Prob μ ↔ μ true + μ false = 1 := by
+theorem prob_bool (P : DiscreteMeasure Bool) : Prob P ↔ P true + P false = 1 := by
   rw [prob_iff, Fintype.sum_bool]
 
 /-- A point mass is a distribution (proved by the player in *DiscreteMeasure*). -/
@@ -141,36 +141,36 @@ theorem prob_coin (p : I) : Prob (coin p) := by
   exact coin_total p
 
 /-- The total mass of a distribution on `Bool` is one. -/
-theorem mass_total (μ : DiscreteMeasure Bool) [hμ : Prob μ] : μ true + μ false = 1 := by
-  have a := hμ.hasSum.tsum_eq
+theorem mass_total (P : DiscreteMeasure Bool) [hP : Prob P] : P true + P false = 1 := by
+  have a := hP.hasSum.tsum_eq
   rw [tsum_fintype, Fintype.sum_bool] at a
   simpa only [MeasureTheory.DiscreteMeasure.weight_eq] using a
 
 /-- A mass of a distribution on `Bool` is at most one. -/
-theorem mass_le_one (μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b ≤ 1 := by
-  rw [← mass_total μ]
+theorem mass_le_one (P : DiscreteMeasure Bool) [Prob P] (b : Bool) : P b ≤ 1 := by
+  rw [← mass_total P]
   cases b
   · exact le_add_self
   · exact le_self_add
 
 /-- A mass of a distribution is finite (at most one). -/
-theorem mass_ne_top {μ : DiscreteMeasure Bool} [Prob μ] {b : Bool} : μ b ≠ ⊤ := by
+theorem mass_ne_top {P : DiscreteMeasure Bool} [Prob P] {b : Bool} : P b ≠ ⊤ := by
   cases b
-  · exact ne_top_of_le_ne_top ENNReal.one_ne_top ((mass_total μ) ▸ le_add_self)
-  · exact ne_top_of_le_ne_top ENNReal.one_ne_top ((mass_total μ) ▸ le_self_add)
+  · exact ne_top_of_le_ne_top ENNReal.one_ne_top ((mass_total P) ▸ le_add_self)
+  · exact ne_top_of_le_ne_top ENNReal.one_ne_top ((mass_total P) ▸ le_self_add)
 
 /-- One Coin, *The rest of the mass*: what is not at `b` lies at `!b`. -/
-theorem mass_not (μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b = 1 - μ (!b) := by
+theorem mass_not (P : DiscreteMeasure Bool) [Prob P] (b : Bool) : P b = 1 - P (!b) := by
   cases b
-  · rw [Bool.not_false, ← mass_total μ, ENNReal.add_sub_cancel_left mass_ne_top]
-  · rw [Bool.not_true, ← mass_total μ, add_comm, ENNReal.add_sub_cancel_left mass_ne_top]
+  · rw [Bool.not_false, ← mass_total P, ENNReal.add_sub_cancel_left mass_ne_top]
+  · rw [Bool.not_true, ← mass_total P, add_comm, ENNReal.add_sub_cancel_left mass_ne_top]
 
 /-- One Coin, *One bar is enough*: two distributions on `Bool` are the same when they have the
 same mass at `true`. -/
-theorem bool_ext (μ ν : DiscreteMeasure Bool) [Prob μ] [Prob ν] (h : μ true = ν true) : μ = ν := by
+theorem bool_ext (P Q : DiscreteMeasure Bool) [Prob P] [Prob Q] (h : P true = Q true) : P = Q := by
   ext x
   cases x
-  · rw [mass_not μ false, mass_not ν false, Bool.not_false, h]
+  · rw [mass_not P false, mass_not Q false, Bool.not_false, h]
   · exact h
 
 -- The masses of coins and point masses are computing, not rules of the game: `norm_num` (in the
@@ -181,10 +181,10 @@ attribute [simp] coin_true coin_false pure_true pure_false
 @[simp] theorem add_symm_eq_one (p : I) : (↑p : ENNReal) + ↑(σ p) = 1 := by
   rw [← coin_true, ← coin_false, coin_total]
 
-/-- The definition of a move on `Bool`, as the game writes it: the mass of `μ.map f` at `b` is the
-sum of the masses `μ a` of the points `a` that `f` sends to `b` (the image measure, `μ ∘ f⁻¹`). -/
-theorem map_apply (f : Bool → Bool) (μ : DiscreteMeasure Bool) (b : Bool) :
-    (μ.map f) b = ∑ a with f a = b, μ a := by
+/-- The definition of a move on `Bool`, as the game writes it: the mass of `P.map f` at `b` is the
+sum of the masses `P a` of the points `a` that `f` sends to `b` (the image measure, `P ∘ f⁻¹`). -/
+theorem map_apply (f : Bool → Bool) (P : DiscreteMeasure Bool) (b : Bool) :
+    (P.map f) b = ∑ a with f a = b, P a := by
   rw [MeasureTheory.DiscreteMeasure.map_apply_eq_tsum_mul, tsum_fintype, Finset.sum_filter]
   congr 1
   funext a
@@ -200,52 +200,52 @@ theorem sum_with {α : Type} [Fintype α] (f : α → Bool) (b : Bool) (g : α �
 
 /-- A move on `Bool`, written out (proved by the player in *Masses*): to `b` comes the mass at
 `true` when `f true` is `b`, and the mass at `false` when `f false` is `b`. -/
-theorem map_bool (f : Bool → Bool) (μ : DiscreteMeasure Bool) (b : Bool) :
-    (μ.map f) b = (bif f true == b then μ true else 0) + (bif f false == b then μ false else 0) := by
+theorem map_bool (f : Bool → Bool) (P : DiscreteMeasure Bool) (b : Bool) :
+    (P.map f) b = (bif f true == b then P true else 0) + (bif f false == b then P false else 0) := by
   rw [map_apply, sum_with, Fintype.sum_bool]
 
-/-- Where the mass of a move goes: the mass of `μ.map f` at `true` is the mass of `μ` at the points
+/-- Where the mass of a move goes: the mass of `P.map f` at `true` is the mass of `P` at the points
 that `f` sends to `true` (`bif c then a else b` is `a` when `c` is `true`, else `b`). -/
-theorem map_true (f : Bool → Bool) (μ : DiscreteMeasure Bool) :
-    (μ.map f) true = (bif f true then μ true else 0) + (bif f false then μ false else 0) := by
+theorem map_true (f : Bool → Bool) (P : DiscreteMeasure Bool) :
+    (P.map f) true = (bif f true then P true else 0) + (bif f false then P false else 0) := by
   rw [MeasureTheory.DiscreteMeasure.map_apply_eq_tsum_mul,
     tsum_fintype, Fintype.sum_bool]
   cases f true <;> cases f false <;> simp [Set.indicator]
 
 /-- A move keeps a distribution a distribution (proved by the player in *DiscreteMeasure*). -/
-theorem prob_map (f : Bool → Bool) (μ : DiscreteMeasure Bool) [Prob μ] : Prob (μ.map f) := by
+theorem prob_map (f : Bool → Bool) (P : DiscreteMeasure Bool) [Prob P] : Prob (P.map f) := by
   rw [prob_bool, map_bool, map_bool]
   cases f true <;> cases f false <;> simp only [Bool.true_beq, Bool.false_beq, Bool.not_true,
     Bool.not_false, Bool.cond_true, Bool.cond_false, add_zero, zero_add]
-  · exact mass_total μ
-  · rw [add_comm]; exact mass_total μ
-  · exact mass_total μ
-  · exact mass_total μ
+  · exact mass_total P
+  · rw [add_comm]; exact mass_total P
+  · exact mass_total P
+  · exact mass_total P
 
 /-- The boss of *DiscreteMeasure*: `not` brings the mass at `false` to `true`. -/
-theorem map_not_true (μ : DiscreteMeasure Bool) : (μ.map not) true = μ false := by
+theorem map_not_true (P : DiscreteMeasure Bool) : (P.map not) true = P false := by
   rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 
-/-- The definition of a bind, as the game writes it for a finite first step: the mass of `do let a ← μ; f a` at
-`b` is the sum over the first steps `a` of the mass `μ a` times the mass of `f a` at `b`. -/
-theorem bind_apply {α β : Type} [Fintype α] (μ : DiscreteMeasure α) (f : α → DiscreteMeasure β) (b : β) :
-    (do let a ← μ; f a) b = ∑ a, μ a * f a b := by
+/-- The definition of a bind, as the game writes it for a finite first step: the mass of `do let a ← P; f a` at
+`b` is the sum over the first steps `a` of the mass `P a` times the mass of `f a` at `b`. -/
+theorem bind_apply {α β : Type} [Fintype α] (P : DiscreteMeasure α) (f : α → DiscreteMeasure β) (b : β) :
+    (do let a ← P; f a) b = ∑ a, P a * f a b := by
   rw [← MeasureTheory.DiscreteMeasure.bind_eq_bind, MeasureTheory.DiscreteMeasure.bind_apply, tsum_fintype]
 
 /-- The mass of a bind at `true`: through `true` and through `false` (Building with coins). -/
-theorem bind_true (μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) :
-    (do let x ← μ; f x) true = μ true * f true true + μ false * f false true := by
+theorem bind_true (P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) :
+    (do let x ← P; f x) true = P true * f true true + P false * f false true := by
   rw [← MeasureTheory.DiscreteMeasure.bind_eq_bind, MeasureTheory.DiscreteMeasure.bind_apply, tsum_fintype, Fintype.sum_bool]
 
 /-- Two draws in a row give a distribution (proved by the player in *Coins*). -/
-theorem prob_bind (μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob μ] [Prob (f true)]
-    [Prob (f false)] : Prob (do let x ← μ; f x) := by
+theorem prob_bind (P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob P] [Prob (f true)]
+    [Prob (f false)] : Prob (do let x ← P; f x) := by
   rw [prob_bool, bind_true, bind_apply, Fintype.sum_bool, add_add_add_comm, ← mul_add, ← mul_add,
-    mass_total (f true), mass_total (f false), mul_one, mul_one, mass_total μ]
+    mass_total (f true), mass_total (f false), mul_one, mul_one, mass_total P]
 
 /-- A coin whose result is not used changes nothing. -/
-theorem coin_unused {β : Type} (p : I) (ν : DiscreteMeasure β) : (do let _ ← coin p; ν) = ν :=
-  MeasureTheory.DiscreteMeasure.bind_const_of_hasSum (MeasureTheory.DiscreteMeasure.hasSum_coin p) ν
+theorem coin_unused {β : Type} (p : I) (Q : DiscreteMeasure β) : (do let _ ← coin p; Q) = Q :=
+  MeasureTheory.DiscreteMeasure.bind_const_of_hasSum (MeasureTheory.DiscreteMeasure.hasSum_coin p) Q
 
 /-- Two numbers behind one test are one number behind it (Bool, proved there on `ℕ`; for masses too). -/
 theorem cond_add_cond {α : Type} [AddZeroClass α] (c : Bool) (x y : α) :
@@ -255,28 +255,28 @@ theorem cond_add_cond {α : Type} [AddZeroClass α] (c : Bool) (x y : α) :
   · rfl
 
 /-- A move that does nothing: the distribution stays. -/
-theorem map_id {α : Type} (μ : DiscreteMeasure α) : μ.map (fun x => x) = μ :=
-  MeasureTheory.DiscreteMeasure.id_map μ
+theorem map_id {α : Type} (P : DiscreteMeasure α) : P.map (fun x => x) = P :=
+  MeasureTheory.DiscreteMeasure.id_map P
 
 /-- Two moves are one move. -/
-theorem map_map {α β γ : Type} (μ : DiscreteMeasure α) (f : α → β) (g : β → γ) :
-    (μ.map f).map g = μ.map (fun x => g (f x)) := (comp_map f g μ).symm
+theorem map_map {α β γ : Type} (P : DiscreteMeasure α) (f : α → β) (g : β → γ) :
+    (P.map f).map g = P.map (fun x => g (f x)) := (comp_map f g P).symm
 
 /-- A move on a point mass moves the point. -/
 theorem map_pure {α β : Type} (a : α) (f : α → β) : (pure a : DiscreteMeasure α).map f = pure (f a) :=
   LawfulApplicative.map_pure f a
 
 /-- A move after a draw goes into it. -/
-theorem map_bind {α β γ : Type} (μ : DiscreteMeasure α) (g : α → DiscreteMeasure β) (f : β → γ) :
-    (do let x ← μ; g x).map f = (do let x ← μ; (g x).map f) := _root_.map_bind f μ g
+theorem map_bind {α β γ : Type} (P : DiscreteMeasure α) (g : α → DiscreteMeasure β) (f : β → γ) :
+    (do let x ← P; g x).map f = (do let x ← P; (g x).map f) := _root_.map_bind f P g
 
 /-- A move on a draw goes into what follows. -/
-theorem bind_map_left {α β γ : Type} (μ : DiscreteMeasure α) (f : α → β) (g : β → DiscreteMeasure γ) :
-    (do let x ← μ.map f; g x) = (do let x ← μ; g (f x)) := _root_.bind_map_left f μ g
+theorem bind_map_left {α β γ : Type} (P : DiscreteMeasure α) (f : α → β) (g : β → DiscreteMeasure γ) :
+    (do let x ← P.map f; g x) = (do let x ← P; g (f x)) := _root_.bind_map_left f P g
 
 /-- A move is a draw and then a point mass. -/
-theorem map_eq_pure_bind {α β : Type} (μ : DiscreteMeasure α) (f : α → β) :
-    μ.map f = (do let x ← μ; pure (f x)) := _root_.map_eq_pure_bind f μ
+theorem map_eq_pure_bind {α β : Type} (P : DiscreteMeasure α) (f : α → β) :
+    P.map f = (do let x ← P; pure (f x)) := _root_.map_eq_pure_bind f P
 
 /-- Independence: two coins, both `true`, is a coin `p * q`. -/
 theorem coin_and (p q : I) : (do let x ← coin p; let y ← coin q; pure (x && y)) = coin (p * q) := by
@@ -284,9 +284,9 @@ theorem coin_and (p q : I) : (do let x ← coin p; let y ← coin q; pure (x && 
   simp only [_root_.map_eq_pure_bind, seq_eq_bind_map, bind_assoc, pure_bind]
 
 /-- Independence: the order of two independent draws does not matter. -/
-theorem bind_comm {α β γ : Type} (μ : DiscreteMeasure α) (ν : DiscreteMeasure β) (f : α → β → DiscreteMeasure γ) :
-    (do let x ← μ; let y ← ν; f x y) = (do let y ← ν; let x ← μ; f x y) :=
-  MeasureTheory.DiscreteMeasure.bind_comm μ ν f
+theorem bind_comm {α β γ : Type} (P : DiscreteMeasure α) (Q : DiscreteMeasure β) (f : α → β → DiscreteMeasure γ) :
+    (do let x ← P; let y ← Q; f x y) = (do let y ← Q; let x ← P; f x y) :=
+  MeasureTheory.DiscreteMeasure.bind_comm P Q f
 
 /-- De Morgan. -/
 theorem or_eq (x y : Bool) : (x || y) = !(!x && !y) := by cases x <;> cases y <;> rfl
@@ -316,8 +316,8 @@ theorem coin_const (p : I) (b : Bool) : (coin p).map (fun _ => b) = pure b := by
   rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, coin_total]
 
 /-- One Coin, *Every distribution is a coin*: with the mass `p` at `true`, it is the coin `p` (as
-Mathlib's `eq_bernoulliMeasure`: the parameter given, not computed from `μ`). -/
-theorem eq_coin (μ : DiscreteMeasure Bool) [Prob μ] (p : I) (h : μ true = p) : μ = coin p := by
+Mathlib's `eq_bernoulliMeasure`: the parameter given, not computed from `P`). -/
+theorem eq_coin (P : DiscreteMeasure Bool) [Prob P] (p : I) (h : P true = p) : P = coin p := by
   apply bool_ext
   rw [coin_true, h]
 
@@ -372,7 +372,7 @@ theorem pure_zero_succ (k : ℕ) : (pure 0 : DiscreteMeasure ℕ) (k + 1) = 0 :=
   MeasureTheory.DiscreteMeasure.pure_apply_nonself (Nat.succ_ne_zero k)
 
 /-- One more: the mass at `k + 1` is the old mass at `k`. -/
-theorem shift_succ (μ : DiscreteMeasure ℕ) (k : ℕ) : (do let Y ← μ; pure (1 + Y)) (k + 1) = μ k := by
+theorem shift_succ (P : DiscreteMeasure ℕ) (k : ℕ) : (do let Y ← P; pure (1 + Y)) (k + 1) = P k := by
   rw [← MeasureTheory.DiscreteMeasure.bind_eq_bind, MeasureTheory.DiscreteMeasure.bind_apply,
     tsum_eq_single k]
   · rw [add_comm 1 k]; erw [MeasureTheory.DiscreteMeasure.pure_apply_self, mul_one]
@@ -380,7 +380,7 @@ theorem shift_succ (μ : DiscreteMeasure ℕ) (k : ℕ) : (do let Y ← μ; pure
     erw [MeasureTheory.DiscreteMeasure.pure_apply_nonself (by omega), mul_zero]
 
 /-- One more is never `0`. -/
-theorem shift_zero (μ : DiscreteMeasure ℕ) : (do let Y ← μ; pure (1 + Y)) 0 = 0 := by
+theorem shift_zero (P : DiscreteMeasure ℕ) : (do let Y ← P; pure (1 + Y)) 0 = 0 := by
   rw [← MeasureTheory.DiscreteMeasure.bind_eq_bind, MeasureTheory.DiscreteMeasure.bind_apply]
   apply tsum_eq_zero_iff.mpr
   intro b
@@ -488,22 +488,22 @@ theorem geom_first (p : I) :
   rw [coin_bind_apply, Bool.cond_true, Bool.cond_false, pure_zero_succ, shift_succ, mul_zero,
     zero_add, geom_succ]
 
-/-! Sequences (2026-11-15): `iidSequence n μ` draws `n` times from `μ`, independently, as a list. -/
+/-! Sequences (2026-11-15): `iidSequence n P` draws `n` times from `P`, independently, as a list. -/
 
-theorem seq_zero {α : Type} (μ : DiscreteMeasure α) : iidSequence 0 μ = pure [] :=
-  MeasureTheory.DiscreteMeasure.iidSequence_zero μ
+theorem seq_zero {α : Type} (P : DiscreteMeasure α) : iidSequence 0 P = pure [] :=
+  MeasureTheory.DiscreteMeasure.iidSequence_zero P
 
-theorem seq_succ {α : Type} (μ : DiscreteMeasure α) (n : ℕ) :
-    iidSequence (n + 1) μ = (do let y ← μ; let l ← iidSequence n μ; pure (y :: l)) :=
-  (MeasureTheory.DiscreteMeasure.iidSequence_cons μ).symm
+theorem seq_succ {α : Type} (P : DiscreteMeasure α) (n : ℕ) :
+    iidSequence (n + 1) P = (do let y ← P; let l ← iidSequence n P; pure (y :: l)) :=
+  (MeasureTheory.DiscreteMeasure.iidSequence_cons P).symm
 
-theorem seq_succ_apply {α : Type} [DecidableEq α] (μ : DiscreteMeasure α) (n : ℕ) (a : α) (l : List α) :
-    iidSequence (n + 1) μ (a :: l) = μ a * iidSequence n μ l := by
+theorem seq_succ_apply {α : Type} [DecidableEq α] (P : DiscreteMeasure α) (n : ℕ) (a : α) (l : List α) :
+    iidSequence (n + 1) P (a :: l) = P a * iidSequence n P l := by
   rw [MeasureTheory.DiscreteMeasure.iidSequence, List.replicate_succ,
     MeasureTheory.DiscreteMeasure.sequence_cons_apply_cons]
   rfl
 
-theorem seq_zero_nil {α : Type} (μ : DiscreteMeasure α) : iidSequence 0 μ [] = 1 := by
+theorem seq_zero_nil {α : Type} (P : DiscreteMeasure α) : iidSequence 0 P [] = 1 := by
   rw [seq_zero]; exact MeasureTheory.DiscreteMeasure.pure_apply_self
 
 theorem count_true_cons (y : Bool) (l : List Bool) : (y :: l).count true = y.toNat + l.count true := by
@@ -636,15 +636,15 @@ theorem hyper_all (w b : ℕ) : hyper w b (w + b) = pure w := by
 /-! Markov chains on `Bool` (Coins that Wait, 2026-11-15). -/
 
 /-- The mass of a bind at `false`: through `true` and through `false`. -/
-theorem bind_false (μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) :
-    (do let x ← μ; f x) false = μ true * f true false + μ false * f false false := by
+theorem bind_false (P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) :
+    (do let x ← P; f x) false = P true * f true false + P false * f false false := by
   rw [← MeasureTheory.DiscreteMeasure.bind_eq_bind, MeasureTheory.DiscreteMeasure.bind_apply,
     tsum_fintype, Fintype.sum_bool]
 
 /-- A draw whose outcome is not used changes nothing. -/
-theorem prob_unused {β : Type} (μ : DiscreteMeasure Bool) [h : Prob μ] (ν : DiscreteMeasure β) :
-    (do let _ ← μ; ν) = ν :=
-  MeasureTheory.DiscreteMeasure.bind_const_of_hasSum h.hasSum ν
+theorem prob_unused {β : Type} (P : DiscreteMeasure Bool) [h : Prob P] (Q : DiscreteMeasure β) :
+    (do let _ ← P; Q) = Q :=
+  MeasureTheory.DiscreteMeasure.bind_const_of_hasSum h.hasSum Q
 
 /-! Real numbers: from masses to `ℝ` (2026-11-15). -/
 
@@ -758,32 +758,32 @@ theorem second_ball (w b : ℕ) :
 
 open Classical in
 /-- The mass of an event `A`, a set of outcomes: the sum of the masses of its points. -/
-noncomputable def _root_.MeasureTheory.DiscreteMeasure.prob {α : Type} (μ : DiscreteMeasure α) (A : Set α) : ℝ≥0∞ :=
-  ∑' a, if a ∈ A then μ a else 0
+noncomputable def _root_.MeasureTheory.DiscreteMeasure.prob {α : Type} (P : DiscreteMeasure α) (A : Set α) : ℝ≥0∞ :=
+  ∑' a, if a ∈ A then P a else 0
 
 open Classical in
 /-- The mass of an event, by definition. -/
-theorem prob_def {α : Type} (μ : DiscreteMeasure α) (A : Set α) :
-    μ.prob A = ∑' a, if a ∈ A then μ a else 0 := rfl
+theorem prob_def {α : Type} (P : DiscreteMeasure α) (A : Set α) :
+    P.prob A = ∑' a, if a ∈ A then P a else 0 := rfl
 
 open Classical in
 /-- On a finite space the mass of an event is a finite sum. -/
-theorem prob_fintype {α : Type} [Fintype α] (μ : DiscreteMeasure α) (A : Set α) :
-    μ.prob A = ∑ a, if a ∈ A then μ a else 0 := tsum_fintype _
+theorem prob_fintype {α : Type} [Fintype α] (P : DiscreteMeasure α) (A : Set α) :
+    P.prob A = ∑ a, if a ∈ A then P a else 0 := tsum_fintype _
 
 /-- The whole space has the whole mass. -/
-theorem prob_univ {α : Type} (μ : DiscreteMeasure α) [Prob μ] : μ.prob Set.univ = 1 := by
-  rw [prob_def]; simp only [Set.mem_univ, ite_true]; exact Prob.tsum_eq μ
+theorem prob_univ {α : Type} (P : DiscreteMeasure α) [Prob P] : P.prob Set.univ = 1 := by
+  rw [prob_def]; simp only [Set.mem_univ, ite_true]; exact Prob.tsum_eq P
 
 open Classical in
-/-- `μ` conditioned on the event `A`: the mass on `A`, divided by the mass of `A`. -/
-noncomputable def cond {α : Type} (μ : DiscreteMeasure α) (A : Set α) : DiscreteMeasure α :=
-  ⟨fun a => (if a ∈ A then μ a else 0) / μ.prob A⟩
+/-- `P` conditioned on the event `A`: the mass on `A`, divided by the mass of `A`. -/
+noncomputable def cond {α : Type} (P : DiscreteMeasure α) (A : Set α) : DiscreteMeasure α :=
+  ⟨fun a => (if a ∈ A then P a else 0) / P.prob A⟩
 
 open Classical in
 /-- Conditioning, by definition. -/
-theorem cond_apply {α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) :
-    cond μ A a = (if a ∈ A then μ a else 0) / μ.prob A := rfl
+theorem cond_apply {α : Type} (P : DiscreteMeasure α) (A : Set α) (a : α) :
+    cond P A a = (if a ∈ A then P a else 0) / P.prob A := rfl
 
 /-- The two-stage tree: first `coin p`, then `coin q` after `true`, `coin r` after `false`. -/
 noncomputable def tree (p q r : I) : DiscreteMeasure (Bool × Bool) :=
@@ -913,8 +913,8 @@ theorem unif_le (n j : ℕ) : (unif n).map (fun i => decide (i ≤ n + j)) = pur
     rw [e, coin_unused]
 
 /-- The mass of an event is the mass at `true` after the test of it. -/
-theorem prob_eq_map {α : Type} (μ : DiscreteMeasure α) (A : Set α) [DecidablePred (· ∈ A)] :
-    μ.prob A = (μ.map (fun a => decide (a ∈ A))) true := by
+theorem prob_eq_map {α : Type} (P : DiscreteMeasure α) (A : Set α) [DecidablePred (· ∈ A)] :
+    P.prob A = (P.map (fun a => decide (a ∈ A))) true := by
   rw [prob_def, MeasureTheory.DiscreteMeasure.map_apply_eq_tsum_mul]
   congr 1; funext a
   by_cases h : a ∈ A <;> simp [h, Set.indicator]

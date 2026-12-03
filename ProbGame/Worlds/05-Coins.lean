@@ -32,7 +32,7 @@ def coin (p : I) : DiscreteMeasure Bool where
 ::::
 
 :::en
-Every distribution on `Bool` is a coin: `μ = coin p` with `p = μ true` (`eq_coin`, early in this
+Every distribution on `Bool` is a coin: `P = coin p` with `p = P true` (`eq_coin`, early in this
 world). So from here on the game computes concretely, with the masses $`p` and $`1 - p` of coins.
 
 On the board the coins are thrown at the top, `x ← coin p`; below them the gates, at the bottom the
@@ -42,7 +42,7 @@ the same output they add.
 :::
 
 :::de
-Jede Verteilung auf `Bool` ist eine Münze: `μ = coin p` mit `p = μ true` (`eq_coin`, früh in dieser
+Jede Verteilung auf `Bool` ist eine Münze: `P = coin p` mit `p = P true` (`eq_coin`, früh in dieser
 Welt). Ab hier rechnet das Spiel also konkret, mit den Massen $`p` und $`1 - p` von Münzen.
 
 Auf dem Spielfeld werden oben die Münzen geworfen, `x ← coin p`; darunter die Bausteine, unten der
@@ -232,7 +232,7 @@ rw [prob_bool, coin_total]
 ::::
 
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (p : I) (h : μ true = p) : μ = coin ⟦p ‖ p, σ p⟧") (lemma := "eq_coin") (uses := "bool_ext, coin_true, coin_false, coin_total, apply, exact, rfl, rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (p : I) (h : P true = p) : P = coin ⟦p ‖ p, σ p⟧") (lemma := "eq_coin") (uses := "bool_ext, coin_true, coin_false, coin_total, apply, exact, rfl, rw")
 :::hint (anchor := "none")
 :::
 
@@ -247,12 +247,12 @@ So the coins are all there is on `Bool`.
 :::
 
 :::proofen
-Your lemma `bool_ext` says: `μ = ν`, if `μ true = ν true`. The goal here is `μ = coin p`, an
+Your lemma `bool_ext` says: `P = Q`, if `P true = Q true`. The goal here is `P = coin p`, an
 equation of two distributions on `Bool`: `apply` (from *ℝ≥0∞*) uses the lemma from its end.
 :::
 
 :::proofde
-Dein Lemma `bool_ext` sagt: `μ = ν`, wenn `μ true = ν true`. Das Ziel hier ist `μ = coin p`, eine
+Dein Lemma `bool_ext` sagt: `P = Q`, wenn `P true = Q true`. Das Ziel hier ist `P = coin p`, eine
 Gleichung zweier Verteilungen auf `Bool`: `apply` (aus *ℝ≥0∞*) benutzt das Lemma von seinem Ende
 her.
 :::
@@ -278,7 +278,7 @@ rfl
 :::
 :::solution
 ```
-exact bool_ext μ (coin p) h
+exact bool_ext P (coin p) h
 ```
 :::
 ::::
@@ -454,8 +454,8 @@ one draw from `coin p`, not a random variable: used twice, it is the same value 
 and `y` would be two draws, with $`p^2` (soon, in `coin_and`). What is left, draw `x` and give it
 back, is `coin p` itself.
 
-New: the rule `bind_pure : (do let x ← μ; pure x) = μ`. The `x` of `let x ← coin p` is bound, as the
-`x` of `fun x => …` in *DiscreteMeasure*. (Lean itself reads `do let x ← μ; pure x` as `μ` at once, when you
+New: the rule `bind_pure : (do let x ← P; pure x) = P`. The `x` of `let x ← coin p` is bound, as the
+`x` of `fun x => …` in *DiscreteMeasure*. (Lean itself reads `do let x ← P; pure x` as `P` at once, when you
 type it.)
 :::
 
@@ -465,9 +465,9 @@ eines Zugs aus `coin p`, keine Zufallsvariable: Zweimal benutzt ist es zweimal d
 Münzen `x` und `y` wären zwei Züge, mit $`p^2` (bald, in `coin_and`). Was bleibt, `x` ziehen und
 zurückgeben, ist `coin p` selbst.
 
-Neu: die Regel `bind_pure : (do let x ← μ; pure x) = μ`. Das `x` von `let x ← coin p` ist gebunden,
-wie das `x` von `fun x => …` in *DiscreteMeasure*. (Lean selbst liest `do let x ← μ; pure x` sofort als
-`μ`, wenn du es eintippst.)
+Neu: die Regel `bind_pure : (do let x ← P; pure x) = P`. Das `x` von `let x ← coin p` ist gebunden,
+wie das `x` von `fun x => …` in *DiscreteMeasure*. (Lean selbst liest `do let x ← P; pure x` sofort als
+`P`, wenn du es eintippst.)
 :::
 :::solution
 ```
@@ -488,16 +488,16 @@ exact bind_pure (coin p)
 :::
 :::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) : (do let x ← μ; f x) = μ.bind f") (uses := "rfl")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) : (do let x ← P; f x) = P.bind f") (uses := "rfl")
 :::en
-*`do` is `bind`.* `do let x ← μ; f x` draws `x` from `μ` and goes on with `f x`: `f` says, for each
-result of the first draw, how to go on. As a distribution, this is `μ.bind f`, as `Measure.bind` for
+*`do` is `bind`.* `do let x ← P; f x` draws `x` from `P` and goes on with `f x`: `f` says, for each
+result of the first draw, how to go on. As a distribution, this is `P.bind f`, as `Measure.bind` for
 measures. `do` is only a way to write it, easier to read when several draws follow each other.
 :::
 
 :::de
-*`do` ist `bind`.* `do let x ← μ; f x` zieht `x` aus `μ` und macht mit `f x` weiter: `f` sagt für
-jedes Ergebnis des ersten Zugs, wie es weitergeht. Als Verteilung ist das `μ.bind f`, wie
+*`do` ist `bind`.* `do let x ← P; f x` zieht `x` aus `P` und macht mit `f x` weiter: `f` sagt für
+jedes Ergebnis des ersten Zugs, wie es weitergeht. Als Verteilung ist das `P.bind f`, wie
 `Measure.bind` für Maße. `do` ist nur eine Schreibweise dafür, leichter zu lesen, wenn mehrere Züge
 aufeinander folgen.
 :::
@@ -516,9 +516,9 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) : (do let x ← μ; f x) true = μ true * f true true + μ false * f false true") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, exact, rw, simp_rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) : (do let x ← P; f x) true = P true * f true true + P false * f false true") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, exact, rw, simp_rw")
 :::en
-*Two ways to true.* The mass of `do let x ← μ; f x` at `true` comes two ways: the first draw is
+*Two ways to true.* The mass of `do let x ← P; f x` at `true` comes two ways: the first draw is
 `true`, or it is `false`. On the board, `coin p` is thrown first; then a second coin, at `T` when
 the first showed `true`, at `F` else. The way through `T` has weight $`p`, the way through `F`
 $`1 - p`; each times the mass at `true` of the coin thrown then. Fill in these masses for each of the
@@ -526,7 +526,7 @@ four second coins.
 :::
 
 :::de
-*Zwei Wege zu true.* Die Masse von `do let x ← μ; f x` bei `true` kommt auf zwei Wegen: Der erste
+*Zwei Wege zu true.* Die Masse von `do let x ← P; f x` bei `true` kommt auf zwei Wegen: Der erste
 Zug ist `true`, oder er ist `false`. Auf dem Spielfeld wird zuerst `coin p` geworfen, dann eine
 zweite Münze: die bei `T`, wenn die erste `true` zeigte, sonst die bei `F`. Der Weg über `T` hat das
 Gewicht $`p`, der über `F` $`1 - p`; jeweils mal die Masse bei `true` der Münze, die dann geworfen
@@ -537,11 +537,11 @@ wird. Trag diese Massen für jede der vier zweiten Münzen ein.
 The definition of a draw sums over the first draw `a`: its mass, times the mass of what follows,
 
 ```
-(do let a ← μ; f a) b = ∑' a, μ a * (f a) b
+(do let a ← P; f a) b = ∑' a, P a * (f a) b
 ```
 
 On a finite type, `∑'` is the finite sum `∑`, and that is the new rule
-`bind_apply : (do let a ← μ; f a) b = ∑ a, μ a * f a b`. On `Bool` it has two summands
+`bind_apply : (do let a ← P; f a) b = ∑ a, P a * f a b`. On `Bool` it has two summands
 (`Fintype.sum_bool`). What you prove is unlocked as `bind_true`.
 :::
 
@@ -550,11 +550,11 @@ Die Definition eines Zugs summiert über den ersten Zug `a`: seine Masse, mal di
 folgt,
 
 ```
-(do let a ← μ; f a) b = ∑' a, μ a * (f a) b
+(do let a ← P; f a) b = ∑' a, P a * (f a) b
 ```
 
 Auf einem endlichen Typ ist `∑'` die endliche Summe `∑`, und das ist die neue Regel
-`bind_apply : (do let a ← μ; f a) b = ∑ a, μ a * f a b`. Auf `Bool` hat sie zwei Summanden
+`bind_apply : (do let a ← P; f a) b = ∑ a, P a * f a b`. Auf `Bool` hat sie zwei Summanden
 (`Fintype.sum_bool`). Was du beweist, wird als `bind_true` freigeschaltet.
 :::
 :::solution
@@ -575,21 +575,21 @@ exact Fintype.sum_bool _
 :::
 ::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob μ] [Prob (f true)] [Prob (f false)] : Prob (do let x ← μ; f x)") (lemma := "prob_bind") (new := "add_add_add_comm") (uses := "prob_bool, bind_true, bind_apply, Fintype.sum_bool, add_add_add_comm, mul_add, mass_total, mul_one, coin_total, one_mul, exact, rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob P] [Prob (f true)] [Prob (f false)] : Prob (do let x ← P; f x)") (lemma := "prob_bind") (new := "add_add_add_comm") (uses := "prob_bool, bind_true, bind_apply, Fintype.sum_bool, add_add_add_comm, mul_add, mass_total, mul_one, coin_total, one_mul, exact, rw")
 :::en
-*Two draws, one distribution.* First `μ`, then `f x`: if `μ` and both `f true` and `f false` are
+*Two draws, one distribution.* First `P`, then `f x`: if `P` and both `f true` and `f false` are
 distributions, is the whole draw one?
 :::
 
 :::de
-*Zwei Züge, eine Verteilung.* Erst `μ`, dann `f x`: Wenn `μ` und `f true` und `f false`
+*Zwei Züge, eine Verteilung.* Erst `P`, dann `f x`: Wenn `P` und `f true` und `f false`
 Verteilungen sind, ist es dann auch der ganze Zug?
 :::
 
 :::proofen
 `prob_bool`, then `bind_true` for the mass at `true`, and `bind_apply` with `Fintype.sum_bool` for the
 one at `false`. Then sort the four ways by the first draw (the new rule
-`add_add_add_comm : a + b + (c + d) = a + c + (b + d)`) and take out its mass (`mul_add`): each of `f true` and `f false` has total mass one, and so has `μ`.
+`add_add_add_comm : a + b + (c + d) = a + c + (b + d)`) and take out its mass (`mul_add`): each of `f true` and `f false` has total mass one, and so has `P`.
 What you prove is unlocked as `prob_bind`: Lean now knows by itself that a draw of distributions
 is one.
 :::
@@ -598,7 +598,7 @@ is one.
 `prob_bool`, dann `bind_true` für die Masse bei `true` und `bind_apply` mit `Fintype.sum_bool` für
 die bei `false`. Dann sortiere die vier Wege nach dem ersten Zug (die neue Regel
 `add_add_add_comm : a + b + (c + d) = a + c + (b + d)`) und klammere seine Masse aus (`mul_add`): `f true` und `f false` haben je die Gesamtmasse eins, und
-`μ` auch. Was du beweist, wird als `prob_bind` freigeschaltet: Dass ein Zug von Verteilungen wieder
+`P` auch. Was du beweist, wird als `prob_bind` freigeschaltet: Dass ein Zug von Verteilungen wieder
 eine ist, weiß Lean jetzt von selbst.
 :::
 :::solution
@@ -606,7 +606,7 @@ eine ist, weiß Lean jetzt von selbst.
 rw [prob_bool, bind_true, bind_apply, Fintype.sum_bool]
 rw [add_add_add_comm, ← mul_add, ← mul_add]
 rw [mass_total (f true), mass_total (f false), mul_one, mul_one]
-exact mass_total μ
+exact mass_total P
 ```
 :::
 :::solution
@@ -690,23 +690,23 @@ simp
 
 ::::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (f : Bool → Bool) : μ.map f = (do let x ← μ; ⟦pure (f x) ‖ pure (f x), pure x, μ.map f⟧)") (lemma := "map_eq_pure_bind") (uses := "map_bool, bind_apply, Fintype.sum_bool, pure_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (f : Bool → Bool) : P.map f = (do let x ← P; ⟦pure (f x) ‖ pure (f x), pure x, P.map f⟧)") (lemma := "map_eq_pure_bind") (uses := "map_bool, bind_apply, Fintype.sum_bool, pure_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "statement")
 :::en
-A move `μ.map f` is a `do` block: draw `x` from `μ`, then `f x` for sure.
+A move `P.map f` is a `do` block: draw `x` from `P`, then `f x` for sure.
 :::
 
 :::de
-Ein Zug `μ.map f` ist ein `do`-Block: `x` aus `μ` ziehen, dann sicher `f x`.
+Ein Zug `P.map f` ist ein `do`-Block: `x` aus `P` ziehen, dann sicher `f x`.
 :::
 ::::
 
 :::en
-*A move is a `do` block.* A move `μ.map f` draws `x` from `μ` and computes `f x`, for sure.
+*A move is a `do` block.* A move `P.map f` draws `x` from `P` and computes `f x`, for sure.
 :::
 
 :::de
-*Ein Zug ist ein `do`-Block.* Ein Zug `μ.map f` zieht `x` aus `μ` und rechnet `f x` aus, sicher.
+*Ein Zug ist ein `do`-Block.* Ein Zug `P.map f` zieht `x` aus `P` und rechnet `f x` aus, sicher.
 :::
 
 :::proofen

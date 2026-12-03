@@ -38,7 +38,7 @@ for l in out.splitlines():
         t = re.sub(r'^ProbGame\.', '', re.sub(r'^(\S+?)\.\{[^}]*\}', r'\1', t))
         # (every arrow with its type, (↑p : ℝ≥0∞); I itself as the goals show it)
         t = t.replace('(↑I : Type)', 'I').replace(': ↑I)', ': I)')
-        # (a distribution applied to a point, μ a: no type, it is no number)
+        # (a distribution applied to a point, P a: no type, it is no number)
         t = re.sub(r'\(([^():]+) : [^():]+ → ℝ≥0∞\)', lambda m: m.group(1) if ' ' not in m.group(1) else f'({m.group(1)})', t)
         sigs[names[i]] = 'theorem ' + names[i] + ' ' + t.split(' ', 1)[1]  # (named as the player writes it)
 missing = [n for n in names if n not in sigs]

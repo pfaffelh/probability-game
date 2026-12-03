@@ -153,12 +153,12 @@ Auf dem Spielfeld sind alle drei Münzen `p`: eine Münze `p`, mit `p` ausgedün
 
 :::proofen
 The first two steps are one coin, once they are a `do` block of their own:
-`bind_assoc : (do let y ← (do let x ← μ; f x); g y) = (do let x ← μ; let y ← f x; g y)`, backwards.
+`bind_assoc : (do let y ← (do let x ← P; f x); g y) = (do let x ← P; let y ← f x; g y)`, backwards.
 :::
 
 :::proofde
 Die ersten zwei Schritte sind eine Münze, sobald sie ein eigener `do`-Block sind:
-`bind_assoc : (do let y ← (do let x ← μ; f x); g y) = (do let x ← μ; let y ← f x; g y)`, rückwärts.
+`bind_assoc : (do let y ← (do let x ← P; f x); g y) = (do let x ← P; let y ← f x; g y)`, rückwärts.
 :::
 :::solution
 ```
@@ -372,11 +372,11 @@ rw [pure_bind]
 :::
 
 :::proofen
-`bind_comm μ ν : (do let x ← μ; let y ← ν; f x y) = (do let y ← ν; let x ← μ; f x y)`: two independent draws, in the other order. (Independent: `ν` does not use `x`.)
+`bind_comm P Q : (do let x ← P; let y ← Q; f x y) = (do let y ← Q; let x ← P; f x y)`: two independent draws, in the other order. (Independent: `Q` does not use `x`.)
 :::
 
 :::proofde
-`bind_comm μ ν : (do let x ← μ; let y ← ν; f x y) = (do let y ← ν; let x ← μ; f x y)`: zwei unabhängige Ziehungen, in der anderen Reihenfolge. (Unabhängig: `ν` benutzt `x` nicht.)
+`bind_comm P Q : (do let x ← P; let y ← Q; f x y) = (do let y ← Q; let x ← P; f x y)`: zwei unabhängige Ziehungen, in der anderen Reihenfolge. (Unabhängig: `Q` benutzt `x` nicht.)
 :::
 :::solution
 ```
@@ -424,13 +424,13 @@ ring
 :::
 
 :::proofen
-The two draws stand under `let z ← coin r`: there `rw` does not reach, `simp_rw` does. But `simp_rw [bind_comm]` would swap for ever, back and forth. So say which two draws: `bind_comm μ ν`
-swaps only where `μ` is drawn right before `ν`. (A part Lean is to find itself is written `_`.)
+The two draws stand under `let z ← coin r`: there `rw` does not reach, `simp_rw` does. But `simp_rw [bind_comm]` would swap for ever, back and forth. So say which two draws: `bind_comm P Q`
+swaps only where `P` is drawn right before `Q`. (A part Lean is to find itself is written `_`.)
 :::
 
 :::proofde
 Die zwei Ziehungen stehen unter `let z ← coin r`: Dorthin reicht `rw` nicht, `simp_rw` schon. Aber `simp_rw [bind_comm]` würde endlos tauschen, hin und her. Sag also, welche zwei Ziehungen:
-`bind_comm μ ν` tauscht nur dort, wo `μ` direkt vor `ν` gezogen wird. (Ein Teil, den Lean selbst
+`bind_comm P Q` tauscht nur dort, wo `P` direkt vor `Q` gezogen wird. (Ein Teil, den Lean selbst
 finden soll, schreibt man `_`.)
 :::
 :::solution

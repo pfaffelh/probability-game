@@ -17,7 +17,7 @@ What each world is for and how its levels go: [WORLDS.md](WORLDS.md). The plan o
   one of the four maps (`cases h : f true`, `assumption`); `decide` has to be refused there.
 - **Circuits as tables:** a statement with the table as hypotheses, `(h₁ : f true true = …) …`, proof
   `funext x y; cases x <;> cases y <;> assumption`.
-- **More Lean-only statements:** `μ true = 1 → μ = pure true`; `∃ p, coin p = coin (σ p)`;
+- **More Lean-only statements:** `P true = 1 → P = pure true`; `∃ p, coin p = coin (σ p)`;
   `p * (1 − p) ≤ 1/4`.
 - **ℝ≥0∞:** `add_tsub_cancel_of_le` and `ENNReal.sub_sub_cancel` only where [0, 1] needs them, not in
   the level *taking away*.

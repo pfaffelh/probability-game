@@ -59,7 +59,7 @@ block with its picture, and every tactic and rule, of the game.
 ## The proofs
 
 * `Lean/Rules.lean` is the context of the proofs: the rules, stated with `coin p`, `binom p n`,
-  `pure`, `do` and `μ.map f`, proved from the journal, and the lemmas of the player. The bridge loads it
+  `pure`, `do` and `P.map f`, proved from the journal, and the lemmas of the player. The bridge loads it
   once (`/start` with the context and `example <statement>`) and checks a proof line by line
   (`/check`).
 * A level is one block, with all that belongs to it, and no number:

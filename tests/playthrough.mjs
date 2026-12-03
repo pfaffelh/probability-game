@@ -29,7 +29,7 @@ const status = () => page.locator('.pg-status').first().innerText()
 const ids = () => page.evaluate(() => [...document.querySelectorAll('.pg-level:not([hidden]) .pg-csvg .pg-cblock[data-id]')].map(g => g.dataset.id))
 const idle = () => page.waitForFunction(() => !/thinking|denkt/.test(document.querySelector('.pg-status')?.textContent ?? ''), null, { timeout: 120000 }).catch(() => {})
 // The monad's notations `>>=` and `<$>` must not show anywhere (statement, goals, texts, inventory): the
-// game writes `do` and `μ.map f`. Checked on the visible page after each step; each place reported once.
+// game writes `do` and `P.map f`. Checked on the visible page after each step; each place reported once.
 const seen = new Set()
 async function notation(where) {
   const hits = await page.evaluate(() => [...document.body.innerText.matchAll(/.{0,60}(>>=|<\$>).{0,40}/g)].map(m => m[0]))

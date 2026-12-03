@@ -24,48 +24,48 @@ Menge von Ergebnissen. An einem zweistufigen Baum ist das Bayes. In Lean:
 :::
 
 ```
-def DiscreteMeasure.prob (μ : DiscreteMeasure α) (A : Set α) : ℝ≥0∞ :=
-  ∑' a, if a ∈ A then μ a else 0
+def DiscreteMeasure.prob (P : DiscreteMeasure α) (A : Set α) : ℝ≥0∞ :=
+  ∑' a, if a ∈ A then P a else 0
 
-def cond (μ : DiscreteMeasure α) (A : Set α) : DiscreteMeasure α :=
-  ⟨fun a => (if a ∈ A then μ a else 0) / μ.prob A⟩
+def cond (P : DiscreteMeasure α) (A : Set α) : DiscreteMeasure α :=
+  ⟨fun a => (if a ∈ A then P a else 0) / P.prob A⟩
 ```
 ::::
 
 :::en
 *A draft.* What is left of a distribution when you know that an event `A` happened: the mass outside
 `A` is gone, and the rest is divided by the mass of `A`. An event is a set of outcomes, `A : Set α`;
-its mass is `μ.prob A`. On a two-stage tree this is Bayes: from the result of the second stage back
+its mass is `P.prob A`. On a two-stage tree this is Bayes: from the result of the second stage back
 to the first.
 :::
 
 :::de
 *Ein Entwurf.* Was von einer Verteilung bleibt, wenn man weiß, dass ein Ereignis `A` eingetreten ist:
 Die Masse außerhalb von `A` ist weg, und der Rest wird durch die Masse von `A` geteilt. Ein Ereignis
-ist eine Menge von Ergebnissen, `A : Set α`; seine Masse ist `μ.prob A`. An einem zweistufigen Baum
+ist eine Menge von Ergebnissen, `A : Set α`; seine Masse ist `P.prob A`. An einem zweistufigen Baum
 ist das Bayes: vom Ergebnis der zweiten Stufe zurück zur ersten.
 :::
 
-::::::leanonly (proof := "{α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) : cond μ A a = (if a ∈ A then μ a else 0) / μ.prob A") (lemma := "cond_apply") (new := "prob_def, Set.mem_ofPred_eq, Bool.false_eq_true, Bool.true_eq_false, ne_eq, not_false_eq_true, reduceIte") (uses := "rfl")
+::::::leanonly (proof := "{α : Type} (P : DiscreteMeasure α) (A : Set α) (a : α) : cond P A a = (if a ∈ A then P a else 0) / P.prob A") (lemma := "cond_apply") (new := "prob_def, Set.mem_ofPred_eq, Bool.false_eq_true, Bool.true_eq_false, ne_eq, not_false_eq_true, reduceIte") (uses := "rfl")
 :::::hint (anchor := "word:cond")
 :::en
-`cond μ A` is `μ` conditioned on the event `A`, a set of outcomes.
+`cond P A` is `P` conditioned on the event `A`, a set of outcomes.
 :::
 
 :::de
-`cond μ A` ist `μ` bedingt auf das Ereignis `A`, eine Menge von Ergebnissen.
+`cond P A` ist `P` bedingt auf das Ereignis `A`, eine Menge von Ergebnissen.
 :::
 :::::
 
 :::en
 *Knowing that `A` happened.* Keep the mass on `A`, and divide by the mass of `A`, so that the whole
-mass is one again. The mass of `A` is `μ.prob A`, the sum of the masses of its points
+mass is one again. The mass of `A` is `P.prob A`, the sum of the masses of its points
 (`prob_def`).
 :::
 
 :::de
 *Wissen, dass `A` eingetreten ist.* Behalte die Masse auf `A`, und teile durch die Masse von `A`, damit
-die ganze Masse wieder eins ist. Die Masse von `A` ist `μ.prob A`, die Summe der Massen seiner Punkte
+die ganze Masse wieder eins ist. Die Masse von `A` ist `P.prob A`, die Summe der Massen seiner Punkte
 (`prob_def`).
 :::
 
@@ -83,7 +83,7 @@ rfl
 :::
 ::::::
 
-:::::leanonly (proof := "{α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) (h : a ∉ A) : cond μ A a = ⟦0 ‖ 0, μ a, 1⟧") (new := "ite_eq_left, ite_eq_right, ENNReal.zero_div") (uses := "cond_apply, ite_eq_right, ENNReal.zero_div, rw")
+:::::leanonly (proof := "{α : Type} (P : DiscreteMeasure α) (A : Set α) (a : α) (h : a ∉ A) : cond P A a = ⟦0 ‖ 0, P a, 1⟧") (new := "ite_eq_left, ite_eq_right, ENNReal.zero_div") (uses := "cond_apply, ite_eq_right, ENNReal.zero_div, rw")
 ::::hint (anchor := "gap")
 :::en
 `a` is not in `A`. What is left of its mass?
@@ -118,7 +118,7 @@ rw [cond_apply, ite_eq_right h, ENNReal.zero_div]
 :::
 :::::
 
-::::leanonly (proof := "{α : Type} (μ : DiscreteMeasure α) [Prob μ] : cond μ Set.univ = μ") (new := "prob_univ, Set.mem_univ, div_one") (uses := "cond_apply, ite_eq_left, Set.mem_univ, prob_univ, div_one, ext, rw")
+::::leanonly (proof := "{α : Type} (P : DiscreteMeasure α) [Prob P] : cond P Set.univ = P") (new := "prob_univ, Set.mem_univ, div_one") (uses := "cond_apply, ite_eq_left, Set.mem_univ, prob_univ, div_one, ext, rw")
 :::en
 *Knowing nothing.* The event that always happens, all outcomes, `Set.univ`: conditioning on it changes
 nothing.
@@ -146,7 +146,7 @@ rw [cond_apply, ite_eq_left (Set.mem_univ a), prob_univ, div_one]
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [Fintype α] (μ : DiscreteMeasure α) (A : Set α) (h₀ : μ.prob A ≠ 0) (h₁ : μ.prob A ≠ ∞) : ∑ a, cond μ A a = 1") (new := "prob_fintype, ENNReal.sum_div, ENNReal.div_self") (uses := "cond_apply, ENNReal.sum_div, prob_fintype, ENNReal.div_self, rw, simp_rw")
+::::leanonly (proof := "{α : Type} [Fintype α] (P : DiscreteMeasure α) (A : Set α) (h₀ : P.prob A ≠ 0) (h₁ : P.prob A ≠ ∞) : ∑ a, cond P A a = 1") (new := "prob_fintype, ENNReal.sum_div, ENNReal.div_self") (uses := "cond_apply, ENNReal.sum_div, prob_fintype, ENNReal.div_self, rw, simp_rw")
 :::en
 *Again a distribution.* On a finite space `α`, conditioned on `A`, the masses add up to one again,
 when the mass of `A` is neither `0` nor `∞`.
@@ -160,14 +160,14 @@ wieder eins, wenn die Masse von `A` weder `0` noch `∞` ist.
 :::proofen
 `cond_apply` under the sum: `simp_rw`. The same denominator in every summand: `ENNReal.sum_div :
 (∑ i, f i) / a = ∑ i, f i / a`, from right to left. What is left over is the mass of `A` on a finite
-space, `prob_fintype : μ.prob A = ∑ a, if a ∈ A then μ a else 0`. Then `ENNReal.div_self (h₀ : a ≠ 0)
+space, `prob_fintype : P.prob A = ∑ a, if a ∈ A then P a else 0`. Then `ENNReal.div_self (h₀ : a ≠ 0)
 (h₁ : a ≠ ∞) : a / a = 1`.
 :::
 
 :::proofde
 `cond_apply` unter der Summe: `simp_rw`. Derselbe Nenner in jedem Summanden: `ENNReal.sum_div :
 (∑ i, f i) / a = ∑ i, f i / a`, von rechts nach links. Übrig bleibt die Masse von `A` auf einem
-endlichen Raum, `prob_fintype : μ.prob A = ∑ a, if a ∈ A then μ a else 0`. Dann `ENNReal.div_self
+endlichen Raum, `prob_fintype : P.prob A = ∑ a, if a ∈ A then P a else 0`. Dann `ENNReal.div_self
 (h₀ : a ≠ 0) (h₁ : a ≠ ∞) : a / a = 1`.
 :::
 :::solution
@@ -178,7 +178,7 @@ rw [← ENNReal.sum_div, ← prob_fintype, ENNReal.div_self h₀ h₁]
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} (μ : DiscreteMeasure α) (A : Set α) (a : α) (h : a ∈ A) (h₀ : μ.prob A ≠ 0) (h₁ : μ.prob A ≠ ∞) : cond μ A a * μ.prob A = μ a") (new := "ENNReal.div_mul_cancel") (uses := "cond_apply, ite_eq_left, ENNReal.div_mul_cancel, rw")
+::::leanonly (proof := "{α : Type} (P : DiscreteMeasure α) (A : Set α) (a : α) (h : a ∈ A) (h₀ : P.prob A ≠ 0) (h₁ : P.prob A ≠ ∞) : cond P A a * P.prob A = P a") (new := "ENNReal.div_mul_cancel") (uses := "cond_apply, ite_eq_left, ENNReal.div_mul_cancel, rw")
 :::en
 *The product rule.* For `a` in `A`: the mass of `a` is the mass of `a` given `A`, times the mass of
 `A`: $`P(\{a\}) = P(\{a\} \mid A) \, P(A)`.

@@ -2,7 +2,7 @@
 meant) in the context of its rules, the proof with the game's simp (simp only with the simp rules of
 the level's inventory), and which tactics and theorems of the proof are not in the level's inventory.
 
-    python3 -I tests/alt.py batch.json [bridge]     batch.json: [["03-DiscreteMeasure", 5, "rw [← mass_total μ, h, zero_add]"], …]
+    python3 -I tests/alt.py batch.json [bridge]     batch.json: [["03-DiscreteMeasure", 5, "rw [← mass_total P, h, zero_add]"], …]
 
 World names as the files of ProbGame/Worlds (01-Bool, 02-ENNReal, 03-DiscreteMeasure, …); levels counted from 1 as on the
 page. Needs the built site (_out/html-multi) and a bridge (see README). Prints one line per proof:

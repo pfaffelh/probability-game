@@ -12,20 +12,20 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-A second stage that depends on the first: `do let x ← μ; f x`. First the laws of `do`, then
+A second stage that depends on the first: `do let x ← P; f x`. First the laws of `do`, then
 experiments in stages: the mass at the end is a sum over the ways, $`p q + (1 - p) r` (total
 probability). In Lean the stages are `bind`:
 :::
 
 :::de
-Eine zweite Stufe, die von der ersten abhängt: `do let x ← μ; f x`. Zuerst die Gesetze von `do`, dann
+Eine zweite Stufe, die von der ersten abhängt: `do let x ← P; f x`. Zuerst die Gesetze von `do`, dann
 Experimente in Stufen: Die Masse am Ende ist eine Summe über die Wege, $`p q + (1 - p) r` (totale
 Wahrscheinlichkeit). In Lean sind die Stufen `bind`:
 :::
 
 ```
-def bind (μ : DiscreteMeasure α) (f : α → DiscreteMeasure β) : DiscreteMeasure β
--- (do let x ← μ; f x) b = ∑' a, μ a * f a b
+def bind (P : DiscreteMeasure α) (f : α → DiscreteMeasure β) : DiscreteMeasure β
+-- (do let x ← P; f x) b = ∑' a, P a * f a b
 ```
 ::::
 
@@ -163,7 +163,7 @@ cases b <;> simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) (f g : Bool → DiscreteMeasure Bool) : (do let y ← (do let x ← μ; f x); g y) = (do let x ← μ; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (lemma := "bind_assoc") (uses := "bind_apply, Fintype.sum_bool, ext, ring, simp, simp_rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) (f g : Bool → DiscreteMeasure Bool) : (do let y ← (do let x ← P; f x); g y) = (do let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (lemma := "bind_assoc") (uses := "bind_apply, Fintype.sum_bool, ext, ring, simp, simp_rw")
 :::en
 *A `do` block in a `do` block.* A two-stage experiment and then one stage more: that is one
 three-stage experiment.
@@ -201,7 +201,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) (f : Bool → Bool) (g : Bool → DiscreteMeasure Bool) : (do let x ← μ.map f; g x) = (do let x ← μ; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map_left") (uses := "map_eq_pure_bind, bind_assoc, pure_bind, bind_apply, Fintype.sum_bool, map_bool, bind_pure, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : DiscreteMeasure Bool) (f : Bool → Bool) (g : Bool → DiscreteMeasure Bool) : (do let x ← P.map f; g x) = (do let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map_left") (uses := "map_eq_pure_bind, bind_assoc, pure_bind, bind_apply, Fintype.sum_bool, map_bool, bind_pure, <;>, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "gap")
 :::en
 First move with `f`, then go on with `g`: in one draw, with what does `g` go on?
@@ -307,7 +307,7 @@ simp [mass_mul]
 :::
 ::::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) (g : Bool → DiscreteMeasure Bool) (f : Bool → Bool) : (do let x ← μ; g x).map f = (do let x ← μ; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (lemma := "map_bind") (uses := "map_eq_pure_bind, bind_assoc, map_bool, bind_apply, Fintype.sum_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : DiscreteMeasure Bool) (g : Bool → DiscreteMeasure Bool) (f : Bool → Bool) : (do let x ← P; g x).map f = (do let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (lemma := "map_bind") (uses := "map_eq_pure_bind, bind_assoc, map_bool, bind_apply, Fintype.sum_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "gap")
 :::en
 A move after the whole draw: where can it go inside?
@@ -396,7 +396,7 @@ simp_rw [map_bind, map_pure]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (ν : DiscreteMeasure Bool) : (do let _ ← coin p; ν) = ⟦ν ‖ ν, coin p, pure true⟧") (lemma := "coin_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, coin_total, one_mul, mass_total, coin_true, coin_false, mul_one, ext, rw, simp")
+:::::leanonly (proof := "(p : I) (Q : DiscreteMeasure Bool) : (do let _ ← coin p; Q) = ⟦Q ‖ Q, coin p, pure true⟧") (lemma := "coin_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, coin_total, one_mul, mass_total, coin_true, coin_false, mul_one, ext, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 The outcome of the coin is not used (`_`): what is left?
@@ -416,14 +416,14 @@ Das Ergebnis der Münze wird nicht benutzt (`_`): Was bleibt?
 :::
 
 :::proofen
-At every `b`, both ways go on with the same `ν b`. `ring` cannot use that $`p` and $`1 - p` add up
-to one; so take `ν b` out yourself, with `add_mul : (a + b) * c = a * c + b * c`,
+At every `b`, both ways go on with the same `Q b`. `ring` cannot use that $`p` and $`1 - p` add up
+to one; so take `Q b` out yourself, with `add_mul : (a + b) * c = a * c + b * c`,
 backwards. It is unlocked as `coin_unused`.
 :::
 
 :::proofde
-Bei jedem `b` machen beide Wege mit demselben `ν b` weiter. `ring` kann nicht benutzen, dass sich
-$`p` und $`1 - p` zu eins addieren; zieh `ν b` also selbst heraus, mit der Regel
+Bei jedem `b` machen beide Wege mit demselben `Q b` weiter. `ring` kann nicht benutzen, dass sich
+$`p` und $`1 - p` zu eins addieren; zieh `Q b` also selbst heraus, mit der Regel
 `add_mul : (a + b) * c = a * c + b * c`, rückwärts. Es wird als `coin_unused` freigeschaltet.
 :::
 :::solution
@@ -944,23 +944,23 @@ simp
 :::
 :::::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] : (do let x ← μ; let y ← pure (!x); pure (!y)) = μ") (uses := "pure_bind, Bool.not_not, bind_pure, map_eq_pure_bind, map_id, rw, simp_rw, -simp")
+:::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] : (do let x ← P; let y ← pure (!x); pure (!y)) = P") (uses := "pure_bind, Bool.not_not, bind_pure, map_eq_pure_bind, map_id, rw, simp_rw, -simp")
 ::::hint (anchor := "item:simp_rw")
 :::en
-`rw` does not rewrite under `let x ← μ`, where `x` is a bound name; `simp_rw` does.
+`rw` does not rewrite under `let x ← P`, where `x` is a bound name; `simp_rw` does.
 :::
 
 :::de
-`rw` schreibt nicht unter `let x ← μ` um, wo `x` ein gebundener Name ist; `simp_rw` schon.
+`rw` schreibt nicht unter `let x ← P` um, wo `x` ein gebundener Name ist; `simp_rw` schon.
 :::
 ::::
 
 :::en
-*Flip back, from any start.* The chain of the last board, for every start: whatever the start `μ`, after two flips the distribution is `μ` again.
+*Flip back, from any start.* The chain of the last board, for every start: whatever the start `P`, after two flips the distribution is `P` again.
 :::
 
 :::de
-*Zurückdrehen, von jedem Start.* Die Kette des letzten Spielfelds, für jeden Start: Was auch immer der Start `μ` ist, nach zweimal Umdrehen ist die Verteilung wieder `μ`.
+*Zurückdrehen, von jedem Start.* Die Kette des letzten Spielfelds, für jeden Start: Was auch immer der Start `P` ist, nach zweimal Umdrehen ist die Verteilung wieder `P`.
 :::
 
 :::proofen
@@ -1169,21 +1169,21 @@ rw [bind_true, Bool.cond_true, Bool.cond_false, ← add_mul, coin_total, one_mul
 :::
 ::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (q : I) : (do let x ← μ; bif x then coin q else coin q) = coin q") (uses := "bool_ext, bind_true, add_mul, mass_total, eq_coin, Bool.cond_self, Bool.cond_true, Bool.cond_false, one_mul, coin_total, mul_one, apply, rw, simp, simp_rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (q : I) : (do let x ← P; bif x then coin q else coin q) = coin q") (uses := "bool_ext, bind_true, add_mul, mass_total, eq_coin, Bool.cond_self, Bool.cond_true, Bool.cond_false, one_mul, coin_total, mul_one, apply, rw, simp, simp_rw")
 :::en
-*Forgetting, from any start.* If the next step does not depend on where the chain is (`q = r`), one step is enough to forget the start: whatever `μ` was, after the step it is `coin q`.
+*Forgetting, from any start.* If the next step does not depend on where the chain is (`q = r`), one step is enough to forget the start: whatever `P` was, after the step it is `coin q`.
 :::
 
 :::de
-*Vergessen, von jedem Start.* Hängt der nächste Schritt nicht davon ab, wo die Kette ist (`q = r`), genügt ein Schritt, um den Start zu vergessen: Was auch immer `μ` war, nach dem Schritt ist es `coin q`.
+*Vergessen, von jedem Start.* Hängt der nächste Schritt nicht davon ab, wo die Kette ist (`q = r`), genügt ein Schritt, um den Start zu vergessen: Was auch immer `P` war, nach dem Schritt ist es `coin q`.
 :::
 
 :::proofen
-Not only for a coin: whatever `μ` is, both ways lead to `coin q`, and the masses of `μ` add up to `1` (`mass_total`).
+Not only for a coin: whatever `P` is, both ways lead to `coin q`, and the masses of `P` add up to `1` (`mass_total`).
 :::
 
 :::proofde
-Nicht nur für eine Münze: Was auch immer `μ` ist, beide Wege führen zu `coin q`, und die Massen von `μ` ergeben zusammen `1` (`mass_total`).
+Nicht nur für eine Münze: Was auch immer `P` ist, beide Wege führen zu `coin q`, und die Massen von `P` ergeben zusammen `1` (`mass_total`).
 :::
 :::solution
 ```

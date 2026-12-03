@@ -182,7 +182,7 @@ rfl
 :::
 :::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure ℕ) (k : ℕ) : (do let Y ← μ; pure (1 + Y)) (k + 1) + (do let Y ← μ; pure (1 + Y)) 0 = μ k") (new := "shift_succ, shift_zero") (group := "chance.count") (uses := "shift_succ, shift_zero, add_zero, zero_add, rw, simp")
+::::leanonly (proof := "(P : DiscreteMeasure ℕ) (k : ℕ) : (do let Y ← P; pure (1 + Y)) (k + 1) + (do let Y ← P; pure (1 + Y)) 0 = P k") (new := "shift_succ, shift_zero") (group := "chance.count") (uses := "shift_succ, shift_zero, add_zero, zero_add, rw, simp")
 :::en
 *One more.* Adding one to every outcome shifts the bars one place to the right: the mass at `k + 1` is the old mass at `k`, and at `0` there is nothing.
 :::
@@ -192,11 +192,11 @@ rfl
 :::
 
 :::proofen
-`shift_succ : (do let Y ← μ; pure (1 + Y)) (k + 1) = μ k` and `shift_zero : (do let Y ← μ; pure (1 + Y)) 0 = 0`. After this level both carry the mark *simp*.
+`shift_succ : (do let Y ← P; pure (1 + Y)) (k + 1) = P k` and `shift_zero : (do let Y ← P; pure (1 + Y)) 0 = 0`. After this level both carry the mark *simp*.
 :::
 
 :::proofde
-`shift_succ : (do let Y ← μ; pure (1 + Y)) (k + 1) = μ k` und `shift_zero : (do let Y ← μ; pure (1 + Y)) 0 = 0`. Nach diesem Level tragen beide die Marke *simp*.
+`shift_succ : (do let Y ← P; pure (1 + Y)) (k + 1) = P k` und `shift_zero : (do let Y ← P; pure (1 + Y)) 0 = 0`. Nach diesem Level tragen beide die Marke *simp*.
 :::
 :::solution
 ```

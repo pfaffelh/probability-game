@@ -32,7 +32,7 @@ equal when all rows agree.
 
 **Path.** One input, read off (`rfl`). Rewriting with what is already proved (`rw`). One input,
 both cases (`cases`). The `bif` rules. The truth tables of `&&` and `||` as rules (`Bool.true_and`,
-`Bool.false_and`, `Bool.true_or`, `Bool.false_or`). Tests (`==`): `beq_self_eq_true`, `beq_true`, `Bool.true_beq`, `Bool.false_beq`, for the point tests of `map_apply` in DiscreteMeasure. The sum over `Bool`: `Fintype.sum_bool`, for the masses later (DiscreteMeasure 1 takes `prob_iff`, the finite form of `Prob μ`). Three times `f` (`Bool.apply_apply_apply`, with `revert`; `decide` comes with the tables of `&&` and `||`), and a quiz: which statements hold for every `f` (`revert f b; decide`); a test `f true` is `true` or `false` (`cases f true`). A quiz on `cases x <;> rfl`. Two inputs, four
+`Bool.false_and`, `Bool.true_or`, `Bool.false_or`). Tests (`==`): `beq_self_eq_true`, `beq_true`, `Bool.true_beq`, `Bool.false_beq`, for the point tests of `map_apply` in DiscreteMeasure. The sum over `Bool`: `Fintype.sum_bool`, for the masses later (DiscreteMeasure 1 takes `prob_iff`, the finite form of `Prob P`). Three times `f` (`Bool.apply_apply_apply`, with `revert`; `decide` comes with the tables of `&&` and `||`), and a quiz: which statements hold for every `f` (`revert f b; decide`); a test `f true` is `true` or `false` (`cases f true`). A quiz on `cases x <;> rfl`. Two inputs, four
 cases: De Morgan (`Bool.not_and`), then `or` from `and` (`or_eq`, also from De Morgan). Boss: xor
 from `and`, `or`, `not`, with its table. Lemma levels whose lemma goes into simp later show
 `@[simp] theorem`; Bool 2 says what it means.
@@ -59,28 +59,28 @@ condition goes into `rw` without its argument, the condition comes as a goal of 
 
 ## 3. DiscreteMeasure (20 levels)
 
-**Goal.** A distribution on `Bool`, any `μ : DiscreteMeasure Bool` with `[Prob μ]`, is two masses that
-add up to 1 (`prob_bool : Prob μ ↔ μ true + μ false = 1`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
+**Goal.** A distribution on `Bool`, any `P : DiscreteMeasure Bool` with `[Prob P]`, is two masses that
+add up to 1 (`prob_bool : Prob P ↔ P true + P false = 1`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
 coin in this world: the only concrete distribution is the sure one, `pure b`.
 
 **Tactics.** `rw` in chains (practised here), `exact` and `apply` (from ENNReal), `ext`, `simp_rw`.
 
-**Path.** What a distribution is (`prob_iff : Prob μ ↔ ∑ a, μ a = 1`, given, the one statement about `Prob`; on `Bool` the player proves `prob_bool`), then the whole mass (`mass_total`, from `[h : Prob μ]` by `rw [prob_bool] at h`), then a quiz on `exact mass_total _`: tips at `DiscreteMeasure` and `[Prob μ]`
+**Path.** What a distribution is (`prob_iff : Prob P ↔ ∑ a, P a = 1`, given, the one statement about `Prob`; on `Bool` the player proves `prob_bool`), then the whole mass (`mass_total`, from `[h : Prob P]` by `rw [prob_bool] at h`), then a quiz on `exact mass_total _`: tips at `DiscreteMeasure` and `[Prob P]`
 (`:::hint (anchor := "word:…")`, at that word of the statement); nothing at `true`, all at `false` (`zero_add`). At most one, with a theorem with its
-argument (`rw [← mass_total μ]`); finite. The rest of the mass (`mass_not`). One bar is enough (`bool_ext`). The sure distribution `pure b` (`pure_true`, `pure_false`), and it is a distribution (`prob_pure`). Where
-the mass goes: on a board of its own (`board := "maps"`, game.js `Fill`, drawn as a circuit), `μ`
+argument (`rw [← mass_total P]`); finite. The rest of the mass (`mass_not`). One bar is enough (`bool_ext`). The sure distribution `pure b` (`pure_true`, `pure_false`), and it is a distribution (`prob_pure`). Where
+the mass goes: on a board of its own (`board := "maps"`, game.js `Fill`, drawn as a circuit), `P`
 wired into the four maps `Bool → Bool` (their pictures, as in bind), the player fills in the mass at
-true of each output by the choice μ true, μ false, 1, 0 (the one at false follows); in Lean
+true of each output by the choice P true, P false, 1, 0 (the one at false follows); in Lean
 `map_apply`, then `map_true`. A quiz: where does `rw` fail (under `fun`)? After the answer it says why
 (`:::hint (anchor := "solved")`). Flipped twice with `simp_rw`. A move is a distribution (`prob_map`,
 `cases f true <;> cases f false`, four goals, `simp_rw`), then `map_id` (by `bool_ext`, one line).
-`map_not_true : (μ.map not) true = μ false`, `map_pure`, `cond_add_cond` (two masses behind one test).
+`map_not_true : (P.map not) true = P false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
 ## 4. [0, 1] (Unit-Interval, 6 levels; side world, leads to Coins)
 
 **Goal.** The world stays in `ℝ≥0∞`: the rules of the world ℝ≥0∞, now for masses of `I`, as
-DiscreteMeasure had them for `μ b`. No `ℝ`, no `ENNReal.ofReal`, no subtypes. Given (cards "Given"):
+DiscreteMeasure had them for `P b`. No `ℝ`, no `ENNReal.ofReal`, no subtypes. Given (cards "Given"):
 `mass_I_le_one : ↑p ≤ 1`, `mass_symm : ↑(σ p) = 1 - ↑p`, `symm_twice`. Levels: masses of products,
 `0`, `1` and powers (`push_cast`); `mass_finite` (`ne_top_of_le_one`);
 `eq_symm_of_add` (`ENNReal.add_sub_cancel_right`); `mass_mul_div` (`mass_ne_zero`); the boss in two
@@ -153,11 +153,11 @@ a coin that never shows `true` (`binom_never`). The coin at the other end (`bino
 
 ## 8. Conditioning (8 levels; on sets and finite spaces)
 
-**Goal.** `cond μ A`, `μ` conditioned on an event `A : Set α`: `(if a ∈ A then μ a else 0) / μ.prob A`,
-with `μ.prob A = ∑' a, if a ∈ A then μ a else 0` (`prob_def`; on a `Fintype` a finite sum,
+**Goal.** `cond P A`, `P` conditioned on an event `A : Set α`: `(if a ∈ A then P a else 0) / P.prob A`,
+with `P.prob A = ∑' a, if a ∈ A then P a else 0` (`prob_def`; on a `Fintype` a finite sum,
 `prob_fintype`). Boss: Bayes on the two-stage tree.
 
-**Path.** The definition (`cond_apply`); outside the event (`ite_eq_right`); `cond μ univ = μ`
+**Path.** The definition (`cond_apply`); outside the event (`ite_eq_right`); `cond P univ = P`
 (`prob_univ`); again a distribution on a finite space (`ENNReal.sum_div`, `ENNReal.div_self`); the
 product rule; the tree, `(tree p q r).prob {z | z.2 = true}` as four summands (`Fintype.sum_prod_type`,
 `simp` decides membership); von Neumann on `{z | z.1 ≠ z.2}`; Bayes. The game's simp knows
@@ -276,7 +276,7 @@ A new tactic with a tip of its own shows only that tip, not the card of the tact
 
 **One step more.** This is a learning game: one step more is good. A rule given only for
 convenience is better shown as what it means, with the handy form proved by the player as a lemma
-(`map_apply` as the image measure, `∑ a with f a = b, μ a`; `map_bool`, written out on `Bool`, is
+(`map_apply` as the image measure, `∑ a with f a = b, P a`; `map_bool`, written out on `Bool`, is
 yours). Where `rfl` would skip the rewriting to be learnt, the level takes it away (`-rfl` in `uses`).
 
 **Proved before used.** As far as possible, a rule is proved by the player before it is in the

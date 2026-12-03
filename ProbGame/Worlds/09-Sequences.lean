@@ -22,8 +22,8 @@ $`n` Würfe als Liste. Ihre Masse hängt nur davon ab, wie viele `true` und `fal
 :::
 
 ```
-def iidSequence (n : ℕ) (μ : DiscreteMeasure α) : DiscreteMeasure (List α) :=
-  sequence (List.replicate n μ)
+def iidSequence (n : ℕ) (P : DiscreteMeasure α) : DiscreteMeasure (List α) :=
+  sequence (List.replicate n P)
 ```
 ::::
 
@@ -47,39 +47,39 @@ $`n` Münzen nacheinander werfen ergibt eine Liste von $`n` Ergebnissen: `iidSeq
 ::::
 
 :::en
-*One throw, as a list.* `iidSequence n μ` draws $`n` times from `μ`, independently, and gives the list of the outcomes: a distribution on lists.
+*One throw, as a list.* `iidSequence n P` draws $`n` times from `P`, independently, and gives the list of the outcomes: a distribution on lists.
 :::
 
 :::de
-*Ein Wurf, als Liste.* `iidSequence n μ` zieht $`n`-mal aus `μ`, unabhängig, und gibt die Liste der Ergebnisse: eine Verteilung auf Listen.
+*Ein Wurf, als Liste.* `iidSequence n P` zieht $`n`-mal aus `P`, unabhängig, und gibt die Liste der Ergebnisse: eine Verteilung auf Listen.
 :::
 
 :::proofen
 The definition:
 
 ```
-def iidSequence (n : ℕ) (μ : DiscreteMeasure α) : DiscreteMeasure (List α) :=
-  sequence (List.replicate n μ)
+def iidSequence (n : ℕ) (P : DiscreteMeasure α) : DiscreteMeasure (List α) :=
+  sequence (List.replicate n P)
 ```
 
-(`sequence [μ₁, …, μₙ]` draws from each `μᵢ`, one after the other, independently, and gives the
+(`sequence [P₁, …, Pₙ]` draws from each `Pᵢ`, one after the other, independently, and gives the
 list of the outcomes.)
 
-For the game two rules: `seq_zero : iidSequence 0 μ = pure []` and `seq_succ : iidSequence (n + 1) μ = do let y ← μ; let l ← iidSequence n μ; pure (y :: l)` (`y :: l` is the list `l` with `y` in front; `[y]` is `y :: []`).
+For the game two rules: `seq_zero : iidSequence 0 P = pure []` and `seq_succ : iidSequence (n + 1) P = do let y ← P; let l ← iidSequence n P; pure (y :: l)` (`y :: l` is the list `l` with `y` in front; `[y]` is `y :: []`).
 :::
 
 :::proofde
 Die Definition:
 
 ```
-def iidSequence (n : ℕ) (μ : DiscreteMeasure α) : DiscreteMeasure (List α) :=
-  sequence (List.replicate n μ)
+def iidSequence (n : ℕ) (P : DiscreteMeasure α) : DiscreteMeasure (List α) :=
+  sequence (List.replicate n P)
 ```
 
-(`sequence [μ₁, …, μₙ]` zieht aus jedem `μᵢ`, eins nach dem anderen, unabhängig, und gibt die
+(`sequence [P₁, …, Pₙ]` zieht aus jedem `Pᵢ`, eins nach dem anderen, unabhängig, und gibt die
 Liste der Ergebnisse.)
 
-Fürs Spiel zwei Regeln: `seq_zero : iidSequence 0 μ = pure []` und `seq_succ : iidSequence (n + 1) μ = do let y ← μ; let l ← iidSequence n μ; pure (y :: l)` (`y :: l` ist die Liste `l` mit `y` vorne; `[y]` ist `y :: []`).
+Fürs Spiel zwei Regeln: `seq_zero : iidSequence 0 P = pure []` und `seq_succ : iidSequence (n + 1) P = do let y ← P; let l ← iidSequence n P; pure (y :: l)` (`y :: l` ist die Liste `l` mit `y` vorne; `[y]` ist `y :: []`).
 :::
 :::solution
 ```
@@ -116,11 +116,11 @@ simp [seq_succ, seq_zero]
 :::
 
 :::proofen
-`seq_succ_apply : iidSequence (n + 1) μ (a :: l) = μ a * iidSequence n μ l` and `seq_zero_nil : iidSequence 0 μ [] = 1` (`[true, false]` is `true :: false :: []`).
+`seq_succ_apply : iidSequence (n + 1) P (a :: l) = P a * iidSequence n P l` and `seq_zero_nil : iidSequence 0 P [] = 1` (`[true, false]` is `true :: false :: []`).
 :::
 
 :::proofde
-`seq_succ_apply : iidSequence (n + 1) μ (a :: l) = μ a * iidSequence n μ l` und `seq_zero_nil : iidSequence 0 μ [] = 1` (`[true, false]` ist `true :: false :: []`).
+`seq_succ_apply : iidSequence (n + 1) P (a :: l) = P a * iidSequence n P l` und `seq_zero_nil : iidSequence 0 P [] = 1` (`[true, false]` ist `true :: false :: []`).
 :::
 :::solution
 ```

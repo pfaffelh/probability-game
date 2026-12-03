@@ -134,7 +134,7 @@ rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 its condition.
 
 *Given.* Three facts about `I` come with the game: `mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1`,
-`mass_symm p : (↑(σ p) : ℝ≥0∞) = 1 - ↑p` and `symm_twice : σ (σ p) = p`. For `μ b` you had the
+`mass_symm p : (↑(σ p) : ℝ≥0∞) = 1 - ↑p` and `symm_twice : σ (σ p) = p`. For `P b` you had the
 same in *DiscreteMeasure*: `mass_le_one` and `mass_not`.
 :::
 
@@ -143,7 +143,7 @@ same in *DiscreteMeasure*: `mass_le_one` and `mass_not`.
 aus *ℝ≥0∞*, mit seiner Bedingung.
 
 *Gegeben.* Drei Tatsachen über `I` bringt das Spiel mit: `mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1`,
-`mass_symm p : (↑(σ p) : ℝ≥0∞) = 1 - ↑p` und `symm_twice : σ (σ p) = p`. Für `μ b` hattest du
+`mass_symm p : (↑(σ p) : ℝ≥0∞) = 1 - ↑p` und `symm_twice : σ (σ p) = p`. Für `P b` hattest du
 dasselbe in *DiscreteMeasure*: `mass_le_one` und `mass_not`.
 :::
 
