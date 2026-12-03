@@ -48,7 +48,7 @@ zu ihrem Bild. Diese Welt beweist, was für jedes solche `μ` gilt, und hat ein 
 die sichere Verteilung `pure b`. Die Münzen kommen in der nächsten Welt.
 :::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] : μ true + μ false = 1") (lemma := "mass_total") (new := "Prob.total'") (uses := "Prob.total', Fintype.sum_bool, rw")
+:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] : μ true + μ false = 1") (lemma := "mass_total") (new := "Prob.total") (uses := "Prob.total, Fintype.sum_bool, rw")
 :::en
 *The whole mass.* `[Prob μ]` says: `μ` is a distribution, its masses add up to one. On `Bool` there
 are two of them.
@@ -73,11 +73,11 @@ Punkt, `μ true` und `μ false`.
 
 ::::hint (anchor := "word:[Prob μ]")
 :::en
-`[Prob μ]` is an assumption about `μ`: its masses add up to one, `Prob.total' μ : ∑ a, μ a = 1`.
+`[Prob μ]` is an assumption about `μ`: its masses add up to one, `Prob.total μ : ∑ a, μ a = 1`.
 :::
 
 :::de
-`[Prob μ]` ist eine Annahme über `μ`: Seine Massen ergeben zusammen eins, `Prob.total' μ : ∑ a, μ a = 1`.
+`[Prob μ]` ist eine Annahme über `μ`: Seine Massen ergeben zusammen eins, `Prob.total μ : ∑ a, μ a = 1`.
 :::
 ::::
 
@@ -92,10 +92,8 @@ structure DiscreteMeasure (α : Type) where
 `ℝ≥0∞` (in Lean `ENNReal`) are the numbers from 0 to ∞, ∞ included: a mass is never negative.
 (`μ x` is `μ.weight x`.)
 
-`Prob.total' μ : ∑ a, μ a = 1` is a sum over all points; read from right to left, it makes the `1` of
+`Prob.total μ : ∑ a, μ a = 1` is a sum over all points; read from right to left, it makes the `1` of
 the goal this sum. `Fintype.sum_bool` (from *Bool*) writes a sum over `Bool` as its two terms.
-(`[Prob μ]` itself speaks of `∑'`, a sum that may be infinite, `Prob.total μ : ∑' a, μ a = 1`; on a
-finite space such as `Bool` it is the finite sum `∑`.)
 :::
 
 :::proofde
@@ -109,19 +107,18 @@ structure DiscreteMeasure (α : Type) where
 `ℝ≥0∞` (in Lean `ENNReal`) sind die Zahlen von 0 bis ∞, ∞ eingeschlossen: Eine Masse ist nie negativ.
 (`μ x` ist `μ.weight x`.)
 
-`Prob.total' μ : ∑ a, μ a = 1` ist eine Summe über alle Punkte; von rechts nach links gelesen macht
+`Prob.total μ : ∑ a, μ a = 1` ist eine Summe über alle Punkte; von rechts nach links gelesen macht
 sie die `1` des Ziels zu dieser Summe. `Fintype.sum_bool` (aus *Bool*) schreibt eine Summe über `Bool`
-als ihre zwei Summanden. (`[Prob μ]` selbst spricht von `∑'`, einer Summe, die unendlich sein darf,
-`Prob.total μ : ∑' a, μ a = 1`; auf einem endlichen Raum wie `Bool` ist sie die endliche Summe `∑`.)
+als ihre zwei Summanden.
 :::
 :::solution
 ```
-rw [← Prob.total' μ, Fintype.sum_bool]
+rw [← Prob.total μ, Fintype.sum_bool]
 ```
 :::
 :::solution
 ```
-rw [← Prob.total' μ]
+rw [← Prob.total μ]
 rw [Fintype.sum_bool]
 ```
 :::
@@ -144,7 +141,7 @@ Verteilungen, `[Prob …]` gilt für sie.
 ::::
 :::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (h : μ true = 0) : μ false = ⟦1 ‖ 0, 1⟧") (uses := "mass_total, zero_add, coin_total, add_zero, mul_zero, rw")
+::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (h : μ true = 0) : μ false = ⟦1 ‖ 0, 1⟧") (uses := "mass_total, zero_add, add_zero, mul_zero, rw")
 :::hint (anchor := "none")
 :::
 
@@ -179,7 +176,7 @@ rw [← zero_add (μ false), ← h, mass_total]
 :::
 ::::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, coin_total, add_assoc, <;>, cases, exact, rw")
+:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, add_assoc, <;>, cases, exact, rw")
 :::en
 *At most one.* Each mass is a part of the whole mass, so at most one.
 :::
@@ -266,7 +263,7 @@ apply mass_le_one
 :::
 :::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b = ⟦1 - μ (!b) ‖ 1 - μ (!b), μ (!b) - 1, 1 - μ b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, coin_total, add_assoc, cases, exact, rw")
+::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b = ⟦1 - μ (!b) ‖ 1 - μ (!b), μ (!b) - 1, 1 - μ b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, add_assoc, cases, exact, rw")
 :::en
 *The rest of the mass.* Now in Lean only: a statement about *every* distribution on `Bool`, which no
 board can show. What is not at `b` lies at `!b`.

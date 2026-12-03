@@ -105,13 +105,13 @@ theorem pure_true (b : Bool) : (pure b : DiscreteMeasure Bool) true = bif b then
 theorem pure_false (b : Bool) : (pure b : DiscreteMeasure Bool) false = bif b then 0 else 1 := by
   rw [pure_apply]; cases b <;> rfl
 
-/-- What `Prob μ` says: the masses of `μ`, summed over all points, give one. -/
-theorem Prob.total {α : Type} (μ : DiscreteMeasure α) [h : Prob μ] : ∑' a, μ a = 1 :=
+/-- What `Prob μ` says, as a sum that may be infinite (`∑'`); not in the game. -/
+theorem Prob.tsum_eq {α : Type} (μ : DiscreteMeasure α) [h : Prob μ] : ∑' a, μ a = 1 :=
   h.hasSum.tsum_eq
 
-/-- The same on a finite space: there the sum over all points is a finite sum, `∑`. -/
-theorem Prob.total' {α : Type} [Fintype α] (μ : DiscreteMeasure α) [Prob μ] : ∑ a, μ a = 1 := by
-  have h := Prob.total μ
+/-- What `Prob μ` says on a finite space: the masses of `μ`, summed over all points, give one. -/
+theorem Prob.total {α : Type} [Fintype α] (μ : DiscreteMeasure α) [Prob μ] : ∑ a, μ a = 1 := by
+  have h := Prob.tsum_eq μ
   rw [tsum_fintype] at h; exact h
 
 /-- The total mass of a distribution on `Bool` is one. -/
@@ -731,7 +731,7 @@ theorem prob_fintype {α : Type} [Fintype α] (μ : DiscreteMeasure α) (A : Set
 
 /-- The whole space has the whole mass. -/
 theorem prob_univ {α : Type} (μ : DiscreteMeasure α) [Prob μ] : μ.prob Set.univ = 1 := by
-  rw [prob_def]; simp only [Set.mem_univ, ite_true]; exact Prob.total μ
+  rw [prob_def]; simp only [Set.mem_univ, ite_true]; exact Prob.tsum_eq μ
 
 open Classical in
 /-- `μ` conditioned on the event `A`: the mass on `A`, divided by the mass of `A`. -/

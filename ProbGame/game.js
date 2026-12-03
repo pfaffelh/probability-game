@@ -757,7 +757,7 @@
       localStorage.setItem('pg:moved:2026-11-29ap', '1')
     }
   } catch {}
-  // (since 2026-11-29: Bool 12, the sum ∑' over Bool (tsum_bool), is gone: DiscreteMeasure 1 takes Prob.total', a ∑)
+  // (since 2026-11-29: Bool 12, the sum ∑' over Bool (tsum_bool), is gone: DiscreteMeasure 1 takes Prob.total, a ∑)
   try {
     if (!localStorage.getItem('pg:moved:2026-11-29aq')) {
       const re = /^pg:(\/[^/]+\/)Circuits\/:(\d+)((?::.*)?)$/
@@ -2817,7 +2817,7 @@
   function hoverHide() { HOVER?.remove(); HOVER = null }
   // LEAN_SIGS begin (written by tests/sigs.py)
   const LEAN_SIGS = {
-    "Prob.total": "theorem Prob.total {α : Type} (μ : DiscreteMeasure α) [h : Prob μ] : ∑' (a : α), μ a = 1",
+    "Prob.total": "theorem Prob.total {α : Type} [Fintype α] (μ : DiscreteMeasure α) [Prob μ] : ∑ a, μ a = 1",
     "tsum_bool": "theorem tsum_bool {α : Type u_1} [AddCommMonoid α] [TopologicalSpace α] (f : Bool → α) : ∑' (i : Bool), f i = f false + f true",
     "tsum_fintype": "theorem tsum_fintype {α : Type u_1} {β : Type u_2} [AddCommMonoid α] [TopologicalSpace α] {L : SummationFilter β} [L.LeAtTop] [Fintype β] (f : β → α) : ∑'[L] (b : β), f b = ∑ b, f b",
     "mass_total": "theorem mass_total (μ : DiscreteMeasure Bool) [hμ : Prob μ] : μ true + μ false = 1",
@@ -3037,7 +3037,6 @@
     "geom_zero": "theorem geom_zero (p : I) : (geom p) 0 = (↑p : ℝ≥0∞)",
     "geom_succ": "theorem geom_succ (p : I) (k : ℕ) : (geom p) (k + 1) = (↑(σ p) : ℝ≥0∞) * (geom p) k",
     "geom_first": "theorem geom_first (p : I) : geom p = do let x ← coin p; bif x then pure 0 else do let Y ← geom p; pure (1 + Y)",
-    "Prob.total'": "theorem Prob.total' {α : Type} [Fintype α] (μ : DiscreteMeasure α) [Prob μ] : ∑ a, μ a = 1",
     "binom_succ'": "theorem binom_succ' (p : I) (n : ℕ) : (do let X ← binom p n; let Y ← coin p; pure (X + Y.toNat)) = binom p (n + 1)",
     "Nat.choose_succ_succ'": "theorem Nat.choose_succ_succ' (n k : ℕ) : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)",
     "coin_bind_binom'": "theorem coin_bind_binom' {β : Type} (p q : I) (f : ℕ → DiscreteMeasure β) : (do let C ← coin p; let U ← binom q C.toNat; f U) = do let B ← coin (p * q); f B.toNat",
@@ -3091,8 +3090,7 @@
     { name: "induction'", kind: 'tactic', insert: "induction' n with n ih", sig: "induction' n with n ih",
       en: 'Induction on the natural number n: first the goal for 0, then the goal for n + 1, with the hypothesis ih for n.',
       de: 'Induktion nach der natürlichen Zahl n: zuerst das Ziel für 0, dann das Ziel für n + 1, mit der Annahme ih für n.' },
-    { name: 'Prob.total', kind: 'rule', measure: true, sig: 'Prob.total μ : ∑\' a, μ a = 1', en: 'What [Prob μ] says: the masses of μ, summed over all points (∑\'), give one.', de: 'Was [Prob μ] sagt: Die Massen von μ, über alle Punkte summiert (∑\'), ergeben eins.' },
-    { name: "Prob.total'", kind: 'rule', measure: true, sig: 'Prob.total\' μ : ∑ a, μ a = 1', en: 'What [Prob μ] says, on a finite space (Bool, Fin n): the masses of μ, summed over all points (∑), give one.', de: 'Was [Prob μ] sagt, auf einem endlichen Raum (Bool, Fin n): Die Massen von μ, über alle Punkte summiert (∑), ergeben eins.' },
+    { name: 'Prob.total', kind: 'rule', measure: true, sig: 'Prob.total μ : ∑ a, μ a = 1', en: 'What [Prob μ] says, on a finite space (Bool, Fin n): the masses of μ, summed over all points (∑), give one.', de: 'Was [Prob μ] sagt, auf einem endlichen Raum (Bool, Fin n): Die Massen von μ, über alle Punkte summiert (∑), ergeben eins.' },
     { name: 'tsum_bool', kind: 'rule', sig: '∑\' b, f b = f false + f true', en: 'A sum over Bool: its two terms (false first).', de: 'Eine Summe über Bool: ihre zwei Summanden (false zuerst).' },
     { name: 'tsum_fintype', kind: 'rule', sig: '∑\' a, f a = ∑ a, f a', en: 'Over a finite type (as Bool), the sum over all points is a finite sum.', de: 'Über einem endlichen Typ (wie Bool) ist die Summe über alle Punkte eine endliche Summe.' },
     { name: 'mass_total', kind: 'lemma', measure: true, sig: 'mass_total μ [Prob μ] : μ true + μ false = 1', en: 'Proved by you in DiscreteMeasure: a distribution on Bool has total mass one.', de: 'Von dir bewiesen in „DiscreteMeasure“: Eine Verteilung auf Bool hat die Gesamtmasse eins.' },
