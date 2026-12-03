@@ -4348,7 +4348,12 @@
       overlay.classList.toggle('pg-tip-overlay-full', !!steps[i].full)
       if (steps[i].full) {
         strip.remove(); if (card.parentNode !== overlay) overlay.append(card)
-        card.classList.remove('pg-tip-in-strip'); card.style.left = card.style.top = card.style.maxHeight = card.style.maxWidth = ''
+        card.classList.remove('pg-tip-in-strip'); card.style.maxHeight = card.style.maxWidth = ''
+        // (it covers the stage below its title and dots: the header, the map of the worlds and the dots of
+        // the levels stay visible, to go elsewhere)
+        const st = stage?.getBoundingClientRect(), head = stage?.querySelector(':scope > .pg-stage-top')?.getBoundingClientRect()
+        card.style.left = st ? `${Math.max(0, st.left - 8)}px` : ''
+        card.style.top = head ? `${Math.max(0, head.bottom + 4)}px` : ''
         spot.hidden = tail.hidden = true
         return
       }
