@@ -1082,7 +1082,7 @@ exact h
 :::
 ::::
 
-::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, eq_coin, mul_add, add_symm_eq_one, mul_one, apply, rw, simp")
+::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_coin, one_mul, apply, rw, simp")
 :::en
 *A balance that stays.* The same question, the hypothesis now a balance: what flows from `false` to
 `true`, $`(1 - p) r`, is what flows back, $`p (1 - q)`. Then `coin p` stays.

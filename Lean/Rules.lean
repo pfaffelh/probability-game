@@ -110,9 +110,35 @@ theorem Prob.tsum_eq {α : Type} (μ : DiscreteMeasure α) [h : Prob μ] : ∑' 
   h.hasSum.tsum_eq
 
 /-- What `Prob μ` says on a finite space: the masses of `μ`, summed over all points, give one. -/
-theorem Prob.total {α : Type} [Fintype α] (μ : DiscreteMeasure α) [Prob μ] : ∑ a, μ a = 1 := by
-  have h := Prob.tsum_eq μ
-  rw [tsum_fintype] at h; exact h
+theorem prob_iff {α : Type} [Fintype α] (μ : DiscreteMeasure α) : Prob μ ↔ ∑ a, μ a = 1 := by
+  constructor
+  · intro h
+    have h' := h.hasSum.tsum_eq
+    rw [tsum_fintype] at h'
+    simpa only [MeasureTheory.DiscreteMeasure.weight_eq] using h'
+  · intro h
+    refine ⟨?_⟩
+    have h' := hasSum_fintype μ.weight
+    simp only [MeasureTheory.DiscreteMeasure.weight_eq] at h'
+    rw [h] at h'
+    exact h'
+
+/-- On `Bool` (proved by the player in *DiscreteMeasure*): `μ` is a distribution when its two masses
+add up to one. -/
+theorem prob_bool (μ : DiscreteMeasure Bool) : Prob μ ↔ μ true + μ false = 1 := by
+  rw [prob_iff, Fintype.sum_bool]
+
+/-- A point mass is a distribution (proved by the player in *DiscreteMeasure*). -/
+theorem prob_pure (b : Bool) : Prob (pure b : DiscreteMeasure Bool) := by
+  rw [prob_bool, pure_true, pure_false]
+  cases b
+  · rw [Bool.cond_false, Bool.cond_false, zero_add]
+  · rw [Bool.cond_true, Bool.cond_true, add_zero]
+
+/-- A coin is a distribution (proved by the player in *Coins*). -/
+theorem prob_coin (p : I) : Prob (coin p) := by
+  rw [prob_bool]
+  exact coin_total p
 
 /-- The total mass of a distribution on `Bool` is one. -/
 theorem mass_total (μ : DiscreteMeasure Bool) [hμ : Prob μ] : μ true + μ false = 1 := by
@@ -186,6 +212,16 @@ theorem map_true (f : Bool → Bool) (μ : DiscreteMeasure Bool) :
     tsum_fintype, Fintype.sum_bool]
   cases f true <;> cases f false <;> simp [Set.indicator]
 
+/-- A move keeps a distribution a distribution (proved by the player in *DiscreteMeasure*). -/
+theorem prob_map (f : Bool → Bool) (μ : DiscreteMeasure Bool) [Prob μ] : Prob (μ.map f) := by
+  rw [prob_bool, map_bool, map_bool]
+  cases f true <;> cases f false <;> simp only [Bool.true_beq, Bool.false_beq, Bool.not_true,
+    Bool.not_false, Bool.cond_true, Bool.cond_false, add_zero, zero_add]
+  · exact mass_total μ
+  · rw [add_comm]; exact mass_total μ
+  · exact mass_total μ
+  · exact mass_total μ
+
 /-- The boss of *DiscreteMeasure*: `not` brings the mass at `false` to `true`. -/
 theorem map_not_true (μ : DiscreteMeasure Bool) : (μ.map not) true = μ false := by
   rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
@@ -200,6 +236,12 @@ theorem bind_apply {α β : Type} [Fintype α] (μ : DiscreteMeasure α) (f : α
 theorem bind_true (μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) :
     (do let x ← μ; f x) true = μ true * f true true + μ false * f false true := by
   rw [← MeasureTheory.DiscreteMeasure.bind_eq_bind, MeasureTheory.DiscreteMeasure.bind_apply, tsum_fintype, Fintype.sum_bool]
+
+/-- Two draws in a row give a distribution (proved by the player in *Coins*). -/
+theorem prob_bind (μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob μ] [Prob (f true)]
+    [Prob (f false)] : Prob (do let x ← μ; f x) := by
+  rw [prob_bool, bind_true, bind_apply, Fintype.sum_bool, add_add_add_comm, ← mul_add, ← mul_add,
+    mass_total (f true), mass_total (f false), mul_one, mul_one, mass_total μ]
 
 /-- A coin whose result is not used changes nothing. -/
 theorem coin_unused {β : Type} (p : I) (ν : DiscreteMeasure β) : (do let _ ← coin p; ν) = ν :=

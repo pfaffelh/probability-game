@@ -584,7 +584,7 @@ rw [h]
 :::
 ::::
 
-::::leanonly (proof := "(w b : ℕ) : (do let X ← coin (frac (w + 1) (b + 1)); bif X then coin (frac w (b + 1)) else coin (frac (w + 1) b)) = coin (⟦frac (w + 1) (b + 1) ‖ frac w (b + 1), frac (w + 1) b, frac (w + 1) (b + 1), frac w b⟧)") (group := "chance.count") (uses := "balance_of_real, coin_stays, frac_real, Nat.cast_add, Nat.cast_one, apply, field_simp, push_cast, ring, rw, simp, simp_rw")
+::::leanonly (proof := "(w b : ℕ) : (do let X ← coin (frac (w + 1) (b + 1)); bif X then coin (frac w (b + 1)) else coin (frac (w + 1) b)) = coin (⟦frac (w + 1) (b + 1) ‖ frac w (b + 1), frac (w + 1) b, frac (w + 1) (b + 1), frac w b⟧)") (group := "chance.count") (uses := "coin_stays, balance_of_real, frac_real, Nat.cast_add, Nat.cast_one, apply, field_simp, push_cast, ring, rw, simp, simp_rw")
 :::en
 *Boss: the second ball.* An urn with $`w + 1` white and $`b + 1` black balls. The first ball is drawn and put aside, unseen. The second ball: white with which chance?
 :::

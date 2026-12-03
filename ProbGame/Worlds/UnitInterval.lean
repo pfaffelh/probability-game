@@ -232,7 +232,7 @@ rw [mass_symm, add_tsub_cancel_of_le (mass_I_le_one p)]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, mass_I_le_one, ENNReal.one_ne_top, rw")
+::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_I_le_one, rw")
 :::hint (anchor := "none")
 :::
 

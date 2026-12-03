@@ -197,6 +197,41 @@ rw [← add_symm_eq_one p, coin_true, coin_false]
 :::
 ::::
 
+::::leanonly (proof := "(p : I) : Prob (coin p)") (lemma := "prob_coin") (uses := "prob_bool, coin_total, mass_total, coin_true, coin_false, exact, rw")
+:::en
+*A coin is a distribution.* Its two masses add up to one: you have just proved it.
+:::
+
+:::de
+*Eine Münze ist eine Verteilung.* Ihre beiden Massen ergeben zusammen eins: Das hast du gerade
+bewiesen.
+:::
+
+:::proofen
+`prob_bool` (from *DiscreteMeasure*) makes `Prob (coin p)` a statement about the two masses. What
+you prove is unlocked as `prob_coin`: where a `[Prob …]` is asked for, Lean now knows it for
+`coin p` by itself.
+:::
+
+:::proofde
+`prob_bool` (aus *DiscreteMeasure*) macht `Prob (coin p)` zu einer Aussage über die beiden Massen.
+Was du beweist, wird als `prob_coin` freigeschaltet: Wo ein `[Prob …]` verlangt ist, weiß Lean es
+für `coin p` jetzt von selbst.
+:::
+:::solution
+```
+rw [prob_bool]
+exact coin_total p
+```
+:::
+:::solution
+```
+rw [prob_bool, coin_total]
+```
+:::
+::::
+
+
 ::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (p : I) (h : μ true = p) : μ = coin ⟦p ‖ p, σ p⟧") (lemma := "eq_coin") (uses := "bool_ext, coin_true, coin_false, coin_total, apply, exact, rfl, rw")
 :::hint (anchor := "none")
 :::
@@ -539,6 +574,49 @@ exact Fintype.sum_bool _
 ```
 :::
 ::::
+
+::::leanonly (proof := "(μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob μ] [Prob (f true)] [Prob (f false)] : Prob (do let x ← μ; f x)") (lemma := "prob_bind") (new := "add_add_add_comm") (uses := "prob_bool, bind_true, bind_apply, Fintype.sum_bool, add_add_add_comm, mul_add, mass_total, mul_one, coin_total, one_mul, exact, rw")
+:::en
+*Two draws, one distribution.* First `μ`, then `f x`: if `μ` and both `f true` and `f false` are
+distributions, is the whole draw one?
+:::
+
+:::de
+*Zwei Züge, eine Verteilung.* Erst `μ`, dann `f x`: Wenn `μ` und `f true` und `f false`
+Verteilungen sind, ist es dann auch der ganze Zug?
+:::
+
+:::proofen
+`prob_bool`, then `bind_true` for the mass at `true`, and `bind_apply` with `Fintype.sum_bool` for the
+one at `false`. Then sort the four ways by the first draw (the new rule
+`add_add_add_comm : a + b + (c + d) = a + c + (b + d)`) and take out its mass (`mul_add`): each of `f true` and `f false` has total mass one, and so has `μ`.
+What you prove is unlocked as `prob_bind`: Lean now knows by itself that a draw of distributions
+is one.
+:::
+
+:::proofde
+`prob_bool`, dann `bind_true` für die Masse bei `true` und `bind_apply` mit `Fintype.sum_bool` für
+die bei `false`. Dann sortiere die vier Wege nach dem ersten Zug (die neue Regel
+`add_add_add_comm : a + b + (c + d) = a + c + (b + d)`) und klammere seine Masse aus (`mul_add`): `f true` und `f false` haben je die Gesamtmasse eins, und
+`μ` auch. Was du beweist, wird als `prob_bind` freigeschaltet: Dass ein Zug von Verteilungen wieder
+eine ist, weiß Lean jetzt von selbst.
+:::
+:::solution
+```
+rw [prob_bool, bind_true, bind_apply, Fintype.sum_bool]
+rw [add_add_add_comm, ← mul_add, ← mul_add]
+rw [mass_total (f true), mass_total (f false), mul_one, mul_one]
+exact mass_total μ
+```
+:::
+:::solution
+```
+rw [prob_bool, bind_true, bind_apply, Fintype.sum_bool, add_add_add_comm]
+rw [← mul_add, ← mul_add, mass_total, mass_total, mul_one, mul_one, mass_total]
+```
+:::
+::::
+
 
 :::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x || y)) true = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (new := "simp") (uses := "bind_true, coin_true, coin_false, coin_total, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp")

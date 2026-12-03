@@ -48,15 +48,15 @@ zu ihrem Bild. Diese Welt beweist, was für jedes solche `μ` gilt, und hat ein 
 die sichere Verteilung `pure b`. Die Münzen kommen in der nächsten Welt.
 :::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] : μ true + μ false = 1") (lemma := "mass_total") (new := "Prob.total") (uses := "Prob.total, Fintype.sum_bool, rw")
+:::::leanonly (proof := "(μ : DiscreteMeasure Bool) : Prob μ ↔ μ true + μ false = 1") (lemma := "prob_bool") (new := "prob_iff") (uses := "prob_iff, Fintype.sum_bool, rw")
 :::en
-*The whole mass.* `[Prob μ]` says: `μ` is a distribution, its masses add up to one. On `Bool` there
-are two of them.
+*What a distribution is.* `Prob μ` says: `μ` is a distribution, its masses add up to one. On `Bool`
+there are two of them.
 :::
 
 :::de
-*Die ganze Masse.* `[Prob μ]` sagt: `μ` ist eine Verteilung, ihre Massen ergeben zusammen eins. Auf
-`Bool` sind es zwei.
+*Was eine Verteilung ist.* `Prob μ` sagt: `μ` ist eine Verteilung, ihre Massen ergeben zusammen
+eins. Auf `Bool` sind es zwei.
 :::
 
 ::::hint (anchor := "word:DiscreteMeasure")
@@ -71,13 +71,13 @@ Punkt, `μ true` und `μ false`.
 :::
 ::::
 
-::::hint (anchor := "word:[Prob μ]")
+::::hint (anchor := "statement")
 :::en
-`[Prob μ]` is an assumption about `μ`: its masses add up to one, `Prob.total μ : ∑ a, μ a = 1`.
+`A ↔ B`: `A` holds exactly when `B` holds. `rw` rewrites with `↔` as with `=`.
 :::
 
 :::de
-`[Prob μ]` ist eine Annahme über `μ`: Seine Massen ergeben zusammen eins, `Prob.total μ : ∑ a, μ a = 1`.
+`A ↔ B`: `A` gilt genau dann, wenn `B` gilt. `rw` schreibt mit `↔` um wie mit `=`.
 :::
 ::::
 
@@ -92,8 +92,9 @@ structure DiscreteMeasure (α : Type) where
 `ℝ≥0∞` (in Lean `ENNReal`) are the numbers from 0 to ∞, ∞ included: a mass is never negative.
 (`μ x` is `μ.weight x`.)
 
-`Prob.total μ : ∑ a, μ a = 1` is a sum over all points; read from right to left, it makes the `1` of
-the goal this sum. `Fintype.sum_bool` (from *Bool*) writes a sum over `Bool` as its two terms.
+`prob_iff μ : Prob μ ↔ ∑ a, μ a = 1` is what `Prob μ` says on a finite space: the masses, summed
+over all points, give one. `Fintype.sum_bool` (from *Bool*) writes a sum over `Bool` as its two
+terms. What you prove is unlocked as `prob_bool`.
 :::
 
 :::proofde
@@ -107,22 +108,60 @@ structure DiscreteMeasure (α : Type) where
 `ℝ≥0∞` (in Lean `ENNReal`) sind die Zahlen von 0 bis ∞, ∞ eingeschlossen: Eine Masse ist nie negativ.
 (`μ x` ist `μ.weight x`.)
 
-`Prob.total μ : ∑ a, μ a = 1` ist eine Summe über alle Punkte; von rechts nach links gelesen macht
-sie die `1` des Ziels zu dieser Summe. `Fintype.sum_bool` (aus *Bool*) schreibt eine Summe über `Bool`
-als ihre zwei Summanden.
+`prob_iff μ : Prob μ ↔ ∑ a, μ a = 1` ist, was `Prob μ` auf einem endlichen Raum sagt: Die Massen,
+über alle Punkte summiert, ergeben eins. `Fintype.sum_bool` (aus *Bool*) schreibt eine Summe über
+`Bool` als ihre zwei Summanden. Was du beweist, wird als `prob_bool` freigeschaltet.
 :::
 :::solution
 ```
-rw [← Prob.total μ, Fintype.sum_bool]
+rw [prob_iff, Fintype.sum_bool]
 ```
 :::
 :::solution
 ```
-rw [← Prob.total μ]
+rw [prob_iff]
 rw [Fintype.sum_bool]
 ```
 :::
 :::::
+
+::::leanonly (proof := "(μ : DiscreteMeasure Bool) [h : Prob μ] : μ true + μ false = 1") (lemma := "mass_total") (uses := "prob_bool, exact, rw")
+:::en
+*The whole mass.* `[h : Prob μ]` is an assumption: `μ` is a distribution. What does it say about
+the two masses?
+:::
+
+:::de
+*Die ganze Masse.* `[h : Prob μ]` ist eine Annahme: `μ` ist eine Verteilung. Was sagt sie über die
+beiden Massen?
+:::
+
+:::proofen
+`rw [prob_bool] at h` rewrites the hypothesis `h` instead of the goal. Or the other way round:
+`rw [← prob_bool]` makes the goal `Prob μ`, and that is `h`. What you prove is unlocked as
+`mass_total μ : μ true + μ false = 1`; there Lean finds the assumption `[Prob μ]` by itself.
+:::
+
+:::proofde
+`rw [prob_bool] at h` schreibt die Annahme `h` um statt des Ziels. Oder andersherum:
+`rw [← prob_bool]` macht das Ziel zu `Prob μ`, und das ist `h`. Was du beweist, wird als
+`mass_total μ : μ true + μ false = 1` freigeschaltet; dort findet Lean die Annahme `[Prob μ]` von
+selbst.
+:::
+:::solution
+```
+rw [prob_bool] at h
+exact h
+```
+:::
+:::solution
+```
+rw [← prob_bool]
+exact h
+```
+:::
+::::
+
 
 :::::quiz (tactic := "exact mass_total _") (statements := "(μ : DiscreteMeasure Bool) [Prob μ] : μ true + μ false = 1 ;; (μ : DiscreteMeasure Bool) [Prob μ] : μ false + μ true = 1 ;; (μ : DiscreteMeasure Bool) [Prob μ] : 1 = μ true + μ false ;; (b : Bool) : (pure b : DiscreteMeasure Bool) true + (pure b : DiscreteMeasure Bool) false = 1 ;; (μ : DiscreteMeasure Bool) [Prob μ] : (μ.map not) true + (μ.map not) false = 1") (answer := "1, 4, 5") (context := "Lean/Rules.lean")
 
@@ -130,18 +169,18 @@ rw [Fintype.sum_bool]
 :::en
 `exact` does not turn round: `μ false + μ true` and `1 = …` are not the form of `mass_total`, and
 Lean finds no distribution for the blank. The sure `pure b` and a move `μ.map not` are distributions
-too, `[Prob …]` holds for them.
+too, `[Prob …]` holds for them (you prove that later in this world).
 :::
 
 :::de
 `exact` dreht nichts um: `μ false + μ true` und `1 = …` haben nicht die Form von `mass_total`, und
 Lean findet keine Verteilung für die Leerstelle. Das sichere `pure b` und ein Zug `μ.map not` sind auch
-Verteilungen, `[Prob …]` gilt für sie.
+Verteilungen, `[Prob …]` gilt für sie (das beweist du später in dieser Welt).
 :::
 ::::
 :::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (h : μ true = 0) : μ false = ⟦1 ‖ 0, 1⟧") (uses := "mass_total, zero_add, add_zero, mul_zero, rw")
+::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (h : μ true = 0) : μ false = ⟦1 ‖ 0, 1⟧") (uses := "mass_total, zero_add, coin_total, add_zero, mul_zero, rw")
 :::hint (anchor := "none")
 :::
 
@@ -176,7 +215,7 @@ rw [← zero_add (μ false), ← h, mass_total]
 :::
 ::::
 
-:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, add_assoc, <;>, cases, exact, rw")
+:::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, coin_total, add_assoc, <;>, cases, exact, rw")
 :::en
 *At most one.* Each mass is a part of the whole mass, so at most one.
 :::
@@ -263,7 +302,7 @@ apply mass_le_one
 :::
 :::::
 
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b = ⟦1 - μ (!b) ‖ 1 - μ (!b), μ (!b) - 1, 1 - μ b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, add_assoc, cases, exact, rw")
+::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b = ⟦1 - μ (!b) ‖ 1 - μ (!b), μ (!b) - 1, 1 - μ b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, coin_total, add_assoc, cases, exact, rw")
 :::en
 *The rest of the mass.* Now in Lean only: a statement about *every* distribution on `Bool`, which no
 board can show. What is not at `b` lies at `!b`.
@@ -433,6 +472,46 @@ cases b <;> constructor <;> rfl
 :::
 :::::
 
+::::leanonly (proof := "(b : Bool) : Prob (pure b : DiscreteMeasure Bool)") (lemma := "prob_pure") (uses := "prob_bool, pure_true, pure_false, Bool.cond_false, zero_add, Bool.cond_true, add_zero, mul_zero, cases, rw")
+:::en
+*Surely a distribution.* Is `pure b` a distribution? Its masses: `1` at `b`, `0` at the other point.
+:::
+
+:::de
+*Sicher eine Verteilung.* Ist `pure b` eine Verteilung? Ihre Massen: `1` bei `b`, `0` am anderen
+Punkt.
+:::
+
+:::proofen
+`prob_bool` makes `Prob (pure b)` a statement about the two masses, and `pure_true` and `pure_false`
+give them. What you prove is unlocked as `prob_pure`: where a `[Prob …]` is asked for (as in
+`bool_ext`), Lean now knows it for `pure b` by itself.
+:::
+
+:::proofde
+`prob_bool` macht `Prob (pure b)` zu einer Aussage über die beiden Massen, und `pure_true` und
+`pure_false` geben sie an. Was du beweist, wird als `prob_pure` freigeschaltet: Wo ein `[Prob …]`
+verlangt ist (wie in `bool_ext`), weiß Lean es für `pure b` jetzt von selbst.
+:::
+:::solution
+```
+rw [prob_bool, pure_true, pure_false]
+cases b
+rw [Bool.cond_false, Bool.cond_false, zero_add]
+rw [Bool.cond_true, Bool.cond_true, add_zero]
+```
+:::
+:::solution
+```
+rw [prob_bool]
+cases b
+rw [pure_true, pure_false, Bool.cond_false, Bool.cond_false, zero_add]
+rw [pure_true, pure_false, Bool.cond_true, Bool.cond_true, add_zero]
+```
+:::
+::::
+
+
 ::::leanonly (proof := "(f : Bool → Bool) (μ : DiscreteMeasure Bool) (b : Bool) : (μ.map f) b = (bif f true == b then μ true else 0) + (bif f false == b then μ false else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, rw")
 :::en
 *Where the mass goes.* A gate after a distribution `μ` is a move, `μ.map f`: it takes each point `a`
@@ -507,6 +586,96 @@ cases f true <;> cases f false <;> rfl
 :::
 ::::
 
+:::::quiz (tactic := "rw [Bool.not_not]") (context := "Lean/Rules.lean") (statements := "(b : Bool) : (!(!b)) = b ;; (μ : DiscreteMeasure Bool) : μ.map (fun b => !(!b)) = μ.map (fun b => b) ;; (f : Bool → Bool) (b : Bool) : f (!(!b)) = f b ;; : (fun b : Bool => !(!b)) = (fun b => b) ;; (a : Bool) : (a && !(!a)) = (a && a)") (answer := "1, 3, 5")
+::::hint (anchor := "solved")
+:::en
+Why two fail: in `fun b => !(!b)` the `b` is *bound*, a name that exists only inside the `fun`.
+`rw` rewrites a part of the goal that stands there on its own, and `!(!b)` with a bound `b` is no such
+part: Lean does not find the pattern. In the other three, `b` and `a` are variables of the statement.
+The next level brings a tactic that rewrites under `fun`.
+:::
+
+:::de
+Warum zwei scheitern: In `fun b => !(!b)` ist das `b` *gebunden*, ein Name, den es nur innerhalb des
+`fun` gibt. `rw` schreibt einen Teil des Ziels um, der für sich dasteht, und `!(!b)` mit gebundenem
+`b` ist kein solcher Teil: Lean findet das Muster nicht. In den anderen drei sind `b` und `a`
+Variablen der Aussage. Das nächste Level bringt eine Taktik, die unter `fun` umschreibt.
+:::
+::::
+
+:::::
+
+::::leanonly (proof := "(μ : DiscreteMeasure Bool) : μ.map (fun x => !(!x)) = ⟦μ.map (fun x => x) ‖ μ.map (fun x => x), μ.map not⟧") (new := "simp_rw") (uses := "Bool.not_not, simp_rw")
+:::en
+*Turned over twice, in one move.* The move `fun x => !(!x)`: turn over, and turn over again.
+:::
+
+:::de
+*Zweimal umgedreht, in einem Zug.* Der Zug `fun x => !(!x)`: umdrehen, und nochmal umdrehen.
+:::
+
+:::proofen
+`rw [Bool.not_not]` does not find `!(!x)`, as in the quiz before: the `x` in `fun x => …` is a
+*bound* name, like the index `x` of a sum `∑ x, …`, and `rw` rewrites only parts without bound
+names. The new tactic `simp_rw [rules]` is `rw`, also under bound names.
+:::
+
+:::proofde
+`rw [Bool.not_not]` findet `!(!x)` nicht, wie im Quiz davor: Das `x` in `fun x => …` ist ein
+*gebundener* Name, wie der Index `x` einer Summe `∑ x, …`, und `rw` schreibt nur Teile ohne
+gebundene Namen um. Die neue Taktik `simp_rw [Regeln]` ist `rw`, auch unter gebundenen Namen.
+:::
+:::solution
+```
+simp_rw [Bool.not_not]
+```
+:::
+::::
+
+::::leanonly (proof := "(f : Bool → Bool) (μ : DiscreteMeasure Bool) [Prob μ] : Prob (μ.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, mul_zero, coin_total, add_assoc, <;>, cases, exact, rw, simp_rw")
+:::en
+*A move keeps the whole mass.* A move `μ.map f` only carries the masses of `μ` along. Is it a
+distribution again?
+:::
+
+:::de
+*Ein Zug behält die ganze Masse.* Ein Zug `μ.map f` trägt die Massen von `μ` nur weiter. Ist er
+wieder eine Verteilung?
+:::
+
+:::proofen
+`prob_bool`, then `map_true` for the mass at `true` and `map_bool` for the one at `false`. Then
+it depends on `f true` and `f false`: `cases f true <;> cases f false` gives four goals, one for each
+map `Bool → Bool`, and `simp_rw` with the rules for `==` and `bif` brings each to the two masses of
+`μ`. What you prove is unlocked as `prob_map`: Lean now knows by itself that a move of a
+distribution is one.
+:::
+
+:::proofde
+`prob_bool`, dann `map_true` für die Masse bei `true` und `map_bool` für die bei `false`. Dann
+kommt es auf `f true` und `f false` an: `cases f true <;> cases f false` gibt vier Ziele, eines für
+jede Abbildung `Bool → Bool`, und `simp_rw` mit den Regeln für `==` und `bif` bringt jedes auf die
+beiden Massen von `μ`. Was du beweist, wird als `prob_map` freigeschaltet: Dass ein Zug einer
+Verteilung wieder eine ist, weiß Lean jetzt von selbst.
+:::
+:::solution
+```
+rw [prob_bool, map_true, map_bool]
+cases f true <;> cases f false
+simp_rw [Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
+exact mass_total μ
+simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, add_zero]
+rw [add_comm]
+exact mass_total μ
+simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, add_zero]
+exact mass_total μ
+simp_rw [Bool.true_beq, Bool.cond_true, Bool.cond_false, add_zero]
+exact mass_total μ
+```
+:::
+::::
+
+
 ::::leanonly (proof := "(μ : DiscreteMeasure Bool) [Prob μ] : μ.map (fun x => x) = ⟦μ ‖ μ, μ.map not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, mul_zero, add_assoc, apply, cases, ext, rw")
 :::en
 *Doing nothing.* The move `fun x => x` leaves every point where it is.
@@ -546,64 +715,6 @@ rw [map_bool, Bool.true_beq, Bool.false_beq]
 cases b
 rw [Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 rw [Bool.not_true, Bool.cond_true, Bool.cond_false, add_comm, zero_add]
-```
-:::
-::::
-
-:::::quiz (tactic := "rw [Bool.not_not]") (context := "Lean/Rules.lean") (statements := "(b : Bool) : (!(!b)) = b ;; (μ : DiscreteMeasure Bool) : μ.map (fun b => !(!b)) = μ.map (fun b => b) ;; (f : Bool → Bool) (b : Bool) : f (!(!b)) = f b ;; : (fun b : Bool => !(!b)) = (fun b => b) ;; (a : Bool) : (a && !(!a)) = (a && a)") (answer := "1, 3, 5")
-::::hint (anchor := "solved")
-:::en
-Why two fail: in `fun b => !(!b)` the `b` is *bound*, a name that exists only inside the `fun`.
-`rw` rewrites a part of the goal that stands there on its own, and `!(!b)` with a bound `b` is no such
-part: Lean does not find the pattern. In the other three, `b` and `a` are variables of the statement.
-The next level brings a tactic that rewrites under `fun`.
-:::
-
-:::de
-Warum zwei scheitern: In `fun b => !(!b)` ist das `b` *gebunden*, ein Name, den es nur innerhalb des
-`fun` gibt. `rw` schreibt einen Teil des Ziels um, der für sich dasteht, und `!(!b)` mit gebundenem
-`b` ist kein solcher Teil: Lean findet das Muster nicht. In den anderen drei sind `b` und `a`
-Variablen der Aussage. Das nächste Level bringt eine Taktik, die unter `fun` umschreibt.
-:::
-::::
-
-:::::
-
-::::leanonly (proof := "(μ : DiscreteMeasure Bool) : μ.map (fun x => !(!x)) = ⟦μ ‖ μ, μ.map not⟧") (new := "simp_rw") (uses := "Bool.not_not, map_id, exact, rw, simp_rw")
-:::en
-*Turned over twice, in one move.* The move `fun x => !(!x)`: turn over, and turn over again.
-:::
-
-:::de
-*Zweimal umgedreht, in einem Zug.* Der Zug `fun x => !(!x)`: umdrehen, und nochmal umdrehen.
-:::
-
-:::proofen
-`rw [Bool.not_not]` does not find `!(!x)`, as in the quiz before: the `x` in `fun x => …` is a
-*bound* name, like the index `x` of a sum `∑ x, …`, and `rw` rewrites only parts without bound
-names. The new tactic `simp_rw [rules]` is `rw`, also under bound names.
-:::
-
-:::proofde
-`rw [Bool.not_not]` findet `!(!x)` nicht, wie im Quiz davor: Das `x` in `fun x => …` ist ein
-*gebundener* Name, wie der Index `x` einer Summe `∑ x, …`, und `rw` schreibt nur Teile ohne
-gebundene Namen um. Die neue Taktik `simp_rw [Regeln]` ist `rw`, auch unter gebundenen Namen.
-:::
-:::solution
-```
-simp_rw [Bool.not_not]
-rw [map_id]
-```
-:::
-:::solution
-```
-simp_rw [Bool.not_not, map_id]
-```
-:::
-:::solution
-```
-simp_rw [Bool.not_not]
-exact map_id μ
 ```
 :::
 ::::
