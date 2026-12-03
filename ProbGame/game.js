@@ -2676,10 +2676,10 @@
   // to be used by hand first.
   // (the training worlds: their levels show all that the world brought so far, not only what the
   // solution uses)
-  const TRAINING_WORLDS = new Set(['ProbGame.Worlds.ENNReal', 'ProbGame.Worlds.RealNumbers', 'ProbGame.Worlds.UnitInterval'])
-  const TRAINING_STRICT = new Set(['ProbGame.Worlds.ENNReal'])
+  const TRAINING_WORLDS = new Set(['ProbGame.Worlds.02-ENNReal', 'ProbGame.Worlds.13-RealNumbers', 'ProbGame.Worlds.04-UnitInterval'])
+  const TRAINING_STRICT = new Set(['ProbGame.Worlds.02-ENNReal'])
   // the worlds where a proof is normalised after each line (Proof.toLean)
-  const NORM_WORLDS = new Set(['ProbGame.Worlds.Bind', 'ProbGame.Worlds.Uniform'])
+  const NORM_WORLDS = new Set(['ProbGame.Worlds.06-MultiStage', 'ProbGame.Worlds.15-Uniform'])
   // (the worlds where simp asks which statements it uses besides its own rules: a tap on simp opens a list
   // of the theorems at hand and the facts of the goal, the player ticks those it needs; simp then also
   // proves the conditions of a rule from them, 0 ≤ ↑p, ↑p ≠ ∞, …, which is why ≠ is opened by itself)
@@ -2690,7 +2690,7 @@
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
     'Nat.cast_one', 'Nat.add_sub_cancel', 'ENNReal.tsum_geometric', 'coin_bind_apply', 'pure_self', 'pure_zero_succ', 'shift_succ', 'shift_zero',
     'zero_add', 'add_zero', 'mul_one', 'one_mul', 'mul_zero', 'zero_mul', 'Bool.true_and', 'Bool.false_and', 'Bool.true_or', 'Bool.false_or',
-    'tsum_bool', 'tsub_zero', 'mass_zero', 'Set.mem_ofPred_eq', 'Bool.false_eq_true', 'Bool.true_eq_false', 'ne_eq', 'not_false_eq_true', 'reduceIte']
+    'tsub_zero', 'mass_zero', 'Set.mem_ofPred_eq', 'Bool.false_eq_true', 'Bool.true_eq_false', 'ne_eq', 'not_false_eq_true', 'reduceIte']
   const SIMP_ALWAYS = ['Function.comp_apply', 'id_eq', 'Nat.bodd_succ']
   const SIMP = new Set([...SIMP_ITEMS, ...SIMP_ALWAYS])
   // the head of a level's lemma: `@[simp] theorem` for a lemma that later goes into the game's simp
@@ -2839,18 +2839,14 @@
     "prob_map": "theorem prob_map (f : Bool → Bool) (μ : DiscreteMeasure Bool) [Prob μ] : Prob (μ.map f)",
     "prob_coin": "theorem prob_coin (p : I) : Prob (coin p)",
     "prob_bind": "theorem prob_bind (μ : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob μ] [Prob (f true)] [Prob (f false)] : Prob do let x ← μ; f x",
-    "tsum_bool": "theorem tsum_bool {α : Type u_1} [AddCommMonoid α] [TopologicalSpace α] (f : Bool → α) : ∑' (i : Bool), f i = f false + f true",
-    "tsum_fintype": "theorem tsum_fintype {α : Type u_1} {β : Type u_2} [AddCommMonoid α] [TopologicalSpace α] {L : SummationFilter β} [L.LeAtTop] [Fintype β] (f : β → α) : ∑'[L] (b : β), f b = ∑ b, f b",
     "mass_total": "theorem mass_total (μ : DiscreteMeasure Bool) [hμ : Prob μ] : μ true + μ false = 1",
     "le_self_add": "theorem le_self_add {α : Type u} [Add α] [LE α] [CanonicallyOrderedAdd α] {a b : α} : a ≤ a + b",
-    "le_add_self": "theorem le_add_self {α : Type u} [Add α] [LE α] [CanonicallyOrderedAdd α] {a b : α} : a ≤ b + a",
     "mass_le_one": "theorem mass_le_one (μ : DiscreteMeasure Bool) [Prob μ] (b : Bool) : μ b ≤ 1",
     "ne_top_of_le_ne_top": "theorem ne_top_of_le_ne_top {α : Type u} [PartialOrder α] [OrderTop α] {a b : α} (hb : b ≠ ⊤) (hab : a ≤ b) : a ≠ ⊤",
     "ENNReal.one_ne_top": "theorem ENNReal.one_ne_top : 1 ≠ ∞",
     "mass_ne_top": "theorem mass_ne_top {μ : DiscreteMeasure Bool} [Prob μ] {b : Bool} : μ b ≠ ∞",
     "tsub_zero": "theorem tsub_zero {α : Type u_1} [PartialOrder α] [AddCommMonoid α] [Sub α] [OrderedSub α] (a : α) : a - 0 = a",
     "tsub_self": "theorem tsub_self {α : Type u_1} [AddCommMonoid α] [PartialOrder α] [CanonicallyOrderedAdd α] [Sub α] [OrderedSub α] (a : α) : a - a = 0",
-    "tsub_add_eq_max": "theorem tsub_add_eq_max {α : Type u_1} [AddCommMonoid α] [LinearOrder α] [CanonicallyOrderedAdd α] [Sub α] [OrderedSub α] {a b : α} : a - b + b = max a b",
     "add_top": "theorem add_top {α : Type u_2} [LinearOrderedAddCommMonoidWithTop α] (a : α) : a + ⊤ = ⊤",
     "top_add": "theorem top_add {α : Type u_2} [LinearOrderedAddCommMonoidWithTop α] (a : α) : ⊤ + a = ⊤",
     "ENNReal.add_sub_cancel_left": "theorem ENNReal.add_sub_cancel_left {a b : ℝ≥0∞} (ha : a ≠ ∞) : a + b - a = b",
@@ -2916,9 +2912,6 @@
     "Bool.and_self": "theorem Bool.and_self (b : Bool) : (b && b) = b",
     "Bool.not_not": "theorem Bool.not_not (b : Bool) : (!!b) = b",
     "Bool.apply_apply_apply": "theorem Bool.apply_apply_apply (f : Bool → Bool) (x : Bool) : f (f (f x)) = f x",
-    "Function.comp_apply": "theorem Function.comp_apply {β : Sort u_1} {δ : Sort u_2} {α : Sort u_3} {f : β → δ} {g : α → β} {x : α} : (f ∘ g) x = f (g x)",
-    "id_eq": "theorem id_eq {α : Sort u_1} (a : α) : id a = a",
-    "Nat.bodd_succ": "theorem Nat.bodd_succ (n : ℕ) : n.succ.bodd = !n.bodd",
     "mass_zero": "theorem mass_zero : (↑0 : ℝ≥0∞) = 0",
     "mass_mul": "theorem mass_mul (p q : I) : (↑(p * q) : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑q : ℝ≥0∞)",
     "coin_bind_apply": "theorem coin_bind_apply {β : Type} (p : I) (f : Bool → DiscreteMeasure β) (x : β) : (do let b ← coin p; f b) x = (↑p : ℝ≥0∞) * (f true) x + (↑(σ p) : ℝ≥0∞) * (f false) x",
@@ -2965,7 +2958,6 @@
     "hyper_white": "theorem hyper_white (w : ℕ) : hyper w 0 w = pure w",
     "hyper_all": "theorem hyper_all (w b : ℕ) : hyper w b (w + b) = pure w",
     "frac_real": "theorem frac_real (w b : ℕ) : (↑(frac w b) : ℝ) = (↑w : ℝ) / ((↑w : ℝ) + (↑b : ℝ))",
-    "or_eq": "theorem or_eq (x y : Bool) : (x || y) = !(!x && !y)",
     "Bool.and_not_self": "theorem Bool.and_not_self (x : Bool) : (x && !x) = false",
     "Bool.or_not_self": "theorem Bool.or_not_self (x : Bool) : (x || !x) = true",
     "binom_add": "theorem binom_add (p : I) (n m : ℕ) : (do let X ← binom p n; let Y ← binom p m; pure (X + Y)) = binom p (n + m)",
@@ -2976,7 +2968,6 @@
     "geom_memoryless": "theorem geom_memoryless (p : I) (k m : ℕ) : (geom p) (k + m) = (↑(σ p) : ℝ≥0∞) ^ k * (geom p) m",
     "bind_comm": "theorem bind_comm {α β γ : Type} (μ : DiscreteMeasure α) (ν : DiscreteMeasure β) (f : α → β → DiscreteMeasure γ) : (do let x ← μ; let y ← ν; f x y) = do let y ← ν; let x ← μ; f x y",
     "symm_twice": "theorem symm_twice (p : I) : σ (σ p) = p",
-    "Subtype.ext": "theorem Subtype.ext {α : Sort u} {p : α → Prop} {a1 a2 : { x // p x }} : (↑a1 : α) = (↑a2 : α) → a1 = a2",
     "Nat.choose_symm_add": "theorem Nat.choose_symm_add {a b : ℕ} : (a + b).choose a = (a + b).choose b",
     "mul_assoc": "theorem mul_assoc {G : Type u_1} [Semigroup G] (a b c : G) : a * b * c = a * (b * c)",
     "ENNReal.tsum_geometric": "theorem ENNReal.tsum_geometric (r : ℝ≥0∞) : ∑' (n : ℕ), r ^ n = (1 - r)⁻¹",
@@ -2988,11 +2979,9 @@
     "ENNReal.inv_mul_cancel": "theorem ENNReal.inv_mul_cancel {a : ℝ≥0∞} (h0 : a ≠ 0) (ht : a ≠ ∞) : a⁻¹ * a = 1",
     "mass_ne_zero": "theorem mass_ne_zero {p : I} (h : p ≠ 0) : (↑p : ℝ≥0∞) ≠ 0",
     "mass_finite": "theorem mass_finite (p : I) : (↑p : ℝ≥0∞) ≠ ∞",
-    "mass_eq_ofReal": "theorem mass_eq_ofReal (p : I) : (↑p : ℝ≥0∞) = ENNReal.ofReal (↑p : ℝ)",
     "mass_mul_real": "theorem mass_mul_real (p q : I) : (↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))",
     "ofReal_eq_mass": "theorem ofReal_eq_mass {x : ℝ} {p : I} (h : x = (↑p : ℝ)) : ENNReal.ofReal x = (↑p : ℝ≥0∞)",
     "ENNReal.ofReal_add": "theorem ENNReal.ofReal_add {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : ENNReal.ofReal (p + q) = ENNReal.ofReal p + ENNReal.ofReal q",
-    "real_mul_nonneg": "theorem real_mul_nonneg (p q : I) : 0 ≤ (↑p : ℝ) * (↑q : ℝ)",
     "symm_real": "theorem symm_real (p : I) : (↑(σ p) : ℝ) = 1 - (↑p : ℝ)",
     "unif_zero": "theorem unif_zero : unif 0 = pure 0",
     "unif_succ": "theorem unif_succ (n : ℕ) : unif (n + 1) = do let X ← coin (frac 1 (n + 1)); bif X then pure (n + 1) else unif n",
@@ -3033,17 +3022,11 @@
     "tree_def": "theorem tree_def (p q r : I) : tree p q r = do let x ← coin p; let y ← bif x then coin q else coin r; pure (x, y)",
     "tree_snd": "theorem tree_snd (p q r : I) : (tree p q r).prob {z | z.2 = true} = (↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) + (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞)",
     "tree_tt": "theorem tree_tt (p q r : I) : (tree p q r) (true, true) = (↑p : ℝ≥0∞) * (↑q : ℝ≥0∞)",
-    "add_symm_real": "theorem add_symm_real (p : I) : (↑p : ℝ) + (↑(σ p) : ℝ) = 1",
-    "real_nonneg": "theorem real_nonneg (p : I) : 0 ≤ (↑p : ℝ)",
-    "nonneg_I": "theorem nonneg_I (p : I) : 0 ≤ p",
-    "le_one_I": "theorem le_one_I (p : I) : p ≤ 1",
-    "real_le_one": "theorem real_le_one (p : I) : (↑p : ℝ) ≤ 1",
     "mass_I_le_one": "theorem mass_I_le_one (p : I) : (↑p : ℝ≥0∞) ≤ 1",
     "ENNReal.ofReal_le_ofReal": "theorem ENNReal.ofReal_le_ofReal {p q : ℝ} (h : p ≤ q) : ENNReal.ofReal p ≤ ENNReal.ofReal q",
     "add_tsub_cancel_of_le": "theorem add_tsub_cancel_of_le {α : Type u_1} [AddCommSemigroup α] [PartialOrder α] [ExistsAddOfLE α] [AddLeftMono α] [Sub α] [OrderedSub α] {a b : α} (h : a ≤ b) : a + (b - a) = b",
     "ENNReal.sub_sub_cancel": "theorem ENNReal.sub_sub_cancel {a b : ℝ≥0∞} (h : a ≠ ∞) (h2 : b ≤ a) : a - (a - b) = b",
     "ENNReal.ofReal_zero": "theorem ENNReal.ofReal_zero : ENNReal.ofReal 0 = 0",
-    "ENNReal.ofReal_le_one": "theorem ENNReal.ofReal_le_one {r : ℝ} : ENNReal.ofReal r ≤ 1 ↔ r ≤ 1",
     "ENNReal.ofReal_one": "theorem ENNReal.ofReal_one : ENNReal.ofReal 1 = 1",
     "coin_stays": "theorem coin_stays (p q r : I) (h : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)) : (do let x ← coin p; bif x then coin q else coin r) = coin p",
     "majority_count": "theorem majority_count (x y z : Bool) : decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)",
@@ -3079,9 +3062,6 @@
     { name: 'congr', kind: 'tactic', insert: 'congr', sig: 'congr',
       en: 'For a goal f a = f b, the same f on both sides: reduces it to a = b, the parts that differ. congr 1 goes one step deep.',
       de: 'Für ein Ziel f a = f b, auf beiden Seiten dasselbe f: führt es auf a = b zurück, die Teile, die sich unterscheiden. congr 1 geht einen Schritt tief.' },
-    { name: 'funext', kind: 'tactic', insert: 'funext x', sig: 'funext x',
-      en: 'For a goal g = h between functions: it suffices that g x = h x for every x.',
-      de: 'Für ein Ziel g = h zwischen Funktionen: Es genügt, dass g x = h x für jedes x.' },
     { name: 'cases', kind: 'tactic', insert: 'cases x', sig: 'cases x',
      
      
@@ -3117,18 +3097,14 @@
     { name: 'prob_map', kind: 'lemma', measure: true, sig: 'prob_map f μ [Prob μ] : Prob (μ.map f)', en: 'Proved by you in DiscreteMeasure: a move of a distribution is a distribution.', de: 'Von dir bewiesen in „DiscreteMeasure“: Ein Zug einer Verteilung ist eine Verteilung.' },
     { name: 'prob_coin', kind: 'lemma', sig: 'prob_coin p : Prob (coin p)', en: 'Proved by you in Coins: a coin is a distribution.', de: 'Von dir bewiesen in „Münzen“: Eine Münze ist eine Verteilung.' },
     { name: 'prob_bind', kind: 'lemma', sig: 'prob_bind μ f [Prob μ] [Prob (f true)] [Prob (f false)] : Prob (do let x ← μ; f x)', en: 'Proved by you in Coins: two draws of distributions in a row give a distribution.', de: 'Von dir bewiesen in „Münzen“: Zwei Züge von Verteilungen nacheinander ergeben eine Verteilung.' },
-    { name: 'tsum_bool', kind: 'rule', sig: '∑\' b, f b = f false + f true', en: 'A sum over Bool: its two terms (false first).', de: 'Eine Summe über Bool: ihre zwei Summanden (false zuerst).' },
-    { name: 'tsum_fintype', kind: 'rule', sig: '∑\' a, f a = ∑ a, f a', en: 'Over a finite type (as Bool), the sum over all points is a finite sum.', de: 'Über einem endlichen Typ (wie Bool) ist die Summe über alle Punkte eine endliche Summe.' },
     { name: 'mass_total', kind: 'lemma', measure: true, sig: 'mass_total μ [Prob μ] : μ true + μ false = 1', en: 'Proved by you in DiscreteMeasure: a distribution on Bool has total mass one.', de: 'Von dir bewiesen in „DiscreteMeasure“: Eine Verteilung auf Bool hat die Gesamtmasse eins.' },
     { name: 'le_self_add', kind: 'rule', sig: 'le_self_add : a ≤ a + c', en: 'A sum of masses is at least its first summand.', de: 'Eine Summe von Massen ist mindestens ihr erster Summand.' },
-    { name: 'le_add_self', kind: 'rule', sig: 'le_add_self : a ≤ c + a', en: 'A sum of masses is at least its second summand.', de: 'Eine Summe von Massen ist mindestens ihr zweiter Summand.' },
     { name: 'mass_le_one', kind: 'lemma', measure: true, sig: 'mass_le_one μ [Prob μ] b : μ b ≤ 1', en: 'Proved by you in DiscreteMeasure: a mass of a distribution is at most one.', de: 'Von dir bewiesen in „DiscreteMeasure“: Eine Masse einer Verteilung ist höchstens eins.' },
     { name: 'ne_top_of_le_ne_top', kind: 'rule', sig: 'ne_top_of_le_ne_top : b ≠ ∞ → a ≤ b → a ≠ ∞', en: 'Below something finite is finite.', de: 'Unter etwas Endlichem ist endlich.' },
     { name: 'ENNReal.one_ne_top', kind: 'rule', sig: 'ENNReal.one_ne_top : 1 ≠ ∞', en: 'One is finite.', de: 'Eins ist endlich.' },
     { name: 'mass_ne_top', kind: 'lemma', sig: 'mass_ne_top [Prob μ] : μ b ≠ ∞', en: 'Proved by you in DiscreteMeasure: a mass of a distribution is finite (masses are numbers in [0, ∞], and ⊤ is ∞).', de: 'Von dir bewiesen in „DiscreteMeasure“: Eine Masse einer Verteilung ist endlich (Massen sind Zahlen in [0, ∞], und ⊤ ist ∞).' },
     { name: 'tsub_zero', kind: 'rule', sig: 'a - 0 = a', en: 'Taking 0 away changes nothing.', de: '0 abziehen ändert nichts.' },
     { name: 'tsub_self', kind: 'rule', sig: 'tsub_self a : a - a = 0', en: 'Taking a away from itself leaves 0, for every a in [0, ∞], also ∞.', de: 'a von sich selbst abgezogen lässt 0, für jedes a in [0, ∞], auch ∞.' },
-    { name: 'tsub_add_eq_max', kind: 'rule', sig: 'tsub_add_eq_max : b - a + a = max b a', en: 'Taking a away and putting it back gives the larger of the two (a - b is 0 when b > a).', de: 'a wegnehmen und wieder dazu gibt das größere der beiden (a - b ist 0, wenn b > a).' },
     { name: 'add_top', kind: 'rule', sig: 'a + ∞ = ∞', en: '∞ swallows, also from the right.', de: '∞ verschluckt, auch von rechts.' },
     { name: 'top_add', kind: 'rule', sig: '∞ + a = ∞', en: '∞ swallows what is added to it.', de: '∞ verschluckt, was dazukommt.' },
     { name: 'ENNReal.add_sub_cancel_left', kind: 'rule', sig: 'ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b', en: 'Adding a and taking it away again: for a finite a.', de: 'a dazu und wieder weg: für ein endliches a.' },
@@ -3198,20 +3174,9 @@
     { name: 'Bool.and_self', kind: 'lemma', sig: '(x && x) = x', en: 'Proved by you in Bool: x and x is x.', de: 'Von dir bewiesen in „Bool“: x und x ist x.' },
     { name: 'Bool.not_not', kind: 'lemma', sig: '(!(!b)) = b', en: 'Proved by you in Bool: flipped twice is not flipped.', de: 'Von dir bewiesen in „Bool“: Zweimal umgedreht ist nicht umgedreht.' },
     { name: 'Bool.apply_apply_apply', kind: 'lemma', sig: 'f (f (f b)) = f b', en: 'Proved by you in Bool: for a map Bool → Bool, three times is once.', de: 'Von dir bewiesen in „Bool“: Für eine Abbildung Bool → Bool ist dreimal dasselbe wie einmal.' },
-    { name: 'Function.comp_apply', kind: 'rule', sig: '(g ∘ f) x = g (f x)', en: 'First f, then g.', de: 'Erst f, dann g.' },
-    { name: 'id_eq', kind: 'rule', sig: 'id a = a', en: 'id does nothing.', de: 'id tut nichts.' },
     // world 0 only
     { name: 'constructor', kind: 'tactic', insert: 'constructor', sig: 'constructor',
       en: 'For a goal A ∧ B: the two goals A and B, one after the other.', de: 'Für ein Ziel A ∧ B: die zwei Ziele A und B, eines nach dem anderen.' },
-    { name: 'exists', kind: 'tactic', insert: 'exists ', sig: 'exists a',
-      en: 'For a goal ∃ x, P x: names the x, and leaves P a.', de: 'Für ein Ziel ∃ x, P x: nennt das x und lässt P a übrig.' },
-    { name: 'intro', kind: 'tactic', insert: 'intro h', sig: 'intro h',
-      en: 'For a goal A → B (and a ∉ s, which is a ∈ s → False): assumes A as h, and leaves B.',
-      de: 'Für ein Ziel A → B (und a ∉ s, das ist a ∈ s → False): nimmt A als h an und lässt B übrig.' },
-    { name: 'have', kind: 'tactic', insert: 'have h2 := ', sig: 'have h2 := rule args',
-      en: 'Adds a new fact h2 to the hypotheses, here a rule applied to its arguments.',
-      de: 'Fügt den Annahmen eine neue Tatsache h2 hinzu, hier eine Regel, angewandt auf ihre Argumente.' },
-    { name: 'Nat.bodd_succ', kind: 'rule', sig: '(n + 1).bodd = !n.bodd', en: 'Odd and even alternate.', de: 'Gerade und ungerade wechseln sich ab.' },
     { name: 'ring', kind: 'tactic', insert: 'ring', sig: 'ring', en: 'Proves an equation that holds by computing with + and * alone (commutative, associative, distributive, powers), whatever the letters are.', de: 'Beweist eine Gleichung, die allein durch Rechnen mit + und * gilt (kommutativ, assoziativ, distributiv, Potenzen), was auch immer die Buchstaben sind.' },
     { name: 'mass_zero', kind: 'rule', sig: '(↑(0 : I) : ℝ≥0∞) = 0', en: 'The number 0, as a mass.', de: 'Die Zahl 0, als Masse.' },
     { name: 'mass_mul', kind: 'rule', sig: '(↑(p * q) : ℝ≥0∞) = ↑p * ↑q', en: 'A product of numbers in [0, 1], as a mass.', de: 'Ein Produkt von Zahlen in [0, 1], als Masse.' },
@@ -3260,7 +3225,6 @@
     { name: 'hyper_white', kind: 'lemma', sig: 'hyper w 0 w = pure w', en: 'Proved by you in Hypergeometric: only white.', de: 'Von dir bewiesen in „Hypergeometrisch“: nur weiße.' },
     { name: 'hyper_all', kind: 'lemma', sig: 'hyper w b (w + b) = pure w', en: 'Proved by you in Hypergeometric: drawing all the balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: alle Kugeln ziehen.' },
     { name: 'frac_real', kind: 'rule', sig: '(↑(frac w b) : ℝ) = ↑w / (↑w + ↑b)', en: 'The share of white, as a real number.', de: 'Der Anteil der weißen, als reelle Zahl.' },
-    { name: 'or_eq', kind: 'lemma', sig: '(x || y) = !(!x && !y)', en: 'Proved by you in Bool: De Morgan: or is and with three nots.', de: 'Von dir bewiesen in „Bool“: De Morgan: or ist and mit drei not.' },
     { name: 'Bool.and_not_self', kind: 'lemma', sig: '(x && !x) = false', en: 'Proved by you in Bool: x and not x is never true.', de: 'Von dir bewiesen in „Bool“: x und nicht x ist nie true.' },
     { name: 'Bool.or_not_self', kind: 'lemma', sig: '(x || !x) = true', en: 'Proved by you in Bool: x or not x is always true.', de: 'Von dir bewiesen in „Bool“: x oder nicht x ist immer true.' },
     { name: 'binom_add', kind: 'lemma', sig: '(do let X ← binom p n; let Y ← binom p m; pure (X + Y)) = binom p (n + m)', en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
@@ -3272,7 +3236,6 @@
     { name: 'geom_memoryless', kind: 'lemma', sig: 'geom p (k + m) = (↑(σ p) : ℝ≥0∞) ^ k * geom p m', en: 'Proved by you in Geometric: without memory.', de: 'Von dir bewiesen in „Geometrisch“: ohne Gedächtnis.' },
     { name: 'bind_comm', kind: 'rule', sig: '(do let x ← μ; let y ← ν; f x y) = (do let y ← ν; let x ← μ; f x y)', en: 'Two independent draws, in the other order.', de: 'Zwei unabhängige Ziehungen, in der anderen Reihenfolge.' },
     { name: 'symm_twice', kind: 'rule', sig: 'σ (σ p) = p', en: 'Given: the rest of the rest, 1 - (1 - p) = p.', de: 'Gegeben: der Rest vom Rest, 1 - (1 - p) = p.' },
-    { name: 'Subtype.ext', kind: 'rule', insert: 'Subtype.ext', sig: '(↑a : ℝ) = ↑b → a = b', en: 'Two numbers a, b of I are equal when their real numbers are: after apply Subtype.ext the goal is (↑a : ℝ) = ↑b.', de: 'Zwei Zahlen a, b in I sind gleich, wenn ihre reellen Zahlen gleich sind: Nach apply Subtype.ext ist das Ziel (↑a : ℝ) = ↑b.' },
     { name: 'Nat.choose_symm_add', kind: 'rule', sig: '(m + k).choose m = (m + k).choose k', en: 'Choosing m of m + k is leaving out k.', de: 'm aus m + k wählen heißt k weglassen.' },
     { name: "pow_succ'", kind: 'rule', sig: 'a ^ (n + 1) = a * a ^ n', en: 'One factor more, at the front.', de: 'Ein Faktor mehr, vorne.' },
     { name: 'mul_assoc', kind: 'rule', sig: 'a * b * c = a * (b * c)', en: 'Brackets in a product.', de: 'Klammern in einem Produkt.' },
@@ -3288,11 +3251,9 @@
     { name: 'linarith', kind: 'tactic', insert: 'linarith', sig: 'linarith', en: 'Proves an equation or inequality that follows from the hypotheses by adding them up with factors (linear arithmetic, over ℝ).', de: 'Beweist eine Gleichung oder Ungleichung, die aus den Annahmen folgt, indem es sie mit Faktoren addiert (lineare Arithmetik, über ℝ).' },
     { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ inward, from a cast of a computation to a computation with casts: (↑(p * q) : ℝ≥0∞) (compute in I, then make a mass) becomes ↑p * ↑q (make masses, then compute in ℝ≥0∞); (↑(n + 1) : ℝ) becomes ↑n + 1. Afterwards the rules of the target type apply.', de: 'Schiebt die Pfeile ↑ nach innen, vom Cast einer Rechnung zur Rechnung mit Casts: (↑(p * q) : ℝ≥0∞) (in I rechnen, dann zur Masse machen) wird zu ↑p * ↑q (zu Massen machen, dann in ℝ≥0∞ rechnen); (↑(n + 1) : ℝ) wird zu ↑n + 1. Danach greifen die Regeln des Zieltyps.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
-    { name: 'mass_eq_ofReal', kind: 'lemma', sig: '(↑p : ℝ≥0∞) = ENNReal.ofReal (↑p : ℝ)', en: 'Proved by you in [0, 1], by rfl: the mass of p is its real number, made a mass by ENNReal.ofReal.', de: 'Von dir bewiesen in „[0, 1]“, mit rfl: Die Masse von p ist seine reelle Zahl, mit ENNReal.ofReal zur Masse gemacht.' },
     { name: 'mass_mul_real', kind: 'rule', sig: '(↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))', en: 'Given. Left: two masses, multiplied in ℝ≥0∞. Right: the two real numbers, multiplied in ℝ, and the product made a mass by ENNReal.ofReal. Both are the same.', de: 'Gegeben. Links: zwei Massen, multipliziert in ℝ≥0∞. Rechts: die zwei reellen Zahlen, multipliziert in ℝ, und das Produkt mit ENNReal.ofReal zur Masse gemacht. Beides ist dasselbe.' },
     { name: 'ofReal_eq_mass', kind: 'rule', sig: '(h : x = (↑p : ℝ)) : ENNReal.ofReal x = (↑p : ℝ≥0∞)', en: 'Given: back from ℝ to a mass. apply ofReal_eq_mass turns the goal ENNReal.ofReal x = ↑p into x = ↑p, in ℝ.', de: 'Gegeben: zurück von ℝ zu einer Masse. apply ofReal_eq_mass macht aus dem Ziel ENNReal.ofReal x = ↑p das Ziel x = ↑p, in ℝ.' },
     { name: 'ENNReal.ofReal_add', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b', en: 'A sum through ofReal, when both are ≥ 0.', de: 'Eine Summe durch ofReal, wenn beide ≥ 0 sind.' },
-    { name: 'real_mul_nonneg', kind: 'rule', sig: '0 ≤ (↑p : ℝ) * (↑q : ℝ)', en: 'A product of numbers in [0, 1] is ≥ 0.', de: 'Ein Produkt von Zahlen aus [0, 1] ist ≥ 0.' },
     { name: 'symm_real', kind: 'rule', sig: '(↑(σ p) : ℝ) = 1 - ↑p', en: 'Given: σ p is 1 - p, as real numbers, by definition.', de: 'Gegeben: σ p ist 1 - p, als reelle Zahlen, nach Definition.' },
     { name: 'unif_zero', kind: 'rule', sig: 'unif 0 = pure 0', en: 'One ticket: drawn for sure.', de: 'Ein Los: sicher gezogen.' },
     { name: 'unif_succ', kind: 'rule', sig: 'unif (n + 1) = do let X ← coin (frac 1 (n + 1)); bif X then pure (n + 1) else unif n', en: 'A new ticket: taken with chance one in n + 2, else the old draw stays.', de: 'Ein neues Los: mit Chance eins zu n + 2 genommen, sonst bleibt der alte Zug.' },
@@ -3333,20 +3294,11 @@
     { name: 'tree_def', kind: 'rule', sig: 'tree p q r = do let x ← coin p; let y ← (bif x then coin q else coin r); pure (x, y)', en: 'The two-stage tree, written out.', de: 'Der zweistufige Baum, ausgeschrieben.' },
     { name: 'tree_snd', kind: 'lemma', sig: '(tree p q r).prob {z | z.2 = true} = (↑p : ℝ≥0∞) * ↑q + ↑(σ p) * ↑r', en: 'Proved by you in Conditioning: the second stage shows true, in two ways.', de: 'Von dir bewiesen in „Bedingen“: Die zweite Stufe zeigt true, auf zwei Wegen.' },
     { name: 'tree_tt', kind: 'rule', sig: 'tree p q r (true, true) = (↑p : ℝ≥0∞) * ↑q', en: 'The path true, true of the tree (a rule in the draft).', de: 'Der Pfad true, true des Baums (im Entwurf eine Regel).' },
-    { name: 'add_symm_real', kind: 'lemma', sig: '(p : ℝ) + (σ p : I) = 1', en: 'Proved by you in [0, 1]: p + (1 - p) = 1, as real numbers.', de: 'Von dir bewiesen in „[0, 1]“: p + (1 - p) = 1, als reelle Zahlen.' },
-    { name: 'real_nonneg', kind: 'rule', sig: 'real_nonneg p : 0 ≤ (p : ℝ)', en: 'Given: a number of [0, 1] is ≥ 0.', de: 'Gegeben: Eine Zahl aus [0, 1] ist ≥ 0.' },
-    { name: 'p.2', kind: 'rule', insert: 'p.2', sig: 'p.2 : 0 ≤ (↑p : ℝ) ∧ ↑p ≤ 1   (p : I)', en: 'The proof that comes with p : I: p lies in [0, 1]. Every number of I has one: q.2 for q, (σ p).2 for σ p.', de: 'Der Beweis, der zu p : I gehört: p liegt in [0, 1]. Jede Zahl aus I hat einen: q.2 für q, (σ p).2 für σ p.' },
-    { name: 'p.2.1', kind: 'rule', insert: 'p.2.1', sig: 'p.2.1 : 0 ≤ (↑p : ℝ)   (p : I)', en: 'The first half of p.2: p is ≥ 0.', de: 'Die erste Hälfte von p.2: p ist ≥ 0.' },
-    { name: 'p.2.2', kind: 'rule', insert: 'p.2.2', sig: 'p.2.2 : (↑p : ℝ) ≤ 1   (p : I)', en: 'The second half of p.2: p is ≤ 1.', de: 'Die zweite Hälfte von p.2: p ist ≤ 1.' },
-    { name: 'nonneg_I', kind: 'lemma', sig: 'nonneg_I p : 0 ≤ p', en: 'Proved by you in [0, 1]: a number of I is ≥ 0 (p.2.1).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus I ist ≥ 0 (p.2.1).' },
-    { name: 'le_one_I', kind: 'lemma', sig: 'le_one_I p : p ≤ 1', en: 'Proved by you in [0, 1]: a number of I is ≤ 1 (p.2.2).', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus I ist ≤ 1 (p.2.2).' },
-    { name: 'real_le_one', kind: 'rule', sig: 'real_le_one p : (p : ℝ) ≤ 1', en: 'Given: a number of [0, 1] is ≤ 1.', de: 'Gegeben: Eine Zahl aus [0, 1] ist ≤ 1.' },
     { name: 'mass_I_le_one', kind: 'rule', sig: 'mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1', en: 'Given: a number of [0, 1] is at most one as a mass.', de: 'Gegeben: Eine Zahl aus [0, 1] ist als Masse höchstens eins.' },
     { name: 'ENNReal.ofReal_le_ofReal', kind: 'rule', sig: 'ENNReal.ofReal_le_ofReal (h : a ≤ b) : ENNReal.ofReal a ≤ ENNReal.ofReal b', en: '≤ goes through ENNReal.ofReal.', de: '≤ geht durch ENNReal.ofReal hindurch.' },
     { name: 'add_tsub_cancel_of_le', kind: 'rule', sig: 'add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b', en: 'Taking away and adding back: when a ≤ b, since taking away stops at 0.', de: 'Abziehen und wieder dazu: wenn a ≤ b, weil Abziehen bei 0 aufhört.' },
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
     { name: 'ENNReal.ofReal_zero', kind: 'rule', sig: 'ENNReal.ofReal 0 = 0', en: 'The real number 0, as a mass.', de: 'Die reelle Zahl 0, als Masse.' },
-    { name: 'ENNReal.ofReal_le_one', kind: 'rule', sig: 'ENNReal.ofReal r ≤ 1 ↔ r ≤ 1', en: 'A real number as a mass is at most one when the real number is.', de: 'Eine reelle Zahl als Masse ist höchstens eins, wenn die reelle Zahl es ist.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
     { name: 'coin_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (do let x ← coin p; bif x then coin q else coin r) = coin p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
     { name: 'majority_count', kind: 'lemma', sig: 'decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)', en: 'Proved by you in Counting: the majority of three, counted, is the majority with && and ||.', de: 'Von dir bewiesen in „Zählen“: Die Mehrheit von dreien, gezählt, ist die Mehrheit mit && und ||.' },
@@ -4975,18 +4927,17 @@
 
   // ---------------------------------------------------------------- the lexicon
 
-  // Every move and building block (with its picture), and every tactic and rule, of the worlds of
-  // the game; the same texts as in the tips.
+  // Every building block of the circuits (with its picture), and every tactic and rule that a level
+  // brings; the same texts as in the tips.
   Object.assign(DE, {
-    'Moves and building blocks': 'Züge und Bausteine', 'Moves on a coin': 'Züge auf einer Münze', 'Building blocks of the circuits': 'Bausteine der Schaltpläne',
-    'Moves of a sure coin': 'Züge einer sicheren Münze', 'Moves on the grid': 'Züge auf dem Gitter', 'Tactics and rules': 'Taktiken und Regeln',
+    'Building blocks of the circuits': 'Bausteine der Schaltpläne', 'Tactics and rules': 'Taktiken und Regeln',
     'Rules': 'Regeln', 'Your lemmas': 'Deine Lemmas',
   })
   function lexicon() {
     const box = document.querySelector('.pg-lexicon')
     if (!box) return
-    const parts = [el('h2', '', tr('Moves and building blocks'))]
-    const group = (title, cards) => { if (cards.length) parts.push(el('h3', '', title), ...cards.map(moveCard)) }
+    const parts = []
+    const group = (title, cards) => { if (cards.length) parts.push(el('h2', '', title), ...cards.map(moveCard)) }
     // the gates of the circuits (all worlds of coins and circuits are played as circuits)
     group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'xor', 'alwaysT', 'alwaysF', 'toNat', 'plus', 'bind', 'f']
       .filter(g => GATES[g]).map(g => ['circuit:' + g, tr(GATES[g].label), gateIcon(g)]))

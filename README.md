@@ -90,7 +90,7 @@ block with its picture, and every tactic and rule, of the game.
   only says what each tactic, rule and lemma is; a line is refused before Lean sees it when it uses
   a tactic or theorem that is not in the inventory (or anything from Mathlib or the journal by its
   full name). Texts refer to levels by their names, not by numbers.
-* A world `W` is `ProbGame/Worlds/W.lean`; its rules are in `Lean/Rules.lean` (with the proved
+* A world `W` is `ProbGame/Worlds/NN-W.lean` (numbered in the order of the game, module `ProbGame.Worlds.«NN-W»`); its rules are in `Lean/Rules.lean` (with the proved
   lemmas). After a change there: `python3 tests/sigs.py` (the statements in the inventory's popup),
   and the bridge must accept the new context (`ALLOWED`, see below). `./check-proofs.sh` checks every solution with Lean, `python3 -I tests/proofs.py` plays them
   through the bridge, `node tests/play.mjs` plays the site (`ONLY=<page>` for one world).

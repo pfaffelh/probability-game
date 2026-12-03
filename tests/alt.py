@@ -2,10 +2,9 @@
 meant) in the context of its rules, the proof with the game's simp (simp only with the simp rules of
 the level's inventory), and which tactics and theorems of the proof are not in the level's inventory.
 
-    python3 -I tests/alt.py batch.json [bridge]     batch.json: [["Masses", 5, "rw [← mass_total μ, h, zero_add]"], …]
+    python3 -I tests/alt.py batch.json [bridge]     batch.json: [["03-DiscreteMeasure", 5, "rw [← mass_total μ, h, zero_add]"], …]
 
-World names as the modules (Circuits, ENNReal, Masses, OneCoin, TwoCoins, DoLaws, Counting, Bind,
-RealNumbers, Sequences, Binomial, Geometric, Thinning, Hypergeometric); levels counted from 1 as on the
+World names as the files of ProbGame/Worlds (01-Bool, 02-ENNReal, 03-DiscreteMeasure, …); levels counted from 1 as on the
 page. Needs the built site (_out/html-multi) and a bridge (see README). Prints one line per proof:
 OK or FAIL (with Lean's first error), and `missing:` the names not in the inventory there."""
 import html, json, re, sys, urllib.request
@@ -13,9 +12,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from levels import worlds, here
 
-SLUG = {'Circuits': 'Circuits', 'Conditioning': 'Conditioning', 'ENNReal': 'ENNReal', 'Masses': 'DiscreteMeasure', 'OneCoin': 'Coins', 
-        'Counting': 'Counting', 'Bind': 'Multi-Stage-Experiments', 'RealNumbers': 'Real-Numbers', 'UnitInterval': 'Unit-Interval', 'Uniform': 'Uniform',
-        'Sequences': 'Sequences', 'Binomial': 'Binomial', 'Geometric': 'Geometric', 'Thinning': 'Thinning', 'Hypergeometric': 'Hypergeometric'}
+SLUG = {'01-Bool': 'Circuits', '02-ENNReal': 'ENNReal', '03-DiscreteMeasure': 'DiscreteMeasure', '04-UnitInterval': 'Unit-Interval',
+        '05-Coins': 'Coins', '06-MultiStage': 'Multi-Stage-Experiments', '07-Counting': 'Counting', '08-Conditioning': 'Conditioning',
+        '09-Sequences': 'Sequences', '10-Binomial': 'Binomial', '11-Geometric': 'Geometric', '12-Thinning': 'Thinning',
+        '13-RealNumbers': 'Real-Numbers', '14-Hypergeometric': 'Hypergeometric', '15-Uniform': 'Uniform'}
 js = (here / 'ProbGame/game.js').read_text()
 names = re.findall(r"""\{ name: (?:'([^']+)'|"([^"]+)"), kind: '(tactic|rule|lemma)'""", js)
 KIND = {a or b: k for a, b, k in names}

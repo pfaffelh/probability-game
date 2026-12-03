@@ -56,8 +56,8 @@ route of the chance worlds, `(route := "count")`, is the group `chance.count`: i
 brought before it, and the main route does not see what it brings). When a level is rendered, its inventory is what the levels of its
 group before it brought, and what it brings itself: so a level can be moved or removed alone. -/
 
-/-- The world of a level: the module it is in (`ProbGame.Worlds.OneCoin`), for the tests. -/
-def worldOf : DocElabM String := return (← getMainModule).toString
+/-- The world of a level: the module it is in (`ProbGame.Worlds.05-Coins`, without «»), for the tests. -/
+def worldOf : DocElabM String := return (← getMainModule).toString (escape := false)
 
 /-- The names in a list `"a, b, c"`. -/
 def namesIn (s : String) : Array String :=
