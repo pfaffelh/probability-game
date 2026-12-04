@@ -516,7 +516,6 @@ rw [Nat.choose_succ_succ', Nat.cast_add]
 ```
 rw [Nat.choose_succ_succ']
 push_cast
-rfl
 ```
 :::
 :::solution

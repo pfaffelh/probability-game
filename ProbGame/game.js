@@ -3019,9 +3019,10 @@
   // the rules of the game's simp with the inventory `inv`, without those new in the level (`newHere`)
   const simpRulesOf = (inv, newHere) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n))].filter(n => !newHere.has(n))
   // a line as Lean gets it: the game's simp as simp only with its rules
+  // (and the game's push_cast closes a goal that became x = x, as simp does; Mathlib's leaves it open)
   // (and the game's constructor as apply And.intro: Lean's constructor also closes a = a, by Eq.refl, as rfl
   // would, even in a level without rfl; the game's splits A ∧ B, and nothing else)
-  const simpToLean = (line, rules) => line.split('<;>').map(p => p.replace(/^(\s*)simp(?:\s*\[(.*)\])?\s*$/, (_, sp, args) => `${sp}simp only [${[...rules, ...(args ? [args] : [])].join(', ')}] `).replace(/^(\s*)constructor\s*$/, '$1apply And.intro ')).join('<;>')
+  const simpToLean = (line, rules) => line.split('<;>').map(p => p.replace(/^(\s*)simp(?:\s*\[(.*)\])?\s*$/, (_, sp, args) => `${sp}simp only [${[...rules, ...(args ? [args] : [])].join(', ')}] `).replace(/^(\s*)constructor\s*$/, '$1apply And.intro ').replace(/^(\s*)push_cast\s*$/, '$1push_cast [eq_self_iff_true] ')).join('<;>')
   let HOVER = null
   function hoverShow(chip, sig, text) {
     hoverHide()

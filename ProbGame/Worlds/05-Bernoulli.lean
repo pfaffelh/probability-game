@@ -610,7 +610,7 @@ rw [← Ber_not, ← bind_dirac_eq_map]
 :::
 :::::
 
-::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, mass_mul, eq_Ber, apply, rw, simp")
+::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, mass_mul, eq_Ber, apply, rw, simp, push_cast")
 :::en
 *Both `true`.* Two trials, and `true` only when both give `true`.
 :::
@@ -626,7 +626,7 @@ the others. Prove it for `Ber p` and `Ber q` (on the board both were `p`): both 
 $`p \cdot q`. It becomes your lemma `Ber_and`, independence itself.
 
 Compare the masses at `true`; every draw splits into its two ways (`bind_true`). The rule
-`mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q` from *\[0, 1\]* carries no mark simp: `simp [h]` takes a rule `h` along for one call.
+`push_cast` from *\[0, 1\]* moves the arrows inward: `↑(p * q)` becomes `↑p * ↑q`.
 :::
 
 :::proofde
@@ -637,7 +637,15 @@ beide `p`): beide `true` mit Wahrscheinlichkeit $`p \cdot q`. Es wird dein Lemma
 Unabhängigkeit selbst.
 
 Vergleiche die Massen bei `true`; jeder Zug teilt sich in seine zwei Wege (`bind_true`). Die Regel
-`mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q` aus *\[0, 1\]* trägt keine Marke simp: `simp [h]` nimmt eine Regel `h` für einen Aufruf mit.
+`push_cast` aus *\[0, 1\]* schiebt die Pfeile nach innen: aus `↑(p * q)` wird `↑p * ↑q`.
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, bind_true, bind_true]
+simp
+push_cast
+```
 :::
 :::solution
 ```
