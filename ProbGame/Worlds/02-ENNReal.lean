@@ -33,19 +33,6 @@ def ENNReal := WithTop ℝ≥0
 ```
 ::::
 
-:::en
-Masses are numbers in $`[0, \infty]`, in Lean `ℝ≥0∞` (`ENNReal`): never negative, and $`\infty` is
-one of them. Most rules are those of the numbers you know. Two are different: taking away stops at
-$`0` ($`a - b = 0` when $`b \ge a`), and $`\infty` swallows ($`\infty + a = \infty`). This world
-practises the rules that the next worlds compute with.
-:::
-
-:::de
-Massen sind Zahlen in $`[0, \infty]`, in Lean `ℝ≥0∞` (`ENNReal`): nie negativ, und $`\infty` gehört
-dazu. Die meisten Regeln sind die der Zahlen, die du kennst. Zwei sind anders: Abziehen hört bei $`0`
-auf ($`a - b = 0`, wenn $`b \ge a`), und $`\infty` verschluckt ($`\infty + a = \infty`). Diese Welt
-übt die Regeln, mit denen die nächsten Welten rechnen.
-:::
 
 ::::leanonly (proof := "(a b : ℝ≥0∞) : 0 + (a + b) = b + a") (new := "zero_add, add_comm, add_assoc, mul_one, mul_zero, mul_comm, add_mul, mul_add") (uses := "zero_add, add_comm, add_zero, mul_zero, add_assoc, rw")
 :::en

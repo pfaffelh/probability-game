@@ -27,13 +27,6 @@ def iidSequence (n : ℕ) (P : DiscreteMeasure α) : DiscreteMeasure (List α) :
 ```
 ::::
 
-:::en
-Throwing $`n` coins one after the other gives a list of $`n` outcomes: `iidSequence n (coin p)`, a distribution on lists (independent, identically distributed). The mass of a list depends only on how many `true` and how many `false` it has. The boss: `binom p n` is the number of `true` in it. In Lean only.
-:::
-
-:::de
-$`n` Münzen nacheinander werfen ergibt eine Liste von $`n` Ergebnissen: `iidSequence n (coin p)`, eine Verteilung auf Listen (unabhängig, identisch verteilt). Die Masse einer Liste hängt nur davon ab, wie viele `true` und wie viele `false` sie hat. Der Endgegner: `binom p n` ist die Anzahl der `true` darin. Nur in Lean.
-:::
 
 :::::leanonly (proof := "(p : I) : iidSequence 1 (coin p) = (do let y ← coin p; pure [y])") (new := "seq_zero, seq_succ") (group := "chance.count") (uses := "seq_succ, seq_zero, pure_bind, bind_pure, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp_rw")

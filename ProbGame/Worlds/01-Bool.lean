@@ -34,15 +34,6 @@ inductive Bool : Type where
 ```
 ::::
 
-:::en
-Drag game pieces from the side onto the board (or tap them), and connect them.
-The target is that the output line matches the target line in the *truth table*.
-:::
-
-:::de
-Zieh Spielsteine vom Rand aufs Spielfeld (oder tippe sie an) und verbinde sie.
-Das Ziel ist, dass die Ausgabezeile mit der Zielzeile in der *Wahrheitstafel* übereinstimmt.
-:::
 
 :::::circuit (height := "300") (inputs := "x") (gates := "") (table := "01") (goal := "x") (shape := "x") (proof := "(x : Bool) : x = x") (new := "rfl") (play := "x>out") (uses := "rfl")
 :::en

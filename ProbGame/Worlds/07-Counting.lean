@@ -31,36 +31,6 @@ def binom (p : I) : ℕ → DiscreteMeasure ℕ
 ```
 ::::
 
-:::en
-From coins to numbers: the gate *toNat* makes `false` into $`0` and `true` into $`1`, and *plus*
-adds numbers (on blue wires). Count how many of $`n` coins show `true`: that number has the *binomial
-distribution* $`B(n, p)`, in Lean `binom p n`. Its bars stand over $`0, 1, …, n`.
-An application of the laws of *Multi-Stage Experiments*.
-:::
-
-:::proofen
-`binom p n` is defined like the natural numbers of the Natural Number Game: `binom p 0` is
-`pure 0` (no coin, surely no `true`), and `binom p (n + 1)` throws $`n` coins, then one more, and
-adds: the rules `binom_zero` and `binom_succ`. Unfolding them gives a `do` block, and the monad laws
-(`bind_assoc`, `pure_bind`) bring it into the form of the board. For all $`n` at once you need
-*induction*, as in the Natural Number Game.
-:::
-
-:::de
-Von Münzen zu Zahlen: Der Baustein *toNat* macht aus `false` die $`0` und aus `true` die $`1`, und
-*plus* addiert Zahlen (auf blauen Leitungen). Zähle, wie viele von $`n` Münzen `true` zeigen: Diese
-Zahl hat die *Binomialverteilung* $`B(n, p)`, in Lean `binom p n`. Ihre Säulen stehen über
-$`0, 1, …, n`.
-Eine Anwendung der Gesetze aus *Mehrstufige Experimente*.
-:::
-
-:::proofde
-`binom p n` ist definiert wie die natürlichen Zahlen im Natural Number Game: `binom p 0` ist `pure 0`
-(keine Münze, sicher kein `true`), und `binom p (n + 1)` wirft $`n` Münzen, dann eine weitere, und
-addiert: die Regeln `binom_zero` und `binom_succ`. Ausgewickelt ergibt das einen `do`-Block, und die
-Monadengesetze (`bind_assoc`, `pure_bind`) bringen ihn in die Form des Spielfelds. Für alle $`n` auf
-einmal brauchst du *Induktion*, wie im Natural Number Game.
-:::
 
 ::::circuit (height := "440") (route := "count") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (coin p).map Bool.toNat = (coin p).map (fun b => if b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (uses := "<;>, cases, congr, decide, ext, revert, rfl")
 :::en

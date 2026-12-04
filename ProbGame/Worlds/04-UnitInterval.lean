@@ -12,7 +12,6 @@ number := false
 file := "Unit-Interval"
 %%%
 
-
 ::::hint (anchor := "intro")
 :::en
 Probabilities are numbers in `I` = $`[0, 1]`, and `σ p` is $`1 - p`, again in `I`. A coin computes with
@@ -48,17 +47,6 @@ def unitInterval.symm : I → I :=
 ```
 ::::
 
-:::en
-Probabilities are numbers in `I` = $`[0, 1]`. A coin computes with them: `(↑p : ℝ≥0∞)` is $`p` as a
-mass, and `σ p` is $`1 - p`, again in `I`. This world practises the rules for them in `ℝ≥0∞`; the next
-worlds with coins use them. In Lean only.
-:::
-
-:::de
-Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`. Eine Münze rechnet mit ihnen: `(↑p : ℝ≥0∞)` ist
-$`p` als Masse, und `σ p` ist $`1 - p`, wieder in `I`. Diese Welt übt die Regeln für sie in `ℝ≥0∞`;
-die nächsten Welten mit Münzen benutzen sie. Nur in Lean.
-:::
 
 :::::leanonly (proof := "(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one, mass_pow") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_pow, mass_zero, mass_one, zero_add, one_mul, push_cast, rw")
 ::::hint (anchor := "item:push_cast")

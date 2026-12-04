@@ -31,38 +31,6 @@ def coin (p : I) : DiscreteMeasure Bool where
 ```
 ::::
 
-:::en
-Every distribution on `Bool` is a coin: `P = coin p` with `p = P true` (`eq_coin`, early in this
-world). So from here on the game computes concretely, with the masses $`p` and $`1 - p` of coins.
-
-On the board the coins are thrown at the top, `x ← coin p`; below them the gates, at the bottom the
-output box with the target, drawn for an example $`p` (the slider at the bottom changes it). Several
-coins are thrown independently: along a row of the truth table the masses multiply, over the rows with
-the same output they add.
-:::
-
-:::de
-Jede Verteilung auf `Bool` ist eine Münze: `P = coin p` mit `p = P true` (`eq_coin`, früh in dieser
-Welt). Ab hier rechnet das Spiel also konkret, mit den Massen $`p` und $`1 - p` von Münzen.
-
-Auf dem Spielfeld werden oben die Münzen geworfen, `x ← coin p`; darunter die Bausteine, unten der
-Ausgabekasten mit dem Ziel, gezeichnet für ein Beispiel-$`p` (der Schieberegler unten ändert es).
-Mehrere Münzen werden unabhängig geworfen: Entlang einer Zeile der Wahrheitstafel multiplizieren sich
-die Massen, über die Zeilen mit demselben Ausgang addieren sie sich.
-:::
-
-:::proofen
-The circuit, read from top to bottom, is a `do` block in Lean: each coin a line `let x ← coin p`,
-which *draws* `x` from the distribution `coin p`, and at the end `pure (…)`, a sure result, with what
-the gates compute. The proofs learn the rules of `do` blocks one at a time, when a level needs them.
-:::
-
-:::proofde
-Die Schaltung, von oben nach unten gelesen, ist ein `do`-Block in Lean: jede Münze eine Zeile
-`let x ← coin p`, die `x` aus der Verteilung `coin p` *zieht*, und am Ende `pure (…)`, ein sicheres
-Ergebnis, mit dem, was die Bausteine rechnen. Die Beweise lernen die Regeln der `do`-Blöcke eine nach
-der anderen, wenn ein Level sie braucht.
-:::
 
 :::::circuit (height := "400") (inputs := "x") (gates := "") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : coin p true = p") (lemma := "coin_true") (play := "x>out") (uses := "rfl")
 :::en

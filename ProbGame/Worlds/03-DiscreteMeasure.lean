@@ -33,20 +33,6 @@ class Prob (P : DiscreteMeasure α) : Prop where
 ```
 ::::
 
-:::en
-A distribution on `Bool` is, in Lean, `P : DiscreteMeasure Bool`: it gives each of the two points its
-*mass*, `P true` and `P false`, the heights of its two bars. `[Prob P]` says that the two masses add
-up to one. A move `P.map f` with a map `f : Bool → Bool` takes each mass to its image. This world proves what holds for every such `P`, and has one example: the sure
-distribution `pure b`. The coins come in the next world.
-:::
-
-:::de
-Eine Verteilung auf `Bool` ist in Lean `P : DiscreteMeasure Bool`: Sie gibt jedem der beiden Punkte
-seine *Masse*, `P true` und `P false`, die Höhen ihrer beiden Säulen. `[Prob P]` sagt, dass die beiden
-Massen zusammen eins ergeben. Ein Zug `P.map f` mit einer Abbildung `f : Bool → Bool` bringt jede Masse
-zu ihrem Bild. Diese Welt beweist, was für jedes solche `P` gilt, und hat ein Beispiel:
-die sichere Verteilung `pure b`. Die Münzen kommen in der nächsten Welt.
-:::
 
 :::::leanonly (proof := "(P : DiscreteMeasure Bool) : Prob P ↔ P true + P false = 1") (lemma := "prob_bool") (new := "prob_iff") (uses := "prob_iff, Fintype.sum_bool, rw")
 :::en

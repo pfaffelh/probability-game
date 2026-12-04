@@ -29,45 +29,6 @@ def bind (P : DiscreteMeasure α) (f : α → DiscreteMeasure β) : DiscreteMeas
 ```
 ::::
 
-:::en
-A gate before a coin, a gate after two coins, a coin that is not used: the circuits grow. Computing
-every mass, as in *Coins*, grows faster: three coins have eight rows. This world goes another way:
-laws that say how a circuit may be rebuilt without changing its distribution. On the board nothing is
-new: coins at the inputs, and the distribution of the output is the target.
-
-Then a second stage: *which* coin `y` is, depends on what the coin `x` showed, as in a tree
-diagram; on the board a `bind` gate, whose fields you fill. In Lean:
-`do let x ← coin p; let y ← (bif x then coin q else coin r); …`.
-:::
-
-:::de
-Ein Baustein vor einer Münze, ein Baustein nach zwei Münzen, eine Münze, die nicht benutzt wird: Die
-Schaltungen wachsen. Jede Masse auszurechnen, wie in *Münzen*, wächst schneller: Drei Münzen haben
-acht Zeilen. Diese Welt geht einen anderen Weg: Gesetze, die sagen, wie man eine Schaltung umbauen darf,
-ohne ihre Verteilung zu ändern. Auf dem Spielfeld ist nichts neu: Münzen an den Eingängen, und die
-Verteilung des Ausgangs ist das Ziel.
-
-Dann eine zweite Stufe: *Welche* Münze `y` ist, hängt davon ab, was die Münze `x` zeigte, wie im
-Baumdiagramm; auf dem Spielfeld ein Baustein `bind`, dessen Felder du füllst. In Lean:
-`do let x ← coin p; let y ← (bif x then coin q else coin r); …`.
-:::
-
-:::proofen
-A gate applied to a coin is a move, `(coin p).map not`; a throw is a draw, `let x ← coin p`. Laws say
-how moves and draws go together: a move is a `do` block (from *Coins*); a draw from a point mass is no draw; a `do`
-block in a `do` block is one `do` block; a move before a draw goes into what follows; a move after a
-`do` block goes into it. You prove each of them on `Bool`, once, by computing masses or from the laws
-before. Then it is yours for every type, and a `do` block is rewritten, not computed.
-:::
-
-:::proofde
-Ein Baustein, auf eine Münze angewandt, ist ein Zug, `(coin p).map not`; ein Wurf ist eine Ziehung,
-`let x ← coin p`. Gesetze sagen, wie Züge und Ziehungen zusammengehen: Ein Zug ist ein `do`-Block; aus
-einer Punktmasse ziehen ist kein Ziehen; ein `do`-Block in einem `do`-Block ist ein `do`-Block; ein Zug
-vor einer Ziehung wandert in das, was folgt; ein Zug nach einem `do`-Block wandert in ihn hinein. Du
-beweist jedes davon auf `Bool`, einmal, indem du Massen ausrechnest oder es aus den Gesetzen davor
-herleitest. Dann gehört es dir für jeden Typ, und ein `do`-Block wird umgeschrieben, nicht ausgerechnet.
-:::
 
 :::::circuit (height := "440") (inputs := "x") (gates := "not") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : ((coin p).map not).map not = coin p") (shape := "!(!x)") (start := "a=not; x>a.0") (play := "b=not; a>b.0; b>out") (uses := "map_map, Bool.not_not, map_id, rw, simp, simp_rw")
 :::hint (anchor := "none")
