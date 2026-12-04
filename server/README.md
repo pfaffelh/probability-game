@@ -10,6 +10,7 @@ of Lean REPLs, each in bubblewrap.
 | `nginx.conf` | the site and `/lean/` on 8080, a limit on requests per visitor |
 | `systemd/` | the two user services, `probgame-bridge` and `probgame-web` |
 | `deploy.sh` | fetch, build, restart |
+| `nng-repl.sh` | the Natural Number Game in the style of the game, at `/nng-repl/` (below) |
 
 ## What the machine needs (once, by its administrators)
 
@@ -43,3 +44,19 @@ read-only and shows only `/usr`, the Lean toolchain, the journal and the REPL, w
 64 MB. Lean code from visitors (`#eval` with IO, `run_tac`) can neither reach out nor read the
 home directory. A request may take `TIMEOUT` seconds (then the REPL is restarted), a REPL
 `MEMORY_GB` (then it is killed), and the bridge accepts only the game's own contexts (`ALLOWED`).
+
+## The Natural Number Game at /nng-repl/
+
+[nng-verso](https://github.com/pfaffelh/nng-verso), branch `repl`: nng4 with the stage of this game,
+played against the Lean REPL. It has a bridge of its own, the user service `nng-repl-bridge` (this
+`bridge.py`, `import Game` in nng4, one REPL, at most 4 GB; port 8092), which nginx serves at
+`/nng-repl/lean/`; the site is `~/lean/sites/nng-repl`. nng4 needs the Lean version of the REPL
+(that of the journal). After `deploy.sh`:
+
+```bash
+~/lean/probability-game/server/nng-repl.sh --start   # the first time; later without --start
+```
+
+It clones or updates `~/lean/nng-repl` (with the submodule nng4, Mathlib from the cache), builds
+nng4 and the site, and restarts the bridge when what it runs has changed.
+`journalctl --user -u nng-repl-bridge -f` shows the requests.

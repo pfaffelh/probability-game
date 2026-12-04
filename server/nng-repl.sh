@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# On the server (without root): the Natural Number Game in the style of the probability game
+# (https://github.com/pfaffelh/nng-verso, branch repl) at /nng-repl/, with a bridge of its own
+# (the user service nng-repl-bridge, port 8092; nginx.conf passes /nng-repl/lean/ to it).
+#   ~/lean/nng-repl/          nng-verso, branch repl, with its submodule nng4 (built: Lean and the game data)
+#   ~/lean/sites/nng-repl/    the built site
+#   ~/lean/nng-repl-allowed.txt, ~/lean/nng-repl-contexts/   the context the bridge accepts, and elaborates ahead
+# The REPL is the one of the probability game (~/lean/repl, at the Lean version of the journal); nng4
+# must have the same Lean version. Run after server/deploy.sh (which installs the service file).
+# Usage: server/nng-repl.sh   (--start the first time)
+set -euo pipefail
+L=$HOME/lean
+export PATH=$HOME/bin:$HOME/.elan/bin:$PATH
+N=$L/nng-repl
+[ -d $N ] || git clone -q -b repl https://github.com/pfaffelh/nng-verso.git $N
+git -C $N fetch -q origin && git -C $N checkout -q -B repl origin/repl
+git -C $N submodule update -q --init nng4
+if [ "$(cat $N/nng4/lean-toolchain)" != "$(cat $L/repl/lean-toolchain)" ]; then
+  echo "nng4 ($(cat $N/nng4/lean-toolchain)) and the REPL ($(cat $L/repl/lean-toolchain)) differ in their Lean version" >&2; exit 1
+fi
+# nng4 (Mathlib from the cache); MakeGame writes the game data, which the site reads
+(cd $N/nng4 && lake exe cache get >/dev/null && lake build > $L/sites/build-nng4.log 2>&1) || { grep -E '^error' $L/sites/build-nng4.log | head -20; exit 1; }
+(cd $N/site && lake build > $L/sites/build-nng-repl.log 2>&1) || { grep -E '^error' $L/sites/build-nng-repl.log | head -20; exit 1; }
+rm -rf $N/site/_out/html-multi && (cd $N/site && lake exe nng-site > /dev/null)
+rm -rf $L/sites/nng-repl.new && cp -r $N/site/_out/html-multi $L/sites/nng-repl.new
+rm -rf $L/sites/nng-repl.old && { [ -d $L/sites/nng-repl ] && mv $L/sites/nng-repl $L/sites/nng-repl.old || true; } && mv $L/sites/nng-repl.new $L/sites/nng-repl && rm -rf $L/sites/nng-repl.old
+ctx=$N/site/NNGSite/context.lean
+sha256sum $ctx > $L/nng-repl-allowed.txt
+rm -rf $L/nng-repl-contexts && mkdir -p $L/nng-repl-contexts && cp $ctx $L/nng-repl-contexts/$(sha256sum $ctx | cut -c1-16).lean
+
+mkdir -p ~/.config/systemd/user && cp $L/probability-game/server/systemd/nng-repl-bridge.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+stamp=$(cat $L/nng-repl-allowed.txt $L/probability-game/server/bridge.py $L/probability-game/server/systemd/nng-repl-bridge.service $L/repl/.lake/build/bin/repl | sha256sum)-$(git -C $N/nng4 rev-parse HEAD)
+if [ "${1:-}" = --start ]; then
+  systemctl --user enable nng-repl-bridge && systemctl --user restart nng-repl-bridge && echo "$stamp" > $L/nng-repl-bridge.stamp
+elif [ "$stamp" != "$(cat $L/nng-repl-bridge.stamp 2>/dev/null)" ]; then
+  systemctl --user restart nng-repl-bridge && echo "$stamp" > $L/nng-repl-bridge.stamp
+else
+  echo "bridge unchanged: not restarted"
+fi
+systemctl --user --no-pager status nng-repl-bridge | grep -E '●|Active' || true
