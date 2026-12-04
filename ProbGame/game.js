@@ -957,6 +957,22 @@
       localStorage.setItem('pg:moved:2026-12-04d', '1')
     }
   } catch {}
+  // (since 2026-12-04: Discrete 13, the quiz of rw under fun, is gone; map_id (16) comes before the
+  // double negation (14), which now ends in P with it; numbers from 0: 15 -> 12, 12 gone)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-04f')) {
+      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Discrete\/:)(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || (m[2] !== '12' && m[2] !== '15')) continue
+        if (m[2] === '15') moved.push([m[1] + '12' + m[3], localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-12-04f', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',

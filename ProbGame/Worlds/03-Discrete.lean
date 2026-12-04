@@ -440,7 +440,7 @@ rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, add_zero]
 ::::
 
 
-::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then P {true} else 0) + (bif f false == b then P {false} else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, rw")
+::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then ⟦P {true} ‖ P {true}, P {false}, P {b}, f true⟧ else 0) + (bif f false == b then ⟦P {false} ‖ P {true}, P {false}, P {b}, f false⟧ else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, rw")
 :::en
 *Where the mass goes.* A gate after a distribution `P` is a move, `P.map f`: it takes each point `a`
 with its mass `P {a}` to `f a`. On the board, `P` goes through each of the four maps
@@ -503,26 +503,50 @@ cases f true <;> cases f false <;> rfl
 :::
 ::::
 
-:::::quiz (tactic := "rw [Bool.not_not]") (context := "Lean/Rules.lean") (statements := "(b : Bool) : (!(!b)) = b ;; (P : Measure Bool) : P.map (fun b => !(!b)) = P.map (fun b => b) ;; (f : Bool → Bool) (b : Bool) : f (!(!b)) = f b ;; : (fun b : Bool => !(!b)) = (fun b => b) ;; (a : Bool) : (a && !(!a)) = (a && a)") (answer := "1, 3, 5")
-::::hint (anchor := "solved")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, mul_zero, add_assoc, apply, cases, ext, rw")
 :::en
-Why two fail: in `fun b => !(!b)` the `b` is *bound*, a name that exists only inside the `fun`.
-`rw` rewrites a part of the goal that stands there on its own, and `!(!b)` with a bound `b` is no such
-part: Lean does not find the pattern. In the other three, `b` and `a` are variables of the statement.
-The next level brings a tactic that rewrites under `fun`.
+*Doing nothing.* The move `fun x => x` leaves every point where it is.
 :::
 
 :::de
-Warum zwei scheitern: In `fun b => !(!b)` ist das `b` *gebunden*, ein Name, den es nur innerhalb des
-`fun` gibt. `rw` schreibt einen Teil des Ziels um, der für sich dasteht, und `!(!b)` mit gebundenem
-`b` ist kein solcher Teil: Lean findet das Muster nicht. In den anderen drei sind `b` und `a`
-Variablen der Aussage. Das nächste Level bringt eine Taktik, die unter `fun` umschreibt.
+*Nichts tun.* Der Zug `fun x => x` lässt jeden Punkt, wo er ist.
+:::
+
+:::proofen
+One bar is enough (`bool_ext`): compare the masses at `true`, with `map_true`. You prove it on `Bool`; it holds for every type, and it is unlocked as `map_id` in
+this general form.
+:::
+
+:::proofde
+Eine Säule genügt (`bool_ext`): Vergleiche die Massen bei `true`, mit `map_true`. Du beweist es auf `Bool`; es gilt für jeden Typ und wird in dieser
+allgemeinen Form als `map_id` freigeschaltet.
+:::
+:::solution
+```
+apply bool_ext
+rw [map_true, Bool.cond_true, Bool.cond_false, add_zero]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [map_true]
+rw [Bool.cond_true, Bool.cond_false]
+rw [add_zero]
+```
+:::
+:::solution
+```
+ext b
+rw [map_bool, Bool.true_beq, Bool.false_beq]
+cases b
+rw [Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
+rw [Bool.not_true, Bool.cond_true, Bool.cond_false, add_comm, zero_add]
+```
 :::
 ::::
 
-:::::
-
-::::leanonly (proof := "(P : Measure Bool) : P.map (fun x => !(!x)) = ⟦P.map (fun x => x) ‖ P.map (fun x => x), P.map not, P {true}, fun x => x⟧") (new := "simp_rw") (uses := "Bool.not_not, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) : P.map (fun x => !(!x)) = ⟦P ‖ P, P.map not, P {true}, not⟧") (new := "simp_rw") (uses := "Bool.not_not, map_id, rw, simp_rw")
 :::en
 *Turned over twice, in one move.*
 :::
@@ -533,7 +557,13 @@ Variablen der Aussage. Das nächste Level bringt eine Taktik, die unter `fun` um
 
 :::solution
 ```
+simp_rw [Bool.not_not, map_id]
+```
+:::
+:::solution
+```
 simp_rw [Bool.not_not]
+rw [map_id]
 ```
 :::
 ::::
@@ -581,49 +611,6 @@ exact mass_total P
 :::
 ::::
 
-
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, mul_zero, add_assoc, apply, cases, ext, rw")
-:::en
-*Doing nothing.* The move `fun x => x` leaves every point where it is.
-:::
-
-:::de
-*Nichts tun.* Der Zug `fun x => x` lässt jeden Punkt, wo er ist.
-:::
-
-:::proofen
-One bar is enough (`bool_ext`): compare the masses at `true`, with `map_true`. You prove it on `Bool`; it holds for every type, and it is unlocked as `map_id` in
-this general form.
-:::
-
-:::proofde
-Eine Säule genügt (`bool_ext`): Vergleiche die Massen bei `true`, mit `map_true`. Du beweist es auf `Bool`; es gilt für jeden Typ und wird in dieser
-allgemeinen Form als `map_id` freigeschaltet.
-:::
-:::solution
-```
-apply bool_ext
-rw [map_true, Bool.cond_true, Bool.cond_false, add_zero]
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [map_true]
-rw [Bool.cond_true, Bool.cond_false]
-rw [add_zero]
-```
-:::
-:::solution
-```
-ext b
-rw [map_bool, Bool.true_beq, Bool.false_beq]
-cases b
-rw [Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
-rw [Bool.not_true, Bool.cond_true, Bool.cond_false, add_comm, zero_add]
-```
-:::
-::::
 
 ::::leanonly (proof := "(P : Measure Bool) : (P.map not) {true} = ⟦P {false} ‖ P {true}, P {false}, false, P⟧") (lemma := "map_not_true") (uses := "map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, map_bool, beq_true, add_zero, mul_zero, rw")
 :::en
