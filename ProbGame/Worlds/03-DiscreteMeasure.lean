@@ -27,7 +27,7 @@ ganze Masse eins. Züge `P.map f` nehmen die Massen mit. In Lean (Mathlib):
 :::
 
 ```
--- the discrete measure with the masses w: w a at each point a
+-- the masses w a at the points a
 Discrete w = ∑ a, w a • dirac a
 
 class IsProbabilityMeasure (P : Measure α) : Prop where
