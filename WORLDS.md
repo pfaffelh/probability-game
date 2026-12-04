@@ -67,7 +67,7 @@ swallows.
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world; it can be done by tapping only (a rule with a
 condition goes into `rw` without its argument, the condition comes as a goal of its own).
 
-## 3. Discrete (formerly DiscreteMeasure, 20 levels)
+## 3. Discrete (formerly DiscreteMeasure, 18 levels)
 
 **Goal.** A distribution on `Bool`, any `P : DiscreteMeasure Bool` with `[Prob P]`, is two masses that
 add up to 1 (`prob_bool : Prob P ↔ P true + P false = 1`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No

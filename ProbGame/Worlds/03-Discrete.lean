@@ -498,30 +498,7 @@ rw [map_id]
 :::
 ::::
 
-::::leanonly (proof := "(c : Bool) (x y w z : ℝ≥0∞) : (bif c then x else w) + (bif c then y else z) = bif c then ⟦x + y ‖ x + y, x + w, x * y, y⟧ else ⟦w + z ‖ w + z, y + z, w * z, x⟧") (lemma := "cond_add") (uses := "Bool.cond_true, Bool.cond_false, <;>, cases, rfl, rw")
-:::en
-*Two sums behind one test.* The same test `c` twice: then add what stands in the same case.
-:::
-
-:::de
-*Zwei Summen hinter einem Test.* Zweimal derselbe Test `c`: Dann addiere, was im selben Fall steht.
-:::
-
-:::solution
-```
-cases c
-rw [Bool.cond_false, Bool.cond_false, Bool.cond_false]
-rw [Bool.cond_true, Bool.cond_true, Bool.cond_true]
-```
-:::
-:::solution
-```
-cases c <;> rfl
-```
-:::
-::::
-
-::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [h : IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (new := "add_add_add_comm") (uses := "prob_bool, map_true, map_bool, beq_true, beq_false, Bool.cond_not, add_add_add_comm, cond_add, Bool.cond_self, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, mul_zero, Ber_total, add_assoc, <;>, cases, exact, rw, simp_rw")
+:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [h : IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (new := "simp") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, add_zero, add_comm, mass_total, <;>, cases, exact, rw, simp, simp_rw")
 :::en
 *A move keeps the whole mass.* A move `P.map f` only carries the masses of `P` along. Is it a
 distribution again?
@@ -532,21 +509,15 @@ distribution again?
 wieder eine Verteilung?
 :::
 
-:::proofen
-`prob_bool`, then `map_true` for the mass at `true` and `map_bool` for the one at `false`. Then
-it depends on `f true` and `f false`: `cases f true <;> cases f false` gives four goals, one for each
-map `Bool → Bool`, and `simp_rw` with the rules for `==` and `bif` brings each to the two masses of
-`P`. What you prove is unlocked as `prob_map`: Lean now knows by itself that a move of a
-distribution is one.
+::::hint (anchor := "item:simp")
+:::en
+`simp`: the simplifier, with all rules marked simp. `simp [h]` takes your rule `h` as well.
 :::
 
-:::proofde
-`prob_bool`, dann `map_true` für die Masse bei `true` und `map_bool` für die bei `false`. Dann
-kommt es auf `f true` und `f false` an: `cases f true <;> cases f false` gibt vier Ziele, eines für
-jede Abbildung `Bool → Bool`, und `simp_rw` mit den Regeln für `==` und `bif` bringt jedes auf die
-beiden Massen von `P`. Was du beweist, wird als `prob_map` freigeschaltet: Dass ein Zug einer
-Verteilung wieder eine ist, weiß Lean jetzt von selbst.
+:::de
+`simp`: der Simplifier, mit allen Regeln, die simp tragen. `simp [h]` nimmt deine Regel `h` dazu.
 :::
+::::
 :::solution
 ```
 rw [prob_bool, map_true, map_bool]
@@ -564,22 +535,18 @@ exact mass_total P
 :::
 :::solution
 ```
-rw [prob_bool, map_bool, map_bool, beq_true, beq_true, beq_false, beq_false]
-rw [Bool.cond_not, Bool.cond_not, add_add_add_comm, cond_add, cond_add]
-simp_rw [add_zero, zero_add, Bool.cond_self]
-exact mass_total P
+rw [prob_bool, map_bool, map_bool]
+cases f true <;> cases f false <;> simp [add_comm (P {false}), mass_total]
 ```
 :::
 :::solution
 ```
 rw [prob_bool] at h
-rw [prob_bool, map_bool, map_bool, beq_true, beq_true, beq_false, beq_false]
-rw [Bool.cond_not, Bool.cond_not, add_add_add_comm, cond_add, cond_add]
-simp_rw [add_zero, zero_add, Bool.cond_self]
-exact h
+rw [prob_bool, map_bool, map_bool]
+cases f true <;> cases f false <;> simp [add_comm (P {false}), h]
 ```
 :::
-::::
+:::::
 
 
 ::::leanonly (proof := "(P : Measure Bool) : (P.map not) {true} = ⟦P {false} ‖ P {true}, P {false}, false, P⟧") (lemma := "map_not_true") (uses := "map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, map_bool, beq_true, add_zero, mul_zero, rw")
@@ -657,7 +624,7 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_zero]
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add, Bool.true_beq, add_zero, add_comm, Bool.not_true, beq_self_eq_true, beq_true, mul_zero, add_assoc, apply, cases, ext, rw, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, add_comm, <;>, apply, cases, ext, rw, simp")
 :::en
 *Boss: two moves are one.*
 :::
@@ -669,60 +636,14 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_zero]
 ```
 apply bool_ext
 rw [map_true, map_true, map_true, map_bool]
-cases f true
-cases f false
-simp_rw [Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, zero_add, cond_add, add_zero]
-simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true]
-rw [zero_add, add_zero, add_comm]
-cases f false
-simp_rw [Bool.true_beq, Bool.false_beq, Bool.not_false, Bool.cond_true, Bool.cond_false]
-rw [add_zero, zero_add]
-simp_rw [Bool.true_beq, Bool.cond_true, Bool.cond_false]
-rw [zero_add, Bool.cond_self, add_zero, cond_add, add_zero]
+cases f true <;> cases f false <;> cases g true <;> cases g false <;> simp [add_comm]
 ```
 :::
-:::solution
-```
-ext b
-simp_rw [map_bool]
-cases f true
-cases f false
-rw [Bool.false_beq, Bool.not_true, beq_self_eq_true]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, zero_add, cond_add, add_zero]
-simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_true, Bool.not_false]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, add_comm (P {true}), zero_add, add_comm]
-cases f false
-simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_true, Bool.not_false]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [add_comm (P {true}), zero_add, zero_add]
-simp_rw [Bool.true_beq]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, add_comm, zero_add, cond_add, add_zero]
-```
-:::
-
 :::solution
 ```
 ext b
 rw [map_bool, map_bool, map_bool, map_bool]
-cases f true
-cases f false
-rw [beq_true, beq_self_eq_true]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, zero_add, cond_add, add_zero]
-rw [beq_true, beq_true, beq_self_eq_true, Bool.true_beq]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, add_comm (P {true}), zero_add, add_comm]
-cases f false
-rw [beq_true, beq_true, Bool.true_beq, beq_self_eq_true]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [add_comm (P {true}), zero_add, zero_add]
-rw [beq_true, Bool.true_beq]
-simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, add_comm, zero_add, cond_add, add_zero]
+cases f true <;> cases f false <;> cases g true <;> cases g false <;> cases b <;> simp [add_comm]
 ```
 :::
 :::::
