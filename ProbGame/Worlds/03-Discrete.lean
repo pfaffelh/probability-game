@@ -658,39 +658,12 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_zero]
 :::::
 
 :::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add, Bool.true_beq, add_zero, add_comm, Bool.not_true, beq_self_eq_true, beq_true, mul_zero, add_assoc, apply, cases, ext, rw, simp_rw")
-::::hint (anchor := "after:cases")
 :::en
-`cases f true` replaces `f true` only where it stands in the goal. Rewrite with `map_bool` first, so
-that it stands there; or write `cases h : f true`, which keeps `h : f true = true` (or `false`) for a
-later `rw [h]`.
+*Boss: two moves are one.*
 :::
 
 :::de
-`cases f true` ersetzt `f true` nur dort, wo es im Ziel steht. Schreib zuerst mit `map_bool` um, damit
-es dort steht; oder schreib `cases h : f true`, das `h : f true = true` (oder `false`) für ein späteres
-`rw [h]` behält.
-:::
-::::
-:::en
-*Boss: two moves are one.* First the move `f`, then the move `g`: which one move is that?
-:::
-
-:::de
-*Endgegner: Zwei Züge sind einer.* Erst der Zug `f`, dann der Zug `g`: Welcher eine Zug ist das?
-:::
-
-:::proofen
-One bar is enough (`bool_ext`, with `map_true` and `map_bool`), or compare the masses at every
-point (`ext b`, with `map_bool`). Then the cases `f true` and `f false`
-(`cases f true`, from *Bool*); where two masses stand behind the same test, `cond_add` makes them one. You prove it on `Bool`; it holds for every type, and it is unlocked as
-`map_map` in this general form.
-:::
-
-:::proofde
-Eine Säule genügt (`bool_ext`, mit `map_true` und `map_bool`), oder vergleiche die Massen an jedem
-Punkt (`ext b`, mit `map_bool`). Dann die Fälle `f true` und `f false`
-(`cases f true`, aus *Bool*); wo zwei Massen hinter demselben Test stehen, macht `cond_add` eine daraus. Du beweist es auf `Bool`; es gilt für jeden Typ und wird in dieser allgemeinen
-Form als `map_map` freigeschaltet.
+*Endgegner: Zwei Züge sind einer.*
 :::
 :::solution
 ```
