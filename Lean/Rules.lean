@@ -19,6 +19,28 @@ open MeasureTheory.Measure (dirac coin binom iidSequence)
 open unitInterval
 open scoped ENNReal NNReal DiscreteFallback
 
+open Lean Elab Term Meta in
+/-- `do_rand` as the game writes it: a `Measure` also where nothing else says so (`(do_rand …) {b}`),
+and its last line as it stands, not drawn once more (`let r ← Q; return r` is `Q`). -/
+@[term_elab doRand] def ProbGame.elabDoRand : TermElab := fun stx et? => do
+  let measure := do elabType (← `(MeasureTheory.Measure _))
+  let et ← match et? with
+    | some et => do
+      let et ← instantiateMVars et
+      if et.getAppFn.isMVar then measure else pure et
+    | none => measure
+  let e ← instantiateMVars (← _root_.elabDoRand stx (some et))
+  return e.replace fun t =>
+    if t.isAppOfArity ``MeasureTheory.Measure.bind 6 then
+      match t.appArg! with
+      -- (only the draw the elaborator adds itself, its name with macro scopes; not `let x ← P; return x`)
+      | .lam n _ b _ =>
+        if n.hasMacroScopes && b.isAppOfArity ``MeasureTheory.Measure.dirac 3 && b.appArg! == .bvar 0 then
+          some t.appFn!.appArg!
+        else none
+      | _ => none
+    else none
+
 /-- A move is printed as the game writes it: `P.map f`, not `Measure.map f P`. -/
 @[app_unexpander MeasureTheory.Measure.map]
 def ProbGame.unexpandMap : Lean.PrettyPrinter.Unexpander
@@ -336,18 +358,19 @@ conditions of measurability. -/
 section laws
 
 variable {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β]
-  [DiscreteMeasurableSpace β] [MeasurableSpace γ]
+  [MeasurableSpace γ]
 
 /-- A draw from a point mass is no draw. -/
 theorem dirac_bind (a : α) (f : α → Measure β) : (do_rand let x ← dirac a; f x) = f a :=
   Measure.dirac_bind' a f
 
-/-- Drawing and returning what was drawn changes nothing. -/
-theorem bind_dirac (P : Measure α) : (do_rand let x ← P; return x) = P :=
+/-- Drawing and returning what was drawn changes nothing. (Written with `bind`: `do_rand` itself
+already makes `let x ← P; return x` into `P`.) -/
+theorem bind_dirac (P : Measure α) : P.bind (fun x => dirac x) = P :=
   Measure.bind_dirac
 
 /-- A `do_rand` block in a `do_rand` block is one `do_rand` block. -/
-theorem bind_bind (P : Measure α) (f : α → Measure β) (g : β → Measure γ) :
+theorem bind_bind [DiscreteMeasurableSpace β] (P : Measure α) (f : α → Measure β) (g : β → Measure γ) :
     (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; g y) :=
   Measure.bind_bind' P f g
 
@@ -359,7 +382,7 @@ theorem bind_dirac_eq_map (P : Measure α) (f : α → β) : (do_rand let x ← 
 theorem map_id (P : Measure α) : P.map (fun x => x) = P := Measure.map_id'
 
 /-- Two moves are one move. -/
-theorem map_map (P : Measure α) (f : α → β) (g : β → γ) :
+theorem map_map [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g : β → γ) :
     (P.map f).map g = P.map (fun x => g (f x)) :=
   Measure.map_map .of_discrete .of_discrete
 
@@ -368,17 +391,17 @@ theorem map_dirac (a : α) (f : α → β) : (dirac a).map f = dirac (f a) :=
   Measure.map_dirac'' a f
 
 /-- A move after a draw goes into it. -/
-theorem map_bind (P : Measure α) (g : α → Measure β) (f : β → γ) :
+theorem map_bind [DiscreteMeasurableSpace β] (P : Measure α) (g : α → Measure β) (f : β → γ) :
     (do_rand let x ← P; g x).map f = (do_rand let x ← P; (g x).map f) :=
   Measure.map_bind' P g f
 
 /-- A move on a draw goes into what follows. -/
-theorem bind_map (P : Measure α) (f : α → β) (g : β → Measure γ) :
+theorem bind_map [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g : β → Measure γ) :
     (do_rand let x ← P.map f; g x) = (do_rand let x ← P; g (f x)) :=
   Measure.bind_map' P f g
 
 /-- Independence: the order of two independent draws does not matter. -/
-theorem bind_comm [Countable β] [MeasurableSingletonClass β] [Countable γ] [MeasurableSingletonClass γ]
+theorem bind_comm [Countable α] [Countable β] [MeasurableSingletonClass β] [Countable γ] [MeasurableSingletonClass γ]
     (P : Measure α) (Q : Measure β) (f : α → β → Measure γ) :
     (do_rand let x ← P; let y ← Q; f x y) = (do_rand let y ← Q; let x ← P; f x y) :=
   Measure.bind_comm' P Q f
@@ -485,7 +508,7 @@ theorem shift_zero (P : Measure ℕ) : (do_rand let Y ← P; return (1 + Y)) {0}
   rw [Measure.bind_apply_singleton]
   apply ENNReal.tsum_eq_zero.mpr
   intro b
-  rw [dirac_apply]; simp; omega
+  rw [dirac_apply]; simp
 
 /-- Thinning, *Keeping with probability q*: a coin `p`, and on `true` a coin `q`. -/
 theorem coin_thin (p q : I) :
@@ -510,7 +533,7 @@ theorem coin_bind_binom (p q : I) :
 theorem coin_bind_binom' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) :
     (do_rand let C ← coin p; let U ← binom q C.toNat; f U) = (do_rand let B ← coin (p * q); f B.toNat) := by
   rw [← bind_bind, coin_bind_binom, bind_bind]
-  simp only [dirac_bind]
+  exact congrArg _ (funext fun x => dirac_bind _ _)
 
 theorem binom_succ_zero (p : I) (n : ℕ) : binom p (n + 1) {0} = ↑(σ p) * binom p n {0} := by
   rw [binom_succ, coin_bind_apply]
@@ -554,8 +577,8 @@ theorem binom_formula (p : I) (k m : ℕ) :
       ring
 
 /-- Binomial, thinning: of `binom p n` successes each is kept with probability `q`. -/
-theorem binom_thin (p q : I) (n : ℕ) : (do_rand let X ← binom p n; binom q X) = binom (p * q) n :=
-  Measure.binom_thin p q n
+theorem binom_thin (p q : I) (n : ℕ) : (do_rand let X ← binom p n; binom q X) = binom (p * q) n := by
+  simpa only [Measure.bind_dirac] using Measure.binom_thin p q n
 
 /-! Sequences: `iidSequence n P` draws `n` times from `P`, independently, as a list. -/
 
