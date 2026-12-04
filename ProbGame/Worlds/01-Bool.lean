@@ -224,12 +224,11 @@ rfl
 
 ::::hint (anchor := "word:||")
 :::en
-`||` is *or*, defined by its left side: `false || b` reduces to `b`, and `true || b` to `true`.
+`||` is *or*: `false || b` reduces to `b`, and `true || b` to `true`.
 :::
 
 :::de
-`||` ist *oder*, definiert über seine linke Seite: `false || b` reduziert zu `b`, und `true || b`
-zu `true`.
+`||` ist *oder*: `false || b` reduziert zu `b`, und `true || b` zu `true`.
 :::
 ::::
 
@@ -268,7 +267,7 @@ rfl
 :::::
 
 :::::leanonly (proof := "(a b : Bool) : (bif true then a else b) = ⟦a ‖ a, b, true, false⟧ ∧ (bif false then a else b) = ⟦b ‖ a, b, true, false⟧") (lemma := "Bool.cond_true, Bool.cond_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "cases, constructor, rfl")
-::::hint (anchor := "word:bif true then a else b")
+::::hint (anchor := "word:bif")
 :::en
 `bif` is Lean's *Boolean if*: `bif c then a else b` is if-then-else with a condition `c : Bool`.
 :::
