@@ -392,13 +392,13 @@ rfl
 :::::
 
 :::::leanonly (proof := "(x : Bool) : (true && x) = ⟦x ‖ x, true, false⟧ ∧ (false && x) = ⟦false ‖ false, true, x⟧ ∧ (true || x) = ⟦true ‖ true, false, x⟧ ∧ (false || x) = ⟦x ‖ x, true, false⟧") (lemma := "Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or") (context := "Lean/WorldBool.lean") (group := "bool") (new := "decide") (uses := "<;>, cases, constructor, decide, rfl")
-::::hint (anchor := "gap")
+::::hint (anchor := "word:&&")
 :::en
-`&&` and `||` look at their left side first.
+`&&` is *and*: `a && b` is `true` when `a` and `b` are both `true`, else `false`.
 :::
 
 :::de
-`&&` und `||` schauen zuerst auf ihre linke Seite.
+`&&` ist *und*: `a && b` ist `true`, wenn `a` und `b` beide `true` sind, sonst `false`.
 :::
 ::::
 
