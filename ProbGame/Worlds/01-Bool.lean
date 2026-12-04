@@ -16,8 +16,7 @@ number := false
 :::en
 The simplest random experiments can be a success or a failure. The generic type with two elements
 is `Bool`, so we study its basics first. We will learn about `!` (not), `&&` (∧), `||` (∨), `^^`
-(xor), the map `not`, and that there are exactly four maps `Bool → Bool`. In Lean, `Bool` is
-defined by its two elements:
+(xor), the map `not`, and that there are exactly four maps `Bool → Bool`. In Lean, we say that `Bool` is an inductive type defined by its two elements:
 :::
 
 :::de
@@ -35,14 +34,8 @@ inductive Bool : Type where
 ::::
 
 :::en
-Maps built from gates, as circuits are. The inputs are above, the output below. Drag gates from the side onto the board (or tap them), and draw wires: from an output,
-the dot below a block, to an input, the circle above one (tap the one and then the other, or drag).
-The target is a *truth table*: the output for every row of inputs, a column in the box below. Tap a
-column, and its values are on the board.
-
-Each level has a second half in Lean: there your circuit is a function of its inputs, and the
-statement says that it is the target table. The Lean half is short here; it grows in the worlds that
-follow.
+Drag game pieces from the side onto the board (or tap them), and connect them.
+The target is that the output line matches the target line in the *truth table*.
 :::
 
 :::de
