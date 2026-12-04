@@ -108,7 +108,7 @@ in the code, switched off. The switch "Types at the arrows" is gone.
 back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in game.js; `-norm` in
 `uses` switches it off). `ENNReal.ofReal` stays only in front of a computation in `ℝ`.
 
-## 5. Bernoulli (formerly Coins, 19 levels)
+## 5. Bernoulli (formerly Coins, 18 levels)
 
 **Goal.** The coin: its two masses, every distribution on `Bool` is a coin (`eq_coin`), a flipped coin
 is the coin `σ p`. Then several coins: a circuit with a coin at each input is a `do` block; along a

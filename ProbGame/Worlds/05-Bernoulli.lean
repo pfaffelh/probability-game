@@ -102,73 +102,32 @@ exact Ber_apply_false p
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : Ber p {true} + Ber p {false} = ⟦1 ‖ 0, 1, p⟧") (lemma := "Ber_total") (uses := "Ber_true, Ber_false, add_symm_eq_one, Ber_total, rw")
+::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (uses := "prob_bool, Ber_true, Ber_false, add_symm_eq_one, exact, rw")
 :::en
-*`Ber p` is whole.* $`p + (1 - p) = 1`: the two masses of `Ber p` add up to one.
+*`Ber p` is a distribution.*
 :::
 
 :::de
-*`Ber p` ist ganz.* $`p + (1 - p) = 1`: Die beiden Massen von `Ber p` ergeben zusammen eins.
+*`Ber p` ist eine Verteilung.*
 :::
 
 :::proofen
-The rule `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` from *\[0, 1\]*. First write the masses of `Ber p` as
-`(↑p : ℝ≥0∞)` and `(↑(σ p) : ℝ≥0∞)`. What you prove is unlocked as `Ber_total`.
+`prob_bool`, the masses of `Ber p`, and `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` from *\[0, 1\]*.
 :::
 
 :::proofde
-Die Regel `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` aus *\[0, 1\]*. Schreib zuerst die Massen von `Ber p` als
-`(↑p : ℝ≥0∞)` und `(↑(σ p) : ℝ≥0∞)`. Was du beweist, wird als `Ber_total`
-freigeschaltet.
+`prob_bool`, die Massen von `Ber p`, und `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` aus *\[0, 1\]*.
 :::
 :::solution
 ```
-rw [Ber_true, Ber_false, add_symm_eq_one]
+rw [prob_bool, Ber_true, Ber_false, add_symm_eq_one]
 ```
-:::
-:::solution
-```
-rw [Ber_true, Ber_false]
-rw [add_symm_eq_one p]
-```
-:::
-:::solution
-```
-rw [← add_symm_eq_one p, Ber_true, Ber_false]
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "prob_Ber") (uses := "prob_bool, Ber_total, mass_total, Ber_true, Ber_false, exact, rw")
-:::en
-*`Ber p` is a distribution.* Its two masses add up to one: you have just proved it.
-:::
-
-:::de
-*`Ber p` ist eine Verteilung.* Ihre beiden Massen ergeben zusammen eins: Das hast du gerade
-bewiesen.
-:::
-
-:::proofen
-`prob_bool` (from *Discrete*) makes `IsProbabilityMeasure (Ber p)` a statement about the two masses. What
-you prove is unlocked as `prob_Ber`: where a `[IsProbabilityMeasure …]` is asked for, Lean now knows it for
-`Ber p` by itself.
-:::
-
-:::proofde
-`prob_bool` (aus *Discrete*) macht `IsProbabilityMeasure (Ber p)` zu einer Aussage über die beiden Massen.
-Was du beweist, wird als `prob_Ber` freigeschaltet: Wo ein `[IsProbabilityMeasure …]` verlangt ist, weiß Lean es
-für `Ber p` jetzt von selbst.
 :::
 :::solution
 ```
 rw [prob_bool]
-exact Ber_total p
-```
-:::
-:::solution
-```
-rw [prob_bool, Ber_total]
+rw [Ber_true, Ber_false]
+exact add_symm_eq_one p
 ```
 :::
 ::::

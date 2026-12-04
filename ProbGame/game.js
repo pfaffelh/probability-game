@@ -1027,6 +1027,25 @@
       localStorage.setItem('pg:moved:2026-12-04j', '1')
     }
   } catch {}
+  // (since 2026-12-04: Bernoulli 3 (Ber_total) and 4 (prob_Ber) are one level, 3; numbers from 0: 3 gone, 4..18 -> 3..17)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-04k')) {
+      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Bernoulli\/:)(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || +m[2] < 3) continue
+        if (+m[2] > 3) moved.push([m[1] + (+m[2] - 1) + m[3], localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (m && +m[1] >= 5) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] - 1}`); localStorage.setItem(k, JSON.stringify(l)) }
+      }
+      localStorage.setItem('pg:moved:2026-12-04k', '1')
+    }
+  } catch {}
   // (since 2026-12-04: Bool.cond_not is Bool 10, after Bool.cond_self; numbers from 0: 9..15 -> 10..16)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-04h')) {
