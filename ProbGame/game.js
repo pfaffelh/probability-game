@@ -1505,7 +1505,8 @@
         if (shown) {
           const v = this.verdicts[i]
           const say = el('div', 'pg-quiz-say' + (v.ok ? ' pg-quiz-ok' : ''), v.ok ? tr('✓ Lean: proved by {t}', { t: this.tactic }) : tr('✗ Lean: not proved'))
-          if (v.text) say.append(el('pre', 'pg-quiz-err', leanText(v.text).split('\n').slice(0, 6).join('\n')))
+          // (a known message of Lean as a sentence of the game, else the first lines of Lean's own)
+          if (v.text) { const a = advice(v.text); say.append(a ? el('div', 'pg-quiz-err', a) : el('pre', 'pg-quiz-err', leanText(v.text).split('\n').slice(0, 6).join('\n'))) }
           row.append(say)
         }
         list.append(row)
@@ -3425,6 +3426,9 @@
   window.addEventListener('scroll', hideHover, { capture: true, passive: true })
 
   const ADVICE = [
+    // (exact with a rule whose form the goal does not have: Lean finds nothing for its blank)
+    [/typeclass instance problem is stuck/, 'The goal does not have the form of the rule: Lean finds nothing to put into its blanks.',
+      'Das Ziel hat nicht die Form der Regel: Lean findet nichts für ihre Leerstellen.'],
     // (a gap filled with something of a wrong type: `begin`, the bridge's kind `statement`)
     [/^the statement: /, 'Filled like this, the statement has a part of a wrong type: Lean cannot even read it. Fill the gaps anew.',
       'So gefüllt hat die Aussage einen Teil vom falschen Typ: Lean kann sie nicht einmal lesen. Füll die Lücken neu.'],
