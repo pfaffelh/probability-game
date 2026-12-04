@@ -16,6 +16,9 @@ POST /simp  {"context", "open": "DiscreteMeasure", "vars": "(p : unitInterval)",
                                                            by `#simp only [rules]`
 POST /check {"session", "proof": "rw [h]\nrfl"}         → the proof state as lean4game's Game.getProofState
                                                            gives it (steps, diagnostics, completed)
+                                                           with "hovers": true, the last step also has "hovers": its goals
+                                                           as tagged text, with what hovering over each part shows (type,
+                                                           explicit form, docstring; by the tactic `game_hovers` of the context)
 
 Settings (environment):
   BASE       what each REPL loads first (default `import Game`)
@@ -243,8 +246,22 @@ class Session:
                                              'infos': [m['data'] for m in r.get('messages', []) if m.get('severity') == 'info']}}
         return self.cache[key]
 
-    def check(self, proof):
-        """The whole proof, line by line, as lean4game's Game.getProofState answers."""
+    def hovers(self, state):
+        """The goals of a state with what hovering over their parts shows (the tactic `game_hovers` of
+        the context; None where the context has none)."""
+        key = (state, 'game_hovers')
+        if key not in self.cache:
+            r = self.worker.ask({'tactic': 'game_hovers', 'proofState': state})
+            infos = [m['data'] for m in r.get('messages', []) if m.get('severity') == 'info']
+            try:
+                self.cache[key] = json.loads(infos[-1]) if infos and not errors_of(r) else None
+            except ValueError:
+                self.cache[key] = None
+        return self.cache[key]
+
+    def check(self, proof, hovers=False):
+        """The whole proof, line by line, as lean4game's Game.getProofState answers. With `hovers`, the
+        last step has `hovers`: its goals with what hovering over their parts shows."""
         if self.generation != self.worker.generation:
             self.begin()
         goals = lambda gs: [{'goal': {'text': g}, 'hints': []} for g in gs]
@@ -259,10 +276,14 @@ class Session:
                 steps.append({'line': i + 1, 'goals': goals(state['goals']), 'diags': [{
                     'severity': 1, 'range': {'start': {'line': i, 'character': 0}, 'end': {'line': i, 'character': len(line)}},
                     'message': {'text': r['error']['message']}}]})
+                if hovers and state['goals']:
+                    steps[-1]['hovers'] = self.hovers(state['id'])
                 return {'steps': steps, 'diagnostics': [], 'completed': False}
             state = r['state']
             steps.append({'line': i + 1, 'goals': goals(state['goals']), 'diags': [], 'infos': state.get('infos', [])})
             solved = state['solved']
+        if hovers and state['goals']:
+            steps[-1]['hovers'] = self.hovers(state['id'])
         return {'steps': steps, 'diagnostics': [], 'completed': solved}
 
 
@@ -343,7 +364,7 @@ class Handler(BaseHTTPRequestHandler):
                         return self.answer({'error': {'kind': 'session', 'message': 'the session is gone (Lean was restarted)'}}, 404)
                     return self.answer(s.step(int(req['state']), req['tactic']))
                 if self.path == '/check':
-                    return self.answer(s.check(req.get('proof', '')))
+                    return self.answer(s.check(req.get('proof', ''), bool(req.get('hovers'))))
             self.answer({'error': {'kind': 'path', 'message': self.path}}, 404)
         except PermissionError as e:
             self.answer({'error': {'kind': 'context', 'message': str(e)}}, 403)

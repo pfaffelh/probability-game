@@ -3335,6 +3335,96 @@
   // f : Bool → Bool? A statement has a relation or a connective in it; ℝ≥0∞ and ℝ≥0 are names)
   const isFact = type => /[=≠≤≥<>↔∧∨¬∃∀∈∉⊆]|\bTrue\b|\bFalse\b/.test(String(type).replace(/ℝ≥0∞?/g, ''))
   const leanText = m => m.replace(/MeasureTheory\.DiscreteMeasure\./g, '').replace(/ProbGame\./g, '').replace(/↑I/g, 'I')
+  // Hovering over a part of a goal (or tapping it) shows what Lean knows about it, as in VS Code: its
+  // type, its form with the implicit arguments, and the docstring of its constant. The bridge sends the
+  // goals of the last step as tagged text with these hovers (`hovers` of /check, by the tactic
+  // `game_hovers` of Lean/Rules.lean). `g` is the goal as the game has it (its text, cleaned); the
+  // tagged text is used only where it gives the same text, else null (the goal as plain text).
+  function hoverPre(g, info, i) {
+    const goal = info?.goals?.[i], hovers = info?.hovers
+    if (!goal || !hovers) return null
+    const segs = []
+    const walk = (c, tags) => {
+      if (c == null) return
+      if (c.text !== undefined) segs.push({ t: c.text, tags })
+      else if (c.append) c.append.forEach(x => walk(x, tags))
+      else if (c.tag) walk(c.tag[1], [...tags, c.tag[0]])
+    }
+    if (goal.case) segs.push({ t: `case ${goal.case}\n`, tags: [] })
+    for (const h of goal.hyps) {
+      segs.push({ t: `${h.names.join(' ')} : `, tags: [] }); walk(h.type, [])
+      if (h.value) { segs.push({ t: ' := ', tags: [] }); walk(h.value, []) }
+      segs.push({ t: '\n', tags: [] })
+    }
+    segs.push({ t: '⊢ ', tags: [] }); walk(goal.type, [])
+    const raw = segs.map(x => x.t).join(''), shown = leanText(g), clean = leanText(cleanGoal(raw))
+    if (clean !== shown) return null
+    // (the game's cleaning only leaves out characters: which of raw stay)
+    const keep = new Uint8Array(raw.length)
+    for (let k = 0, j = 0; k < raw.length && j < clean.length; k++) if (raw[k] === clean[j]) { keep[k] = 1; j++ }
+    const pre = el('pre', 'pg-hv-goal')
+    const open = [{ node: pre, tag: null }]
+    let at = 0
+    for (const x of segs) {
+      let common = 0
+      while (common < x.tags.length && common + 1 < open.length && open[common + 1].tag === x.tags[common]) common++
+      open.length = common + 1
+      for (const t of x.tags.slice(common)) {
+        const span = el('span', 'pg-hv'); span.dataset.h = t
+        open[open.length - 1].node.append(span); open.push({ node: span, tag: t })
+      }
+      let text = ''
+      for (const ch of x.t) { if (keep[at]) text += ch; at += ch.length }
+      if (text) open[open.length - 1].node.append(text)
+    }
+    pre.hovers = hovers
+    return pre
+  }
+  // the popup, one for the page
+  let hoverPop = null, hoverAt = null
+  function showHover(span) {
+    const h = span.closest('.pg-hv-goal')?.hovers?.[Number(span.dataset.h)]
+    if (!h) return hideHover()
+    hoverPop ??= document.body.appendChild(el('div', 'pg-hover-pop'))
+    hoverAt?.classList.remove('pg-hv-at')
+    hoverAt = span; span.classList.add('pg-hv-at')
+    hoverPop.replaceChildren()
+    const head = el('div', 'pg-hover-head')
+    head.append(el('code', '', leanText(h.expr ?? span.textContent)))
+    if (h.type) head.append(el('span', 'pg-hover-type', ' : '), el('code', '', leanText(h.type)))
+    hoverPop.append(head)
+    if (h.doc) {
+      const doc = el('div', 'pg-hover-doc')
+      h.doc.split(/(`[^`]*`)/).forEach((part, k) => doc.append(k % 2 ? el('code', '', part.slice(1, -1)) : part))
+      hoverPop.append(doc)
+    }
+    hoverPop.hidden = false
+    const r = span.getBoundingClientRect(), w = Math.min(window.innerWidth - 16, 448)
+    hoverPop.style.maxWidth = `${w}px`
+    hoverPop.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - w - 8))}px`
+    const below = r.bottom + 6, height = hoverPop.offsetHeight
+    hoverPop.style.top = `${below + height < window.innerHeight - 8 ? below : Math.max(8, r.top - height - 6)}px`
+  }
+  function hideHover() {
+    if (hoverPop) hoverPop.hidden = true
+    hoverAt?.classList.remove('pg-hv-at'); hoverAt = null
+  }
+  // (with the mouse: after a moment over the part, as a tooltip)
+  let hoverTimer = null
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return
+    clearTimeout(hoverTimer)
+    const span = e.target.closest?.('.pg-hv')
+    if (span) hoverTimer = setTimeout(() => { if (span.isConnected && span.matches(':hover')) showHover(span) }, 300)
+    else if (hoverAt) hideHover()
+  })
+  // (on a phone: tap a part; a tap elsewhere closes it)
+  document.addEventListener('click', e => {
+    const span = e.target.closest?.('.pg-hv')
+    if (span && span !== hoverAt) showHover(span); else hideHover()
+  })
+  window.addEventListener('scroll', hideHover, { capture: true, passive: true })
+
   const ADVICE = [
     // (the left side may stand there after all, with a bound name in it: then that is the reason)
     [/Did not find an occurrence of the pattern[\s\S]*in the target expression[\s\S]*(\bdo\b|\bfun\b|∑)/,
@@ -3602,15 +3692,17 @@
     // Lean on the proof `lines`: on success they become the proof, else the error is shown
     async check(lines, quiet = false) {
       const sent = lines.map(l => this.toLean(l)).join('\n')
-      let r = await this.post('/check', { session: this.session, proof: sent })
+      let r = await this.post('/check', { session: this.session, proof: sent, hovers: true })
       // (Lean on the server has forgotten the proof, after a restart: start it anew and ask once more)
       if (r.error?.kind === 'session') {
         const s = await this.post('/start', { context: this.context, statement: leanStatement(this.statement) })
         if (s.error) { this.error = s.error.message; return false }
         this.session = s.session
-        r = await this.post('/check', { session: this.session, proof: sent })
+        r = await this.post('/check', { session: this.session, proof: sent, hovers: true })
       }
       if (r.error) { this.error = r.error.message; return false }
+      // (the goals of the last step with what hovering over their parts shows; see hoverPre)
+      this.hoverInfo = r.steps[r.steps.length - 1].hovers ?? null
       const bad = r.steps.flatMap(s => s.diags.filter(d => d.severity === 1).map(d => d.message.text))
       if (bad.length) {
         this.error = /And\.intro/.test(bad[0]) ? tr('constructor splits a goal A ∧ B, and only such a goal.') : bad[0]
@@ -4052,6 +4144,7 @@
         if (!last && sts[s.k]) { head.addEventListener('click', () => toggle(s.k)); const b = this.view === s.k ? full(sts[s.k]) : brief(sts[s.k]); b.addEventListener('click', () => toggle(s.k)); li.append(b) }
         hist.append(li)
       }
+      hideHover()  // (its part is drawn anew)
       const goals = el('div', 'pg-goals')
       // (on the stage the other goals come below the input: the line works on the one above it)
       const later = el('div', 'pg-goals pg-goals-later')
@@ -4065,7 +4158,7 @@
         // the goal now; the others folded, one line each
         const box = el(i ? 'details' : 'div', 'pg-goal' + (i ? ' pg-goal-later' : this.goals.length > 1 ? ' pg-goal-now' : ''))
         if (this.goals.length > 1) box.append(el(i ? 'summary' : 'div', 'pg-goal-no', i ? tr('goal {i} of {n}', { i: i + 1, n: this.goals.length }) : tr('goal 1 of {n}: the next line works on this one', { n: this.goals.length })))
-        box.append(el('pre', '', leanText(g)))
+        box.append(hoverPre(g, this.hoverInfo, i) ?? el('pre', '', leanText(g)))
         ;(i && STAGE ? later : goals).append(box)
       })
       if (this.busy) goals.append(el('div', 'pg-info', tr('Lean is thinking …')))

@@ -779,3 +779,12 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-inv-sig { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9em; line-height: 1.5; }
 :root:not(.pg-de) .pg-tip-body .pg-lang-de, :root.pg-de .pg-tip-body .pg-lang-en { display: none; }
 .pg-gate-x, .pg-gap { cursor: pointer; }
+
+/* hovering over a part of a goal (hoverPre in game.js) */
+.pg-hv-at { background: #fde9b0; border-radius: 2px; }
+.pg-hv-goal .pg-hv { cursor: help; }
+.pg-hover-pop { position: fixed; z-index: 50; pointer-events: none; background: #fff; border: 1px solid #c9b48a; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,0.15); padding: 0.45em 0.7em; font-size: 0.85rem; line-height: 1.4; overflow-wrap: anywhere; }
+.pg-hover-pop[hidden] { display: none; }
+.pg-hover-head code { font-size: 0.95em; }
+.pg-hover-type { color: #8f7a55; }
+.pg-hover-doc { margin-top: 0.3em; color: #444; font-family: var(--verso-text-font-family, sans-serif); }
