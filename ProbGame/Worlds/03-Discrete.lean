@@ -234,33 +234,11 @@ apply mass_le_one
 
 ::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} = ⟦1 - P {!b} ‖ 1 - P {!b}, P {!b} - 1, 1 - P {b}, !b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, Ber_total, add_assoc, cases, exact, rw")
 :::en
-*The rest of the mass.* Now in Lean only: a statement about *every* distribution on `Bool`, which no
-board can show. What is not at `b` lies at `!b`.
+*The rest of the mass.*
 :::
 
 :::de
-*Der Rest der Masse.* Jetzt nur in Lean: eine Aussage über *jede* Verteilung auf `Bool`, die kein
-Spielfeld zeigen kann. Was nicht bei `b` liegt, liegt bei `!b`.
-:::
-
-:::proofen
-`mass_total P : P {true} + P {false} = 1`: the mass at one side is what the other side misses to one.
-The point `b` is `false` or `true`.
-
-Masses are numbers in $`[0, \infty]` (`ℝ≥0∞`); taking away is allowed when what is taken away is
-finite: `ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b`, and `mass_ne_top : P {b} ≠ ∞` says
-that a mass is finite. The hypothesis is written behind the rule; without it, `rw` leaves it as a
-second goal.
-:::
-
-:::proofde
-`mass_total P : P {true} + P {false} = 1`: Die Masse auf der einen Seite ist das, was der anderen zu
-eins fehlt. Der Punkt `b` ist `false` oder `true`.
-
-Massen sind Zahlen in $`[0, \infty]` (`ℝ≥0∞`); wegnehmen darf man, wenn das Weggenommene endlich
-ist: `ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b`, und `mass_ne_top : P {b} ≠ ∞` sagt,
-dass eine Masse endlich ist. Die Annahme schreibt man hinter die Regel; ohne sie lässt `rw` sie als
-zweites Ziel übrig.
+*Der Rest der Masse.*
 :::
 :::solution
 ```
