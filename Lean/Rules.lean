@@ -760,6 +760,9 @@ theorem real_le_one (p : I) : (p : ℝ) ≤ 1 := p.2.2
 theorem nonneg_I (p : I) : 0 ≤ p := p.2.1
 theorem le_one_I (p : I) : p ≤ 1 := p.2.2
 
+/-- As masses, numbers of `I` keep their order. -/
+theorem mass_le_mass {p q : I} (h : p ≤ q) : (↑p : ENNReal) ≤ ↑q := ENNReal.ofReal_le_ofReal h
+
 /-- A number of `I` is at most one as a mass. -/
 theorem mass_I_le_one (p : I) : (↑p : ENNReal) ≤ 1 := by
   rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
