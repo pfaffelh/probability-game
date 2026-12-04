@@ -568,7 +568,30 @@ rw [map_id]
 :::
 ::::
 
-::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, beq_true, beq_false, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, mul_zero, Ber_total, add_assoc, <;>, cases, exact, rw, simp_rw")
+::::leanonly (proof := "(c : Bool) (x y w z : ℝ≥0∞) : (bif c then x else w) + (bif c then y else z) = bif c then ⟦x + y ‖ x + y, x + w, x * y, y⟧ else ⟦w + z ‖ w + z, y + z, w * z, x⟧") (lemma := "cond_add") (uses := "Bool.cond_true, Bool.cond_false, <;>, cases, rfl, rw")
+:::en
+*Two sums behind one test.* The same test `c` twice: then add what stands in the same case.
+:::
+
+:::de
+*Zwei Summen hinter einem Test.* Zweimal derselbe Test `c`: Dann addiere, was im selben Fall steht.
+:::
+
+:::solution
+```
+cases c
+rw [Bool.cond_false, Bool.cond_false, Bool.cond_false]
+rw [Bool.cond_true, Bool.cond_true, Bool.cond_true]
+```
+:::
+:::solution
+```
+cases c <;> rfl
+```
+:::
+::::
+
+::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (new := "Bool.cond_not, add_add_add_comm") (uses := "prob_bool, map_true, map_bool, beq_true, beq_false, Bool.cond_not, add_add_add_comm, cond_add, Bool.cond_self, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, mul_zero, Ber_total, add_assoc, <;>, cases, exact, rw, simp_rw")
 :::en
 *A move keeps the whole mass.* A move `P.map f` only carries the masses of `P` along. Is it a
 distribution again?
@@ -606,6 +629,14 @@ exact mass_total P
 simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, add_zero]
 exact mass_total P
 simp_rw [Bool.true_beq, Bool.cond_true, Bool.cond_false, add_zero]
+exact mass_total P
+```
+:::
+:::solution
+```
+rw [prob_bool, map_bool, map_bool, beq_true, beq_true, beq_false, beq_false]
+rw [Bool.cond_not, Bool.cond_not, add_add_add_comm, cond_add, cond_add]
+simp_rw [add_zero, zero_add, Bool.cond_self]
 exact mass_total P
 ```
 :::
@@ -697,53 +728,7 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_zero]
 :::
 :::::
 
-::::leanonly (proof := "(f : Bool → Bool) (x y : ℝ≥0∞) : (bif f true then x else 0) + (bif f true then y else 0) = bif f true then ⟦x + y ‖ x + y, x, y, x * y⟧ else 0") (lemma := "cond_add_cond") (uses := "Bool.cond_false, zero_add, Bool.cond_true, add_zero, mul_zero, cases, rw, simp_rw")
-:::en
-*Two masses behind one test.* Twice the same test `f true`: once with the mass `x`, once with the
-mass `y`.
-:::
-
-:::de
-*Zwei Massen hinter einem Test.* Zweimal derselbe Test `f true`: einmal mit der Masse `x`, einmal
-mit der Masse `y`.
-:::
-
-:::proofen
-With `cases f true` (from *Bool*); with `simp_rw` every `bif false then … else …` goes at once. You prove it
-for the test `f true`; it holds for every test `c : Bool`, and it is unlocked as
-`cond_add_cond : (bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0`.
-:::
-
-:::proofde
-Mit `cases f true` (aus *Bool*); mit `simp_rw` geht jedes `bif false then … else …` auf einmal. Du beweist es für
-den Test `f true`; es gilt für jeden Test `c : Bool` und wird freigeschaltet als
-`cond_add_cond : (bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0`.
-:::
-:::solution
-```
-cases f true
-simp_rw [Bool.cond_false]
-rw [zero_add]
-simp_rw [Bool.cond_true]
-```
-:::
-:::solution
-```
-cases f true
-rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, zero_add]
-rw [Bool.cond_true, Bool.cond_true, Bool.cond_true]
-```
-:::
-:::solution
-```
-cases f true
-simp_rw [Bool.cond_false, zero_add]
-simp_rw [Bool.cond_true]
-```
-:::
-::::
-
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add_cond, Bool.true_beq, add_zero, add_comm, Bool.not_true, beq_self_eq_true, beq_true, mul_zero, add_assoc, apply, cases, ext, rw, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add, Bool.true_beq, add_zero, add_comm, Bool.not_true, beq_self_eq_true, beq_true, mul_zero, add_assoc, apply, cases, ext, rw, simp_rw")
 ::::hint (anchor := "after:cases")
 :::en
 `cases f true` replaces `f true` only where it stands in the goal. Rewrite with `map_bool` first, so
@@ -768,16 +753,14 @@ es dort steht; oder schreib `cases h : f true`, das `h : f true = true` (oder `f
 :::proofen
 One bar is enough (`bool_ext`, with `map_true` and `map_bool`), or compare the masses at every
 point (`ext b`, with `map_bool`). Then the cases `f true` and `f false`
-(`cases f true`, from *Bool*); where two masses stand behind the same test, `cond_add_cond` (the
-level before) makes them one. You prove it on `Bool`; it holds for every type, and it is unlocked as
+(`cases f true`, from *Bool*); where two masses stand behind the same test, `cond_add` makes them one. You prove it on `Bool`; it holds for every type, and it is unlocked as
 `map_map` in this general form.
 :::
 
 :::proofde
 Eine Säule genügt (`bool_ext`, mit `map_true` und `map_bool`), oder vergleiche die Massen an jedem
 Punkt (`ext b`, mit `map_bool`). Dann die Fälle `f true` und `f false`
-(`cases f true`, aus *Bool*); wo zwei Massen hinter demselben Test stehen, macht `cond_add_cond` (das
-Level davor) eine daraus. Du beweist es auf `Bool`; es gilt für jeden Typ und wird in dieser allgemeinen
+(`cases f true`, aus *Bool*); wo zwei Massen hinter demselben Test stehen, macht `cond_add` eine daraus. Du beweist es auf `Bool`; es gilt für jeden Typ und wird in dieser allgemeinen
 Form als `map_map` freigeschaltet.
 :::
 :::solution
@@ -787,14 +770,14 @@ rw [map_true, map_true, map_true, map_bool]
 cases f true
 cases f false
 simp_rw [Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, zero_add, cond_add_cond]
+rw [zero_add, Bool.cond_self, zero_add, cond_add, add_zero]
 simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true]
 rw [zero_add, add_zero, add_comm]
 cases f false
 simp_rw [Bool.true_beq, Bool.false_beq, Bool.not_false, Bool.cond_true, Bool.cond_false]
 rw [add_zero, zero_add]
 simp_rw [Bool.true_beq, Bool.cond_true, Bool.cond_false]
-rw [zero_add, Bool.cond_self, add_zero, cond_add_cond]
+rw [zero_add, Bool.cond_self, add_zero, cond_add, add_zero]
 ```
 :::
 :::solution
@@ -805,7 +788,7 @@ cases f true
 cases f false
 rw [Bool.false_beq, Bool.not_true, beq_self_eq_true]
 simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, zero_add, cond_add_cond]
+rw [zero_add, Bool.cond_self, zero_add, cond_add, add_zero]
 simp_rw [Bool.false_beq, Bool.true_beq, Bool.not_true, Bool.not_false]
 simp_rw [Bool.cond_false, Bool.cond_true]
 rw [zero_add, add_comm (P {true}), zero_add, add_comm]
@@ -815,7 +798,7 @@ simp_rw [Bool.cond_false, Bool.cond_true]
 rw [add_comm (P {true}), zero_add, zero_add]
 simp_rw [Bool.true_beq]
 simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, add_comm, zero_add, cond_add_cond]
+rw [zero_add, Bool.cond_self, add_comm, zero_add, cond_add, add_zero]
 ```
 :::
 
@@ -827,7 +810,7 @@ cases f true
 cases f false
 rw [beq_true, beq_self_eq_true]
 simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, zero_add, cond_add_cond]
+rw [zero_add, Bool.cond_self, zero_add, cond_add, add_zero]
 rw [beq_true, beq_true, beq_self_eq_true, Bool.true_beq]
 simp_rw [Bool.cond_false, Bool.cond_true]
 rw [zero_add, add_comm (P {true}), zero_add, add_comm]
@@ -837,7 +820,7 @@ simp_rw [Bool.cond_false, Bool.cond_true]
 rw [add_comm (P {true}), zero_add, zero_add]
 rw [beq_true, Bool.true_beq]
 simp_rw [Bool.cond_false, Bool.cond_true]
-rw [zero_add, Bool.cond_self, add_comm, zero_add, cond_add_cond]
+rw [zero_add, Bool.cond_self, add_comm, zero_add, cond_add, add_zero]
 ```
 :::
 :::::

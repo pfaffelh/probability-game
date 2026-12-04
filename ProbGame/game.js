@@ -973,6 +973,22 @@
       localStorage.setItem('pg:moved:2026-12-04f', '1')
     }
   } catch {}
+  // (since 2026-12-04: cond_add, two sums behind one test, is Discrete 15, before prob_map; cond_add_cond
+  // (18) is gone, the boss uses cond_add; numbers from 0: 14 -> 15, 15 -> 16, 16 -> 17, 17 gone)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-04g')) {
+      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Discrete\/:)(\d+)((?::.*)?)$/, TO = { 14: 15, 15: 16, 16: 17 }
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || !['14', '15', '16', '17'].includes(m[2])) continue
+        if (TO[m[2]] !== undefined) moved.push([m[1] + TO[m[2]] + m[3], localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:2026-12-04g', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -2947,6 +2963,8 @@
     "map_id": "theorem map_id {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] (P : Measure α) : (P.map fun x => x) = P",
     "Bool.false_beq": "theorem Bool.false_beq (b : Bool) : (false == b) = !b",
     "map_map": "theorem map_map {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g : β → γ) : (P.map f).map g = P.map fun x => g (f x)",
+    "cond_add": "theorem cond_add {α : Type} [Add α] (c : Bool) (x y w z : α) : ((bif c then x else w) + bif c then y else z) = bif c then x + y else w + z",
+    "Bool.cond_not": "theorem Bool.cond_not {α : Sort u_1} (b : Bool) (t e : α) : (bif !b then t else e) = bif b then e else t",
     "cond_add_cond": "theorem cond_add_cond {α : Type} [AddZeroClass α] (c : Bool) (x y : α) : ((bif c then x else 0) + bif c then y else 0) = bif c then x + y else 0",
     "Ber_and": "theorem Ber_and (p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)",
     "bind_map": "theorem bind_map {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g : β → Measure γ) : (do_rand let x ← P.map f; g x) = do_rand let x ← P; g (f x)",
@@ -3168,6 +3186,8 @@
     { name: 'map_id', kind: 'lemma', sig: 'P.map (fun x => x) = P', en: 'Proved by you in Discrete, for Bool; it holds for every type: a move that does nothing.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: ein Zug, der nichts tut.' },
     { name: 'Bool.false_beq', kind: 'lemma', sig: '(false == b) = !b', en: 'Proved by you in Bool: testing false against b gives !b.', de: 'Von dir bewiesen in „Bool“: Der Test von false gegen b gibt !b.' },
     { name: 'map_map', kind: 'lemma', sig: '(P.map f).map g = P.map (fun x => g (f x))', en: 'Proved by you in Discrete, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
+    { name: 'cond_add', kind: 'lemma', sig: '(bif c then x else w) + (bif c then y else z) = bif c then x + y else w + z', en: 'Proved by you in Discrete: two sums behind one test.', de: 'Von dir bewiesen in „Discrete“: zwei Summen hinter einem Test.' },
+    { name: 'Bool.cond_not', kind: 'rule', sig: 'Bool.cond_not b t e : (bif !b then t else e) = bif b then e else t', en: 'A test of !b: the two cases swap.', de: 'Ein Test auf !b: Die beiden Fälle tauschen.' },
     { name: 'cond_add_cond', kind: 'lemma', sig: '(bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0', en: 'Proved by you in Discrete: two masses behind one test.', de: 'Von dir bewiesen in „Discrete“: zwei Massen hinter einem Test.' },
     { name: 'Ber_and', kind: 'lemma', sig: '(do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)', en: 'Proved by you in Bernoulli: independence, both true with probability p · q.', de: 'Von dir bewiesen in „Bernoulli“: Unabhängigkeit, beide true mit Wahrscheinlichkeit p · q.' },
     { name: 'bind_map', kind: 'lemma', sig: '(do_rand let x ← P.map f; g x) = (do_rand let x ← P; g (f x))', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },

@@ -367,6 +367,12 @@ theorem Ber_unused {β : Type} [MeasurableSpace β] (p : I) (Q : Measure β) :
     (do_rand let _ ← Ber p; Q) = Q :=
   prob_unused (Ber p) Q
 
+/-- Two numbers behind one test are one number behind it, in both cases (proved by the player in
+*Discrete*). -/
+theorem cond_add {α : Type} [Add α] (c : Bool) (x y w z : α) :
+    (bif c then x else w) + (bif c then y else z) = bif c then x + y else w + z := by
+  cases c <;> rfl
+
 /-- Two numbers behind one test are one number behind it (Bool, proved there on `ℕ`; for masses too). -/
 theorem cond_add_cond {α : Type} [AddZeroClass α] (c : Bool) (x y : α) :
     (bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0 := by
