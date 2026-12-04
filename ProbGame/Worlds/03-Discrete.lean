@@ -117,19 +117,19 @@ exact h
 :::::
 
 
-:::::quiz (tactic := "exact mass_total _") (statements := "(P : Measure Bool) [IsProbabilityMeasure P] : P {true} + P {false} = 1 ;; (P : Measure Bool) [IsProbabilityMeasure P] : P {false} + P {true} = 1 ;; (P : Measure Bool) [IsProbabilityMeasure P] : 1 = P {true} + P {false} ;; (b : Bool) : dirac b {true} + dirac b {false} = 1 ;; (P : Measure Bool) [IsProbabilityMeasure P] : (P.map not) {true} + (P.map not) {false} = 1") (answer := "1, 4, 5") (context := "Lean/Rules.lean")
+:::::quiz (tactic := "exact mass_total _") (statements := "(P : Measure Bool) [IsProbabilityMeasure P] : P {true} + P {false} = 1 ;; (P : Measure Bool) [IsProbabilityMeasure P] : P {false} + P {true} = 1 ;; (P : Measure Bool) [IsProbabilityMeasure P] : 1 = P {true} + P {false} ;; (Q : Measure Bool) [IsProbabilityMeasure Q] : Q {true} + Q {false} = 1 ;; (P Q : Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] : P {true} + Q {false} = 1") (answer := "1, 4") (context := "Lean/Rules.lean")
 
 ::::hint (anchor := "solved")
 :::en
-`exact` does not turn round: `P {false} + P {true}` and `1 = …` are not the form of `mass_total`, and
-Lean finds no distribution for the blank. The sure `dirac b` and a move `P.map not` are distributions
-too, `[IsProbabilityMeasure …]` holds for them (you prove that later in this world).
+`exact` does not turn round: `P {false} + P {true}` and `1 = …` are not the form of `mass_total`. The
+blank `_` takes any distribution, `Q` too, but one and the same at `true` and at `false`:
+`P {true} + Q {false}` is not of its form.
 :::
 
 :::de
-`exact` dreht nichts um: `P {false} + P {true}` und `1 = …` haben nicht die Form von `mass_total`, und
-Lean findet keine Verteilung für die Leerstelle. Das sichere `dirac b` und ein Zug `P.map not` sind auch
-Verteilungen, `[IsProbabilityMeasure …]` gilt für sie (das beweist du später in dieser Welt).
+`exact` dreht nichts um: `P {false} + P {true}` und `1 = …` haben nicht die Form von `mass_total`. Die
+Leerstelle `_` nimmt jede Verteilung, auch `Q`, aber bei `true` und bei `false` dieselbe:
+`P {true} + Q {false}` hat nicht ihre Form.
 :::
 ::::
 :::::

@@ -3331,10 +3331,10 @@
   })
   // Lean's messages, as the player sees the goals: short names, I for the unit interval; and in front of
   // the usual ones a sentence that says what to do
-  // (is a hypothesis's type a statement, h : P true = Q true, or a kind of thing, P : DiscreteMeasure Bool,
+  // (is a hypothesis's type a statement, h : P {true} = Q {true}, or a kind of thing, P : Measure Bool,
   // f : Bool → Bool? A statement has a relation or a connective in it; ℝ≥0∞ and ℝ≥0 are names)
   const isFact = type => /[=≠≤≥<>↔∧∨¬∃∀∈∉⊆]|\bTrue\b|\bFalse\b/.test(String(type).replace(/ℝ≥0∞?/g, ''))
-  const leanText = m => m.replace(/MeasureTheory\.DiscreteMeasure\./g, '').replace(/ProbGame\./g, '').replace(/↑I/g, 'I')
+  const leanText = m => m.replace(/MeasureTheory\.(?:DiscreteMeasure\.|Measure\.)?/g, '').replace(/ProbGame\./g, '').replace(/↑I/g, 'I')
   // Hovering over a part of a goal (or tapping it) shows what Lean knows about it, as in VS Code: its
   // type, its form with the implicit arguments, and the docstring of its constant. The bridge sends the
   // goals of the last step as tagged text with these hovers (`hovers` of /check, by the tactic
@@ -3426,6 +3426,9 @@
   window.addEventListener('scroll', hideHover, { capture: true, passive: true })
 
   const ADVICE = [
+    // (a rule about a distribution, for something not known to be one)
+    [/failed to synthesize[\s\S]*IsProbabilityMeasure/, 'Lean does not know that this is a distribution: [IsProbabilityMeasure …] is missing.',
+      'Lean weiß nicht, dass das eine Verteilung ist: [IsProbabilityMeasure …] fehlt.'],
     // (exact with a rule whose form the goal does not have: Lean finds nothing for its blank)
     [/typeclass instance problem is stuck/, 'The goal does not have the form of the rule: Lean finds nothing to put into its blanks.',
       'Das Ziel hat nicht die Form der Regel: Lean findet nichts für ihre Leerstellen.'],
@@ -3433,7 +3436,7 @@
     [/^the statement: /, 'Filled like this, the statement has a part of a wrong type: Lean cannot even read it. Fill the gaps anew.',
       'So gefüllt hat die Aussage einen Teil vom falschen Typ: Lean kann sie nicht einmal lesen. Füll die Lücken neu.'],
     // (the left side may stand there after all, with a bound name in it: then that is the reason)
-    [/Did not find an occurrence of the pattern[\s\S]*in the target expression[\s\S]*(\bdo\b|\bfun\b|∑)/,
+    [/Did not find an occurrence of the pattern[\s\S]*in the target expression[\s\S]*(\bdo(?:_rand)?\b|\bfun\b|∑)/,
       'rw rewrites only parts without a bound name (the x in fun x => …, ∑ x, …, let x ← P). So rw may not see a part that stands there, such as !!x. simp_rw can rewrite there.',
       'rw schreibt nur Teile ohne gebundenen Namen um (das x in fun x => …, ∑ x, …, let x ← P). Deshalb sieht rw einen Teil nicht, auch wenn er dasteht, etwa !!x. simp_rw kann dort umschreiben.'],
     [/Did not find an occurrence of the pattern/, 'The left side of the rule does not occur in the goal as it stands.',
@@ -3963,7 +3966,7 @@
     // context, P, and the coins of the goal, (coin p); Lean cannot guess it from `1` in `rw [← mass_total]`)
     measures() {
       const goal = String(this.goals?.[0] ?? ''), i = goal.indexOf('⊢')
-      const vs = this.vars().filter(x => /^DiscreteMeasure\b/.test(x.type)).map(x => x.name)
+      const vs = this.vars().filter(x => /^(Measure|DiscreteMeasure)\b/.test(x.type)).map(x => x.name)
       const cs = [...(i < 0 ? '' : goal.slice(i)).matchAll(/\bBer (\w+|\([^()]*\))/g)].map(m => `(Ber ${m[1]})`)
       return [...new Set([...vs, ...cs])]
     }
@@ -4061,7 +4064,7 @@
       }
       const names = [...new Set(this.vars().map(v => v.name).filter(n => !/^inst/.test(n) && !/†/.test(n)))]
       // (true and false only where the goal is about Bool: a coin, a map on Bool, …)
-      const bool = /\b(Bool|true|false|coin)\b/.test(String(this.goals?.[0] ?? this.statement ?? ''))
+      const bool = /\b(Bool|true|false|Ber)\b/.test(String(this.goals?.[0] ?? this.statement ?? ''))
       // (in the real numbers: the numbers of the goal and ×, for a factor as in linear_combination 2 * h)
       const goal = String(this.goals?.[0] ?? this.statement ?? '')
       const nums = /ℝ/.test(goal) ? [...new Set(goal.match(/(?<![\w₀-₉.])\d+(?![\w₀-₉])/g) ?? [])].slice(0, 4) : []
