@@ -465,6 +465,15 @@ theorem Ber_const (p : I) (b : Bool) : (Ber p).map (fun _ => b) = dirac b := by
   · rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, zero_add]
   · rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, Ber_total]
 
+/-- Discrete, *Always the same*: a constant move sends all the mass of a distribution to one point
+(Mathlib's `Measure.map_const`, there with the total mass `μ univ` in front). -/
+theorem map_const (P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = dirac b := by
+  apply bool_ext
+  rw [map_true, dirac_true]
+  cases b
+  · rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, zero_add]
+  · rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, mass_total]
+
 /-- One Coin, *Every distribution is a Ber*: with the mass `p` at `true`, it is the Ber `p` (as
 Mathlib's `eq_bernoulliMeasure`: the parameter given, not computed from `P`). -/
 theorem eq_Ber (P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = p) :

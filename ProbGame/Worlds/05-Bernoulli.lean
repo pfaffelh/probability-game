@@ -211,7 +211,7 @@ rw [Ber_true, mass_one, dirac_true, Bool.cond_true]
 :::
 :::::
 
-::::circuit (height := "540") (inputs := "x") (gates := "not, alwaysT") (coins := "p") (target := "pure false") (context := "Lean/Rules.lean") (proof := "(p : I) : ((Ber p).map (fun _ => true)).map not = dirac false") (play := "a=alwaysT; b=not; x>a.0; a>b.0; b>out") (uses := "map_map, bool_ext, map_true, Bool.not_true, Bool.cond_false, zero_add, dirac_true, map_not_true, map_bool, Bool.true_beq, Bool.not_false, Bool.cond_true, add_zero, mul_zero, apply, rw")
+::::circuit (height := "540") (inputs := "x") (gates := "not, alwaysT") (coins := "p") (target := "pure false") (context := "Lean/Rules.lean") (proof := "(p : I) : ((Ber p).map (fun _ => true)).map not = dirac false") (play := "a=alwaysT; b=not; x>a.0; a>b.0; b>out") (uses := "map_const, map_dirac, map_map, bool_ext, map_true, Bool.not_true, Bool.cond_false, zero_add, dirac_true, map_not_true, map_bool, Bool.true_beq, Bool.not_false, Bool.cond_true, add_zero, mul_zero, apply, rw")
 :::hint (anchor := "none")
 :::
 
@@ -231,6 +231,11 @@ Two moves are one (`map_map`, from *Discrete*); or compare the masses at `true` 
 :::proofde
 Zwei Züge sind einer (`map_map`, aus *Discrete*); oder vergleiche gleich die Massen bei `true` (`bool_ext`). Der letzte Baustein ist `not`: dein Lemma
 `map_not_true` aus *Discrete*. Davor schickt *immer `true`* keine Masse nach `false`: `map_bool`.
+:::
+:::solution
+```
+rw [map_const, map_dirac, Bool.not_true]
+```
 :::
 :::solution
 ```

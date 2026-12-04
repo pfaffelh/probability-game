@@ -655,6 +655,32 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_zero]
 :::
 :::::
 
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = ⟦dirac b ‖ dirac b, P, dirac true, b⟧") (lemma := "map_const") (uses := "bool_ext, map_true, dirac_true, Bool.cond_false, Bool.cond_true, zero_add, mass_total, <;>, apply, cases, rw, simp")
+:::en
+*Always the same.*
+:::
+
+:::de
+*Immer dasselbe.*
+:::
+:::solution
+```
+apply bool_ext
+rw [map_true, dirac_true]
+cases b
+rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, zero_add]
+rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, mass_total]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [map_true, dirac_true]
+cases b <;> simp [mass_total]
+```
+:::
+::::
+
 :::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, add_comm, <;>, apply, cases, ext, rw, simp")
 :::en
 *Boss: two moves are one.*

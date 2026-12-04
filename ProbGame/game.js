@@ -1046,6 +1046,25 @@
       localStorage.setItem('pg:moved:2026-12-04k', '1')
     }
   } catch {}
+  // (since 2026-12-04: map_const is Discrete 19, before the boss; numbers from 0: 18 -> 19)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-04l')) {
+      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Discrete\/:)(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || +m[2] < 18) continue
+        moved.push([m[1] + (+m[2] + 1) + m[3], localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (m && +m[1] >= 19) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
+      }
+      localStorage.setItem('pg:moved:2026-12-04l', '1')
+    }
+  } catch {}
   // (since 2026-12-04: Bool.cond_not is Bool 10, after Bool.cond_self; numbers from 0: 9..15 -> 10..16)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-04h')) {
@@ -3036,13 +3055,12 @@
     "Ber_one": "theorem Ber_one : Ber 1 = dirac true",
     "dirac_true": "theorem dirac_true (b : Bool) : (dirac b) {true} = bif b then 1 else 0",
     "dirac_false": "theorem dirac_false (b : Bool) : (dirac b) {false} = bif b then 0 else 1",
+    "map_const": "theorem map_const (P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : (P.map fun x => b) = dirac b",
     "map_dirac": "theorem map_dirac {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] (a : α) (f : α → β) : (dirac a).map f = dirac (f a)",
     "map_id": "theorem map_id {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] (P : Measure α) : (P.map fun x => x) = P",
     "Bool.false_beq": "theorem Bool.false_beq (b : Bool) : (false == b) = !b",
     "map_map": "theorem map_map {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g : β → γ) : (P.map f).map g = P.map fun x => g (f x)",
-    "cond_add": "theorem cond_add {α : Type} [Add α] (c : Bool) (x y w z : α) : ((bif c then x else w) + bif c then y else z) = bif c then x + y else w + z",
     "Bool.cond_not": "theorem Bool.cond_not {α : Sort u_1} (b : Bool) (t e : α) : (bif !b then t else e) = bif b then e else t",
-    "cond_add_cond": "theorem cond_add_cond {α : Type} [AddZeroClass α] (c : Bool) (x y : α) : ((bif c then x else 0) + bif c then y else 0) = bif c then x + y else 0",
     "Ber_and": "theorem Ber_and (p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)",
     "bind_map": "theorem bind_map {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g : β → Measure γ) : (do_rand let x ← P.map f; g x) = do_rand let x ← P; g (f x)",
     "add_add_add_comm": "theorem add_add_add_comm {G : Type u_3} [AddCommSemigroup G] (a b c d : G) : a + b + (c + d) = a + c + (b + d)",
@@ -3259,6 +3277,7 @@
     { name: 'Ber_one', kind: 'lemma', sig: 'Ber 1 = dirac true', en: 'Proved by you in Bernoulli: Ber 1 is surely true.', de: 'Von dir bewiesen in „Bernoulli“: Ber 1 ist sicher true.' },
     { name: 'dirac_true', kind: 'lemma', sig: '(dirac b) {true} = bif b then 1 else 0', en: 'Proved by you in Discrete: the mass of a point mass at true.', de: 'Von dir bewiesen in „Discrete“: die Masse einer Punktmasse bei true.' },
     { name: 'dirac_false', kind: 'lemma', sig: '(dirac b) {false} = bif b then 0 else 1', en: 'Proved by you in Discrete: the mass of a point mass at false.', de: 'Von dir bewiesen in „Discrete“: die Masse einer Punktmasse bei false.' },
+    { name: 'map_const', kind: 'lemma', measure: true, sig: 'map_const P [IsProbabilityMeasure P] b : P.map (fun _ => b) = dirac b', en: 'Proved by you in Discrete: a constant move sends all the mass to one point.', de: 'Von dir bewiesen in „Discrete“: Ein konstanter Zug schickt die ganze Masse auf einen Punkt.' },
     { name: 'map_dirac', kind: 'lemma', sig: '(dirac a).map f = dirac (f a)', en: 'Proved by you in Discrete, for Bool; it holds for every type: a move on a point mass moves the point.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein Zug auf einer Punktmasse verschiebt den Punkt.' },
     { name: 'map_id', kind: 'lemma', measure: true, sig: 'map_id P : P.map (fun x => x) = P', en: 'Proved by you in Discrete, for Bool; it holds for every type: a move that does nothing.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: ein Zug, der nichts tut.' },
     { name: 'Bool.false_beq', kind: 'lemma', sig: '(false == b) = !b', en: 'Proved by you in Bool: testing false against b gives !b.', de: 'Von dir bewiesen in „Bool“: Der Test von false gegen b gibt !b.' },
