@@ -59,17 +59,24 @@ open Lean in
 /-- A bind is printed as the game writes it, as a `do_rand` block (not Mathlib's `f ∘ₘ P`):
 `let x ← P`, then what follows; a `do_rand` block there is spliced in (`dirac e` at its end stays
 `dirac e`: the game writes `dirac`, not `return`). Where the function after it is not written out (`P.bind f`, or a hole `?f` in a message
-of Lean), the draw gets a name that `P` and `f` do not use. -/
+of Lean), it stays `P.bind f`, as Mathlib writes it: so `(do_rand let x ← P; f x) = P.bind f` shows
+both ways of writing. -/
 @[app_unexpander MeasureTheory.Measure.bind]
 def ProbGame.unexpandBind : PrettyPrinter.Unexpander
   | `($_ $m $f) => do
+    -- (a function not written out, `P.bind f` or a hole `?f`: as it is, `P.bind f`)
+    let lam := match f with
+      | `(fun $_:ident => $_) => true
+      | `(fun _ => $_) => true
+      | _ => false
+    if !lam then
+      match m with
+      | `($P:ident) => return ← `($(mkIdent (P.getId ++ `bind)) $f)
+      | _ => return ← `(($m).$(mkIdent `bind):ident $f)
     let (x, body) ← match f with
       | `(fun $x:ident => $body) => pure (x, body)
       | `(fun _ => $body) => pure (mkIdent `_, body)
-      | _ =>
-        let names := ProbGame.namesIn m.raw ++ ProbGame.namesIn f.raw
-        let x := mkIdent <| ([`x, `y, `z, `a, `b, `c].find? (!names.contains ·)).getD `x
-        pure (x, ← `($f $x))
+      | _ => throw ()
     let first ← `(Parser.Term.doSeqItem| let $x:ident ← $m:term)
     let rest : Array (TSyntax ``Parser.Term.doSeqItem) ← match body with
       | `(do_rand $[$items]*) => pure items
