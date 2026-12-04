@@ -133,7 +133,7 @@ Verteilungen, `[Prob …]` gilt für sie (das beweist du später in dieser Welt)
 ::::
 :::::
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (h : P true = 0) : P false = ⟦1 ‖ 0, 1⟧") (uses := "mass_total, zero_add, coin_total, add_zero, mul_zero, rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (h : P true = 0) : P false = ⟦1 ‖ 0, 1, true, P⟧") (uses := "mass_total, zero_add, coin_total, add_zero, mul_zero, rw")
 :::hint (anchor := "none")
 :::
 
@@ -218,7 +218,7 @@ exact le_self_add
 :::
 :::::
 
-:::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (b : Bool) : P b ≠ ⟦∞ ‖ 0, 1, ∞⟧") (lemma := "mass_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, mass_le_one, apply, exact")
+:::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (b : Bool) : P b ≠ ⟦∞ ‖ 0, 1, ∞, b⟧") (lemma := "mass_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, mass_le_one, apply, exact")
 :::en
 *Finite.* Masses are numbers in $`[0, \infty]`; a mass of a distribution is finite, `≠ ∞`:
 it is at most one, and one is finite.
@@ -255,7 +255,7 @@ apply mass_le_one
 :::
 :::::
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (b : Bool) : P b = ⟦1 - P (!b) ‖ 1 - P (!b), P (!b) - 1, 1 - P b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, coin_total, add_assoc, cases, exact, rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (b : Bool) : P b = ⟦1 - P (!b) ‖ 1 - P (!b), P (!b) - 1, 1 - P b, !b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, coin_total, add_assoc, cases, exact, rw")
 :::en
 *The rest of the mass.* Now in Lean only: a statement about *every* distribution on `Bool`, which no
 board can show. What is not at `b` lies at `!b`.
@@ -319,7 +319,7 @@ exact mass_ne_top
 :::
 ::::
 
-::::leanonly (proof := "(P Q : DiscreteMeasure Bool) [Prob P] [Prob Q] (h : P true = Q ⟦true ‖ true, false⟧) : P = Q") (lemma := "bool_ext") (new := "ext") (uses := "mass_not, Bool.not_false, Bool.not_true, cases, exact, ext, rw")
+::::leanonly (proof := "(P Q : DiscreteMeasure Bool) [Prob P] [Prob Q] (h : P true = Q ⟦true ‖ true, false, 1, h⟧) : P = Q") (lemma := "bool_ext") (new := "ext") (uses := "mass_not, Bool.not_false, Bool.not_true, cases, exact, ext, rw")
 :::en
 *One bar is enough.*
 :::
@@ -346,7 +346,7 @@ rw [h]
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) : (pure b : DiscreteMeasure Bool) true = (bif b then ⟦1 ‖ 0, 1⟧ else ⟦0 ‖ 0, 1⟧) ∧ (pure b : DiscreteMeasure Bool) false = (bif b then ⟦0 ‖ 0, 1⟧ else ⟦1 ‖ 0, 1⟧)") (new := "pure_apply") (lemma := "pure_true, pure_false") (uses := "pure_apply, beq_true, <;>, cases, constructor, rfl, rw")
+:::::leanonly (proof := "(b : Bool) : (pure b : DiscreteMeasure Bool) true = (bif b then ⟦1 ‖ 0, 1, ∞, true⟧ else ⟦0 ‖ 0, 1, ∞, true⟧) ∧ (pure b : DiscreteMeasure Bool) false = (bif b then ⟦0 ‖ 0, 1, ∞, true⟧ else ⟦1 ‖ 0, 1, ∞, true⟧)") (new := "pure_apply") (lemma := "pure_true, pure_false") (uses := "pure_apply, beq_true, <;>, cases, constructor, rfl, rw")
 ::::hint (anchor := "statement")
 :::en
 `pure b : DiscreteMeasure Bool` is the distribution that puts mass `1` on `b`.
@@ -513,7 +513,7 @@ Variablen der Aussage. Das nächste Level bringt eine Taktik, die unter `fun` um
 
 :::::
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) : P.map (fun x => !(!x)) = ⟦P.map (fun x => x) ‖ P.map (fun x => x), P.map not⟧") (new := "simp_rw") (uses := "Bool.not_not, simp_rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) : P.map (fun x => !(!x)) = ⟦P.map (fun x => x) ‖ P.map (fun x => x), P.map not, P true, fun x => x⟧") (new := "simp_rw") (uses := "Bool.not_not, simp_rw")
 :::en
 *Turned over twice, in one move.*
 :::
@@ -573,7 +573,7 @@ exact mass_total P
 ::::
 
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] : P.map (fun x => x) = ⟦P ‖ P, P.map not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, mul_zero, add_assoc, apply, cases, ext, rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P true, not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, mul_zero, add_assoc, apply, cases, ext, rw")
 :::en
 *Doing nothing.* The move `fun x => x` leaves every point where it is.
 :::
@@ -616,7 +616,7 @@ rw [Bool.not_true, Bool.cond_true, Bool.cond_false, add_comm, zero_add]
 :::
 ::::
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) : (P.map not) true = ⟦P false ‖ P true, P false⟧") (lemma := "map_not_true") (uses := "map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, map_bool, beq_true, add_zero, mul_zero, rw")
+::::leanonly (proof := "(P : DiscreteMeasure Bool) : (P.map not) true = ⟦P false ‖ P true, P false, false, P⟧") (lemma := "map_not_true") (uses := "map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, map_bool, beq_true, add_zero, mul_zero, rw")
 :::en
 *Where does the mass go?* `not` swaps the two points. The mass at `true` after the move: where
 did it come from?
@@ -653,7 +653,7 @@ rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false
 :::
 ::::
 
-:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : (pure b : DiscreteMeasure Bool).map f = ⟦pure (f b) ‖ pure b, pure (f b), pure (f (f b))⟧") (lemma := "map_pure") (uses := "bool_ext, map_true, pure_true, pure_false, Bool.cond_false, Bool.cond_self, zero_add, Bool.cond_true, add_comm, add_zero, mul_zero, add_assoc, apply, cases, rw")
+:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : (pure b : DiscreteMeasure Bool).map f = ⟦pure (f b) ‖ pure b, pure (f b), pure (f (f b)), f b⟧") (lemma := "map_pure") (uses := "bool_ext, map_true, pure_true, pure_false, Bool.cond_false, Bool.cond_self, zero_add, Bool.cond_true, add_comm, add_zero, mul_zero, add_assoc, apply, cases, rw")
 ::::hint (anchor := "gap")
 :::en
 The sure `b`, moved by `f`: where does all the mass lie then?
@@ -747,7 +747,7 @@ simp_rw [Bool.cond_true]
 :::
 ::::
 
-:::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add_cond, Bool.true_beq, add_zero, add_comm, Bool.not_true, beq_self_eq_true, beq_true, mul_zero, add_assoc, apply, cases, ext, rw, simp_rw")
+:::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Bool.cond_self, cond_add_cond, Bool.true_beq, add_zero, add_comm, Bool.not_true, beq_self_eq_true, beq_true, mul_zero, add_assoc, apply, cases, ext, rw, simp_rw")
 ::::hint (anchor := "after:cases")
 :::en
 `cases f true` replaces `f true` only where it stands in the goal. Rewrite with `map_bool` first, so
