@@ -380,7 +380,7 @@ rw [bind_apply, Fintype.sum_bool, ← add_mul, mass_total, one_mul]
 :::
 :::::
 
-:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bernoulli p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let _ ← coin p; let y ← coin p; dirac y) = coin p") (play := "y>out") (uses := "coin_unused, bool_ext, bind_true, add_mul, apply, exact, rw, simp, simp_rw")
+:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bernoulli p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let _ ← coin p; coin p) = coin p") (play := "y>out") (uses := "coin_unused, bool_ext, bind_true, add_mul, apply, exact, rw, simp, simp_rw")
 :::en
 *One coin too many.* Two coins, and one of them is not used.
 :::
@@ -624,7 +624,7 @@ rw [Bool.cond_true, Bool.true_and]
 :::
 ::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then coin p else dirac false); dirac y) {true} = (↑p * ↑p : ℝ≥0∞)") (play := "y.T=p; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, dirac_true, mul_zero, add_zero, coin_total, zero_add, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; (bif x then coin p else dirac false)) {true} = (↑p * ↑p : ℝ≥0∞)") (play := "y.T=p; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, dirac_true, mul_zero, add_zero, coin_total, zero_add, rw, simp")
 :::en
 *Only after true.* `bind` for coins: the result of the coin `x` decides which coin is taken for the
 next experiment.
@@ -672,7 +672,7 @@ rw [coin_true, coin_false, dirac_true, Bool.cond_false, mul_zero, add_zero]
 :::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac true else dirac false); dirac y) {true} = (↑p : ℝ≥0∞)") (play := "y.T=1; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, mul_zero, add_zero, coin_true, one_mul, zero_add, coin_false, coin_total, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; (bif x then dirac true else dirac false)) {true} = (↑p : ℝ≥0∞)") (play := "y.T=1; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, mul_zero, add_zero, coin_true, one_mul, zero_add, coin_false, coin_total, rw, simp")
 :::en
 *Copying.* `y` is surely `true` after `true`, and surely `false` after `false`: it copies `x`.
 :::
@@ -715,7 +715,7 @@ rw [mul_one, mul_zero, add_zero, coin_true]
 :::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:2p-p^2 false:(1-p)^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac true else coin p); dirac y) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "y.T=1; y.F=p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, coin_true, coin_false, one_mul, coin_total, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:2p-p^2 false:(1-p)^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; (bif x then dirac true else coin p)) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "y.T=1; y.F=p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, coin_true, coin_false, one_mul, coin_total, rw, simp")
 :::en
 *One more try.* When `x` showed `true`, that is enough: `y` is surely `true`. When it showed `false`,
 throw again. Compare with *At least one `true`* before: the same as `x || y`, but the
@@ -762,7 +762,7 @@ rw [coin_true, coin_false]
 :::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-2p+2p^2 false:2p-2p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then coin p else coin (σ p)); dirac y) {true} = (↑p * ↑p + ↑(σ p) * ↑(σ p) : ℝ≥0∞)") (play := "y.T=p; y.F=1-p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, coin_total, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-2p+2p^2 false:2p-2p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; (bif x then coin p else coin (σ p))) {true} = (↑p * ↑p + ↑(σ p) * ↑(σ p) : ℝ≥0∞)") (play := "y.T=p; y.F=1-p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, coin_total, rw, simp")
 :::en
 *A coin that remembers.* After `true` the coin `p` again, after `false` the flipped coin $`1 - p`:
 the second throw tends to repeat the first.
@@ -808,7 +808,7 @@ rw [coin_true, coin_false, coin_true]
 :::
 :::::
 
-:::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bernoulli p") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac false else dirac true); let z ← (bif y then dirac false else dirac true); dirac z) {true} = (↑p : ℝ≥0∞)") (play := "y.T=0; y.F=1; z.T=0; z.F=1") (uses := "bind_true, rw, simp")
+:::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bernoulli p") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac false else dirac true); (bif y then dirac false else dirac true)) {true} = (↑p : ℝ≥0∞)") (play := "y.T=0; y.F=1; z.T=0; z.F=1") (uses := "bind_true, rw, simp")
 :::en
 *A chain: flip, and flip back.* A *Markov chain* goes step by step, and each step depends only on
 where the chain is now: `y` comes after `x`, `z` after `y`. Make each step flip: from `true` to
@@ -1026,7 +1026,7 @@ rw [h, ← mul_add, add_symm_eq_one, mul_one]
 :::
 ::::
 
-::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli 1-p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then coin (σ p) else coin (σ p)); dirac y) {true} = (↑(σ p) : ℝ≥0∞)") (play := "y.T=1-p; y.F=1-p") (uses := "Bool.cond_self, coin_unused, coin_true, bind_true, add_mul, add_symm_eq_one, Bool.cond_true, Bool.cond_false, coin_total, one_mul, coin_false, mass_total, mul_one, rw, simp, simp_rw")
+::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli 1-p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; (bif x then coin (σ p) else coin (σ p))) {true} = (↑(σ p) : ℝ≥0∞)") (play := "y.T=1-p; y.F=1-p") (uses := "Bool.cond_self, coin_unused, coin_true, bind_true, add_mul, add_symm_eq_one, Bool.cond_true, Bool.cond_false, coin_total, one_mul, coin_false, mass_total, mul_one, rw, simp, simp_rw")
 :::en
 *A chain that forgets.* The target is `coin (1 - p)`, whatever `x` shows. Fill both fields of `y`
 with the same coin: then it does not matter where the chain was, and the start is forgotten after
@@ -1122,7 +1122,7 @@ simp [← add_mul, mass_total]
 :::
 ::::
 
-::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:3p-3p^2+p^3 false:(1-p)^3") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac true else coin p); let z ← (bif y then dirac true else coin p); dirac z) {true} = (↑p + ↑(σ p) * (↑p + ↑(σ p) * ↑p) : ℝ≥0∞)") (play := "y.T=1; y.F=p; z.T=1; z.F=p") (uses := "bind_true, rw, simp")
+::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:3p-3p^2+p^3 false:(1-p)^3") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac true else coin p); (bif y then dirac true else coin p)) {true} = (↑p + ↑(σ p) * (↑p + ↑(σ p) * ↑p) : ℝ≥0∞)") (play := "y.T=1; y.F=p; z.T=1; z.F=p") (uses := "bind_true, rw, simp")
 :::en
 *Boss: three tries.* Throw until `true` comes, at most three times. `y` comes after `x`, and `z` after `y`. `false` only when all three tries fail: $`(1 - p)^3`.
 :::

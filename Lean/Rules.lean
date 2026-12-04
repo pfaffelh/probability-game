@@ -33,9 +33,10 @@ and its last line as it stands, not drawn once more (`let r ← Q; dirac r` is `
   return e.replace fun t =>
     if t.isAppOfArity ``MeasureTheory.Measure.bind 6 then
       match t.appArg! with
-      -- (only the draw the elaborator adds itself, its name with macro scopes; not `let x ← P; dirac x`)
-      | .lam n _ b _ =>
-        if n.hasMacroScopes && b.isAppOfArity ``MeasureTheory.Measure.dirac 3 && b.appArg! == .bvar 0 then
+      -- (the draw the elaborator adds itself, and `let y ← m; dirac y` at the end: as Lean does with
+      -- `return y`, the game reads it as `m`; `bind_dirac` is stated with `bind`, not here)
+      | .lam _ _ b _ =>
+        if b.isAppOfArity ``MeasureTheory.Measure.dirac 3 && b.appArg! == .bvar 0 then
           some t.appFn!.appArg!
         else none
       | _ => none

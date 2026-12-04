@@ -56,6 +56,6 @@ for f in "$tmp"/Solutions*.lean; do
   out=$(lake env lean "$f" 2>&1) || { echo "$out"; failed=1; [ -n "$KEEPGOING" ] && continue; exit 1; }
   if echo "$out" | grep -q "declaration uses 'sorry'"; then echo "$out"; echo "a level without a solution"; exit 1; fi
 done
-rm -r "$tmp"
+if [ -n "$KEEPTMP" ]; then echo "files in $tmp"; else rm -r "$tmp"; fi
 [ "$failed" = 0 ] || { echo "some failed"; exit 1; }
 echo "all checked"
