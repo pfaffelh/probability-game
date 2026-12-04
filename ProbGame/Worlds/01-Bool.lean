@@ -23,7 +23,8 @@ is `Bool`, so we study its basics first. We will learn about `!` (not), `&&` (�
 Die einfachsten Zufallsexperimente gehen gut oder schief: Erfolg oder Misserfolg. Der allgemeine Typ
 mit zwei Elementen ist `Bool`, deshalb lernen wir zuerst seine Grundlagen. Wir lernen `!` (nicht),
 `&&` (∧), `||` (∨), `^^` (xor), die Abbildung `not` kennen, und dass es genau vier Abbildungen
-`Bool → Bool` gibt. In Lean ist `Bool` durch seine zwei Elemente definiert:
+`Bool → Bool` gibt. In Lean sagen wir, dass `Bool` ein induktiver Typ ist, definiert durch seine
+zwei Elemente:
 :::
 
 ```
@@ -39,15 +40,8 @@ The target is that the output line matches the target line in the *truth table*.
 :::
 
 :::de
-Abbildungen, gebaut aus Bausteinen, wie Schaltungen. Die Eingänge sind oben, der Ausgang unten. Zieh Bausteine vom Rand aufs Spielfeld (oder tippe sie an) und ziehe
-Drähte: von einem Ausgang, dem Punkt unter einem Baustein, zu einem Eingang, dem Kreis darüber (tippe
-den einen und dann den anderen an, oder zieh). Das Ziel ist eine *Wahrheitstafel*: der Ausgang für
-jede Zeile der Eingänge, eine Spalte im Kasten unten. Tippe eine Spalte an, und ihre Werte stehen auf
-dem Spielfeld.
-
-Jedes Level hat eine zweite Hälfte in Lean: Dort ist deine Schaltung eine Funktion ihrer Eingänge,
-und die Aussage sagt, dass sie die Zieltafel ist. Die Lean-Hälfte ist hier kurz; sie wächst in den
-Welten danach.
+Zieh Spielsteine vom Rand aufs Spielfeld (oder tippe sie an) und verbinde sie.
+Das Ziel ist, dass die Ausgabezeile mit der Zielzeile in der *Wahrheitstafel* übereinstimmt.
 :::
 
 :::::circuit (height := "300") (inputs := "x") (gates := "") (table := "01") (goal := "x") (shape := "x") (proof := "(x : Bool) : x = x") (new := "rfl") (play := "x>out") (uses := "rfl")
