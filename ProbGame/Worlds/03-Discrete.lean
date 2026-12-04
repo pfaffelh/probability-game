@@ -207,21 +207,11 @@ exact le_self_add
 
 :::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≠ ⟦∞ ‖ 0, 1, ∞, b⟧") (lemma := "mass_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, mass_le_one, apply, exact")
 :::en
-*Finite.* Masses are numbers in $`[0, \infty]`; a mass of a distribution is finite, `≠ ∞`:
-it is at most one, and one is finite.
+*Finite.*
 :::
 
 :::de
-*Endlich.* Massen sind Zahlen in $`[0, \infty]`; eine Masse einer Verteilung ist endlich, `≠ ∞`:
-Sie ist höchstens eins, und eins ist endlich.
-:::
-
-:::proofen
-As in *ℝ≥0∞*: `apply ne_top_of_le_ne_top ENNReal.one_ne_top`, and what is left is `P {b} ≤ 1`.
-:::
-
-:::proofde
-Wie in *ℝ≥0∞*: `apply ne_top_of_le_ne_top ENNReal.one_ne_top`, und übrig bleibt `P {b} ≤ 1`.
+*Endlich.*
 :::
 :::solution
 ```
