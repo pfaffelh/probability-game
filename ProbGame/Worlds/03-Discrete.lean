@@ -385,16 +385,11 @@ rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, add_zero]
 
 ::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then ⟦P {true} ‖ P {true}, P {false}, P {b}, f true⟧ else 0) + (bif f false == b then ⟦P {false} ‖ P {true}, P {false}, P {b}, f false⟧ else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, rw")
 :::en
-*Where the mass goes.* A gate after a distribution `P` is a move, `P.map f`: it takes each point `a`
-with its mass `P {a}` to `f a`. On the board, `P` goes through each of the four maps
-`Bool → Bool`. Fill in the mass at `true` after each; the one at `false` is the rest.
+*Where the mass goes.*
 :::
 
 :::de
-*Wohin die Masse geht.* Ein Baustein nach einer Verteilung `P` ist ein Zug, `P.map f`: Er bringt
-jeden Punkt `a` mit seiner Masse `P {a}` nach `f a`. Auf dem Spielfeld geht `P` durch jede der
-vier Abbildungen `Bool → Bool`. Trag nach jeder die Masse bei `true` ein; die bei `false` ist der
-Rest.
+*Wohin die Masse geht.*
 :::
 
 :::solution

@@ -1666,7 +1666,7 @@
         s.append(svg('path', { class: 'pg-cwire', d: wirePath({ x, y: gy + gh / 2 }, { x, y: oy }) }))
       })
       const coinG = svg('g', { class: 'pg-cinput' })
-      const glyph = distGlyph(this.spec.coin, top.x - 34, top.y - 23, 68, 46)
+      const glyph = distGlyph(this.spec.trial, top.x - 34, top.y - 23, 68, 46)
       // (any P: its bars, drawn for an example, and its name)
       if (this.spec.mu) { glyph.querySelector('text')?.remove(); glyph.append(svg('text', { class: 'pg-cfield', x: top.x, y: top.y + 20, 'text-anchor': 'middle' }, 'P')) }
       coinG.append(svg('rect', { class: 'pg-cslot pg-cslot-full pg-cinput-block', x: top.x - 34, y: top.y - 23, width: 68, height: 46, rx: 6 }), glyph)
