@@ -10,7 +10,7 @@ of Lean REPLs, each in bubblewrap.
 | `nginx.conf` | the site and `/lean/` on 8080, a limit on requests per visitor |
 | `systemd/` | the two user services, `probgame-bridge` and `probgame-web` |
 | `deploy.sh` | fetch, build, restart |
-| `nng-repl.sh` | the Natural Number Game in the style of the game, at `/nng-repl/` (below) |
+| `nng-repl.sh` | the Natural Number Game in the style of the game, at `/nng-repl/` and `/nng-hhu/` (below) |
 
 ## What the machine needs (once, by its administrators)
 
@@ -50,8 +50,11 @@ home directory. A request may take `TIMEOUT` seconds (then the REPL is restarted
 [nng-verso](https://github.com/pfaffelh/nng-verso), branch `main`: nng4 with the stage of this game,
 played against the Lean REPL. It has a bridge of its own, the user service `nng-repl-bridge` (this
 `bridge.py`, `import Game` in nng4, one REPL, at most 4 GB; port 8092), which nginx serves at
-`/nng-repl/lean/`; the site is `~/lean/sites/nng-repl`. nng4 needs the Lean version of the REPL
-(that of the journal). After `deploy.sh`:
+`/nng-repl/lean/`; the site is `~/lean/sites/nng-repl`. The same site, built with `NNG_SERVER=/hhu`,
+is at `/nng-hhu/` (`~/lean/sites/nng-hhu`): it plays against the Lean Game Server of the HHU
+Düsseldorf through the proxy `/hhu/` (in `nginx.conf`, only nng4's routes), so that the REPL and the
+HHU's server can be compared side by side. nng4 needs the Lean version of the REPL (that of the
+journal). After `deploy.sh`:
 
 ```bash
 ~/lean/probability-game/server/nng-repl.sh --start   # the first time; later without --start

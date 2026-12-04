@@ -2,9 +2,12 @@
 # On the server (without root): the Natural Number Game in the style of the probability game
 # (https://github.com/pfaffelh/nng-verso, branch main; on GitHub Pages the same site plays against the
 # Lean Game Server of the HHU) at /nng-repl/, with a bridge of its own
-# (the user service nng-repl-bridge, port 8092; nginx.conf passes /nng-repl/lean/ to it).
+# (the user service nng-repl-bridge, port 8092; nginx.conf passes /nng-repl/lean/ to it); and the same
+# site at /nng-hhu/, built with NNG_SERVER=/hhu: it plays against the Lean Game Server of the HHU
+# through the proxy /hhu/ (nginx.conf), so that the two can be compared side by side.
 #   ~/lean/nng-repl/          nng-verso, branch main, with its submodule nng4 (built: Lean and the game data)
-#   ~/lean/sites/nng-repl/    the built site
+#   ~/lean/sites/nng-repl/    the built site (Lean: our REPL)
+#   ~/lean/sites/nng-hhu/     the same site, Lean: the HHU's server
 #   ~/lean/nng-repl-allowed.txt, ~/lean/nng-repl-contexts/   the context the bridge accepts, and elaborates ahead
 # The REPL is the one of the probability game (~/lean/repl, at the Lean version of the journal); nng4
 # must have the same Lean version. Run after server/deploy.sh (which installs the service file).
@@ -22,9 +25,15 @@ fi
 # nng4 (Mathlib from the cache); MakeGame writes the game data, which the site reads
 (cd $N/nng4 && lake exe cache get >/dev/null && lake build > $L/sites/build-nng4.log 2>&1) || { grep -E '^error' $L/sites/build-nng4.log | head -20; exit 1; }
 (cd $N/site && lake build > $L/sites/build-nng-repl.log 2>&1) || { grep -E '^error' $L/sites/build-nng-repl.log | head -20; exit 1; }
-rm -rf $N/site/_out/html-multi && (cd $N/site && lake exe nng-site > /dev/null)
-rm -rf $L/sites/nng-repl.new && cp -r $N/site/_out/html-multi $L/sites/nng-repl.new
-rm -rf $L/sites/nng-repl.old && { [ -d $L/sites/nng-repl ] && mv $L/sites/nng-repl $L/sites/nng-repl.old || true; } && mv $L/sites/nng-repl.new $L/sites/nng-repl && rm -rf $L/sites/nng-repl.old
+# the site rendered into ~/lean/sites/$1 (replaced as a whole), with the environment given after it
+render() {
+  local name=$1; shift
+  rm -rf $N/site/_out/html-multi && (cd $N/site && env "$@" lake exe nng-site > /dev/null)
+  rm -rf $L/sites/$name.new && cp -r $N/site/_out/html-multi $L/sites/$name.new
+  rm -rf $L/sites/$name.old && { [ -d $L/sites/$name ] && mv $L/sites/$name $L/sites/$name.old || true; } && mv $L/sites/$name.new $L/sites/$name && rm -rf $L/sites/$name.old
+}
+render nng-repl NNG_SERVER=
+render nng-hhu NNG_SERVER=/hhu NNG_GAME=leanprover-community/nng4
 ctx=$N/site/NNGSite/context.lean
 sha256sum $ctx > $L/nng-repl-allowed.txt
 rm -rf $L/nng-repl-contexts && mkdir -p $L/nng-repl-contexts && cp $ctx $L/nng-repl-contexts/$(sha256sum $ctx | cut -c1-16).lean
