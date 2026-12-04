@@ -234,12 +234,12 @@ theorem prob_iff {α : Type} [Fintype α] [MeasurableSpace α] [MeasurableSingle
     (P : Measure α) : IsProbabilityMeasure P ↔ ∑ a, P {a} = 1 := by
   rw [isProbabilityMeasure_iff, ← Finset.coe_univ, ← sum_measure_singleton]
 
-/-- On `Bool` (proved by the player in *DiscreteMeasure*): `P` is a probability measure when its two
+/-- On `Bool` (proved by the player in *Discrete*): `P` is a probability measure when its two
 masses add up to one. -/
 theorem prob_bool (P : Measure Bool) : IsProbabilityMeasure P ↔ P {true} + P {false} = 1 := by
   rw [prob_iff, Fintype.sum_bool]
 
-/-- A point mass is a probability measure (proved by the player in *DiscreteMeasure*). -/
+/-- A point mass is a probability measure (proved by the player in *Discrete*). -/
 theorem prob_dirac (b : Bool) : IsProbabilityMeasure (dirac b) := by
   rw [prob_bool, dirac_true, dirac_false]
   cases b
@@ -324,11 +324,11 @@ theorem map_true (f : Bool → Bool) (P : Measure Bool) :
   rw [map_bool]
   cases f true <;> cases f false <;> rfl
 
-/-- A move keeps a probability measure one (proved by the player in *DiscreteMeasure*). -/
+/-- A move keeps a probability measure one (proved by the player in *Discrete*). -/
 theorem prob_map (f : Bool → Bool) (P : Measure Bool) [IsProbabilityMeasure P] :
     IsProbabilityMeasure (P.map f) := inferInstance
 
-/-- The boss of *DiscreteMeasure*: `not` brings the mass at `false` to `true`. -/
+/-- The boss of *Discrete*: `not` brings the mass at `false` to `true`. -/
 theorem map_not_true (P : Measure Bool) : (P.map not) {true} = P {false} := by
   rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 

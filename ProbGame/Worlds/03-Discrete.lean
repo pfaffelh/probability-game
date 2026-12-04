@@ -4,7 +4,7 @@ import ProbGame.Level
 open Verso.Genre Manual
 open ProbGame
 
-#doc (Manual) "DiscreteMeasure" =>
+#doc (Manual) "Discrete" =>
 
 %%%
 htmlSplit := .never

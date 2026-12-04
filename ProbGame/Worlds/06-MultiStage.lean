@@ -43,13 +43,13 @@ def bind (P : Measure α) (f : α → Measure β) : Measure β
 :::
 
 :::proofen
-Two moves, one after the other. No mass is computed: your lemma `map_map` from *DiscreteMeasure* makes
+Two moves, one after the other. No mass is computed: your lemma `map_map` from *Discrete* makes
 them one move, and that move you know from *Turned over twice, in one move*.
 :::
 
 :::proofde
 Zwei Züge nacheinander. Keine Masse wird ausgerechnet: Dein Lemma `map_map` aus
-*DiscreteMeasure* macht aus ihnen einen Zug, und diesen Zug kennst du aus *Zweimal umgedreht, in einem Zug*.
+*Discrete* macht aus ihnen einen Zug, und diesen Zug kennst du aus *Zweimal umgedreht, in einem Zug*.
 :::
 :::solution
 ```
@@ -218,11 +218,11 @@ simp
 :::
 
 :::proofen
-`rw` does not reach under bound names; `simp_rw` (from *DiscreteMeasure*) does.
+`rw` does not reach under bound names; `simp_rw` (from *Discrete*) does.
 :::
 
 :::proofde
-`rw` reicht nicht unter gebundene Namen; `simp_rw` (aus *DiscreteMeasure*) schon.
+`rw` reicht nicht unter gebundene Namen; `simp_rw` (aus *Discrete*) schon.
 :::
 :::solution
 ```

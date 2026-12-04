@@ -2,7 +2,7 @@ import VersoManual
 import ProbGame.Level
 import ProbGame.Worlds.«01-Bool»
 import ProbGame.Worlds.«02-ENNReal»
-import ProbGame.Worlds.«03-DiscreteMeasure»
+import ProbGame.Worlds.«03-Discrete»
 import ProbGame.Worlds.«04-UnitInterval»
 import ProbGame.Worlds.«05-Bernoulli»
 import ProbGame.Worlds.«06-MultiStage»
@@ -63,7 +63,7 @@ Induktion, `simp`, `ring`, `congr`, `funext`, `Bool`, `ℕ`, `ℝ≥0∞`, `do`-
 
 {include 1 ProbGame.Worlds.«02-ENNReal»}
 
-{include 1 ProbGame.Worlds.«03-DiscreteMeasure»}
+{include 1 ProbGame.Worlds.«03-Discrete»}
 
 {include 1 ProbGame.Worlds.«04-UnitInterval»}
 

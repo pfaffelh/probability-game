@@ -17,7 +17,7 @@ NNG); the lemmas the player proves are unlocked after their levels. `simp` is th
 with the simp-marked rules of the inventory. A level's dot is half green after the board, green after
 the proof.
 
-**The worlds** (main, the first version): Bool, ℝ≥0∞, DiscreteMeasure, [0, 1], Bernoulli, Multi-Stage
+**The worlds** (main, the first version): Bool, ℝ≥0∞, Discrete, [0, 1], Bernoulli, Multi-Stage
 Experiments, Counting, Sequences, Binomial, and the Lexicon. Conditioning and the worlds after
 Binomial (Geometric, Thinning, ℝ, Hypergeometric, Uniform) are in the branch `later-worlds`.
 What each is for, its tactics and the path of its levels: [WORLDS.md](WORLDS.md); what is open:
@@ -121,7 +121,7 @@ cd ~/Code/lean/journal && BASE="import Journal.Notes.RandDoUnbundled" \
 ```
 
 Without the bridge the boards still play (exactly, for every `p`), with a note that Lean is not
-connected; the proofs need it. (The REPL with all of Mathlib loaded needs about 7 GB; `DiscreteMeasure` imports all of
+connected; the proofs need it. (The REPL with all of Mathlib loaded needs about 7 GB; the journal imports all of
 Mathlib, and importing only what it needs would make that much smaller.)
 
 ## Building

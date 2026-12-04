@@ -77,12 +77,12 @@ simp [bind_apply, Fintype.sum_bool]
 :::
 
 :::proofen
-`dirac_apply : (dirac a) {b} = bif a == b then 1 else 0`, from *DiscreteMeasure*. What you prove is unlocked as
+`dirac_apply : (dirac a) {b} = bif a == b then 1 else 0`, from *Discrete*. What you prove is unlocked as
 `dirac_self`, with the mark *simp*.
 :::
 
 :::proofde
-`dirac_apply : (dirac a) {b} = bif a == b then 1 else 0`, aus *DiscreteMeasure*. Was du beweist, wird als
+`dirac_apply : (dirac a) {b} = bif a == b then 1 else 0`, aus *Discrete*. Was du beweist, wird als
 `dirac_self` freigeschaltet, mit der Marke *simp*.
 :::
 :::solution

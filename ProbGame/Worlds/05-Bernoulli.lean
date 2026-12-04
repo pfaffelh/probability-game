@@ -150,13 +150,13 @@ bewiesen.
 :::
 
 :::proofen
-`prob_bool` (from *DiscreteMeasure*) makes `IsProbabilityMeasure (Ber p)` a statement about the two masses. What
+`prob_bool` (from *Discrete*) makes `IsProbabilityMeasure (Ber p)` a statement about the two masses. What
 you prove is unlocked as `prob_Ber`: where a `[IsProbabilityMeasure …]` is asked for, Lean now knows it for
 `Ber p` by itself.
 :::
 
 :::proofde
-`prob_bool` (aus *DiscreteMeasure*) macht `IsProbabilityMeasure (Ber p)` zu einer Aussage über die beiden Massen.
+`prob_bool` (aus *Discrete*) macht `IsProbabilityMeasure (Ber p)` zu einer Aussage über die beiden Massen.
 Was du beweist, wird als `prob_Ber` freigeschaltet: Wo ein `[IsProbabilityMeasure …]` verlangt ist, weiß Lean es
 für `Ber p` jetzt von selbst.
 :::
@@ -265,13 +265,13 @@ rw [Ber_true, mass_one, dirac_true, Bool.cond_true]
 :::
 
 :::proofen
-Two moves are one (`map_map`, from *DiscreteMeasure*); or compare the masses at `true` (`bool_ext`) right away. The last gate is `not`: your lemma `map_not_true` from
-*DiscreteMeasure*. Before it, *always `true`* sends no mass to `false`: `map_bool`.
+Two moves are one (`map_map`, from *Discrete*); or compare the masses at `true` (`bool_ext`) right away. The last gate is `not`: your lemma `map_not_true` from
+*Discrete*. Before it, *always `true`* sends no mass to `false`: `map_bool`.
 :::
 
 :::proofde
-Zwei Züge sind einer (`map_map`, aus *DiscreteMeasure*); oder vergleiche gleich die Massen bei `true` (`bool_ext`). Der letzte Baustein ist `not`: dein Lemma
-`map_not_true` aus *DiscreteMeasure*. Davor schickt *immer `true`* keine Masse nach `false`: `map_bool`.
+Zwei Züge sind einer (`map_map`, aus *Discrete*); oder vergleiche gleich die Massen bei `true` (`bool_ext`). Der letzte Baustein ist `not`: dein Lemma
+`map_not_true` aus *Discrete*. Davor schickt *immer `true`* keine Masse nach `false`: `map_bool`.
 :::
 :::solution
 ```

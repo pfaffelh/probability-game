@@ -54,7 +54,7 @@ far, not only what the solution uses (`TRAINING_WORLDS` in game.js); rules come 
 for four or more new items), and the texts do not name the rule to use: the player picks it. Each stays in one number type; facts at the border of two types are given
 (cards "Given"), not levels. `decide` is not in them.
 
-## 2. ℝ≥0∞ (ENNReal, 11 levels; side world, leads to DiscreteMeasure)
+## 2. ℝ≥0∞ (ENNReal, 11 levels; side world, leads to Discrete)
 
 **Goal.** Computing with masses: numbers in `[0, ∞]` (`ℝ≥0∞`), where taking away stops at 0 and `∞`
 swallows.
@@ -67,7 +67,7 @@ swallows.
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world; it can be done by tapping only (a rule with a
 condition goes into `rw` without its argument, the condition comes as a goal of its own).
 
-## 3. DiscreteMeasure (20 levels)
+## 3. Discrete (formerly DiscreteMeasure, 20 levels)
 
 **Goal.** A distribution on `Bool`, any `P : DiscreteMeasure Bool` with `[Prob P]`, is two masses that
 add up to 1 (`prob_bool : Prob P ↔ P true + P false = 1`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
