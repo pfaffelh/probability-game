@@ -517,7 +517,19 @@ rw [Fintype.sum_bool, Bool.cond_false, Bool.cond_true]
 :::
 ::::
 
-::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : f (f (f b)) = ⟦f b ‖ b, f b, f (f b)⟧") (lemma := "Bool.apply_apply_apply") (new := "revert") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, decide, revert")
+:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : f (f (f b)) = ⟦f b ‖ b, f b, f (f b)⟧") (lemma := "Bool.apply_apply_apply") (new := "revert") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, decide, revert")
+::::hint (anchor := "item:revert")
+:::en
+`revert x` takes the variable `x` back into the statement: from `x : Bool` and `⊢ P x` it makes
+`⊢ ∀ x, P x`. After `revert x`, `x` is no longer a free variable, and `decide` might work.
+:::
+
+:::de
+`revert x` nimmt die Variable `x` zurück in die Aussage: Aus `x : Bool` und `⊢ P x` macht es
+`⊢ ∀ x, P x`. Nach `revert x` ist `x` keine freie Variable mehr, und `decide` kann funktionieren.
+:::
+::::
+
 :::en
 *Three times.*
 :::
@@ -538,7 +550,7 @@ revert f
 cases b <;> decide
 ```
 :::
-::::
+:::::
 
 ::::quiz (tactic := "revert f b; decide") (statements := "(f : Bool → Bool) (b : Bool) : f (f b) = b ;; (f : Bool → Bool) (b : Bool) : f (f (f (f b))) = f (f b) ;; (f : Bool → Bool) (b : Bool) : f (f b) = f b ;; (f : Bool → Bool) (b : Bool) : (f b && !f b) = false ;; (f : Bool → Bool) (b : Bool) : (f b || f (!b)) = true") (answer := "2, 4") (context := "Lean/WorldBool.lean") (group := "bool")
 :::hint (anchor := "none")
