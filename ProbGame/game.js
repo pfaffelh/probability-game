@@ -2177,11 +2177,25 @@
     check() {
       // (with every: a map f for which the circuit is right is ticked off)
       if (this.every.length && !this.random && this.right && this.every.includes(this.fmap) && !this.seen.includes(this.fmap)) { this.seen = [...this.seen, this.fmap]; this.save(); this.render() }
+      if (!this.done && this.shape && !this.shapeOk) this.commute()
       if (!this.done) return
       const first = !this.solved
       try { localStorage.setItem(this.key, '1') } catch {}
       this.render()
       this.onSolved?.(first)
+    }
+    // (the circuit of the statement up to the order of the inputs of and, or, xor, `!x && x` for
+    // `x && !x`: their wires swapped, so that the board is the statement as it stands)
+    commute() {
+      const sym = this.gatesOn.filter(g => ['and', 'or', 'xor'].includes(g.kind) && ![0, 1].some(i => this.wireTo(g.id, i)?.fixed))
+      if (!sym.length || sym.length > 8) return
+      const n = s => s.replace(/\s+/g, ' ').replace(/\((!\w+)\)/g, '$1')
+      const flip = m => sym.forEach((g, j) => { if (m >> j & 1) this.wires.forEach(w => { if (w.to === g.id && w.i < 2) w.i = 1 - w.i }) })
+      for (let m = 1; m < 1 << sym.length; m++) {
+        flip(m)
+        if (n(this.leanExpr()) === n(this.shape)) { this.save(); this.render(); return }
+        flip(m)
+      }
     }
     flash(text) { if (!this.info) return; this.info.textContent = text; this.info.classList.add('pg-warn'); setTimeout(() => this.info.classList.remove('pg-warn'), 1500) }
 
