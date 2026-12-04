@@ -3988,6 +3988,12 @@
       if (/:=$/.test(t) || /^exists$/.test(t) || /^(apply|exact|have|exists)\b/.test(t)) return set(x => t + ' ' + x)
       const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}`]]
         .filter(([k]) => { const i = INVENTORY.find(x => x.name === k); return i && this.available(i) })
+      // (rw at an assumption of the goal, `rw [prob_bool] at h`: one way for each named assumption that
+      // is a statement, not a thing such as `P : Measure Bool`)
+      if (ways.some(([k]) => k === 'rw')) {
+        const facts = this.vars().filter(v => /^[A-Za-z]\w*'?$/.test(v.name) && /[=≠≤<≥>↔∧∨¬]|^IsProbabilityMeasure\b/.test(v.type))
+        ways.splice(1, 0, ...facts.map(f => [`rw at ${f.name}`, x => `rw [${x}] at ${f.name}`]))
+      }
       // (first the tactic, then, for a theorem about a distribution, which one)
       const opt = ([label, make]) => names.length > 1 ? { label, next: names.map(x => ({ label: x, text: make(x) })) } : { label, text: make(n) }
       if (ways.length > 1) { this.choice = { from: n, options: ways.map(opt) }; return this.render() }
