@@ -32,7 +32,7 @@ def Ber (p : I) : Measure Bool where
 ::::
 
 
-:::::circuit (height := "400") (inputs := "x") (gates := "") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : Ber p {true} = p") (lemma := "Ber_true") (play := "x>out") (uses := "Ber_apply_true, exact")
+:::::circuit (height := "400") (inputs := "x") (gates := "") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : Ber p {true} = p") (lemma := "Ber_true") (play := "x>out") (new := "Ber_apply_true") (uses := "Ber_apply_true, exact")
 :::en
 *The mass at true.*
 :::
@@ -91,7 +91,7 @@ exact Ber_apply_true p
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) : Ber p {false} = ⟦σ p ‖ p, σ p, 1, 0⟧") (lemma := "Ber_false") (uses := "Ber_apply_false, exact")
+:::::leanonly (proof := "(p : I) : Ber p {false} = ⟦σ p ‖ p, σ p, 1, 0⟧") (lemma := "Ber_false") (new := "Ber_apply_false") (uses := "Ber_apply_false, exact")
 ::::hint (anchor := "statement")
 :::en
 `σ p` is $`1 - p`.
@@ -233,13 +233,7 @@ exact h
 :::solution
 ```
 apply bool_ext
-rw [h]
-rfl
-```
-:::
-:::solution
-```
-exact bool_ext P (Ber p) h
+rw [h, Ber_true]
 ```
 :::
 ::::
@@ -545,7 +539,7 @@ simp
 
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : P.map f = (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧)") (lemma := "← bind_dirac_eq_map") (uses := "map_bool, bind_apply, Fintype.sum_bool, dirac_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "map_bool, bind_apply, Fintype.sum_bool, dirac_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "statement")
 :::en
 A move `P.map f` is a `do` block: draw `x` from `P`, then `f x` for sure.

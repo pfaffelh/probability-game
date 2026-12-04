@@ -65,12 +65,6 @@ simp
 simp [bind_apply, Fintype.sum_bool]
 ```
 :::
-:::solution
-```
-rw [bind_apply, Fintype.sum_bool]
-rfl
-```
-:::
 ::::
 
 ::::leanonly (proof := "{α : Type} [DecidableEq α] (a : α) : dirac a {a} = 1") (lemma := "dirac_self") (group := "chance.count") (uses := "dirac_apply, beq_self_eq_true, Bool.cond_true, Bool.cond_false, rfl, rw, simp")

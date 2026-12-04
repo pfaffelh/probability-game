@@ -45,8 +45,12 @@ for world, levels in json.loads((tmp / 'levels.json').read_text()).items():
                 else: files.setdefault(key, []).append(f"example {s} := by\n  fail_if_success ({t}; done)\n  exact quizNotProved\n")
         if l['proof']:
             key = (world.split('.')[-1], l['context'])
-            body = '\n'.join('  ' + to_lean(x, l['new']) for x in l['solution']) or '  sorry'
-            files.setdefault(key, []).append(f"example {l['proof']} := by\n{body}\n")
+            # (every solution of the level, not only the first)
+            # (the other solutions with a line after the goals are closed skipped: the game's simp has
+            # only the rules of the inventory, simp here all of them, so it may close a goal earlier)
+            for i, sol in enumerate(l.get('solutions') or [l['solution']]):
+                body = '\n'.join('  ' + (to_lean(x, l['new']) if i == 0 else f"first | done | ({to_lean(x, l['new'])})") for x in sol) or '  sorry'
+                files.setdefault(key, []).append(f"example {l['proof']} := by\n{body}\n")
 for (world, context), exs in files.items():
     name = f"Solutions{world}-{Path(context).stem}.lean"
     (tmp / name).write_text('import ' + os.environ['BASE'] + '\n' + (here / context).read_text() + '\n' + "axiom quizNotProved {p : Prop} : p\n" + '\n'.join(exs))

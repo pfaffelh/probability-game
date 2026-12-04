@@ -36,7 +36,7 @@ EOF
 fi
 
 git -C $L/journal pull -q --ff-only
-(cd $L/journal && lake exe cache get >/dev/null && lake build Journal.Notes.DiscreteMeasure.Thinning)
+(cd $L/journal && lake exe cache get >/dev/null && lake build Journal.Notes.RandDoUnbundled)
 # the REPL at the tag of the journal's Lean version (when the REPL has one), built with that toolchain
 v=$(sed 's/.*://' $L/journal/lean-toolchain)
 git -C $L/repl fetch -q --tags origin || true

@@ -53,7 +53,7 @@ block with its picture, and every tactic and rule, of the game.
   level at a time with a dot per level, progress in the browser, English or German (the switch EN | DE in the header, as in the IPM; texts in `:::en` and `:::de`, headings translated by `game.js`).
 * `Lean/*.lean` are the Lean contexts of the levels (`Lean/WorldBool.lean` for the Bool boards,
   `Lean/Rules.lean` for everything else). They are not modules: they have no `import`, the bridge
-  puts `import Journal.Notes.DiscreteMeasure.Thinning` in front, and this project (Verso) does not
+  puts `import Journal.Notes.RandDoUnbundled` in front, and this project (Verso) does not
   have the journal and Mathlib. So the editor shows them with errors;
   `./check-proofs.sh` checks them, and every solution of the levels, in the journal.
 
@@ -111,7 +111,7 @@ Lean runs in the bridge `server/bridge.py` (copied from nng-verso's `repl/bridge
 `DiscreteMeasure` as its base:
 
 ```bash
-cd ~/Code/lean/journal && BASE="import Journal.Notes.DiscreteMeasure.Thinning" \
+cd ~/Code/lean/journal && BASE="import Journal.Notes.RandDoUnbundled" \
   REPL=~/Code/lean/repl-v4.36/.lake/build/bin/repl python3 -I ~/Code/lean/probability-game/server/bridge.py 8091
 # then the site with ?backend=http://127.0.0.1:8091
 # ALLOWED=<file>: only the contexts whose SHA-256 is in the file (sha256sum Lean/*.lean), as on the server
