@@ -3776,6 +3776,25 @@
       return null
     }
 
+    // the choices for the open gap: a bubble right under the statement, its tip at the gap ▢
+    gapPop() {
+      const pop = el('div', 'pg-gap-pop'), row = el('div', 'pg-gap-pop-choices')
+      for (const c of this.gapChoices) {
+        const b = el('button', 'pg-chip pg-gap-choice', c); b.type = 'button'; b.disabled = this.busy
+        b.addEventListener('click', () => { this.input.value = c; this.run() })
+        row.append(b)
+      }
+      pop.append(el('div', 'pg-gap-pop-head', tr('What belongs in the gap ▢?')), row,
+        el('div', 'pg-gap-pop-note', tr('Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.')))
+      // (the tip under the gap: placed once the page is laid out)
+      requestAnimationFrame(() => {
+        const g = this.box?.querySelector('.pg-gap-now'), r = pop.getBoundingClientRect()
+        if (!g || !r.width) return
+        const gr = g.getBoundingClientRect()
+        pop.style.setProperty('--tail-x', `${Math.min(Math.max(gr.left + gr.width / 2 - r.left, 18), r.width - 18)}px`)
+      })
+      return pop
+    }
     gapFirst(v) {
       this.error = tr('First, fill in the gaps in the statement.'); this.failed = v || null
       this.input.value = this.typed = ''; this.choice = null; this.render()
@@ -4029,10 +4048,8 @@
       const key = (label, title, f, cls = '') => { const b = el('button', 'pg-key' + cls, label); b.type = 'button'; b.title = title; b.setAttribute('aria-label', title); b.disabled = this.busy; b.addEventListener('click', f); box.append(b); return b }
       // (a gap open: the names of the statement, and signs to put a term together)
       const binders = () => [...this.template.matchAll(/\(([^():]+?)\s*:\s*([^()]*)\)/g)].filter(m => !/^Type\b/.test(m[2].trim())).flatMap(m => m[1].trim().split(/\s+/))
-      if (this.gapsOpen && this.gapChoices) {
-        for (const c of this.gapChoices) key(c, c, () => { this.input.value = c; this.run() }, ' pg-key-name pg-key-choice')
-        return box
-      }
+      // (the choices for a gap: in a bubble at the statement, gapPop, not here)
+      if (this.gapsOpen && this.gapChoices) return box
       if (this.gapsOpen) {
         for (const n of [...new Set(binders()), '*', 'σ', '(', ')']) key(n, n, () => this.putTerm(n), ' pg-key-name')
         key('⌫', tr('Delete the last word'), () => this.erase(), ' pg-key-op')
@@ -4096,7 +4113,7 @@
         const w = this.wrongHint()
         if (w) { const box = el('div', 'pg-quiz-warn pg-gap-wrong'); box.append(...[...w.children].map(c => c.cloneNode(true))); parts.push(box) }
         parts.push(again)
-      } else if (this.gapsOpen && this.gapChoices) parts.push(el('div', 'pg-info pg-gap-info', tr('What belongs in the gap ▢? Choose it below. Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.')))
+      } else if (this.gapsOpen && this.gapChoices) parts.push(this.gapPop())
       else if (this.gapsOpen) parts.push(el('div', 'pg-info pg-gap-info', tr('What belongs in the gap ▢? Put it together below and take it with Run. Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.')))
       // (the board's solution is not repeated here: the Board tab at the top shows it)
       const sol = null
@@ -4364,7 +4381,8 @@
     'Zoom in': 'Vergrößern', 'Zoom out': 'Verkleinern', 'Whole board': 'Ganzes Spielfeld',
     'Fill the gap ▢ in the statement first.': 'Erst die Lücke ▢ in der Aussage füllen.', 'First, fill in the gaps in the statement.': 'Fülle zuerst die Lücken in der Aussage.', 'Fill the gaps anew': 'Lücken neu füllen',
     'what goes into ▢: choose it above': 'was in ▢ gehört: wähl es oben aus',
-    'What belongs in the gap ▢? Choose it below. Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.': 'Was gehört in die Lücke ▢? Wähl es unten aus. Dann beweist du die Aussage so, wie du sie gefüllt hast: Ist sie falsch, kommt der Beweis nie ans Ende.',
+    'What belongs in the gap ▢?': 'Was gehört in die Lücke ▢?',
+    'Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.': 'Dann beweist du die Aussage so, wie du sie gefüllt hast: Ist sie falsch, kommt der Beweis nie ans Ende.',
     'What belongs in the gap ▢? Put it together below and take it with Run. Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.': 'Was gehört in die Lücke ▢? Setz es unten zusammen und übernimm es mit Ausführen. Dann beweist du die Aussage so, wie du sie gefüllt hast: Ist sie falsch, kommt der Beweis nie ans Ende.',
     'what goes into ▢, e.g. p': 'was in ▢ kommt, z. B. p',
     'New in this level': 'Neu in diesem Level', 'New in this proof': 'Neu in diesem Beweis', 'Solve the board first.': 'Erst das Spielfeld lösen.',
