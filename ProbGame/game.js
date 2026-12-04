@@ -989,6 +989,26 @@
       localStorage.setItem('pg:moved:2026-12-04g', '1')
     }
   } catch {}
+  // (since 2026-12-04: Bool.cond_not is Bool 10, after Bool.cond_self; numbers from 0: 9..15 -> 10..16)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-04h')) {
+      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Circuits\/:)(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || +m[2] < 9) continue
+        moved.push([m[1] + (+m[2] + 1) + m[3], localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      // (the level last played, as a link: #level-10 and on, one further)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Circuits\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (m && +m[1] >= 10) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
+      }
+      localStorage.setItem('pg:moved:2026-12-04h', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3187,7 +3207,7 @@
     { name: 'Bool.false_beq', kind: 'lemma', sig: '(false == b) = !b', en: 'Proved by you in Bool: testing false against b gives !b.', de: 'Von dir bewiesen in „Bool“: Der Test von false gegen b gibt !b.' },
     { name: 'map_map', kind: 'lemma', sig: '(P.map f).map g = P.map (fun x => g (f x))', en: 'Proved by you in Discrete, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
     { name: 'cond_add', kind: 'lemma', sig: '(bif c then x else w) + (bif c then y else z) = bif c then x + y else w + z', en: 'Proved by you in Discrete: two sums behind one test.', de: 'Von dir bewiesen in „Discrete“: zwei Summen hinter einem Test.' },
-    { name: 'Bool.cond_not', kind: 'rule', sig: 'Bool.cond_not b t e : (bif !b then t else e) = bif b then e else t', en: 'A test of !b: the two cases swap.', de: 'Ein Test auf !b: Die beiden Fälle tauschen.' },
+    { name: 'Bool.cond_not', kind: 'lemma', sig: '(bif !c then a else b) = bif c then b else a', en: 'Proved by you in Bool, for Bool; it holds for every type: a test of !c, the two cases swap.', de: 'Von dir bewiesen in „Bool“, für Bool; es gilt für jeden Typ: ein Test auf !c, die beiden Fälle tauschen.' },
     { name: 'cond_add_cond', kind: 'lemma', sig: '(bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0', en: 'Proved by you in Discrete: two masses behind one test.', de: 'Von dir bewiesen in „Discrete“: zwei Massen hinter einem Test.' },
     { name: 'Ber_and', kind: 'lemma', sig: '(do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)', en: 'Proved by you in Bernoulli: independence, both true with probability p · q.', de: 'Von dir bewiesen in „Bernoulli“: Unabhängigkeit, beide true mit Wahrscheinlichkeit p · q.' },
     { name: 'bind_map', kind: 'lemma', sig: '(do_rand let x ← P.map f; g x) = (do_rand let x ← P; g (f x))', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },

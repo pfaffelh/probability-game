@@ -33,7 +33,7 @@ Sequences, Binomial (then the Lexicon). On the map (`PREDS`, `COLUMN` in game.js
 ℝ≥0∞ and [0, 1] are side worlds: no way leads into them, and each has one way out, to the world that
 needs it (ℝ≥0∞ → DiscreteMeasure, [0, 1] → Coins).
 
-## 1. Bool (16 levels)
+## 1. Bool (17 levels)
 
 **Goal.** A circuit is a function, and a function on `Bool` is its truth table: two circuits are
 equal when all rows agree.
