@@ -15,14 +15,16 @@ file := "ENNReal"
 ::::hint (anchor := "intro")
 :::en
 Measures in Lean take values in $`[0, \infty]` ≡ `ℝ≥0∞`. This has the advantage that summability in
-`ℝ≥0∞` always holds, and (non-probability) measures must allow for $`\infty` anyway. The downside is that some calculations need dummy results. E.g., we have
-$`a - b = 0` for $`b > a`, because the result must be of type `ℝ≥0∞`. In Lean:
+`ℝ≥0∞` always holds, and (non-probability) measures must allow for $`\infty` anyway. This has the disadvantage that concrete calculations do not happen in the field
+$`\mathbb{R}`. In particular, $`a - b = 0` if $`b > a`, by definition. We will learn how to deal
+with this in this world. In Lean:
 :::
 
 :::de
 Maße nehmen in Lean Werte in $`[0, \infty]` ≡ `ℝ≥0∞` an. Das hat den Vorteil, dass Summierbarkeit in
-`ℝ≥0∞` immer gilt, und (Nicht-Wahrscheinlichkeits-)Maße müssen $`\infty` ohnehin zulassen. Der Nachteil ist, dass manche Rechnungen Ersatzergebnisse brauchen. Zum Beispiel
-ist $`a - b = 0` für $`b > a`, weil das Ergebnis vom Typ `ℝ≥0∞` sein muss. In Lean:
+`ℝ≥0∞` immer gilt, und (Nicht-Wahrscheinlichkeits-)Maße müssen $`\infty` ohnehin zulassen. Das hat den Nachteil, dass konkrete Rechnungen nicht im Körper $`\mathbb{R}`
+stattfinden. Insbesondere ist $`a - b = 0` für $`b > a`, per Definition. Wie man damit umgeht,
+lernen wir in dieser Welt. In Lean:
 :::
 
 ```
