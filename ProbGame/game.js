@@ -1177,6 +1177,21 @@
     if (text !== undefined) e.textContent = text
     return e
   }
+  // A choice in a bubble taken at press and release, not at click: a click is lost when, between press and
+  // release, the page moves (a tip closes, the input loses focus) or is drawn anew. The press keeps the focus
+  // in the input; a release more than a few pixels away (a scroll) takes nothing; Enter or Space still works.
+  const onTap = (b, f) => {
+    b.addEventListener('mousedown', e => e.preventDefault())
+    b.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || b.disabled) return
+      e.preventDefault()
+      const x = e.clientX, y = e.clientY
+      const off = () => { document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', off, true) }
+      const up = ev => { off(); if (Math.hypot(ev.clientX - x, ev.clientY - y) < 16) f(ev) }
+      document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', off, true)
+    })
+    b.addEventListener('click', e => { if (e.detail === 0) f(e); else e.stopPropagation() })
+  }
   const svg = (tag, attrs = {}, text) => {
     const e = document.createElementNS('http://www.w3.org/2000/svg', tag)
     for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v)
@@ -1843,7 +1858,7 @@
         const [k, j] = this.open, pop = el('span', 'pg-chip-pop pg-fill-pop')
         for (const v of FILL_VALUES) {
           const c = el('button', 'pg-chip pg-chip-choice', this.txt(v)); c.type = 'button'; c.dataset.value = v
-          c.addEventListener('click', ev => { ev.stopPropagation(); this.put(k, j, v) })
+          onTap(c, ev => { ev.stopPropagation(); this.put(k, j, v) })
           pop.append(c)
         }
         const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.addEventListener('click', ev => { ev.stopPropagation(); this.open = null; this.render() })
@@ -3938,7 +3953,7 @@
       const pop = el('div', 'pg-gap-pop'), row = el('div', 'pg-gap-pop-choices')
       for (const c of this.gapChoices) {
         const b = el('button', 'pg-chip pg-gap-choice', c); b.type = 'button'; b.disabled = this.busy
-        b.addEventListener('click', () => { this.input.value = c; this.run() })
+        onTap(b, () => { if (!this.busy) { this.input.value = c; this.run() } })
         row.append(b)
       }
       pop.append(el('div', 'pg-gap-pop-head', tr('What belongs in the gap ▢?')), row,
@@ -4172,7 +4187,8 @@
       for (const o of this.choice.options) {
         const c = el('button', 'pg-chip pg-chip-choice', o.label); c.type = 'button'; c.title = o.text
         // (an option with a second choice: `f`, then `true` or `false`)
-        c.addEventListener('click', () => {
+        onTap(c, () => {
+          if (!this.choice) return
           if (o.next) {
             const v = this.input?.value ?? '', base = this.choice.base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')
             if (o.text) this.input.value = this.typed = base + o.text
