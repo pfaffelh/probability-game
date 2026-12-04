@@ -790,3 +790,12 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-hover-head code { font-size: 0.95em; }
 .pg-hover-type { color: #8f7a55; }
 .pg-hover-doc { margin-top: 0.3em; color: #444; font-family: var(--verso-text-font-family, sans-serif); }
+
+/* the choices for a gap of the statement: a bubble right under it, its tip at the gap ▢ */
+.pg-gap-pop { font-family: var(--verso-structure-font-family, sans-serif); position: relative; margin: 0.7rem 0 0.4rem; background: white; border: 2px solid #b0782a; border-radius: 12px; padding: 0.5em 0.8em 0.6em; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); }
+.pg-gap-pop::before { content: ""; position: absolute; top: -9px; left: calc(var(--tail-x, 2rem) - 8px); width: 14px; height: 14px; background: white; border-left: 2px solid #b0782a; border-top: 2px solid #b0782a; transform: rotate(45deg); }
+.pg-gap-pop-head { font-weight: 600; margin-bottom: 0.4em; }
+.pg-gap-pop-choices { display: flex; flex-wrap: wrap; gap: 0.4em; }
+.pg-gap-choice { font-size: 1em; padding: 0.35em 0.8em; }
+.pg-gap-choice:hover:not(:disabled) { border-color: #b0782a; background: #fff3dc; }
+.pg-gap-pop-note { font-size: 0.82em; color: #6b5a3a; margin-top: 0.5em; }
