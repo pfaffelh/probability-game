@@ -3438,6 +3438,9 @@
   window.addEventListener('scroll', hideHover, { capture: true, passive: true })
 
   const ADVICE = [
+    // (a gap filled with something of a wrong type: `begin`, the bridge's kind `statement`)
+    [/^the statement: /, 'Filled like this, the statement has a part of a wrong type: Lean cannot even read it. Fill the gaps anew.',
+      'So gefüllt hat die Aussage einen Teil vom falschen Typ: Lean kann sie nicht einmal lesen. Füll die Lücken neu.'],
     // (the left side may stand there after all, with a bound name in it: then that is the reason)
     [/Did not find an occurrence of the pattern[\s\S]*in the target expression[\s\S]*(\bdo\b|\bfun\b|∑)/,
       'rw rewrites only parts without a bound name (the x in fun x => …, ∑ x, …, let x ← P). So rw may not see a part that stands there, such as !!x. simp_rw can rewrite there.',
@@ -3633,7 +3636,9 @@
       this.busy = true; this.render()
       try {
         const r = await this.post('/start', { context: this.context, statement: leanStatement(this.statement) })
-        if (r.error) { this.error = r.error.message; this.goals = null }
+        // (a gap filled with something of a wrong type: Lean cannot even read the statement)
+        if (r.error?.kind === 'statement' && this.gapCount) { this.error = 'the statement: ' + r.error.message; this.goals = null }
+        else if (r.error) { this.error = r.error.message; this.goals = null }
         else { this.session = r.session; this.typesAt = typesOn(); this.goals = r.state.goals.map(cleanGoal); await this.check(this.lines, true) }
       } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: String(e) }) }
       this.busy = false; this.render()
