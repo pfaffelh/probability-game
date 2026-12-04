@@ -408,19 +408,11 @@ rw [Fintype.sum_bool]
 
 ::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) : (P.map f) {true} = (bif f true then P {true} else 0) + (bif f false then P {false} else 0)") (lemma := "map_true") (uses := "map_bool, beq_true, map_apply, sum_with, Fintype.sum_bool, <;>, cases, rfl, rw")
 :::en
-*The mass at true after a move.* `map_bool` at `b = true`.
+*The mass at true after a move.*
 :::
 
 :::de
-*Die Masse bei true nach einem Zug.* `map_bool` bei `b = true`.
-:::
-
-:::proofen
-What is left after `map_bool` are tests against `true`.
-:::
-
-:::proofde
-Nach `map_bool` bleiben Tests gegen `true`.
+*Die Masse bei true nach einem Zug.*
 :::
 :::solution
 ```
