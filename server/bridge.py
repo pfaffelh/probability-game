@@ -19,6 +19,8 @@ POST /check {"session", "proof": "rw [h]\nrfl"}         → the proof state as l
                                                            with "hovers": true, the last step also has "hovers": its goals
                                                            as tagged text, with what hovering over each part shows (type,
                                                            explicit form, docstring; by the tactic `game_hovers` of the context)
+                                                           with "info": "<tactic>" (one of the context that writes JSON in an info
+                                                           message), the last step also has "info": that JSON
 
 Settings (environment):
   BASE       what each REPL loads first (default `import Game`)
@@ -246,12 +248,13 @@ class Session:
                                              'infos': [m['data'] for m in r.get('messages', []) if m.get('severity') == 'info']}}
         return self.cache[key]
 
-    def hovers(self, state):
+    def hovers(self, state, tactic='game_hovers'):
         """The goals of a state with what hovering over their parts shows (the tactic `game_hovers` of
-        the context; None where the context has none)."""
-        key = (state, 'game_hovers')
+        the context; None where the context has none). With another tactic of the context that writes
+        JSON in an info message (as `game_hints` of nng-verso): its JSON."""
+        key = (state, tactic)
         if key not in self.cache:
-            r = self.worker.ask({'tactic': 'game_hovers', 'proofState': state})
+            r = self.worker.ask({'tactic': tactic, 'proofState': state})
             infos = [m['data'] for m in r.get('messages', []) if m.get('severity') == 'info']
             try:
                 self.cache[key] = json.loads(infos[-1]) if infos and not errors_of(r) else None
@@ -259,9 +262,11 @@ class Session:
                 self.cache[key] = None
         return self.cache[key]
 
-    def check(self, proof, hovers=False):
+    def check(self, proof, hovers=False, info=None):
         """The whole proof, line by line, as lean4game's Game.getProofState answers. With `hovers`, the
-        last step has `hovers`: its goals with what hovering over their parts shows."""
+        last step has `hovers`: its goals with what hovering over their parts shows. With `info` (a
+        tactic of the context that writes JSON, as `game_hints "World" 2`), the last step has `info`:
+        that JSON for its state."""
         if self.generation != self.worker.generation:
             self.begin()
         goals = lambda gs: [{'goal': {'text': g}, 'hints': []} for g in gs]
@@ -278,12 +283,16 @@ class Session:
                     'message': {'text': r['error']['message']}}]})
                 if hovers and state['goals']:
                     steps[-1]['hovers'] = self.hovers(state['id'])
+                if info and state['goals']:
+                    steps[-1]['info'] = self.hovers(state['id'], info)
                 return {'steps': steps, 'diagnostics': [], 'completed': False}
             state = r['state']
             steps.append({'line': i + 1, 'goals': goals(state['goals']), 'diags': [], 'infos': state.get('infos', [])})
             solved = state['solved']
         if hovers and state['goals']:
             steps[-1]['hovers'] = self.hovers(state['id'])
+        if info and state['goals']:
+            steps[-1]['info'] = self.hovers(state['id'], info)
         return {'steps': steps, 'diagnostics': [], 'completed': solved}
 
 
@@ -364,7 +373,10 @@ class Handler(BaseHTTPRequestHandler):
                         return self.answer({'error': {'kind': 'session', 'message': 'the session is gone (Lean was restarted)'}}, 404)
                     return self.answer(s.step(int(req['state']), req['tactic']))
                 if self.path == '/check':
-                    return self.answer(s.check(req.get('proof', ''), bool(req.get('hovers'))))
+                    info = req.get('info')
+                    if info is not None and (not isinstance(info, str) or '\n' in info or len(info) > 200):
+                        return self.answer({'error': {'kind': 'info', 'message': 'info: one tactic'}}, 400)
+                    return self.answer(s.check(req.get('proof', ''), bool(req.get('hovers')), info))
             self.answer({'error': {'kind': 'path', 'message': self.path}}, 404)
         except PermissionError as e:
             self.answer({'error': {'kind': 'context', 'message': str(e)}}, 403)
