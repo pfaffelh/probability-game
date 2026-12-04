@@ -4241,7 +4241,8 @@
       for (const [kind, title] of [['tactic', tr('Tactics')], ['rule', tr('Theorems')]]) {
         const group = el('div', 'pg-inv-group')
         group.append(el('span', 'pg-inv-title', title + ':'))
-        for (const item of INVENTORY.filter(i => (kind === 'tactic' ? i.kind === 'tactic' : i.kind !== 'tactic') && this.available(i))) {
+        // (in alphabetical order: in a large inventory one finds things)
+        for (const item of INVENTORY.filter(i => (kind === 'tactic' ? i.kind === 'tactic' : i.kind !== 'tactic') && this.available(i)).sort((x, y) => x.name.localeCompare(y.name, 'en'))) {
           const b = el('button', 'pg-chip' + (item.kind === 'lemma' ? ' pg-chip-lemma' : '') + (isSimp(item) ? ' pg-chip-simp' : '') + (this.isNew(item) ? ' pg-chip-new' : '') + (this.busy || this.done ? ' pg-chip-off' : '') + (this.peek === item.name ? ' pg-chip-on' : ''), item.name)
           b.type = 'button'; b.dataset.item = item.name
           // (a mouse: on hover what it says, as the long press on a phone shows it, in a box over the page)
@@ -4421,7 +4422,8 @@
   }
   const itemCard = it => {
     const card = el('div', 'pg-tip-item')
-    card.append(el('code', 'pg-inv-sig', it.sig ?? it.name), el('div', '', LANG === 'de' ? it.de ?? '' : it.en ?? ''))
+    // (a rule or lemma with its name: `zero_add : 0 + a = a`; a tactic as it is written)
+    card.append(el('code', 'pg-inv-sig', it.kind !== 'tactic' && it.sig ? `${it.name} : ${it.sig}` : it.sig ?? it.name), el('div', '', LANG === 'de' ? it.de ?? '' : it.en ?? ''))
     return card
   }
   // A tip as speech bubbles, one after the other. Nothing is dimmed and the board stays playable: a
@@ -4706,6 +4708,7 @@
       const hinted = new Set([...boardHints(k).map(h => h.dataset.at).filter(a => a.startsWith('move:')).map(a => a.slice(5)), ...old])
       const at = [...levelHints(k), ...newMoves(k).filter(m => !hinted.has(m[0].slice(m[0].indexOf(':') + 1))).map(m => ({ head: tr('New in this level'), nodes: [moveCard(m)], anchor: atMove(k, m[0]) }))]
       const first = auto && k === 0 && worldHint() ? [{ nodes: hintText(worldHint()) }]
+        : packed(k) ? []
         : auto && at.length ? []
         : [{ nodes: [...levelText(k), ...(withWorld && !auto && !introHint() && worldText().length ? [el('div', 'pg-tip-sub', tr('This world')), ...worldText()] : [])] }]
       return [...first, ...at]
@@ -4724,7 +4727,10 @@
     }
     // (the new items as cards, one each; a package of four or more: one card with all of them)
     // (many new at once: one tip of the level, not pinned to one of them)
-    const cards = (its, k) => its.length >= 4 ? [{ head: tr('New in this proof'), nodes: its.map(itemCard) }]
+    // (in a level in Lean only, its text goes on top of that one card: one tip, not two)
+    const itemHinted = k => new Set([...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].map(h => h.dataset.at).filter(a => a.startsWith('item:')).map(a => a.slice(5)))
+    const packed = k => levels[k] instanceof LeanOnly && newItems(k).filter(it => !itemHinted(k).has(it.name)).length >= 4
+    const cards = (its, k) => its.length >= 4 ? [{ head: tr('New in this proof'), nodes: [...(packed(k) ? levelText(k) : []), ...[...its].sort((x, y) => x.name.localeCompare(y.name, 'en')).map(itemCard)] }]
       : its.map(it => ({ head: tr('New in this proof'), nodes: [itemCard(it)], anchor: atItem(k, it.name) }))
     const tipsOff = () => { try { return localStorage.getItem('pg:tips') === 'off' } catch { return false } }
     const once = (key, f) => {
