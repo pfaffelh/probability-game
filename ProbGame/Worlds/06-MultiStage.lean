@@ -30,49 +30,6 @@ def bind (P : Measure α) (f : α → Measure β) : Measure β
 ::::
 
 
-:::::circuit (height := "440") (inputs := "x") (gates := "not") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : ((Ber p).map not).map not = Ber p") (shape := "!(!x)") (start := "a=not; x>a.0") (play := "b=not; a>b.0; b>out") (uses := "map_map, Bool.not_not, map_id, rw, simp, simp_rw")
-:::hint (anchor := "none")
-:::
-
-:::en
-*Flipped twice.* One `not` is given; the target is `Ber p` itself.
-:::
-
-:::de
-*Zweimal umgedreht.* Ein `nicht` ist gegeben; das Ziel ist `Ber p` selbst.
-:::
-
-:::proofen
-Two moves, one after the other. No mass is computed: your lemma `map_map` from *Discrete* makes
-them one move, and that move you know from *Turned over twice, in one move*.
-:::
-
-:::proofde
-Zwei Züge nacheinander. Keine Masse wird ausgerechnet: Dein Lemma `map_map` aus
-*Discrete* macht aus ihnen einen Zug, und diesen Zug kennst du aus *Zweimal umgedreht, in einem Zug*.
-:::
-:::solution
-```
-rw [map_map]
-simp_rw [Bool.not_not]
-rw [map_id]
-```
-:::
-:::solution
-```
-rw [map_map]
-simp_rw [Bool.not_not, map_id]
-```
-:::
-:::solution
-```
-rw [map_map]
-simp
-rw [map_id]
-```
-:::
-:::::
-
 ::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bind_apply, Fintype.sum_bool, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, mul_one, mul_zero, <;>, cases, ext, rw, simp")
 :::en
 *A sure draw.* Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.

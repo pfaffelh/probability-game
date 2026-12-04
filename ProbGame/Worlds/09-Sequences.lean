@@ -105,7 +105,7 @@ simp [seq_succ_apply, seq_zero_nil, mul_one]
 :::
 ::::
 
-::::leanonly (proof := "(l : List Bool) : (true :: l).count true = 1 + l.count true ∧ (true :: l).count false = l.count false") (new := "count_true_cons, Bool.toNat_true, count_false_cons, Bool.toNat_false") (group := "chance.count") (uses := "count_true_cons, Bool.toNat_true, count_false_cons, Bool.not_true, Bool.toNat_false, zero_add, Bool.not_false, add_zero, mul_zero, constructor, rw, simp")
+::::leanonly (proof := "(l : List Bool) : (true :: l).count true = 1 + l.count true ∧ (true :: l).count false = l.count false") (new := "count_true_cons, count_false_cons") (group := "chance.count") (uses := "count_true_cons, Bool.toNat_true, count_false_cons, Bool.not_true, Bool.toNat_false, zero_add, Bool.not_false, add_zero, mul_zero, constructor, rw, simp")
 :::en
 *Counting true and false.* `l.count true` is the number of `true` in the list `l`. One in front counts as its number, `toNat`; a `true` in front is no `false` more.
 :::
@@ -130,7 +130,7 @@ simp [count_false_cons, Bool.toNat_false]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : iidSequence ([] : List Bool).length (Ber p) {[]} = ↑p ^ ([] : List Bool).count true * ↑(σ p) ^ ([] : List Bool).count false") (new := "List.length_nil, List.count_nil, pow_zero") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, pow_zero, mul_one, pow_succ, one_mul, ring, rw, simp")
+::::leanonly (proof := "(p : I) : iidSequence ([] : List Bool).length (Ber p) {[]} = ↑p ^ ([] : List Bool).count true * ↑(σ p) ^ ([] : List Bool).count false") (new := "List.length_nil, List.count_nil") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, pow_zero, mul_one, pow_succ, one_mul, ring, rw, simp")
 :::en
 *The empty list.*
 :::
@@ -261,7 +261,22 @@ cases y <;> simp <;> ring
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (group := "chance.count") (uses := "seq_zero, map_dirac, binom_zero, binom_succ, seq_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, bind_dirac, induction', rfl, rw, simp, simp_rw")
+:::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (group := "chance.count") (uses := "seq_zero, map_dirac, binom_zero, binom_succ, seq_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, bind_dirac, induction', rfl, rw, simp, simp_rw")
+::::hint (anchor := "solved")
+:::en
+*The end, for now.* You built `binom p n` by recursion, one trial and then the rest, and computed
+its masses: Pascal's triangle and the binomial formula. Now you have seen what it is: $`n`
+independent Bernoulli trials, and the number of `true` among them. Every step was checked by Lean.
+Thank you for playing!
+:::
+
+:::de
+*Das Ende, fürs Erste.* Du hast `binom p n` rekursiv gebaut, ein Versuch und dann der Rest, und
+seine Massen berechnet: das Pascalsche Dreieck und die Binomialformel. Jetzt hast du gesehen, was
+es ist: $`n` unabhängige Bernoulli-Versuche, und die Anzahl der `true` darunter. Jeden Schritt hat
+Lean geprüft. Danke fürs Spielen!
+:::
+::::
 :::en
 *Boss: binom counts.* `binom p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
 :::
@@ -304,4 +319,4 @@ rw [binom_succ, seq_succ, ih]
 simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind, count_true_cons]
 ```
 :::
-::::
+:::::

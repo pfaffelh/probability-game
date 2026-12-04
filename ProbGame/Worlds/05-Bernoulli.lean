@@ -304,6 +304,49 @@ rw [Ber_false, Ber_true]
 :::
 :::::
 
+:::::circuit (height := "440") (inputs := "x") (gates := "not") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : ((Ber p).map not).map not = Ber p") (shape := "!(!x)") (start := "a=not; x>a.0") (play := "b=not; a>b.0; b>out") (uses := "map_map, Bool.not_not, map_id, rw, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Flipped twice.* One `not` is given; the target is `Ber p` itself.
+:::
+
+:::de
+*Zweimal umgedreht.* Ein `nicht` ist gegeben; das Ziel ist `Ber p` selbst.
+:::
+
+:::proofen
+Two moves, one after the other. No mass is computed: your lemma `map_map` from *Discrete* makes
+them one move, and that move you know from *Turned over twice, in one move*.
+:::
+
+:::proofde
+Zwei Züge nacheinander. Keine Masse wird ausgerechnet: Dein Lemma `map_map` aus
+*Discrete* macht aus ihnen einen Zug, und diesen Zug kennst du aus *Zweimal umgedreht, in einem Zug*.
+:::
+:::solution
+```
+rw [map_map]
+simp_rw [Bool.not_not]
+rw [map_id]
+```
+:::
+:::solution
+```
+rw [map_map]
+simp_rw [Bool.not_not, map_id]
+```
+:::
+:::solution
+```
+rw [map_map]
+simp
+rw [map_id]
+```
+:::
+:::::
+
 :::::circuit (height := "440") (inputs := "x y") (gates := "") (coins := "p p") (target := "bool true:p false:1-p") (start := "a=and; a>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; dirac (x && x)) = Ber p") (new := "bind_dirac") (play := "x>a.0; x>a.1") (uses := "Bool.and_self, bind_dirac, dirac_bind, exact, rw, simp_rw")
 ::::hint (anchor := "statement")
 :::en

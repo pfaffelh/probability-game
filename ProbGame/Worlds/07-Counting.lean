@@ -32,7 +32,7 @@ def binom (p : I) : ℕ → Measure ℕ
 ::::
 
 
-::::circuit (height := "440") (route := "count") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (uses := "<;>, cases, congr, decide, ext, revert, rfl")
+::::circuit (height := "440") (route := "count") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (new := "Bool.toNat_true, Bool.toNat_false") (uses := "<;>, cases, congr, decide, ext, revert, rfl")
 :::en
 *From sides to numbers.*
 :::
@@ -339,7 +339,6 @@ induction' n with n ih
 rw [binom_zero]
 rw [binom_succ, Ber_zero, ih]
 simp
-rfl
 ```
 :::
 :::solution

@@ -1065,6 +1065,30 @@
       localStorage.setItem('pg:moved:2026-12-04l', '1')
     }
   } catch {}
+  // (since 2026-12-04: Multi-Stage 1 (flipped twice) is Bernoulli 8; numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-04m')) {
+      const B = 'Bernoulli', M = 'Multi-Stage-Experiments'
+      const to = (w, i) => w === B ? [B, i >= 7 ? i + 1 : i] : i === 0 ? [B, 7] : [M, i - 1]
+      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*?)(Bernoulli|Multi-Stage-Experiments)(\/:)(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const [w, i] = to(m[2], +m[4])
+        moved.push([m[1] + w + m[3] + i + m[5], localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Bernoulli|Multi-Stage-Experiments)\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const [w, i] = to(m[1], +m[2] - 1)
+        l.href = l.href.replace(/[^/]+\/#level-\d+$/, `${w}/#level-${i + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-04m', '1')
+    }
+  } catch {}
   // (since 2026-12-04: Bool.cond_not is Bool 10, after Bool.cond_self; numbers from 0: 9..15 -> 10..16)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-04h')) {
@@ -4324,6 +4348,10 @@
       // (on the stage the other goals come below the input: the line works on the one above it)
       const later = el('div', 'pg-goals pg-goals-later')
       if (this.done) goals.append(el('div', 'pg-proof-done', 'goals accomplished 🎉' + (this.lemma ? ' ' + tr(this.lemma.includes(',') ? 'Your lemmas {x} are now in your inventory.' : 'Your lemma {x} is now in your inventory.', { x: this.lemma }) : '')))
+      // (once proved: a closing text, `::::hint (anchor := "solved")` in the level, as the end of the game)
+      if (this.done) for (const h of this.root.querySelectorAll(':scope > .pg-text > .pg-hint[data-at="solved"]')) {
+        const end = el('div', 'pg-quiz-why pg-proof-end'); end.append(...[...h.children].map(c => c.cloneNode(true))); goals.append(end)
+      }
       if (this.done && STAGE) {
         const next = el('button', 'pg-next', tr('Next ›')); next.type = 'button'
         next.addEventListener('click', () => this.level.onNextLevel?.())
@@ -5087,7 +5115,7 @@
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Real-Numbers': [], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Sequences': ['Counting'], 'Binomial': ['Sequences'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Real-Numbers'] }
+  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Real-Numbers': [], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Binomial': ['Counting'], 'Sequences': ['Binomial'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Real-Numbers'] }
   const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Unit-Interval': 1, 'Real-Numbers': 2, 'Hypergeometric': 1, 'Uniform': 1 }
   const fetched = new Set()
   function worldMap() {

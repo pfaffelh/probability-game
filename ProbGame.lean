@@ -7,8 +7,8 @@ import ProbGame.Worlds.«04-UnitInterval»
 import ProbGame.Worlds.«05-Bernoulli»
 import ProbGame.Worlds.«06-MultiStage»
 import ProbGame.Worlds.«07-Counting»
-import ProbGame.Worlds.«08-Sequences»
-import ProbGame.Worlds.«09-Binomial»
+import ProbGame.Worlds.«08-Binomial»
+import ProbGame.Worlds.«09-Sequences»
 import ProbGame.Lexicon
 
 open Verso.Genre Manual
@@ -73,8 +73,8 @@ Induktion, `simp`, `ring`, `congr`, `funext`, `Bool`, `ℕ`, `ℝ≥0∞`, `do`-
 
 {include 1 ProbGame.Worlds.«07-Counting»}
 
-{include 1 ProbGame.Worlds.«08-Sequences»}
+{include 1 ProbGame.Worlds.«08-Binomial»}
 
-{include 1 ProbGame.Worlds.«09-Binomial»}
+{include 1 ProbGame.Worlds.«09-Sequences»}
 
 {include 1 ProbGame.Lexicon}

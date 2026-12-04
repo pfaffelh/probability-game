@@ -108,7 +108,7 @@ in the code, switched off. The switch "Types at the arrows" is gone.
 back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in game.js; `-norm` in
 `uses` switches it off). `ENNReal.ofReal` stays only in front of a computation in `ℝ`.
 
-## 5. Bernoulli (formerly Coins, 18 levels)
+## 5. Bernoulli (formerly Coins, 19 levels)
 
 **Goal.** The coin: its two masses, every distribution on `Bool` is a coin (`eq_coin`), a flipped coin
 is the coin `σ p`. Then several coins: a circuit with a coin at each input is a `do` block; along a
@@ -125,7 +125,7 @@ rule `add_add_add_comm`). The simplifier on a board and its quiz. A move is a `d
 block (`map_eq_pure_bind`), and on the board `(do let x ← coin p; pure (!x)) = coin (σ p)`.
 `coin_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
 
-## 6. Multi-Stage Experiments (26 levels)
+## 6. Multi-Stage Experiments (25 levels)
 
 **Goal.** A circuit is rebuilt, not computed: laws between moves and draws, and a coin that is not
 used. Then two-stage experiments: which coin is thrown second depends on the first; the mass of the
@@ -161,7 +161,7 @@ a coin that never shows `true` (`binom_never`). The coin at the other end (`bino
 
 **Open.** One level with a gap.
 
-## 8. Sequences (7 levels)
+## 9. Sequences (the last world) (7 levels)
 
 **Goal.** `n` throws are a list. Its mass depends only on its numbers of `true` and `false`
 (`seq_mass`), and `binom p n` is the number of `true` in it (`binom_eq_count`).
@@ -175,7 +175,7 @@ a coin that never shows `true` (`binom_never`). The coin at the other end (`bino
 **Open.** `seq_mass` is the summit of the new levels, the boss is another statement; both stand.
 The number of lists with `k` times `true` (`n.choose k`) is said in a text, not proved.
 
-## 9. Binomial (14 levels)
+## 8. Binomial (14 levels)
 
 **Goal.** The masses of `B(n, p)`: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)`, from "one
 coin more" (Pascal's rule for masses).
