@@ -12,22 +12,20 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-A distribution on `Bool` is a coin: `Ber p` has mass $`p` at `true` and $`1 - p` at `false`, and
-every distribution on `Bool` is one. Here you compute concretely: the masses of circuits with coins,
-`do` blocks, and the simplifier. In Lean:
+Every distribution on `Bool` is a Bernoulli distribution: `Ber p` has mass $`p` at `true` and
+$`1 - p` at `false`. Here you compute concretely: the masses of circuits with Bernoulli trials,
+`do_rand` blocks, and the simplifier. In Lean (Mathlib):
 :::
 
 :::de
-Eine Verteilung auf `Bool` ist eine Münze: `Ber p` hat Masse $`p` bei `true` und $`1 - p` bei
-`false`, und jede Verteilung auf `Bool` ist eine. Hier wird konkret gerechnet: die Massen von
-Schaltungen mit Münzen, `do`-Blöcke und der Simplifier. In Lean:
+Jede Verteilung auf `Bool` ist eine Bernoulli-Verteilung: `Ber p` hat Masse $`p` bei `true` und
+$`1 - p` bei `false`. Hier wird konkret gerechnet: die Massen von Schaltungen mit Bernoulli-Versuchen,
+`do_rand`-Blöcke und der Simplifier. In Lean (Mathlib):
 :::
 
 ```
-def Ber (p : I) : Measure Bool where
-  weight := fun
-    | true => ↑p
-    | false => ↑(σ p)
+-- Mathlib's Bernoulli distribution with the values true and false
+abbrev Ber (p : I) : Measure Bool := bernoulliMeasure true false p
 ```
 ::::
 
@@ -43,46 +41,29 @@ def Ber (p : I) : Measure Bool where
 
 ::::hint (anchor := "input")
 :::en
-A coin shows `true` (heads) or `false` (tails); `Ber p` is the coin that shows `true` with
-probability $`p` and `false` with probability $`1 - p`. As a distribution on `Bool` it has two
-masses: $`p` at `true` and $`1 - p` at `false`.
+A Bernoulli trial `Ber p` gives `true` with probability $`p` and `false` with probability
+$`1 - p`. As a distribution on `Bool` it has two masses: $`p` at `true` and $`1 - p` at `false`.
 :::
 
 :::de
-Eine Münze zeigt `true` (Kopf) oder `false` (Zahl); `Ber p` ist die Münze, die mit
-Wahrscheinlichkeit $`p` `true` zeigt und mit Wahrscheinlichkeit $`1 - p` `false`. Als Verteilung
-auf `Bool` hat sie zwei Massen: $`p` bei `true` und $`1 - p` bei `false`.
+Ein Bernoulli-Versuch `Ber p` ergibt `true` mit Wahrscheinlichkeit $`p` und `false` mit
+Wahrscheinlichkeit $`1 - p`. Als Verteilung auf `Bool` hat er zwei Massen: $`p` bei `true` und
+$`1 - p` bei `false`.
 :::
 ::::
 
 :::proofen
-`Ber p {true}` is the mass of the coin at `true`. The coin is defined by its two masses:
-
-```
-def Ber (p : I) : Measure Bool where
-  weight := fun
-    | true => ↑p
-    | false => ↑(σ p)
-```
-
-`I` is the unit interval $`[0, 1]`, where the probability `p` lies; `σ p` is $`1 - p`, again in
-`I`. The arrow `↑` makes a number of `I` a mass in `ℝ≥0∞`. So the statement holds by definition. The
-statement is the rule `Ber_true`; once proved, it is in your inventory.
+`Ber p {true}` is the mass of `Ber p` at `true`. Mathlib computes it: the given rule
+`Ber_apply_true p : Ber p {true} = ENNReal.ofReal p`, and `ENNReal.ofReal p` is the mass `↑p`.
+`I` is the unit interval $`[0, 1]`, where the probability `p` lies; `σ p` is $`1 - p`, again in `I`.
+The statement is the rule `Ber_true`; once proved, it is in your inventory.
 :::
 
 :::proofde
-`Ber p {true}` ist die Masse der Münze bei `true`. Die Münze ist durch ihre zwei Massen definiert:
-
-```
-def Ber (p : I) : Measure Bool where
-  weight := fun
-    | true => ↑p
-    | false => ↑(σ p)
-```
-
+`Ber p {true}` ist die Masse von `Ber p` bei `true`. Mathlib rechnet sie aus: die gegebene Regel
+`Ber_apply_true p : Ber p {true} = ENNReal.ofReal p`, und `ENNReal.ofReal p` ist die Masse `↑p`.
 `I` ist das Einheitsintervall $`[0, 1]`, in dem die Wahrscheinlichkeit `p` liegt; `σ p` ist $`1 - p`,
-wieder in `I`. Der Pfeil `↑` macht aus einer Zahl aus `I` eine Masse in `ℝ≥0∞`. Also gilt die Aussage nach Definition.
-Die Aussage ist die Regel `Ber_true`; bewiesen, ist sie in deinem Inventar.
+wieder in `I`. Die Aussage ist die Regel `Ber_true`; bewiesen, ist sie in deinem Inventar.
 :::
 :::solution
 ```
@@ -123,20 +104,20 @@ exact Ber_apply_false p
 
 ::::leanonly (proof := "(p : I) : Ber p {true} + Ber p {false} = ⟦1 ‖ 0, 1, p⟧") (lemma := "Ber_total") (uses := "Ber_true, Ber_false, add_symm_eq_one, Ber_total, rw")
 :::en
-*`Ber p` is whole.* $`p + (1 - p) = 1`: the two masses of the coin add up to one.
+*`Ber p` is whole.* $`p + (1 - p) = 1`: the two masses of `Ber p` add up to one.
 :::
 
 :::de
-*`Ber p` ist ganz.* $`p + (1 - p) = 1`: Die beiden Massen der Münze ergeben zusammen eins.
+*`Ber p` ist ganz.* $`p + (1 - p) = 1`: Die beiden Massen von `Ber p` ergeben zusammen eins.
 :::
 
 :::proofen
-The rule `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` from *\[0, 1\]*. First write the masses of the coin as
+The rule `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` from *\[0, 1\]*. First write the masses of `Ber p` as
 `(↑p : ℝ≥0∞)` and `(↑(σ p) : ℝ≥0∞)`. What you prove is unlocked as `Ber_total`.
 :::
 
 :::proofde
-Die Regel `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` aus *\[0, 1\]*. Schreib zuerst die Massen der Münze als
+Die Regel `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` aus *\[0, 1\]*. Schreib zuerst die Massen von `Ber p` als
 `(↑p : ℝ≥0∞)` und `(↑(σ p) : ℝ≥0∞)`. Was du beweist, wird als `Ber_total`
 freigeschaltet.
 :::
@@ -198,13 +179,13 @@ rw [prob_bool, Ber_total]
 :::
 
 :::en
-*Every distribution is a `Ber`.* A distribution on `Bool` with mass `p` at `true` is the coin `p`.
-So the coins are all there is on `Bool`.
+*Every distribution is a `Ber`.* A distribution on `Bool` with mass `p` at `true` is `Ber p`.
+So the Bernoulli distributions are all there is on `Bool`.
 :::
 
 :::de
-*Jede Verteilung ist ein `Ber`.* Eine Verteilung auf `Bool` mit Masse `p` bei `true` ist die Münze
-`p`. Mehr als Münzen gibt es auf `Bool` also nicht.
+*Jede Verteilung ist ein `Ber`.* Eine Verteilung auf `Bool` mit Masse `p` bei `true` ist
+`Ber p`. Mehr als Bernoulli-Verteilungen gibt es auf `Bool` also nicht.
 :::
 
 :::proofen
@@ -317,21 +298,21 @@ rw [map_bool, Bool.true_beq, Bool.cond_false, Bool.cond_false, zero_add]
 :::::circuit (height := "440") (inputs := "x") (gates := "not") (coins := "p") (target := "bool true:1-p false:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map not = Ber ⟦σ p ‖ p, σ p⟧") (lemma := "Ber_not") (play := "a=not; x>a.0; a>out") (uses := "eq_Ber, map_not_true, Ber_false, bool_ext, Ber_true, map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Ber_total, add_zero, mul_zero, apply, rw")
 ::::hint (anchor := "gap")
 :::en
-Flip the coin `p`: what is its mass at `true` now?
+Flip `Ber p`: what is its mass at `true` now?
 :::
 
 :::de
-Dreh die Münze `p` um: Was ist jetzt ihre Masse bei `true`?
+Dreh `Ber p` um: Was ist jetzt seine Masse bei `true`?
 :::
 ::::
 
 :::en
-*Flip `Ber p`.* The coin `x` is thrown at the top; below, the output with the target: `false`
+*Flip `Ber p`.* The trial `x` is drawn at the top; below, the output with the target: `false`
 with mass $`p`, `true` with $`1 - p`. Put a `not` between them: the mass at `true` came from `false`.
 :::
 
 :::de
-*Dreh `Ber p` um.* Oben wird die Münze `x` geworfen; unten der Ausgang mit dem Ziel:
+*Dreh `Ber p` um.* Oben wird der Versuch `x` gezogen; unten der Ausgang mit dem Ziel:
 `false` mit Masse $`p`, `true` mit $`1 - p`. Setz ein `nicht` dazwischen: Die Masse bei `true` kam
 von `false`.
 :::
@@ -362,23 +343,23 @@ rw [Ber_false, Ber_true]
 :::::circuit (height := "440") (inputs := "x y") (gates := "") (coins := "p p") (target := "bool true:p false:1-p") (start := "a=and; a>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; dirac (x && x)) = Ber p") (new := "bind_dirac") (play := "x>a.0; x>a.1") (uses := "Bool.and_self, bind_dirac, dirac_bind, exact, rw, simp_rw")
 ::::hint (anchor := "statement")
 :::en
-`x` is not a random variable: it is the name of one draw from `Ber p`, and the whole `do` block is a
+`x` is not a random variable: it is the name of one draw from `Ber p`, and the whole `do_rand` block is a
 distribution.
 :::
 
 :::de
-`x` ist keine Zufallsvariable: Es ist der Name eines Zugs aus `Ber p`, und der ganze `do`-Block ist
+`x` ist keine Zufallsvariable: Es ist der Name eines Zugs aus `Ber p`, und der ganze `do_rand`-Block ist
 eine Verteilung.
 :::
 ::::
 
 :::en
-*One draw, used twice.* An `and` lies on the board already, and the target is the coin itself:
+*One draw, used twice.* An `and` lies on the board already, and the target is `Ber p` itself:
 `true` with $`p`.
 :::
 
 :::de
-*Ein Zug, zweimal benutzt.* Ein `and` liegt schon auf dem Spielfeld, und das Ziel ist die Münze
+*Ein Zug, zweimal benutzt.* Ein `and` liegt schon auf dem Spielfeld, und das Ziel ist `Ber p`
 selbst: `true` mit $`p`.
 :::
 
@@ -403,15 +384,15 @@ exact bind_dirac (Ber p)
 
 ::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (uses := "rfl")
 :::en
-*`do` is `bind`.* `do_rand let x ← P; f x` draws `x` from `P` and goes on with `f x`: `f` says, for each
+*`do_rand` is `bind`.* `do_rand let x ← P; f x` draws `x` from `P` and goes on with `f x`: `f` says, for each
 result of the first draw, how to go on. As a distribution, this is `P.bind f`, as `Measure.bind` for
-measures. `do` is only a way to write it, easier to read when several draws follow each other.
+measures. `do_rand` is only a way to write it, easier to read when several draws follow each other.
 :::
 
 :::de
-*`do` ist `bind`.* `do_rand let x ← P; f x` zieht `x` aus `P` und macht mit `f x` weiter: `f` sagt für
+*`do_rand` ist `bind`.* `do_rand let x ← P; f x` zieht `x` aus `P` und macht mit `f x` weiter: `f` sagt für
 jedes Ergebnis des ersten Zugs, wie es weitergeht. Als Verteilung ist das `P.bind f`, wie
-`Measure.bind` für Maße. `do` ist nur eine Schreibweise dafür, leichter zu lesen, wenn mehrere Züge
+`Measure.bind` für Maße. `do_rand` ist nur eine Schreibweise dafür, leichter zu lesen, wenn mehrere Züge
 aufeinander folgen.
 :::
 
@@ -432,18 +413,18 @@ rfl
 ::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, exact, rw, simp_rw")
 :::en
 *Two ways to true.* The mass of `do_rand let x ← P; f x` at `true` comes two ways: the first draw is
-`true`, or it is `false`. On the board, `Ber p` is thrown first; then a second coin, at `T` when
-the first showed `true`, at `F` else. The way through `T` has weight $`p`, the way through `F`
-$`1 - p`; each times the mass at `true` of the coin thrown then. Fill in these masses for each of the
-four second coins.
+`true`, or it is `false`. On the board, `Ber p` is drawn first; then a second trial, at `T` when
+the first gave `true`, at `F` else. The way through `T` has weight $`p`, the way through `F`
+$`1 - p`; each times the mass at `true` of the trial drawn then. Fill in these masses for each of
+the four second trials.
 :::
 
 :::de
 *Zwei Wege zu true.* Die Masse von `do_rand let x ← P; f x` bei `true` kommt auf zwei Wegen: Der erste
-Zug ist `true`, oder er ist `false`. Auf dem Spielfeld wird zuerst `Ber p` geworfen, dann eine
-zweite Münze: die bei `T`, wenn die erste `true` zeigte, sonst die bei `F`. Der Weg über `T` hat das
-Gewicht $`p`, der über `F` $`1 - p`; jeweils mal die Masse bei `true` der Münze, die dann geworfen
-wird. Trag diese Massen für jede der vier zweiten Münzen ein.
+Zug ist `true`, oder er ist `false`. Auf dem Spielfeld wird zuerst `Ber p` gezogen, dann ein
+zweiter Versuch: der bei `T`, wenn der erste `true` ergab, sonst der bei `F`. Der Weg über `T` hat
+das Gewicht $`p`, der über `F` $`1 - p`; jeweils mal die Masse bei `true` des Versuchs, der dann
+gezogen wird. Trag diese Massen für jeden der vier zweiten Versuche ein.
 :::
 
 :::solution
@@ -502,11 +483,11 @@ rw [← mul_add, ← mul_add, mass_total, mass_total, mul_one, mul_one, mass_tot
 ::::
 
 :::en
-*At least one true.* Split by the first coin: two ways to `true`.
+*At least one true.* Split by the first trial: two ways to `true`.
 :::
 
 :::de
-*Mindestens einmal true.* Nach der ersten Münze geteilt: zwei Wege zu `true`.
+*Mindestens einmal true.* Nach dem ersten Versuch geteilt: zwei Wege zu `true`.
 :::
 
 :::solution
@@ -542,20 +523,20 @@ simp
 :::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "map_bool, bind_apply, Fintype.sum_bool, dirac_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "statement")
 :::en
-A move `P.map f` is a `do` block: draw `x` from `P`, then `f x` for sure.
+A move `P.map f` is a `do_rand` block: draw `x` from `P`, then `f x` for sure.
 :::
 
 :::de
-Ein Zug `P.map f` ist ein `do`-Block: `x` aus `P` ziehen, dann sicher `f x`.
+Ein Zug `P.map f` ist ein `do_rand`-Block: `x` aus `P` ziehen, dann sicher `f x`.
 :::
 ::::
 
 :::en
-*A move is a `do` block.*
+*A move is a `do_rand` block.*
 :::
 
 :::de
-*Ein Zug ist ein `do`-Block.*
+*Ein Zug ist ein `do_rand`-Block.*
 :::
 
 :::solution
@@ -591,19 +572,19 @@ cases f true <;> cases f false <;> simp
 
 :::::circuit (height := "440") (inputs := "x") (gates := "not, and, or") (coins := "p") (target := "bool true:1-p false:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; dirac (!x)) = Ber (σ p)") (play := "a=not; x>a.0; a>out") (uses := "bind_dirac_eq_map, Ber_not, bool_ext, bind_true, eq_Ber, apply, rw, simp")
 :::en
-*A gate is a draw.* One coin, one `not`.
+*A gate is a draw.* One trial, one `not`.
 :::
 
 :::de
-*Ein Baustein ist eine Ziehung.* Eine Münze, ein `not`.
+*Ein Baustein ist eine Ziehung.* Ein Versuch, ein `not`.
 :::
 
 :::proofen
-Your law `← bind_dirac_eq_map`, read the other way round: a `do` block that only applies a gate is a move.
+Your law `bind_dirac_eq_map`: a `do_rand` block that only applies a gate is a move.
 :::
 
 :::proofde
-Dein Gesetz `← bind_dirac_eq_map`, andersherum gelesen: Ein `do`-Block, der nur einen Baustein anwendet, ist ein Zug.
+Dein Gesetz `bind_dirac_eq_map`: Ein `do_rand`-Block, der nur einen Baustein anwendet, ist ein Zug.
 :::
 :::solution
 ```
@@ -633,17 +614,17 @@ rw [← Ber_not, ← bind_dirac_eq_map]
 
 ::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, mass_mul, eq_Ber, apply, rw, simp")
 :::en
-*Both `true`.* Two coins, and `true` only when both show `true`.
+*Both `true`.* Two trials, and `true` only when both give `true`.
 :::
 
 :::de
-*Beide `true`.* Zwei Münzen, und `true` nur, wenn beide `true` zeigen.
+*Beide `true`.* Zwei Versuche, und `true` nur, wenn beide `true` ergeben.
 :::
 
 :::proofen
-Your circuit, read from top to bottom, is a `do` block: `let x ← Ber p` throws a coin and calls its
-result `x`, and `dirac` at the end is the result. Each `←` is a new throw, independent of the others.
-Prove it for two coins `p` and `q` (on the board both were `p`): both `true` with probability
+Your circuit, read from top to bottom, is a `do_rand` block: `let x ← Ber p` draws from `Ber p`
+and calls the result `x`, and `dirac` at the end is the result. Each `←` is a new draw, independent of
+the others. Prove it for `Ber p` and `Ber q` (on the board both were `p`): both `true` with probability
 $`p \cdot q`. It becomes your lemma `Ber_and`, independence itself.
 
 Compare the masses at `true`; every draw splits into its two ways (`bind_true`). The rule
@@ -651,10 +632,10 @@ Compare the masses at `true`; every draw splits into its two ways (`bind_true`).
 :::
 
 :::proofde
-Dein Schaltplan, von oben nach unten gelesen, ist ein `do`-Block: `let x ← Ber p` wirft eine Münze
-und nennt ihr Ergebnis `x`, und `dirac` am Ende ist das Ergebnis. Jedes `←` ist ein neuer Wurf,
-unabhängig von den anderen. Beweise es für zwei Münzen `p` und `q` (auf dem Spielfeld waren beide
-`p`): beide `true` mit Wahrscheinlichkeit $`p \cdot q`. Es wird dein Lemma `Ber_and`, die
+Dein Schaltplan, von oben nach unten gelesen, ist ein `do_rand`-Block: `let x ← Ber p` zieht aus
+`Ber p` und nennt das Ergebnis `x`, und `dirac` am Ende ist das Ergebnis. Jedes `←` ist eine neue
+Ziehung, unabhängig von den anderen. Beweise es für `Ber p` und `Ber q` (auf dem Spielfeld waren
+beide `p`): beide `true` mit Wahrscheinlichkeit $`p \cdot q`. Es wird dein Lemma `Ber_and`, die
 Unabhängigkeit selbst.
 
 Vergleiche die Massen bei `true`; jeder Zug teilt sich in seine zwei Wege (`bind_true`). Die Regel

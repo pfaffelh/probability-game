@@ -30,23 +30,23 @@ theorem binom_formula (p : I) (k m : ℕ) :
 
 ::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (group := "chance.count") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_total, rfl, rw, simp")
 :::en
-*`Ber p` first.* A draw that starts with a coin `p`: the mass at any point `x` comes through `true`
+*`Ber p` first.* A draw that starts with `Ber p`: the mass at any point `x` comes through `true`
 (mass $`p`) and through `false` (mass $`1 - p`). That is `bind_true` again, now at any point.
 :::
 
 :::de
-*Erst `Ber p`.* Ein Ziehen, das mit einer Münze `p` beginnt: Die Masse an jedem Punkt `x` kommt
+*Erst `Ber p`.* Ein Ziehen, das mit `Ber p` beginnt: Die Masse an jedem Punkt `x` kommt
 über `true` (Masse $`p`) und über `false` (Masse $`1 - p`). Das ist wieder `bind_true`, jetzt an jedem
 Punkt.
 :::
 
 :::proofen
-As for `bind_true`, now at any point `b` and for a coin. What you prove is unlocked as
+As for `bind_true`, now at any point `b` and for `Ber p`. What you prove is unlocked as
 `Ber_bind_apply`, with the mark *simp*: from now on `simp` uses it by itself.
 :::
 
 :::proofde
-Wie bei `bind_true`, jetzt an jedem Punkt `b` und für eine Münze. Was du beweist, wird als
+Wie bei `bind_true`, jetzt an jedem Punkt `b` und für `Ber p`. Was du beweist, wird als
 `Ber_bind_apply` freigeschaltet, mit der Marke *simp*: Ab jetzt benutzt `simp` es von selbst.
 :::
 :::solution
@@ -112,20 +112,20 @@ rfl
 :::::leanonly (proof := "(p : I) (k : ℕ) : binom p 0 {0} = ⟦1 ‖ 1, 0, ↑p⟧ ∧ binom p 0 {k + 1} = ⟦0 ‖ 0, 1, ↑p⟧") (new := "dirac_zero_succ") (group := "chance.count") (uses := "binom_zero, dirac_self, dirac_zero_succ, binom_succ, constructor, rfl, rw, simp")
 ::::hint (anchor := "gap")
 :::en
-With no throw: how often `true`?
+With no trial: how often `true`?
 :::
 
 :::de
-Ohne Wurf: wie oft `true`?
+Ohne Versuch: wie oft `true`?
 :::
 ::::
 
 :::en
-*No throw.*
+*No trial.*
 :::
 
 :::de
-*Kein Wurf.*
+*Kein Versuch.*
 :::
 
 :::solution
@@ -194,21 +194,21 @@ rw [shift_zero, add_zero, shift_succ]
 
 ::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) {0} = ↑(σ p) * binom p n {0}") (lemma := "binom_succ_zero") (group := "chance.count") (uses := "binom_succ, mul_zero, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac, shift_zero, binom_zero, add_zero, dirac_bind, shift_succ, rw, simp, simp_rw")
 :::en
-*No true in one throw more.* No `true` in $`n + 1` throws: the first is `false`, and none in the other $`n`.
+*No true in one trial more.* No `true` in $`n + 1` trials: the first is `false`, and none in the other $`n`.
 :::
 
 :::de
-*Kein true in einem Wurf mehr.* Kein `true` in $`n + 1` Würfen: Der erste ist `false`, und in den anderen $`n` keins.
+*Kein true in einem Versuch mehr.* Kein `true` in $`n + 1` Versuchen: Der erste ist `false`, und in den anderen $`n` keins.
 :::
 
 :::proofen
-`binom_succ` writes the first throw out. The rest is computing, and the rules for it carry the mark
+`binom_succ` writes the first trial out. The rest is computing, and the rules for it carry the mark
 *simp*. One rule is new: `mul_zero : a * 0 = 0`. `simp` does not use a rule by itself in the level
 that brings it; you give it to `simp` with `simp [h]`.
 :::
 
 :::proofde
-`binom_succ` schreibt den ersten Wurf aus. Der Rest ist Rechnen, und die Regeln dafür tragen die
+`binom_succ` schreibt den ersten Versuch aus. Der Rest ist Rechnen, und die Regeln dafür tragen die
 Marke *simp*. Eine Regel ist neu: `mul_zero : a * 0 = 0`. In dem Level, das eine Regel bringt,
 benutzt `simp` sie nicht von selbst; du gibst sie ihm mit `simp [h]`.
 :::
@@ -240,11 +240,11 @@ rw [bind_dirac, shift_zero, mul_zero, zero_add]
 
 ::::leanonly (proof := "(p : I) (n k : ℕ) : binom p (n + 1) {k + 1} = ↑p * binom p n {k} + ↑(σ p) * binom p n {k + 1}") (lemma := "binom_succ_succ") (group := "chance.count") (uses := "binom_succ, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, shift_succ, zero_add, bind_dirac, binom_zero, shift_zero, add_zero, mul_zero, dirac_bind, rw, simp, simp_rw")
 :::en
-*Pascal for masses.* $`k + 1` times `true` in $`n + 1` throws: the first is `true` and $`k` of the others are, or the first is `false` and $`k + 1` of the others are. Pascal's triangle, with masses.
+*Pascal for masses.* $`k + 1` times `true` in $`n + 1` trials: the first is `true` and $`k` of the others are, or the first is `false` and $`k + 1` of the others are. Pascal's triangle, with masses.
 :::
 
 :::de
-*Pascal für Massen.* $`k + 1`-mal `true` in $`n + 1` Würfen: Der erste ist `true` und $`k` der anderen sind es, oder der erste ist `false` und $`k + 1` der anderen sind es. Das Pascalsche Dreieck, mit Massen.
+*Pascal für Massen.* $`k + 1`-mal `true` in $`n + 1` Versuchen: Der erste ist `true` und $`k` der anderen sind es, oder der erste ist `false` und $`k + 1` der anderen sind es. Das Pascalsche Dreieck, mit Massen.
 :::
 
 :::proofen
@@ -284,15 +284,15 @@ rw [bind_dirac]
 
 ::::circuit (height := "600") (route := "count") (inputs := "x y z") (gates := "and, or, not") (coins := "p p p") (target := "bool true:(1-p)^3 false:1-(1-p)^3") (context := "Lean/Rules.lean") (proof := "(p : I) (n : ℕ) : binom p n {0} = ↑(σ p) ^ n") (lemma := "binom_all_false") (new := "pow_succ, pow_succ', mul_assoc") (play := "a=or; b=or; c=not; x>a.0; y>a.1; a>b.0; z>b.1; b>c.0; c>out") (uses := "binom_zero, dirac_self, pow_zero, binom_succ_zero, pow_succ, mul_comm, pow_succ', binom_succ, dirac_zero_succ, binom_succ_succ, induction', ring, rw, simp")
 :::en
-*All false.* $`n` throws, all `false`: mass $`(1 - p)^n`.
+*All false.* $`n` trials, all `false`: mass $`(1 - p)^n`.
 
-On the board, three throws: build `true` exactly when all three are `false`.
+On the board, three trials: build `true` exactly when all three are `false`.
 :::
 
 :::de
-*Alle false.* $`n` Würfe, alle `false`: Masse $`(1 - p)^n`.
+*Alle false.* $`n` Versuche, alle `false`: Masse $`(1 - p)^n`.
 
-Auf dem Spielfeld drei Würfe: Bau `true` genau dann, wenn alle drei `false` sind.
+Auf dem Spielfeld drei Versuche: Bau `true` genau dann, wenn alle drei `false` sind.
 :::
 
 :::solution
@@ -348,11 +348,11 @@ Ohne `generalizing k` gilt `ih` nur für dieses eine `k`, und der Schritt brauch
 ::::
 
 :::en
-*Never more true than throws.*
+*Never more true than trials.*
 :::
 
 :::de
-*Nie mehr true als Würfe.*
+*Nie mehr true als Versuche.*
 :::
 
 :::solution
@@ -541,11 +541,11 @@ simp [Nat.choose_succ_succ', Nat.cast_add]
 :::
 
 :::proofen
-An equation that holds by computing with `+`, `*` and powers alone: the tactic for that is from *Coins*.
+An equation that holds by computing with `+`, `*` and powers alone: the tactic for that is from *Bernoulli*.
 :::
 
 :::proofde
-Eine Gleichung, die allein durch Rechnen mit `+`, `*` und Potenzen gilt: Die Taktik dafür ist aus *Münzen*.
+Eine Gleichung, die allein durch Rechnen mit `+`, `*` und Potenzen gilt: Die Taktik dafür ist aus *Bernoulli*.
 :::
 :::solution
 ```
@@ -568,11 +568,11 @@ ring
 
 ::::leanonly (proof := "(p : I) (k m : ℕ) : binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binom_formula") (group := "chance.count") (uses := "add_zero, binom_diag, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, zero_add, binom_all_false, one_mul, Nat.choose_zero_right, add_assoc, binom_succ_succ, add_right_comm, Nat.choose_succ_succ', Nat.cast_add, pow_succ, mul_zero, add_comm, binom_succ_zero, induction', push_cast, ring, rw, simp")
 :::en
-*Boss: the binomial formula.* $`k` times `true` and $`m` times `false` in $`k + m` throws has the mass $`p^k (1 - p)^m \binom{k + m}{k}`. (Written with $`k + m` throws, there is no $`n - k`.)
+*Boss: the binomial formula.* $`k` times `true` and $`m` times `false` in $`k + m` trials has the mass $`p^k (1 - p)^m \binom{k + m}{k}`. (Written with $`k + m` trials, there is no $`n - k`.)
 :::
 
 :::de
-*Endgegner: die Binomialformel.* $`k`-mal `true` und $`m`-mal `false` in $`k + m` Würfen hat die Masse $`p^k (1 - p)^m \binom{k + m}{k}`. (Mit $`k + m` Würfen geschrieben, gibt es kein $`n - k`.)
+*Endgegner: die Binomialformel.* $`k`-mal `true` und $`m`-mal `false` in $`k + m` Versuchen hat die Masse $`p^k (1 - p)^m \binom{k + m}{k}`. (Mit $`k + m` Versuchen geschrieben, gibt es kein $`n - k`.)
 :::
 :::solution
 ```

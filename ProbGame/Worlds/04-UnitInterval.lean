@@ -14,7 +14,7 @@ file := "Unit-Interval"
 
 ::::hint (anchor := "intro")
 :::en
-Probabilities are numbers in `I` = $`[0, 1]`, and `σ p` is $`1 - p`, again in `I`. A coin computes with
+Probabilities are numbers in `I` = $`[0, 1]`, and `σ p` is $`1 - p`, again in `I`. A Bernoulli trial computes with
 them as masses, `↑p : ℝ≥0∞`. This world stays in `ℝ≥0∞`: the rules of the world *ℝ≥0∞*, now for
 masses of `I`. Its boss, in two parts: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` and `1 - (↑(σ p) : ℝ≥0∞) = ↑p`,
 $`p` and its rest.
@@ -26,8 +26,8 @@ arrows inward. In Lean:
 :::
 
 :::de
-Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`, und `σ p` ist $`1 - p`, wieder in `I`. Eine
-Münze rechnet mit ihnen als Massen, `↑p : ℝ≥0∞`. Diese Welt bleibt in `ℝ≥0∞`: die Regeln der Welt
+Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`, und `σ p` ist $`1 - p`, wieder in `I`. Ein
+Bernoulli-Versuch rechnet mit ihnen als Massen, `↑p : ℝ≥0∞`. Diese Welt bleibt in `ℝ≥0∞`: die Regeln der Welt
 *ℝ≥0∞*, jetzt für Massen aus `I`. Ihr Endgegner, in zwei Teilen: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` und
 `1 - (↑(σ p) : ℝ≥0∞) = ↑p`, $`p` und sein Rest.
 

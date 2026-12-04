@@ -951,7 +951,7 @@
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
     'Tap a bar to see where its mass came from.': 'Tippe eine Säule an, um zu sehen, woher ihre Masse kommt.',
-    'This move needs a coin, not a number.': 'Dieser Zug braucht eine Münze, keine Zahl.',
+    'This move needs a trial, not a number.': 'Dieser Zug braucht einen Bernoulli-Versuch, keine Zahl.',
     'Level {i} of {n}': 'Level {i} von {n}', 'no mass comes here': 'hierher kommt keine Masse',
     '{b}: the mass comes from {from}, P = {sum}{m}': '{b}: Die Masse kommt aus {from}, P = {sum}{m}',
     'not: swap the sides': 'not: Seiten tauschen', 'always true': 'immer true', 'always false': 'immer false', 'do nothing': 'nichts tun',
@@ -1288,7 +1288,7 @@
   const gateOut = kind => GATES[kind].out ?? 'bool'
   Object.assign(DE, {
     'and': 'und', 'or': 'oder', 'xor': 'xor', 'nand': 'nand', 'plus': 'plus',
-    'A number does not fit into an input for a coin.': 'Eine Zahl passt nicht in einen Eingang für eine Münze.', 'A coin does not fit into an input for a number (first toNat).': 'Eine Münze passt nicht in einen Eingang für eine Zahl (erst toNat).', 'Output': 'Ausgang', 'yours': 'deine', 'Gates': 'Bausteine',
+    'A number does not fit into an input for a trial.': 'Eine Zahl passt nicht in einen Eingang für einen Bernoulli-Versuch.', 'A trial does not fit into an input for a number (first toNat).': 'Ein Bernoulli-Versuch passt nicht in einen Eingang für eine Zahl (erst toNat).', 'Output': 'Ausgang', 'yours': 'deine', 'Gates': 'Bausteine',
     'Connect the output.': 'Verbinde den Ausgang.', 'An input of a gate is still open.': 'Ein Eingang eines Bausteins ist noch offen.',
     '{k} of {n} rows are right.': '{k} von {n} Zeilen stimmen.', 'Now tap an input (a circle above a block).': 'Tippe jetzt einen Eingang an (ein Kreis oben an einem Baustein).',
     'Now tap an output (a dot below a block).': 'Tippe jetzt einen Ausgang an (ein Punkt unten an einem Baustein).',
@@ -1299,19 +1299,19 @@
     'Your circuit is {a}; build {b}.': 'Deine Schaltung ist {a}; bau {b}.', 'right for this f. Now the next map in f.': 'richtig für dieses f. Jetzt die nächste Abbildung in f.',
     'right, but this f does not count here. Choose another map in f.': 'richtig, aber dieses f zählt hier nicht. Wähle eine andere Abbildung in f.',
     'not right for this f. Choose another map in f.': 'nicht richtig für dieses f. Wähle eine andere Abbildung in f.', 'First take a bind; its fields take the maps.': 'Nimm erst ein bind; seine Felder nehmen die Abbildungen.', 'value': 'Wert',
-    'The coin {y} can only depend on the coins thrown before it.': 'Die Münze {y} kann nur von Münzen abhängen, die vor ihr geworfen werden.',
-    'Wire the coin {y}: which coin it is depends on a wire into it, from a coin above or a gate.': 'Verdrahte die Münze {y}: welche Münze es ist, hängt von einem Draht in sie hinein ab, von einer Münze oben oder einem Baustein.',
+    'The trial {y} can only depend on the trials drawn before it.': 'Der Versuch {y} kann nur von Versuchen abhängen, die vor ihm gezogen werden.',
+    'Wire the trial {y}: which trial it is depends on a wire into it, from a trial above or a gate.': 'Verdrahte den Versuch {y}: welcher Versuch es ist, hängt von einem Draht in ihn hinein ab, von einem Versuch oben oder einem Baustein.',
     'previous row': 'vorige Zeile', 'next row': 'nächste Zeile', 'row {k} of {n}': 'Zeile {k} von {n}', 'hide': 'ausblenden',
     'Show the values row by row': 'Werte Zeile für Zeile zeigen', 'Or tap a row of the table.': 'Oder tippe eine Zeile der Tafel an.',
     'Now tap where it goes: a gate, or Output.': 'Tippe jetzt an, wohin es geht: einen Baustein oder den Ausgang.',
-    'Now tap where it comes from: a coin above, or a gate.': 'Tippe jetzt an, woher es kommt: eine Münze oben oder einen Baustein.',
+    'Now tap where it comes from: a trial above, or a gate.': 'Tippe jetzt an, woher es kommt: einen Versuch oben oder einen Baustein.',
     
-    'Wire {g}: tap a coin above (or a gate), then {g}. Wires run from a dot ● down to a circle ○.': 'Verdrahte {g}: tippe eine Münze oben (oder einen Baustein) an, dann {g}. Drähte laufen von einem Punkt ● nach unten zu einem Kreis ○.',
+    'Wire {g}: tap a trial above (or a gate), then {g}. Wires run from a dot ● down to a circle ○.': 'Verdrahte {g}: tippe einen Versuch oben (oder einen Baustein) an, dann {g}. Drähte laufen von einem Punkt ● nach unten zu einem Kreis ○.',
     'Drag gates onto the board, or tap them.': 'Zieh Bausteine aufs Spielfeld, oder tippe sie an.',
 
     'Task: build a circuit whose output has the distribution of the target.': 'Aufgabe: Bau eine Schaltung, deren Ausgang die Verteilung des Ziels hat.',
-    'Tap a row to see its coins on the board.': 'Tippe eine Zeile an, um ihre Münzen auf dem Spielfeld zu sehen.', 'Drag the coin into a field, T or F.': 'Zieh die Münze in ein Feld, T oder F.', 'Fill {y}: drag a coin into the field T and one into F (or tap a field).': 'Füll {y}: zieh eine Münze ins Feld T und eine ins Feld F (oder tippe ein Feld an).',
-    'P(row)': 'P(Zeile)', 'thrown': 'geworfen', '{n} throws': '{n} Würfe', 'a coin: true with probability': 'eine Münze: true mit Wahrscheinlichkeit', 'The mass of each output: the sum of P over its rows.': 'Die Masse jedes Ausgangs: die Summe von P über seine Zeilen.',
+    'Tap a row to see its trials on the board.': 'Tippe eine Zeile an, um ihre Versuche auf dem Spielfeld zu sehen.', 'Drag the trial into a field, T or F.': 'Zieh den Versuch in ein Feld, T oder F.', 'Fill {y}: drag a trial into the field T and one into F (or tap a field).': 'Füll {y}: zieh einen Versuch ins Feld T und einen ins Feld F (oder tippe ein Feld an).',
+    'P(row)': 'P(Zeile)', 'thrown': 'geworfen', '{n} throws': '{n} Würfe', 'Ber: true with probability': 'Ber: true mit Wahrscheinlichkeit', 'The mass of each output: the sum of P over its rows.': 'Die Masse jedes Ausgangs: die Summe von P über seine Zeilen.',
   })
   // the bin: one for the page, shown while a gate is dragged
   const trashCan = () => document.querySelector('body > .pg-bin') ?? document.body.appendChild(el('div', 'pg-bin', '🗑'))
@@ -1529,13 +1529,13 @@
   const fillText = v => (v === '1-p' ? '1 − p' : v)
   const FILL_BOARDS = {
     // (in DiscreteMeasure, before the coins: the distribution is any P, its masses P true and P false)
-    maps: { kind: 'map', coin: 'p', mu: true, cols: [{ map: 'id', answer: ['p'] }, { map: 'not', answer: ['1-p'] }, { map: 'true', answer: ['1'] }, { map: 'false', answer: ['0'] }] },
+    maps: { kind: 'map', trial: 'p', mu: true, cols: [{ map: 'id', answer: ['p'] }, { map: 'not', answer: ['1-p'] }, { map: 'true', answer: ['1'] }, { map: 'false', answer: ['0'] }] },
     // (the coin thrown second: at T when the first draw is true, at F else; its mass at true is what is filled in)
-    bind: { kind: 'bind', coin: 'p', cols: [['1', '0'], ['p', '0'], ['1', 'p'], ['1-p', '1-p']].map(k => ({ kern: k, answer: k })) },
+    bind: { kind: 'bind', trial: 'p', cols: [['1', '0'], ['p', '0'], ['1', 'p'], ['1-p', '1-p']].map(k => ({ kern: k, answer: k })) },
   }
   Object.assign(DE, { 'Tap a field of an output to fill in its mass at true.': 'Tippe ein Feld eines Ausgangs an, um seine Masse bei true einzutragen.',
     'Task: fill in the mass at true after each map.': 'Aufgabe: Trag nach jeder Abbildung die Masse bei true ein.',
-    'Task: fill in the mass at true after each second coin.': 'Aufgabe: Trag nach jeder zweiten Münze die Masse bei true ein.',
+    'Task: fill in the mass at true after each second trial.': 'Aufgabe: Trag nach jedem zweiten Versuch die Masse bei true ein.',
     'Right: every mass is where the map sends it.': 'Richtig: Jede Masse ist dort, wohin die Abbildung sie schickt.',
     'Right: two ways to true, each weighted with the first draw.': 'Richtig: Zwei Wege zu true, jeder gewichtet mit dem ersten Zug.',
     'Not quite: at least one mass is wrong.': 'Noch nicht: Mindestens eine Masse stimmt nicht.' })
@@ -1671,7 +1671,7 @@
         s.append(og)
       })
       s.addEventListener('click', () => { if (this.open) { this.open = null; this.render() } })
-      const task = el('div', 'pg-task'); task.append(el('b', '', tr(bind ? 'Task: fill in the mass at true after each second coin.' : 'Task: fill in the mass at true after each map.')))
+      const task = el('div', 'pg-task'); task.append(el('b', '', tr(bind ? 'Task: fill in the mass at true after each second trial.' : 'Task: fill in the mass at true after each map.')))
       const wrap = el('div', 'pg-fill-wrap'); wrap.append(s)
       this.picture = wrap
       showBoard(this, [task, wrap, ...(this.wrong ? [el('div', 'pg-quiz-warn', '✗ ' + tr('Not quite: at least one mass is wrong.'))] : [])])
@@ -1921,7 +1921,7 @@
       } else {
         for (const j of ks) { const e = [0, 1].find(f => this.ctl0[j][f] === '?' && !this.picks?.[j]?.[f]); if (e !== undefined) { k = j; i = e; break } }
       }
-      if (k === null || this.ctl0[k][i] !== '?') { this.flash(tr('Drag the coin into a field, T or F.')); return }
+      if (k === null || this.ctl0[k][i] !== '?') { this.flash(tr('Drag the trial into a field, T or F.')); return }
       this.change(() => { const p = [...(this.picks[k] ?? [null, null])]; p[i] = c; this.picks = { ...this.picks, [k]: p } })
     }
     cycleField(k, i) {
@@ -1947,10 +1947,10 @@
     clamp(a, kind) { const H = kind ? gateH(kind) : GH2; return { x: Math.max(GW / 2 + 6, Math.min(this.CW - GW / 2 - 6, a.x)), y: Math.max(90 + H / 2, Math.min(this.outBox().top - H / 2 - 30, a.y)) } }
     connect(from, to, i) {
       const kc = this.names.indexOf(to)
-      if (kc >= 0 && [...this.deps(from)].some(d => this.names.indexOf(d) >= kc)) { this.flash(tr('The coin {y} can only depend on the coins thrown before it.', { y: to })); this.sel = null; this.render(); return }
+      if (kc >= 0 && [...this.deps(from)].some(d => this.names.indexOf(d) >= kc)) { this.flash(tr('The trial {y} can only depend on the trials drawn before it.', { y: to })); this.sel = null; this.render(); return }
       if (from === to || this.reaches(from, to)) { this.flash(tr('That would go round in a circle.')); this.sel = null; this.render(); return }
       if (!this.fits(from, to, i)) {
-        this.flash(tr(this.typeOut(from) === 'nat' ? 'A number does not fit into an input for a coin.' : 'A coin does not fit into an input for a number (first toNat).'))
+        this.flash(tr(this.typeOut(from) === 'nat' ? 'A number does not fit into an input for a trial.' : 'A trial does not fit into an input for a number (first toNat).'))
         this.sel = null; this.render(); return
       }
       // (an output with a wire of the level feeds that wire only: the level's start is not gone round)
@@ -2152,11 +2152,11 @@
     status() {
       if (this.done) return 'goals accomplished 🎉' + (this.shapeOk ? '' : ' ' + tr('In Lean: {s}.', { s: this.shape }))
       if (this.sel?.kind === 'out') return tr('Now tap where it goes: a gate, or Output.')
-      if (this.sel?.kind === 'in') return tr('Now tap where it comes from: a coin above, or a gate.')
+      if (this.sel?.kind === 'in') return tr('Now tap where it comes from: a trial above, or a gate.')
       const loose = this.names.find((x, k) => this.ctl[k] && !this.wireTo(x, 0))
       const unfilled = this.names.find((x, k) => this.ctl[k]?.some(v => v === null))
-      if (unfilled && !loose) return tr('Fill {y}: drag a coin into the field T and one into F (or tap a field).', { y: unfilled })
-      if (loose) return tr('Wire the coin {y}: which coin it is depends on a wire into it, from a coin above or a gate.', { y: loose })
+      if (unfilled && !loose) return tr('Fill {y}: drag a trial into the field T and one into F (or tap a field).', { y: unfilled })
+      if (loose) return tr('Wire the trial {y}: which trial it is depends on a wire into it, from a trial above or a gate.', { y: loose })
       // (a level without gates: a wire only)
       if (!this.gates.length && !this.wires.length) return tr('Tap {x}, then the Output.', { x: this.names[0] })
       // (an empty board: nothing to say; how to take a gate is known from the hints of the first levels)
@@ -2164,7 +2164,7 @@
       const open = this.gatesOn.find(g => [...Array(GATES[g.kind].n).keys()].some(i => !this.wireTo(g.id, i)))
       const empty = this.gatesOn.find(g => GATES[g.kind].slots && [...Array(GATES[g.kind].slots).keys()].some(i => !g.maps?.[i]))
       if (empty && !open) return tr(empty.kind === 'f' ? 'Choose f: drag a map into f, or tap its field.' : 'Fill bind: a map into the field true, one into false (drag it in, or tap the field).')
-      if (open) return tr('Wire {g}: tap a coin above (or a gate), then {g}. Wires run from a dot ● down to a circle ○.', { g: tr(GATES[open.kind].label) })
+      if (open) return tr('Wire {g}: tap a trial above (or a gate), then {g}. Wires run from a dot ● down to a circle ○.', { g: tr(GATES[open.kind].label) })
       if (!this.wireTo('out', 0)) return ''
       const outs = this.outputs()
       if (outs.some(o => o === null)) return tr('An input of a gate is still open.')
@@ -2512,7 +2512,7 @@
       const sideBody = el('div', 'pg-cside-body'); sideBody.append(sideA, sideB)
       side.append(el('summary', '', tr('Rows and masses')), sideBody)
       // (the values on the board: tap a row of the table, or a column of the output box)
-      if (this.random) sideA.append(table, el('div', 'pg-truth-note', tr('Tap a row to see its coins on the board.')))
+      if (this.random) sideA.append(table, el('div', 'pg-truth-note', tr('Tap a row to see its trials on the board.')))
       if (this.random) {
         const d = this.dist()
         if (d) {
@@ -2569,7 +2569,7 @@
         box.append(el('div', 'pg-solved-head', 'goals accomplished 🎉'))
         {
           box.append(el('div', 'pg-solved-lean-head', tr(this.random ? 'In Lean, for every p:' : 'In Lean:')))
-          box.append(el('pre', 'pg-lean', this.random ? `${this.leanState()}\n  -- ${tr('a coin: true with probability')} ${new Poly(this.target.mass.get('true')?.c ?? [])}` : `${this.proof?.lemma ? theoremHead(this.proof.lemma) : 'example'} ${this.shape ? this.root.dataset.proof.replace(/⟦[^⟧]*⟧/g, '▢') : this.statement()}`))
+          box.append(el('pre', 'pg-lean', this.random ? `${this.leanState()}\n  -- ${tr('Ber: true with probability')} ${new Poly(this.target.mass.get('true')?.c ?? [])}` : `${this.proof?.lemma ? theoremHead(this.proof.lemma) : 'example'} ${this.shape ? this.root.dataset.proof.replace(/⟦[^⟧]*⟧/g, '▢') : this.statement()}`))
         }
         const next = el('button', 'pg-next', tr('Next ›'))
         next.type = 'button'
@@ -2728,7 +2728,10 @@
   const typesOn = () => { if (!typesHere()) return false; try { return localStorage.getItem('pg:types') === '1' } catch { return false } }
   const leanStatement = s => `${typesOn() ? 'set_option pp.coercions.types true in\n' : ''}example ${s}`
   // (with the option, a variable p : I reads p : (↑I : Type); back to ↑I)
+  // (and a mass as the statements write it: `Ber p {true}`, `f true {x}`, not Lean's `(Ber p) {true}`; the
+  // brackets stay around a move or a block, `(P.map f) {true}`)
   const cleanGoal = g => g.replace(/\(↑(\w+) : Type\)/g, '↑$1')
+    .replace(/\((Ber (?:\w+|\([^()]*\))|[a-z]\w* (?:true|false|\w+)|binom \w+ (?:\w+|\([^()]*\))|dirac (?:\w+|\([^()]*\)))\) \{/g, '$1 {')
   // (the pictures of the worlds' intros: beside the text on a large screen, above it on a phone)
   const ARROW = '<defs><marker id="pg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a16"/></marker></defs>'
   const WORLD_ART = {
@@ -2786,8 +2789,8 @@
       de: { at: 'Geboren in Tambow, Professor in Moskau, gestorben in Moskau.', world: 'Seine Axiome von 1933: Eine Verteilung ist ein Maß mit Gesamtmasse 1. Ein DiscreteMeasure mit [Prob P] ist genau das, auf einem abzählbaren Raum.' },
       by: 'Konrad Jacobs, Oberwolfach', lic: { en: 'CC BY-SA 2.0 de', de: 'CC BY-SA 2.0 de' }, src: C + 'Andrej_Nikolajewitsch_Kolmogorov.jpg' },
     'Bernoulli': { img: 'bernoulli.jpg', name: 'Jakob Bernoulli', life: '1655–1705',
-      en: { at: 'Born and died in Basel, professor of mathematics in Basel; travels to France, the Netherlands and England.', world: 'A coin p is a Bernoulli trial: true with probability p. In his Ars Conjectandi (1713) he proved that the share of true comes close to p.' },
-      de: { at: 'Geboren und gestorben in Basel, Professor der Mathematik in Basel; Reisen nach Frankreich, in die Niederlande und nach England.', world: 'Eine Münze coin p ist ein Bernoulli-Experiment: true mit Wahrscheinlichkeit p. In seiner Ars Conjectandi (1713) bewies er, dass der Anteil der true nahe an p kommt.' },
+      en: { at: 'Born and died in Basel, professor of mathematics in Basel; travels to France, the Netherlands and England.', world: 'Ber p is a Bernoulli trial: true with probability p. In his Ars Conjectandi (1713) he proved that the share of true comes close to p.' },
+      de: { at: 'Geboren und gestorben in Basel, Professor der Mathematik in Basel; Reisen nach Frankreich, in die Niederlande und nach England.', world: 'Ber p ist ein Bernoulli-Versuch: true mit Wahrscheinlichkeit p. In seiner Ars Conjectandi (1713) bewies er, dass der Anteil der true nahe an p kommt.' },
       by: 'Niklaus Bernoulli, 1687', lic: PD, src: C + 'Jakob_Bernoulli.jpg' },
     'Multi-Stage-Experiments': { img: 'de-moivre.jpg', name: 'Abraham de Moivre', life: '1667–1754',
       en: { at: 'Born in Vitry-le-François in Champagne; as a Huguenot he fled to London in 1688, where he died.', world: 'In The Doctrine of Chances (1718) he multiplied along the stages: the chance of the second event given the first. That is the do-block of this world.' },
@@ -2802,8 +2805,8 @@
       de: { at: 'Geboren in Clermont in der Auvergne, lebte in Rouen und Paris, gestorben in Paris.', world: 'Sein Traité du triangle arithmétique (1654) ist das Dreieck dieser Welt, und mit Fermat begründete er im selben Jahr die Wahrscheinlichkeitsrechnung.' },
       by: 'after François Quesnel', lic: PD, src: C + 'Blaise_Pascal_Versailles.JPG' },
     'Thinning': { img: 'poisson.jpg', sig: 'poisson-signature.png', sigSrc: C + 'Signature_Siméon_Denis_Poisson.svg', name: 'Siméon Denis Poisson', life: '1781–1840',
-      en: { at: 'Born in Pithiviers, student and professor at the École polytechnique in Paris, died in Sceaux near Paris.', world: 'The distribution of rare events bears his name, the limit of binomials with small p. It too stays what it is when thinned, like the coin, the geometric and the binomial here.' },
-      de: { at: 'Geboren in Pithiviers, Student und Professor an der École polytechnique in Paris, gestorben in Sceaux bei Paris.', world: 'Die Verteilung seltener Ereignisse trägt seinen Namen, die Grenze von Binomialverteilungen mit kleinem p. Auch sie bleibt beim Ausdünnen, was sie ist, wie hier Münze, geometrische und binomiale.' },
+      en: { at: 'Born in Pithiviers, student and professor at the École polytechnique in Paris, died in Sceaux near Paris.', world: 'The distribution of rare events bears his name, the limit of binomials with small p. It too stays what it is when thinned, like the Bernoulli, the geometric and the binomial distribution here.' },
+      de: { at: 'Geboren in Pithiviers, Student und Professor an der École polytechnique in Paris, gestorben in Sceaux bei Paris.', world: 'Die Verteilung seltener Ereignisse trägt seinen Namen, die Grenze von Binomialverteilungen mit kleinem p. Auch sie bleibt beim Ausdünnen, was sie ist, wie hier Bernoulli-, geometrische und Binomialverteilung.' },
       by: 'F.-S. Delpech after N. E. Maurin', lic: PD, src: C + 'Simeon_Poisson_(cropped).jpg' },
     'Uniform': { img: 'laplace.jpg', sig: 'laplace-signature.png', sigSrc: C + 'Pierre-Simon_Laplace_signature.svg', name: 'Pierre-Simon Laplace', life: '1749–1827',
       en: { at: 'Born in Beaumont-en-Auge in Normandy, studied in Caen, worked in Paris, died there.', world: 'Favourable over possible cases, when all are equally likely: his classical probability. A die with equal chances is a Laplace experiment, unif n here.' },
@@ -3077,8 +3080,8 @@
     { name: 'prob_bool', kind: 'lemma', measure: true, sig: 'prob_bool P : IsProbabilityMeasure P ↔ P {true} + P {false} = 1', en: 'Proved by you in DiscreteMeasure: P on Bool is a distribution when its two masses add up to one.', de: 'Von dir bewiesen in „DiscreteMeasure“: P auf Bool ist eine Verteilung, wenn seine beiden Massen zusammen eins ergeben.' },
     { name: 'prob_dirac', kind: 'lemma', sig: 'prob_dirac b : IsProbabilityMeasure (dirac b)', en: 'Proved by you in DiscreteMeasure: a point mass is a distribution.', de: 'Von dir bewiesen in „DiscreteMeasure“: Eine Punktmasse ist eine Verteilung.' },
     { name: 'prob_map', kind: 'lemma', measure: true, sig: 'prob_map f P [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)', en: 'Proved by you in DiscreteMeasure: a move of a distribution is a distribution.', de: 'Von dir bewiesen in „DiscreteMeasure“: Ein Zug einer Verteilung ist eine Verteilung.' },
-    { name: 'prob_Ber', kind: 'lemma', sig: 'prob_Ber p : IsProbabilityMeasure (Ber p)', en: 'Proved by you in Coins: a coin is a distribution.', de: 'Von dir bewiesen in „Münzen“: Eine Münze ist eine Verteilung.' },
-    { name: 'prob_bind', kind: 'lemma', sig: 'prob_bind P f [IsProbabilityMeasure P] [IsProbabilityMeasure (f true)] [IsProbabilityMeasure (f false)] : IsProbabilityMeasure (do_rand let x ← P; f x)', en: 'Proved by you in Coins: two draws of distributions in a row give a distribution.', de: 'Von dir bewiesen in „Münzen“: Zwei Züge von Verteilungen nacheinander ergeben eine Verteilung.' },
+    { name: 'prob_Ber', kind: 'lemma', sig: 'prob_Ber p : IsProbabilityMeasure (Ber p)', en: 'Proved by you in Bernoulli: Ber p is a distribution.', de: 'Von dir bewiesen in „Bernoulli“: Ber p ist eine Verteilung.' },
+    { name: 'prob_bind', kind: 'lemma', sig: 'prob_bind P f [IsProbabilityMeasure P] [IsProbabilityMeasure (f true)] [IsProbabilityMeasure (f false)] : IsProbabilityMeasure (do_rand let x ← P; f x)', en: 'Proved by you in Bernoulli: two draws of distributions in a row give a distribution.', de: 'Von dir bewiesen in „Bernoulli“: Zwei Züge von Verteilungen nacheinander ergeben eine Verteilung.' },
     { name: 'mass_total', kind: 'lemma', measure: true, sig: 'mass_total P [IsProbabilityMeasure P] : P {true} + P {false} = 1', en: 'Proved by you in DiscreteMeasure: a distribution on Bool has total mass one.', de: 'Von dir bewiesen in „DiscreteMeasure“: Eine Verteilung auf Bool hat die Gesamtmasse eins.' },
     { name: 'le_self_add', kind: 'rule', sig: 'le_self_add : a ≤ a + c', en: 'A sum of masses is at least its first summand.', de: 'Eine Summe von Massen ist mindestens ihr erster Summand.' },
     { name: 'mass_le_one', kind: 'lemma', measure: true, sig: 'mass_le_one P [IsProbabilityMeasure P] b : P {b} ≤ 1', en: 'Proved by you in DiscreteMeasure: a mass of a distribution is at most one.', de: 'Von dir bewiesen in „DiscreteMeasure“: Eine Masse einer Verteilung ist höchstens eins.' },
@@ -3091,7 +3094,7 @@
     { name: 'top_add', kind: 'rule', sig: '∞ + a = ∞', en: '∞ swallows what is added to it.', de: '∞ verschluckt, was dazukommt.' },
     { name: 'ENNReal.add_sub_cancel_left', kind: 'rule', sig: 'ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b', en: 'Adding a and taking it away again: for a finite a.', de: 'a dazu und wieder weg: für ein endliches a.' },
     { name: 'bind_apply', kind: 'rule', sig: '(do_rand let a ← P; f a) {b} = ∑ a, P {a} * f a b', en: 'The definition of a bind: the mass at b is the sum over the first steps a of the mass of a times the mass of f a at b.', de: 'Die Definition eines bind: Die Masse bei b ist die Summe über die ersten Schritte a von der Masse von a mal der Masse von f a bei b.' },
-    { name: 'bind_true', kind: 'lemma', sig: '(do_rand let x ← P; f x) {true} = P {true} * f true true + P {false} * f false true', en: 'Proved by you in Coins: the mass of a bind at true, the way through true (mass P true, then f true) and the way through false.', de: 'Von dir bewiesen in „Münzen“: die Masse eines bind bei true, der Weg über true (Masse P true, dann f true) und der Weg über false.' },
+    { name: 'bind_true', kind: 'lemma', sig: '(do_rand let x ← P; f x) {true} = P {true} * f true true + P {false} * f false true', en: 'Proved by you in Bernoulli: the mass of a bind at true, the way through true (mass P true, then f true) and the way through false.', de: 'Von dir bewiesen in „Bernoulli“: die Masse eines bind bei true, der Weg über true (Masse P true, dann f true) und der Weg über false.' },
     { name: 'mul_one', kind: 'rule', sig: 'a * 1 = a', en: 'Times one.', de: 'Mal eins.' },
     { name: 'mul_zero', kind: 'rule', sig: 'a * 0 = 0', en: 'Times zero.', de: 'Mal null.' },
     { name: 'add_comm', kind: 'rule', sig: 'a + b = b + a', en: 'The order of a sum does not matter.', de: 'Die Reihenfolge einer Summe ist egal.' },
@@ -3099,8 +3102,8 @@
     { name: 'bool_ext', kind: 'lemma', sig: 'bool_ext P Q [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {true}) : P = Q', en: 'Proved by you in DiscreteMeasure: two distributions on Bool (total mass one, [Prob P]) are the same when they have the same mass at true. Not for any measure on Bool: there the mass at false is free.', de: 'Von dir bewiesen in „DiscreteMeasure“: Zwei Verteilungen auf Bool (Gesamtmasse eins, [Prob P]) sind gleich, wenn sie bei true dieselbe Masse haben. Nicht für irgendein Maß auf Bool: Dort ist die Masse bei false frei.' },
     { name: 'Ber_apply_true', kind: 'rule', sig: 'Ber_apply_true p : Ber p {true} = ENNReal.ofReal p', en: 'Given, from Mathlib: the mass of Ber p at true. ENNReal.ofReal p is the mass ↑p.', de: 'Gegeben, aus Mathlib: die Masse von Ber p bei true. ENNReal.ofReal p ist die Masse ↑p.' },
     { name: 'Ber_apply_false', kind: 'rule', sig: 'Ber_apply_false p : Ber p {false} = ENNReal.ofReal (σ p)', en: 'Given, from Mathlib: the mass of Ber p at false.', de: 'Gegeben, aus Mathlib: die Masse von Ber p bei false.' },
-    { name: 'Ber_true', kind: 'lemma', sig: 'Ber p {true} = (↑p : ℝ≥0∞)', en: 'Proved by you in Coins: the mass of the coin at true.', de: 'Von dir bewiesen in „Münzen“: die Masse der Münze bei true.' },
-    { name: 'Ber_false', kind: 'lemma', sig: 'Ber p {false} = (↑(σ p) : ℝ≥0∞)', en: 'Proved by you in Coins: the mass of the coin at false.', de: 'Von dir bewiesen in „Münzen“: die Masse der Münze bei false.' },
+    { name: 'Ber_true', kind: 'lemma', sig: 'Ber p {true} = (↑p : ℝ≥0∞)', en: 'Proved by you in Bernoulli: the mass of Ber p at true.', de: 'Von dir bewiesen in „Bernoulli“: die Masse von Ber p bei true.' },
+    { name: 'Ber_false', kind: 'lemma', sig: 'Ber p {false} = (↑(σ p) : ℝ≥0∞)', en: 'Proved by you in Bernoulli: the mass of Ber p at false.', de: 'Von dir bewiesen in „Bernoulli“: die Masse von Ber p bei false.' },
     { name: 'map_true', kind: 'lemma', sig: '(P.map f) {true} = (bif f true then P {true} else 0) + (bif f false then P {false} else 0)', en: 'Proved by you in DiscreteMeasure: where the mass of a move goes; to true comes the mass of the points that f sends to true.', de: 'Von dir bewiesen in „DiscreteMeasure“: wohin die Masse eines Zuges geht; nach true kommt die Masse der Punkte, die f nach true schickt.' },
     { name: 'map_not_true', kind: 'lemma', sig: '(P.map not) {true} = P {false}', en: 'Proved by you in DiscreteMeasure: not brings the mass at false to true.', de: 'Von dir bewiesen in „DiscreteMeasure“: not bringt die Masse bei false nach true.' },
     { name: 'map_apply', kind: 'rule', sig: '(P.map f) {b} = ∑ a with f a = b, P {a}', en: 'The definition of a move: the mass at b is the sum of the masses of the points a with f a = b.', de: 'Die Definition eines Zuges: Die Masse bei b ist die Summe der Massen der Punkte a mit f a = b.' },
@@ -3120,14 +3123,14 @@
     { name: 'Bool.cond_self', kind: 'lemma', sig: '(bif c then a else a) = a', en: 'Proved by you in Bool: twice the same, whatever the condition.', de: 'Von dir bewiesen in „Bool“: zweimal dasselbe, egal welche Bedingung.' },
     { name: 'Bool.cond_false', kind: 'lemma', sig: '(bif false then a else b) = b', en: 'Proved by you in Bool: bif with false is the second.', de: 'Von dir bewiesen in „Bool“: bif mit false ist das Zweite.' },
     { name: 'zero_add', kind: 'rule', sig: '0 + a = a', en: 'Adding to zero.', de: 'Zu null addieren.' },
-    { name: 'Ber_not', kind: 'lemma', sig: '(Ber p).map not = Ber (σ p)', en: 'Proved by you: the boss of One Coin. Flipping a coin swaps the masses.', de: 'Von dir bewiesen: der Endgegner von „Eine Münze“. Umdrehen tauscht die Massen.' },
-    { name: 'Ber_total', kind: 'lemma', sig: 'Ber p {true} + Ber p {false} = 1', en: 'Proved by you in Coins: the total mass of a coin is one.', de: 'Von dir bewiesen in „Münzen“: Die Gesamtmasse einer Münze ist eins.' },
+    { name: 'Ber_not', kind: 'lemma', sig: '(Ber p).map not = Ber (σ p)', en: 'Proved by you: the boss of One Coin. Flipping a trial swaps the masses.', de: 'Von dir bewiesen: der Endgegner von „Eine Münze“. Umdrehen tauscht die Massen.' },
+    { name: 'Ber_total', kind: 'lemma', sig: 'Ber p {true} + Ber p {false} = 1', en: 'Proved by you in Bernoulli: the total mass of Ber p is one.', de: 'Von dir bewiesen in „Bernoulli“: Die Gesamtmasse von Ber p ist eins.' },
     { name: 'dirac_apply', kind: 'rule', sig: '(dirac a) {b} = bif a == b then 1 else 0', en: 'The definition of a point mass: one at its point, zero elsewhere.', de: 'Die Definition einer Punktmasse: eins an ihrem Punkt, null sonst.' },
     { name: 'ne_top_of_le_one', kind: 'lemma', sig: 'ne_top_of_le_one a (h : a ≤ 1) : a ≠ ∞', en: 'Proved by you in ℝ≥0∞: what is at most one is finite.', de: 'Von dir bewiesen in „ℝ≥0∞“: Was höchstens eins ist, ist endlich.' },
-    { name: 'add_symm_eq_one', kind: 'lemma', sig: 'add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1', en: 'Proved by you in [0, 1]: σ p is the rest of p to one, so the two masses of the coin add up to one.', de: 'Von dir bewiesen in „[0, 1]“: σ p ist der Rest von p bis eins, also ergeben die zwei Massen der Münze zusammen eins.' },
-    { name: 'eq_Ber', kind: 'lemma', sig: 'eq_Ber P [IsProbabilityMeasure P] p (h : P {true} = p) : P = Ber p', en: 'Proved by you in Coins: a distribution on Bool with mass p at true is the coin p.', de: 'Von dir bewiesen in „Münzen“: Eine Verteilung auf Bool mit Masse p bei true ist die Münze p.' },
+    { name: 'add_symm_eq_one', kind: 'lemma', sig: 'add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1', en: 'Proved by you in [0, 1]: σ p is the rest of p to one, so the two masses of Ber p add up to one.', de: 'Von dir bewiesen in „[0, 1]“: σ p ist der Rest von p bis eins, also ergeben die zwei Massen von Ber p zusammen eins.' },
+    { name: 'eq_Ber', kind: 'lemma', sig: 'eq_Ber P [IsProbabilityMeasure P] p (h : P {true} = p) : P = Ber p', en: 'Proved by you in Bernoulli: a distribution on Bool with mass p at true is Ber p.', de: 'Von dir bewiesen in „Bernoulli“: Eine Verteilung auf Bool mit Masse p bei true ist Ber p.' },
     { name: 'mass_one', kind: 'rule', sig: '(↑(1 : I) : ℝ≥0∞) = 1', en: 'The number 1, as a mass.', de: 'Die Zahl 1, als Masse.' },
-    { name: 'Ber_one', kind: 'lemma', sig: 'Ber 1 = dirac true', en: 'Proved by you in Coins: a coin with chance 1 is surely true.', de: 'Von dir bewiesen in „Münzen“: Eine Münze mit Chance 1 ist sicher true.' },
+    { name: 'Ber_one', kind: 'lemma', sig: 'Ber 1 = dirac true', en: 'Proved by you in Bernoulli: Ber 1 is surely true.', de: 'Von dir bewiesen in „Bernoulli“: Ber 1 ist sicher true.' },
     { name: 'dirac_true', kind: 'lemma', sig: '(dirac b) {true} = bif b then 1 else 0', en: 'Proved by you in DiscreteMeasure: the mass of a point mass at true.', de: 'Von dir bewiesen in „DiscreteMeasure“: die Masse einer Punktmasse bei true.' },
     { name: 'dirac_false', kind: 'lemma', sig: '(dirac b) {false} = bif b then 0 else 1', en: 'Proved by you in DiscreteMeasure: the mass of a point mass at false.', de: 'Von dir bewiesen in „DiscreteMeasure“: die Masse einer Punktmasse bei false.' },
     { name: 'map_dirac', kind: 'lemma', sig: '(dirac a).map f = dirac (f a)', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: a move on a point mass moves the point.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Ein Zug auf einer Punktmasse verschiebt den Punkt.' },
@@ -3135,14 +3138,14 @@
     { name: 'Bool.false_beq', kind: 'lemma', sig: '(false == b) = !b', en: 'Proved by you in Bool: testing false against b gives !b.', de: 'Von dir bewiesen in „Bool“: Der Test von false gegen b gibt !b.' },
     { name: 'map_map', kind: 'lemma', sig: '(P.map f).map g = P.map (fun x => g (f x))', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
     { name: 'cond_add_cond', kind: 'lemma', sig: '(bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0', en: 'Proved by you in DiscreteMeasure: two masses behind one test.', de: 'Von dir bewiesen in „DiscreteMeasure“: zwei Massen hinter einem Test.' },
-    { name: 'Ber_and', kind: 'lemma', sig: '(do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)', en: 'Proved by you in Coins: independence, both true with probability p · q.', de: 'Von dir bewiesen in „Münzen“: Unabhängigkeit, beide true mit Wahrscheinlichkeit p · q.' },
+    { name: 'Ber_and', kind: 'lemma', sig: '(do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)', en: 'Proved by you in Bernoulli: independence, both true with probability p · q.', de: 'Von dir bewiesen in „Bernoulli“: Unabhängigkeit, beide true mit Wahrscheinlichkeit p · q.' },
     { name: 'bind_map', kind: 'lemma', sig: '(do_rand let x ← P.map f; g x) = (do_rand let x ← P; g (f x))', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
     { name: 'add_add_add_comm', kind: 'rule', sig: 'a + b + (c + d) = a + c + (b + d)', en: 'Two sums of two, regrouped.', de: 'Zwei Summen aus zwei, umgruppiert.' },
     { name: 'add_mul', kind: 'rule', sig: '(a + b) * c = a * c + b * c', en: 'Multiplying out a sum.', de: 'Eine Summe ausmultiplizieren.' },
     { name: 'mul_add', kind: 'rule', sig: 'a * (b + c) = a * b + a * c', en: 'Multiplying out, from the left.', de: 'Ausmultiplizieren, von links.' },
     { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + (↑p : ℝ≥0∞) = 1) : a = ↑(σ p)', en: 'Proved by you in [0, 1]: what is left to one.', de: 'Von dir bewiesen in „[0, 1]“: was zu eins fehlt.' },
     { name: 'map_bind', kind: 'lemma', sig: '(do_rand let x ← P; g x).map f = (do_rand let x ← P; (g x).map f)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: A move after a do block goes into it.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do-Block wandert in ihn hinein.' },
-    { name: 'Ber_unused', kind: 'lemma', sig: '(do_rand let _ ← Ber p; Q) = Q', en: 'Proved by you in Multi-Stage Experiments: A coin whose result is not used changes nothing.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Eine Münze, deren Ergebnis nicht benutzt wird, ändert nichts.' },
+    { name: 'Ber_unused', kind: 'lemma', sig: '(do_rand let _ ← Ber p; Q) = Q', en: 'Proved by you in Multi-Stage Experiments: A trial whose result is not used changes nothing.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Ein Versuch, dessen Ergebnis nicht benutzt wird, ändert nichts.' },
     { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = dirac 0', en: 'Proved by you in Counting: no throw, surely 0.', de: 'Von dir bewiesen in „Zählen“: kein Wurf, sicher 0.' },
     { name: 'binom_succ', kind: 'lemma', sig: 'binom p (n + 1) = do_rand let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)', en: 'Proved by you in Counting: one throw more.', de: 'Von dir bewiesen in „Zählen“: ein Wurf mehr.' },
     { name: 'bind_bind', kind: 'lemma', sig: '(do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; g y)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a do block in a do block is one do block.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein do-Block in einem do-Block ist ein do-Block.' },
@@ -3151,9 +3154,9 @@
     { name: 'add_zero', kind: 'lemma', sig: 'a + 0 = a', en: 'Proved by you in DiscreteMeasure: adding zero.', de: 'Von dir bewiesen in „DiscreteMeasure“: Null addieren.' },
     { name: 'add_assoc', kind: 'rule', sig: 'a + b + c = a + (b + c)', en: 'Brackets in sums.', de: 'Klammern in Summen.' },
     { name: 'bind_dirac_eq_map', kind: 'lemma', sig: '(do_rand let x ← P; dirac (f x)) = P.map f',
-      en: 'Proved by you in Coins, for Bool; it holds for every type: a move as a do block.', de: 'Von dir bewiesen in „Münzen“, für Bool; es gilt für jeden Typ: ein Zug als do-Block.' },
+      en: 'Proved by you in Bernoulli, for Bool; it holds for every type: a move as a do block.', de: 'Von dir bewiesen in „Bernoulli“, für Bool; es gilt für jeden Typ: ein Zug als do-Block.' },
     { name: 'bind_dirac', kind: 'rule', sig: '(do_rand let x ← P; dirac x) = P', en: 'Draw and give back: that is P itself.', de: 'Ziehen und zurückgeben: Das ist P selbst.' },
-    { name: "binom_succ'", kind: 'lemma', sig: "(do let X ← binom p n; let Y ← coin p; pure (X + Y.toNat)) = binom p (n + 1)", en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
+    { name: "binom_succ'", kind: 'lemma', sig: "(do let X ← binom p n; let Y ← trial p; pure (X + Y.toNat)) = binom p (n + 1)", en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
     // the first world only
     { name: 'Bool.and_self', kind: 'lemma', sig: '(x && x) = x', en: 'Proved by you in Bool: x and x is x.', de: 'Von dir bewiesen in „Bool“: x und x ist x.' },
     { name: 'Bool.not_not', kind: 'lemma', sig: '(!(!b)) = b', en: 'Proved by you in Bool: flipped twice is not flipped.', de: 'Von dir bewiesen in „Bool“: Zweimal umgedreht ist nicht umgedreht.' },
@@ -3164,7 +3167,7 @@
     { name: 'ring', kind: 'tactic', insert: 'ring', sig: 'ring', en: 'Proves an equation that holds by computing with + and * alone (commutative, associative, distributive, powers), whatever the letters are.', de: 'Beweist eine Gleichung, die allein durch Rechnen mit + und * gilt (kommutativ, assoziativ, distributiv, Potenzen), was auch immer die Buchstaben sind.' },
     { name: 'mass_zero', kind: 'rule', sig: '(↑(0 : I) : ℝ≥0∞) = 0', en: 'The number 0, as a mass.', de: 'Die Zahl 0, als Masse.' },
     { name: 'mass_mul', kind: 'rule', sig: '(↑(p * q) : ℝ≥0∞) = ↑p * ↑q', en: 'A product of numbers in [0, 1], as a mass.', de: 'Ein Produkt von Zahlen in [0, 1], als Masse.' },
-    { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_rand let b ← Ber p; f b) {x} = (↑p : ℝ≥0∞) * f true x + ↑(σ p) * f false x', en: 'Proved by you in Binomial: a draw that starts with a coin, at any point, through true and through false.', de: 'Von dir bewiesen in „Binomial“: ein Ziehen, das mit einer Münze beginnt, an jedem Punkt, über true und über false.' },
+    { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_rand let b ← Ber p; f b) {x} = (↑p : ℝ≥0∞) * f true x + ↑(σ p) * f false x', en: 'Proved by you in Binomial: a draw that starts with Ber p, at any point, through true and through false.', de: 'Von dir bewiesen in „Binomial“: ein Ziehen, das mit Ber p beginnt, an jedem Punkt, über true und über false.' },
     { name: 'beq_self_eq_true', kind: 'lemma', sig: '(a == a) = true', en: 'Proved by you in Bool: a point tested against itself (on Bool; it holds for every type with ==).', de: 'Von dir bewiesen in „Bool“: ein Punkt, mit sich selbst verglichen (auf Bool; es gilt für jeden Typ mit ==).' },
     { name: 'dirac_self', kind: 'lemma', sig: '(dirac a) {a} = 1', en: 'Proved by you in Binomial: a point mass at its point.', de: 'Von dir bewiesen in „Binomial“: eine Punktmasse an ihrem Punkt.' },
     { name: 'dirac_zero_succ', kind: 'rule', sig: '(dirac 0) {k + 1} = 0', en: 'The point mass at 0 has nothing at k + 1.', de: 'Die Punktmasse bei 0 hat bei k + 1 nichts.' },
@@ -3175,8 +3178,8 @@
     { name: 'pow_zero', kind: 'rule', sig: 'a ^ 0 = 1', en: 'The zeroth power.', de: 'Die nullte Potenz.' },
     { name: 'pow_succ', kind: 'rule', sig: 'a ^ (n + 1) = a ^ n * a', en: 'One factor more, at the end.', de: 'Ein Faktor mehr, am Ende.' },
     { name: 'mul_comm', kind: 'rule', sig: 'a * b = b * a', en: 'Turning a product round.', de: 'Ein Produkt umdrehen.' },
-    { name: 'one_mul', kind: 'lemma', sig: '1 * a = a', en: 'Proved by you in Coins: one times.', de: 'Von dir bewiesen in „Münzen“: Eins mal.' },
-    { name: 'zero_mul', kind: 'lemma', sig: '0 * a = 0', en: 'Proved by you in Coins: zero times.', de: 'Von dir bewiesen in „Münzen“: Null mal.' },
+    { name: 'one_mul', kind: 'lemma', sig: '1 * a = a', en: 'Proved by you in Bernoulli: one times.', de: 'Von dir bewiesen in „Bernoulli“: Eins mal.' },
+    { name: 'zero_mul', kind: 'lemma', sig: '0 * a = 0', en: 'Proved by you in Bernoulli: zero times.', de: 'Von dir bewiesen in „Bernoulli“: Null mal.' },
     { name: 'add_right_comm', kind: 'rule', sig: 'a + b + c = a + c + b', en: 'The last two summands swapped.', de: 'Die letzten beiden Summanden getauscht.' },
     { name: 'Nat.choose_self', kind: 'rule', sig: 'n.choose n = 1', en: 'All of n: one way.', de: 'Alle aus n: eine Möglichkeit.' },
     { name: 'Nat.choose_zero_right', kind: 'rule', sig: 'n.choose 0 = 1', en: 'None of n: one way.', de: 'Keins aus n: eine Möglichkeit.' },
@@ -3194,11 +3197,11 @@
     { name: 'List.length_cons', kind: 'rule', sig: '(y :: l).length = l.length + 1', en: 'One entry in front: one longer.', de: 'Ein Eintrag vorne: eins länger.' },
     { name: 'mass_cons', kind: 'lemma', sig: 'Ber p {y} * ((↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false', en: 'Proved by you in Sequences: one more in front, one more factor.', de: 'Von dir bewiesen in „Folgen“: einer mehr vorne, ein Faktor mehr.' },
     { name: 'seq_mass', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Sequences: the mass of a list.', de: 'Von dir bewiesen in „Folgen“: die Masse einer Liste.' },
-    { name: 'binom_eq_count', kind: 'lemma', sig: 'binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Sequences: binom counts the true in n coins.', de: 'Von dir bewiesen in „Folgen“: binom zählt die true in n Münzen.' },
+    { name: 'binom_eq_count', kind: 'lemma', sig: 'binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Sequences: binom counts the true in n trials.', de: 'Von dir bewiesen in „Folgen“: binom zählt die true in n Versuchen.' },
     { name: 'frac_zero', kind: 'rule', sig: 'frac 0 b = 0', en: 'No white ball: chance 0.', de: 'Keine weiße Kugel: Chance 0.' },
     { name: 'frac_white', kind: 'rule', sig: 'frac (w + 1) 0 = 1', en: 'Only white balls: chance 1.', de: 'Nur weiße Kugeln: Chance 1.' },
-    { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'A coin with chance 0 is surely false.', de: 'Eine Münze mit Chance 0 ist sicher false.' },
-    { name: 'binom_never', kind: 'lemma', sig: 'binom 0 n = dirac 0', en: 'Proved by you in Counting: a coin that never shows true is never counted.', de: 'Von dir bewiesen in „Zählen“: Eine Münze, die nie true zeigt, wird nie gezählt.' },
+    { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'Ber 0 is surely false.', de: 'Ber 0 ist sicher false.' },
+    { name: 'binom_never', kind: 'lemma', sig: 'binom 0 n = dirac 0', en: 'Proved by you in Counting: Ber 0 never gives true and is never counted.', de: 'Von dir bewiesen in „Zählen“: Ber 0 ergibt nie true und wird nie gezählt.' },
     { name: 'Nat.add_sub_cancel', kind: 'rule', sig: 'n + m - m = n', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
     { name: 'hyper_zero', kind: 'lemma', sig: 'hyper w b 0 = dirac 0', en: 'Proved by you in Hypergeometric: no draw.', de: 'Von dir bewiesen in „Hypergeometrisch“: kein Zug.' },
     { name: 'hyper_succ', kind: 'lemma', sig: 'hyper w b (n + 1) = do_rand let X ← Ber (frac w b); bif X then (1 + hyper (w - 1) b n) else hyper w (b - 1) n', en: 'Proved by you in Hypergeometric: one ball after the other.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel nach der anderen.' },
@@ -3212,7 +3215,7 @@
     { name: 'Bool.and_not_self', kind: 'lemma', sig: '(x && !x) = false', en: 'Proved by you in Bool: x and not x is never true.', de: 'Von dir bewiesen in „Bool“: x und nicht x ist nie true.' },
     { name: 'Bool.or_not_self', kind: 'lemma', sig: '(x || !x) = true', en: 'Proved by you in Bool: x or not x is always true.', de: 'Von dir bewiesen in „Bool“: x oder nicht x ist immer true.' },
     { name: 'binom_add', kind: 'lemma', sig: '(do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)', en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
-    { name: 'Ber_bind_binom', kind: 'lemma', sig: '(do_rand let C ← Ber p; binom q C.toNat) = (do_rand let B ← Ber (p * q); dirac B.toNat)', en: 'Proved by you in Thinning: a coin p, then as many coins q as it shows.', de: 'Von dir bewiesen in „Ausdünnen“: eine Münze p, dann so viele Münzen q, wie sie zeigt.' },
+    { name: 'Ber_bind_binom', kind: 'lemma', sig: '(do_rand let C ← Ber p; binom q C.toNat) = (do_rand let B ← Ber (p * q); dirac B.toNat)', en: 'Proved by you in Thinning: Ber p, then as many trials Ber q as it gives.', de: 'Von dir bewiesen in „Ausdünnen“: Ber p, dann so viele Versuche Ber q, wie es ergibt.' },
     { name: "Ber_bind_binom'", kind: 'lemma', sig: '(do_rand let C ← Ber p; let U ← binom q C.toNat; f U) = (do_rand let B ← Ber (p * q); f B.toNat)', en: 'Proved by you in Thinning: the same, with something after it.', de: 'Von dir bewiesen in „Ausdünnen“: dasselbe, mit etwas danach.' },
     { name: 'binom_thin', kind: 'lemma', sig: '(do_rand let X ← binom p n; binom q X) = binom (p * q) n', en: 'Proved by you in Thinning: thinning a binomial.', de: 'Von dir bewiesen in „Ausdünnen“: eine Binomialverteilung ausdünnen.' },
     { name: 'binom_symm', kind: 'lemma', sig: 'binom (σ p) (k + m) {m} = binom p (k + m) {k}', en: 'Proved by you in Binomial: true and false swapped.', de: 'Von dir bewiesen in „Binomial“: true und false getauscht.' },
@@ -3286,10 +3289,10 @@
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
     { name: 'ENNReal.ofReal_zero', kind: 'rule', sig: 'ENNReal.ofReal 0 = 0', en: 'The real number 0, as a mass.', de: 'Die reelle Zahl 0, als Masse.' },
     { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
-    { name: 'Ber_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p', en: 'Proved by you in Multi-Stage Experiments: a coin that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: eine Münze, die bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
+    { name: 'Ber_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p', en: 'Proved by you in Multi-Stage Experiments: a trial that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: ein Versuch, der bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
     { name: 'majority_count', kind: 'lemma', sig: 'decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)', en: 'Proved by you in Counting: the majority of three, counted, is the majority with && and ||.', de: 'Von dir bewiesen in „Zählen“: Die Mehrheit von dreien, gezählt, ist die Mehrheit mit && und ||.' },
     { name: 'balance_of_real', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → ↑(σ p) * ↑r = ↑p * ↑(σ q)', en: 'Proved by you in Hypergeometric: a balance in ℝ is a balance of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Ein Gleichgewicht in ℝ ist eines der Massen.' },
-    { name: 'Ber_thin', kind: 'lemma', sig: '(do_rand let x ← Ber p; bif x then Ber q else dirac false) = Ber (p * q)', en: 'Proved by you in Thinning: a coin p, kept with probability q.', de: 'Von dir bewiesen in „Ausdünnen“: eine Münze p, behalten mit Wahrscheinlichkeit q.' },
+    { name: 'Ber_thin', kind: 'lemma', sig: '(do_rand let x ← Ber p; bif x then Ber q else dirac false) = Ber (p * q)', en: 'Proved by you in Thinning: Ber p, kept with probability q.', de: 'Von dir bewiesen in „Ausdünnen“: Ber p, behalten mit Wahrscheinlichkeit q.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binom p n {0}', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', sig: 'binom p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binom p n {k} + ↑(σ p) * binom p n {k + 1}', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
     { name: 'binom_all_false', kind: 'lemma', sig: 'binom p n {0} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all false.', de: 'Von dir bewiesen in „Binomial“: alle false.' },
@@ -4344,7 +4347,7 @@
     'At {k}: P = {m}, the target has {t}.': 'Bei {k}: P = {m}, das Ziel hat {t}.', 'Lean disagrees.': 'Lean widerspricht.',
     'Lay down a building block.': 'Leg einen Baustein hin.', '1 chosen: now a function, Check, or Delete.': '1 ausgewählt: jetzt eine Funktion, Prüfen oder Löschen.',
     '{n} chosen: now a function, or Delete.': '{n} ausgewählt: jetzt eine Funktion, oder Löschen.',
-    'The coins of the level stay; nothing is built on this one yet.': 'Die Münzen des Levels bleiben; auf dieser ist noch nichts gebaut.', Delete: 'Löschen',
+    'The trials of the level stay; nothing is built on this one yet.': 'Die Versuche des Levels bleiben; auf diesem ist noch nichts gebaut.', Delete: 'Löschen',
     'Deletes the chosen lines, and what is built on them.': 'Löscht die ausgewählten Leitungen und was auf ihnen gebaut ist.',
     'Tap lines to choose them, then a function. Check compares one chosen line with the target.': 'Tippe Leitungen an, dann eine Funktion. Prüfen vergleicht eine ausgewählte Leitung mit dem Ziel.',
     'Not at the flag yet.': 'Noch nicht bei der Fahne.', '{n} points; the target has {m}.': '{n} Punkte; das Ziel hat {m}.',
@@ -4377,16 +4380,16 @@
     'level:id': ['Does nothing: the mass stays where it is.', 'Tut nichts: Die Masse bleibt, wo sie ist.'],
     'level:toNat': ['From sides to numbers: false becomes 0, true becomes 1.', 'Von Seiten zu Zahlen: false wird 0, true wird 1.'],
     'level:payoff': ['A bet: true becomes the gain, false the loss.', 'Eine Wette: true wird zum Gewinn, false zum Verlust.'],
-    'bool:not': ['Flips the coin: true becomes false, false becomes true.', 'Dreht die Münze um: true wird false, false wird true.'],
-    'bool:true': ['Lays the coin on true, wherever it lay.', 'Legt die Münze auf true, wo immer sie lag.'],
-    'bool:false': ['Lays the coin on false, wherever it lay.', 'Legt die Münze auf false, wo immer sie lag.'],
-    'src:coin': ['A new coin: true with probability p, independent of all the others.', 'Eine neue Münze: true mit Wahrscheinlichkeit p, unabhängig von allen anderen.'],
-    'src:binom': ['A new binomial distribution B(n, p): how many of n coins show true; independent of all the others.', 'Eine neue Binomialverteilung B(n, p): wie viele von n Münzen true zeigen; unabhängig von allen anderen.'],
+    'bool:not': ['Flips the trial: true becomes false, false becomes true.', 'Dreht den Versuch um: true wird false, false wird true.'],
+    'bool:true': ['Sets the trial to true, whatever it gave.', 'Setzt den Versuch auf true, was immer er ergab.'],
+    'bool:false': ['Sets the trial to false, whatever it gave.', 'Setzt den Versuch auf false, was immer er ergab.'],
+    'src:coin': ['A new trial: true with probability p, independent of all the others.', 'Ein neuer Bernoulli-Versuch: true mit Wahrscheinlichkeit p, unabhängig von allen anderen.'],
+    'src:binom': ['A new binomial distribution B(n, p): how many of n trials show true; independent of all the others.', 'Eine neue Binomialverteilung B(n, p): wie viele von n Versuchen true ergeben; unabhängig von allen anderen.'],
     'build:not': ['One line in: true where it shows false, and the other way round.', 'Eine Leitung hinein: true, wo sie false zeigt, und umgekehrt.'],
     'build:and': ['Two or more lines in: true when all of them show true.', 'Zwei oder mehr Leitungen hinein: true, wenn alle true zeigen.'],
     'build:or': ['Two or more lines in: true when at least one shows true.', 'Zwei oder mehr Leitungen hinein: true, wenn mindestens eine true zeigt.'],
     'build:xor': ['true when an odd number of the lines show true.', 'true, wenn eine ungerade Zahl der Leitungen true zeigt.'],
-    'build:toNat': ['From a coin to a number: false is 0, true is 1.', 'Von einer Münze zu einer Zahl: false ist 0, true ist 1.'],
+    'build:toNat': ['From a trial to a number: false is 0, true is 1.', 'Von einem Versuch zu einer Zahl: false ist 0, true ist 1.'],
     'build:count': ['Counts how many of its lines show true.', 'Zählt, wie viele seiner Leitungen true zeigen.'],
     'build:add': ['Adds the numbers of its lines.', 'Addiert die Zahlen seiner Leitungen.'],
     'build:pos': ['true when the number is at least 1.', 'true, wenn die Zahl mindestens 1 ist.'],
@@ -4396,7 +4399,7 @@
     'circuit:or': ['Two inputs: true when at least one is true.', 'Zwei Eingänge: true, wenn mindestens einer true ist.'],
     'circuit:xor': ['Two inputs: true when exactly one is true.', 'Zwei Eingänge: true, wenn genau einer true ist.'],
     'circuit:nand': ['Two inputs: true unless both are true.', 'Zwei Eingänge: true, außer wenn beide true sind.'],
-    'circuit:toNat': ['From a coin to a number: false is 0, true is 1. Numbers run on blue wires.', 'Von einer Münze zu einer Zahl: false ist 0, true ist 1. Zahlen laufen auf blauen Drähten.'],
+    'circuit:toNat': ['From a trial to a number: false is 0, true is 1. Numbers run on blue wires.', 'Von einem Versuch zu einer Zahl: false ist 0, true ist 1. Zahlen laufen auf blauen Drähten.'],
     'circuit:alwaysT': ['One input, and whatever it is: true. All the mass goes to true; the result is sure.', 'Ein Eingang, und was auch immer er ist: true. Die ganze Masse geht nach true; das Ergebnis ist sicher.'],
     'circuit:alwaysF': ['One input, and whatever it is: false. All the mass goes to false.', 'Ein Eingang, und was auch immer er ist: false. Die ganze Masse geht nach false.'],
     'circuit:bind': ['Two fields for maps Bool → Bool. The input on top chooses the field (T or F); the input on the right goes through the map in that field.', 'Zwei Felder für Abbildungen Bool → Bool. Der Eingang oben wählt das Feld (T oder F); der Eingang rechts geht durch die Abbildung in diesem Feld.'],

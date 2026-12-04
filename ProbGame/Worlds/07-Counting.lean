@@ -12,13 +12,13 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-Count the `true`: `Bool.toNat` turns them into numbers, and the number of `true` in $`n` throws is
-`binom p n`, built one throw after the other. In Lean:
+Count the `true`: `Bool.toNat` turns them into numbers, and the number of `true` in $`n` trials is
+`binom p n`, built one trial after the other. In Lean:
 :::
 
 :::de
-Zähl die `true`: `Bool.toNat` macht Zahlen aus ihnen, und die Anzahl der `true` in $`n` Würfen ist
-`binom p n`, Wurf für Wurf gebaut. In Lean:
+Zähl die `true`: `Bool.toNat` macht Zahlen aus ihnen, und die Anzahl der `true` in $`n` Versuchen ist
+`binom p n`, Versuch für Versuch gebaut. In Lean:
 :::
 
 ```
@@ -42,12 +42,12 @@ def binom (p : I) : ℕ → Measure ℕ
 :::
 
 :::proofen
-`Bool.toNat` counts `true` as $`1` and `false` as $`0`. Both sides move the same coin, with two maps
+`Bool.toNat` counts `true` as $`1` and `false` as $`0`. Both sides move the same trial, with two maps
 that agree: `congr`, as in *Multi-Stage Experiments*.
 :::
 
 :::proofde
-`Bool.toNat` zählt `true` als $`1` und `false` als $`0`. Beide Seiten bewegen dieselbe Münze, mit
+`Bool.toNat` zählt `true` als $`1` und `false` als $`0`. Beide Seiten bewegen denselben Versuch, mit
 zwei Abbildungen, die übereinstimmen: `congr`, wie in *Mehrstufige Experimente*.
 :::
 :::solution
@@ -77,11 +77,11 @@ decide
 :::
 
 :::proofen
-As in *Surely `false`* (of *Coins*) and *From sides to numbers*, now with a number.
+As in *Surely `false`* (of *Bernoulli*) and *From sides to numbers*, now with a number.
 :::
 
 :::proofde
-Wie in *Sicher `false`* (aus *Münzen*) und *Von Seiten zu Zahlen*, jetzt mit einer Zahl.
+Wie in *Sicher `false`* (aus *Bernoulli*) und *Von Seiten zu Zahlen*, jetzt mit einer Zahl.
 :::
 :::solution
 ```
@@ -94,7 +94,7 @@ rfl
 :::::leanonly (proof := "(p : I) : binom p 0 = dirac 0") (lemma := "binom_zero") (group := "chance.count") (uses := "rfl")
 ::::hint (anchor := "statement")
 :::en
-`binom p n`: the number of `true` in $`n` throws of `Ber p`. Lean defines it by recursion on $`n`:
+`binom p n`: the number of `true` in $`n` trials `Ber p`. Lean defines it by recursion on $`n`:
 
 ```
 def binom (p : I) : ℕ → Measure ℕ
@@ -107,7 +107,7 @@ def binom (p : I) : ℕ → Measure ℕ
 :::
 
 :::de
-`binom p n`: die Anzahl der `true` in $`n` Würfen von `Ber p`. Lean definiert sie durch Rekursion über $`n`:
+`binom p n`: die Anzahl der `true` in $`n` Versuchen `Ber p`. Lean definiert sie durch Rekursion über $`n`:
 
 ```
 def binom (p : I) : ℕ → Measure ℕ
@@ -121,11 +121,11 @@ def binom (p : I) : ℕ → Measure ℕ
 ::::
 
 :::en
-*No throw.*
+*No trial.*
 :::
 
 :::de
-*Kein Wurf.*
+*Kein Versuch.*
 :::
 
 :::solution
@@ -138,20 +138,20 @@ rfl
 :::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) = (do_rand let X ← Ber p; let Y ← binom p n; dirac ⟦X.toNat + Y ‖ X.toNat + Y, Y, X.toNat⟧)") (lemma := "binom_succ") (group := "chance.count") (uses := "rfl")
 ::::hint (anchor := "gap")
 :::en
-One coin `X`, the count `Y` of the other $`n`: what is the count of all $`n + 1`?
+One trial `X`, the count `Y` of the other $`n`: what is the count of all $`n + 1`?
 :::
 
 :::de
-Eine Münze `X`, die Anzahl `Y` der anderen $`n`: Was ist die Anzahl aller $`n + 1`?
+Ein Versuch `X`, die Anzahl `Y` der anderen $`n`: Was ist die Anzahl aller $`n + 1`?
 :::
 ::::
 
 :::en
-*One throw more.*
+*One trial more.*
 :::
 
 :::de
-*Ein Wurf mehr.*
+*Ein Versuch mehr.*
 :::
 
 :::solution
@@ -171,12 +171,12 @@ rfl
 :::
 
 :::proofen
-`binom p 2`, written out by its two rules, is a `do` block in a `do` block. Your laws `bind_bind`
+`binom p 2`, written out by its two rules, is a `do_rand` block in a `do_rand` block. Your laws `bind_bind`
 and `dirac_bind` from *Multi-Stage Experiments*, and `add_zero`, clean it up (under bound names: `simp_rw`).
 :::
 
 :::proofde
-`binom p 2`, mit seinen zwei Regeln ausgeschrieben, ist ein `do`-Block in einem `do`-Block. Deine
+`binom p 2`, mit seinen zwei Regeln ausgeschrieben, ist ein `do_rand`-Block in einem `do_rand`-Block. Deine
 Gesetze `bind_bind` und `dirac_bind` aus *Mehrstufige Experimente*, und `add_zero`, räumen ihn auf (unter
 gebundenen Namen: `simp_rw`).
 :::
@@ -212,23 +212,23 @@ simp [binom_succ, binom_zero, bind_bind]
 
 ::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "toNat, plus") (coins := "p p p") (target := "nat 0:(1-p)^3 1:3p(1-p)^2 2:3p^2(1-p) 3:p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac (x.toNat + y.toNat + z.toNat)) = binom p 3") (play := "a=toNat; b=toNat; c=toNat; d=plus; e=plus; x>a.0; y>b.0; z>c.0; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "binom_succ, binom_zero, bind_bind, dirac_bind, add_zero, add_assoc, bind_dirac, zero_add, add_comm, add_right_comm, rw, simp, simp_rw")
 :::en
-*Three times `Ber p`.* Count the `true`s among three coins. Throw $`n` coins and count how often `true`
+*Three times `Ber p`.* Count the `true`s among three trials. Draw $`n` trials and count how often `true`
 comes up: that is the *binomial distribution* $`B(n, p)`, with
 $`P(k) = \binom{n}{k} p^k (1 - p)^{n - k}`. Later in this world, $`B(2, p)` comes already built.
 :::
 
 :::de
-*Dreimal `Ber p`.* Zähle die `true` unter drei Münzen. Wirf $`n` Münzen und zähle, wie oft `true`
+*Dreimal `Ber p`.* Zähle die `true` unter drei Versuchen. Zieh $`n` Versuche und zähle, wie oft `true`
 kommt: Das ist die *Binomialverteilung* $`B(n, p)`, mit $`P(k) = \binom{n}{k} p^k (1 - p)^{n - k}`.
 Später in dieser Welt kommt $`B(2, p)` schon gebaut.
 :::
 
 :::proofen
-Three throws are `binom p 3`: as for two, now with `add_assoc` (from *ℝ≥0∞*) as well.
+Three trials are `binom p 3`: as for two, now with `add_assoc` (from *ℝ≥0∞*) as well.
 :::
 
 :::proofde
-Drei Würfe sind `binom p 3`: wie bei zweien, jetzt auch mit `add_assoc` (aus *ℝ≥0∞*).
+Drei Versuche sind `binom p 3`: wie bei zweien, jetzt auch mit `add_assoc` (aus *ℝ≥0∞*).
 :::
 :::solution
 ```
@@ -280,24 +280,24 @@ cases x <;> cases y <;> cases z <;> rfl
 
 ::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "and, or") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) = (binom p 3).map (fun n => decide (2 ≤ n))") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "binom_succ, binom_zero, map_bind, bind_bind, dirac_bind, map_dirac, add_zero, majority_count, bind_map, bind_dirac, zero_add, rw, simp_rw")
 :::en
-*The majority of three.* `true` when at least two of three coins show `true`. Each coin has to
-go into two functions.
+*The majority of three.* `true` when at least two of three trials give `true`. Each trial has
+to go into two functions.
 :::
 
 :::de
-*Die Mehrheit von dreien.* `true`, wenn mindestens zwei von drei Münzen `true` zeigen. Jede Münze
-muss in zwei Funktionen gehen.
+*Die Mehrheit von dreien.* `true`, wenn mindestens zwei von drei Versuchen `true` ergeben. Jeder
+Versuch muss in zwei Funktionen gehen.
 :::
 :::proofen
 The majority is a move on the number of `true`: at least two of three. The move at the end goes into
-the `do` block, with `map_bind` and `map_dirac` from *Multi-Stage Experiments*. Then both sides throw the same
-three coins and differ only in what they compute: `majority_count` from the level before.
+the `do_rand` block, with `map_bind` and `map_dirac` from *Multi-Stage Experiments*. Then both sides draw the same
+three trials and differ only in what they compute: `majority_count` from the level before.
 :::
 
 :::proofde
 Die Mehrheit ist ein Zug auf der Anzahl der `true`: mindestens zwei von dreien. Der Zug am Ende
-wandert in den `do`-Block, mit `map_bind` und `map_dirac` aus *Mehrstufige Experimente*. Dann werfen beide
-Seiten dieselben drei Münzen und unterscheiden sich nur darin, was sie rechnen: `majority_count` aus
+wandert in den `do_rand`-Block, mit `map_bind` und `map_dirac` aus *Mehrstufige Experimente*. Dann ziehen beide
+Seiten dieselben drei Versuche und unterscheiden sich nur darin, was sie rechnen: `majority_count` aus
 dem Level davor.
 :::
 :::solution
@@ -354,24 +354,24 @@ rfl
 
 ::::circuit (route := "count") (inputs := "x y z") (gates := "toNat, plus") (coins := "p p p") (target := "nat 0:(1-p)^3 1:3p(1-p)^2 2:3p^2(1-p) 3:p^3") (start := "a=toNat@120,160; b=toNat@240,160; c=plus@180,270; x>a.0; y>b.0; a>c.0; b>c.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n : ℕ) : (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)") (lemma := "binom_succ'") (play := "d=toNat; e=plus; z>d.0; c>e.0; d>e.1; e>out") (uses := "binom_zero, binom_succ, dirac_bind, zero_add, add_zero, bind_bind, add_assoc, bind_dirac, mul_zero, add_comm, add_right_comm, induction', rw, simp, simp_rw")
 :::en
-*A new building block.* $`B(2, p)` is already built: the two coins on the left, counted and added
-(it stays). Add one more coin `z`: one more throw, one more chance to count, and $`B(3, p)` comes out.
+*A new building block.* $`B(2, p)` is already built: the two trials on the left, counted and added
+(it stays). Add one more trial `z`: one more chance to count, and $`B(3, p)` comes out.
 :::
 
 :::de
-*Ein neuer Baustein.* $`B(2, p)` ist schon gebaut: die zwei Münzen links, gezählt und addiert (das
-bleibt). Nimm eine weitere Münze `z` dazu: ein Wurf mehr, eine Chance mehr zu zählen, und $`B(3, p)`
+*Ein neuer Baustein.* $`B(2, p)` ist schon gebaut: die zwei Versuche links, gezählt und addiert (das
+bleibt). Nimm einen weiteren Versuch `z` dazu: eine Chance mehr zu zählen, und $`B(3, p)`
 kommt heraus.
 :::
 
 :::proofen
-`binom_succ` throws the new coin first; here it comes last, for every `n`: induction, as in the
+`binom_succ` draws the new trial first; here it comes last, for every `n`: induction, as in the
 level before. Rules can be given their arguments: `binom_succ p n` is the rule for this `n` only.
 The lemma is called `binom_succ'`.
 :::
 
 :::proofde
-`binom_succ` wirft die neue Münze zuerst; hier kommt sie zuletzt, für jedes `n`: Induktion, wie im
+`binom_succ` zieht den neuen Versuch zuerst; hier kommt er zuletzt, für jedes `n`: Induktion, wie im
 Level davor. Regeln kann man ihre Argumente mitgeben: `binom_succ p n` ist die Regel nur für dieses
 `n`. Das Lemma heißt `binom_succ'`.
 :::

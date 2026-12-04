@@ -12,12 +12,12 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-$`n` throws as a list. Its mass depends only on how many `true` and `false` it has, and `binom p n`
+$`n` trials as a list. Its mass depends only on how many `true` and `false` it has, and `binom p n`
 counts the `true` in it. In Lean:
 :::
 
 :::de
-$`n` Würfe als Liste. Ihre Masse hängt nur davon ab, wie viele `true` und `false` sie hat, und
+$`n` Versuche als Liste. Ihre Masse hängt nur davon ab, wie viele `true` und `false` sie hat, und
 `binom p n` zählt die `true` darin. In Lean:
 :::
 
@@ -40,11 +40,11 @@ def iidSequence (n : ℕ) (P : Measure α) : Measure (List α) :=
 ::::
 
 :::en
-*One throw, as a list.*
+*One trial, as a list.*
 :::
 
 :::de
-*Ein Wurf, als Liste.*
+*Ein Versuch, als Liste.*
 :::
 
 :::solution
@@ -165,11 +165,11 @@ simp [List.length_nil, seq_zero_nil, List.count_nil, pow_zero]
 
 ::::leanonly (proof := "(p : I) (y : Bool) (l : List Bool) : Ber p {y} * (↑p ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false") (lemma := "mass_cons") (group := "chance.count") (uses := "count_true_cons, count_false_cons, Ber_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Ber_true, Bool.not_true, Ber_total, <;>, cases, ring, rw, simp")
 :::en
-*One more in front.* One more throw `y` in front of the list `l`: its mass `Ber p {y}` is one factor more, $`p` or $`1 - p`.
+*One more in front.* One more trial `y` in front of the list `l`: its mass `Ber p {y}` is one factor more, $`p` or $`1 - p`.
 :::
 
 :::de
-*Einer mehr vorne.* Ein Wurf `y` mehr vor der Liste `l`: Seine Masse `Ber p {y}` ist ein Faktor mehr, $`p` oder $`1 - p`.
+*Einer mehr vorne.* Ein Versuch `y` mehr vor der Liste `l`: Seine Masse `Ber p {y}` ist ein Faktor mehr, $`p` oder $`1 - p`.
 :::
 
 :::proofen
@@ -263,11 +263,11 @@ cases y <;> simp <;> ring
 
 ::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (group := "chance.count") (uses := "seq_zero, map_dirac, binom_zero, binom_succ, seq_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, bind_dirac, induction', rfl, rw, simp, simp_rw")
 :::en
-*Boss: binom counts.* `binom p n` was defined by recursion, one coin and then the rest. It is what one thinks: throw $`n` coins and count the `true`.
+*Boss: binom counts.* `binom p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
 :::
 
 :::de
-*Endgegner: binom zählt.* `binom p n` war durch Rekursion definiert, eine Münze und dann der Rest. Es ist, was man denkt: Wirf $`n` Münzen und zähl die `true`.
+*Endgegner: binom zählt.* `binom p n` war durch Rekursion definiert, ein Versuch und dann der Rest. Es ist, was man denkt: Zieh $`n` Versuche und zähl die `true`.
 :::
 :::solution
 ```
