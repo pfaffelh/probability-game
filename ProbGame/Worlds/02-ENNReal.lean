@@ -100,6 +100,16 @@ rw [zero_add]
 :::hint (anchor := "none")
 :::
 
+::::hint (anchor := "word:a + (b + c)")
+:::en
+For Lean, `a + b + c` is `(a + b) + c`.
+:::
+
+:::de
+Für Lean ist `a + b + c` dasselbe wie `(a + b) + c`.
+:::
+::::
+
 ::::hint (anchor := "back")
 :::en
 New: `←`. `rw [← h]` rewrites from right to left: it puts the left side of `h` where its right side
