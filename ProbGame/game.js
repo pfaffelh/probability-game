@@ -1008,6 +1008,25 @@
       localStorage.setItem('pg:moved:2026-12-04i', '1')
     }
   } catch {}
+  // (since 2026-12-04, after the one above: Discrete 15 introduces simp alone; numbers from 0: 14..17 -> 15..18)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-04j')) {
+      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Discrete\/:)(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || +m[2] < 14) continue
+        moved.push([m[1] + (+m[2] + 1) + m[3], localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (m && +m[1] >= 15) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
+      }
+      localStorage.setItem('pg:moved:2026-12-04j', '1')
+    }
+  } catch {}
   // (since 2026-12-04: Bool.cond_not is Bool 10, after Bool.cond_self; numbers from 0: 9..15 -> 10..16)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-04h')) {

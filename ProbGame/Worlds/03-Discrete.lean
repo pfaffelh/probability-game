@@ -498,7 +498,39 @@ rw [map_id]
 :::
 ::::
 
-:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [h : IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (new := "simp") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, add_zero, add_comm, mass_total, <;>, cases, exact, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) (b : Bool) : ((bif (b == b) then P {!(!true)} + P {false} * 0 else 1) + (bif !true then P {true} else P {false}) * 1) + dirac true {false} = P {true} + P {false}") (new := "simp") (uses := "beq_self_eq_true, Bool.cond_true, Bool.cond_false, Bool.not_not, Bool.not_true, mul_zero, add_zero, mul_one, dirac_false, rw, simp")
+::::hint (anchor := "item:simp")
+:::en
+`simp`: the simplifier, with all rules marked simp. `simp [h]` takes your rule `h` as well.
+:::
+
+:::de
+`simp`: der Simplifier, mit allen Regeln, die simp tragen. `simp [h]` nimmt deine Regel `h` dazu.
+:::
+::::
+
+:::en
+*The simplifier.*
+:::
+
+:::de
+*Der Simplifier.*
+:::
+:::solution
+```
+simp
+```
+:::
+:::solution
+```
+rw [beq_self_eq_true, Bool.cond_true, Bool.not_not, mul_zero, add_zero]
+rw [Bool.not_true, Bool.cond_false, mul_one]
+rw [dirac_false, Bool.cond_true, add_zero]
+```
+:::
+:::::
+
+:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [h : IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, add_zero, add_comm, mass_total, <;>, cases, exact, rw, simp, simp_rw")
 :::en
 *A move keeps the whole mass.* A move `P.map f` only carries the masses of `P` along. Is it a
 distribution again?
@@ -509,15 +541,6 @@ distribution again?
 wieder eine Verteilung?
 :::
 
-::::hint (anchor := "item:simp")
-:::en
-`simp`: the simplifier, with all rules marked simp. `simp [h]` takes your rule `h` as well.
-:::
-
-:::de
-`simp`: der Simplifier, mit allen Regeln, die simp tragen. `simp [h]` nimmt deine Regel `h` dazu.
-:::
-::::
 :::solution
 ```
 rw [prob_bool, map_true, map_bool]
