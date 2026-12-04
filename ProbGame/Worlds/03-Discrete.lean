@@ -536,6 +536,14 @@ exact mass_total P
 :::solution
 ```
 rw [prob_bool, map_bool, map_bool]
+cases f true <;> cases f false <;> simp [mass_total]
+rw [add_comm]
+exact mass_total P
+```
+:::
+:::solution
+```
+rw [prob_bool, map_bool, map_bool]
 cases f true <;> cases f false <;> simp [add_comm (P {false}), mass_total]
 ```
 :::

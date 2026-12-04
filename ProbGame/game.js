@@ -3977,10 +3977,11 @@
     fresh(...want) { const taken = new Set(this.vars().map(v => v.name)); return want.find(n => !taken.has(n)) ?? want[0] + '₁' }
     // a line put together by taps, into the input (it runs with Run or Enter, as a typed one):
     // after `t <;>` it goes on that line, else it takes the place of what is there
-    put(text) {
+    // (`base`: the line before the tap, `cases f true <;> `, kept over a choice in two steps)
+    put(text, base) {
       const v = (this.input?.value ?? '')
       this.choice = null
-      this.input.value = this.typed = /<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') + text : text
+      this.input.value = this.typed = (base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')) + text
       this.render(); this.input?.focus({ preventScroll: true })
       // (a tactic that closes the goal and needs nothing more, rfl, decide, ring: it runs right away)
       if (/^(rfl|decide|ring)$/.test(text)) this.run()
@@ -4062,10 +4063,12 @@
         if (/ $/.test(v)) return set(x => v + x)
         return set(x => t + ', ' + x)
       }
-      if (/^(apply|exact)$/.test(t)) return set(x => `${t} ${x}`)
-      if (/^(norm_num|simp)$/.test(t)) return this.put(`${t} [${n}]`)
+      // (after `t <;>`: the tactic that follows it counts, as at the start of a line)
+      const seg = t.replace(/^.*<;>\s*/, '')
+      if (/^(apply|exact)$/.test(seg)) return set(x => `${t} ${x}`)
+      if (/^(norm_num|simp)$/.test(seg)) return this.put(`${t} [${n}]`, '')
       if (/\[[^\]]*\S[^\]]*\]$/.test(t)) return set(x => t.replace(/\s*\]$/, `, ${x}]`))
-      if (/:=$/.test(t) || /^exists$/.test(t) || /^(apply|exact|have|exists)\b/.test(t)) return set(x => t + ' ' + x)
+      if (/:=$/.test(t) || /^exists$/.test(seg) || /^(apply|exact|have|exists)\b/.test(seg)) return set(x => t + ' ' + x)
       const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}`]]
         .filter(([k]) => { const i = INVENTORY.find(x => x.name === k); return i && this.available(i) })
       // (rw at an assumption of the goal, `rw [prob_bool] at h`: one way for each named assumption that
@@ -4089,10 +4092,14 @@
         const c = el('button', 'pg-chip pg-chip-choice', o.label); c.type = 'button'; c.title = o.text
         // (an option with a second choice: `f`, then `true` or `false`)
         c.addEventListener('click', () => {
-          if (o.next) { if (o.text) this.input.value = this.typed = o.text; this.choice = { from: this.choice.from, options: o.next }; this.render() }
+          if (o.next) {
+            const v = this.input?.value ?? '', base = this.choice.base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')
+            if (o.text) this.input.value = this.typed = base + o.text
+            this.choice = { from: this.choice.from, options: o.next, base }; this.render()
+          }
           // (in an open line, rw [← …: the input as it is, with the choice)
           else if (o.set) { this.choice = null; this.input.value = this.typed = o.text; this.render() }
-          else this.put(o.text)
+          else this.put(o.text, this.choice.base)
         })
         pop.append(c)
       }
