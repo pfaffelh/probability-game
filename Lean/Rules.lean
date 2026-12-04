@@ -153,11 +153,6 @@ namespace ProbGame
 @[coe] noncomputable def mass (p : I) : ENNReal := ENNReal.ofReal p
 noncomputable instance : CoeTC I ENNReal := ⟨mass⟩
 
-/-- A move keeps a probability measure one (on a discrete space every map is measurable). -/
-instance {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β]
-    (P : Measure α) [IsProbabilityMeasure P] (f : α → β) : IsProbabilityMeasure (P.map f) :=
-  isProbabilityMeasure_map (Measurable.of_discrete).aemeasurable
-
 instance {α : Type} [MeasurableSpace α] (c : Bool) (P Q : Measure α) [h : IsProbabilityMeasure P]
     [h' : IsProbabilityMeasure Q] : IsProbabilityMeasure (bif c then P else Q) := by
   cases c
@@ -182,10 +177,10 @@ theorem coin_total (p : I) : coin p {true} + coin p {false} = 1 := by
 /-- The definition of a point mass, as the game writes it: mass one at its point, zero elsewhere. -/
 theorem dirac_apply {α : Type} [MeasurableSpace α] [MeasurableSingletonClass α] [DecidableEq α]
     (a b : α) : dirac a {b} = bif a == b then 1 else 0 := by
+  rw [Measure.dirac_apply]
   by_cases h : a = b
   · subst h; simp
-  · simp [h, Measure.dirac_apply_of_mem_iff (measurableSet_singleton b)]
-    exact Ne.symm h
+  · simp [h, Set.indicator, Ne.symm h]
 
 /-- The mass of a point mass at `true`: one if it sits there, else zero. -/
 theorem dirac_true (b : Bool) : dirac b {true} = bif b then 1 else 0 := by
@@ -199,7 +194,7 @@ theorem dirac_false (b : Bool) : dirac b {false} = bif b then 0 else 1 := by
 points, give one. -/
 theorem prob_iff {α : Type} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
     (P : Measure α) : IsProbabilityMeasure P ↔ ∑ a, P {a} = 1 := by
-  rw [isProbabilityMeasure_iff, ← Finset.coe_univ, ← Finset.sum_measure_singleton]
+  rw [isProbabilityMeasure_iff, ← Finset.coe_univ, ← sum_measure_singleton]
 
 /-- On `Bool` (proved by the player in *DiscreteMeasure*): `P` is a probability measure when its two
 masses add up to one. -/
@@ -261,7 +256,7 @@ attribute [simp] coin_true coin_false dirac_true dirac_false
 sum of the masses `P {a}` of the points `a` that `f` sends to `b` (the image measure, `P ∘ f⁻¹`). -/
 theorem map_apply (f : Bool → Bool) (P : Measure Bool) (b : Bool) :
     (P.map f) {b} = ∑ a with f a = b, P {a} := by
-  rw [Measure.map_apply .of_discrete (measurableSet_singleton b), Finset.sum_measure_singleton]
+  rw [Measure.map_apply .of_discrete (measurableSet_singleton b), sum_measure_singleton]
   congr 1; ext a; simp
 
 /-- A sum over the points with `f a = b`, as a sum over all points with a test. -/
@@ -476,7 +471,7 @@ theorem dirac_self {α : Type} [MeasurableSpace α] [MeasurableSingletonClass α
 
 /-- The point mass at `0`, elsewhere. -/
 theorem dirac_zero_succ (k : ℕ) : dirac 0 {k + 1} = 0 := by
-  simp [Measure.dirac_apply_of_mem_iff (measurableSet_singleton _)]
+  rw [dirac_apply]; rfl
 
 /-- One more: the mass at `k + 1` is the old mass at `k`. -/
 theorem shift_succ (P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; return (1 + Y)) {k + 1} = P {k} := by
