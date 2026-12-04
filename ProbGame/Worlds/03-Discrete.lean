@@ -347,7 +347,7 @@ rw [h]
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) : dirac b {true} = (bif b then ⟦1 ‖ 0, 1, ∞, true⟧ else ⟦0 ‖ 0, 1, ∞, true⟧) ∧ dirac b {false} = (bif b then ⟦0 ‖ 0, 1, ∞, true⟧ else ⟦1 ‖ 0, 1, ∞, true⟧)") (new := "dirac_apply") (lemma := "dirac_true, dirac_false") (uses := "dirac_apply, beq_true, <;>, cases, constructor, rfl, rw")
+:::::leanonly (proof := "(b : Bool) : dirac b {true} = (bif b then ⟦1 ‖ 0, 1, ∞, true⟧ else ⟦0 ‖ 0, 1, ∞, true⟧) ∧ dirac b {false} = (bif b then ⟦0 ‖ 0, 1, ∞, true⟧ else ⟦1 ‖ 0, 1, ∞, true⟧)") (new := "dirac_apply") (lemma := "dirac_true, dirac_false") (uses := "dirac_apply, beq_true, beq_false, <;>, cases, constructor, rfl, rw")
 ::::hint (anchor := "statement")
 :::en
 `dirac b : Measure Bool` is the distribution that puts mass `1` on `b`.
@@ -381,6 +381,14 @@ rw [h]
 constructor
 rw [dirac_apply, beq_true]
 rw [dirac_apply]
+cases b <;> rfl
+```
+:::
+:::solution
+```
+constructor
+rw [dirac_apply, beq_true]
+rw [dirac_apply, beq_false]
 cases b <;> rfl
 ```
 :::

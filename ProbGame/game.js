@@ -2719,7 +2719,7 @@
   const SIMP_PICK = new Set([])
   const SIMP_PICK_ALWAYS = ['ne_eq', 'not_false_eq_true']
   const SIMP_ITEMS = ['Ber_true', 'Ber_false', 'dirac_true', 'dirac_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
-    'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_dirac', 'dirac_bind', 'Bool.and_not_self',
+    'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_false', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_dirac', 'dirac_bind', 'Bool.and_not_self',
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
     'Nat.cast_one', 'Nat.add_sub_cancel', 'ENNReal.tsum_geometric', 'Ber_bind_apply', 'dirac_self', 'dirac_zero_succ', 'shift_succ', 'shift_zero',
     'zero_add', 'add_zero', 'mul_one', 'one_mul', 'mul_zero', 'zero_mul', 'Bool.true_and', 'Bool.false_and', 'Bool.true_or', 'Bool.false_or',
@@ -2893,6 +2893,8 @@
     "add_comm": "theorem add_comm {G : Type u_1} [AddCommMagma G] (a b : G) : a + b = b + a",
     "mass_not": "theorem mass_not (P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} = 1 - P {!b}",
     "bool_ext": "theorem bool_ext (P Q : Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {true}) : P = Q",
+    "Ber_apply_true": "theorem Ber_apply_true (p : I) : (Ber p) {true} = ENNReal.ofReal (↑p : ℝ)",
+    "Ber_apply_false": "theorem Ber_apply_false (p : I) : (Ber p) {false} = ENNReal.ofReal (↑(σ p) : ℝ)",
     "Ber_true": "theorem Ber_true (p : I) : (Ber p) {true} = (↑p : ℝ≥0∞)",
     "Ber_false": "theorem Ber_false (p : I) : (Ber p) {false} = (↑(σ p) : ℝ≥0∞)",
     "map_true": "theorem map_true (f : Bool → Bool) (P : Measure Bool) : (P.map f) {true} = (bif f true then P {true} else 0) + bif f false then P {false} else 0",
@@ -2902,6 +2904,7 @@
     "map_bool": "theorem map_bool (f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then P {true} else 0) + bif f false == b then P {false} else 0",
     "Fintype.sum_bool": "theorem Fintype.sum_bool {α : Type u_1} [AddCommMonoid α] (f : Bool → α) : ∑ b, f b = f true + f false",
     "Bool.true_beq": "theorem Bool.true_beq (b : Bool) : (true == b) = b",
+    "beq_false": "theorem beq_false (b : Bool) : (b == false) = !b",
     "beq_true": "theorem beq_true (b : Bool) : (b == true) = b",
     "Bool.not_true": "theorem Bool.not_true : (!true) = false",
     "Bool.not_false": "theorem Bool.not_false : (!false) = true",
@@ -3122,6 +3125,7 @@
     { name: 'map_bool', kind: 'lemma', sig: '(P.map f) {b} = (bif f true == b then P {true} else 0) + (bif f false == b then P {false} else 0)', en: 'Proved by you in Discrete: a move on Bool, written out.', de: 'Von dir bewiesen in „Discrete“: ein Zug auf Bool, ausgeschrieben.' },
     { name: 'Fintype.sum_bool', kind: 'rule', sig: '∑ a, g a = g true + g false', en: 'A sum over Bool: its two summands.', de: 'Eine Summe über Bool: ihre zwei Summanden.' },
     { name: 'Bool.true_beq', kind: 'lemma', sig: '(true == b) = b', en: 'Proved by you in Bool: testing true against b gives b itself.', de: 'Von dir bewiesen in „Bool“: Der Test von true gegen b gibt b selbst.' },
+    { name: 'beq_false', kind: 'lemma', sig: '(c == false) = !c', en: 'Proved by you in Bool: testing for false gives !c.', de: 'Von dir bewiesen in „Bool“: Der Test auf false ergibt !c.' },
     { name: 'beq_true', kind: 'lemma', sig: '(c == true) = c', en: 'Proved by you in Bool: testing for true gives c itself.', de: 'Von dir bewiesen in „Bool“: Der Test auf true gibt c selbst.' },
     { name: 'Bool.not_true', kind: 'lemma', sig: '(!true) = false', en: 'Proved by you in Bool: not true is false.', de: 'Von dir bewiesen in „Bool“: Nicht true ist false.' },
     { name: 'Bool.not_false', kind: 'lemma', sig: '(!false) = true', en: 'Proved by you in Bool: not false is true.', de: 'Von dir bewiesen in „Bool“: Nicht false ist true.' },
