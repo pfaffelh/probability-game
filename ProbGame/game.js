@@ -4765,12 +4765,11 @@
     try { leanOpen = localStorage.getItem('pg:lean') === '1' } catch {}
     types.addEventListener('click', () => { try { localStorage.setItem('pg:types', typesOn() ? '0' : '1') } catch {}; refresh(); levels[current].proof?.update() })
     lean.addEventListener('click', () => { leanOpen = !leanOpen; try { localStorage.setItem('pg:lean', leanOpen ? '1' : '0') } catch {}; refresh() })
-    // (the button Tips: the same tips as those that came by themselves; in a level without any, the
-    // text of the level)
-    const sameTips = k => [...(view() !== 'proof' || levels[k] instanceof LeanOnly ? introSteps(k) : []), ...(view() !== 'proof' ? (quiet(k) ? [] : boardTip(k, k === 0, true))
-      : [...(levels[k] instanceof LeanOnly ? (quiet(k) ? [] : [...(pointing(k) ? [] : boardTip(k, k === 0, true)), ...proofTip(k, true)]) : proofTip(k, true)), ...afterTipsNow(k)])]
-    const allTips = k => [...introSteps(k), ...(view() !== 'proof' ? boardTip(k, true) : levels[k] instanceof LeanOnly ? [...boardTip(k, true), ...proofTip(k)] : proofTip(k))]
-    tips.addEventListener('click', () => { const t = sameTips(current).filter(s => s.nodes.length); tipBox(tr('Tips'), t.length ? t : allTips(current)) })
+    // (the button Tips: exactly the tips that come by themselves, in a quiet level too (where none
+    // come by themselves); greyed out in a level without any)
+    const sameTips = k => [...(view() !== 'proof' || levels[k] instanceof LeanOnly ? introSteps(k) : []), ...(view() !== 'proof' ? boardTip(k, k === 0, true)
+      : [...(levels[k] instanceof LeanOnly ? [...(pointing(k) ? [] : boardTip(k, k === 0, true)), ...proofTip(k, true)] : proofTip(k, true)), ...afterTipsNow(k)])].filter(s => s.nodes.length)
+    tips.addEventListener('click', () => { const t = sameTips(current); if (t.length) tipBox(tr('Tips'), t) })
     tabBoard.addEventListener('click', () => setView('board'))
     tabLean.addEventListener('click', () => { if (levels[current].solved) setView('proof') })
     // Next: from the board to the Lean proof of the same level, from there to the next level
@@ -4813,6 +4812,7 @@
       status.classList.toggle('pg-status-done', shownDone)
       for (const x of levels) x.root.classList.toggle('pg-level-done', x === l && shownDone)
       undo.disabled = v === 'proof' ? !l.proof.canUndo : !l.canUndo
+      tips.disabled = !sameTips(current).length
       restart.disabled = v === 'proof' ? !l.proof.canUndo : !(l.canReset ?? l.canUndo)
       lean.hidden = v === 'proof'
       types.hidden = v !== 'proof' || !typesHere(); types.setAttribute('aria-pressed', String(typesOn()))

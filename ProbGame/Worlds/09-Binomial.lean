@@ -134,22 +134,13 @@ Ohne Wurf: wie oft `true`?
 ::::
 
 :::en
-*No throw.* `binom p 0 = pure 0` (in *Counting*): what does it say about the masses?
+*No throw.*
 :::
 
 :::de
-*Kein Wurf.* `binom p 0 = pure 0` (in *Zählen*): Was sagt das über die Massen?
+*Kein Wurf.*
 :::
 
-:::proofen
-Two statements joined by `∧`, as in *Bool*: `constructor`. For the second,
-`pure_zero_succ : (pure 0) (k + 1) = 0`.
-:::
-
-:::proofde
-Zwei Aussagen, verbunden mit `∧`, wie in *Bool*: `constructor`. Für die zweite
-`pure_zero_succ : (pure 0) (k + 1) = 0`.
-:::
 :::solution
 ```
 constructor
@@ -184,20 +175,13 @@ rfl
 
 ::::leanonly (proof := "(P : DiscreteMeasure ℕ) (k : ℕ) : (do let Y ← P; pure (1 + Y)) (k + 1) + (do let Y ← P; pure (1 + Y)) 0 = P k") (new := "shift_succ, shift_zero") (group := "chance.count") (uses := "shift_succ, shift_zero, add_zero, zero_add, rw, simp")
 :::en
-*One more.* Adding one to every outcome shifts the bars one place to the right: the mass at `k + 1` is the old mass at `k`, and at `0` there is nothing.
+*One more.*
 :::
 
 :::de
-*Eins mehr.* Eins zu jedem Ergebnis addieren schiebt die Säulen eine Stelle nach rechts: Die Masse bei `k + 1` ist die alte Masse bei `k`, und bei `0` ist nichts.
+*Eins mehr.*
 :::
 
-:::proofen
-`shift_succ : (do let Y ← P; pure (1 + Y)) (k + 1) = P k` and `shift_zero : (do let Y ← P; pure (1 + Y)) 0 = 0`. After this level both carry the mark *simp*.
-:::
-
-:::proofde
-`shift_succ : (do let Y ← P; pure (1 + Y)) (k + 1) = P k` und `shift_zero : (do let Y ← P; pure (1 + Y)) 0 = 0`. Nach diesem Level tragen beide die Marke *simp*.
-:::
 :::solution
 ```
 rw [shift_succ, shift_zero, add_zero]
@@ -324,15 +308,6 @@ On the board, three throws: build `true` exactly when all three are `false`.
 Auf dem Spielfeld drei Würfe: Bau `true` genau dann, wenn alle drei `false` sind.
 :::
 
-:::proofen
-Induction on $`n` (from *Counting*): `pow_zero : a ^ 0 = 1`, `pow_succ : a ^ (n + 1) = a ^ n * a`, or
-`pow_succ' : a ^ (n + 1) = a * a ^ n`.
-:::
-
-:::proofde
-Induktion über $`n` (aus *Zählen*): `pow_zero : a ^ 0 = 1`, `pow_succ : a ^ (n + 1) = a ^ n * a`, oder
-`pow_succ' : a ^ (n + 1) = a * a ^ n`.
-:::
 :::solution
 ```
 induction' n with n ih
@@ -386,20 +361,13 @@ Ohne `generalizing k` gilt `ih` nur für dieses eine `k`, und der Schritt brauch
 ::::
 
 :::en
-*Never more true than throws.* In $`n` throws there are at most $`n` times `true`.
+*Never more true than throws.*
 :::
 
 :::de
-*Nie mehr true als Würfe.* In $`n` Würfen gibt es höchstens $`n`-mal `true`.
+*Nie mehr true als Würfe.*
 :::
 
-:::proofen
-Induction on $`n`, but the step needs the statement for another $`k` (once for $`k`, once for $`k + 1`). `induction' n with n ih generalizing k` makes `ih` hold for *every* $`k`. To use it, the numbers have to look as in `ih`: `add_right_comm : a + b + c = a + c + b` and `add_assoc`.
-:::
-
-:::proofde
-Induktion über $`n`, aber der Schritt braucht die Aussage für ein anderes $`k` (einmal für $`k`, einmal für $`k + 1`). `induction' n with n ih generalizing k` lässt `ih` für *jedes* $`k` gelten. Um es zu benutzen, müssen die Zahlen aussehen wie in `ih`: `add_right_comm : a + b + c = a + c + b` und `add_assoc`.
-:::
 :::solution
 ```
 induction' n with n ih generalizing k
@@ -445,20 +413,13 @@ simp
 ::::
 
 :::en
-*All true.* $`n` throws, all `true`: mass $`p^n`.
+*All true.*
 :::
 
 :::de
-*Alle true.* $`n` Würfe, alle `true`: Masse $`p^n`.
+*Alle true.*
 :::
 
-:::proofen
-In the step, the second summand asks for $`n + 1` times `true` in $`n` throws: `binom_above p n 0` (Lean reads `n + 0 + 1` as `n + 1`).
-:::
-
-:::proofde
-Im Schritt fragt der zweite Summand nach $`n + 1`-mal `true` in $`n` Würfen: `binom_above p n 0` (Lean liest `n + 0 + 1` als `n + 1`).
-:::
 :::solution
 ```
 induction' n with n ih
@@ -494,25 +455,13 @@ ring
 
 ::::leanonly (proof := "(n : ℕ) : (n.choose 0 : ℝ≥0∞) = 1 ∧ 1 * (n.choose n : ℝ≥0∞) = 1") (new := "Nat.choose_zero_right, Nat.choose_self, Nat.cast_one") (group := "chance.count") (uses := "Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.choose_self, mul_one, Nat.cast_add, <;>, constructor, rfl, rw, simp")
 :::en
-*The edges of Pascal's triangle.* `n.choose k` is the number of ways to choose $`k` out of $`n`: $`\binom{n}{k}`. None of $`n`, or all of $`n`: one way each.
+*The edges of Pascal's triangle.*
 :::
 
 :::de
-*Die Ränder des Pascalschen Dreiecks.* `n.choose k` ist die Anzahl der Möglichkeiten, $`k` aus $`n` zu wählen: $`\binom{n}{k}`. Keins aus $`n`, oder alle aus $`n`: je eine Möglichkeit.
+*Die Ränder des Pascalschen Dreiecks.*
 :::
 
-:::proofen
-`Nat.choose_zero_right : n.choose 0 = 1` and `Nat.choose_self : n.choose n = 1` are about natural
-numbers; in the statement they stand as masses, `(↑(n.choose 0) : ℝ≥0∞)`. `Nat.cast_one : (↑1 : ℝ≥0∞) = 1`
-makes the natural number `1` the mass `1`. And `one_mul : 1 * a = a`. Two statements again.
-:::
-
-:::proofde
-`Nat.choose_zero_right : n.choose 0 = 1` und `Nat.choose_self : n.choose n = 1` handeln von
-natürlichen Zahlen; in der Aussage stehen sie als Massen, `(↑(n.choose 0) : ℝ≥0∞)`.
-`Nat.cast_one : (↑1 : ℝ≥0∞) = 1` macht aus der natürlichen Zahl `1` die Masse `1`. Und `one_mul : 1 * a = a`.
-Wieder zwei Aussagen.
-:::
 :::solution
 ```
 constructor
@@ -564,20 +513,13 @@ Eines der $`n + 1` ist das erste. Es wird gewählt oder nicht: Wie viele sind da
 ::::
 
 :::en
-*Pascal's triangle.* $`k + 1` out of $`n + 1`: with the first, or without it.
+*Pascal's triangle.*
 :::
 
 :::de
-*Das Pascalsche Dreieck.* $`k + 1` aus $`n + 1`: mit dem ersten, oder ohne es.
+*Das Pascalsche Dreieck.*
 :::
 
-:::proofen
-`Nat.choose_succ_succ' : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)`, for natural numbers. Then the sum stands inside `↑`: `Nat.cast_add : (↑(a + b) : ℝ≥0∞) = ↑a + ↑b` takes it out.
-:::
-
-:::proofde
-`Nat.choose_succ_succ' : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)`, für natürliche Zahlen. Dann steht die Summe in `↑`: `Nat.cast_add : (↑(a + b) : ℝ≥0∞) = ↑a + ↑b` holt sie heraus.
-:::
 :::solution
 ```
 rw [Nat.choose_succ_succ', Nat.cast_add]
@@ -699,26 +641,13 @@ ring
 
 ::::circuit (height := "700") (size := "big") (route := "count") (inputs := "x y z") (gates := "not, toNat, plus") (coins := "p p p") (target := "nat 0:p^3 1:3p^2(1-p) 2:3p(1-p)^2 3:(1-p)^3") (context := "Lean/Rules.lean") (proof := "(p : I) (k m : ℕ) : binom (σ p) (k + m) m = binom p (k + m) k") (lemma := "binom_symm") (new := "Nat.choose_symm_add") (play := "a=not; b=not; c=not; d=toNat; e=toNat; f=toNat; g=plus; h=plus; x>a.0; y>b.0; z>c.0; a>d.0; b>e.0; c>f.0; d>g.0; e>g.1; g>h.0; f>h.1; h>out") (uses := "add_comm, binom_formula, symm_twice, Nat.choose_symm_add, add_assoc, ring, rw")
 :::en
-*Encore: true and false swapped.* $`m` times `true` with the coin $`1 - p` is as likely as $`k` times `true` with the coin $`p`: count the `false` instead of the `true`. With your formula, this is computing.
-
-On the board, three throws of the coin `p`: count the `false`. The target is binomial with $`1 - p`.
+*Encore: true and false swapped.*
 :::
 
 :::de
-*Zugabe: true und false getauscht.* $`m`-mal `true` mit der Münze $`1 - p` ist so wahrscheinlich wie $`k`-mal `true` mit der Münze $`p`: Zähl die `false` statt der `true`. Mit deiner Formel ist das Rechnen.
-
-Auf dem Spielfeld drei Würfe der Münze `p`: Zähl die `false`. Das Ziel ist binomial mit $`1 - p`.
+*Zugabe: true und false getauscht.*
 :::
 
-:::proofen
-Both sides in the form of `binom_formula`; then `symm_twice : σ (σ p) = p` and
-`Nat.choose_symm_add : (m + k).choose m = (m + k).choose k`.
-:::
-
-:::proofde
-Beide Seiten in der Form von `binom_formula`; dann `symm_twice : σ (σ p) = p` und
-`Nat.choose_symm_add : (m + k).choose m = (m + k).choose k`.
-:::
 :::solution
 ```
 rw [add_comm k m, binom_formula, add_comm m k, binom_formula, symm_twice, Nat.choose_symm_add]

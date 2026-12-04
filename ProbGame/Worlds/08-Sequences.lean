@@ -47,40 +47,13 @@ $`n` Münzen nacheinander werfen ergibt eine Liste von $`n` Ergebnissen: `iidSeq
 ::::
 
 :::en
-*One throw, as a list.* `iidSequence n P` draws $`n` times from `P`, independently, and gives the list of the outcomes: a distribution on lists.
+*One throw, as a list.*
 :::
 
 :::de
-*Ein Wurf, als Liste.* `iidSequence n P` zieht $`n`-mal aus `P`, unabhängig, und gibt die Liste der Ergebnisse: eine Verteilung auf Listen.
+*Ein Wurf, als Liste.*
 :::
 
-:::proofen
-The definition:
-
-```
-def iidSequence (n : ℕ) (P : DiscreteMeasure α) : DiscreteMeasure (List α) :=
-  sequence (List.replicate n P)
-```
-
-(`sequence [P₁, …, Pₙ]` draws from each `Pᵢ`, one after the other, independently, and gives the
-list of the outcomes.)
-
-For the game two rules: `seq_zero : iidSequence 0 P = pure []` and `seq_succ : iidSequence (n + 1) P = do let y ← P; let l ← iidSequence n P; pure (y :: l)` (`y :: l` is the list `l` with `y` in front; `[y]` is `y :: []`).
-:::
-
-:::proofde
-Die Definition:
-
-```
-def iidSequence (n : ℕ) (P : DiscreteMeasure α) : DiscreteMeasure (List α) :=
-  sequence (List.replicate n P)
-```
-
-(`sequence [P₁, …, Pₙ]` zieht aus jedem `Pᵢ`, eins nach dem anderen, unabhängig, und gibt die
-Liste der Ergebnisse.)
-
-Fürs Spiel zwei Regeln: `seq_zero : iidSequence 0 P = pure []` und `seq_succ : iidSequence (n + 1) P = do let y ← P; let l ← iidSequence n P; pure (y :: l)` (`y :: l` ist die Liste `l` mit `y` vorne; `[y]` ist `y :: []`).
-:::
 :::solution
 ```
 rw [seq_succ, seq_zero]
@@ -108,20 +81,13 @@ simp [seq_succ, seq_zero]
 
 ::::leanonly (proof := "(p : I) : iidSequence 2 (coin p) [true, false] = ⟦↑p * ↑(σ p) ‖ ↑p * ↑p, ↑p + ↑(σ p), ↑p * ↑(σ p), ↑p⟧") (new := "seq_succ_apply, seq_zero_nil") (group := "chance.count") (uses := "seq_succ_apply, seq_zero_nil, mul_one, coin_true, coin_false, one_mul, coin_total, rw, simp")
 :::en
-*The mass of a sequence.* Independent: the mass of a list is the product of the masses of its entries. First `true`, then `false`.
+*The mass of a sequence.*
 :::
 
 :::de
-*Die Masse einer Folge.* Unabhängig: Die Masse einer Liste ist das Produkt der Massen ihrer Einträge. Erst `true`, dann `false`.
+*Die Masse einer Folge.*
 :::
 
-:::proofen
-`seq_succ_apply : iidSequence (n + 1) P (a :: l) = P a * iidSequence n P l` and `seq_zero_nil : iidSequence 0 P [] = 1` (`[true, false]` is `true :: false :: []`).
-:::
-
-:::proofde
-`seq_succ_apply : iidSequence (n + 1) P (a :: l) = P a * iidSequence n P l` und `seq_zero_nil : iidSequence 0 P [] = 1` (`[true, false]` ist `true :: false :: []`).
-:::
 :::solution
 ```
 rw [seq_succ_apply, seq_succ_apply, seq_zero_nil, mul_one, coin_true, coin_false]
@@ -155,13 +121,6 @@ simp [seq_succ_apply, seq_zero_nil, mul_one]
 *true und false zählen.* `l.count true` ist die Anzahl der `true` in der Liste `l`. Eins vorne zählt mit seiner Zahl, `toNat`; ein `true` vorne ist kein `false` mehr.
 :::
 
-:::proofen
-`count_true_cons : (y :: l).count true = y.toNat + l.count true` and `count_false_cons : (y :: l).count false = (!y).toNat + l.count false`: an entry counts as a `false` when its opposite is `true`.
-:::
-
-:::proofde
-`count_true_cons : (y :: l).count true = y.toNat + l.count true` und `count_false_cons : (y :: l).count false = (!y).toNat + l.count false`: Ein Eintrag zählt als `false`, wenn sein Gegenteil `true` ist.
-:::
 :::solution
 ```
 constructor
@@ -180,20 +139,13 @@ simp [count_false_cons, Bool.toNat_false]
 
 ::::leanonly (proof := "(p : I) : iidSequence ([] : List Bool).length (coin p) [] = ↑p ^ ([] : List Bool).count true * ↑(σ p) ^ ([] : List Bool).count false") (new := "List.length_nil, List.count_nil, pow_zero") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, pow_zero, mul_one, pow_succ, one_mul, ring, rw, simp")
 :::en
-*The empty list.* A list `l` of throws has a mass: a factor $`p` for every `true` in it, a factor $`1 - p` for every `false`. First for the empty list: no throw, no factor.
+*The empty list.*
 :::
 
 :::de
-*Die leere Liste.* Eine Liste `l` von Würfen hat eine Masse: einen Faktor $`p` für jedes `true` darin, einen Faktor $`1 - p` für jedes `false`. Zuerst für die leere Liste: kein Wurf, kein Faktor.
+*Die leere Liste.*
 :::
 
-:::proofen
-`List.length_nil : [].length = 0` and `List.count_nil : [].count a = 0`. A power with exponent $`0` is $`1`: `pow_zero : a ^ 0 = 1` (or `ring`).
-:::
-
-:::proofde
-`List.length_nil : [].length = 0` und `List.count_nil : [].count a = 0`. Eine Potenz mit Exponent $`0` ist $`1`: `pow_zero : a ^ 0 = 1` (oder `ring`).
-:::
 :::solution
 ```
 rw [List.length_nil, seq_zero_nil, List.count_nil, List.count_nil, pow_zero, pow_zero, mul_one]
@@ -275,22 +227,13 @@ ring
 
 ::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (coin p) l = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, pow_succ, one_mul, <;>, cases, induction', ring, rw, simp")
 :::en
-*The mass of a list.* Whatever the order: a list with $`k` times `true` and $`m` times `false` has the mass $`p^k (1 - p)^m`. (How many such lists there are: *Binomial*.)
+*The mass of a list.*
 :::
 
 :::de
-*Die Masse einer Liste.* In welcher Reihenfolge auch immer: Eine Liste mit $`k`-mal `true` und $`m`-mal `false` hat die Masse $`p^k (1 - p)^m`. (Wie viele solche Listen es gibt: *Binomial*.)
+*Die Masse einer Liste.*
 :::
 
-:::proofen
-Induction, now over a list: `induction' l with y l ih` leaves the case `[]`, and the case `y :: l`
-with the hypothesis `ih` for `l`. New: `List.length_cons : (y :: l).length = l.length + 1`.
-:::
-
-:::proofde
-Induktion, jetzt über eine Liste: `induction' l with y l ih` lässt den Fall `[]`, und den Fall
-`y :: l` mit der Annahme `ih` für `l`. Neu: `List.length_cons : (y :: l).length = l.length + 1`.
-:::
 :::solution
 ```
 induction' l with y l ih

@@ -213,28 +213,13 @@ Erst mit `f` bewegen, dann mit `g` weitermachen: In einem Zug, womit macht `g` w
 ::::
 
 :::en
-*A move before a draw.* Drawing from a moved distribution is drawing from the distribution and moving
-the result.
+*A move before a draw.*
 :::
 
 :::de
-*Ein Zug vor dem Ziehen.* Aus einer bewegten Verteilung ziehen heißt, aus der Verteilung ziehen und das
-Ergebnis bewegen.
+*Ein Zug vor dem Ziehen.*
 :::
 
-:::proofen
-From your laws: the move is a `do` block (`map_eq_pure_bind`), a `do` block in a `do` block is one
-(`bind_assoc`), and the sure draw goes (`pure_bind`, under the `do`: `simp_rw`). Or compute the masses
-at every `b`, as for `map_eq_pure_bind`. It holds for every type, and it is unlocked as
-`bind_map_left` in this general form.
-:::
-
-:::proofde
-Aus deinen Gesetzen: Der Zug ist ein `do`-Block (`map_eq_pure_bind`), ein `do`-Block in einem
-`do`-Block ist einer (`bind_assoc`), und die sichere Ziehung fällt weg (`pure_bind`, unter dem `do`:
-`simp_rw`). Oder rechne die Massen bei jedem `b` aus, wie bei `map_eq_pure_bind`. Es gilt für jeden
-Typ und wird in dieser allgemeinen Form als `bind_map_left` freigeschaltet.
-:::
 :::solution
 ```
 rw [map_eq_pure_bind, bind_assoc]
@@ -319,22 +304,13 @@ Ein Zug nach dem ganzen Ziehen: Wohin kann er hinein?
 ::::
 
 :::en
-*A move after a draw.* A move at the end can go into the `do` block.
+*A move after a draw.*
 :::
 
 :::de
-*Ein Zug nach dem Ziehen.* Ein Zug am Ende kann in den `do`-Block hinein.
+*Ein Zug nach dem Ziehen.*
 :::
 
-:::proofen
-As for `bind_map_left`: from your laws, or by computing the masses. It holds for every type, and it
-is unlocked as `map_bind` in this general form.
-:::
-
-:::proofde
-Wie bei `bind_map_left`: aus deinen Gesetzen oder durch Ausrechnen der Massen. Es gilt für jeden Typ
-und wird in dieser allgemeinen Form als `map_bind` freigeschaltet.
-:::
 :::solution
 ```
 rw [map_eq_pure_bind, bind_assoc]
@@ -408,24 +384,13 @@ Das Ergebnis der Münze wird nicht benutzt (`_`): Was bleibt?
 ::::
 
 :::en
-*An unused coin.* A coin whose outcome is not used changes nothing.
+*An unused coin.*
 :::
 
 :::de
-*Eine unbenutzte Münze.* Eine Münze, deren Ergebnis nicht benutzt wird, ändert nichts.
+*Eine unbenutzte Münze.*
 :::
 
-:::proofen
-At every `b`, both ways go on with the same `Q b`. `ring` cannot use that $`p` and $`1 - p` add up
-to one; so take `Q b` out yourself, with `add_mul : (a + b) * c = a * c + b * c`,
-backwards. It is unlocked as `coin_unused`.
-:::
-
-:::proofde
-Bei jedem `b` machen beide Wege mit demselben `Q b` weiter. `ring` kann nicht benutzen, dass sich
-$`p` und $`1 - p` zu eins addieren; zieh `Q b` also selbst heraus, mit der Regel
-`add_mul : (a + b) * c = a * c + b * c`, rückwärts. Es wird als `coin_unused` freigeschaltet.
-:::
 :::solution
 ```
 ext b
@@ -551,25 +516,13 @@ Welches Ergebnis ist dasselbe wie `x && x`, für jedes `x`?
 ::::
 
 :::en
-*The same coin, two results.* Both sides throw the same coin and differ only in what they do with it.
+*The same coin, two results.*
 :::
 
 :::de
-*Dieselbe Münze, zwei Ergebnisse.* Beide Seiten werfen dieselbe Münze und unterscheiden sich nur darin,
-was sie damit tun.
+*Dieselbe Münze, zwei Ergebnisse.*
 :::
 
-:::proofen
-A new tactic: `congr` reduces the goal to the parts in which the two sides differ, here what comes
-after the throw, as a function of `x`. For two functions, `ext x` (from *DiscreteMeasure*) says: equal for
-every `x`.
-:::
-
-:::proofde
-Eine neue Taktik: `congr` führt das Ziel auf die Teile zurück, in denen sich die beiden Seiten
-unterscheiden, hier das, was nach dem Wurf kommt, als Funktion von `x`. Für zwei Funktionen sagt
-`ext x` (aus *DiscreteMeasure*): gleich für jedes `x`.
-:::
 :::solution
 ```
 congr
@@ -956,22 +909,13 @@ simp
 ::::
 
 :::en
-*Flip back, from any start.* The chain of the last board, for every start: whatever the start `P`, after two flips the distribution is `P` again.
+*Flip back, from any start.*
 :::
 
 :::de
-*Zurückdrehen, von jedem Start.* Die Kette des letzten Spielfelds, für jeden Start: Was auch immer der Start `P` ist, nach zweimal Umdrehen ist die Verteilung wieder `P`.
+*Zurückdrehen, von jedem Start.*
 :::
 
-:::proofen
-Each step is sure: `pure_bind`. What is left you know from *Bool* and *Coins*;
-all of it under the `do`.
-:::
-
-:::proofde
-Jeder Schritt ist sicher: `pure_bind`. Was bleibt, kennst du aus *Bool* und
-*Münzen*; alles unter dem `do`.
-:::
 :::solution
 ```
 simp_rw [pure_bind, Bool.not_not, bind_pure]

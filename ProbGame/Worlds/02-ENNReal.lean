@@ -56,15 +56,6 @@ auf ($`a - b = 0`, wenn $`b \ge a`), und $`\infty` verschluckt ($`\infty + a = \
 *Addieren.* Zwei Regeln zum Anfang: `zero_add : 0 + a = a` und `add_comm : a + b = b + a`.
 :::
 
-:::proofen
-`rw [zero_add]` puts `a + b` in the place of `0 + (a + b)`: the `a` of the rule stands for `a + b`
-here.
-:::
-
-:::proofde
-`rw [zero_add]` setzt `a + b` an die Stelle von `0 + (a + b)`: Das `a` der Regel steht hier für
-`a + b`.
-:::
 :::solution
 ```
 rw [zero_add, add_comm]
@@ -245,15 +236,6 @@ Das gilt nicht für alle `a b`: Probier `b < a`.
 :::
 ::::
 
-:::proofen
-Only one of the three holds for every `a`, also for `a = ∞`. Look in your new rules for the one
-without a condition.
-:::
-
-:::proofde
-Nur eine der drei gilt für jedes `a`, auch für `a = ∞`. Such unter deinen neuen Regeln die ohne
-Bedingung.
-:::
 :::solution
 ```
 rw [tsub_self, zero_add]
@@ -273,26 +255,13 @@ rw [tsub_self, zero_add]
 ::::
 
 :::en
-*Taking back.* What was added can be taken away again, if it is finite. For `∞` it fails: `∞` swallows,
-`∞ + b = ∞`, so `∞ + b - ∞ = ∞ - ∞ = 0`.
+*Taking back.*
 :::
 
 :::de
-*Zurücknehmen.* Was addiert wurde, kann man wieder abziehen, wenn es endlich ist. Für `∞` geht es schief: `∞` verschluckt,
-`∞ + b = ∞`, also `∞ + b - ∞ = ∞ - ∞ = 0`.
+*Zurücknehmen.*
 :::
 
-:::proofen
-`h : a ≠ ∞` is a hypothesis of this level, a rule of this level only. A rule with a condition needs
-it: write it behind the rule, `rule h`; without it, `rw` leaves it as a second goal. Or at once
-`exact rule h`: the new tactic `exact h` closes a goal that is exactly `h`.
-:::
-
-:::proofde
-`h : a ≠ ∞` ist eine Annahme dieses Levels, eine Regel nur dieses Levels. Eine Regel mit Bedingung
-braucht sie: Schreib sie hinter die Regel, `regel h`; ohne sie lässt `rw` sie als zweites Ziel übrig.
-Oder gleich `exact regel h`: Die neue Taktik `exact h` schließt ein Ziel, das genau `h` ist.
-:::
 :::solution
 ```
 rw [ENNReal.add_sub_cancel_left h]
@@ -314,13 +283,6 @@ exact ENNReal.add_sub_cancel_left h
 *Höchstens.* `≤` bei Massen: Ein Summand ist höchstens die Summe. Neue Regeln zu `≤` und `∞` sind in deinem Inventar.
 :::
 
-:::proofen
-First turn the sum round, then `exact`.
-:::
-
-:::proofde
-Dreh zuerst die Summe um, dann `exact`.
-:::
 :::solution
 ```
 rw [add_comm]
@@ -337,24 +299,13 @@ exact le_self_add
 
 ::::leanonly (proof := "(a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ⟦∞ ‖ 0, 1, ∞⟧") (lemma := "ne_top_of_le_one") (new := "apply") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, apply, exact")
 :::en
-*Finite.* What is at most one is finite: one is finite, and below it there is no `∞`.
+*Finite.*
 :::
 
 :::de
-*Endlich.* Was höchstens eins ist, ist endlich: Eins ist endlich, und darunter gibt es kein `∞`.
+*Endlich.*
 :::
 
-:::proofen
-The new tactic `apply h` works backwards: the goal is the conclusion of `h`, and what `h` still
-needs becomes the new goal. What `h` needs can also be given along, `apply h h₁`. Which rule ends in
-`a ≠ ∞`?
-:::
-
-:::proofde
-Die neue Taktik `apply h` arbeitet rückwärts: Das Ziel ist die Folgerung von `h`, und was `h` noch
-braucht, wird das neue Ziel. Was `h` braucht, kann man auch gleich mitgeben, `apply h h₁`. Welche
-Regel endet mit `a ≠ ∞`?
-:::
 :::solution
 ```
 apply ne_top_of_le_ne_top ENNReal.one_ne_top

@@ -50,13 +50,11 @@ die sichere Verteilung `pure b`. Die Münzen kommen in der nächsten Welt.
 
 :::::leanonly (proof := "(P : DiscreteMeasure Bool) : Prob P ↔ P true + P false = 1") (lemma := "prob_bool") (new := "prob_iff") (uses := "prob_iff, Fintype.sum_bool, rw")
 :::en
-*What a distribution is.* `Prob P` says: `P` is a distribution, its masses add up to one. On `Bool`
-there are two of them.
+*What a distribution is.*
 :::
 
 :::de
-*Was eine Verteilung ist.* `Prob P` sagt: `P` ist eine Verteilung, ihre Massen ergeben zusammen
-eins. Auf `Bool` sind es zwei.
+*Was eine Verteilung ist.*
 :::
 
 ::::hint (anchor := "word:DiscreteMeasure")
@@ -81,37 +79,6 @@ Punkt, `P true` und `P false`.
 :::
 ::::
 
-:::proofen
-A distribution is, in Lean, its masses (its *weight* function):
-
-```
-structure DiscreteMeasure (α : Type) where
-  weight : α → ℝ≥0∞
-```
-
-`ℝ≥0∞` (in Lean `ENNReal`) are the numbers from 0 to ∞, ∞ included: a mass is never negative.
-(`P x` is `P.weight x`.)
-
-`prob_iff P : Prob P ↔ ∑ a, P a = 1` is what `Prob P` says on a finite space: the masses, summed
-over all points, give one. `Fintype.sum_bool` (from *Bool*) writes a sum over `Bool` as its two
-terms. What you prove is unlocked as `prob_bool`.
-:::
-
-:::proofde
-Eine Verteilung ist in Lean ihre Massen (ihre *Gewichtsfunktion*):
-
-```
-structure DiscreteMeasure (α : Type) where
-  weight : α → ℝ≥0∞
-```
-
-`ℝ≥0∞` (in Lean `ENNReal`) sind die Zahlen von 0 bis ∞, ∞ eingeschlossen: Eine Masse ist nie negativ.
-(`P x` ist `P.weight x`.)
-
-`prob_iff P : Prob P ↔ ∑ a, P a = 1` ist, was `Prob P` auf einem endlichen Raum sagt: Die Massen,
-über alle Punkte summiert, ergeben eins. `Fintype.sum_bool` (aus *Bool*) schreibt eine Summe über
-`Bool` als ihre zwei Summanden. Was du beweist, wird als `prob_bool` freigeschaltet.
-:::
 :::solution
 ```
 rw [prob_iff, Fintype.sum_bool]
@@ -368,26 +335,13 @@ exact mass_ne_top
 
 ::::leanonly (proof := "(P Q : DiscreteMeasure Bool) [Prob P] [Prob Q] (h : P true = Q ⟦true ‖ true, false⟧) : P = Q") (lemma := "bool_ext") (new := "ext") (uses := "mass_not, Bool.not_false, Bool.not_true, cases, exact, ext, rw")
 :::en
-*One bar is enough.* Two distributions on `Bool` with the same mass at `true` are the same. That is
-why the board only had to look at one bar.
+*One bar is enough.*
 :::
 
 :::de
-*Eine Säule reicht.* Zwei Verteilungen auf `Bool` mit derselben Masse bei `true` sind gleich. Darum
-musste das Spielfeld nur auf eine Säule schauen.
+*Eine Säule reicht.*
 :::
 
-:::proofen
-Now there is a hypothesis: `h : P true = Q true`. A new tactic: `ext x`: two distributions are equal
-when they have the same mass at every point `x`. At `false`, your lemma `mass_not` helps, once for
-`P` and once for `Q`: `mass_not P false`.
-:::
-
-:::proofde
-Jetzt gibt es eine Annahme: `h : P true = Q true`. Eine neue Taktik: `ext x`: Zwei Verteilungen sind
-gleich, wenn sie an jedem Punkt `x` dieselbe Masse haben. Bei `false` hilft dein Lemma `mass_not`,
-einmal für `P` und einmal für `Q`: `mass_not P false`.
-:::
 :::solution
 ```
 ext x
@@ -428,34 +382,13 @@ rw [h]
 ::::
 
 :::en
-*Surely `b`.* `pure b` is the distribution that is surely `b`: all its mass lies at `b`. Its mass at `true`, and its mass at `false`?
+*Surely `b`.*
 :::
 
 :::de
-*Sicher `b`.* `pure b` ist die Verteilung, die sicher `b` ist: Ihre ganze Masse liegt bei `b`. Ihre Masse bei `true`, und ihre Masse bei `false`?
+*Sicher `b`.*
 :::
 
-:::proofen
-By the definition of `pure`,
-
-```
-def pure (a : α) : DiscreteMeasure α := ⟨({a} : Set α).indicator 1⟩
-```
-
-the mass is `1` on the set `{a}` and `0` outside it. The game writes this as the new rule
-`pure_apply : (pure a) b = bif a == b then 1 else 0`.  What you prove is unlocked as `pure_true` and `pure_false`.
-:::
-
-:::proofde
-Nach der Definition von `pure`,
-
-```
-def pure (a : α) : DiscreteMeasure α := ⟨({a} : Set α).indicator 1⟩
-```
-
-ist die Masse `1` auf der Menge `{a}` und `0` außerhalb. Das Spiel schreibt das als die neue Regel
-`pure_apply : (pure a) b = bif a == b then 1 else 0`.  Was du beweist, wird als `pure_true` und `pure_false` freigeschaltet.
-:::
 :::solution
 ```
 constructor
@@ -526,17 +459,6 @@ vier Abbildungen `Bool → Bool`. Trag nach jeder die Masse bei `true` ein; die 
 Rest.
 :::
 
-:::proofen
-The mass at `b` is the sum of the masses of the points with `f a = b`:
-`map_apply : (P.map f) b = ∑ a with f a = b, P a`. `sum_with` writes this sum as a sum over all
-points, with a test. Your result becomes the lemma `map_bool`.
-:::
-
-:::proofde
-Die Masse bei `b` ist die Summe der Massen der Punkte mit `f a = b`:
-`map_apply : (P.map f) b = ∑ a with f a = b, P a`. `sum_with` schreibt diese Summe als Summe über
-alle Punkte, mit einem Test. Dein Ergebnis wird das Lemma `map_bool`.
-:::
 :::solution
 ```
 rw [map_apply, sum_with, Fintype.sum_bool]
@@ -607,24 +529,13 @@ Variablen der Aussage. Das nächste Level bringt eine Taktik, die unter `fun` um
 
 ::::leanonly (proof := "(P : DiscreteMeasure Bool) : P.map (fun x => !(!x)) = ⟦P.map (fun x => x) ‖ P.map (fun x => x), P.map not⟧") (new := "simp_rw") (uses := "Bool.not_not, simp_rw")
 :::en
-*Turned over twice, in one move.* The move `fun x => !(!x)`: turn over, and turn over again.
+*Turned over twice, in one move.*
 :::
 
 :::de
-*Zweimal umgedreht, in einem Zug.* Der Zug `fun x => !(!x)`: umdrehen, und nochmal umdrehen.
+*Zweimal umgedreht, in einem Zug.*
 :::
 
-:::proofen
-`rw [Bool.not_not]` does not find `!(!x)`, as in the quiz before: the `x` in `fun x => …` is a
-*bound* name, like the index `x` of a sum `∑ x, …`, and `rw` rewrites only parts without bound
-names. The new tactic `simp_rw [rules]` is `rw`, also under bound names.
-:::
-
-:::proofde
-`rw [Bool.not_not]` findet `!(!x)` nicht, wie im Quiz davor: Das `x` in `fun x => …` ist ein
-*gebundener* Name, wie der Index `x` einer Summe `∑ x, …`, und `rw` schreibt nur Teile ohne
-gebundene Namen um. Die neue Taktik `simp_rw [Regeln]` ist `rw`, auch unter gebundenen Namen.
-:::
 :::solution
 ```
 simp_rw [Bool.not_not]
@@ -768,24 +679,13 @@ Das sichere `b`, von `f` bewegt: Wo liegt dann die ganze Masse?
 ::::
 
 :::en
-*A sure thing, moved.* A move applied to a sure value.
+*A sure thing, moved.*
 :::
 
 :::de
-*Eine sichere Sache, bewegt.* Ein Zug, angewandt auf einen sicheren Wert.
+*Eine sichere Sache, bewegt.*
 :::
 
-:::proofen
-Compare the bars at `true`. What `f` does stays unknown, but where both branches of a `bif` are
-equal, `Bool.cond_self` (from *Bool*) helps. You prove it on `Bool`; it holds for every type, and it
-is unlocked as `map_pure` in this general form.
-:::
-
-:::proofde
-Vergleiche die Säulen bei `true`. Was `f` tut, bleibt unbekannt, aber wo beide Zweige eines `bif`
-gleich sind, hilft `Bool.cond_self` (aus *Bool*). Du beweist es auf `Bool`; es gilt für jeden Typ
-und wird in dieser allgemeinen Form als `map_pure` freigeschaltet.
-:::
 :::solution
 ```
 apply bool_ext

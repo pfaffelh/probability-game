@@ -84,37 +84,13 @@ die nächsten Welten mit Münzen benutzen sie. Nur in Lean.
 ::::
 
 :::en
-*Probabilities as masses.* A probability is a number `p` in `I`, the interval $`[0, 1]`; `(↑p : ℝ≥0∞)` is it
-as a mass in `ℝ≥0∞`, and `σ p` is $`1 - p`, again in `I`. The product of two probabilities is again
-one: `p * q` is in `I`. As masses: `mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p * ↑q`, `mass_zero : (↑(0 : I) : ℝ≥0∞) = 0`,
-`mass_one : (↑(1 : I) : ℝ≥0∞) = 1` and `mass_pow : (↑(p ^ n) : ℝ≥0∞) = ↑p ^ n`.
+*Probabilities as masses.*
 :::
 
 :::de
-*Wahrscheinlichkeiten als Massen.* Eine Wahrscheinlichkeit ist eine Zahl `p` in `I`, dem Intervall
-$`[0, 1]`; `(↑p : ℝ≥0∞)` ist sie als Masse in `ℝ≥0∞`, und `σ p` ist $`1 - p`, wieder in `I`. Das Produkt zweier
-Wahrscheinlichkeiten ist wieder eine: `p * q` liegt in `I`. Als Massen: `mass_mul : (↑(p * q) : ℝ≥0∞) = ↑p *
-↑q`, `mass_zero : (↑(0 : I) : ℝ≥0∞) = 0`, `mass_one : (↑(1 : I) : ℝ≥0∞) = 1` und `mass_pow : (↑(p ^ n) : ℝ≥0∞) = ↑p ^ n`.
+*Wahrscheinlichkeiten als Massen.*
 :::
 
-:::proofen
-*`push_cast`.* `(↑(p * q) : ℝ≥0∞)` first computes `p * q` in `I` and then makes the result a mass;
-`(↑p * ↑q : ℝ≥0∞)` first makes `p` and `q` masses and then multiplies in `ℝ≥0∞`. By `mass_mul` both
-are the same. The new tactic `push_cast` rewrites the first form into the second, at every arrow
-and with the four rules at once: the arrow moves inward, onto the single letters. Here
-`↑(p ^ 2 * q)` becomes `↑p ^ 2 * ↑q`, `↑(0 : I)` becomes `0` and `↑(1 : I)` becomes `1`. After that
-the rules of `ℝ≥0∞` such as `add_zero` and `mul_comm` apply; they do not look inside an arrow.
-:::
-
-:::proofde
-*`push_cast`.* `(↑(p * q) : ℝ≥0∞)` rechnet erst `p * q` in `I` aus und macht das Ergebnis dann zu
-einer Masse; `(↑p * ↑q : ℝ≥0∞)` macht erst `p` und `q` zu Massen und multipliziert dann in `ℝ≥0∞`.
-Nach `mass_mul` ist beides dasselbe. Die neue Taktik `push_cast` schreibt die erste Form in die
-zweite um, an jedem Pfeil und mit den vier Regeln auf einmal: Der Pfeil wandert nach innen, auf die
-einzelnen Buchstaben. Hier wird `↑(p ^ 2 * q)` zu `↑p ^ 2 * ↑q`, `↑(0 : I)` zu `0` und `↑(1 : I)`
-zu `1`. Danach greifen die Regeln von `ℝ≥0∞` wie `add_zero` und `mul_comm`; in einen Pfeil
-hinein schauen sie nicht.
-:::
 :::solution
 ```
 push_cast
@@ -130,21 +106,11 @@ rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 
 ::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (new := "mass_I_le_one, mass_symm, symm_twice") (uses := "ne_top_of_le_one, mass_I_le_one, exact")
 :::en
-*A probability is finite.* At most one, so not `∞`: your lemma `ne_top_of_le_one` from *ℝ≥0∞*, with
-its condition.
-
-*Given.* Three facts about `I` come with the game: `mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1`,
-`mass_symm p : (↑(σ p) : ℝ≥0∞) = 1 - ↑p` and `symm_twice : σ (σ p) = p`. For `P b` you had the
-same in *DiscreteMeasure*: `mass_le_one` and `mass_not`.
+*A probability is finite.*
 :::
 
 :::de
-*Eine Wahrscheinlichkeit ist endlich.* Höchstens eins, also nicht `∞`: dein Lemma `ne_top_of_le_one`
-aus *ℝ≥0∞*, mit seiner Bedingung.
-
-*Gegeben.* Drei Tatsachen über `I` bringt das Spiel mit: `mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1`,
-`mass_symm p : (↑(σ p) : ℝ≥0∞) = 1 - ↑p` und `symm_twice : σ (σ p) = p`. Für `P b` hattest du
-dasselbe in *DiscreteMeasure*: `mass_le_one` und `mass_not`.
+*Eine Wahrscheinlichkeit ist endlich.*
 :::
 
 :::solution
@@ -181,28 +147,13 @@ rw [mass_symm, ← h, ENNReal.add_sub_cancel_right (mass_finite p)]
 
 ::::leanonly (proof := "(p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a") (lemma := "mass_mul_div") (new := "mass_ne_zero, ENNReal.mul_div_cancel_right") (uses := "mul_comm, ENNReal.mul_div_cancel_right, mass_ne_zero, mass_finite, rw")
 :::en
-*Taken and divided away.* A probability that is not $`0`: multiply by it and divide by it, and nothing
-has changed.
+*Taken and divided away.*
 :::
 
 :::de
-*Genommen und weggeteilt.* Eine Wahrscheinlichkeit, die nicht $`0` ist: Multiplizier mit ihr und teile
-durch sie, und nichts hat sich geändert.
+*Genommen und weggeteilt.*
 :::
 
-:::proofen
-`ENNReal.mul_div_cancel_right (h₀ : b ≠ 0) (h₁ : b ≠ ∞) : a * b / b = a` has the factor on the right:
-turn the product round with `mul_comm`. Its two conditions are about the mass `↑p`, but `h : p ≠ 0`
-is about `p` in `I`, without the arrow: `mass_ne_zero h : ↑p ≠ 0` carries it over. Your result
-becomes the lemma `mass_mul_div`.
-:::
-
-:::proofde
-`ENNReal.mul_div_cancel_right (h₀ : b ≠ 0) (h₁ : b ≠ ∞) : a * b / b = a` hat den Faktor rechts: Dreh
-das Produkt mit `mul_comm` um. Seine zwei Bedingungen handeln von der Masse `↑p`, aber `h : p ≠ 0`
-handelt von `p` in `I`, ohne Pfeil: `mass_ne_zero h : ↑p ≠ 0` trägt es hinüber. Dein Ergebnis wird
-das Lemma `mass_mul_div`.
-:::
 :::solution
 ```
 rw [mul_comm, ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]

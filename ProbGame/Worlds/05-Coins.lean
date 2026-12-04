@@ -66,11 +66,11 @@ der anderen, wenn ein Level sie braucht.
 
 :::::circuit (height := "400") (inputs := "x") (gates := "") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : coin p true = p") (lemma := "coin_true") (play := "x>out") (uses := "rfl")
 :::en
-*The mass at true.* Wire the coin `x` to the output.
+*The mass at true.*
 :::
 
 :::de
-*Die Masse bei true.* Verbinde die Münze `x` mit dem Ausgang.
+*Die Masse bei true.*
 :::
 
 ::::hint (anchor := "input")
@@ -139,20 +139,13 @@ Nur der Typ ist ein anderer: `σ p : I`, aber `1 - ↑p : ℝ≥0∞`.
 ::::
 
 :::en
-*The mass at false.* At `false` the coin has the rest, $`1 - p`.
+*The mass at false.*
 :::
 
 :::de
-*Die Masse bei false.* Bei `false` hat die Münze den Rest, $`1 - p`.
+*Die Masse bei false.*
 :::
 
-:::proofen
-`σ p` is $`1 - p`, again in $`I`, and `(↑(σ p) : ℝ≥0∞)` is it as a mass. Again by the definition of `coin` (the line `| false => ↑(σ p)`).
-:::
-
-:::proofde
-`σ p` ist $`1 - p`, wieder in $`I`, und `(↑(σ p) : ℝ≥0∞)` ist das als Masse. Wieder nach der Definition von `coin` (die Zeile `| false => ↑(σ p)`).
-:::
 :::solution
 ```
 rfl
@@ -295,20 +288,13 @@ exact bool_ext P (coin p) h
 ::::
 
 :::en
-*A sure coin.* The coin with probability one shows `true` for sure.
+*A sure coin.*
 :::
 
 :::de
-*Eine sichere Münze.* Die Münze mit Wahrscheinlichkeit eins zeigt sicher `true`.
+*Eine sichere Münze.*
 :::
 
-:::proofen
-Compare the masses at `true` (`bool_ext`); `mass_one : (↑(1 : I) : ℝ≥0∞) = 1` is from *\[0, 1\]*. What you prove is unlocked as `coin_one`.
-:::
-
-:::proofde
-Vergleiche die Massen bei `true` (`bool_ext`); `mass_one : (↑(1 : I) : ℝ≥0∞) = 1` ist aus *\[0, 1\]*. Was du beweist, wird als `coin_one` freigeschaltet.
-:::
 :::solution
 ```
 apply bool_ext
@@ -328,13 +314,11 @@ rw [coin_true, mass_one, pure_true, Bool.cond_true]
 :::
 
 :::en
-*Surely `false`, but there is no “always `false`”.* Two gates one after the other: the image measure of
-the image measure is the image measure of the composition, $`(P \circ f^{-1}) \circ g^{-1} = P \circ (g \circ f)^{-1}`.
+*Surely `false`, but there is no “always `false`”.*
 :::
 
 :::de
-*Sicher `false`, aber es gibt kein „immer `false`“.* Zwei Bausteine nacheinander: Das Bildmaß des Bildmaßes ist
-das Bildmaß der Verkettung, $`(P \circ f^{-1}) \circ g^{-1} = P \circ (g \circ f)^{-1}`.
+*Sicher `false`, aber es gibt kein „immer `false`“.*
 :::
 
 :::proofen
@@ -390,18 +374,6 @@ with mass $`p`, `true` with $`1 - p`. Put a `not` between them: the mass at `tru
 von `false`.
 :::
 
-:::proofen
-Flipping turns the coin `p` into the coin $`1 - p`: the whole coin, not only its mass at `true`. A
-distribution on `Bool` is a coin (`eq_coin`), and its mass at `true` is `map_not_true` from *DiscreteMeasure*.
-Your result becomes the lemma `coin_not`, which the next worlds use all the time.
-:::
-
-:::proofde
-Umdrehen macht aus der Münze $`p` die Münze $`1 - p`: die ganze Münze, nicht nur ihre Masse bei
-`true`. Eine Verteilung auf `Bool` ist eine Münze (`eq_coin`), und ihre Masse bei `true` ist
-`map_not_true` aus *DiscreteMeasure*. Dein Ergebnis wird das Lemma `coin_not`, das die nächsten Welten
-ständig benutzen.
-:::
 :::solution
 ```
 apply eq_coin
@@ -448,27 +420,6 @@ eine Verteilung.
 selbst: `true` mit $`p`.
 :::
 
-:::proofen
-On the board, the coin `x` went into the `and` twice; in Lean that is `x && x`. `x` is the name of
-one draw from `coin p`, not a random variable: used twice, it is the same value twice. Two coins `x`
-and `y` would be two draws, with $`p^2` (soon, in `coin_and`). What is left, draw `x` and give it
-back, is `coin p` itself.
-
-New: the rule `bind_pure : (do let x ← P; pure x) = P`. The `x` of `let x ← coin p` is bound, as the
-`x` of `fun x => …` in *DiscreteMeasure*. (Lean itself reads `do let x ← P; pure x` as `P` at once, when you
-type it.)
-:::
-
-:::proofde
-Auf dem Spielfeld ging die Münze `x` zweimal ins `and`; in Lean ist das `x && x`. `x` ist der Name
-eines Zugs aus `coin p`, keine Zufallsvariable: Zweimal benutzt ist es zweimal derselbe Wert. Zwei
-Münzen `x` und `y` wären zwei Züge, mit $`p^2` (bald, in `coin_and`). Was bleibt, `x` ziehen und
-zurückgeben, ist `coin p` selbst.
-
-Neu: die Regel `bind_pure : (do let x ← P; pure x) = P`. Das `x` von `let x ← coin p` ist gebunden,
-wie das `x` von `fun x => …` in *DiscreteMeasure*. (Lean selbst liest `do let x ← P; pure x` sofort als
-`P`, wenn du es eintippst.)
-:::
 :::solution
 ```
 simp_rw [Bool.and_self, bind_pure]
@@ -533,30 +484,6 @@ Gewicht $`p`, der über `F` $`1 - p`; jeweils mal die Masse bei `true` der Münz
 wird. Trag diese Massen für jede der vier zweiten Münzen ein.
 :::
 
-:::proofen
-The definition of a draw sums over the first draw `a`: its mass, times the mass of what follows,
-
-```
-(do let a ← P; f a) b = ∑' a, P a * (f a) b
-```
-
-On a finite type, `∑'` is the finite sum `∑`, and that is the new rule
-`bind_apply : (do let a ← P; f a) b = ∑ a, P a * f a b`. On `Bool` it has two summands
-(`Fintype.sum_bool`). What you prove is unlocked as `bind_true`.
-:::
-
-:::proofde
-Die Definition eines Zugs summiert über den ersten Zug `a`: seine Masse, mal die Masse dessen, was
-folgt,
-
-```
-(do let a ← P; f a) b = ∑' a, P a * (f a) b
-```
-
-Auf einem endlichen Typ ist `∑'` die endliche Summe `∑`, und das ist die neue Regel
-`bind_apply : (do let a ← P; f a) b = ∑ a, P a * f a b`. Auf `Bool` hat sie zwei Summanden
-(`Fintype.sum_bool`). Was du beweist, wird als `bind_true` freigeschaltet.
-:::
 :::solution
 ```
 rw [bind_apply, Fintype.sum_bool]
@@ -577,30 +504,13 @@ exact Fintype.sum_bool _
 
 ::::leanonly (proof := "(P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob P] [Prob (f true)] [Prob (f false)] : Prob (do let x ← P; f x)") (lemma := "prob_bind") (new := "add_add_add_comm") (uses := "prob_bool, bind_true, bind_apply, Fintype.sum_bool, add_add_add_comm, mul_add, mass_total, mul_one, coin_total, one_mul, exact, rw")
 :::en
-*Two draws, one distribution.* First `P`, then `f x`: if `P` and both `f true` and `f false` are
-distributions, is the whole draw one?
+*Two draws, one distribution.*
 :::
 
 :::de
-*Zwei Züge, eine Verteilung.* Erst `P`, dann `f x`: Wenn `P` und `f true` und `f false`
-Verteilungen sind, ist es dann auch der ganze Zug?
+*Zwei Züge, eine Verteilung.*
 :::
 
-:::proofen
-`prob_bool`, then `bind_true` for the mass at `true`, and `bind_apply` with `Fintype.sum_bool` for the
-one at `false`. Then sort the four ways by the first draw (the new rule
-`add_add_add_comm : a + b + (c + d) = a + c + (b + d)`) and take out its mass (`mul_add`): each of `f true` and `f false` has total mass one, and so has `P`.
-What you prove is unlocked as `prob_bind`: Lean now knows by itself that a draw of distributions
-is one.
-:::
-
-:::proofde
-`prob_bool`, dann `bind_true` für die Masse bei `true` und `bind_apply` mit `Fintype.sum_bool` für
-die bei `false`. Dann sortiere die vier Wege nach dem ersten Zug (die neue Regel
-`add_add_add_comm : a + b + (c + d) = a + c + (b + d)`) und klammere seine Masse aus (`mul_add`): `f true` und `f false` haben je die Gesamtmasse eins, und
-`P` auch. Was du beweist, wird als `prob_bind` freigeschaltet: Dass ein Zug von Verteilungen wieder
-eine ist, weiß Lean jetzt von selbst.
-:::
 :::solution
 ```
 rw [prob_bool, bind_true, bind_apply, Fintype.sum_bool]
@@ -637,29 +547,6 @@ rw [← mul_add, ← mul_add, mass_total, mass_total, mul_one, mul_one, mass_tot
 *Mindestens einmal true.* Nach der ersten Münze geteilt: zwei Wege zu `true`.
 :::
 
-:::proofen
-The right side is the two ways: `bind_true`, once for each draw. What is left is computing, and from
-now on the simplifier does it: `simp` rewrites with a whole list of rules, again and again, until
-none applies any more, and it computes with numbers.
-
-Which rules are in the list? In the inventory they now carry the mark *simp*: rules that you proved
-or were given, such as `zero_add`, `add_zero`, `mul_one` and `Bool.true_and`. Not in the list are
-rules like `bool_ext`, `map_true`, `mass_not` or `add_comm`: they change what you prove, or could go
-on forever, and you apply them yourself. `simp [h]` puts a rule `h` into the list for this one call. In the statement of a lemma the mark is
-`@[simp]`, before `theorem`.
-:::
-
-:::proofde
-Die rechte Seite sind die zwei Wege: `bind_true`, einmal für jeden Zug. Was bleibt, ist Rechnen, und
-das macht ab jetzt der Simplifier: `simp` schreibt mit einer ganzen Liste von Regeln um, immer
-wieder, bis keine mehr passt, und er rechnet mit Zahlen.
-
-Welche Regeln stehen in der Liste? Im Inventar tragen sie jetzt die Marke *simp*: Regeln, die du
-bewiesen oder bekommen hast, etwa `zero_add`, `add_zero`, `mul_one` und `Bool.true_and`. Nicht in der Liste
-sind Regeln wie `bool_ext`, `map_true`, `mass_not` oder `add_comm`: Sie ändern, was du beweist, oder
-könnten endlos laufen, und du wendest sie selbst an. `simp [h]` nimmt eine Regel `h` für diesen
-einen Aufruf in die Liste auf. In der Aussage eines Lemmas steht die Marke als `@[simp]` vor `theorem`.
-:::
 :::solution
 ```
 rw [bind_true, bind_true, bind_true]
@@ -702,24 +589,13 @@ Ein Zug `P.map f` ist ein `do`-Block: `x` aus `P` ziehen, dann sicher `f x`.
 ::::
 
 :::en
-*A move is a `do` block.* A move `P.map f` draws `x` from `P` and computes `f x`, for sure.
+*A move is a `do` block.*
 :::
 
 :::de
-*Ein Zug ist ein `do`-Block.* Ein Zug `P.map f` zieht `x` aus `P` und rechnet `f x` aus, sicher.
+*Ein Zug ist ein `do`-Block.*
 :::
 
-:::proofen
-Compare the masses at every `b`, with `map_bool` and the definition `bind_apply`. What `f` does is
-unknown, and so is `b`: eight cases, and in each `simp` computes. You prove it on `Bool`; it holds
-for every type, and it is unlocked as `map_eq_pure_bind` in this general form.
-:::
-
-:::proofde
-Vergleiche die Massen bei jedem `b`, mit `map_bool` und der Definition `bind_apply`. Was `f` tut,
-ist unbekannt, und `b` auch: acht Fälle, und in jedem rechnet `simp`. Du beweist es auf `Bool`; es
-gilt für jeden Typ und wird in dieser allgemeinen Form als `map_eq_pure_bind` freigeschaltet.
-:::
 :::solution
 ```
 ext b
@@ -854,25 +730,13 @@ rw [mass_mul]
 
 ::::leanonly (proof := "(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b") (new := "ring") (uses := "ring")
 :::en
-*The same product twice.* `a * b` and `b * a` are the same number. The simplifier does not use that:
-it would turn the product round for ever.
+*The same product twice.*
 :::
 
 :::de
-*Zweimal dasselbe Produkt.* `a * b` und `b * a` sind dieselbe Zahl. Der Simplifier benutzt das nicht:
-Er würde das Produkt endlos umdrehen.
+*Zweimal dasselbe Produkt.*
 :::
 
-:::proofen
-A new tactic, `ring`. It proves an equation that holds by computing with `+`, `*` and powers alone,
-whatever the letters are. It does not know what a coin or a mass is. So first the rules of the game, with `rw` and `simp`; then `ring` for what is left.
-:::
-
-:::proofde
-Eine neue Taktik, `ring`. Sie beweist eine Gleichung, die allein durch Rechnen mit `+`, `*` und
-Potenzen gilt, was auch immer die Buchstaben sind. Sie weiß nicht, was eine Münze oder eine Masse ist. Also zuerst die Regeln des Spiels, mit `rw` und
-`simp`; dann `ring` für den Rest.
-:::
 :::solution
 ```
 ring

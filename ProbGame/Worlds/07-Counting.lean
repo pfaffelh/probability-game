@@ -64,13 +64,11 @@ einmal brauchst du *Induktion*, wie im Natural Number Game.
 
 ::::circuit (height := "440") (route := "count") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (coin p).map Bool.toNat = (coin p).map (fun b => if b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (uses := "<;>, cases, congr, decide, ext, revert, rfl")
 :::en
-*From sides to numbers.* `Bool.toNat` counts `true` as $`1` and `false` as $`0`: the distribution
-moves to the natural numbers. This is how a coin becomes a random number.
+*From sides to numbers.*
 :::
 
 :::de
-*Von Seiten zu Zahlen.* `Bool.toNat` zählt `true` als $`1` und `false` als $`0`: Die Verteilung
-wandert zu den natürlichen Zahlen. So wird aus einer Münze eine Zufallszahl.
+*Von Seiten zu Zahlen.*
 :::
 
 :::proofen
@@ -101,11 +99,11 @@ decide
 
 ::::circuit (height := "540") (route := "count") (inputs := "x") (gates := "not, alwaysT, alwaysF, toNat") (coins := "p") (target := "pure 0") (context := "Lean/Rules.lean") (proof := "(p : I) : ((coin p).map (fun _ => false)).map Bool.toNat = pure 0") (play := "a=alwaysF; b=toNat; x>a.0; a>b.0; b>out") (uses := "map_map, map_eq_pure_bind, coin_unused, rfl, rw")
 :::en
-*Surely zero.* A point mass on the numbers, however you get there.
+*Surely zero.*
 :::
 
 :::de
-*Sicher null.* Eine Punktmasse auf den Zahlen, egal auf welchem Weg.
+*Sicher null.*
 :::
 
 :::proofen
@@ -153,22 +151,13 @@ def binom (p : I) : ℕ → DiscreteMeasure ℕ
 ::::
 
 :::en
-*No throw.* `binom p n` is the number of `true` in $`n` throws of `coin p`. With no throw it is surely $`0`.
+*No throw.*
 :::
 
 :::de
-*Kein Wurf.* `binom p n` ist die Anzahl der `true` in $`n` Würfen von `coin p`. Ohne Wurf ist sie sicher $`0`.
+*Kein Wurf.*
 :::
 
-:::proofen
-`binom` is defined by recursion on $`n`, as the natural numbers are (the definition is in the tip at
-the statement); this is its first case, true by definition.
-:::
-
-:::proofde
-`binom` ist durch Rekursion über $`n` definiert, wie die natürlichen Zahlen (die Definition steht im
-Tipp an der Aussage); das ist ihr erster Fall, wahr nach Definition.
-:::
 :::solution
 ```
 rfl
@@ -188,20 +177,13 @@ Eine Münze `X`, die Anzahl `Y` der anderen $`n`: Was ist die Anzahl aller $`n +
 ::::
 
 :::en
-*One throw more.* $`n + 1` throws: one coin, then $`n` throws, and the numbers added.
+*One throw more.*
 :::
 
 :::de
-*Ein Wurf mehr.* $`n + 1` Würfe: eine Münze, dann $`n` Würfe, und die Anzahlen addiert.
+*Ein Wurf mehr.*
 :::
 
-:::proofen
-The second case of the definition.
-:::
-
-:::proofde
-Der zweite Fall der Definition.
-:::
 :::solution
 ```
 rfl
@@ -211,11 +193,11 @@ rfl
 
 ::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p p") (target := "nat 0:(1-p)^2 1:2p(1-p) 2:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x.toNat + y.toNat)) = binom p 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "binom_succ, binom_zero, bind_assoc, pure_bind, add_zero, bind_pure, zero_add, rw, simp, simp_rw")
 :::en
-*The number of `true`.* From coins to numbers ($`0` and $`1`), and add them: the binomial distribution $`B(2, p)`.
+*The number of `true`.*
 :::
 
 :::de
-*Die Anzahl `true`.* Von Münzen zu Zahlen ($`0` und $`1`), und addieren: die Binomialverteilung $`B(2, p)`.
+*Die Anzahl `true`.*
 :::
 
 :::proofen
@@ -358,26 +340,13 @@ simp_rw [map_bind, bind_assoc, pure_bind, map_pure, add_zero, majority_count]
 
 ::::leanonly (proof := "(n : ℕ) : binom 0 n = pure 0") (lemma := "binom_never") (new := "induction', coin_zero") (group := "chance.count") (uses := "binom_zero, binom_succ, coin_zero, pure_bind, coin_one, bind_pure, induction', rfl, rw, simp")
 :::en
-*A coin that never shows `true`.* The coin with $`p = 0` shows `false`, surely. Throw it $`n` times and count the `true`: surely $`0`, for every $`n`.
+*A coin that never shows `true`.*
 :::
 
 :::de
-*Eine Münze, die nie `true` zeigt.* Die Münze mit $`p = 0` zeigt sicher `false`. Wirf sie $`n`-mal und zähl die `true`: sicher $`0`, für jedes $`n`.
+*Eine Münze, die nie `true` zeigt.*
 :::
 
-:::proofen
-For every $`n`: that needs *induction*, as in the Natural Number Game. The new tactic
-`induction' n with n ih` leaves two goals, one after the other: the case $`0`, and the case
-$`n + 1`, with the hypothesis `ih` for $`n`. The new rule `coin_zero : coin 0 = pure false` says
-what the coin shows. Your result becomes the lemma `binom_never`.
-:::
-
-:::proofde
-Für jedes $`n`: Dafür braucht es *Induktion*, wie im Natural Number Game. Die neue Taktik
-`induction' n with n ih` lässt zwei Ziele, eines nach dem anderen: den Fall $`0`, und den Fall
-$`n + 1`, mit der Annahme `ih` für $`n`. Die neue Regel `coin_zero : coin 0 = pure false` sagt, was
-die Münze zeigt. Dein Ergebnis wird das Lemma `binom_never`.
-:::
 :::solution
 ```
 induction' n with n ih

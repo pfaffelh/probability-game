@@ -84,6 +84,8 @@ header .pg-langs { align-self: center; margin: 0 0.8em 0 0.5em; flex-shrink: 0; 
 .pg-tip { margin: 0.3rem 0 0.6rem; }
 .pg-tip summary { cursor: pointer; color: #2e6fb8; font-family: var(--verso-structure-font-family, sans-serif); }
 .pg-tip p { margin: 0.3rem 0 0 1rem; }
+/* a word of the statement that a tip points at: one block, so that the ring around it stays tight when the line breaks */
+.pg-word { display: inline-block; }
 .pg-proof-statement { background: #eef3fb; border-left: 4px solid #2e6fb8; border-radius: 6px; padding: 0.5em 0.7em; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88em; margin: 0.5rem 0; }
 
 .pg-goals { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.4rem 0; }

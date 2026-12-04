@@ -46,12 +46,11 @@ Das Ziel ist, dass die Ausgabezeile mit der Zielzeile in der *Wahrheitstafel* ü
 
 :::::circuit (height := "300") (inputs := "x") (gates := "") (table := "01") (goal := "x") (shape := "x") (proof := "(x : Bool) : x = x") (new := "rfl") (play := "x>out") (uses := "rfl")
 :::en
-*A wire.* The output is to be the input itself. Wire `x` to the output: tap `x`, then the output.
+*A wire.*
 :::
 
 :::de
-*Ein Draht.* Der Ausgang soll der Eingang selbst sein. Verdrahte `x` mit dem Ausgang: Tippe `x` an,
-dann den Ausgang.
+*Ein Draht.*
 :::
 
 ::::hint (anchor := "output")
@@ -76,27 +75,6 @@ Beweisen wir das in Lean!
 :::
 ::::
 
-:::proofen
-Let us start easy and translate the last level to Lean. The board reads: the output, `x`, is the
-target, `x`. In Lean, `example (x : Bool) : x = x` says *for every `x` of type `Bool`, `x = x`*.
-Before the colon stand the variables (and later the hypotheses), after it what is claimed. Below the
-statement Lean shows the *goal*: the variables on top, and after `⊢` what is still to be shown. A
-*tactic*, one line, changes the goal, until nothing is left.
-
-`rfl` is a tactic that proves an equation whose two sides are the same (*reflexivity*: everything is
-equal to itself).
-:::
-
-:::proofde
-Fangen wir leicht an und übersetzen das letzte Level nach Lean. Das Spielfeld sagt: Der Ausgang, `x`,
-ist das Ziel, `x`. In Lean sagt `example (x : Bool) : x = x`: *für jedes `x` vom Typ `Bool` ist
-`x = x`*. Vor dem Doppelpunkt stehen die Variablen (und später die Annahmen), danach das, was
-behauptet wird. Unter der Aussage zeigt Lean das *Ziel*: oben die Variablen, und nach `⊢` das, was
-noch zu zeigen ist. Eine *Taktik*, eine Zeile, ändert das Ziel, bis nichts mehr übrig ist.
-
-`rfl` ist eine Taktik, die eine Gleichung beweist, deren beide Seiten gleich sind (*Reflexivität*:
-alles ist sich selbst gleich).
-:::
 :::solution
 ```
 rfl
@@ -106,13 +84,11 @@ rfl
 
 :::::circuit (height := "400") (inputs := "x") (gates := "not") (table := "10") (goal := "!x") (shape := "!x") (proof := ": (!true) = false ∧ (!false) = true") (lemma := "Bool.not_true, Bool.not_false") (new := "constructor") (play := "a=not; x>a.0; a>out") (uses := "constructor, rfl")
 :::en
-*Not.* The output is to be the other value: `false` for `true`, and `true` for `false`. Drag `not`
-onto the board, then wire `x` to it and it to the output.
+*Not.*
 :::
 
 :::de
-*Nicht.* Der Ausgang soll der andere Wert sein: `false` für `true`, und `true` für `false`. Zieh
-`nicht` aufs Spielfeld, dann verdrahte `x` mit ihm und ihn mit dem Ausgang.
+*Nicht.*
 :::
 
 ::::hint (anchor := "move:not")
@@ -149,29 +125,6 @@ Funktion `fun | true => false | false => true`.
 :::
 ::::
 
-:::proofen
-In Lean, both columns at once, joined by `∧` (and): `(!true) = false ∧ (!false) = true`. The new
-tactic `constructor` splits `A ∧ B` into two goals, first `A`, then `B`. In each, the two sides are not the same as they stand: `!true` on the left, `false` on the right. But
-`rfl` also *reduces*: it computes with the definitions. `not` is defined by its two cases,
-
-`fun | true => false | false => true`
-
-(a function given by cases: `true` goes to `false`, `false` to `true`). Here Lean knows the values,
-so it takes those cases: `!true` reduces to `false`, `!false` to `true`. Then both sides are the
-same. Your result becomes two lemmas, `Bool.not_true` and `Bool.not_false`.
-:::
-
-:::proofde
-In Lean beide Spalten auf einmal, verbunden mit `∧` (und): `(!true) = false ∧ (!false) = true`. Die
-neue Taktik `constructor` teilt `A ∧ B` in zwei Ziele, erst `A`, dann `B`. In jedem sind die beiden Seiten nicht so, wie sie dastehen, gleich: links `!true`, rechts `false`. Aber
-`rfl` *reduziert* auch: Es rechnet mit den Definitionen. `not` ist durch seine zwei Fälle definiert,
-
-`fun | true => false | false => true`
-
-(eine Funktion, durch Fälle gegeben: `true` geht nach `false`, `false` nach `true`). Hier kennt Lean
-die Werte, also nimmt es diese Fälle: `!true` reduziert zu `false`, `!false` zu `true`. Danach sind
-beide Seiten gleich. Dein Ergebnis wird zu zwei Lemmas, `Bool.not_true` und `Bool.not_false`.
-:::
 :::solution
 ```
 constructor
@@ -225,21 +178,6 @@ Wieder zwei Ziele: Im ersten ist `x` gleich `false`, im zweiten `true`.
 :::
 ::::
 
-:::proofen
-`!(!x) = x` for every `x`. Now `rfl` does not help: `not` is defined by its cases, and Lean cannot
-reduce `!x` as long as it does not know `x`. The tactic `cases x` splits into the cases `false` and
-`true`, two goals one after the other, as the two rows of the table. Your result becomes the lemma
-`Bool.not_not`, as it is called in Lean. Instead of `rfl`, also `rw [h]`: it rewrites the goal with a theorem
-`h : a = b`, every `a` becomes `b`; when both sides are then the same, `rw` closes the goal.
-:::
-
-:::proofde
-`!(!x) = x` für jedes `x`. Jetzt hilft `rfl` nicht: `not` ist durch seine Fälle definiert, und Lean
-kann `!x` nicht reduzieren, solange es `x` nicht kennt. Die Taktik `cases x` teilt in die Fälle
-`false` und `true`, zwei Ziele nacheinander, wie die zwei Zeilen der Tafel. Dein Ergebnis wird das
-Lemma `Bool.not_not`, wie es in Lean heißt. Statt `rfl` geht auch `rw [h]`: Es schreibt das Ziel mit einem Satz
-`h : a = b` um, jedes `a` wird zu `b`; sind dann beide Seiten gleich, schließt `rw` das Ziel.
-:::
 :::solution
 ```
 cases x
@@ -277,22 +215,24 @@ rfl
 :::
 
 :::en
-*Always true, without always true.* An output can feed several inputs: wire `x` twice.
+*Always true, without always true.*
 :::
 
 :::de
-*Immer true, ohne immer true.* Ein Ausgang kann mehrere Eingänge speisen: Verdrahte `x` zweimal.
+*Immer true, ohne immer true.*
 :::
 
-:::proofen
-`||` is defined by cases of its left side: `false || b` reduces to `b`, and `true || b` to `true`.
-Your result becomes the lemma `Bool.or_not_self`.
+::::hint (anchor := "word:||")
+:::en
+`||` is *or*, defined by its left side: `false || b` reduces to `b`, and `true || b` to `true`.
 :::
 
-:::proofde
-`||` ist durch Fälle seiner linken Seite definiert: `false || b` reduziert zu `b`, und `true || b`
-zu `true`. Dein Ergebnis wird das Lemma `Bool.or_not_self`.
+:::de
+`||` ist *oder*, definiert über seine linke Seite: `false || b` reduziert zu `b`, und `true || b`
+zu `true`.
 :::
+::::
+
 :::solution
 ```
 cases x
@@ -327,15 +267,24 @@ rfl
 :::
 :::::
 
-::::leanonly (proof := "(a b : Bool) : (bif true then a else b) = ⟦a ‖ a, b, true, false⟧ ∧ (bif false then a else b) = ⟦b ‖ a, b, true, false⟧") (lemma := "Bool.cond_true, Bool.cond_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "cases, constructor, rfl")
+:::::leanonly (proof := "(a b : Bool) : (bif true then a else b) = ⟦a ‖ a, b, true, false⟧ ∧ (bif false then a else b) = ⟦b ‖ a, b, true, false⟧") (lemma := "Bool.cond_true, Bool.cond_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "cases, constructor, rfl")
+::::hint (anchor := "word:bif true then a else b")
 :::en
-*bif with true and with false.* `bif` is Lean's *Boolean if*: `bif c then a else b` is if-then-else with a
-condition `c : Bool`. Both cases, joined by `∧`.
+`bif` is Lean's *Boolean if*: `bif c then a else b` is if-then-else with a condition `c : Bool`.
 :::
 
 :::de
-*bif mit true und mit false.* `bif` ist Leans *Boolean if*: `bif c then a else b` ist Wenn-dann-sonst mit einer
-Bedingung `c : Bool`. Beide Fälle, verbunden mit `∧`.
+`bif` ist Leans *Boolean if*: `bif c then a else b` ist Wenn-dann-sonst mit einer Bedingung
+`c : Bool`.
+:::
+::::
+
+:::en
+*bif with true and with false.*
+:::
+
+:::de
+*bif mit true und mit false.*
 :::
 :::solution
 ```
@@ -353,7 +302,7 @@ rfl
 rfl
 ```
 :::
-::::
+:::::
 
 :::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "01") (goal := "x") (start := "a=and; a>out") (shape := "x && x") (proof := "(x : Bool) : (x && x) = x") (lemma := "Bool.and_self") (play := "x>a.0; x>a.1") (new := "<;>") (uses := "<;>, cases, rfl")
 ::::hint (anchor := "item:<;>")
@@ -374,14 +323,6 @@ rfl
 *Zweimal dasselbe.* `x` und `x`: Das `und` steht schon, verdrahte `x` in seine beiden Eingänge.
 :::
 
-:::proofen
-`&&` is defined by cases of its left side, as `||`. Your result becomes the lemma `Bool.and_self`.
-:::
-
-:::proofde
-`&&` ist durch Fälle seiner linken Seite definiert, wie `||`. Dein Ergebnis wird das Lemma
-`Bool.and_self`.
-:::
 :::solution
 ```
 cases x <;> rfl
@@ -462,34 +403,13 @@ rfl
 ::::
 
 :::en
-*The tables of `&&` and `||`, as rules.* Both look at their left side first. `true && x`: the right
-side decides. `false && x`: the right side does not matter. And for `||` the other way round. With
-these four rules you compute `&&` and `||` step by step.
+*The tables of `&&` and `||`, as rules.*
 :::
 
 :::de
-*Die Tabellen von `&&` und `||`, als Regeln.* Beide schauen zuerst auf ihre linke Seite. `true && x`:
-Die rechte Seite entscheidet. `false && x`: Die rechte Seite spielt keine Rolle. Und bei `||`
-umgekehrt. Mit diesen vier Regeln rechnest du `&&` und `||` Schritt für Schritt aus.
+*Die Tabellen von `&&` und `||`, als Regeln.*
 :::
 
-:::proofen
-Four statements joined by `∧`: `constructor` splits off the first. `&&` is defined by cases of its *left* side: `true && b` is `b`,
-`false && b` is `false`; `||` likewise. So `rfl` computes `true && x`, with `true` on the left, but
-not `x && true`: there the left side is `x`, and Lean does not know it. Faster with the new tactic
-`decide`: it computes a whole statement, `∧` included, until it is `true` or `false`; but only
-without variables, so `cases x` first. Your result becomes four
-lemmas: `Bool.true_and`, `Bool.false_and`, `Bool.true_or`, `Bool.false_or`.
-:::
-
-:::proofde
-Vier Aussagen, verbunden mit `∧`: `constructor` trennt die erste ab. `&&` ist durch Fälle seiner *linken* Seite definiert: `true && b`
-ist `b`, `false && b` ist `false`; `||` ebenso. Also rechnet `rfl` `true && x` aus, mit `true` links,
-aber nicht `x && true`: Dort ist die linke Seite `x`, und Lean kennt es nicht. Schneller mit der neuen
-Taktik `decide`: Sie rechnet eine ganze Aussage aus, `∧` eingeschlossen, bis sie `true` oder `false`
-ist; aber nur ohne Variablen, also erst `cases x`. Dein Ergebnis wird zu
-vier Lemmas: `Bool.true_and`, `Bool.false_and`, `Bool.true_or`, `Bool.false_or`.
-:::
 :::solution
 ```
 constructor
@@ -551,28 +471,13 @@ rw [Bool.cond_true]
 ::::
 
 :::en
-*Tests.* `a == b` asks whether `a` and `b` are equal, and answers `true` or `false`: a test, itself
-a `Bool`. Tested against itself; tested against `true`; with `true` in front; with `false` in front,
-where the test turns `b` round.
+*Tests.*
 :::
 
 :::de
-*Tests.* `a == b` fragt, ob `a` und `b` gleich sind, und antwortet `true` oder `false`: ein Test,
-selbst ein `Bool`. Mit sich selbst verglichen; mit `true` verglichen; mit `true` vorne; mit `false`
-vorne, wo der Test `b` umdreht.
+*Tests.*
 :::
 
-:::proofen
-`==` on `Bool` is defined by cases, as `&&` and `||`: two cases for `b`, and in each Lean computes
-both sides. Your result becomes four lemmas: `beq_self_eq_true`, `beq_true`, `Bool.true_beq`,
-`Bool.false_beq`.
-:::
-
-:::proofde
-`==` ist auf `Bool` durch Fälle definiert, wie `&&` und `||`: zwei Fälle für `b`, und in jedem rechnet
-Lean beide Seiten aus. Dein Ergebnis wird zu vier Lemmas: `beq_self_eq_true`, `beq_true`,
-`Bool.true_beq`, `Bool.false_beq`.
-:::
 :::solution
 ```
 constructor
@@ -593,30 +498,13 @@ cases b <;> decide
 
 ::::leanonly (proof := "(x y : ℕ) : ∑ a, (bif a then x else y) = x + y") (new := "Fintype.sum_bool") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Fintype.sum_bool, Bool.cond_true, Bool.cond_false, rw, -rfl")
 :::en
-*A sum over Bool.* `∑ a, g a` is the sum of `g a` over all points `a` of a finite type; over `Bool`
-there are two, and the rule (from Mathlib) is
-
-`Fintype.sum_bool : ∑ a, g a = g true + g false`.
-
-Later the masses of a distribution are added up this way.
+*A sum over Bool.*
 :::
 
 :::de
-*Eine Summe über Bool.* `∑ a, g a` ist die Summe der `g a` über alle Punkte `a` eines endlichen Typs;
-über `Bool` sind es zwei, und die Regel (aus Mathlib) ist
-
-`Fintype.sum_bool : ∑ a, g a = g true + g false`.
-
-Später werden so die Massen einer Verteilung addiert.
+*Eine Summe über Bool.*
 :::
 
-:::proofen
-Here `g a` is `bif a then x else y`.
-:::
-
-:::proofde
-Hier ist `g a` gleich `bif a then x else y`.
-:::
 :::solution
 ```
 rw [Fintype.sum_bool, Bool.cond_true, Bool.cond_false]
@@ -631,32 +519,13 @@ rw [Fintype.sum_bool, Bool.cond_false, Bool.cond_true]
 
 ::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : f (f (f b)) = ⟦f b ‖ b, f b, f (f b)⟧") (lemma := "Bool.apply_apply_apply") (new := "revert") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, decide, revert")
 :::en
-*Three times.* Whatever map `f : Bool → Bool` is: what does it do, applied three times? Check it for
-`not` and for always `true`. In Lean the new tactic `revert` and `decide` check it, in every case at once.
+*Three times.*
 :::
 
 :::de
-*Dreimal.* Welche Abbildung `f : Bool → Bool` auch immer: Was tut sie, dreimal angewandt? Prüf es
-für `not` und für immer `true`. In Lean prüfen es die neue Taktik `revert` und `decide`, in allen Fällen auf einmal.
+*Dreimal.*
 :::
 
-:::proofen
-No rule says what `f` does, so there is nothing to rewrite. But there are only four maps
-`Bool → Bool`, and with the two values of `b` these are eight cases. The new tactic `revert f b`
-takes the variables back into the statement, here `∀ f b, f (f (f b)) = f b`; then there is no
-variable left, and `decide` checks the statement about finitely many cases, every case. (For one
-unknown `f` there is nothing to compute: `decide` alone does not work.) Your result is unlocked
-as `Bool.apply_apply_apply`.
-:::
-
-:::proofde
-Keine Regel sagt, was `f` tut; es gibt also nichts umzuschreiben. Aber es gibt nur vier Abbildungen
-`Bool → Bool`, und mit den zwei Werten von `b` sind das acht Fälle. Die neue Taktik `revert f b`
-nimmt die Variablen zurück in die Aussage, hier `∀ f b, f (f (f b)) = f b`; dann ist keine Variable
-mehr übrig, und `decide` prüft die Aussage über endlich viele Fälle, jeden Fall. (Für ein unbekanntes
-`f` gibt es nichts auszurechnen: `decide` allein geht nicht.) Dein Ergebnis wird als
-`Bool.apply_apply_apply` freigeschaltet.
-:::
 :::solution
 ```
 revert f b
