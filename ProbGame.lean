@@ -4,7 +4,7 @@ import ProbGame.Worlds.«01-Bool»
 import ProbGame.Worlds.«02-ENNReal»
 import ProbGame.Worlds.«03-DiscreteMeasure»
 import ProbGame.Worlds.«04-UnitInterval»
-import ProbGame.Worlds.«05-Coins»
+import ProbGame.Worlds.«05-Bernoulli»
 import ProbGame.Worlds.«06-MultiStage»
 import ProbGame.Worlds.«07-Counting»
 import ProbGame.Worlds.«08-Sequences»
@@ -67,7 +67,7 @@ Induktion, `simp`, `ring`, `congr`, `funext`, `Bool`, `ℕ`, `ℝ≥0∞`, `do`-
 
 {include 1 ProbGame.Worlds.«04-UnitInterval»}
 
-{include 1 ProbGame.Worlds.«05-Coins»}
+{include 1 ProbGame.Worlds.«05-Bernoulli»}
 
 {include 1 ProbGame.Worlds.«06-MultiStage»}
 

@@ -3,7 +3,7 @@ in the context of its rules, then its `:::solution`, read from the sources (test
 
     python3 -I tests/proofs.py [http://127.0.0.1:8091]
 
-The bridge runs in the journal with BASE="import Journal.Notes.DiscreteMeasure.Thinning" (see README).
+The bridge runs in the journal with BASE="import Journal.Notes.RandDoUnbundled" (see README).
 """
 import json, sys, urllib.request
 from pathlib import Path

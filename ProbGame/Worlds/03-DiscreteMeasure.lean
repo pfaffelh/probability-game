@@ -133,7 +133,7 @@ Verteilungen, `[IsProbabilityMeasure …]` gilt für sie (das beweist du später
 ::::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (h : P {true} = 0) : P {false} = ⟦1 ‖ 0, 1, true, P⟧") (uses := "mass_total, zero_add, coin_total, add_zero, mul_zero, rw")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (h : P {true} = 0) : P {false} = ⟦1 ‖ 0, 1, true, P⟧") (uses := "mass_total, zero_add, Ber_total, add_zero, mul_zero, rw")
 :::hint (anchor := "none")
 :::
 
@@ -168,7 +168,7 @@ rw [← zero_add (P {false}), ← h, mass_total]
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, coin_total, add_assoc, <;>, cases, exact, rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, Ber_total, add_assoc, <;>, cases, exact, rw")
 :::en
 *At most one.* Each mass is a part of the whole mass, so at most one.
 :::
@@ -255,7 +255,7 @@ apply mass_le_one
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} = ⟦1 - P {!b} ‖ 1 - P {!b}, P {!b} - 1, 1 - P {b}, !b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, coin_total, add_assoc, cases, exact, rw")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} = ⟦1 - P {!b} ‖ 1 - P {!b}, P {!b} - 1, 1 - P {b}, !b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, Ber_total, add_assoc, cases, exact, rw")
 :::en
 *The rest of the mass.* Now in Lean only: a statement about *every* distribution on `Bool`, which no
 board can show. What is not at `b` lies at `!b`.
@@ -529,7 +529,7 @@ simp_rw [Bool.not_not]
 :::
 ::::
 
-::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, mul_zero, coin_total, add_assoc, <;>, cases, exact, rw, simp_rw")
+::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, mul_zero, Ber_total, add_assoc, <;>, cases, exact, rw, simp_rw")
 :::en
 *A move keeps the whole mass.* A move `P.map f` only carries the masses of `P` along. Is it a
 distribution again?

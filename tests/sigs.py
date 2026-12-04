@@ -2,7 +2,7 @@
 """The full Lean statements of the inventory's theorems, for the inventory's popup (hover, long press).
 
 Reads the names from ProbGame/game.js (INVENTORY, kind rule or lemma), asks Lean `#check name` for each
-in the rules' context (Lean/Rules.lean, base `import Journal.Notes.DiscreteMeasure.Thinning`), and
+in the rules' context (Lean/Rules.lean, base `import Journal.Notes.RandDoUnbundled`), and
 writes them into game.js between `// LEAN_SIGS begin` and `// LEAN_SIGS end`. A name Lean does not
 know (a rule of another branch) is left out; its popup shows the short form `sig`.
 Usage: python3 tests/sigs.py [journal]   (default ~/Code/lean/journal)
@@ -17,7 +17,7 @@ names = list(dict.fromkeys(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma
 names = [n for n in names if not re.match(r'^([a-z]|\(.*\))\.\d', n)]  # (p.2: the proof of a variable, no theorem)
 rules = (here / 'Lean/Rules.lean').read_text()
 head, sep, tail = rules.rpartition('end ProbGame')
-lines = ['import Journal.Notes.DiscreteMeasure.Thinning'] + head.splitlines()
+lines = ['import Journal.Notes.RandDoUnbundled'] + head.splitlines()
 first = len(lines) + 1
 lines += ['set_option pp.universes false', 'set_option pp.mvars false', 'set_option pp.coercions.types true'] + [f'#check {n}' for n in names] + [sep + tail]
 with tempfile.NamedTemporaryFile('w', suffix='.lean', delete=False) as f:

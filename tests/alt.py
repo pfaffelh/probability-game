@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from levels import worlds, here
 
 SLUG = {'01-Bool': 'Circuits', '02-ENNReal': 'ENNReal', '03-DiscreteMeasure': 'DiscreteMeasure', '04-UnitInterval': 'Unit-Interval',
-        '05-Coins': 'Coins', '06-MultiStage': 'Multi-Stage-Experiments', '07-Counting': 'Counting',
+        '05-Bernoulli': 'Bernoulli', '06-MultiStage': 'Multi-Stage-Experiments', '07-Counting': 'Counting',
         '08-Sequences': 'Sequences', '09-Binomial': 'Binomial'}
 js = (here / 'ProbGame/game.js').read_text()
 names = re.findall(r"""\{ name: (?:'([^']+)'|"([^"]+)"), kind: '(tactic|rule|lemma)'""", js)

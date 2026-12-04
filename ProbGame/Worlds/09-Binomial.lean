@@ -28,30 +28,30 @@ theorem binom_formula (p : I) (k m : ℕ) :
 ::::
 
 
-::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← coin p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "coin_bind_apply") (group := "chance.count") (uses := "bind_apply, Fintype.sum_bool, coin_true, coin_false, coin_total, rfl, rw, simp")
+::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (group := "chance.count") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_total, rfl, rw, simp")
 :::en
-*A coin first.* A draw that starts with a coin `p`: the mass at any point `x` comes through `true`
+*`Ber p` first.* A draw that starts with a coin `p`: the mass at any point `x` comes through `true`
 (mass $`p`) and through `false` (mass $`1 - p`). That is `bind_true` again, now at any point.
 :::
 
 :::de
-*Erst eine Münze.* Ein Ziehen, das mit einer Münze `p` beginnt: Die Masse an jedem Punkt `x` kommt
+*Erst `Ber p`.* Ein Ziehen, das mit einer Münze `p` beginnt: Die Masse an jedem Punkt `x` kommt
 über `true` (Masse $`p`) und über `false` (Masse $`1 - p`). Das ist wieder `bind_true`, jetzt an jedem
 Punkt.
 :::
 
 :::proofen
 As for `bind_true`, now at any point `b` and for a coin. What you prove is unlocked as
-`coin_bind_apply`, with the mark *simp*: from now on `simp` uses it by itself.
+`Ber_bind_apply`, with the mark *simp*: from now on `simp` uses it by itself.
 :::
 
 :::proofde
 Wie bei `bind_true`, jetzt an jedem Punkt `b` und für eine Münze. Was du beweist, wird als
-`coin_bind_apply` freigeschaltet, mit der Marke *simp*: Ab jetzt benutzt `simp` es von selbst.
+`Ber_bind_apply` freigeschaltet, mit der Marke *simp*: Ab jetzt benutzt `simp` es von selbst.
 :::
 :::solution
 ```
-rw [bind_apply, Fintype.sum_bool, coin_true, coin_false]
+rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false]
 ```
 :::
 :::solution
@@ -198,7 +198,7 @@ rw [shift_zero, add_zero, shift_succ]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) {0} = ↑(σ p) * binom p n {0}") (lemma := "binom_succ_zero") (group := "chance.count") (uses := "binom_succ, mul_zero, coin_bind_apply, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac, shift_zero, binom_zero, add_zero, dirac_bind, shift_succ, rw, simp, simp_rw")
+::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) {0} = ↑(σ p) * binom p n {0}") (lemma := "binom_succ_zero") (group := "chance.count") (uses := "binom_succ, mul_zero, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac, shift_zero, binom_zero, add_zero, dirac_bind, shift_succ, rw, simp, simp_rw")
 :::en
 *No true in one throw more.* No `true` in $`n + 1` throws: the first is `false`, and none in the other $`n`.
 :::
@@ -231,20 +231,20 @@ simp [binom_succ, mul_zero]
 :::
 :::solution
 ```
-rw [binom_succ, coin_bind_apply]
+rw [binom_succ, Ber_bind_apply]
 simp [mul_zero]
 ```
 :::
 :::solution
 ```
-rw [binom_succ, coin_bind_apply, Bool.toNat_true, Bool.toNat_false]
+rw [binom_succ, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false]
 simp_rw [zero_add]
 rw [bind_dirac, shift_zero, mul_zero, zero_add]
 ```
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (n k : ℕ) : binom p (n + 1) {k + 1} = ↑p * binom p n {k} + ↑(σ p) * binom p n {k + 1}") (lemma := "binom_succ_succ") (group := "chance.count") (uses := "binom_succ, coin_bind_apply, Bool.toNat_true, Bool.toNat_false, shift_succ, zero_add, bind_dirac, binom_zero, shift_zero, add_zero, mul_zero, dirac_bind, rw, simp, simp_rw")
+::::leanonly (proof := "(p : I) (n k : ℕ) : binom p (n + 1) {k + 1} = ↑p * binom p n {k} + ↑(σ p) * binom p n {k + 1}") (lemma := "binom_succ_succ") (group := "chance.count") (uses := "binom_succ, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, shift_succ, zero_add, bind_dirac, binom_zero, shift_zero, add_zero, mul_zero, dirac_bind, rw, simp, simp_rw")
 :::en
 *Pascal for masses.* $`k + 1` times `true` in $`n + 1` throws: the first is `true` and $`k` of the others are, or the first is `false` and $`k + 1` of the others are. Pascal's triangle, with masses.
 :::
@@ -275,13 +275,13 @@ simp [binom_succ]
 :::
 :::solution
 ```
-rw [binom_succ, coin_bind_apply]
+rw [binom_succ, Ber_bind_apply]
 simp
 ```
 :::
 :::solution
 ```
-rw [binom_succ, coin_bind_apply, Bool.toNat_true, Bool.toNat_false, shift_succ]
+rw [binom_succ, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, shift_succ]
 simp_rw [zero_add]
 rw [bind_dirac]
 ```

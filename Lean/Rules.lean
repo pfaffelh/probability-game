@@ -3,7 +3,7 @@
 
 The context in which the levels are proved (base: the unbundled discrete measures of the journal,
 `import Journal.Notes.RandDoUnbundled`: a distribution is a plain `Measure`, as in Mathlib). The
-player sees `coin p`, `binom p n`, `dirac`, `do_rand` blocks and `P.map f`, and the mass of `P` at a
+player sees `Ber p`, `binom p n`, `dirac`, `do_rand` blocks and `P.map f`, and the mass of `P` at a
 point `b` as the measure of the set `{b}`, `P {b}`. The rules below are stated in these forms, with
 Mathlib's names for the laws of `dirac`, `bind` and `map` (`dirac_bind`, `bind_dirac`, `bind_bind`,
 `map_dirac`, `bind_map`, `map_bind`, `map_map`, `bind_dirac_eq_map`), here without the side
@@ -15,7 +15,7 @@ one after another.
 -/
 
 open MeasureTheory ProbabilityTheory
-open MeasureTheory.Measure (dirac coin coin_apply_true coin_apply_false binom iidSequence)
+open MeasureTheory.Measure (dirac binom iidSequence)
 open unitInterval
 open scoped ENNReal NNReal DiscreteFallback
 
@@ -175,25 +175,41 @@ namespace ProbGame
 @[coe] noncomputable def mass (p : I) : ENNReal := ENNReal.ofReal p
 noncomputable instance : CoeTC I ENNReal := ⟨mass⟩
 
+/-- The Bernoulli distribution on `Bool`: `true` with probability `p`, `false` with probability
+`1 - p` (Mathlib's `bernoulliMeasure true false p`). -/
+noncomputable abbrev Ber (p : I) : Measure Bool := bernoulliMeasure true false p
+
+/-- The discrete measure with the masses `w`: mass `w a` at each point `a`, that is
+`∑ a, w a • dirac a` (`discreteMeasure w id` of Mathlib's PR #34138; the game uses it only with `id`).
+-/
+noncomputable abbrev Discrete {α : Type} [MeasurableSpace α] (w : α → ℝ≥0∞) : Measure α :=
+  Measure.discreteMeasure w id
+
+/-- Given, from Mathlib: the mass of `Ber p` at `true`. -/
+theorem Ber_apply_true (p : I) : Ber p {true} = ENNReal.ofReal p := Measure.coin_apply_true p
+
+/-- Given, from Mathlib: the mass of `Ber p` at `false`. -/
+theorem Ber_apply_false (p : I) : Ber p {false} = ENNReal.ofReal (σ p) := Measure.coin_apply_false p
+
 instance {α : Type} [MeasurableSpace α] (c : Bool) (P Q : Measure α) [h : IsProbabilityMeasure P]
     [h' : IsProbabilityMeasure Q] : IsProbabilityMeasure (bif c then P else Q) := by
   cases c
   · exact h'
   · exact h
 
-/-- The mass of a coin at `true`. -/
-theorem coin_true (p : I) : coin p {true} = p := Measure.coin_apply_true p
+/-- The mass of a Ber at `true`. -/
+theorem Ber_true (p : I) : Ber p {true} = p := Measure.coin_apply_true p
 
-/-- The mass of a coin at `false`. -/
-theorem coin_false (p : I) : coin p {false} = σ p := Measure.coin_apply_false p
+/-- The mass of a Ber at `false`. -/
+theorem Ber_false (p : I) : Ber p {false} = σ p := Measure.coin_apply_false p
 
 /-- The masses of a measure on `Bool`, at its two points, add up to its total mass. -/
 theorem mass_univ (P : Measure Bool) : P {true} + P {false} = P Set.univ := by
   rw [← measure_union (by simp) (measurableSet_singleton _)]
   congr 1; ext c; cases c <;> simp
 
-/-- The total mass of a coin is one. -/
-theorem coin_total (p : I) : coin p {true} + coin p {false} = 1 := by
+/-- The total mass of a Ber is one. -/
+theorem Ber_total (p : I) : Ber p {true} + Ber p {false} = 1 := by
   rw [mass_univ, measure_univ]
 
 /-- The definition of a point mass, as the game writes it: mass one at its point, zero elsewhere. -/
@@ -230,10 +246,10 @@ theorem prob_dirac (b : Bool) : IsProbabilityMeasure (dirac b) := by
   · rw [Bool.cond_false, Bool.cond_false, zero_add]
   · rw [Bool.cond_true, Bool.cond_true, add_zero]
 
-/-- A coin is a probability measure (proved by the player in *Coins*). -/
-theorem prob_coin (p : I) : IsProbabilityMeasure (coin p) := by
+/-- A Ber is a probability measure (proved by the player in *Coins*). -/
+theorem prob_Ber (p : I) : IsProbabilityMeasure (Ber p) := by
   rw [prob_bool]
-  exact coin_total p
+  exact Ber_total p
 
 /-- The total mass of a probability measure on `Bool` is one. -/
 theorem mass_total (P : Measure Bool) [IsProbabilityMeasure P] : P {true} + P {false} = 1 := by
@@ -274,11 +290,11 @@ theorem bool_ext (P Q : Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMea
 
 -- The masses of coins and point masses are computing, not rules of the game: `norm_num` (in the
 -- inventory from *Building with Coins* on) knows them.
-attribute [simp] coin_true coin_false dirac_true dirac_false
+attribute [simp] Ber_true Ber_false dirac_true dirac_false
 
 /-- $`p + (1 - p) = 1`, as masses: computing for `norm_num`. -/
 @[simp] theorem add_symm_eq_one (p : I) : (↑p : ENNReal) + ↑(σ p) = 1 := by
-  rw [← coin_true, ← coin_false, coin_total]
+  rw [← Ber_true, ← Ber_false, Ber_total]
 
 /-- The definition of a move on `Bool`, as the game writes it: the mass of `P.map f` at `b` is the
 sum of the masses `P {a}` of the points `a` that `f` sends to `b` (the image measure, `P ∘ f⁻¹`). -/
@@ -346,10 +362,10 @@ theorem prob_unused {α β : Type} [MeasurableSpace α] [MeasurableSpace β] (P 
     [IsProbabilityMeasure P] (Q : Measure β) : (do_rand let _ ← P; Q) = Q :=
   Measure.bind_const' P Q
 
-/-- A coin whose result is not used changes nothing. -/
-theorem coin_unused {β : Type} [MeasurableSpace β] (p : I) (Q : Measure β) :
-    (do_rand let _ ← coin p; Q) = Q :=
-  prob_unused (coin p) Q
+/-- A Ber whose result is not used changes nothing. -/
+theorem Ber_unused {β : Type} [MeasurableSpace β] (p : I) (Q : Measure β) :
+    (do_rand let _ ← Ber p; Q) = Q :=
+  prob_unused (Ber p) Q
 
 /-- Two numbers behind one test are one number behind it (Bool, proved there on `ℕ`; for masses too). -/
 theorem cond_add_cond {α : Type} [AddZeroClass α] (c : Bool) (x y : α) :
@@ -414,9 +430,9 @@ theorem bind_comm [Countable α] [Countable β] [MeasurableSingletonClass β] [C
 
 end laws
 
-/-- Independence: two coins, both `true`, is a coin `p * q`. -/
-theorem coin_and (p q : I) :
-    (do_rand let x ← coin p; let y ← coin q; dirac (x && y)) = coin (p * q) :=
+/-- Independence: two coins, both `true`, is a Ber `p * q`. -/
+theorem Ber_and (p q : I) :
+    (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q) :=
   Measure.twoCoins_and_eq_coin p q
 
 /-- De Morgan. -/
@@ -427,43 +443,43 @@ theorem binom_zero (p : I) : binom p 0 = dirac 0 := rfl
 
 /-- The binomial distribution, by its definition: one throw more. -/
 theorem binom_succ (p : I) (n : ℕ) :
-    binom p (n + 1) = (do_rand let X ← coin p; let Y ← binom p n; dirac (X.toNat + Y)) := rfl
+    binom p (n + 1) = (do_rand let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)) := rfl
 
 /-! The lemmas the player proves; the game unlocks each after its level. -/
 
-/-- One Coin, *Where does the mass go?*: flipped, the coin has the mass `1 - p` at `true`. -/
-theorem coin_not_true (p : I) : ((coin p).map not) {true} = σ p := by
-  rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, coin_false]
+/-- One Coin, *Where does the mass go?*: flipped, the Ber has the mass `1 - p` at `true`. -/
+theorem Ber_not_true (p : I) : ((Ber p).map not) {true} = σ p := by
+  rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Ber_false]
 
 /-- One Coin, *Always true*: a constant move sends all the mass to one point. -/
-theorem coin_const (p : I) (b : Bool) : (coin p).map (fun _ => b) = dirac b := by
+theorem Ber_const (p : I) (b : Bool) : (Ber p).map (fun _ => b) = dirac b := by
   apply bool_ext
   rw [map_true, dirac_true]
   cases b
   · rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, zero_add]
-  · rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, coin_total]
+  · rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, Ber_total]
 
-/-- One Coin, *Every distribution is a coin*: with the mass `p` at `true`, it is the coin `p` (as
+/-- One Coin, *Every distribution is a Ber*: with the mass `p` at `true`, it is the Ber `p` (as
 Mathlib's `eq_bernoulliMeasure`: the parameter given, not computed from `P`). -/
-theorem eq_coin (P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = p) :
-    P = coin p := by
+theorem eq_Ber (P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = p) :
+    P = Ber p := by
   apply bool_ext
-  rw [coin_true, h]
+  rw [Ber_true, h]
 
-/-- World 1, the boss: flipping a coin swaps the masses `p` and `1 - p`. -/
-theorem coin_not (p : I) : (coin p).map not = coin (σ p) := by
+/-- World 1, the boss: flipping a Ber swaps the masses `p` and `1 - p`. -/
+theorem Ber_not (p : I) : (Ber p).map not = Ber (σ p) := by
   apply bool_ext
-  rw [coin_not_true, coin_true]
+  rw [Ber_not_true, Ber_true]
 
-/-- `B(1, p)` is a coin as a number. -/
-theorem binom_one (p : I) : (coin p).map Bool.toNat = binom p 1 := by
+/-- `B(1, p)` is a Ber as a number. -/
+theorem binom_one (p : I) : (Ber p).map Bool.toNat = binom p 1 := by
   rw [binom_succ, binom_zero]
   simp only [dirac_bind, add_zero]
   rw [bind_dirac_eq_map]
 
 /-- Building with Coins, *A new building block*: one throw more, at the end. -/
 theorem binom_succ' (p : I) (n : ℕ) :
-    (do_rand let X ← binom p n; let Y ← coin p; dirac (X + Y.toNat)) = binom p (n + 1) := by
+    (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1) := by
   induction n with
   | zero =>
     rw [binom_zero, binom_succ, binom_zero]
@@ -488,11 +504,11 @@ theorem mass_mul (p q : I) : ((p * q : I) : ENNReal) = (p : ENNReal) * (q : ENNR
   show ENNReal.ofReal ((p : ℝ) * q) = ENNReal.ofReal p * ENNReal.ofReal q
   exact ENNReal.ofReal_mul p.2.1
 
-/-- The mass of a draw that starts with a coin, at any point: through `true` and through `false`. -/
-theorem coin_bind_apply {β : Type} [MeasurableSpace β] [MeasurableSingletonClass β] (p : I)
+/-- The mass of a draw that starts with a Ber, at any point: through `true` and through `false`. -/
+theorem Ber_bind_apply {β : Type} [MeasurableSpace β] [MeasurableSingletonClass β] (p : I)
     (f : Bool → Measure β) (x : β) :
-    (do_rand let b ← coin p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x} := by
-  rw [bind_apply, Fintype.sum_bool, coin_true, coin_false]
+    (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x} := by
+  rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false]
 
 /-- A point mass at its point. -/
 theorem dirac_self {α : Type} [MeasurableSpace α] [MeasurableSingletonClass α] (a : α) :
@@ -516,17 +532,17 @@ theorem shift_zero (P : Measure ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {0} 
   intro b
   rw [dirac_apply]; simp
 
-/-- Thinning, *Keeping with probability q*: a coin `p`, and on `true` a coin `q`. -/
-theorem coin_thin (p q : I) :
-    (do_rand let x ← coin p; bif x then coin q else dirac false) = coin (p * q) := by
+/-- Thinning, *Keeping with probability q*: a Ber `p`, and on `true` a Ber `q`. -/
+theorem Ber_thin (p q : I) :
+    (do_rand let x ← Ber p; bif x then Ber q else dirac false) = Ber (p * q) := by
   apply bool_ext
   rw [bind_true, Bool.cond_true, Bool.cond_false, dirac_true, Bool.cond_false, mul_zero, add_zero,
-    coin_true, coin_true, coin_true, mass_mul]
+    Ber_true, Ber_true, Ber_true, mass_mul]
 
-/-- Binomial: a coin `p`, then as many coins `q` as it shows. -/
-theorem coin_bind_binom (p q : I) :
-    (do_rand let C ← coin p; binom q C.toNat) = (do_rand let B ← coin (p * q); dirac B.toNat) := by
-  rw [← coin_thin]
+/-- Binomial: a Ber `p`, then as many coins `q` as it shows. -/
+theorem Ber_bind_binom (p q : I) :
+    (do_rand let C ← Ber p; binom q C.toNat) = (do_rand let B ← Ber (p * q); dirac B.toNat) := by
+  rw [← Ber_thin]
   simp only [bind_bind]
   congr 1
   funext x
@@ -536,19 +552,19 @@ theorem coin_bind_binom (p q : I) :
     simp only [dirac_bind, add_zero]
 
 /-- The same, with something after it. -/
-theorem coin_bind_binom' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) :
-    (do_rand let C ← coin p; let U ← binom q C.toNat; f U) = (do_rand let B ← coin (p * q); f B.toNat) := by
-  rw [← bind_bind, coin_bind_binom, bind_bind]
+theorem Ber_bind_binom' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) :
+    (do_rand let C ← Ber p; let U ← binom q C.toNat; f U) = (do_rand let B ← Ber (p * q); f B.toNat) := by
+  rw [← bind_bind, Ber_bind_binom, bind_bind]
   exact congrArg _ (funext fun x => dirac_bind _ _)
 
 theorem binom_succ_zero (p : I) (n : ℕ) : binom p (n + 1) {0} = ↑(σ p) * binom p n {0} := by
-  rw [binom_succ, coin_bind_apply]
+  rw [binom_succ, Ber_bind_apply]
   simp only [Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac]
   rw [shift_zero, mul_zero, zero_add]
 
 theorem binom_succ_succ (p : I) (n k : ℕ) :
     binom p (n + 1) {k + 1} = ↑p * binom p n {k} + ↑(σ p) * binom p n {k + 1} := by
-  rw [binom_succ, coin_bind_apply]
+  rw [binom_succ, Ber_bind_apply]
   simp only [Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac]
   rw [shift_succ]
 
@@ -607,7 +623,7 @@ theorem count_true_cons (y : Bool) (l : List Bool) : (y :: l).count true = y.toN
 
 /-- Sequences, the boss: `binom p n` counts the `true` in `n` independent coins. -/
 theorem binom_eq_count (p : I) (n : ℕ) :
-    binom p n = (iidSequence n (coin p)).map (fun l => l.count true) := by
+    binom p n = (iidSequence n (Ber p)).map (fun l => l.count true) := by
   induction n with
   | zero => rw [seq_zero, map_dirac, binom_zero]; rfl
   | succ n ih =>
@@ -657,13 +673,13 @@ theorem eq_symm_of_add (a : ENNReal) (p : I) (h : a + ↑p = 1) : a = ↑(σ p) 
   rw [← add_symm_eq_one p, add_comm (↑p : ENNReal)] at h
   exact (ENNReal.add_left_inj (mass_finite p)).mp h
 
-theorem coin_zero : coin 0 = dirac false := by
-  apply bool_ext; rw [coin_true, dirac_true, Bool.cond_false]
+theorem Ber_zero : Ber 0 = dirac false := by
+  apply bool_ext; rw [Ber_true, dirac_true, Bool.cond_false]
   show ENNReal.ofReal 0 = 0
   simp
 
-theorem coin_one : coin 1 = dirac true := by
-  apply bool_ext; rw [coin_true, dirac_true, Bool.cond_true]
+theorem Ber_one : Ber 1 = dirac true := by
+  apply bool_ext; rw [Ber_true, dirac_true, Bool.cond_true]
   show ENNReal.ofReal 1 = 1
   simp
 
@@ -682,12 +698,12 @@ theorem mass_I_le_one (p : I) : (↑p : ENNReal) ≤ 1 := by
   rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal p.2.2
 
-/-- Multi-Stage Experiments: a coin that stays, from the balance of what flows (as masses). -/
-theorem coin_stays (p q r : I) (h : (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q)) :
-    (do_rand let x ← coin p; bif x then coin q else coin r) = coin p := by
+/-- Multi-Stage Experiments: a Ber that stays, from the balance of what flows (as masses). -/
+theorem Ber_stays (p q r : I) (h : (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q)) :
+    (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p := by
   apply bool_ext
   rw [bind_true, Bool.cond_true, Bool.cond_false]
-  rw [coin_true, coin_true, coin_true, coin_false]
+  rw [Ber_true, Ber_true, Ber_true, Ber_false]
   rw [h, ← mul_add, add_symm_eq_one, mul_one]
 
 /-- Counting: the majority of three, counted, is the majority with `&&` and `||`. -/
@@ -695,12 +711,12 @@ theorem majority_count (x y z : Bool) :
     decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z) := by
   cases x <;> cases y <;> cases z <;> rfl
 
-/-- Counting: a coin that never shows `true` is never counted. -/
+/-- Counting: a Ber that never shows `true` is never counted. -/
 theorem binom_never (n : ℕ) : binom 0 n = dirac 0 := by
   induction n with
   | zero => rw [binom_zero]
   | succ n ih =>
-    rw [binom_succ, coin_zero, dirac_bind, ih, dirac_bind]
+    rw [binom_succ, Ber_zero, dirac_bind, ih, dirac_bind]
     rfl
 
 theorem count_false_cons (y : Bool) (l : List Bool) :
@@ -709,18 +725,18 @@ theorem count_false_cons (y : Bool) (l : List Bool) :
 
 /-- Sequences: one more entry in front, one more factor. -/
 theorem mass_cons (p : I) (y : Bool) (l : List Bool) :
-    coin p {y} * ((↑p : ENNReal) ^ l.count true * (↑(σ p) : ENNReal) ^ l.count false) =
+    Ber p {y} * ((↑p : ENNReal) ^ l.count true * (↑(σ p) : ENNReal) ^ l.count false) =
       (↑p : ENNReal) ^ (y :: l).count true * (↑(σ p) : ENNReal) ^ (y :: l).count false := by
   rw [count_true_cons, count_false_cons]
   cases y
-  · rw [coin_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true]
+  · rw [Ber_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true]
     ring
-  · rw [coin_true, Bool.toNat_true, Bool.not_true, Bool.toNat_false]
+  · rw [Ber_true, Bool.toNat_true, Bool.not_true, Bool.toNat_false]
     ring
 
 /-- Sequences: the mass of a list depends only on its numbers of `true` and `false`. -/
 theorem seq_mass (p : I) (l : List Bool) :
-    iidSequence l.length (coin p) {l} =
+    iidSequence l.length (Ber p) {l} =
       (↑p : ENNReal) ^ l.count true * (↑(σ p) : ENNReal) ^ l.count false := by
   induction l with
   | nil =>
