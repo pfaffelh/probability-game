@@ -4080,8 +4080,8 @@
       this.choice = null
       this.input.value = this.typed = (base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')) + text
       this.render(); this.input?.focus({ preventScroll: true })
-      // (a tactic that closes the goal and needs nothing more, rfl, decide, ring: it runs right away)
-      if (/^(rfl|decide|ring)$/.test(text)) this.run()
+      // (a tactic that needs nothing more, rfl, decide, ring, simp, push_cast: it runs right away)
+      if (/^(rfl|decide|ring|simp|push_cast)$/.test(text)) this.run()
     }
     // (a tactic with nothing to work on here: said so, nothing in the input)
     nothing(text) { this.choice = null; this.error = text; this.render() }
@@ -4166,7 +4166,8 @@
       if (/^(norm_num|simp)$/.test(seg)) return this.put(`${t} [${n}]`, '')
       if (/\[[^\]]*\S[^\]]*\]$/.test(t)) return set(x => t.replace(/\s*\]$/, `, ${x}]`))
       if (/:=$/.test(t) || /^exists$/.test(seg) || /^(apply|exact|have|exists)\b/.test(seg)) return set(x => t + ' ' + x)
-      const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}`]]
+      // (simp [rule]: here, since a tapped simp runs right away; not where simp asks for its list)
+      const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ...(SIMP_PICK.has(this.world) ? [] : [['simp', x => `simp [${x}]`]]), ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}`]]
         .filter(([k]) => { const i = INVENTORY.find(x => x.name === k); return i && this.available(i) })
       // (rw at an assumption of the goal, `rw [prob_bool] at h`: one way for each named assumption that
       // is a statement, not a thing such as `P : Measure Bool`)
