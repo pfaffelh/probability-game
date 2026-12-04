@@ -1279,7 +1279,7 @@
   Object.assign(DE, {
     'and': 'und', 'or': 'oder', 'xor': 'xor', 'nand': 'nand', 'plus': 'plus',
     'A number does not fit into an input for a coin.': 'Eine Zahl passt nicht in einen Eingang für eine Münze.', 'A coin does not fit into an input for a number (first toNat).': 'Eine Münze passt nicht in einen Eingang für eine Zahl (erst toNat).', 'Output': 'Ausgang', 'yours': 'deine', 'Gates': 'Bausteine',
-    'Connect the output.': 'Verbinde den Ausgang.', 'The right distribution, but not the circuit of the statement: use the gates that are given.': 'Die richtige Verteilung, aber nicht die Schaltung der Aussage: Benutze die gegebenen Bausteine.', 'An input of a gate is still open.': 'Ein Eingang eines Bausteins ist noch offen.',
+    'Connect the output.': 'Verbinde den Ausgang.', 'An input of a gate is still open.': 'Ein Eingang eines Bausteins ist noch offen.',
     '{k} of {n} rows are right.': '{k} von {n} Zeilen stimmen.', 'Now tap an input (a circle above a block).': 'Tippe jetzt einen Eingang an (ein Kreis oben an einem Baustein).',
     'Now tap an output (a dot below a block).': 'Tippe jetzt einen Ausgang an (ein Punkt unten an einem Baustein).',
     'That would go round in a circle.': 'Das ginge im Kreis.', 'always T': 'immer T', 'always F': 'immer F',
@@ -2069,10 +2069,10 @@
       const outs = this.outputs()
       if (outs.some(o => o === null)) return false
       if (this.gatesOn.some(g => GATES[g.kind].slots && [...Array(GATES[g.kind].slots).keys()].some(i => !g.maps?.[i]))) return false
-      // (with `shape`: the circuit of the statement, not only its distribution)
-      if (this.random) { const d = this.dist(); return !!d && sameDist(d, this.target) && this.shapeOk }
-      // (a circuit that becomes a lemma: the circuit of its statement, else the proof would not be the board's)
-      return outs.every((o, k) => this.rowOk(k, outs)) && this.shapeOk
+      // (every circuit with the right table or distribution solves the board, `!!x && !x` too; the
+      // statement in Lean stays the level's, and the status names it when the circuit is another)
+      if (this.random) { const d = this.dist(); return !!d && sameDist(d, this.target) }
+      return outs.every((o, k) => this.rowOk(k, outs))
     }
     // the circuit as Lean writes it
     leanExpr(id = 'out') {
@@ -2140,7 +2140,7 @@
       return colon < 0 || eq < 0 ? null : [p.slice(0, colon), p.slice(colon + 1, eq).trim(), p.slice(eq + 1).trim()]
     }
     status() {
-      if (this.done) return 'goals accomplished 🎉'
+      if (this.done) return 'goals accomplished 🎉' + (this.shapeOk ? '' : ' ' + tr('In Lean: {s}.', { s: this.shape }))
       if (this.sel?.kind === 'out') return tr('Now tap where it goes: a gate, or Output.')
       if (this.sel?.kind === 'in') return tr('Now tap where it comes from: a coin above, or a gate.')
       const loose = this.names.find((x, k) => this.ctl[k] && !this.wireTo(x, 0))
@@ -2166,19 +2166,17 @@
         const d = this.dist(), t = this.target
         if (!d) return tr('An input of a gate is still open.')
         if (d.space !== t.space) return tr('The distribution lives on {a}, the target on {b}.', { a: spaceName(d.space), b: spaceName(t.space) })
-        if (sameDist(d, t) && !this.shapeOk) return tr('The right distribution, but not the circuit of the statement: use the gates that are given.')
         const k = axis(t.space, [...d.mass.keys(), ...t.mass.keys()]).find(k => !(d.mass.get(k) ?? ZERO).eq(t.mass.get(k) ?? ZERO)) ?? 'true'
         return tr('At {k}: P = {m}, the target has {t}.', { k, m: String(new Poly((d.mass.get(k) ?? ZERO).c)), t: String(t.mass.get(k) ?? ZERO) })
       }
       const k = outs.filter((o, r) => this.rowOk(r, outs)).length
-      if (k === outs.length && !this.shapeOk) return tr('The right table, but your circuit is {e}, the statement has {s}.', { e: this.leanExpr().replace(/\s+/g, ' '), s: this.shape })
       return tr('{k} of {n} rows are right.', { k, n: outs.length })
     }
     check() {
       // (with every: a map f for which the circuit is right is ticked off)
       if (this.every.length && !this.random && this.right && this.every.includes(this.fmap) && !this.seen.includes(this.fmap)) { this.seen = [...this.seen, this.fmap]; this.save(); this.render() }
-      if (!this.done && this.shape && !this.shapeOk) this.commute()
       if (!this.done) return
+      if (this.shape && !this.shapeOk) this.commute()
       const first = !this.solved
       try { localStorage.setItem(this.key, '1') } catch {}
       this.render()
@@ -3332,7 +3330,7 @@
     Proof: 'Beweis', 'Run': 'Ausführen', 'Inventory': 'Inventar', Tactics: 'Taktiken', Theorems: 'Sätze',
     'Goal': 'Ziel', 'goal {i} of {n}': 'Ziel {i} von {n}', 'Lean is thinking …': 'Lean denkt …',
     'Your lemma {x} is now in your inventory.': 'Dein Lemma {x} ist jetzt in deinem Inventar.',
-    'The right table, but your circuit is {e}, the statement has {s}.': 'Die richtige Tafel, aber deine Schaltung ist {e}, die Aussage hat {s}.',
+    'In Lean: {s}.': 'In Lean: {s}.',
     'Your lemmas {x} are now in your inventory.': 'Deine Lemmas {x} sind jetzt in deinem Inventar.',
     'To the proof ›': 'Zum Beweis ›', 'Your solution on the board': 'Deine Lösung auf dem Spielfeld', 'Insert': 'Einsetzen', 'Remove the last line': 'Letzte Zeile entfernen',
     'The proof needs Lean: open the game with ?backend=… (the address of a bridge).': 'Der Beweis braucht Lean: Öffne das Spiel mit ?backend=… (der Adresse einer Bridge).',
