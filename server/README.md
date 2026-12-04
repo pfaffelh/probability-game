@@ -47,7 +47,7 @@ home directory. A request may take `TIMEOUT` seconds (then the REPL is restarted
 
 ## The Natural Number Game at /nng-repl/
 
-[nng-verso](https://github.com/pfaffelh/nng-verso), branch `repl`: nng4 with the stage of this game,
+[nng-verso](https://github.com/pfaffelh/nng-verso), branch `main`: nng4 with the stage of this game,
 played against the Lean REPL. It has a bridge of its own, the user service `nng-repl-bridge` (this
 `bridge.py`, `import Game` in nng4, one REPL, at most 4 GB; port 8092), which nginx serves at
 `/nng-repl/lean/`; the site is `~/lean/sites/nng-repl`. nng4 needs the Lean version of the REPL

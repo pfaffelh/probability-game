@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # On the server (without root): the Natural Number Game in the style of the probability game
-# (https://github.com/pfaffelh/nng-verso, branch repl) at /nng-repl/, with a bridge of its own
+# (https://github.com/pfaffelh/nng-verso, branch main; on GitHub Pages the same site plays against the
+# Lean Game Server of the HHU) at /nng-repl/, with a bridge of its own
 # (the user service nng-repl-bridge, port 8092; nginx.conf passes /nng-repl/lean/ to it).
-#   ~/lean/nng-repl/          nng-verso, branch repl, with its submodule nng4 (built: Lean and the game data)
+#   ~/lean/nng-repl/          nng-verso, branch main, with its submodule nng4 (built: Lean and the game data)
 #   ~/lean/sites/nng-repl/    the built site
 #   ~/lean/nng-repl-allowed.txt, ~/lean/nng-repl-contexts/   the context the bridge accepts, and elaborates ahead
 # The REPL is the one of the probability game (~/lean/repl, at the Lean version of the journal); nng4
@@ -12,8 +13,8 @@ set -euo pipefail
 L=$HOME/lean
 export PATH=$HOME/bin:$HOME/.elan/bin:$PATH
 N=$L/nng-repl
-[ -d $N ] || git clone -q -b repl https://github.com/pfaffelh/nng-verso.git $N
-git -C $N fetch -q origin && git -C $N checkout -q -B repl origin/repl
+[ -d $N ] || git clone -q https://github.com/pfaffelh/nng-verso.git $N
+git -C $N fetch -q origin && git -C $N checkout -q -B main origin/main
 git -C $N submodule update -q --init nng4
 if [ "$(cat $N/nng4/lean-toolchain)" != "$(cat $L/repl/lean-toolchain)" ]; then
   echo "nng4 ($(cat $N/nng4/lean-toolchain)) and the REPL ($(cat $L/repl/lean-toolchain)) differ in their Lean version" >&2; exit 1

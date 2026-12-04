@@ -1,5 +1,5 @@
 [Unit]
-Description=Natural Number Game (nng-verso, branch repl): Lean (server/bridge.py with nng4, in bubblewrap)
+Description=Natural Number Game (nng-verso): Lean (server/bridge.py with nng4, in bubblewrap)
 
 [Service]
 WorkingDirectory=%h/lean/nng-repl/nng4
