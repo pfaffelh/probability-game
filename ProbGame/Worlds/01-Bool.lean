@@ -607,7 +607,7 @@ rfl
 :::
 ::::
 
-::::circuit (inputs := "x y") (gates := "and, or, not") (table := "0110") (goal := "x ^^ y") (proof := "(x y : Bool) : ((x || y) && !(x && y)) = (x ^^ y)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "Bool.false_or, Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_and, Bool.not_true, <;>, cases, rfl, rw")
+:::::circuit (inputs := "x y") (gates := "and, or, not") (table := "0110") (goal := "x ^^ y") (proof := "(x y : Bool) : ((x || y) && !(x && y)) = (x ^^ y)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "Bool.false_or, Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_and, Bool.not_true, <;>, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 
@@ -622,13 +622,15 @@ genau ein Eingang `true` ist: mindestens einer, aber nicht beide. In Lean ist da
 `x ^^ y`.
 :::
 
-:::proofen
-`x ^^ y` (*xor*) is `true` when exactly one of `x` and `y` is `true`.
+::::hint (anchor := "word:^^")
+:::en
+`^^` is *xor*: `x ^^ y` is `true` when exactly one of `x` and `y` is `true`.
 :::
 
-:::proofde
-`x ^^ y` (*xor*) ist `true`, wenn genau eines von `x` und `y` `true` ist.
+:::de
+`^^` ist *xor*: `x ^^ y` ist `true`, wenn genau eines von `x` und `y` `true` ist.
 :::
+::::
 :::solution
 ```
 cases x <;> cases y <;> rfl
@@ -664,4 +666,4 @@ rw [Bool.true_or, Bool.true_and, Bool.not_true, Bool.false_or]
 cases y <;> rfl
 ```
 :::
-::::
+:::::
