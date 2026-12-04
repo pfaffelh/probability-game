@@ -182,11 +182,13 @@ rw [mul_zero]
 
 ::::leanonly (proof := "(a b c d : ℝ≥0∞) : (a + b) * (c + d) = a * c + a * d + (b * c + b * d)") (uses := "add_mul, mul_add, rw")
 :::en
-*Multiplying out.* Which rule multiplies out which bracket?
+*Multiplying out.* Recall that `add_mul : (a + b) * c = a * c + b * c` and
+`mul_add : a * (b + c) = a * b + a * c`.
 :::
 
 :::de
-*Ausmultiplizieren.* Welche Regel multipliziert welche Klammer aus?
+*Ausmultiplizieren.* Erinnere dich: `add_mul : (a + b) * c = a * c + b * c` und
+`mul_add : a * (b + c) = a * b + a * c`.
 :::
 :::solution
 ```
