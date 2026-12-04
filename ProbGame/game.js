@@ -4721,7 +4721,12 @@
       return c.textContent.trim().replace(/[.:]$/, '')
     }
     const clone = nodes => nodes.map(n => n.cloneNode(true))
-    const levelText = k => clone([...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang:not(.pg-proof-text)')])
+    // (a text that is only the name of the level, `*At most one.*`, is no tip)
+    const nameOnly = k => {
+      const t = [...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang:not(.pg-proof-text)')].find(e => e.lang === LANG)
+      return !!t && !!levelName(k) && t.textContent.trim().replace(/[.:]$/, '') === levelName(k)
+    }
+    const levelText = k => nameOnly(k) ? [] : clone([...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang:not(.pg-proof-text)')])
     const worldText = () => clone([...world.childNodes].filter(n => !n.classList?.contains('pg-hint')))
     // the hints (`:::hint`, ProbGame/Level.lean): of the world, the short text of its first tip; of a
     // level, bubbles at a part of its board

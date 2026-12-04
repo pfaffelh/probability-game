@@ -171,25 +171,11 @@ rw [← zero_add (P {false}), ← h, mass_total]
 
 :::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, Ber_total, add_assoc, <;>, cases, exact, rw")
 :::en
-*At most one.* Each mass is a part of the whole mass, so at most one.
+*At most one.*
 :::
 
 :::de
-*Höchstens eins.* Jede Masse ist ein Teil der ganzen Masse, also höchstens eins.
-:::
-
-:::proofen
-The `1` is the whole mass, `mass_total P`, and each mass is one of its summands:
-`le_self_add : a ≤ a + c`. Where the summands stand the wrong way round, `add_comm : a + b = b + a`
-turns the sum round. `mass_total P` is your theorem for this `P`: a rule with a blank, and what goes
-into the blank is written behind it.
-:::
-
-:::proofde
-Die `1` ist die ganze Masse, `mass_total P`, und jede Masse ist einer ihrer Summanden:
-`le_self_add : a ≤ a + c`. Wo die Summanden falsch herum stehen, dreht `add_comm : a + b = b + a`
-die Summe um. `mass_total P` ist dein Satz für dieses `P`: eine Regel mit einer Leerstelle, und was
-in die Leerstelle kommt, schreibt man dahinter.
+*Höchstens eins.*
 :::
 :::solution
 ```
