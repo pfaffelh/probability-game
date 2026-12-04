@@ -4391,6 +4391,9 @@
     'Fill the gap ▢ in the statement first.': 'Erst die Lücke ▢ in der Aussage füllen.', 'First, fill in the gaps in the statement.': 'Fülle zuerst die Lücken in der Aussage.', 'Fill the gaps anew': 'Lücken neu füllen',
     'what goes into ▢: choose it above': 'was in ▢ gehört: wähl es oben aus',
     'What belongs in the gap ▢?': 'Was gehört in die Lücke ▢?',
+    'Legal notice': 'Impressum', 'Provider': 'Anbieter', 'a program of Renaissance Philanthropy': 'ein Programm von Renaissance Philanthropy',
+    'Contact': 'Kontakt', 'Email:': 'E-Mail:', 'Web:': 'Web:',
+    'The probability game is a commissioned work for the Mathlib Initiative. © 2026 Mathlib Initiative.': 'Das Wahrscheinlichkeitsspiel ist eine Auftragsarbeit für die Mathlib Initiative. © 2026 Mathlib Initiative.',
     'Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.': 'Dann beweist du die Aussage so, wie du sie gefüllt hast: Ist sie falsch, kommt der Beweis nie ans Ende.',
     'What belongs in the gap ▢? Put it together below and take it with Run. Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.': 'Was gehört in die Lücke ▢? Setz es unten zusammen und übernimm es mit Ausführen. Dann beweist du die Aussage so, wie du sie gefüllt hast: Ist sie falsch, kommt der Beweis nie ans Ende.',
     'what goes into ▢, e.g. p': 'was in ▢ kommt, z. B. p',
@@ -5023,8 +5026,27 @@
       t.href = lex.getAttribute('href').replace(/#.*$/, '')
       box.append(t)
     }
+    // (small, under the worlds: who holds the game, and its legal notice, in a box of the game)
+    const legal = el('div', 'pg-legal'), imp = el('a', '', tr('Legal notice'))
+    imp.href = '#'; imp.addEventListener('click', ev => { ev.preventDefault(); tipBox(tr('Legal notice'), [{ nodes: legalNotice(), full: true }]) })
+    legal.append('© 2026 Mathlib Initiative · ', imp)
+    box.append(legal)
     ;(toc.querySelector('.first') ?? toc).prepend(box)
     toc.classList.add('pg-has-map')
+  }
+
+  // The legal notice (Impressum): the game is a commissioned work of the Mathlib Initiative (from its
+  // site, mathlib-initiative.org: its terms of use and its contact page)
+  const legalNotice = () => {
+    const link = (href, text) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a }
+    const p = (...xs) => { const e = el('p'); e.append(...xs); return e }
+    return [
+      p(el('strong', '', tr('Provider')), el('br'), 'Mathlib Initiative', el('br'), tr('a program of Renaissance Philanthropy'), el('br'),
+        '160 Alewife Brook Pkwy #1212', el('br'), 'Cambridge, MA 02138-1121, USA'),
+      p(el('strong', '', tr('Contact')), el('br'), tr('Email:') + ' ', link('mailto:info@mathlib-initiative.org', 'info@mathlib-initiative.org'), el('br'),
+        tr('Web:') + ' ', link('https://mathlib-initiative.org', 'mathlib-initiative.org')),
+      p(tr('The probability game is a commissioned work for the Mathlib Initiative. © 2026 Mathlib Initiative.')),
+    ]
   }
 
   // The whole game from scratch: all that this browser stored of it (the levels solved, the boards, the
