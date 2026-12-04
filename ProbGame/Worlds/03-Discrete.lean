@@ -620,16 +620,6 @@ rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false
 ::::
 
 :::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : (dirac b).map f = ⟦dirac (f b) ‖ dirac b, dirac (f b), dirac (f (f b)), f b⟧") (lemma := "map_dirac") (uses := "bool_ext, map_true, dirac_true, dirac_false, Bool.cond_false, Bool.cond_self, zero_add, Bool.cond_true, add_comm, add_zero, mul_zero, add_assoc, apply, cases, rw")
-::::hint (anchor := "gap")
-:::en
-The sure `b`, moved by `f`: where does all the mass lie then?
-:::
-
-:::de
-Das sichere `b`, von `f` bewegt: Wo liegt dann die ganze Masse?
-:::
-::::
-
 :::en
 *A sure thing, moved.*
 :::
