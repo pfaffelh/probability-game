@@ -3,21 +3,21 @@
 Online at https://lean.mathematik.uni-freiburg.de/main/ (the branch `main`). The editions `show`
 (the boards alone) and `monad` (with the grid) ended on 2026-12-02; their branches are kept.
 
-Distributions as bar charts. A distribution (a probability measure, in Lean a `DiscreteMeasure`) is
+Distributions as bar charts. A distribution (a probability measure, in Lean a `Measure` with `IsProbabilityMeasure`) is
 drawn as a bar over each point of its space, as high as the point's mass; a *move* applies a map to
 it, the mass of each point goes to its image (animated), and where several points have the same image
 the masses add up. The new distribution is the *image measure* (pushforward)
 $P \circ f^{-1}$. Tapping a bar shows its preimage.
 
 Every level has two parts, as in the Natural Number Game: first the **statement**, found on a board
-(a circuit of gates and coins, a distribution, a map; checked exactly for every $p$), then the
+(a circuit of gates and Bernoulli trials, a distribution, a map; checked exactly for every $p$), then the
 **proof** in Lean, one tactic after another, with an inventory of tactics and theorems that grows
 from level to level. Many levels are in Lean only. A few rules are given (as Peano's axioms in the
 NNG); the lemmas the player proves are unlocked after their levels. `simp` is the game's: `simp only`
 with the simp-marked rules of the inventory. A level's dot is half green after the board, green after
 the proof.
 
-**The worlds** (main, the first version): Bool, ℝ≥0∞, DiscreteMeasure, [0, 1], Coins, Multi-Stage
+**The worlds** (main, the first version): Bool, ℝ≥0∞, DiscreteMeasure, [0, 1], Bernoulli, Multi-Stage
 Experiments, Counting, Sequences, Binomial, and the Lexicon. Conditioning and the worlds after
 Binomial (Geometric, Thinning, ℝ, Hypergeometric, Uniform) are in the branch `later-worlds`.
 What each is for, its tactics and the path of its levels: [WORLDS.md](WORLDS.md); what is open:
@@ -59,15 +59,16 @@ block with its picture, and every tactic and rule, of the game.
 
 ## The proofs
 
-* `Lean/Rules.lean` is the context of the proofs: the rules, stated with `coin p`, `binom p n`,
-  `pure`, `do` and `P.map f`, proved from the journal, and the lemmas of the player. The bridge loads it
+* `Lean/Rules.lean` is the context of the proofs: the rules, stated with `Ber p`, `binom p n`,
+  `dirac`, `do_rand` and `P.map f` (masses as `P {b}`, Mathlib's names for the laws: `dirac_bind`,
+  `bind_bind`, …), proved from the journal, and the lemmas of the player. The bridge loads it
   once (`/start` with the context and `example <statement>`) and checks a proof line by line
   (`/check`).
 * A level is one block, with all that belongs to it, and no number:
 
   ```
-  ::::leanonly (proof := "(p : I) (b : Bool) : (coin p).map (fun _ => b) = pure b")
-      (lemma := "coin_const") (new := "bool_ext") (uses := "bool_ext, map_true, apply, rw")
+  ::::leanonly (proof := "(p : I) (b : Bool) : (Ber p).map (fun _ => b) = dirac b")
+      (lemma := "Ber_const") (new := "bool_ext") (uses := "bool_ext, map_true, apply, rw")
   :::proofen … ::: :::proofde … :::  the texts of the proof (`:::hint` for a tip at a word)
   :::solution
   ```
@@ -98,17 +99,19 @@ block with its picture, and every tactic and rule, of the game.
 
 ## Lean as the referee
 
-The game is built on the journal's `DiscreteMeasure` (`coin p` with `p : unitInterval`, its
-complement `σ p`, `binom`, `LawfulMonad`). After each move the game asks Lean for the normal form of
-the state: the moves played as a `DiscreteMeasure`, e.g. `((coin p).map not).map Bool.toNat`,
+The game is built on plain `Measure`, as Mathlib's PR #34138 has it (unbundled): the journal's
+`Journal.Notes.RandDoUnbundled` with `do_rand`, `binom` and `iidSequence`; `Ber p` is Mathlib's
+`bernoulliMeasure true false p` with `p : unitInterval`, its complement `σ p`. (Until 2026-12-04 the
+game was built on a type `DiscreteMeasure`; that version is the branch `type_discrete_measure`.) After each move the game asks Lean for the normal form of
+the state: the moves played as a `Measure`, e.g. `((Ber p).map not).map Bool.toNat`,
 simplified with `#simp only [rules]`; the rules are those of the level's context and lemmas of
-`DiscreteMeasure` (`coin_not'`, `map_pure`). The normal form is shown below the board
-(`map Bool.toNat (coin (σ p))`), and a level is solved when the distribution is the target and Lean gives
+the journal (`Ber_not`, `map_dirac`). The normal form is shown below the board
+(`map Bool.toNat (Ber (σ p))`), and a level is solved when the distribution is the target and Lean gives
 the state and the target the same normal form, so that it holds for every `p`. Different correct
 ways to the target lead to the same normal form; a wrong one does not.
 
 Lean runs in the bridge `server/bridge.py` (copied from nng-verso's `repl/bridge.py`), on the Lean REPL, with
-`DiscreteMeasure` as its base:
+`Journal.Notes.RandDoUnbundled` as its base:
 
 ```bash
 cd ~/Code/lean/journal && BASE="import Journal.Notes.RandDoUnbundled" \

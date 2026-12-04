@@ -1,5 +1,11 @@
 # The worlds: what each one is for (state of 2026-12-02)
 
+*Since 2026-12-04 the game runs on plain `Measure` (unbundled, as Mathlib's PR #34138): `P : Measure
+Bool` with `[IsProbabilityMeasure P]`, masses `P {b}`, `dirac` for `pure`, `do_rand` blocks, Mathlib's
+names for the laws (`dirac_bind`, `bind_bind`, `bind_dirac`, `map_dirac`, `bind_map`,
+`bind_dirac_eq_map`), and Bernoulli trials `Ber p` for the coins (rules `Ber_true`, …; the world
+Coins is Bernoulli). The descriptions below still use the old names in places.*
+
 The game has reached its aim when the player
 
 - **masters the tactics**: uses them without being told the line, and
@@ -81,7 +87,7 @@ true of each output by the choice P true, P false, 1, 0 (the one at false follow
 `map_not_true : (P.map not) true = P false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Boss: `map_map` (two moves are one; by `ext`, `map_bool`, `cases f true`, `cond_add_cond`).
 
-## 4. [0, 1] (Unit-Interval, 6 levels; side world, leads to Coins)
+## 4. [0, 1] (Unit-Interval, 7 levels; side world, leads to Bernoulli)
 
 **Goal.** The world stays in `ℝ≥0∞`: the rules of the world ℝ≥0∞, now for masses of `I`, as
 DiscreteMeasure had them for `P b`. No `ℝ`, no `ENNReal.ofReal`, no subtypes. Given (cards "Given"):
@@ -102,7 +108,7 @@ in the code, switched off. The switch "Types at the arrows" is gone.
 back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in game.js; `-norm` in
 `uses` switches it off). `ENNReal.ofReal` stays only in front of a computation in `ℝ`.
 
-## 5. Coins (19 levels)
+## 5. Bernoulli (formerly Coins, 19 levels)
 
 **Goal.** The coin: its two masses, every distribution on `Bool` is a coin (`eq_coin`), a flipped coin
 is the coin `σ p`. Then several coins: a circuit with a coin at each input is a `do` block; along a
