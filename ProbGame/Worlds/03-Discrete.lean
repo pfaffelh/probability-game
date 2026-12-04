@@ -568,7 +568,7 @@ rw [map_id]
 :::
 ::::
 
-::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, mul_zero, Ber_total, add_assoc, <;>, cases, exact, rw, simp_rw")
+::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, beq_true, beq_false, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, mul_zero, Ber_total, add_assoc, <;>, cases, exact, rw, simp_rw")
 :::en
 *A move keeps the whole mass.* A move `P.map f` only carries the masses of `P` along. Is it a
 distribution again?
