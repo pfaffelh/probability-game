@@ -24,7 +24,7 @@ Schaltungen mit Münzen, `do`-Blöcke und der Simplifier. In Lean:
 :::
 
 ```
-def coin (p : I) : DiscreteMeasure Bool where
+def coin (p : I) : Measure Bool where
   weight := fun
     | true => ↑p
     | false => ↑(σ p)
@@ -32,7 +32,7 @@ def coin (p : I) : DiscreteMeasure Bool where
 ::::
 
 
-:::::circuit (height := "400") (inputs := "x") (gates := "") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : coin p true = p") (lemma := "coin_true") (play := "x>out") (uses := "rfl")
+:::::circuit (height := "400") (inputs := "x") (gates := "") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : coin p {true} = p") (lemma := "coin_true") (play := "x>out") (uses := "coin_apply_true, exact")
 :::en
 *The mass at true.*
 :::
@@ -56,10 +56,10 @@ auf `Bool` hat sie zwei Massen: $`p` bei `true` und $`1 - p` bei `false`.
 ::::
 
 :::proofen
-`(coin p) true` is the mass of the coin at `true`. The coin is defined by its two masses:
+`(coin p) {true}` is the mass of the coin at `true`. The coin is defined by its two masses:
 
 ```
-def coin (p : I) : DiscreteMeasure Bool where
+def coin (p : I) : Measure Bool where
   weight := fun
     | true => ↑p
     | false => ↑(σ p)
@@ -71,10 +71,10 @@ statement is the rule `coin_true`; once proved, it is in your inventory.
 :::
 
 :::proofde
-`(coin p) true` ist die Masse der Münze bei `true`. Die Münze ist durch ihre zwei Massen definiert:
+`(coin p) {true}` ist die Masse der Münze bei `true`. Die Münze ist durch ihre zwei Massen definiert:
 
 ```
-def coin (p : I) : DiscreteMeasure Bool where
+def coin (p : I) : Measure Bool where
   weight := fun
     | true => ↑p
     | false => ↑(σ p)
@@ -86,12 +86,12 @@ Die Aussage ist die Regel `coin_true`; bewiesen, ist sie in deinem Inventar.
 :::
 :::solution
 ```
-rfl
+exact coin_apply_true p
 ```
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) : coin p false = ⟦σ p ‖ p, σ p, 1, 0⟧") (lemma := "coin_false") (uses := "rfl")
+:::::leanonly (proof := "(p : I) : coin p {false} = ⟦σ p ‖ p, σ p, 1, 0⟧") (lemma := "coin_false") (uses := "coin_apply_false, exact")
 ::::hint (anchor := "statement")
 :::en
 `σ p` is $`1 - p`.
@@ -116,12 +116,12 @@ Nur der Typ ist ein anderer: `σ p : I`, aber `1 - ↑p : ℝ≥0∞`.
 
 :::solution
 ```
-rfl
+exact coin_apply_false p
 ```
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : coin p true + coin p false = ⟦1 ‖ 0, 1, p⟧") (lemma := "coin_total") (uses := "coin_true, coin_false, add_symm_eq_one, coin_total, rw")
+::::leanonly (proof := "(p : I) : coin p {true} + coin p {false} = ⟦1 ‖ 0, 1, p⟧") (lemma := "coin_total") (uses := "coin_true, coin_false, add_symm_eq_one, coin_total, rw")
 :::en
 *The coin is whole.* $`p + (1 - p) = 1`: the two masses of the coin add up to one.
 :::
@@ -158,7 +158,7 @@ rw [← add_symm_eq_one p, coin_true, coin_false]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : Prob (coin p)") (lemma := "prob_coin") (uses := "prob_bool, coin_total, mass_total, coin_true, coin_false, exact, rw")
+::::leanonly (proof := "(p : I) : IsProbabilityMeasure (coin p)") (lemma := "prob_coin") (uses := "prob_bool, coin_total, mass_total, coin_true, coin_false, exact, rw")
 :::en
 *A coin is a distribution.* Its two masses add up to one: you have just proved it.
 :::
@@ -169,14 +169,14 @@ bewiesen.
 :::
 
 :::proofen
-`prob_bool` (from *DiscreteMeasure*) makes `Prob (coin p)` a statement about the two masses. What
-you prove is unlocked as `prob_coin`: where a `[Prob …]` is asked for, Lean now knows it for
+`prob_bool` (from *DiscreteMeasure*) makes `IsProbabilityMeasure (coin p)` a statement about the two masses. What
+you prove is unlocked as `prob_coin`: where a `[IsProbabilityMeasure …]` is asked for, Lean now knows it for
 `coin p` by itself.
 :::
 
 :::proofde
-`prob_bool` (aus *DiscreteMeasure*) macht `Prob (coin p)` zu einer Aussage über die beiden Massen.
-Was du beweist, wird als `prob_coin` freigeschaltet: Wo ein `[Prob …]` verlangt ist, weiß Lean es
+`prob_bool` (aus *DiscreteMeasure*) macht `IsProbabilityMeasure (coin p)` zu einer Aussage über die beiden Massen.
+Was du beweist, wird als `prob_coin` freigeschaltet: Wo ein `[IsProbabilityMeasure …]` verlangt ist, weiß Lean es
 für `coin p` jetzt von selbst.
 :::
 :::solution
@@ -193,7 +193,7 @@ rw [prob_bool, coin_total]
 ::::
 
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (p : I) (h : P true = p) : P = coin ⟦p ‖ p, σ p⟧") (lemma := "eq_coin") (uses := "bool_ext, coin_true, coin_false, coin_total, apply, exact, rfl, rw")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = coin ⟦p ‖ p, σ p⟧") (lemma := "eq_coin") (uses := "bool_ext, coin_true, coin_false, coin_total, apply, exact, rfl, rw")
 :::hint (anchor := "none")
 :::
 
@@ -208,12 +208,12 @@ So the coins are all there is on `Bool`.
 :::
 
 :::proofen
-Your lemma `bool_ext` says: `P = Q`, if `P true = Q true`. The goal here is `P = coin p`, an
+Your lemma `bool_ext` says: `P = Q`, if `P {true} = Q {true}`. The goal here is `P = coin p`, an
 equation of two distributions on `Bool`: `apply` (from *ℝ≥0∞*) uses the lemma from its end.
 :::
 
 :::proofde
-Dein Lemma `bool_ext` sagt: `P = Q`, wenn `P true = Q true`. Das Ziel hier ist `P = coin p`, eine
+Dein Lemma `bool_ext` sagt: `P = Q`, wenn `P {true} = Q {true}`. Das Ziel hier ist `P = coin p`, eine
 Gleichung zweier Verteilungen auf `Bool`: `apply` (aus *ℝ≥0∞*) benutzt das Lemma von seinem Ende
 her.
 :::
@@ -244,7 +244,7 @@ exact bool_ext P (coin p) h
 :::
 ::::
 
-:::::leanonly (proof := ": coin 1 = ⟦pure true ‖ pure true, pure false⟧") (lemma := "coin_one") (uses := "bool_ext, coin_true, pure_true, Bool.cond_true, mass_one, coin_false, coin_total, Bool.cond_false, apply, rw")
+:::::leanonly (proof := ": coin 1 = ⟦dirac true ‖ dirac true, dirac false⟧") (lemma := "coin_one") (uses := "bool_ext, coin_true, dirac_true, Bool.cond_true, mass_one, coin_false, coin_total, Bool.cond_false, apply, rw")
 ::::hint (anchor := "item:mass_one")
 :::en
 `(↑1 : ℝ≥0∞)` in the goal is `(↑(1 : I) : ℝ≥0∞)`, the number one of `I` as a mass: `mass_one` makes it `1`.
@@ -266,18 +266,18 @@ exact bool_ext P (coin p) h
 :::solution
 ```
 apply bool_ext
-rw [coin_true, pure_true, Bool.cond_true, mass_one]
+rw [coin_true, dirac_true, Bool.cond_true, mass_one]
 ```
 :::
 :::solution
 ```
 apply bool_ext
-rw [coin_true, mass_one, pure_true, Bool.cond_true]
+rw [coin_true, mass_one, dirac_true, Bool.cond_true]
 ```
 :::
 :::::
 
-::::circuit (height := "540") (inputs := "x") (gates := "not, alwaysT") (coins := "p") (target := "pure false") (context := "Lean/Rules.lean") (proof := "(p : I) : ((coin p).map (fun _ => true)).map not = pure false") (play := "a=alwaysT; b=not; x>a.0; a>b.0; b>out") (uses := "map_map, bool_ext, map_true, Bool.not_true, Bool.cond_false, zero_add, pure_true, map_not_true, map_bool, Bool.true_beq, Bool.not_false, Bool.cond_true, add_zero, mul_zero, apply, rw")
+::::circuit (height := "540") (inputs := "x") (gates := "not, alwaysT") (coins := "p") (target := "pure false") (context := "Lean/Rules.lean") (proof := "(p : I) : ((coin p).map (fun _ => true)).map not = dirac false") (play := "a=alwaysT; b=not; x>a.0; a>b.0; b>out") (uses := "map_map, bool_ext, map_true, Bool.not_true, Bool.cond_false, zero_add, dirac_true, map_not_true, map_bool, Bool.true_beq, Bool.not_false, Bool.cond_true, add_zero, mul_zero, apply, rw")
 :::hint (anchor := "none")
 :::
 
@@ -302,19 +302,19 @@ Zwei Züge sind einer (`map_map`, aus *DiscreteMeasure*); oder vergleiche gleich
 ```
 rw [map_map]
 apply bool_ext
-rw [map_true, Bool.not_true, Bool.cond_false, Bool.cond_false, zero_add, pure_true, Bool.cond_false]
+rw [map_true, Bool.not_true, Bool.cond_false, Bool.cond_false, zero_add, dirac_true, Bool.cond_false]
 ```
 :::
 :::solution
 ```
 apply bool_ext
-rw [map_not_true, map_bool, Bool.true_beq, Bool.cond_false, Bool.cond_false, zero_add, pure_true, Bool.cond_false]
+rw [map_not_true, map_bool, Bool.true_beq, Bool.cond_false, Bool.cond_false, zero_add, dirac_true, Bool.cond_false]
 ```
 :::
 :::solution
 ```
 apply bool_ext
-rw [map_not_true, pure_true, Bool.cond_false]
+rw [map_not_true, dirac_true, Bool.cond_false]
 rw [map_bool, Bool.true_beq, Bool.cond_false, Bool.cond_false, zero_add]
 ```
 :::
@@ -365,7 +365,7 @@ rw [coin_false, coin_true]
 :::
 :::::
 
-:::::circuit (height := "440") (inputs := "x y") (gates := "") (coins := "p p") (target := "bool true:p false:1-p") (start := "a=and; a>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; pure (x && x)) = coin p") (new := "bind_pure") (play := "x>a.0; x>a.1") (uses := "Bool.and_self, bind_pure, pure_bind, exact, rw, simp_rw")
+:::::circuit (height := "440") (inputs := "x y") (gates := "") (coins := "p p") (target := "bool true:p false:1-p") (start := "a=and; a>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; dirac (x && x)) = coin p") (new := "bind_dirac") (play := "x>a.0; x>a.1") (uses := "Bool.and_self, bind_dirac, dirac_bind, exact, rw, simp_rw")
 ::::hint (anchor := "statement")
 :::en
 `x` is not a random variable: it is the name of one draw from `coin p`, and the whole `do` block is a
@@ -390,32 +390,32 @@ selbst: `true` mit $`p`.
 
 :::solution
 ```
-simp_rw [Bool.and_self, bind_pure]
+simp_rw [Bool.and_self, bind_dirac]
 ```
 :::
 :::solution
 ```
 simp_rw [Bool.and_self]
-rw [bind_pure]
+rw [bind_dirac]
 ```
 :::
 :::solution
 ```
 simp_rw [Bool.and_self]
-exact bind_pure (coin p)
+exact bind_dirac (coin p)
 ```
 :::
 :::::
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) : (do let x ← P; f x) = P.bind f") (uses := "rfl")
+::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (uses := "rfl")
 :::en
-*`do` is `bind`.* `do let x ← P; f x` draws `x` from `P` and goes on with `f x`: `f` says, for each
+*`do` is `bind`.* `do_rand let x ← P; f x` draws `x` from `P` and goes on with `f x`: `f` says, for each
 result of the first draw, how to go on. As a distribution, this is `P.bind f`, as `Measure.bind` for
 measures. `do` is only a way to write it, easier to read when several draws follow each other.
 :::
 
 :::de
-*`do` ist `bind`.* `do let x ← P; f x` zieht `x` aus `P` und macht mit `f x` weiter: `f` sagt für
+*`do` ist `bind`.* `do_rand let x ← P; f x` zieht `x` aus `P` und macht mit `f x` weiter: `f` sagt für
 jedes Ergebnis des ersten Zugs, wie es weitergeht. Als Verteilung ist das `P.bind f`, wie
 `Measure.bind` für Maße. `do` ist nur eine Schreibweise dafür, leichter zu lesen, wenn mehrere Züge
 aufeinander folgen.
@@ -435,9 +435,9 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) : (do let x ← P; f x) true = P true * f true true + P false * f false true") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, exact, rw, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, exact, rw, simp_rw")
 :::en
-*Two ways to true.* The mass of `do let x ← P; f x` at `true` comes two ways: the first draw is
+*Two ways to true.* The mass of `do_rand let x ← P; f x` at `true` comes two ways: the first draw is
 `true`, or it is `false`. On the board, `coin p` is thrown first; then a second coin, at `T` when
 the first showed `true`, at `F` else. The way through `T` has weight $`p`, the way through `F`
 $`1 - p`; each times the mass at `true` of the coin thrown then. Fill in these masses for each of the
@@ -445,7 +445,7 @@ four second coins.
 :::
 
 :::de
-*Zwei Wege zu true.* Die Masse von `do let x ← P; f x` bei `true` kommt auf zwei Wegen: Der erste
+*Zwei Wege zu true.* Die Masse von `do_rand let x ← P; f x` bei `true` kommt auf zwei Wegen: Der erste
 Zug ist `true`, oder er ist `false`. Auf dem Spielfeld wird zuerst `coin p` geworfen, dann eine
 zweite Münze: die bei `T`, wenn die erste `true` zeigte, sonst die bei `F`. Der Weg über `T` hat das
 Gewicht $`p`, der über `F` $`1 - p`; jeweils mal die Masse bei `true` der Münze, die dann geworfen
@@ -470,7 +470,7 @@ exact Fintype.sum_bool _
 :::
 ::::
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob P] [Prob (f true)] [Prob (f false)] : Prob (do let x ← P; f x)") (lemma := "prob_bind") (new := "add_add_add_comm") (uses := "prob_bool, bind_true, bind_apply, Fintype.sum_bool, add_add_add_comm, mul_add, mass_total, mul_one, coin_total, one_mul, exact, rw")
+::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMeasure (f true)] [IsProbabilityMeasure (f false)] : IsProbabilityMeasure (do_rand let x ← P; f x)") (lemma := "prob_bind") (new := "add_add_add_comm") (uses := "prob_bool, bind_true, bind_apply, Fintype.sum_bool, add_add_add_comm, mul_add, mass_total, mul_one, coin_total, one_mul, exact, rw")
 :::en
 *Two draws, one distribution.*
 :::
@@ -496,7 +496,7 @@ rw [← mul_add, ← mul_add, mass_total, mass_total, mul_one, mul_one, mass_tot
 ::::
 
 
-:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x || y)) true = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (new := "simp") (uses := "bind_true, coin_true, coin_false, coin_total, rw, simp, simp_rw")
+:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← coin p; dirac (x || y)) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (new := "simp") (uses := "bind_true, coin_true, coin_false, coin_total, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp")
 :::en
 `simp`: the simplifier, with all rules marked simp.
@@ -541,11 +541,11 @@ simp
 :::
 :::::
 
-::::quiz (tactic := "simp") (statements := "(p : I) : coin p true = ↑p ;; (p : I) : (coin p).map not = coin (σ p) ;; (b : Bool) : (pure b : DiscreteMeasure Bool) true + (pure b : DiscreteMeasure Bool) false = 1 ;; (p : I) : coin p true + coin p false = 1 ;; (x : Bool) : (x && !x) = false ;; (x y : Bool) : (x && y) = (y && x)") (answer := "1, 4, 5") (context := "Lean/Rules.lean") (group := "chance")
+::::quiz (tactic := "simp") (statements := "(p : I) : coin p {true} = ↑p ;; (p : I) : (coin p).map not = coin (σ p) ;; (b : Bool) : dirac b {true} + dirac b {false} = 1 ;; (p : I) : coin p {true} + coin p {false} = 1 ;; (x : Bool) : (x && !x) = false ;; (x y : Bool) : (x && y) = (y && x)") (answer := "1, 4, 5") (context := "Lean/Rules.lean") (group := "chance")
 
 ::::
 
-:::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (f : Bool → Bool) : P.map f = (do let x ← P; ⟦pure (f x) ‖ pure (f x), pure x, P.map f⟧)") (lemma := "map_eq_pure_bind") (uses := "map_bool, bind_apply, Fintype.sum_bool, pure_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : P.map f = (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧)") (lemma := "← bind_dirac_eq_map") (uses := "map_bool, bind_apply, Fintype.sum_bool, dirac_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "statement")
 :::en
 A move `P.map f` is a `do` block: draw `x` from `P`, then `f x` for sure.
@@ -568,7 +568,7 @@ Ein Zug `P.map f` ist ein `do`-Block: `x` aus `P` ziehen, dann sicher `f x`.
 ```
 ext b
 rw [map_bool, bind_apply]
-simp_rw [Fintype.sum_bool, pure_apply]
+simp_rw [Fintype.sum_bool, dirac_apply]
 cases f true <;> cases f false <;> cases b <;> simp
 ```
 :::
@@ -595,7 +595,7 @@ cases f true <;> cases f false <;> simp
 :::
 :::::
 
-:::::circuit (height := "440") (inputs := "x") (gates := "not, and, or") (coins := "p") (target := "bool true:1-p false:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; pure (!x)) = coin (σ p)") (play := "a=not; x>a.0; a>out") (uses := "map_eq_pure_bind, coin_not, bool_ext, bind_true, eq_coin, apply, rw, simp")
+:::::circuit (height := "440") (inputs := "x") (gates := "not, and, or") (coins := "p") (target := "bool true:1-p false:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; dirac (!x)) = coin (σ p)") (play := "a=not; x>a.0; a>out") (uses := "bind_dirac_eq_map, coin_not, bool_ext, bind_true, eq_coin, apply, rw, simp")
 :::en
 *A gate is a draw.* One coin, one `not`.
 :::
@@ -605,15 +605,15 @@ cases f true <;> cases f false <;> simp
 :::
 
 :::proofen
-Your law `map_eq_pure_bind`, read the other way round: a `do` block that only applies a gate is a move.
+Your law `← bind_dirac_eq_map`, read the other way round: a `do` block that only applies a gate is a move.
 :::
 
 :::proofde
-Dein Gesetz `map_eq_pure_bind`, andersherum gelesen: Ein `do`-Block, der nur einen Baustein anwendet, ist ein Zug.
+Dein Gesetz `← bind_dirac_eq_map`, andersherum gelesen: Ein `do`-Block, der nur einen Baustein anwendet, ist ein Zug.
 :::
 :::solution
 ```
-rw [← map_eq_pure_bind, coin_not]
+rw [bind_dirac_eq_map, coin_not]
 ```
 :::
 :::solution
@@ -632,12 +632,12 @@ simp
 :::
 :::solution
 ```
-rw [← coin_not, map_eq_pure_bind]
+rw [← coin_not, ← bind_dirac_eq_map]
 ```
 :::
 :::::
 
-::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do let x ← coin p; let y ← coin q; pure (x && y)) = coin (p * q)") (lemma := "coin_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, mass_mul, eq_coin, apply, rw, simp")
+::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← coin p; let y ← coin q; dirac (x && y)) = coin (p * q)") (lemma := "coin_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, mass_mul, eq_coin, apply, rw, simp")
 :::en
 *Both `true`.* Two coins, and `true` only when both show `true`.
 :::
@@ -648,7 +648,7 @@ rw [← coin_not, map_eq_pure_bind]
 
 :::proofen
 Your circuit, read from top to bottom, is a `do` block: `let x ← coin p` throws a coin and calls its
-result `x`, and `pure` at the end is the result. Each `←` is a new throw, independent of the others.
+result `x`, and `dirac` at the end is the result. Each `←` is a new throw, independent of the others.
 Prove it for two coins `p` and `q` (on the board both were `p`): both `true` with probability
 $`p \cdot q`. It becomes your lemma `coin_and`, independence itself.
 
@@ -658,7 +658,7 @@ Compare the masses at `true`; every draw splits into its two ways (`bind_true`).
 
 :::proofde
 Dein Schaltplan, von oben nach unten gelesen, ist ein `do`-Block: `let x ← coin p` wirft eine Münze
-und nennt ihr Ergebnis `x`, und `pure` am Ende ist das Ergebnis. Jedes `←` ist ein neuer Wurf,
+und nennt ihr Ergebnis `x`, und `dirac` am Ende ist das Ergebnis. Jedes `←` ist ein neuer Wurf,
 unabhängig von den anderen. Beweise es für zwei Münzen `p` und `q` (auf dem Spielfeld waren beide
 `p`): beide `true` mit Wahrscheinlichkeit $`p \cdot q`. Es wird dein Lemma `coin_and`, die
 Unabhängigkeit selbst.
@@ -712,7 +712,7 @@ ring
 :::
 ::::
 
-::::circuit (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p(1-p) false:p^2+(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure ((x || y) && !(x && y))) true = (2 * ↑p * ↑(σ p) : ℝ≥0∞)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "bind_true, coin_true, coin_false, coin_total, ring, rw, simp, simp_rw")
+::::circuit (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p(1-p) false:p^2+(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← coin p; dirac ((x || y) && !(x && y))) {true} = (2 * ↑p * ↑(σ p) : ℝ≥0∞)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "bind_true, coin_true, coin_false, coin_total, ring, rw, simp, simp_rw")
 :::en
 *Boss: exactly one `true`*, without a function for it: at least one, but not both.
 :::

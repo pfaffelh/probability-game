@@ -1,25 +1,28 @@
 #!/bin/sh
-# Checks the Lean side of the game against Mathlib and the journal's DiscreteMeasure:
+# Checks the Lean side of the game against Mathlib and the journal's unbundled discrete measures:
 # * Lean/Rules.lean and Lean/World*.lean: the contexts (the rules of the proofs and of the boards);
 # * the solutions of the levels (`:::solution` in ProbGame/Worlds/*.lean), as a player types them,
 #   each in the rules of its level;
-# each with `import Journal.Notes.DiscreteMeasure.Thinning` in front, as the bridge loads them.
-# Usage: ./check-proofs.sh [journal]   (default ~/Code/lean/journal)
+# each with `import $BASE` in front (default Journal.Notes.RandDoUnbundled), as the bridge loads them.
+# Usage: ./check-proofs.sh [journal]   (default ~/Code/lean/journal); KEEPGOING=1: all files, not
+# only up to the first that fails.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 project=${1:-$HOME/Code/lean/journal}
 cd "$project"
 tmp=$(mktemp -d)
+export BASE=${BASE:-Journal.Notes.RandDoUnbundled}
+failed=0
 for f in "$here"/Lean/Rules.lean "$here"/Lean/World*.lean; do
   echo "checking the rules $(basename "$f")"
-  { echo "import Journal.Notes.DiscreteMeasure.Thinning"; cat "$f"; } > "$tmp/$(basename "$f")"
+  { echo "import $BASE"; cat "$f"; } > "$tmp/$(basename "$f")"
   lake env lean "$tmp/$(basename "$f")"
 done
 # the solutions of the levels (`:::solution`, read by tests/levels.py), each world in the rules of
 # its levels, as a player types them
 python3 -I "$here/tests/levels.py" > "$tmp/levels.json"
 python3 -I - "$tmp" "$here" <<'PY'
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 tmp, here = Path(sys.argv[1]), Path(sys.argv[2])
 files = {}
@@ -46,12 +49,13 @@ for world, levels in json.loads((tmp / 'levels.json').read_text()).items():
             files.setdefault(key, []).append(f"example {l['proof']} := by\n{body}\n")
 for (world, context), exs in files.items():
     name = f"Solutions{world}-{Path(context).stem}.lean"
-    (tmp / name).write_text('import Journal.Notes.DiscreteMeasure.Thinning\n' + (here / context).read_text() + '\n' + "axiom quizNotProved {p : Prop} : p\n" + '\n'.join(exs))
+    (tmp / name).write_text('import ' + os.environ['BASE'] + '\n' + (here / context).read_text() + '\n' + "axiom quizNotProved {p : Prop} : p\n" + '\n'.join(exs))
 PY
 for f in "$tmp"/Solutions*.lean; do
   echo "checking the solutions $(basename "$f")"
-  out=$(lake env lean "$f" 2>&1) || { echo "$out"; exit 1; }
+  out=$(lake env lean "$f" 2>&1) || { echo "$out"; failed=1; [ -n "$KEEPGOING" ] && continue; exit 1; }
   if echo "$out" | grep -q "declaration uses 'sorry'"; then echo "$out"; echo "a level without a solution"; exit 1; fi
 done
 rm -r "$tmp"
+[ "$failed" = 0 ] || { echo "some failed"; exit 1; }
 echo "all checked"

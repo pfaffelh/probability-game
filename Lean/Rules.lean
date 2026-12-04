@@ -15,13 +15,13 @@ one after another.
 -/
 
 open MeasureTheory ProbabilityTheory
-open MeasureTheory.Measure (dirac coin binom iidSequence)
+open MeasureTheory.Measure (dirac coin coin_apply_true coin_apply_false binom iidSequence)
 open unitInterval
 open scoped ENNReal NNReal DiscreteFallback
 
 open Lean Elab Term Meta in
 /-- `do_rand` as the game writes it: a `Measure` also where nothing else says so (`(do_rand …) {b}`),
-and its last line as it stands, not drawn once more (`let r ← Q; return r` is `Q`). -/
+and its last line as it stands, not drawn once more (`let r ← Q; dirac r` is `Q`). -/
 @[term_elab doRand] def ProbGame.elabDoRand : TermElab := fun stx et? => do
   let measure := do elabType (← `(MeasureTheory.Measure _))
   let et ← match et? with
@@ -33,7 +33,7 @@ and its last line as it stands, not drawn once more (`let r ← Q; return r` is 
   return e.replace fun t =>
     if t.isAppOfArity ``MeasureTheory.Measure.bind 6 then
       match t.appArg! with
-      -- (only the draw the elaborator adds itself, its name with macro scopes; not `let x ← P; return x`)
+      -- (only the draw the elaborator adds itself, its name with macro scopes; not `let x ← P; dirac x`)
       | .lam n _ b _ =>
         if n.hasMacroScopes && b.isAppOfArity ``MeasureTheory.Measure.dirac 3 && b.appArg! == .bvar 0 then
           some t.appFn!.appArg!
@@ -56,8 +56,8 @@ partial def ProbGame.namesIn : Lean.Syntax → List Lean.Name
 
 open Lean in
 /-- A bind is printed as the game writes it, as a `do_rand` block (not Mathlib's `f ∘ₘ P`):
-`let x ← P`, then what follows; a `do_rand` block there is spliced in, and `dirac e` at its end is
-`return e`. Where the function after it is not written out (`P.bind f`, or a hole `?f` in a message
+`let x ← P`, then what follows; a `do_rand` block there is spliced in (`dirac e` at its end stays
+`dirac e`: the game writes `dirac`, not `return`). Where the function after it is not written out (`P.bind f`, or a hole `?f` in a message
 of Lean), the draw gets a name that `P` and `f` do not use. -/
 @[app_unexpander MeasureTheory.Measure.bind]
 def ProbGame.unexpandBind : PrettyPrinter.Unexpander
@@ -72,7 +72,6 @@ def ProbGame.unexpandBind : PrettyPrinter.Unexpander
     let first ← `(Parser.Term.doSeqItem| let $x:ident ← $m:term)
     let rest : Array (TSyntax ``Parser.Term.doSeqItem) ← match body with
       | `(do_rand $[$items]*) => pure items
-      | `(dirac $e) => pure #[← `(Parser.Term.doSeqItem| return $e)]
       | _ => pure #[← `(Parser.Term.doSeqItem| $body:term)]
     `(do_rand $first $rest*)
   | _ => throw ()
@@ -256,6 +255,12 @@ theorem mass_not (P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} 
   · rw [Bool.not_false, ← mass_total P, ENNReal.add_sub_cancel_left mass_ne_top]
   · rw [Bool.not_true, ← mass_total P, add_comm, ENNReal.add_sub_cancel_left mass_ne_top]
 
+/-- Two measures on a countable space are the same when they have the same mass at each point: what
+`ext x` does in the game (Lean's own `ext` for measures goes over all measurable sets). -/
+@[ext high] theorem ext_points {α : Type} [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α]
+    {P Q : Measure α} (h : ∀ a, P {a} = Q {a}) : P = Q :=
+  Measure.ext_iff_singleton.mpr h
+
 /-- One Coin, *One bar is enough*: two probability measures on `Bool` are the same when they have
 the same mass at `true`. -/
 theorem bool_ext (P Q : Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -365,7 +370,7 @@ theorem dirac_bind (a : α) (f : α → Measure β) : (do_rand let x ← dirac a
   Measure.dirac_bind' a f
 
 /-- Drawing and returning what was drawn changes nothing. (Written with `bind`: `do_rand` itself
-already makes `let x ← P; return x` into `P`.) -/
+already makes `let x ← P; dirac x` into `P`.) -/
 theorem bind_dirac (P : Measure α) : P.bind (fun x => dirac x) = P :=
   Measure.bind_dirac
 
@@ -375,7 +380,7 @@ theorem bind_bind [DiscreteMeasurableSpace β] (P : Measure α) (f : α → Meas
   Measure.bind_bind' P f g
 
 /-- A move is a draw and then a point mass. -/
-theorem bind_dirac_eq_map (P : Measure α) (f : α → β) : (do_rand let x ← P; return f x) = P.map f :=
+theorem bind_dirac_eq_map (P : Measure α) (f : α → β) : (do_rand let x ← P; dirac (f x)) = P.map f :=
   Measure.bind_dirac' P f
 
 /-- A move that does nothing: the measure stays. -/
@@ -410,7 +415,7 @@ end laws
 
 /-- Independence: two coins, both `true`, is a coin `p * q`. -/
 theorem coin_and (p q : I) :
-    (do_rand let x ← coin p; let y ← coin q; return (x && y)) = coin (p * q) :=
+    (do_rand let x ← coin p; let y ← coin q; dirac (x && y)) = coin (p * q) :=
   Measure.twoCoins_and_eq_coin p q
 
 /-- De Morgan. -/
@@ -421,7 +426,7 @@ theorem binom_zero (p : I) : binom p 0 = dirac 0 := rfl
 
 /-- The binomial distribution, by its definition: one throw more. -/
 theorem binom_succ (p : I) (n : ℕ) :
-    binom p (n + 1) = (do_rand let X ← coin p; let Y ← binom p n; return (X.toNat + Y)) := rfl
+    binom p (n + 1) = (do_rand let X ← coin p; let Y ← binom p n; dirac (X.toNat + Y)) := rfl
 
 /-! The lemmas the player proves; the game unlocks each after its level. -/
 
@@ -457,7 +462,7 @@ theorem binom_one (p : I) : (coin p).map Bool.toNat = binom p 1 := by
 
 /-- Building with Coins, *A new building block*: one throw more, at the end. -/
 theorem binom_succ' (p : I) (n : ℕ) :
-    (do_rand let X ← binom p n; let Y ← coin p; return (X + Y.toNat)) = binom p (n + 1) := by
+    (do_rand let X ← binom p n; let Y ← coin p; dirac (X + Y.toNat)) = binom p (n + 1) := by
   induction n with
   | zero =>
     rw [binom_zero, binom_succ, binom_zero]
@@ -468,7 +473,7 @@ theorem binom_succ' (p : I) (n : ℕ) :
 
 /-- Building with Coins, *B(2, p) * B(2, p) = B(4, p)*: the sum of independent binomials. -/
 theorem binom_add (p : I) (n m : ℕ) :
-    (do_rand let X ← binom p n; let Y ← binom p m; return (X + Y)) = binom p (n + m) := by
+    (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m) := by
   induction m with
   | zero =>
     rw [binom_zero]
@@ -497,14 +502,14 @@ theorem dirac_zero_succ (k : ℕ) : dirac 0 {k + 1} = 0 := by
   rw [dirac_apply]; rfl
 
 /-- One more: the mass at `k + 1` is the old mass at `k`. -/
-theorem shift_succ (P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; return (1 + Y)) {k + 1} = P {k} := by
+theorem shift_succ (P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {k + 1} = P {k} := by
   rw [Measure.bind_apply_singleton, tsum_eq_single k]
   · rw [add_comm 1 k, dirac_self, mul_one]
   · intro b hb
     rw [dirac_apply]; simp; omega
 
 /-- One more is never `0`. -/
-theorem shift_zero (P : Measure ℕ) : (do_rand let Y ← P; return (1 + Y)) {0} = 0 := by
+theorem shift_zero (P : Measure ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {0} = 0 := by
   rw [Measure.bind_apply_singleton]
   apply ENNReal.tsum_eq_zero.mpr
   intro b
@@ -519,7 +524,7 @@ theorem coin_thin (p q : I) :
 
 /-- Binomial: a coin `p`, then as many coins `q` as it shows. -/
 theorem coin_bind_binom (p q : I) :
-    (do_rand let C ← coin p; binom q C.toNat) = (do_rand let B ← coin (p * q); return B.toNat) := by
+    (do_rand let C ← coin p; binom q C.toNat) = (do_rand let B ← coin (p * q); dirac B.toNat) := by
   rw [← coin_thin]
   simp only [bind_bind]
   congr 1
@@ -585,7 +590,7 @@ theorem binom_thin (p q : I) (n : ℕ) : (do_rand let X ← binom p n; binom q X
 theorem seq_zero {α : Type} [MeasurableSpace α] (P : Measure α) : iidSequence 0 P = dirac [] := rfl
 
 theorem seq_succ {α : Type} [MeasurableSpace α] (P : Measure α) (n : ℕ) :
-    iidSequence (n + 1) P = (do_rand let y ← P; let l ← iidSequence n P; return (y :: l)) := rfl
+    iidSequence (n + 1) P = (do_rand let y ← P; let l ← iidSequence n P; dirac (y :: l)) := rfl
 
 theorem seq_succ_apply {α : Type} [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α]
     (P : Measure α) (n : ℕ) (a : α) (l : List α) :
@@ -734,3 +739,8 @@ open ProbGame
 
 -- (the game's simp is simp only with a fixed list of rules: some of them are unused in a goal)
 set_option linter.unusedSimpArgs false
+
+-- (`map_bind` and `bind_map` are also laws of Lean's core for every monad: in the game they are the
+-- laws of measures, so that `simp [map_bind]` and `rw [bind_map]` are not ambiguous)
+macro "map_bind" : term => `(ProbGame.map_bind)
+macro "bind_map" : term => `(ProbGame.bind_map)

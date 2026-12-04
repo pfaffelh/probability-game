@@ -47,7 +47,7 @@
   } catch {}
   // (since 2026-11-28: the rules that simp and the later worlds use are proved first. New levels in Bool
   // (four truth tables after `cond_false`, De Morgan `Bool.not_and` before `or_eq`), One Coin (`add_zero`), Two Coins
-  // (`one_mul`, `zero_mul`), Laws of do (`pure_bind`, `bind_assoc`, and `eq_symm_of_add` before the boss);
+  // (`one_mul`, `zero_mul`), Laws of do (`dirac_bind`, `bind_bind`, and `eq_symm_of_add` before the boss);
   // Counting loses its levels 5 to 7 and 10, which brought these rules. Per world: [from, by] moves the progress
   // of the levels from `from` on (counted from 0) by `by`; by null drops it.)
   try {
@@ -208,7 +208,7 @@
       localStorage.setItem('pg:moved:2026-11-29g', '1')
     }
   } catch {}
-  // (since 2026-11-29: `map_id` (Maps 3) is in DiscreteMeasure, after `map_true`; `map_pure` is the boss there)
+  // (since 2026-11-29: `map_id` (Maps 3) is in DiscreteMeasure, after `map_true`; `map_dirac` is the boss there)
   try {
     if (!localStorage.getItem('pg:moved:2026-11-29h')) {
       const M = 'DiscreteMeasure', A = 'Maps'
@@ -336,7 +336,7 @@
     }
   } catch {}
   // (since 2026-11-29: the world Maps is gone; its rw quiz, simp_rw and map_map are in DiscreteMeasure,
-  // before and after map_not_true and map_pure, with a new boss: three times the same move)
+  // before and after map_not_true and map_dirac, with a new boss: three times the same move)
   try {
     if (!localStorage.getItem('pg:moved:2026-11-29p')) {
       const M = 'DiscreteMeasure'
@@ -354,7 +354,7 @@
       localStorage.setItem('pg:moved:2026-11-29p', '1')
     }
   } catch {}
-  // (since 2026-11-29: One Coin and Two Coins are one world, Coins; Laws of do 2 and 3 (map_eq_pure_bind and its
+  // (since 2026-11-29: One Coin and Two Coins are one world, Coins; Laws of do 2 and 3 (bind_dirac_eq_map and its
   // board) are in it, after the quiz of simp)
   try {
     if (!localStorage.getItem('pg:moved:2026-11-29q')) {
@@ -921,7 +921,7 @@
       localStorage.setItem('pg:moved:2026-12-01e', '1')
     }
     if (!localStorage.getItem('pg:moved:2026-12-03a')) {
-      // DiscreteMeasure starts with prob_bool (Prob P ↔ two masses), then mass_total; new: prob_pure after pure,
+      // DiscreteMeasure starts with prob_bool (Prob P ↔ two masses), then mass_total; new: prob_dirac after pure,
       // prob_map after simp_rw (which comes before map_id now); Coins: prob_coin after coin_total, prob_bind after bind_true
       const DM = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 15, 12, 13, 16, 17, 18, 19]
       const re = /^pg:(\/[^/]+\/)(DiscreteMeasure|Coins)\/:(\d+)((?::.*)?)$/
@@ -2697,10 +2697,10 @@
   // proves the conditions of a rule from them, 0 ≤ ↑p, ↑p ≠ ∞, …, which is why ≠ is opened by itself)
   const SIMP_PICK = new Set([])
   const SIMP_PICK_ALWAYS = ['ne_eq', 'not_false_eq_true']
-  const SIMP_ITEMS = ['coin_true', 'coin_false', 'pure_true', 'pure_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
-    'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_pure', 'pure_bind', 'Bool.and_not_self',
+  const SIMP_ITEMS = ['coin_true', 'coin_false', 'dirac_true', 'dirac_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
+    'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_dirac', 'dirac_bind', 'Bool.and_not_self',
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
-    'Nat.cast_one', 'Nat.add_sub_cancel', 'ENNReal.tsum_geometric', 'coin_bind_apply', 'pure_self', 'pure_zero_succ', 'shift_succ', 'shift_zero',
+    'Nat.cast_one', 'Nat.add_sub_cancel', 'ENNReal.tsum_geometric', 'coin_bind_apply', 'dirac_self', 'dirac_zero_succ', 'shift_succ', 'shift_zero',
     'zero_add', 'add_zero', 'mul_one', 'one_mul', 'mul_zero', 'zero_mul', 'Bool.true_and', 'Bool.false_and', 'Bool.true_or', 'Bool.false_or',
     'tsub_zero', 'mass_zero', 'Set.mem_ofPred_eq', 'Bool.false_eq_true', 'Bool.true_eq_false', 'ne_eq', 'not_false_eq_true', 'reduceIte']
   const SIMP_ALWAYS = ['Function.comp_apply', 'id_eq', 'Nat.bodd_succ']
@@ -2847,7 +2847,7 @@
   const LEAN_SIGS = {
     "prob_iff": "theorem prob_iff {α : Type} [Fintype α] (P : DiscreteMeasure α) : Prob P ↔ ∑ a, P a = 1",
     "prob_bool": "theorem prob_bool (P : DiscreteMeasure Bool) : Prob P ↔ P true + P false = 1",
-    "prob_pure": "theorem prob_pure (b : Bool) : Prob (pure b)",
+    "prob_dirac": "theorem prob_dirac (b : Bool) : Prob (pure b)",
     "prob_map": "theorem prob_map (f : Bool → Bool) (P : DiscreteMeasure Bool) [Prob P] : Prob (P.map f)",
     "prob_coin": "theorem prob_coin (p : I) : Prob (coin p)",
     "prob_bind": "theorem prob_bind (P : DiscreteMeasure Bool) (f : Bool → DiscreteMeasure Bool) [Prob P] [Prob (f true)] [Prob (f false)] : Prob do let x ← P; f x",
@@ -2892,21 +2892,21 @@
     "zero_add": "theorem zero_add {M : Type u_2} [AddZeroClass M] (a : M) : 0 + a = a",
     "coin_not": "theorem coin_not (p : I) : (coin p).map not = coin (σ p)",
     "coin_total": "theorem coin_total (p : I) : (coin p) true + (coin p) false = 1",
-    "pure_apply": "theorem pure_apply {α : Type} [DecidableEq α] (a b : α) : (pure a) b = bif a == b then 1 else 0",
+    "dirac_apply": "theorem dirac_apply {α : Type} [DecidableEq α] (a b : α) : (pure a) b = bif a == b then 1 else 0",
     "ne_top_of_le_one": "theorem ne_top_of_le_one (a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ∞",
     "add_symm_eq_one": "theorem add_symm_eq_one (p : I) : (↑p : ℝ≥0∞) + (↑(σ p) : ℝ≥0∞) = 1",
     "eq_coin": "theorem eq_coin (P : DiscreteMeasure Bool) [Prob P] (p : I) (h : P true = (↑p : ℝ≥0∞)) : P = coin p",
     "mass_one": "theorem mass_one : (↑1 : ℝ≥0∞) = 1",
     "coin_one": "theorem coin_one : coin 1 = pure true",
-    "pure_true": "theorem pure_true (b : Bool) : (pure b) true = bif b then 1 else 0",
-    "pure_false": "theorem pure_false (b : Bool) : (pure b) false = bif b then 0 else 1",
-    "map_pure": "theorem map_pure {α β : Type} (a : α) (f : α → β) : (pure a).map f = pure (f a)",
+    "dirac_true": "theorem dirac_true (b : Bool) : (pure b) true = bif b then 1 else 0",
+    "dirac_false": "theorem dirac_false (b : Bool) : (pure b) false = bif b then 0 else 1",
+    "map_dirac": "theorem map_dirac {α β : Type} (a : α) (f : α → β) : (pure a).map f = pure (f a)",
     "map_id": "theorem map_id {α : Type} (P : DiscreteMeasure α) : (P.map fun x => x) = P",
     "Bool.false_beq": "theorem Bool.false_beq (b : Bool) : (false == b) = !b",
     "map_map": "theorem map_map {α β γ : Type} (P : DiscreteMeasure α) (f : α → β) (g : β → γ) : (P.map f).map g = P.map fun x => g (f x)",
     "cond_add_cond": "theorem cond_add_cond {α : Type} [AddZeroClass α] (c : Bool) (x y : α) : ((bif c then x else 0) + bif c then y else 0) = bif c then x + y else 0",
     "coin_and": "theorem coin_and (p q : I) : (do let x ← coin p; let y ← coin q; pure (x && y)) = coin (p * q)",
-    "bind_map_left": "theorem bind_map_left {α β γ : Type} (P : DiscreteMeasure α) (f : α → β) (g : β → DiscreteMeasure γ) : (do let x ← P.map f; g x) = do let x ← P; g (f x)",
+    "bind_map": "theorem bind_map {α β γ : Type} (P : DiscreteMeasure α) (f : α → β) (g : β → DiscreteMeasure γ) : (do let x ← P.map f; g x) = do let x ← P; g (f x)",
     "add_add_add_comm": "theorem add_add_add_comm {G : Type u_3} [AddCommSemigroup G] (a b c d : G) : a + b + (c + d) = a + c + (b + d)",
     "add_mul": "theorem add_mul {R : Type v} [Mul R] [Add R] [RightDistribClass R] (a b c : R) : (a + b) * c = a * c + b * c",
     "mul_add": "theorem mul_add {R : Type v} [Mul R] [Add R] [LeftDistribClass R] (a b c : R) : a * (b + c) = a * b + a * c",
@@ -2915,12 +2915,12 @@
     "coin_unused": "theorem coin_unused {β : Type} (p : I) (Q : DiscreteMeasure β) : (do let _ ← coin p; Q) = Q",
     "binom_zero": "theorem binom_zero (p : I) : binom p 0 = pure 0",
     "binom_succ": "theorem binom_succ (p : I) (n : ℕ) : binom p (n + 1) = do let X ← coin p; let Y ← binom p n; pure (X.toNat + Y)",
-    "bind_assoc": "theorem bind_assoc {m : Type u → Type v} {inst✝ : Monad m} [self : LawfulMonad m] {α β γ : Type u} (x : m α) (f : α → m β) (g : β → m γ) : (do let z ←; do let y ← x; f y g z) = x >>= fun x => do let y ← f x; g y",
-    "pure_bind": "theorem pure_bind {m : Type u → Type v} {inst✝ : Monad m} [self : LawfulMonad m] {α β : Type u} (x : α) (f : α → m β) : (do let y ← pure x; f y) = f x",
+    "bind_bind": "theorem bind_bind {m : Type u → Type v} {inst✝ : Monad m} [self : LawfulMonad m] {α β γ : Type u} (x : m α) (f : α → m β) (g : β → m γ) : (do let z ←; do let y ← x; f y g z) = x >>= fun x => do let y ← f x; g y",
+    "dirac_bind": "theorem dirac_bind {m : Type u → Type v} {inst✝ : Monad m} [self : LawfulMonad m] {α β : Type u} (x : α) (f : α → m β) : (do let y ← pure x; f y) = f x",
     "add_zero": "theorem add_zero {M : Type u_2} [AddZeroClass M] (a : M) : a + 0 = a",
     "add_assoc": "theorem add_assoc {G : Type u_1} [AddSemigroup G] (a b c : G) : a + b + c = a + (b + c)",
-    "map_eq_pure_bind": "theorem map_eq_pure_bind {α β : Type} (P : DiscreteMeasure α) (f : α → β) : P.map f = do let x ← P; pure (f x)",
-    "bind_pure": "theorem bind_pure {m : Type u_1 → Type u_2} {α : Type u_1} [Monad m] [LawfulMonad m] (x : m α) : (do let y ← x; pure y) = x",
+    "bind_dirac_eq_map": "theorem bind_dirac_eq_map {α β : Type} (P : DiscreteMeasure α) (f : α → β) : P.map f = do let x ← P; pure (f x)",
+    "bind_dirac": "theorem bind_dirac {m : Type u_1 → Type u_2} {α : Type u_1} [Monad m] [LawfulMonad m] (x : m α) : (do let y ← x; pure y) = x",
     "Bool.and_self": "theorem Bool.and_self (b : Bool) : (b && b) = b",
     "Bool.not_not": "theorem Bool.not_not (b : Bool) : (!!b) = b",
     "Bool.apply_apply_apply": "theorem Bool.apply_apply_apply (f : Bool → Bool) (x : Bool) : f (f (f x)) = f x",
@@ -2928,8 +2928,8 @@
     "mass_mul": "theorem mass_mul (p q : I) : (↑(p * q) : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑q : ℝ≥0∞)",
     "coin_bind_apply": "theorem coin_bind_apply {β : Type} (p : I) (f : Bool → DiscreteMeasure β) (x : β) : (do let b ← coin p; f b) x = (↑p : ℝ≥0∞) * (f true) x + (↑(σ p) : ℝ≥0∞) * (f false) x",
     "beq_self_eq_true": "theorem beq_self_eq_true {α : Type u_1} [BEq α] [ReflBEq α] (a : α) : (a == a) = true",
-    "pure_self": "theorem pure_self {α : Type} [DecidableEq α] (a : α) : (pure a) a = 1",
-    "pure_zero_succ": "theorem pure_zero_succ (k : ℕ) : (pure 0) (k + 1) = 0",
+    "dirac_self": "theorem dirac_self {α : Type} [DecidableEq α] (a : α) : (pure a) a = 1",
+    "dirac_zero_succ": "theorem dirac_zero_succ (k : ℕ) : (pure 0) (k + 1) = 0",
     "shift_succ": "theorem shift_succ (P : DiscreteMeasure ℕ) (k : ℕ) : (do let Y ← P; pure (1 + Y) : ℕ → ℝ≥0∞) (k + 1) = P k",
     "shift_zero": "theorem shift_zero (P : DiscreteMeasure ℕ) : (do let Y ← P; pure (1 + Y) : ℕ → ℝ≥0∞) 0 = 0",
     "Bool.toNat_true": "theorem Bool.toNat_true : true.toNat = 1",
@@ -3105,7 +3105,7 @@
       de: 'Induktion nach der natürlichen Zahl n: zuerst das Ziel für 0, dann das Ziel für n + 1, mit der Annahme ih für n.' },
     { name: 'prob_iff', kind: 'rule', measure: true, sig: 'prob_iff P : Prob P ↔ ∑ a, P a = 1', en: 'What Prob P says, on a finite space (Bool, Fin n): the masses of P, summed over all points (∑), give one.', de: 'Was Prob P sagt, auf einem endlichen Raum (Bool, Fin n): Die Massen von P, über alle Punkte summiert (∑), ergeben eins.' },
     { name: 'prob_bool', kind: 'lemma', measure: true, sig: 'prob_bool P : Prob P ↔ P true + P false = 1', en: 'Proved by you in DiscreteMeasure: P on Bool is a distribution when its two masses add up to one.', de: 'Von dir bewiesen in „DiscreteMeasure“: P auf Bool ist eine Verteilung, wenn seine beiden Massen zusammen eins ergeben.' },
-    { name: 'prob_pure', kind: 'lemma', sig: 'prob_pure b : Prob (pure b)', en: 'Proved by you in DiscreteMeasure: a point mass is a distribution.', de: 'Von dir bewiesen in „DiscreteMeasure“: Eine Punktmasse ist eine Verteilung.' },
+    { name: 'prob_dirac', kind: 'lemma', sig: 'prob_dirac b : Prob (pure b)', en: 'Proved by you in DiscreteMeasure: a point mass is a distribution.', de: 'Von dir bewiesen in „DiscreteMeasure“: Eine Punktmasse ist eine Verteilung.' },
     { name: 'prob_map', kind: 'lemma', measure: true, sig: 'prob_map f P [Prob P] : Prob (P.map f)', en: 'Proved by you in DiscreteMeasure: a move of a distribution is a distribution.', de: 'Von dir bewiesen in „DiscreteMeasure“: Ein Zug einer Verteilung ist eine Verteilung.' },
     { name: 'prob_coin', kind: 'lemma', sig: 'prob_coin p : Prob (coin p)', en: 'Proved by you in Coins: a coin is a distribution.', de: 'Von dir bewiesen in „Münzen“: Eine Münze ist eine Verteilung.' },
     { name: 'prob_bind', kind: 'lemma', sig: 'prob_bind P f [Prob P] [Prob (f true)] [Prob (f false)] : Prob (do let x ← P; f x)', en: 'Proved by you in Coins: two draws of distributions in a row give a distribution.', de: 'Von dir bewiesen in „Münzen“: Zwei Züge von Verteilungen nacheinander ergeben eine Verteilung.' },
@@ -3150,21 +3150,21 @@
     { name: 'zero_add', kind: 'rule', sig: '0 + a = a', en: 'Adding to zero.', de: 'Zu null addieren.' },
     { name: 'coin_not', kind: 'lemma', sig: '(coin p).map not = coin (σ p)', en: 'Proved by you: the boss of One Coin. Flipping a coin swaps the masses.', de: 'Von dir bewiesen: der Endgegner von „Eine Münze“. Umdrehen tauscht die Massen.' },
     { name: 'coin_total', kind: 'lemma', sig: '(coin p) true + (coin p) false = 1', en: 'Proved by you in Coins: the total mass of a coin is one.', de: 'Von dir bewiesen in „Münzen“: Die Gesamtmasse einer Münze ist eins.' },
-    { name: 'pure_apply', kind: 'rule', sig: '(pure a) b = bif a == b then 1 else 0', en: 'The definition of a point mass: one at its point, zero elsewhere.', de: 'Die Definition einer Punktmasse: eins an ihrem Punkt, null sonst.' },
+    { name: 'dirac_apply', kind: 'rule', sig: '(pure a) b = bif a == b then 1 else 0', en: 'The definition of a point mass: one at its point, zero elsewhere.', de: 'Die Definition einer Punktmasse: eins an ihrem Punkt, null sonst.' },
     { name: 'ne_top_of_le_one', kind: 'lemma', sig: 'ne_top_of_le_one a (h : a ≤ 1) : a ≠ ∞', en: 'Proved by you in ℝ≥0∞: what is at most one is finite.', de: 'Von dir bewiesen in „ℝ≥0∞“: Was höchstens eins ist, ist endlich.' },
     { name: 'add_symm_eq_one', kind: 'lemma', sig: 'add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1', en: 'Proved by you in [0, 1]: σ p is the rest of p to one, so the two masses of the coin add up to one.', de: 'Von dir bewiesen in „[0, 1]“: σ p ist der Rest von p bis eins, also ergeben die zwei Massen der Münze zusammen eins.' },
     { name: 'eq_coin', kind: 'lemma', sig: 'eq_coin P [Prob P] p (h : P true = p) : P = coin p', en: 'Proved by you in Coins: a distribution on Bool with mass p at true is the coin p.', de: 'Von dir bewiesen in „Münzen“: Eine Verteilung auf Bool mit Masse p bei true ist die Münze p.' },
     { name: 'mass_one', kind: 'rule', sig: '(↑(1 : I) : ℝ≥0∞) = 1', en: 'The number 1, as a mass.', de: 'Die Zahl 1, als Masse.' },
     { name: 'coin_one', kind: 'lemma', sig: 'coin 1 = pure true', en: 'Proved by you in Coins: a coin with chance 1 is surely true.', de: 'Von dir bewiesen in „Münzen“: Eine Münze mit Chance 1 ist sicher true.' },
-    { name: 'pure_true', kind: 'lemma', sig: '(pure b) true = bif b then 1 else 0', en: 'Proved by you in DiscreteMeasure: the mass of a point mass at true.', de: 'Von dir bewiesen in „DiscreteMeasure“: die Masse einer Punktmasse bei true.' },
-    { name: 'pure_false', kind: 'lemma', sig: '(pure b) false = bif b then 0 else 1', en: 'Proved by you in DiscreteMeasure: the mass of a point mass at false.', de: 'Von dir bewiesen in „DiscreteMeasure“: die Masse einer Punktmasse bei false.' },
-    { name: 'map_pure', kind: 'lemma', sig: '(pure a).map f = pure (f a)', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: a move on a point mass moves the point.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Ein Zug auf einer Punktmasse verschiebt den Punkt.' },
+    { name: 'dirac_true', kind: 'lemma', sig: '(pure b) true = bif b then 1 else 0', en: 'Proved by you in DiscreteMeasure: the mass of a point mass at true.', de: 'Von dir bewiesen in „DiscreteMeasure“: die Masse einer Punktmasse bei true.' },
+    { name: 'dirac_false', kind: 'lemma', sig: '(pure b) false = bif b then 0 else 1', en: 'Proved by you in DiscreteMeasure: the mass of a point mass at false.', de: 'Von dir bewiesen in „DiscreteMeasure“: die Masse einer Punktmasse bei false.' },
+    { name: 'map_dirac', kind: 'lemma', sig: '(pure a).map f = pure (f a)', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: a move on a point mass moves the point.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Ein Zug auf einer Punktmasse verschiebt den Punkt.' },
     { name: 'map_id', kind: 'lemma', sig: 'P.map (fun x => x) = P', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: a move that does nothing.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: ein Zug, der nichts tut.' },
     { name: 'Bool.false_beq', kind: 'lemma', sig: '(false == b) = !b', en: 'Proved by you in Bool: testing false against b gives !b.', de: 'Von dir bewiesen in „Bool“: Der Test von false gegen b gibt !b.' },
     { name: 'map_map', kind: 'lemma', sig: '(P.map f).map g = P.map (fun x => g (f x))', en: 'Proved by you in DiscreteMeasure, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „DiscreteMeasure“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
     { name: 'cond_add_cond', kind: 'lemma', sig: '(bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0', en: 'Proved by you in DiscreteMeasure: two masses behind one test.', de: 'Von dir bewiesen in „DiscreteMeasure“: zwei Massen hinter einem Test.' },
     { name: 'coin_and', kind: 'lemma', sig: '(do let x ← coin p; let y ← coin q; pure (x && y)) = coin (p * q)', en: 'Proved by you in Coins: independence, both true with probability p · q.', de: 'Von dir bewiesen in „Münzen“: Unabhängigkeit, beide true mit Wahrscheinlichkeit p · q.' },
-    { name: 'bind_map_left', kind: 'lemma', sig: '(do let x ← P.map f; g x) = (do let x ← P; g (f x))', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
+    { name: 'bind_map', kind: 'lemma', sig: '(do let x ← P.map f; g x) = (do let x ← P; g (f x))', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
     { name: 'add_add_add_comm', kind: 'rule', sig: 'a + b + (c + d) = a + c + (b + d)', en: 'Two sums of two, regrouped.', de: 'Zwei Summen aus zwei, umgruppiert.' },
     { name: 'add_mul', kind: 'rule', sig: '(a + b) * c = a * c + b * c', en: 'Multiplying out a sum.', de: 'Eine Summe ausmultiplizieren.' },
     { name: 'mul_add', kind: 'rule', sig: 'a * (b + c) = a * b + a * c', en: 'Multiplying out, from the left.', de: 'Ausmultiplizieren, von links.' },
@@ -3173,14 +3173,14 @@
     { name: 'coin_unused', kind: 'lemma', sig: '(do let _ ← coin p; Q) = Q', en: 'Proved by you in Multi-Stage Experiments: A coin whose result is not used changes nothing.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Eine Münze, deren Ergebnis nicht benutzt wird, ändert nichts.' },
     { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = pure 0', en: 'Proved by you in Counting: no throw, surely 0.', de: 'Von dir bewiesen in „Zählen“: kein Wurf, sicher 0.' },
     { name: 'binom_succ', kind: 'lemma', sig: 'binom p (n + 1) = do let X ← coin p; let Y ← binom p n; pure (X.toNat + Y)', en: 'Proved by you in Counting: one throw more.', de: 'Von dir bewiesen in „Zählen“: ein Wurf mehr.' },
-    { name: 'bind_assoc', kind: 'lemma', sig: '(do let y ← (do let x ← P; f x); g y) = (do let x ← P; let y ← f x; g y)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a do block in a do block is one do block.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein do-Block in einem do-Block ist ein do-Block.' },
-    { name: 'pure_bind', kind: 'lemma', sig: '(do let x ← pure a; f x) = f a',
+    { name: 'bind_bind', kind: 'lemma', sig: '(do let y ← (do let x ← P; f x); g y) = (do let x ← P; let y ← f x; g y)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a do block in a do block is one do block.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein do-Block in einem do-Block ist ein do-Block.' },
+    { name: 'dirac_bind', kind: 'lemma', sig: '(do let x ← pure a; f x) = f a',
       en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
     { name: 'add_zero', kind: 'lemma', sig: 'a + 0 = a', en: 'Proved by you in DiscreteMeasure: adding zero.', de: 'Von dir bewiesen in „DiscreteMeasure“: Null addieren.' },
     { name: 'add_assoc', kind: 'rule', sig: 'a + b + c = a + (b + c)', en: 'Brackets in sums.', de: 'Klammern in Summen.' },
-    { name: 'map_eq_pure_bind', kind: 'lemma', sig: 'P.map f = do let x ← P; pure (f x)',
+    { name: 'bind_dirac_eq_map', kind: 'lemma', sig: 'P.map f = do let x ← P; pure (f x)',
       en: 'Proved by you in Coins, for Bool; it holds for every type: a move as a do block.', de: 'Von dir bewiesen in „Münzen“, für Bool; es gilt für jeden Typ: ein Zug als do-Block.' },
-    { name: 'bind_pure', kind: 'rule', sig: '(do let x ← P; pure x) = P', en: 'Draw and give back: that is P itself.', de: 'Ziehen und zurückgeben: Das ist P selbst.' },
+    { name: 'bind_dirac', kind: 'rule', sig: '(do let x ← P; pure x) = P', en: 'Draw and give back: that is P itself.', de: 'Ziehen und zurückgeben: Das ist P selbst.' },
     { name: "binom_succ'", kind: 'lemma', sig: "(do let X ← binom p n; let Y ← coin p; pure (X + Y.toNat)) = binom p (n + 1)", en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
     // the first world only
     { name: 'Bool.and_self', kind: 'lemma', sig: '(x && x) = x', en: 'Proved by you in Bool: x and x is x.', de: 'Von dir bewiesen in „Bool“: x und x ist x.' },
@@ -3194,8 +3194,8 @@
     { name: 'mass_mul', kind: 'rule', sig: '(↑(p * q) : ℝ≥0∞) = ↑p * ↑q', en: 'A product of numbers in [0, 1], as a mass.', de: 'Ein Produkt von Zahlen in [0, 1], als Masse.' },
     { name: 'coin_bind_apply', kind: 'lemma', sig: '(do let b ← coin p; f b) x = (↑p : ℝ≥0∞) * f true x + ↑(σ p) * f false x', en: 'Proved by you in Binomial: a draw that starts with a coin, at any point, through true and through false.', de: 'Von dir bewiesen in „Binomial“: ein Ziehen, das mit einer Münze beginnt, an jedem Punkt, über true und über false.' },
     { name: 'beq_self_eq_true', kind: 'lemma', sig: '(a == a) = true', en: 'Proved by you in Bool: a point tested against itself (on Bool; it holds for every type with ==).', de: 'Von dir bewiesen in „Bool“: ein Punkt, mit sich selbst verglichen (auf Bool; es gilt für jeden Typ mit ==).' },
-    { name: 'pure_self', kind: 'lemma', sig: '(pure a) a = 1', en: 'Proved by you in Binomial: a point mass at its point.', de: 'Von dir bewiesen in „Binomial“: eine Punktmasse an ihrem Punkt.' },
-    { name: 'pure_zero_succ', kind: 'rule', sig: '(pure 0) (k + 1) = 0', en: 'The point mass at 0 has nothing at k + 1.', de: 'Die Punktmasse bei 0 hat bei k + 1 nichts.' },
+    { name: 'dirac_self', kind: 'lemma', sig: '(pure a) a = 1', en: 'Proved by you in Binomial: a point mass at its point.', de: 'Von dir bewiesen in „Binomial“: eine Punktmasse an ihrem Punkt.' },
+    { name: 'dirac_zero_succ', kind: 'rule', sig: '(pure 0) (k + 1) = 0', en: 'The point mass at 0 has nothing at k + 1.', de: 'Die Punktmasse bei 0 hat bei k + 1 nichts.' },
     { name: 'shift_succ', kind: 'rule', sig: '(do let Y ← P; pure (1 + Y)) (k + 1) = P k', en: 'One more: the mass at k + 1 is the old mass at k.', de: 'Eins mehr: Die Masse bei k + 1 ist die alte Masse bei k.' },
     { name: 'shift_zero', kind: 'rule', sig: '(do let Y ← P; pure (1 + Y)) 0 = 0', en: 'One more is never 0.', de: 'Eins mehr ist nie 0.' },
     { name: 'Bool.toNat_true', kind: 'rule', sig: 'true.toNat = 1', en: 'true counts 1.', de: 'true zählt 1.' },
@@ -3338,7 +3338,7 @@
     '{x} is not unlocked yet.': '{x} ist noch nicht freigeschaltet.',
     '{x} is not in your inventory.': '{x} ist nicht in deinem Inventar.',
     'This tactic is not in your inventory: {x}': 'Diese Taktik ist nicht in deinem Inventar: {x}',
-    'Statement': 'Aussage', 'a tactic, e.g. rw [coin_true]': 'eine Taktik, z. B. rw [coin_true]', 'a tactic, e.g. rfl': 'eine Taktik, z. B. rfl', 'a tactic, e.g. rw [pure_bind]': 'eine Taktik, z. B. rw [pure_bind]',
+    'Statement': 'Aussage', 'a tactic, e.g. rw [coin_true]': 'eine Taktik, z. B. rw [coin_true]', 'a tactic, e.g. rfl': 'eine Taktik, z. B. rfl', 'a tactic, e.g. rw [dirac_bind]': 'eine Taktik, z. B. rw [dirac_bind]',
     'Proved earlier; the proof is kept.': 'Schon bewiesen; der Beweis ist gespeichert.',
   })
   // Lean's messages, as the player sees the goals: short names, I for the unit interval; and in front of

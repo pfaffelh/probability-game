@@ -12,20 +12,20 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-A second stage that depends on the first: `do let x ← P; f x`. First the laws of `do`, then
+A second stage that depends on the first: `do_rand let x ← P; f x`. First the laws of `do`, then
 experiments in stages: the mass at the end is a sum over the ways, $`p q + (1 - p) r` (total
 probability). In Lean the stages are `bind`:
 :::
 
 :::de
-Eine zweite Stufe, die von der ersten abhängt: `do let x ← P; f x`. Zuerst die Gesetze von `do`, dann
+Eine zweite Stufe, die von der ersten abhängt: `do_rand let x ← P; f x`. Zuerst die Gesetze von `do`, dann
 Experimente in Stufen: Die Masse am Ende ist eine Summe über die Wege, $`p q + (1 - p) r` (totale
 Wahrscheinlichkeit). In Lean sind die Stufen `bind`:
 :::
 
 ```
-def bind (P : DiscreteMeasure α) (f : α → DiscreteMeasure β) : DiscreteMeasure β
--- (do let x ← P; f x) b = ∑' a, P a * f a b
+def bind (P : Measure α) (f : α → Measure β) : Measure β
+-- (do_rand let x ← P; f x) {b} = ∑' a, P {a} * f a b
 ```
 ::::
 
@@ -73,30 +73,30 @@ rw [map_id]
 :::
 :::::
 
-::::leanonly (proof := "(b : Bool) (f : Bool → DiscreteMeasure Bool) : (do let x ← pure b; f x) = ⟦f b ‖ f b, f true, pure b⟧") (lemma := "pure_bind") (uses := "bind_apply, Fintype.sum_bool, pure_true, pure_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, mul_one, mul_zero, <;>, cases, ext, rw, simp")
+::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bind_apply, Fintype.sum_bool, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, mul_one, mul_zero, <;>, cases, ext, rw, simp")
 :::en
-*A sure draw.* Drawing from the point mass `pure b` gives `b`, for sure: the draw can be left out.
+*A sure draw.* Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
 :::
 
 :::de
-*Eine sichere Ziehung.* Aus der Punktmasse `pure b` ziehen gibt sicher `b`: Die Ziehung kann weg.
+*Eine sichere Ziehung.* Aus der Punktmasse `dirac b` ziehen gibt sicher `b`: Die Ziehung kann weg.
 :::
 
 :::proofen
-The masses at every `c`: `bind_apply`, then the masses of `pure b` (`pure_true`, `pure_false`), and
+The masses at every `c`: `bind_apply`, then the masses of `dirac b` (`dirac_true`, `dirac_false`), and
 the two cases for `b`. You prove it on `Bool`; it holds for every type, and it is unlocked as
-`pure_bind` in this general form.
+`dirac_bind` in this general form.
 :::
 
 :::proofde
-Die Massen bei jedem `c`: `bind_apply`, dann die Massen von `pure b` (`pure_true`, `pure_false`), und
+Die Massen bei jedem `c`: `bind_apply`, dann die Massen von `dirac b` (`dirac_true`, `dirac_false`), und
 die zwei Fälle für `b`. Du beweist es auf `Bool`; es gilt für jeden Typ und wird in dieser
-allgemeinen Form als `pure_bind` freigeschaltet.
+allgemeinen Form als `dirac_bind` freigeschaltet.
 :::
 :::solution
 ```
 ext c
-rw [bind_apply, Fintype.sum_bool, pure_true, pure_false]
+rw [bind_apply, Fintype.sum_bool, dirac_true, dirac_false]
 cases b <;> simp
 ```
 :::
@@ -105,8 +105,8 @@ cases b <;> simp
 ext c
 rw [bind_apply, Fintype.sum_bool]
 cases b
-rw [pure_true, pure_false, Bool.cond_false, Bool.cond_false, zero_mul, one_mul, zero_add]
-rw [pure_true, pure_false, Bool.cond_true, Bool.cond_true, one_mul, zero_mul, add_zero]
+rw [dirac_true, dirac_false, Bool.cond_false, Bool.cond_false, zero_mul, one_mul, zero_add]
+rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, one_mul, zero_mul, add_zero]
 ```
 :::
 :::solution
@@ -124,7 +124,7 @@ cases b <;> simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) (f g : Bool → DiscreteMeasure Bool) : (do let y ← (do let x ← P; f x); g y) = (do let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (lemma := "bind_assoc") (uses := "bind_apply, Fintype.sum_bool, ext, ring, simp, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (lemma := "bind_bind") (uses := "bind_apply, Fintype.sum_bool, ext, ring, simp, simp_rw")
 :::en
 *A `do` block in a `do` block.* A two-stage experiment and then one stage more: that is one
 three-stage experiment.
@@ -138,13 +138,13 @@ ein dreistufiges Experiment.
 :::proofen
 The masses at every `c`, with `bind_apply` everywhere (under the `do`: `simp_rw`). Then both sides are
 sums of products, and `ring` sees that they agree. You prove it on `Bool`; it holds for every type,
-and it is unlocked as `bind_assoc` in this general form.
+and it is unlocked as `bind_bind` in this general form.
 :::
 
 :::proofde
 Die Massen bei jedem `c`, mit `bind_apply` überall (unter dem `do`: `simp_rw`). Dann sind beide Seiten
 Summen von Produkten, und `ring` sieht, dass sie übereinstimmen. Du beweist es auf `Bool`; es gilt für
-jeden Typ und wird in dieser allgemeinen Form als `bind_assoc` freigeschaltet.
+jeden Typ und wird in dieser allgemeinen Form als `bind_bind` freigeschaltet.
 :::
 :::solution
 ```
@@ -162,7 +162,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(P : DiscreteMeasure Bool) (f : Bool → Bool) (g : Bool → DiscreteMeasure Bool) : (do let x ← P.map f; g x) = (do let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map_left") (uses := "map_eq_pure_bind, bind_assoc, pure_bind, bind_apply, Fintype.sum_bool, map_bool, bind_pure, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map") (uses := "bind_dirac_eq_map, bind_bind, dirac_bind, bind_apply, Fintype.sum_bool, map_bool, bind_dirac, <;>, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "gap")
 :::en
 First move with `f`, then go on with `g`: in one draw, with what does `g` go on?
@@ -183,8 +183,8 @@ Erst mit `f` bewegen, dann mit `g` weitermachen: In einem Zug, womit macht `g` w
 
 :::solution
 ```
-rw [map_eq_pure_bind, bind_assoc]
-simp_rw [pure_bind]
+rw [← bind_dirac_eq_map, bind_bind]
+simp_rw [dirac_bind]
 ```
 :::
 :::solution
@@ -197,18 +197,18 @@ cases f true <;> cases f false <;> simp <;> ring
 :::
 :::solution
 ```
-simp_rw [map_eq_pure_bind, bind_assoc, pure_bind]
+simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind]
 ```
 :::
 :::solution
 ```
-rw [map_eq_pure_bind, bind_assoc]
+rw [← bind_dirac_eq_map, bind_bind]
 simp
 ```
 :::
 :::::
 
-::::circuit (height := "540") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p(1-p) false:1-p(1-p)") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x && !y)) = coin (p * σ p)") (play := "a=not; b=and; y>a.0; x>b.0; a>b.1; b>out") (uses := "coin_and, coin_not, bind_map_left, map_eq_pure_bind, bind_assoc, pure_bind, bool_ext, bind_true, mass_mul, eq_coin, map_bind, bind_pure, apply, rw, simp, simp_rw")
+::::circuit (height := "540") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p(1-p) false:1-p(1-p)") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← coin p; dirac (x && !y)) = coin (p * σ p)") (play := "a=not; b=and; y>a.0; x>b.0; a>b.1; b>out") (uses := "coin_and, coin_not, bind_map, bind_dirac_eq_map, bind_bind, dirac_bind, bool_ext, bind_true, mass_mul, eq_coin, map_bind, bind_dirac, apply, rw, simp, simp_rw")
 :::en
 *First `true`, then `false`.*
 :::
@@ -228,13 +228,13 @@ simp
 ```
 rw [← coin_and]
 rw [← coin_not]
-simp_rw [bind_map_left]
+simp_rw [bind_map]
 ```
 :::
 :::solution
 ```
 rw [← coin_and, ← coin_not]
-simp_rw [map_eq_pure_bind, bind_assoc, pure_bind]
+simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind]
 ```
 :::
 :::solution
@@ -253,7 +253,7 @@ simp [mass_mul]
 :::
 ::::
 
-:::::leanonly (proof := "(P : DiscreteMeasure Bool) (g : Bool → DiscreteMeasure Bool) (f : Bool → Bool) : (do let x ← P; g x).map f = (do let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (lemma := "map_bind") (uses := "map_eq_pure_bind, bind_assoc, map_bool, bind_apply, Fintype.sum_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (lemma := "map_bind") (uses := "bind_dirac_eq_map, bind_bind, map_bool, bind_apply, Fintype.sum_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "gap")
 :::en
 A move after the whole draw: where can it go inside?
@@ -274,8 +274,8 @@ Ein Zug nach dem ganzen Ziehen: Wohin kann er hinein?
 
 :::solution
 ```
-rw [map_eq_pure_bind, bind_assoc]
-simp_rw [← map_eq_pure_bind]
+rw [← bind_dirac_eq_map, bind_bind]
+simp_rw [bind_dirac_eq_map]
 ```
 :::
 :::solution
@@ -288,12 +288,12 @@ cases f true <;> cases f false <;> cases b <;> simp <;> ring
 :::
 :::solution
 ```
-simp_rw [map_eq_pure_bind, bind_assoc]
+simp_rw [← bind_dirac_eq_map, bind_bind]
 ```
 :::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:1-p^2 false:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x && y)).map not = (do let x ← coin p; let y ← coin p; pure (!(x && y)))") (play := "a=and; b=not; x>a.0; y>a.1; a>b.0; b>out") (uses := "map_bind, map_pure, map_eq_pure_bind, bind_assoc, pure_bind, bind_map_left, bind_pure, rw, simp_rw")
+:::::circuit (height := "480") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:1-p^2 false:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← coin p; dirac (x && y)).map not = (do_rand let x ← coin p; let y ← coin p; dirac (!(x && y)))") (play := "a=and; b=not; x>a.0; y>a.1; a>b.0; b>out") (uses := "map_bind, map_dirac, bind_dirac_eq_map, bind_bind, dirac_bind, bind_map, bind_dirac, rw, simp_rw")
 :::en
 *The gate at the end.* Two coins, `and`, then `not`.
 :::
@@ -303,37 +303,37 @@ simp_rw [map_eq_pure_bind, bind_assoc]
 :::
 
 :::proofen
-Your new law `map_bind`, under both draws, and `map_pure` at the end.
+Your new law `map_bind`, under both draws, and `map_dirac` at the end.
 :::
 
 :::proofde
-Dein neues Gesetz `map_bind`, unter beiden Ziehungen, und `map_pure` am Ende.
+Dein neues Gesetz `map_bind`, unter beiden Ziehungen, und `map_dirac` am Ende.
 :::
 :::solution
 ```
-simp_rw [map_bind, map_pure]
-```
-:::
-:::solution
-```
-rw [map_eq_pure_bind]
-simp_rw [bind_assoc, pure_bind]
+simp_rw [map_bind, map_dirac]
 ```
 :::
 :::solution
 ```
-simp_rw [map_eq_pure_bind, bind_assoc, pure_bind]
+rw [← bind_dirac_eq_map]
+simp_rw [bind_bind, dirac_bind]
+```
+:::
+:::solution
+```
+simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind]
 ```
 :::
 :::solution
 ```
 rw [map_bind]
-simp_rw [map_bind, map_pure]
+simp_rw [map_bind, map_dirac]
 ```
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (Q : DiscreteMeasure Bool) : (do let _ ← coin p; Q) = ⟦Q ‖ Q, coin p, pure true⟧") (lemma := "coin_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, coin_total, one_mul, mass_total, coin_true, coin_false, mul_one, ext, rw, simp")
+:::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_rand let _ ← coin p; Q) = ⟦Q ‖ Q, coin p, dirac true⟧") (lemma := "coin_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, coin_total, one_mul, mass_total, coin_true, coin_false, mul_one, ext, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 The outcome of the coin is not used (`_`): what is left?
@@ -380,7 +380,7 @@ rw [bind_apply, Fintype.sum_bool, ← add_mul, mass_total, one_mul]
 :::
 :::::
 
-:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bernoulli p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let _ ← coin p; let y ← coin p; pure y) = coin p") (play := "y>out") (uses := "coin_unused, bool_ext, bind_true, add_mul, apply, exact, rw, simp, simp_rw")
+:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bernoulli p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let _ ← coin p; let y ← coin p; dirac y) = coin p") (play := "y>out") (uses := "coin_unused, bool_ext, bind_true, add_mul, apply, exact, rw, simp, simp_rw")
 :::en
 *One coin too many.* Two coins, and one of them is not used.
 :::
@@ -420,7 +420,7 @@ exact coin_unused p (coin p)
 :::
 :::::
 
-::::circuit (height := "540") (inputs := "x") (gates := "and, or, not") (coins := "p") (target := "pure false") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; pure (x && !x)) = pure false") (play := "a=not; b=and; x>a.0; x>b.0; a>b.1; b>out") (uses := "coin_unused, Bool.and_not_self, bool_ext, bind_true, Bool.or_not_self, apply, rw, simp, simp_rw")
+::::circuit (height := "540") (inputs := "x") (gates := "and, or, not") (coins := "p") (target := "pure false") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; dirac (x && !x)) = dirac false") (play := "a=not; b=and; x>a.0; x>b.0; a>b.1; b>out") (uses := "coin_unused, Bool.and_not_self, bool_ext, bind_true, Bool.or_not_self, apply, rw, simp, simp_rw")
 :::en
 *Surely `false`, with a single coin.* A coin that goes into two functions is the same coin in both:
 the results depend on each other.
@@ -465,7 +465,7 @@ simp
 :::
 ::::
 
-:::::leanonly (proof := "(p : I) : (do let x ← coin p; pure (x && x)) = (do let x ← coin p; pure ⟦x || x ‖ x || x, !x, x && !x⟧)") (new := "congr") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, <;>, cases, congr, ext, rfl, rw, simp")
+:::::leanonly (proof := "(p : I) : (do_rand let x ← coin p; dirac (x && x)) = (do_rand let x ← coin p; dirac ⟦x || x ‖ x || x, !x, x && !x⟧)") (new := "congr") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, <;>, cases, congr, ext, rfl, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 Which result is the same as `x && x`, for every `x`?
@@ -509,7 +509,7 @@ rw [Bool.true_and, Bool.true_or]
 :::
 :::::
 
-::::circuit (height := "540") (inputs := "x y") (gates := "or, not") (coins := "p p") (target := "bool true:1-p^2 false:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (!x || !y)) = (do let x ← coin p; let y ← coin p; pure (!(x && y)))") (play := "a=not; b=not; c=or; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Bool.not_and, bool_ext, bind_true, <;>, apply, cases, congr, ext, rfl, rw, simp, simp_rw")
+::::circuit (height := "540") (inputs := "x y") (gates := "or, not") (coins := "p p") (target := "bool true:1-p^2 false:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← coin p; dirac (!x || !y)) = (do_rand let x ← coin p; let y ← coin p; dirac (!(x && y)))") (play := "a=not; b=not; c=or; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Bool.not_and, bool_ext, bind_true, <;>, apply, cases, congr, ext, rfl, rw, simp, simp_rw")
 :::en
 *Not both `true`*, without an `and`: only `or` and `not` are there.
 :::
@@ -550,7 +550,7 @@ simp
 :::
 ::::
 
-::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← coin p; pure (x || y)) = coin (σ (σ p * σ p))") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, eq_symm_of_add, mass_mul, add_assoc, mul_add, coin_not, coin_and, bind_map_left, map_bind, map_pure, Bool.not_and, Bool.not_not, add_comm, add_right_comm, apply, rw, simp, simp_rw")
+::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← coin p; dirac (x || y)) = coin (σ (σ p * σ p))") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, eq_symm_of_add, mass_mul, add_assoc, mul_add, coin_not, coin_and, bind_map, map_bind, map_dirac, Bool.not_and, Bool.not_not, add_comm, add_right_comm, apply, rw, simp, simp_rw")
 :::en
 *At least one `true`.* `false` only when both show `false`: $`(1 - p)^2`.
 :::
@@ -584,7 +584,7 @@ simp
 :::solution
 ```
 rw [← coin_not, ← coin_and, ← coin_not]
-simp_rw [bind_map_left, map_bind, map_pure, Bool.not_and, Bool.not_not]
+simp_rw [bind_map, map_bind, map_dirac, Bool.not_and, Bool.not_not]
 ```
 :::
 ::::
@@ -624,7 +624,7 @@ rw [Bool.cond_true, Bool.true_and]
 :::
 ::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← (bif x then coin p else pure false); pure y) true = (↑p * ↑p : ℝ≥0∞)") (play := "y.T=p; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, pure_true, mul_zero, add_zero, coin_total, zero_add, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then coin p else dirac false); dirac y) {true} = (↑p * ↑p : ℝ≥0∞)") (play := "y.T=p; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, dirac_true, mul_zero, add_zero, coin_total, zero_add, rw, simp")
 :::en
 *Only after true.* `bind` for coins: the result of the coin `x` decides which coin is taken for the
 next experiment.
@@ -636,13 +636,13 @@ nächste Experiment genommen wird.
 :::
 
 :::proofen
-`let y ← m; pure y` is just `m` (Lean drops it already when it reads the statement). The mass at
+`let y ← m; dirac y` is just `m` (Lean drops it already when it reads the statement). The mass at
 `true` comes two ways, `bind_true`; what is left is computing: which coin each way takes, its mass
 at `true`, products and sums.
 :::
 
 :::proofde
-`let y ← m; pure y` ist einfach `m` (Lean lässt es schon beim Lesen der Aussage weg). Die Masse bei
+`let y ← m; dirac y` ist einfach `m` (Lean lässt es schon beim Lesen der Aussage weg). Die Masse bei
 `true` kommt auf zwei Wegen, `bind_true`; was bleibt, ist Rechnen: welche Münze jeder Weg nimmt,
 ihre Masse bei `true`, Produkte und Summen.
 :::
@@ -667,12 +667,12 @@ simp
 ```
 rw [bind_true]
 rw [Bool.cond_true, Bool.cond_false]
-rw [coin_true, coin_false, pure_true, Bool.cond_false, mul_zero, add_zero]
+rw [coin_true, coin_false, dirac_true, Bool.cond_false, mul_zero, add_zero]
 ```
 :::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← (bif x then pure true else pure false); pure y) true = (↑p : ℝ≥0∞)") (play := "y.T=1; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, pure_true, mul_one, mul_zero, add_zero, coin_true, one_mul, zero_add, coin_false, coin_total, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac true else dirac false); dirac y) {true} = (↑p : ℝ≥0∞)") (play := "y.T=1; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, mul_zero, add_zero, coin_true, one_mul, zero_add, coin_false, coin_total, rw, simp")
 :::en
 *Copying.* `y` is surely `true` after `true`, and surely `false` after `false`: it copies `x`.
 :::
@@ -682,11 +682,11 @@ rw [coin_true, coin_false, pure_true, Bool.cond_false, mul_zero, add_zero]
 :::
 
 :::proofen
-As before; now both ways end in a point mass, `pure true` and `pure false`.
+As before; now both ways end in a point mass, `dirac true` and `dirac false`.
 :::
 
 :::proofde
-Wie eben; jetzt enden beide Wege in einer Punktmasse, `pure true` und `pure false`.
+Wie eben; jetzt enden beide Wege in einer Punktmasse, `dirac true` und `dirac false`.
 :::
 :::solution
 ```
@@ -709,13 +709,13 @@ simp
 ```
 rw [bind_true]
 rw [Bool.cond_true, Bool.cond_false]
-rw [pure_true, pure_true, Bool.cond_true, Bool.cond_false]
+rw [dirac_true, dirac_true, Bool.cond_true, Bool.cond_false]
 rw [mul_one, mul_zero, add_zero, coin_true]
 ```
 :::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:2p-p^2 false:(1-p)^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← (bif x then pure true else coin p); pure y) true = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "y.T=1; y.F=p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, pure_true, mul_one, coin_true, coin_false, one_mul, coin_total, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:2p-p^2 false:(1-p)^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac true else coin p); dirac y) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "y.T=1; y.F=p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, coin_true, coin_false, one_mul, coin_total, rw, simp")
 :::en
 *One more try.* When `x` showed `true`, that is enough: `y` is surely `true`. When it showed `false`,
 throw again. Compare with *At least one `true`* before: the same as `x || y`, but the
@@ -756,13 +756,13 @@ simp
 ```
 rw [bind_true]
 rw [Bool.cond_true, Bool.cond_false]
-rw [pure_true, Bool.cond_true, mul_one]
+rw [dirac_true, Bool.cond_true, mul_one]
 rw [coin_true, coin_false]
 ```
 :::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-2p+2p^2 false:2p-2p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← (bif x then coin p else coin (σ p)); pure y) true = (↑p * ↑p + ↑(σ p) * ↑(σ p) : ℝ≥0∞)") (play := "y.T=p; y.F=1-p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, coin_total, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-2p+2p^2 false:2p-2p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then coin p else coin (σ p)); dirac y) {true} = (↑p * ↑p + ↑(σ p) * ↑(σ p) : ℝ≥0∞)") (play := "y.T=p; y.F=1-p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, coin_true, coin_false, coin_total, rw, simp")
 :::en
 *A coin that remembers.* After `true` the coin `p` again, after `false` the flipped coin $`1 - p`:
 the second throw tends to repeat the first.
@@ -808,7 +808,7 @@ rw [coin_true, coin_false, coin_true]
 :::
 :::::
 
-:::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bernoulli p") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← (bif x then pure false else pure true); let z ← (bif y then pure false else pure true); pure z) true = (↑p : ℝ≥0∞)") (play := "y.T=0; y.F=1; z.T=0; z.F=1") (uses := "bind_true, rw, simp")
+:::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bernoulli p") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac false else dirac true); let z ← (bif y then dirac false else dirac true); dirac z) {true} = (↑p : ℝ≥0∞)") (play := "y.T=0; y.F=1; z.T=0; z.F=1") (uses := "bind_true, rw, simp")
 :::en
 *A chain: flip, and flip back.* A *Markov chain* goes step by step, and each step depends only on
 where the chain is now: `y` comes after `x`, `z` after `y`. Make each step flip: from `true` to
@@ -858,7 +858,7 @@ simp
 :::
 :::::
 
-:::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] : (do let x ← P; let y ← pure (!x); pure (!y)) = P") (uses := "pure_bind, Bool.not_not, bind_pure, map_eq_pure_bind, map_id, rw, simp_rw, -simp")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; let y ← dirac (!x); dirac (!y)) = P") (uses := "dirac_bind, Bool.not_not, bind_dirac, bind_dirac_eq_map, map_id, rw, simp_rw, -simp")
 ::::hint (anchor := "item:simp_rw")
 :::en
 `rw` does not rewrite under `let x ← P`, where `x` is a bound name; `simp_rw` does.
@@ -879,32 +879,32 @@ simp
 
 :::solution
 ```
-simp_rw [pure_bind, Bool.not_not, bind_pure]
+simp_rw [dirac_bind, Bool.not_not, bind_dirac]
 ```
 :::
 :::solution
 ```
-simp_rw [pure_bind, Bool.not_not]
-rw [bind_pure]
+simp_rw [dirac_bind, Bool.not_not]
+rw [bind_dirac]
 ```
 :::
 :::solution
 ```
-simp_rw [pure_bind]
-rw [← map_eq_pure_bind]
+simp_rw [dirac_bind]
+rw [bind_dirac_eq_map]
 simp_rw [Bool.not_not]
 rw [map_id]
 ```
 :::
 :::solution
 ```
-simp_rw [pure_bind, Bool.not_not]
-rw [← map_eq_pure_bind, map_id]
+simp_rw [dirac_bind, Bool.not_not]
+rw [bind_dirac_eq_map, map_id]
 ```
 :::
 :::::
 
-::::leanonly (proof := "(p q r : I) : (do let x ← coin p; bif x then coin q else coin r) true = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞) ∧ (do let x ← coin p; bif x then coin q else coin r) false = (↑p * ↑(σ q) + ↑(σ p) * ↑(σ r) : ℝ≥0∞)") (uses := "bind_true, bind_apply, Fintype.sum_bool, <;>, constructor, rw, simp")
+::::leanonly (proof := "(p q r : I) : (do_rand let x ← coin p; bif x then coin q else coin r) {true} = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞) ∧ (do_rand let x ← coin p; bif x then coin q else coin r) {false} = (↑p * ↑(σ q) + ↑(σ p) * ↑(σ r) : ℝ≥0∞)") (uses := "bind_true, bind_apply, Fintype.sum_bool, <;>, constructor, rw, simp")
 :::en
 *One step forward.* A chain starts with `coin p`. From `true` the next step is `coin q`, from `false` it is `coin r`. The start distribution is carried one step forward: at `true` arrives $`p q + (1 - p) r`, at `false` $`p (1 - q) + (1 - p)(1 - r)`.
 :::
@@ -936,7 +936,7 @@ constructor <;> simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::leanonly (proof := "(p q r : I) (h : ↑p * ↑q + ↑(σ p) * ↑r = (↑p : ℝ≥0∞)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (uses := "bool_ext, bind_true, eq_coin, Bool.cond_true, Bool.cond_false, coin_true, coin_false, coin_total, apply, exact, rw, simp")
+::::leanonly (proof := "(p q r : I) (h : ↑p * ↑q + ↑(σ p) * ↑r = (↑p : ℝ≥0∞)) : (do_rand let x ← coin p; bif x then coin q else coin r) = coin p") (uses := "bool_ext, bind_true, eq_coin, Bool.cond_true, Bool.cond_false, coin_true, coin_false, coin_total, apply, exact, rw, simp")
 :::en
 *A distribution that stays.* When does the step carry `coin p` to itself? When the mass at `true` after the step is $`p` again: $`p = p q + (1 - p) r`. Then `coin p` is *stationary*: the chain started there stays there, step after step.
 :::
@@ -987,7 +987,7 @@ exact h
 :::
 ::::
 
-::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_coin, one_mul, apply, rw, simp")
+::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_rand let x ← coin p; bif x then coin q else coin r) = coin p") (lemma := "coin_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_coin, one_mul, apply, rw, simp")
 :::en
 *A balance that stays.* The same question, the hypothesis now a balance: what flows from `false` to
 `true`, $`(1 - p) r`, is what flows back, $`p (1 - q)`. Then `coin p` stays.
@@ -1026,7 +1026,7 @@ rw [h, ← mul_add, add_symm_eq_one, mul_one]
 :::
 ::::
 
-::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli 1-p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← (bif x then coin (σ p) else coin (σ p)); pure y) true = (↑(σ p) : ℝ≥0∞)") (play := "y.T=1-p; y.F=1-p") (uses := "Bool.cond_self, coin_unused, coin_true, bind_true, add_mul, add_symm_eq_one, Bool.cond_true, Bool.cond_false, coin_total, one_mul, coin_false, mass_total, mul_one, rw, simp, simp_rw")
+::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli 1-p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then coin (σ p) else coin (σ p)); dirac y) {true} = (↑(σ p) : ℝ≥0∞)") (play := "y.T=1-p; y.F=1-p") (uses := "Bool.cond_self, coin_unused, coin_true, bind_true, add_mul, add_symm_eq_one, Bool.cond_true, Bool.cond_false, coin_total, one_mul, coin_false, mass_total, mul_one, rw, simp, simp_rw")
 :::en
 *A chain that forgets.* The target is `coin (1 - p)`, whatever `x` shows. Fill both fields of `y`
 with the same coin: then it does not matter where the chain was, and the start is forgotten after
@@ -1074,7 +1074,7 @@ rw [bind_true, Bool.cond_true, Bool.cond_false, ← add_mul, coin_total, one_mul
 :::
 ::::
 
-::::leanonly (proof := "(P : DiscreteMeasure Bool) [Prob P] (q : I) : (do let x ← P; bif x then coin q else coin q) = coin q") (uses := "bool_ext, bind_true, add_mul, mass_total, eq_coin, Bool.cond_self, Bool.cond_true, Bool.cond_false, one_mul, coin_total, mul_one, apply, rw, simp, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (q : I) : (do_rand let x ← P; bif x then coin q else coin q) = coin q") (uses := "bool_ext, bind_true, add_mul, mass_total, eq_coin, Bool.cond_self, Bool.cond_true, Bool.cond_false, one_mul, coin_total, mul_one, apply, rw, simp, simp_rw")
 :::en
 *Forgetting, from any start.* If the next step does not depend on where the chain is (`q = r`), one step is enough to forget the start: whatever `P` was, after the step it is `coin q`.
 :::
@@ -1122,7 +1122,7 @@ simp [← add_mul, mass_total]
 :::
 ::::
 
-::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:3p-3p^2+p^3 false:(1-p)^3") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do let x ← coin p; let y ← (bif x then pure true else coin p); let z ← (bif y then pure true else coin p); pure z) true = (↑p + ↑(σ p) * (↑p + ↑(σ p) * ↑p) : ℝ≥0∞)") (play := "y.T=1; y.F=p; z.T=1; z.F=p") (uses := "bind_true, rw, simp")
+::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:3p-3p^2+p^3 false:(1-p)^3") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← coin p; let y ← (bif x then dirac true else coin p); let z ← (bif y then dirac true else coin p); dirac z) {true} = (↑p + ↑(σ p) * (↑p + ↑(σ p) * ↑p) : ℝ≥0∞)") (play := "y.T=1; y.F=p; z.T=1; z.F=p") (uses := "bind_true, rw, simp")
 :::en
 *Boss: three tries.* Throw until `true` comes, at most three times. `y` comes after `x`, and `z` after `y`. `false` only when all three tries fail: $`(1 - p)^3`.
 :::

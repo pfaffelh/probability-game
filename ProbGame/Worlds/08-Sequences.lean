@@ -22,20 +22,20 @@ $`n` Würfe als Liste. Ihre Masse hängt nur davon ab, wie viele `true` und `fal
 :::
 
 ```
-def iidSequence (n : ℕ) (P : DiscreteMeasure α) : DiscreteMeasure (List α) :=
+def iidSequence (n : ℕ) (P : Measure α) : Measure (List α) :=
   sequence (List.replicate n P)
 ```
 ::::
 
 
-:::::leanonly (proof := "(p : I) : iidSequence 1 (coin p) = (do let y ← coin p; pure [y])") (new := "seq_zero, seq_succ") (group := "chance.count") (uses := "seq_succ, seq_zero, pure_bind, bind_pure, rw, simp, simp_rw")
+:::::leanonly (proof := "(p : I) : iidSequence 1 (coin p) = (do_rand let y ← coin p; dirac [y])") (new := "seq_zero, seq_succ") (group := "chance.count") (uses := "seq_succ, seq_zero, dirac_bind, bind_dirac, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp_rw")
 :::en
-`pure_bind` stands under the bound name `y`, where `rw` does not reach; `simp_rw` does.
+`dirac_bind` stands under the bound name `y`, where `rw` does not reach; `simp_rw` does.
 :::
 
 :::de
-`pure_bind` steht unter dem gebundenen Namen `y`, wo `rw` nicht hinkommt; `simp_rw` schon.
+`dirac_bind` steht unter dem gebundenen Namen `y`, wo `rw` nicht hinkommt; `simp_rw` schon.
 :::
 ::::
 
@@ -50,7 +50,7 @@ def iidSequence (n : ℕ) (P : DiscreteMeasure α) : DiscreteMeasure (List α) :
 :::solution
 ```
 rw [seq_succ, seq_zero]
-simp_rw [pure_bind]
+simp_rw [dirac_bind]
 ```
 :::
 :::solution
@@ -62,7 +62,7 @@ simp
 :::solution
 ```
 rw [seq_succ]
-simp_rw [seq_zero, pure_bind]
+simp_rw [seq_zero, dirac_bind]
 ```
 :::
 :::solution
@@ -72,7 +72,7 @@ simp [seq_succ, seq_zero]
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : iidSequence 2 (coin p) [true, false] = ⟦↑p * ↑(σ p) ‖ ↑p * ↑p, ↑p + ↑(σ p), ↑p * ↑(σ p), ↑p⟧") (new := "seq_succ_apply, seq_zero_nil") (group := "chance.count") (uses := "seq_succ_apply, seq_zero_nil, mul_one, coin_true, coin_false, one_mul, coin_total, rw, simp")
+::::leanonly (proof := "(p : I) : iidSequence 2 (coin p) {[true, false]} = ⟦↑p * ↑(σ p) ‖ ↑p * ↑p, ↑p + ↑(σ p), ↑p * ↑(σ p), ↑p⟧") (new := "seq_succ_apply, seq_zero_nil") (group := "chance.count") (uses := "seq_succ_apply, seq_zero_nil, mul_one, coin_true, coin_false, one_mul, coin_total, rw, simp")
 :::en
 *The mass of a sequence.*
 :::
@@ -130,7 +130,7 @@ simp [count_false_cons, Bool.toNat_false]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : iidSequence ([] : List Bool).length (coin p) [] = ↑p ^ ([] : List Bool).count true * ↑(σ p) ^ ([] : List Bool).count false") (new := "List.length_nil, List.count_nil, pow_zero") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, pow_zero, mul_one, pow_succ, one_mul, ring, rw, simp")
+::::leanonly (proof := "(p : I) : iidSequence ([] : List Bool).length (coin p) {[]} = ↑p ^ ([] : List Bool).count true * ↑(σ p) ^ ([] : List Bool).count false") (new := "List.length_nil, List.count_nil, pow_zero") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, pow_zero, mul_one, pow_succ, one_mul, ring, rw, simp")
 :::en
 *The empty list.*
 :::
@@ -163,13 +163,13 @@ simp [List.length_nil, seq_zero_nil, List.count_nil, pow_zero]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (y : Bool) (l : List Bool) : coin p y * (↑p ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false") (lemma := "mass_cons") (group := "chance.count") (uses := "count_true_cons, count_false_cons, coin_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true, coin_true, Bool.not_true, coin_total, <;>, cases, ring, rw, simp")
+::::leanonly (proof := "(p : I) (y : Bool) (l : List Bool) : coin p {y} * (↑p ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false") (lemma := "mass_cons") (group := "chance.count") (uses := "count_true_cons, count_false_cons, coin_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true, coin_true, Bool.not_true, coin_total, <;>, cases, ring, rw, simp")
 :::en
-*One more in front.* One more throw `y` in front of the list `l`: its mass `coin p y` is one factor more, $`p` or $`1 - p`.
+*One more in front.* One more throw `y` in front of the list `l`: its mass `coin p {y}` is one factor more, $`p` or $`1 - p`.
 :::
 
 :::de
-*Einer mehr vorne.* Ein Wurf `y` mehr vor der Liste `l`: Seine Masse `coin p y` ist ein Faktor mehr, $`p` oder $`1 - p`.
+*Einer mehr vorne.* Ein Wurf `y` mehr vor der Liste `l`: Seine Masse `coin p {y}` ist ein Faktor mehr, $`p` oder $`1 - p`.
 :::
 
 :::proofen
@@ -218,7 +218,7 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (coin p) l = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, pow_succ, one_mul, <;>, cases, induction', ring, rw, simp")
+::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (coin p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, pow_succ, one_mul, <;>, cases, induction', ring, rw, simp")
 :::en
 *The mass of a list.*
 :::
@@ -261,7 +261,7 @@ cases y <;> simp <;> ring
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (coin p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (group := "chance.count") (uses := "seq_zero, map_pure, binom_zero, binom_succ, seq_succ, map_bind, bind_map_left, count_true_cons, List.count_nil, map_eq_pure_bind, bind_assoc, pure_bind, bind_pure, induction', rfl, rw, simp, simp_rw")
+::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (coin p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (group := "chance.count") (uses := "seq_zero, map_dirac, binom_zero, binom_succ, seq_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, bind_dirac, induction', rfl, rw, simp, simp_rw")
 :::en
 *Boss: binom counts.* `binom p n` was defined by recursion, one coin and then the rest. It is what one thinks: throw $`n` coins and count the `true`.
 :::
@@ -272,36 +272,36 @@ cases y <;> simp <;> ring
 :::solution
 ```
 induction' n with n ih
-rw [seq_zero, map_pure, binom_zero]
+rw [seq_zero, map_dirac, binom_zero]
 rfl
 rw [binom_succ, seq_succ, ih]
-simp_rw [map_bind, map_pure, bind_map_left, count_true_cons]
+simp_rw [map_bind, map_dirac, bind_map, count_true_cons]
 ```
 :::
 :::solution
 ```
 induction' n with n ih
-rw [seq_zero, map_pure, binom_zero]
+rw [seq_zero, map_dirac, binom_zero]
 rfl
 rw [binom_succ, seq_succ, ih]
-simp [map_bind, map_pure, bind_map_left, count_true_cons]
+simp [map_bind, map_dirac, bind_map, count_true_cons]
 ```
 :::
 :::solution
 ```
 induction' n with n ih
-rw [seq_zero, map_pure, binom_zero, List.count_nil]
+rw [seq_zero, map_dirac, binom_zero, List.count_nil]
 rw [binom_succ, seq_succ, ih]
-simp_rw [map_bind, map_pure, bind_map_left, count_true_cons]
+simp_rw [map_bind, map_dirac, bind_map, count_true_cons]
 ```
 :::
 :::solution
 ```
 induction' n with n ih
-rw [seq_zero, map_pure, binom_zero]
+rw [seq_zero, map_dirac, binom_zero]
 rfl
 rw [binom_succ, seq_succ, ih]
-simp_rw [map_eq_pure_bind, bind_assoc, pure_bind, count_true_cons]
+simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind, count_true_cons]
 ```
 :::
 ::::
