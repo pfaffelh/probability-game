@@ -92,7 +92,31 @@ rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (new := "mass_I_le_one, mass_symm, symm_twice") (uses := "ne_top_of_le_one, mass_I_le_one, exact")
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (new := "mass_le_mass, le_one_I") (uses := "mass_one, mass_le_mass, le_one_I, apply, exact, rw")
+:::en
+*At most one.* A number of `I` is at most one, and so is its mass.
+:::
+
+:::de
+*Höchstens eins.* Eine Zahl aus `I` ist höchstens eins, und ihre Masse auch.
+:::
+
+:::solution
+```
+rw [← mass_one]
+apply mass_le_mass
+exact le_one_I p
+```
+:::
+:::solution
+```
+rw [← mass_one]
+exact mass_le_mass (le_one_I p)
+```
+:::
+::::
+
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (new := "mass_symm, symm_twice") (uses := "ne_top_of_le_one, mass_I_le_one, exact")
 :::en
 *A probability is finite.*
 :::

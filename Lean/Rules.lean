@@ -671,6 +671,12 @@ theorem cond_same {α : Type} (c : Bool) (a : α) : (bif c then a else a) = a :=
 
 theorem mass_eq_ofReal (p : I) : (↑p : ENNReal) = ENNReal.ofReal (p : ℝ) := rfl
 
+/-- The order of `I`: a number of `I` is at most one. -/
+theorem le_one_I (p : I) : p ≤ 1 := p.2.2
+
+/-- As masses, numbers of `I` keep their order. -/
+theorem mass_le_mass {p q : I} (h : p ≤ q) : (↑p : ENNReal) ≤ ↑q := ENNReal.ofReal_le_ofReal h
+
 /-- A number of `I` is at most one as a mass. -/
 theorem mass_I_le_one (p : I) : (↑p : ENNReal) ≤ 1 := by
   rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
