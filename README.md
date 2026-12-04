@@ -17,8 +17,9 @@ NNG); the lemmas the player proves are unlocked after their levels. `simp` is th
 with the simp-marked rules of the inventory. A level's dot is half green after the board, green after
 the proof.
 
-**The worlds** (main): Bool, ℝ≥0∞, DiscreteMeasure, [0, 1], Coins, Multi-Stage Experiments, Counting,
-Conditioning, Sequences, Binomial, Geometric, Thinning, ℝ, Hypergeometric, Uniform, and the Lexicon.
+**The worlds** (main, the first version): Bool, ℝ≥0∞, DiscreteMeasure, [0, 1], Coins, Multi-Stage
+Experiments, Counting, Sequences, Binomial, and the Lexicon. Conditioning and the worlds after
+Binomial (Geometric, Thinning, ℝ, Hypergeometric, Uniform) are in the branch `later-worlds`.
 What each is for, its tactics and the path of its levels: [WORLDS.md](WORLDS.md); what is open:
 [PLAN.md](PLAN.md).
 

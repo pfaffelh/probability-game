@@ -15,13 +15,17 @@ A world is measured against four questions.
 
 For each world: its goal, the tactics, how the levels get there, and what is open. The six
 proposals of the first version of this file are carried out, and after them the thin tactics got
-their levels (see the end); "open" is what is left. 15 worlds.
+their levels (see the end); "open" is what is left. 9 worlds.
+
+**The first version (since 2026-12-04)** goes up to Binomial. Conditioning and the worlds after
+Binomial (Geometric, Thinning, ℝ, Hypergeometric, Uniform) are in the branch `later-worlds`, with
+their sections of this file, for later. Remarks below on these worlds ("Across the worlds") refer
+to that branch.
 
 **Order and map.** Bool, ℝ≥0∞, DiscreteMeasure, [0, 1], Coins, Multi-Stage Experiments, Counting,
-Conditioning, Sequences, Binomial, Geometric, Thinning, ℝ, Hypergeometric, Uniform (then the
-Lexicon). On the map (`PREDS`, `COLUMN` in game.js) the three number worlds ℝ≥0∞, [0, 1] and ℝ are
-side worlds: no way leads into them, and each has one way out, to the world that needs it
-(ℝ≥0∞ → DiscreteMeasure, [0, 1] → Coins, ℝ → Hypergeometric).
+Sequences, Binomial (then the Lexicon). On the map (`PREDS`, `COLUMN` in game.js) the number worlds
+ℝ≥0∞ and [0, 1] are side worlds: no way leads into them, and each has one way out, to the world that
+needs it (ℝ≥0∞ → DiscreteMeasure, [0, 1] → Coins).
 
 ## 1. Bool (16 levels)
 
@@ -151,21 +155,7 @@ a coin that never shows `true` (`binom_never`). The coin at the other end (`bino
 
 **Open.** One level with a gap.
 
-## 8. Conditioning (8 levels; on sets and finite spaces)
-
-**Goal.** `cond P A`, `P` conditioned on an event `A : Set α`: `(if a ∈ A then P a else 0) / P.prob A`,
-with `P.prob A = ∑' a, if a ∈ A then P a else 0` (`prob_def`; on a `Fintype` a finite sum,
-`prob_fintype`). Boss: Bayes on the two-stage tree.
-
-**Path.** The definition (`cond_apply`); outside the event (`ite_eq_right`); `cond P univ = P`
-(`prob_univ`); again a distribution on a finite space (`ENNReal.sum_div`, `ENNReal.div_self`); the
-product rule; the tree, `(tree p q r).prob {z | z.2 = true}` as four summands (`Fintype.sum_prod_type`,
-`simp` decides membership); von Neumann on `{z | z.1 ≠ z.2}`; Bayes. The game's simp knows
-`Set.mem_ofPred_eq`, `reduceIte` and a few Bool facts from here on; the rules' context opens
-`Classical` for `if a ∈ A`. Memoryless (`cond (geom p) {j | n ≤ j}`, Geometric 11) and rejection
-(`cond (unif (k + m + 1)) {i | i ≤ k + m}`, Uniform 7) use it.
-
-## 9. Sequences (7 levels)
+## 8. Sequences (7 levels)
 
 **Goal.** `n` throws are a list. Its mass depends only on its numbers of `true` and `false`
 (`seq_mass`), and `binom p n` is the number of `true` in it (`binom_eq_count`).
@@ -179,7 +169,7 @@ product rule; the tree, `(tree p q r).prob {z | z.2 = true}` as four summands (`
 **Open.** `seq_mass` is the summit of the new levels, the boss is another statement; both stand.
 The number of lists with `k` times `true` (`n.choose k`) is said in a text, not proved.
 
-## 10. Binomial (14 levels)
+## 9. Binomial (14 levels)
 
 **Goal.** The masses of `B(n, p)`: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)`, from "one
 coin more" (Pascal's rule for masses).
@@ -190,79 +180,6 @@ coin more" (Pascal's rule for masses).
 The edges. Pascal's triangle. Boss: the formula. Encore: `binom_symm`.
 
 **Open.** It opens with tool levels before the question is posed.
-
-## 11. Geometric (10 levels)
-
-**Goal.** Waiting for the first `true`: mass `(1 − p)^k · p` at `k`, no memory, total mass 1; and
-the `do` block that waits (`geom_first`).
-
-**Tactics.** `rw [bind_true]` and `simp`, `induction'`, `ring`, sums of series (`tsum`).
-
-**Path.** From the waiting coin: the first `true` at the second throw, at the third (gaps for the
-masses). Then `geom_zero`, `geom_succ` with gaps: the player says the definition. Three tries are
-`geom p 0 + geom p 1 + geom p 2`. The formula and no memory, with gaps. The series and the total
-mass. Boss: `geom_first`.
-
-**Open.** No board.
-
-## 12. Thinning (9 levels)
-
-**Goal.** Keeping each `true` only with probability `q` keeps the family: a coin stays a coin, a
-geometric stays geometric, a binomial stays binomial (`binom_thin`).
-
-**Tactics.** Everything so far, together; `bind_comm`.
-
-**Open.** Clear; the place where both ways (*Counting*, *Multi-Stage Experiments*) meet.
-
-## 13. ℝ (Real Numbers, 10 levels; side world, leads to Hypergeometric)
-
-Packages: ℝ≥0∞ 1 (`zero_add`, `add_comm`, `add_assoc`, `mul_one`, `mul_zero`, `mul_comm`, `add_mul`,
-`mul_add`), ℝ≥0∞ 7 (taking away: `tsub_self`, `tsub_zero`, `ENNReal.add_sub_cancel_left/right`,
-`add_tsub_cancel_of_le`, `ENNReal.sub_sub_cancel`), ℝ≥0∞ 9 (`le_self_add`, `top_add`, `add_top`,
-`ne_top_of_le_ne_top`, `ENNReal.one_ne_top`), ℝ 2 (`ENNReal.ofReal_add/mul/sub/one/zero/le_ofReal`,
-`mul_nonneg`, `add_nonneg`). ℝ 6: quiz, which statements `ring` proves.
-
-**Goal.** Numbers taken from `[0, ∞]` to `ℝ`, computed there, and back. No probability. `ℝ` is
-needed only for fractions: in *Hypergeometric* (`balance_of_real`) and in *Uniform* (`frac_step`).
-
-**Tactics.** `ring` (from Coins), `congr 1` (from Multi-Stage Experiments), `linarith`, `field_simp`
-(both new here).
-
-**Path.** `ring` in `ℝ`. The way from `ℝ≥0∞`: `ENNReal.ofReal_add`, `ofReal_mul`, `ofReal_sub` (with
-`mul_nonneg`, `add_nonneg`), one level with `congr 1`. A quiz: which statements `ring` proves. With a
-hypothesis (`rw [h]; ring`), two hypotheses (`linarith`, a gap). Fractions: shares add up to one
-(`field_simp`), and a balance solved for `p` (a gap: `p = r / (r + 1 − q)`).
-
-## 14. Hypergeometric (13 levels)
-
-**Goal.** Drawing without putting back: each draw is a waiting coin whose chance is the share of
-white balls left. And still the second ball is white as often as the first.
-
-**Tactics.** `simp` with lemmas given by hand, `induction'` with `generalizing`, `field_simp`,
-`apply coin_stays`, `rw [← h]; ring`.
-
-**Path.** `hyper_zero`; `hyper_succ` with gaps for the urn after a white ball. One draw, white and
-black. One of each: the first mass with both colours, as a gap. The edges: only black, only white,
-all balls. The share of black (`frac_real`, `field_simp`). Put back: the second ball as the first
-(`apply coin_stays`), and two colours (`rw [← h]; ring`, a gap). The balance from `ℝ`
-(`balance_of_real`, with `mass_mul_real`, `symm_real` given). Boss: the second ball, not put back
-(`apply coin_stays`, `apply balance_of_real`, then in `ℝ`).
-
-**Open.** No board. The general mass (with binomial coefficients) is not there.
-
-## 15. Uniform (7 levels; after Hypergeometric)
-
-**Goal.** `unif n`, a ticket out of `0, …, n`, built as the tickets come in: ticket `n + 1` is taken
-with chance `frac 1 (n + 1)`, else `unif n` stays (`unif_zero`, `unif_succ`). Boss: every ticket has
-the same chance, `unif (k + m) k = frac 1 (k + m)` (`unif_apply`).
-
-**Path.** `unif 0 0 = 1`; the two ways of a new ticket (`unif_succ_apply`); nothing above `n`
-(`unif_above`, as `binom_above`); the newest ticket (`unif_top`, `cases n`); not taken, then taken
-(`frac_step`, in `ℝ` with `field_simp`; `ofReal_eq_mass` given); boss by induction on the tickets after `k` (`pure_below`).
-Encore: rejection, `cond (unif (k + m + 1)) (· ≤ k + m) k = unif (k + m) k` (rules `unif_tail`,
-`symm_frac_ne_zero`, `mass_mul_div`).
-
-**Open.** A board; a die (`unif 5`, shifted by one).
 
 ## Across the worlds
 

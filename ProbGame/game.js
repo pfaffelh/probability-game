@@ -2676,10 +2676,10 @@
   // to be used by hand first.
   // (the training worlds: their levels show all that the world brought so far, not only what the
   // solution uses)
-  const TRAINING_WORLDS = new Set(['ProbGame.Worlds.02-ENNReal', 'ProbGame.Worlds.13-RealNumbers', 'ProbGame.Worlds.04-UnitInterval'])
+  const TRAINING_WORLDS = new Set(['ProbGame.Worlds.02-ENNReal', 'ProbGame.Worlds.04-UnitInterval'])
   const TRAINING_STRICT = new Set(['ProbGame.Worlds.02-ENNReal'])
   // the worlds where a proof is normalised after each line (Proof.toLean)
-  const NORM_WORLDS = new Set(['ProbGame.Worlds.06-MultiStage', 'ProbGame.Worlds.15-Uniform'])
+  const NORM_WORLDS = new Set(['ProbGame.Worlds.06-MultiStage'])
   // (the worlds where simp asks which statements it uses besides its own rules: a tap on simp opens a list
   // of the theorems at hand and the facts of the goal, the player ticks those it needs; simp then also
   // proves the conditions of a rule from them, 0 ≤ ↑p, ↑p ≠ ∞, …, which is why ≠ is opened by itself)
