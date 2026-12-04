@@ -80,29 +80,28 @@ rw [Fintype.sum_bool]
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) [h : IsProbabilityMeasure P] : P {true} + P {false} = 1") (lemma := "mass_total") (uses := "prob_bool, exact, rw")
+:::::leanonly (proof := "(P : Measure Bool) [h : IsProbabilityMeasure P] : P {true} + P {false} = 1") (lemma := "mass_total") (uses := "prob_bool, exact, rw")
 :::en
-*The whole mass.* `[h : IsProbabilityMeasure P]` is an assumption: `P` is a distribution. What does it say about
-the two masses?
+*The whole mass.*
 :::
 
 :::de
-*Die ganze Masse.* `[h : IsProbabilityMeasure P]` ist eine Annahme: `P` ist eine Verteilung. Was sagt sie über die
-beiden Massen?
+*Die ganze Masse.*
 :::
 
-:::proofen
-`rw [prob_bool] at h` rewrites the hypothesis `h` instead of the goal. Or the other way round:
-`rw [← prob_bool]` makes the goal `IsProbabilityMeasure P`, and that is `h`. What you prove is unlocked as
-`mass_total P : P {true} + P {false} = 1`; there Lean finds the assumption `[IsProbabilityMeasure P]` by itself.
+::::hint (anchor := "word:h : IsProbabilityMeasure P")
+:::en
+`h` says that `P` is a distribution. Unfold it with your lemma `prob_bool` from level 1:
+`rw [prob_bool] at h` rewrites `h` instead of the goal, and then `h` is the statement about the two
+masses.
 :::
 
-:::proofde
-`rw [prob_bool] at h` schreibt die Annahme `h` um statt des Ziels. Oder andersherum:
-`rw [← prob_bool]` macht das Ziel zu `IsProbabilityMeasure P`, und das ist `h`. Was du beweist, wird als
-`mass_total P : P {true} + P {false} = 1` freigeschaltet; dort findet Lean die Annahme `[IsProbabilityMeasure P]` von
-selbst.
+:::de
+`h` sagt, dass `P` eine Verteilung ist. Falte es mit deinem Lemma `prob_bool` aus Level 1 auf:
+`rw [prob_bool] at h` schreibt `h` um statt des Ziels, und dann ist `h` die Aussage über die beiden
+Massen.
 :::
+::::
 :::solution
 ```
 rw [prob_bool] at h
@@ -115,7 +114,7 @@ rw [← prob_bool]
 exact h
 ```
 :::
-::::
+:::::
 
 
 :::::quiz (tactic := "exact mass_total _") (statements := "(P : Measure Bool) [IsProbabilityMeasure P] : P {true} + P {false} = 1 ;; (P : Measure Bool) [IsProbabilityMeasure P] : P {false} + P {true} = 1 ;; (P : Measure Bool) [IsProbabilityMeasure P] : 1 = P {true} + P {false} ;; (b : Bool) : dirac b {true} + dirac b {false} = 1 ;; (P : Measure Bool) [IsProbabilityMeasure P] : (P.map not) {true} + (P.map not) {false} = 1") (answer := "1, 4, 5") (context := "Lean/Rules.lean")
