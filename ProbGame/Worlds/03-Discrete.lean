@@ -358,24 +358,11 @@ cases b <;> constructor <;> rfl
 
 ::::leanonly (proof := "(b : Bool) : IsProbabilityMeasure (dirac b)") (lemma := "prob_dirac") (uses := "prob_bool, dirac_true, dirac_false, Bool.cond_false, zero_add, Bool.cond_true, add_zero, mul_zero, cases, rw")
 :::en
-*Surely a distribution.* Is `dirac b` a distribution? Its masses: `1` at `b`, `0` at the other point.
+*Surely a distribution.*
 :::
 
 :::de
-*Sicher eine Verteilung.* Ist `dirac b` eine Verteilung? Ihre Massen: `1` bei `b`, `0` am anderen
-Punkt.
-:::
-
-:::proofen
-`prob_bool` makes `IsProbabilityMeasure (dirac b)` a statement about the two masses, and `dirac_true` and `dirac_false`
-give them. What you prove is unlocked as `prob_dirac`: where a `[IsProbabilityMeasure …]` is asked for (as in
-`bool_ext`), Lean now knows it for `dirac b` by itself.
-:::
-
-:::proofde
-`prob_bool` macht `IsProbabilityMeasure (dirac b)` zu einer Aussage über die beiden Massen, und `dirac_true` und
-`dirac_false` geben sie an. Was du beweist, wird als `prob_dirac` freigeschaltet: Wo ein `[IsProbabilityMeasure …]`
-verlangt ist (wie in `bool_ext`), weiß Lean es für `dirac b` jetzt von selbst.
+*Sicher eine Verteilung.*
 :::
 :::solution
 ```
