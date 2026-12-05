@@ -119,7 +119,7 @@ block; along a row the masses multiply, over the rows they add (`bind_true`): bo
 
 **Path** (order of 2026-12-05: moves, then `do_rand` = `bind`, then moves as `do_rand` blocks, then
 circuits of several draws). The masses (the first board with a trial), `Ber_total` and `prob_Ber`,
-`eq_Ber`, `Ber_one`. Moves: surely `false` on the board, `Ber_not` on the board, flipped twice
+`eq_Ber`, `Ber_one`. Moves: `Ber_not` on the board, surely `false` on the board, flipped twice
 (`map_map`). `do_rand` is `bind` (`rfl`); `bind_true`, with a board of its own (`board := "bind"`):
 `Ber p`, then four second trials (T, F fixed); each experiment is connected with its result (p, p²,
 2p − p², 1 − p) from cards below. Two draws are a distribution (`prob_bind`, with the new rule

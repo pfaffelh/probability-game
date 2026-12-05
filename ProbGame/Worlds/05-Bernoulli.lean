@@ -180,14 +180,14 @@ rw [h, Ber_true]
 :::
 ::::
 
-:::::leanonly (proof := ": Ber 1 = ⟦dirac true ‖ dirac true, dirac false⟧") (lemma := "Ber_one") (uses := "bool_ext, Ber_true, dirac_true, Bool.cond_true, mass_one, Ber_false, Ber_total, Bool.cond_false, apply, rw, push_cast")
-::::hint (anchor := "item:mass_one")
+:::::leanonly (proof := ": Ber 1 = ⟦dirac true ‖ dirac true, dirac false⟧") (lemma := "Ber_one") (uses := "bool_ext, Ber_true, dirac_true, Bool.cond_true, apply, rw, push_cast")
+::::hint (anchor := "item:push_cast")
 :::en
-`(↑1 : ℝ≥0∞)` in the goal is `(↑(1 : I) : ℝ≥0∞)`, the number one of `I` as a mass: `mass_one` makes it `1`, and so does `push_cast`.
+`(↑1 : ℝ≥0∞)` in the goal is `(↑(1 : I) : ℝ≥0∞)`, the number one of `I` as a mass: `push_cast` makes it `1`.
 :::
 
 :::de
-`(↑1 : ℝ≥0∞)` im Ziel ist `(↑(1 : I) : ℝ≥0∞)`, die Zahl eins aus `I` als Masse: `mass_one` macht daraus `1`, ebenso `push_cast`.
+`(↑1 : ℝ≥0∞)` im Ziel ist `(↑(1 : I) : ℝ≥0∞)`, die Zahl eins aus `I` als Masse: `push_cast` macht daraus `1`.
 :::
 ::::
 
@@ -202,20 +202,64 @@ rw [h, Ber_true]
 :::solution
 ```
 apply bool_ext
-rw [Ber_true, dirac_true, Bool.cond_true, mass_one]
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [Ber_true, mass_one, dirac_true, Bool.cond_true]
-```
-:::
-:::solution
-```
-apply bool_ext
 rw [Ber_true, dirac_true, Bool.cond_true]
 push_cast
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [Ber_true]
+push_cast
+rw [dirac_true, Bool.cond_true]
+```
+:::
+:::::
+
+:::::circuit (height := "440") (inputs := "x") (gates := "not") (coins := "p") (target := "bool true:1-p false:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map not = Ber ⟦σ p ‖ p, σ p⟧") (lemma := "Ber_not") (play := "a=not; x>a.0; a>out") (uses := "eq_Ber, map_not_true, Ber_false, bool_ext, Ber_true, map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Ber_total, add_zero, mul_zero, apply, rw")
+::::hint (anchor := "none")
+::::
+
+::::hint (anchor := "gap")
+:::en
+Flip `Ber p`: what is its mass at `true` now?
+:::
+
+:::de
+Dreh `Ber p` um: Was ist jetzt seine Masse bei `true`?
+:::
+::::
+
+:::en
+*Flip `Ber p`.* The trial `x` is drawn at the top; below, the output with the target: `false`
+with mass $`p`, `true` with $`1 - p`. Put a `not` between them: the mass at `true` came from `false`.
+:::
+
+:::de
+*Dreh `Ber p` um.* Oben wird der Versuch `x` gezogen; unten der Ausgang mit dem Ziel:
+`false` mit Masse $`p`, `true` mit $`1 - p`. Setz ein `nicht` dazwischen: Die Masse bei `true` kam
+von `false`.
+:::
+
+:::solution
+```
+apply eq_Ber
+rw [map_not_true, Ber_false]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [map_not_true, Ber_false, Ber_true]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [map_true]
+rw [Bool.not_true, Bool.not_false]
+rw [Bool.cond_false, Bool.cond_true, zero_add]
+rw [Ber_false, Ber_true]
 ```
 :::
 :::::
@@ -267,54 +311,6 @@ rw [map_bool, Bool.true_beq, Bool.cond_false, Bool.cond_false, zero_add]
 ```
 :::
 ::::
-
-:::::circuit (height := "440") (inputs := "x") (gates := "not") (coins := "p") (target := "bool true:1-p false:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map not = Ber ⟦σ p ‖ p, σ p⟧") (lemma := "Ber_not") (play := "a=not; x>a.0; a>out") (uses := "eq_Ber, map_not_true, Ber_false, bool_ext, Ber_true, map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Ber_total, add_zero, mul_zero, apply, rw")
-::::hint (anchor := "none")
-::::
-
-::::hint (anchor := "gap")
-:::en
-Flip `Ber p`: what is its mass at `true` now?
-:::
-
-:::de
-Dreh `Ber p` um: Was ist jetzt seine Masse bei `true`?
-:::
-::::
-
-:::en
-*Flip `Ber p`.* The trial `x` is drawn at the top; below, the output with the target: `false`
-with mass $`p`, `true` with $`1 - p`. Put a `not` between them: the mass at `true` came from `false`.
-:::
-
-:::de
-*Dreh `Ber p` um.* Oben wird der Versuch `x` gezogen; unten der Ausgang mit dem Ziel:
-`false` mit Masse $`p`, `true` mit $`1 - p`. Setz ein `nicht` dazwischen: Die Masse bei `true` kam
-von `false`.
-:::
-
-:::solution
-```
-apply eq_Ber
-rw [map_not_true, Ber_false]
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [map_not_true, Ber_false, Ber_true]
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [map_true]
-rw [Bool.not_true, Bool.not_false]
-rw [Bool.cond_false, Bool.cond_true, zero_add]
-rw [Ber_false, Ber_true]
-```
-:::
-:::::
 
 :::::circuit (height := "440") (inputs := "x") (gates := "not") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : ((Ber p).map not).map not = Ber p") (shape := "!(!x)") (start := "a=not; x>a.0") (play := "b=not; a>b.0; b>out") (uses := "map_map, Bool.not_not, map_id, rw, simp, simp_rw")
 :::hint (anchor := "none")
