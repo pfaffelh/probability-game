@@ -526,7 +526,7 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-inv-group { position: relative; }
 .pg-chip-pop-above { position: absolute; z-index: 6; margin-left: 0; white-space: nowrap; visibility: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
 /* (wider than the column of the inventory: in two rows, inside it, so that ✕ stays to be seen) */
-.pg-chip-pop-above { flex-wrap: wrap; max-width: 100%; box-sizing: border-box; border-radius: 0.9rem; }
+.pg-chip-pop.pg-chip-pop-above { flex-wrap: wrap; max-width: 100%; box-sizing: border-box; border-radius: 0.9rem; margin-left: 0; padding: 0.3rem 0.45rem; row-gap: 0.3rem; }
 /* (a touch on a choice is a tap, never the start of a scroll, which would swallow it) */
 .pg-chip-pop .pg-chip { touch-action: none; }
 .pg-chip-pop { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.3rem; margin-left: -0.15rem; border: 1.5px solid #2e6fb8; border-radius: 999px; background: #eef4fc; }
