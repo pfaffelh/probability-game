@@ -160,43 +160,24 @@ a coin that never shows `true` (`binom_never`). The coin at the other end (`bino
 
 **Open.** One level with a gap.
 
-## 8. Binomial (14 levels)
+## 8. Binomial (18 levels; Sequences is part of it since 2026-12-05, the last world)
 
-**Goal.** The masses of `B(n, p)`: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)`, from "one
-coin more" (Pascal's rule for masses).
+**Goal.** What `binom p n` is, and how large its masses are. First $`n` trials as a list: its mass
+depends only on its numbers of `true` and `false` (`seq_mass`), and `binom p n` counts the `true`
+in it (`binom_eq_count`). Then the masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)`
+(`binom_formula`), from "one trial more" (Pascal's rule for masses). The game ends with the formula.
 
-**Tactics.** `induction'` (also `generalizing`), long `rw` chains, `ring`, `constructor`.
+**Tactics.** `induction'` (also `generalizing`), over a list too; `cases y`, long `rw` chains,
+`ring`, `constructor`, `push_cast`.
 
-**Path.** Tools (`coin_bind_apply`, `pure_self`, no throw, shift). The two recursions of the masses.
-The edges. Pascal's triangle. Boss: the formula. Encore: `binom_symm`.
+**Path.** One trial as a list; the mass of `[true, false]` (a gap); counting `true` and `false`; the
+empty list; one more in front (`mass_cons`); the mass of a list (`seq_mass`); binom counts
+(`binom_eq_count`). Then `dirac_self`, no trial, shift, `Ber_bind_apply`, the two recursions of the
+masses, the edges (all false, never more true than trials, all true), Pascal's triangle (edges and
+rule in one level). Boss: the formula, with the closing text.
 
-**Open.** It opens with tool levels before the question is posed.
-
-## 9. Sequences (the last world) (7 levels)
-
-**Goal.** `n` throws are a list. Its mass depends only on its numbers of `true` and `false`
-(`seq_mass`), and `binom p n` is the number of `true` in it (`binom_eq_count`).
-
-**Tactics.** `induction'` over a list, `cases y`, `ring`.
-
-**Path.** One throw as a list. The mass of `[true, false]` (a gap). Counting `true`, counting
-`false`. The empty list. One more in front (`mass_cons`). The mass of a list (`seq_mass`). Boss:
-`binom_eq_count`.
-
-**Open.** `seq_mass` is the summit of the new levels, the boss is another statement; both stand.
-The number of lists with `k` times `true` (`n.choose k`) is said in a text, not proved.
-
-## 8. Binomial (14 levels)
-
-**Goal.** The masses of `B(n, p)`: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)`, from "one
-coin more" (Pascal's rule for masses).
-
-**Tactics.** `induction'` (also `generalizing`), long `rw` chains, `ring`, `constructor`.
-
-**Path.** Tools (`coin_bind_apply`, `pure_self`, no throw, shift). The two recursions of the masses.
-The edges. Pascal's triangle. Boss: the formula. Encore: `binom_symm`.
-
-**Open.** It opens with tool levels before the question is posed.
+**Open.** The number of lists with `k` times `true` (`n.choose k`) is not proved; the formula comes
+from the recursion, not from the lists.
 
 ## Across the worlds
 
