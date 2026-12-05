@@ -756,6 +756,10 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-fill-field { cursor: pointer; }
 .pg-fill-open rect { stroke: #2e6fb8; stroke-width: 2.5; stroke-dasharray: none; }
 .pg-fill-pop { position: absolute; z-index: 6; margin-left: 0; white-space: nowrap; visibility: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+.pg-fill-pop { flex-wrap: wrap; max-width: 100%; box-sizing: border-box; border-radius: 0.9rem; }
+.pg-fill-card { cursor: pointer; }
+.pg-fill-card-sel rect { stroke: #2e6fb8; stroke-width: 3; }
+.pg-fill-svg .pg-coutput { outline: none; }
 .pg-fill-svg.pg-done .pg-cbox { stroke: #2e8b37; }
 .pg-fill-v { font-size: 12px; }
 .pg-fill-mu, .pg-fill-auto.pg-fill-mu { font-size: 10.5px; }

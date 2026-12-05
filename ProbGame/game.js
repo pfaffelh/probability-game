@@ -1753,16 +1753,22 @@
   // (`bind`, `T: coin a | F: coin b`), it is `p · a + (1 − p) · b`, the two ways to true, and the
   // player fills in a and b. A tap on a field offers p, 1 − p, 1 and 0, as a theorem offers rw, apply, …
   const FILL_VALUES = ['p', '1-p', '1', '0']
-  const fillText = v => (v === '1-p' ? '1 − p' : v)
+  const fillText = v => ({ '1-p': '1 − p', 'p^2': 'p²', '2p-p^2': '2p − p²', 'p-p^2': 'p − p²' }[v] ?? v)
   const FILL_BOARDS = {
     // (in Discrete, before the trials: the distribution is any P, its masses P true and P false)
     maps: { kind: 'map', trial: 'p', mu: true, cols: [{ map: 'id', answer: ['p'] }, { map: 'not', answer: ['1-p'] }, { map: 'true', answer: ['1'] }, { map: 'false', answer: ['0'] }] },
-    // (the coin thrown second: at T when the first draw is true, at F else; its mass at true is what is filled in)
-    bind: { kind: 'bind', trial: 'p', cols: [['1', '0'], ['p', '0'], ['1', 'p'], ['1-p', '1-p']].map(k => ({ kern: k, answer: k })) },
+    // (the coin thrown second: at T when the first draw is true, at F else; each output is connected
+    // with its result, the mass at true of the second trial, from the cards below)
+    bind: { kind: 'bind', trial: 'p', cards: ['2p-p^2', '1-p', 'p', 'p^2'],
+      cols: [[['1', '0'], 'p'], [['p', '0'], 'p^2'], [['1', 'p'], '2p-p^2'], [['1-p', '1-p'], '1-p']].map(([k, a]) => ({ kern: k, answer: [a] })) },
   }
   Object.assign(DE, { 'Tap a field of an output to fill in its mass at true.': 'Tippe ein Feld eines Ausgangs an, um seine Masse bei true einzutragen.',
     'Task: fill in the mass at true after each map.': 'Aufgabe: Trag nach jeder Abbildung die Masse bei true ein.',
     'Task: fill in the mass at true after each second trial.': 'Aufgabe: Trag nach jedem zweiten Versuch die Masse bei true ein.',
+    'Task: connect each experiment with the probability that its second trial shows true.': 'Aufgabe: Verbinde jedes Experiment mit der Wahrscheinlichkeit, dass sein zweiter Versuch true zeigt.',
+    'Connect each output with its result: tap the output, then the result.': 'Verbinde jeden Ausgang mit seinem Ergebnis: Tippe den Ausgang an, dann das Ergebnis.',
+    'Now tap its result below.': 'Jetzt sein Ergebnis unten antippen.', 'Now tap the output it belongs to.': 'Jetzt den Ausgang antippen, zu dem es gehört.',
+    'Output {k}: {c}': 'Ausgang {k}: {c}', 'Result {t}': 'Ergebnis {t}',
     'Right: every mass is where the map sends it.': 'Richtig: Jede Masse ist dort, wohin die Abbildung sie schickt.',
     'Right: two ways to true, each weighted with the first draw.': 'Richtig: Zwei Wege zu true, jeder gewichtet mit dem ersten Zug.',
     'Not quite: at least one mass is wrong.': 'Noch nicht: Mindestens eine Masse stimmt nicht.' })
@@ -1774,11 +1780,25 @@
       this.key = `pg:${location.pathname}:${index}`
       // (the values chosen: per output, one per field)
       this.picks = this.empty()
-      try { const p = JSON.parse(localStorage.getItem(this.key + ':fill') ?? 'null'); if (Array.isArray(p) && p.length === this.picks.length && p.every((c, k) => Array.isArray(c) && c.length === this.picks[k].length && c.every(v => v === null || FILL_VALUES.includes(v)))) this.picks = p } catch {}
+      try { const p = JSON.parse(localStorage.getItem(this.key + ':fill') ?? 'null'); if (Array.isArray(p) && p.length === this.picks.length && p.every((c, k) => Array.isArray(c) && c.length === this.picks[k].length && c.every(v => v === null || (this.spec.cards ?? FILL_VALUES).includes(v)))) this.picks = p } catch {}
       // (solved before, but nothing to show, as after a change of the board: its solution)
       if (this.solved && !this.picks.some(c => c.some(Boolean))) this.picks = this.spec.cols.map(c => [...c.answer])
-      this.wrong = false; this.open = null
+      this.wrong = false; this.open = null; this.sel = null
       this.render()
+    }
+    // (bind: an output and a card connected; a card goes with one output only)
+    tapOut(k) {
+      if (this.sel?.card !== undefined) return this.connect(k, this.spec.cards[this.sel.card])
+      this.sel = this.sel?.out === k ? null : { out: k }; this.render()
+    }
+    tapCard(i) {
+      if (this.sel?.out !== undefined) return this.connect(this.sel.out, this.spec.cards[i])
+      this.sel = this.sel?.card === i ? null : { card: i }; this.render()
+    }
+    connect(k, v) {
+      this.sel = null
+      this.picks.forEach((c, k2) => { if (k2 !== k && c[0] === v) c[0] = null })
+      this.put(k, 0, v)
     }
     empty() { return this.spec.cols.map(c => c.answer.map(() => null)) }
     // a value as shown: p, 1 − p, 1, 0, or for a board on any P its masses P true, P false
@@ -1789,16 +1809,21 @@
     get done() { return this.right }
     get canUndo() { return false }
     get canReset() { return this.picks.some(c => c.some(Boolean)) }
-    status() { return this.right ? this.rightText() : this.wrong ? tr('Not quite: at least one mass is wrong.') : tr('Tap a field of an output to fill in its mass at true.') }
+    status() {
+      if (this.right) return this.rightText()
+      if (this.wrong) return tr('Not quite: at least one mass is wrong.')
+      if (this.spec.kind !== 'bind') return tr('Tap a field of an output to fill in its mass at true.')
+      return tr(this.sel?.out !== undefined ? 'Now tap its result below.' : this.sel?.card !== undefined ? 'Now tap the output it belongs to.' : 'Connect each output with its result: tap the output, then the result.')
+    }
     rightText() { return this.spec.kind === 'bind' ? tr('Right: two ways to true, each weighted with the first draw.') : tr('Right: every mass is where the map sends it.') }
     undo() {}
-    reset() { this.picks = this.empty(); this.wrong = false; this.open = null; this.save(); this.render() }
+    reset() { this.picks = this.empty(); this.wrong = false; this.open = null; this.sel = null; this.save(); this.render() }
     save() { try { localStorage.setItem(this.key + ':fill', JSON.stringify(this.picks)) } catch {} }
     // the mass at true of output k (null while a field is empty): the value, or p · a + (1 − p) · b
     mass(k) {
       const v = this.picks[k]
       if (v.some(x => x === null)) return null
-      return parsePoly1(this.spec.kind === 'bind' ? `p*(${v[0]})+(1-p)*(${v[1]})` : v[0])
+      return parsePoly1(v[0])
     }
     put(c, i, v) {
       this.picks[c][i] = v; this.open = null; this.wrong = false; this.save()
@@ -1842,7 +1867,7 @@
     render() {
       const bind = this.spec.kind === 'bind', n = this.spec.cols.length, W = CW, xs = this.spec.cols.map((_, k) => W * (2 * k + 1) / (2 * n))
       const gy = 196, gw = bind ? 108 : 100, gh = bind ? 88 : 76, oy = 292, ow = 114, rh = 24, hist = 64
-      const oh = bind ? 206 : 132, H = oy + oh + 18
+      const oh = bind ? 170 : 132, cy = oy + oh + 46, ch = 36, chw = 96, H = bind ? cy + ch + 16 : oy + oh + 18
       const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pg-svg pg-csvg pg-fill-svg' + (this.right ? ' pg-done' : '') })
       s.append(svg('rect', { class: 'pg-cbg', x: 0, y: 0, width: W, height: H }))
       // the coin on top: its block with the two bars, as an input of a circuit
@@ -1884,31 +1909,49 @@
         })
         const fy = base + rh + 2
         // (the mass at false follows from the one at true; after bind, the one at true is computed too)
-        og.append(svg('text', { class: 'pg-tmass pg-fill-auto' + (this.spec.mu ? ' pg-fill-mu' : '') + (this.right ? ' pg-tmass-ok' : ''), x: cx(0), y: fy + rh / 2 + 7, 'text-anchor': 'middle' }, ms[0] ? this.txt(showPoly(ms[0])) : '·'))
-        if (!bind) og.append(this.field(k, 0, cx(1) - cw / 2 + 2, fy, cw - 4, rh + 4))
-        else {
-          og.append(svg('text', { class: 'pg-tmass pg-fill-auto' + (this.right ? ' pg-tmass-ok' : ''), x: cx(1), y: fy + rh / 2 + 7, 'text-anchor': 'middle' }, ms[1] ? showPoly(ms[1]) : '·'))
-          // true: the two ways, first draw true (p) and false (1 − p), times the mass at true of the coin then
-          const ly = fy + rh + 8, fw = 40, fx = x0 + ow - fw - 6
-          og.append(svg('line', { class: 'pg-chist-axis', x1: x0 + 6, y1: ly, x2: x0 + ow - 6, y2: ly }))
-          ;[['p ·', 0], ['+ (1−p) ·', 1]].forEach(([t, j]) => {
-            const yy = ly + 6 + j * (rh + 8)
-            og.append(svg('text', { class: 'pg-fill-eq', x: fx - 5, y: yy + rh / 2 + 6, 'text-anchor': 'end' }, t))
-            og.append(this.field(k, j, fx, yy, fw, rh + 4))
-          })
+        if (!bind) {
+          og.append(svg('text', { class: 'pg-tmass pg-fill-auto' + (this.spec.mu ? ' pg-fill-mu' : '') + (this.right ? ' pg-tmass-ok' : ''), x: cx(0), y: fy + rh / 2 + 7, 'text-anchor': 'middle' }, ms[0] ? this.txt(showPoly(ms[0])) : '·'))
+          og.append(this.field(k, 0, cx(1) - cw / 2 + 2, fy, cw - 4, rh + 4))
+        } else {
+          // (the mass at true, filled in, in a row of its own, as 2p − p² is wide; below it the mass at false)
+          const lx = x0 + 8, fx = x0 + 44, fw = ow - 50, y2 = fy + rh + 12
+          og.append(svg('text', { class: 'pg-fill-eq', x: lx, y: fy + rh / 2 + 6 }, 'true'))
+          // (what is connected, not tapped here: the whole output is tapped)
+          const v = this.picks[k][0]
+          og.append(svg('rect', { class: 'pg-cslot' + (v ? ' pg-cslot-full' : ''), x: fx, y: fy, width: fw, height: rh + 4, rx: 6 }))
+          og.append(svg('text', { class: v ? 'pg-tmass pg-fill-v' + (this.right ? ' pg-tmass-ok' : '') : 'pg-cfield pg-cfield-empty', x: fx + fw / 2, y: fy + rh / 2 + 7, 'text-anchor': 'middle' }, v ? this.txt(v) : '?'))
+          og.append(svg('text', { class: 'pg-fill-eq', x: lx, y: y2 + rh / 2 + 6 }, 'false'))
+          og.append(svg('circle', { class: 'pg-cport' + (this.sel?.out === k ? ' pg-cport-sel' : this.sel?.card !== undefined ? ' pg-cport-cand' : ''), cx: x, cy: oy + oh, r: 8 }))
+          og.style.cursor = 'pointer'; og.dataset.answer = this.spec.cols[k].answer[0]
+          og.addEventListener('click', ev => { ev.stopPropagation(); this.tapOut(k) })
+          keyed(og, `out:${k}`, tr('Output {k}: {c}', { k: k + 1, c: v ? this.txt(v) : '?' }), () => this.tapOut(k), () => { this.picks[k][0] = null; this.wrong = false; this.save(); this.render() })
+          og.append(svg('text', { class: 'pg-tmass pg-fill-auto' + (this.right ? ' pg-tmass-ok' : ''), x: fx + fw / 2, y: y2 + rh / 2 + 6, 'text-anchor': 'middle' }, ms[0] ? showPoly(ms[0]) : '·'))
         }
         og.append(svg('circle', { class: 'pg-cport', cx: x, cy: oy, r: 9 }))
         s.append(og)
       })
-      s.addEventListener('click', () => { if (this.open) { this.open = null; this.render() } })
-      const task = el('div', 'pg-task'); task.append(el('b', '', tr(bind ? 'Task: fill in the mass at true after each second trial.' : 'Task: fill in the mass at true after each map.')))
+      // bind: the results below, each to be connected with its output, and the wires drawn so far
+      if (bind) this.spec.cards.forEach((v, i) => {
+        const x = xs[i], k = this.picks.findIndex(c => c[0] === v)
+        if (k >= 0) s.append(svg('path', { class: 'pg-cwire', d: wirePath({ x: xs[k], y: oy + oh }, { x, y: cy }) }))
+        const g = svg('g', { class: 'pg-cblock pg-fill-card' + (this.sel?.card === i ? ' pg-fill-card-sel' : ''), 'data-value': v })
+        g.append(svg('rect', { x: x - chw / 2, y: cy, width: chw, height: ch, rx: 10 }))
+        g.append(svg('text', { class: 'pg-tmass pg-fill-v', x, y: cy + ch / 2 + 6, 'text-anchor': 'middle' }, this.txt(v)))
+        g.append(svg('circle', { class: 'pg-cport' + (this.sel?.card === i ? ' pg-cport-sel' : this.sel?.out !== undefined ? ' pg-cport-cand' : ''), cx: x, cy, r: 8 }))
+        g.style.cursor = 'pointer'
+        g.addEventListener('click', ev => { ev.stopPropagation(); this.tapCard(i) })
+        keyed(g, `card:${i}`, tr('Result {t}', { t: this.txt(v) }), () => this.tapCard(i))
+        s.append(g)
+      })
+      s.addEventListener('click', () => { if (this.open || this.sel) { this.open = null; this.sel = null; this.render() } })
+      const task = el('div', 'pg-task'); task.append(el('b', '', tr(bind ? 'Task: connect each experiment with the probability that its second trial shows true.' : 'Task: fill in the mass at true after each map.')))
       const wrap = el('div', 'pg-fill-wrap'); wrap.append(s)
       this.picture = wrap
       showBoard(this, [task, wrap, ...(this.wrong ? [el('div', 'pg-quiz-warn', '✗ ' + tr('Not quite: at least one mass is wrong.'))] : [])])
       // the choice at the field tapped: p, 1 − p, 1, 0, as the choice of rw, apply, … at a theorem
       if (this.open) {
         const [k, j] = this.open, pop = el('span', 'pg-chip-pop pg-fill-pop')
-        for (const v of FILL_VALUES) {
+        for (const v of this.spec.values ?? FILL_VALUES) {
           const c = el('button', 'pg-chip pg-chip-choice', this.txt(v)); c.type = 'button'; c.dataset.value = v
           onTap(c, ev => { ev.stopPropagation(); this.put(k, j, v) })
           pop.append(c)

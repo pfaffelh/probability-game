@@ -122,11 +122,21 @@ for (const path of paths) {
     } else if (lv.kind === 'leanonly' && lv.board) {
       // (a board to fill in: a tap on a field, then the value in its choice; first every field p (wrong:
       // red, not done), then each its answer)
-      const fields = page.locator(`${L}.pg-fill-field`), m = await fields.count()
-      const fill = async (k, v) => { await fields.nth(k).click(); await page.locator(`${L}.pg-fill-pop .pg-chip-choice[data-value="${v}"]`).click() }
-      for (let k = 0; k < m; k++) await fill(k, 'p')
-      if (!(await page.locator(`${L}.pg-quiz-warn`).count())) fail(`${path} level ${i + 1}: a wrong filling is not told`)
-      for (let k = 0; k < m; k++) await fill(k, await fields.nth(k).getAttribute('data-answer'))
+      // (bind: each output connected with a card below, first each with the card of the next one)
+      const outs = page.locator(`${L}.pg-fill-svg .pg-coutput[data-answer]`), n = await outs.count()
+      if (n) {
+        const answers = []; for (let k = 0; k < n; k++) answers.push(await outs.nth(k).getAttribute('data-answer'))
+        const link = async (k, v) => { await outs.nth(k).click(); await page.locator(`${L}.pg-fill-card[data-value="${v}"]`).click() }
+        for (let k = 0; k < n; k++) await link(k, answers[(k + 1) % n])
+        if (!(await page.locator(`${L}.pg-quiz-warn`).count())) fail(`${path} level ${i + 1}: a wrong connection is not told`)
+        for (let k = 0; k < n; k++) await link(k, answers[k])
+      } else {
+        const fields = page.locator(`${L}.pg-fill-field`), m = await fields.count()
+        const fill = async (k, v) => { await fields.nth(k).click(); await page.locator(`${L}.pg-fill-pop .pg-chip-choice[data-value="${v}"]`).click() }
+        for (let k = 0; k < m; k++) await fill(k, 'p')
+        if (!(await page.locator(`${L}.pg-quiz-warn`).count())) fail(`${path} level ${i + 1}: a wrong filling is not told`)
+        for (let k = 0; k < m; k++) await fill(k, await fields.nth(k).getAttribute('data-answer'))
+      }
       green = await page.locator(`${L}.pg-level-done, .pg-level-done:not([hidden])`).count() > 0
       board = green ? 'ok' : `NOT (${await status()})`
       if (board !== 'ok') fail(`${path} level ${i + 1}: fill ${board}`)

@@ -425,19 +425,25 @@ rfl
 
 ::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, exact, rw, simp_rw")
 :::en
-*Two ways to true.* The mass of `do_rand let x ← P; f x` at `true` comes two ways: the first draw is
-`true`, or it is `false`. On the board, `Ber p` is drawn first; then a second trial, at `T` when
-the first gave `true`, at `F` else. The way through `T` has weight $`p`, the way through `F`
-$`1 - p`; each times the mass at `true` of the trial drawn then. Fill in these masses for each of
-the four second trials.
+*Two ways to true.* A two-stage experiment: first a Bernoulli trial `Ber p`. If it shows `true`,
+a second trial is drawn, the one at `T`; if it shows `false`, the one at `F`. What is the
+probability that the second trial shows `true`?
 :::
 
 :::de
-*Zwei Wege zu true.* Die Masse von `do_rand let x ← P; f x` bei `true` kommt auf zwei Wegen: Der erste
-Zug ist `true`, oder er ist `false`. Auf dem Spielfeld wird zuerst `Ber p` gezogen, dann ein
-zweiter Versuch: der bei `T`, wenn der erste `true` ergab, sonst der bei `F`. Der Weg über `T` hat
-das Gewicht $`p`, der über `F` $`1 - p`; jeweils mal die Masse bei `true` des Versuchs, der dann
-gezogen wird. Trag diese Massen für jeden der vier zweiten Versuche ein.
+*Zwei Wege zu true.* Ein zweistufiges Experiment: zuerst ein Bernoulli-Versuch `Ber p`. Zeigt er
+`true`, wird ein zweiter Versuch gezogen, der bei `T`; zeigt er `false`, der bei `F`. Wie groß ist
+die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
+:::
+
+:::proofen
+The same in Lean: the mass of `do_rand let x ← P; f x` at `true` comes two ways, the first draw is
+`true` or it is `false`. `bind_apply` writes it as a sum over both.
+:::
+
+:::proofde
+Dasselbe in Lean: Die Masse von `do_rand let x ← P; f x` bei `true` kommt auf zwei Wegen, der erste
+Zug ist `true` oder `false`. `bind_apply` schreibt sie als Summe über beide.
 :::
 
 :::solution
