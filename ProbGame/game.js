@@ -2914,8 +2914,8 @@
       if (!sc.clientHeight) return
       const top = f.s.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop
       const avail = sc.clientHeight - top - (f.bar ? f.bar.offsetHeight + 8 : 0) - 10
-      // (on a desktop up to half as large again as drawn, when the window is that high)
-      const cap = PHONE() ? this.CW : Math.round(this.CW * 1.5)
+      // (at most as large as drawn: larger, the pieces were too large, the user)
+      const cap = this.CW
       const w = Math.max(180, Math.min(cap, Math.floor(avail * this.CW / this.CH)))
       f.box.style.maxWidth = `${w}px`
       // On a phone the frame goes from edge to edge of the screen, but the board in it is at first only
