@@ -1169,6 +1169,34 @@
       localStorage.setItem('pg:moved:2026-12-05d', '1')
     }
   } catch {}
+  // (since 2026-12-05: Bernoulli is one trial and its moves; a new world Several Trials (independent
+  // draws, do_rand, the laws that Counting needs) after it; Multi-Stage Experiments (the dependent case)
+  // a side way; levels that repeated others gone. Numbers from 0: old -> [world, new], null gone)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-05e')) {
+      const B = 'Bernoulli', T = 'Several-Trials', M = 'Multi-Stage-Experiments'
+      const TO = {
+        [B]: [[B, 0], [B, 1], [B, 2], [B, 3], [B, 4], [B, 5], [B, 6], [B, 7], null, [M, 0], null, [M, 1], [T, 1], null, [T, 2], [T, 3], null, [T, 4], [T, 5], [T, 6], [T, 7], [T, 15]],
+        [M]: [[T, 8], [T, 9], [T, 10], null, [T, 11], null, [T, 12], [T, 13], null, [T, 14], null, null, null, [M, 2], null, [M, 3], [M, 4], [M, 5], null, [M, 6], [M, 7], null, [M, 8], null, [M, 9]] }
+      const re = /^pg:(\/(?:[^/]+\/)*?)(Bernoulli|Multi-Stage-Experiments)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = TO[m[2]][+m[3]]
+        if (t) moved.push([`pg:${m[1]}${t[0]}/:${t[1]}${m[4]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Bernoulli|Multi-Stage-Experiments)\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = TO[m[1]][+m[2] - 1] ?? [m[1] === B ? T : M, 0]
+        l.href = l.href.replace(/[^/]+\/#level-\d+$/, `${t[0]}/#level-${t[1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-05e', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -1195,7 +1223,7 @@
   // Headings of the site, which come from Verso.
   const DE_TITLES = {
     'The Probability Game': 'Das Wahrscheinlichkeits\u00ADspiel',  // (a soft hyphen, for phones)
-    'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Counting': 'Zählen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
+    'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Counting': 'Zählen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Several Trials': 'Mehrere Versuche', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
   }
   function translatePage() {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -3371,7 +3399,7 @@
     { name: 'top_add', kind: 'rule', sig: '∞ + a = ∞', en: '∞ swallows what is added to it.', de: '∞ verschluckt, was dazukommt.' },
     { name: 'ENNReal.add_sub_cancel_left', kind: 'rule', sig: 'ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b', en: 'Adding a and taking it away again: for a finite a.', de: 'a dazu und wieder weg: für ein endliches a.' },
     { name: 'bind_apply', kind: 'rule', sig: '(do_rand let a ← P; f a) {b} = ∑ a, P {a} * f a {b}', en: 'The definition of a bind: the mass at b is the sum over the first steps a of the mass of a times the mass of f a at b.', de: 'Die Definition eines bind: Die Masse bei b ist die Summe über die ersten Schritte a von der Masse von a mal der Masse von f a bei b.' },
-    { name: 'bind_true', kind: 'lemma', sig: '(do_rand let x ← P; f x) {true} = P {true} * f true true + P {false} * f false true', en: 'Proved by you in Bernoulli: the mass of a bind at true, the way through true (mass P {true}, then f true {true}) and the way through false.', de: 'Von dir bewiesen in „Bernoulli“: die Masse eines bind bei true, der Weg über true (Masse P {true}, dann f true {true}) und der Weg über false.' },
+    { name: 'bind_true', kind: 'lemma', sig: '(do_rand let x ← P; f x) {true} = P {true} * f true true + P {false} * f false true', en: 'Proved by you in Several Trials: the mass of a bind at true, the way through true (mass P {true}, then f true {true}) and the way through false.', de: 'Von dir bewiesen in „Mehrere Versuche“: die Masse eines bind bei true, der Weg über true (Masse P {true}, dann f true {true}) und der Weg über false.' },
     { name: 'mul_one', kind: 'rule', sig: 'a * 1 = a', en: 'Times one.', de: 'Mal eins.' },
     { name: 'mul_zero', kind: 'rule', sig: 'a * 0 = 0', en: 'Times zero.', de: 'Mal null.' },
     { name: 'add_comm', kind: 'rule', sig: 'a + b = b + a', en: 'The order of a sum does not matter.', de: 'Die Reihenfolge einer Summe ist egal.' },
@@ -3417,24 +3445,24 @@
     { name: 'Bool.false_beq', kind: 'lemma', sig: '(false == b) = !b', en: 'Proved by you in Bool: testing false against b gives !b.', de: 'Von dir bewiesen in „Bool“: Der Test von false gegen b gibt !b.' },
     { name: 'map_map', kind: 'lemma', sig: '(P.map f).map g = P.map (fun x => g (f x))', en: 'Proved by you in Discrete, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
     { name: 'Bool.cond_not', kind: 'lemma', sig: '(bif !c then a else b) = bif c then b else a', en: 'Proved by you in Bool, for Bool; it holds for every type: a test of !c, the two cases swap.', de: 'Von dir bewiesen in „Bool“, für Bool; es gilt für jeden Typ: ein Test auf !c, die beiden Fälle tauschen.' },
-    { name: 'Ber_and', kind: 'lemma', sig: '(do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)', en: 'Proved by you in Bernoulli: independence, both true with probability p · q.', de: 'Von dir bewiesen in „Bernoulli“: Unabhängigkeit, beide true mit Wahrscheinlichkeit p · q.' },
-    { name: 'bind_map', kind: 'lemma', sig: '(do_rand let x ← P.map f; g x) = (do_rand let x ← P; g (f x))', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
+    { name: 'Ber_and', kind: 'lemma', sig: '(do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)', en: 'Proved by you in Several Trials: independence, both true with probability p · q.', de: 'Von dir bewiesen in „Mehrere Versuche“: Unabhängigkeit, beide true mit Wahrscheinlichkeit p · q.' },
+    { name: 'bind_map', kind: 'lemma', sig: '(do_rand let x ← P.map f; g x) = (do_rand let x ← P; g (f x))', en: 'Proved by you in Several Trials, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
     { name: 'add_add_add_comm', kind: 'rule', sig: 'a + b + (c + d) = a + c + (b + d)', en: 'Two sums of two, regrouped.', de: 'Zwei Summen aus zwei, umgruppiert.' },
     { name: 'add_mul', kind: 'rule', sig: '(a + b) * c = a * c + b * c', en: 'Multiplying out a sum.', de: 'Eine Summe ausmultiplizieren.' },
     { name: 'mul_add', kind: 'rule', sig: 'a * (b + c) = a * b + a * c', en: 'Multiplying out, from the left.', de: 'Ausmultiplizieren, von links.' },
     { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + (↑p : ℝ≥0∞) = 1) : a = ↑(σ p)', en: 'Proved by you in [0, 1]: what is left to one.', de: 'Von dir bewiesen in „[0, 1]“: was zu eins fehlt.' },
-    { name: 'map_bind', kind: 'lemma', sig: '(do_rand let x ← P; g x).map f = (do_rand let x ← P; (g x).map f)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: A move after a do_rand block goes into it.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do_rand-Block wandert in ihn hinein.' },
-    { name: 'Ber_unused', kind: 'lemma', sig: '(do_rand let _ ← Ber p; Q) = Q', en: 'Proved by you in Multi-Stage Experiments: A trial whose result is not used changes nothing.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Ein Versuch, dessen Ergebnis nicht benutzt wird, ändert nichts.' },
+    { name: 'map_bind', kind: 'lemma', sig: '(do_rand let x ← P; g x).map f = (do_rand let x ← P; (g x).map f)', en: 'Proved by you in Several Trials, for Bool; it holds for every type: A move after a do_rand block goes into it.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do_rand-Block wandert in ihn hinein.' },
+    { name: 'Ber_unused', kind: 'lemma', sig: '(do_rand let _ ← Ber p; Q) = Q', en: 'Proved by you in Several Trials: A trial whose result is not used changes nothing.', de: 'Von dir bewiesen in „Mehrere Versuche“: Ein Versuch, dessen Ergebnis nicht benutzt wird, ändert nichts.' },
     { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = dirac 0', en: 'Proved by you in Counting: no throw, surely 0.', de: 'Von dir bewiesen in „Zählen“: kein Wurf, sicher 0.' },
     { name: 'binom_succ', kind: 'lemma', sig: 'binom p (n + 1) = do_rand let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)', en: 'Proved by you in Counting: one throw more.', de: 'Von dir bewiesen in „Zählen“: ein Wurf mehr.' },
-    { name: 'bind_bind', kind: 'lemma', sig: '(do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; g y)', en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: a do_rand block in a do_rand block is one do_rand block.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Ein do_rand-Block in einem do_rand-Block ist ein do_rand-Block.' },
+    { name: 'bind_bind', kind: 'lemma', sig: '(do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; g y)', en: 'Proved by you in Several Trials, for Bool; it holds for every type: a do_rand block in a do_rand block is one do_rand block.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: Ein do_rand-Block in einem do_rand-Block ist ein do_rand-Block.' },
     { name: 'dirac_bind', kind: 'lemma', sig: '(do_rand let x ← dirac a; f x) = f a',
-      en: 'Proved by you in Multi-Stage Experiments, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Mehrstufige Experimente“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
+      en: 'Proved by you in Several Trials, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
     { name: 'add_zero', kind: 'lemma', sig: 'a + 0 = a', en: 'Proved by you in Discrete: adding zero.', de: 'Von dir bewiesen in „Discrete“: Null addieren.' },
     { name: 'add_assoc', kind: 'rule', sig: 'a + b + c = a + (b + c)', en: 'Brackets in sums.', de: 'Klammern in Summen.' },
     { name: 'bind_dirac_eq_map', kind: 'lemma', sig: '(do_rand let x ← P; dirac (f x)) = P.map f',
-      en: 'Proved by you in Bernoulli, for Bool; it holds for every type: a move as a do_rand block.', de: 'Von dir bewiesen in „Bernoulli“, für Bool; es gilt für jeden Typ: ein Zug als do_rand-Block.' },
-    { name: 'bind_dirac', kind: 'lemma', sig: '(do_rand let x ← P; dirac x) = P', en: 'Proved by you in Bernoulli, for Bool; it holds for every type: draw and give back, that is P itself.', de: 'Von dir bewiesen in „Bernoulli“, für Bool; es gilt für jeden Typ: ziehen und zurückgeben, das ist P selbst.' },
+      en: 'Proved by you in Several Trials, for Bool; it holds for every type: a move as a do_rand block.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: ein Zug als do_rand-Block.' },
+    { name: 'bind_dirac', kind: 'lemma', sig: '(do_rand let x ← P; dirac x) = P', en: 'Proved by you in Several Trials, for Bool; it holds for every type: draw and give back, that is P itself.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: ziehen und zurückgeben, das ist P selbst.' },
     { name: "binom_succ'", kind: 'lemma', sig: "(do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)", en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
     // the first world only
     { name: 'Bool.and_self', kind: 'lemma', sig: '(x && x) = x', en: 'Proved by you in Bool: x and x is x.', de: 'Von dir bewiesen in „Bool“: x und x ist x.' },
@@ -5159,12 +5187,13 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels30:${path}`
+  const levelsKey = path => `pg:levels31:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Binomial': ['Counting'], 'Sequences': ['Binomial'] }
-  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1 }
+  // (Multi-Stage Experiments: a side way from Several Trials, which leads on to Counting, since 2026-12-05)
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Several-Trials'], 'Counting': ['Several-Trials'], 'Binomial': ['Counting'], 'Sequences': ['Binomial'] }
+  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Multi-Stage-Experiments': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
@@ -5219,7 +5248,7 @@
       // (the worlds before chance have no number: a sign of their own)
       const sign = /Circuits\/$/.test(w.path) ? '∧' : /Discrete\/$/.test(w.path) ? 'P' : /ENNReal\/$/.test(w.path) ? '∞' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
       // (the worlds of chance: a sign of their own too; a two-stage tree for the stages, a ring for the coin)
-      const SIGNS = { 'Bernoulli': '€', 'Counting': 'ℕ', 'Sequences': '[ ]', 'Binomial': 'B' }
+      const SIGNS = { 'Bernoulli': '€', 'Several-Trials': '€€', 'Counting': 'ℕ', 'Sequences': '[ ]', 'Binomial': 'B' }
       const ws = slug(w)
       if (ws === 'Multi-Stage-Experiments') {
         const d = [[0, -9, -7, 0], [0, -9, 7, 0], [-7, 0, -11, 9], [-7, 0, -3, 9], [7, 0, 3, 9], [7, 0, 11, 9]].map(([a, b, c, e]) => `M${x + a},${y + b}L${x + c},${y + e}`).join('')

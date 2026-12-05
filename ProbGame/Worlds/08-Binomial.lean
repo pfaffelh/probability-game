@@ -540,11 +540,11 @@ simp [Nat.choose_succ_succ', Nat.cast_add]
 :::
 
 :::proofen
-An equation that holds by computing with `+`, `*` and powers alone: the tactic for that is from *Bernoulli*.
+An equation that holds by computing with `+`, `*` and powers alone: the tactic for that is from *Several Trials*.
 :::
 
 :::proofde
-Eine Gleichung, die allein durch Rechnen mit `+`, `*` und Potenzen gilt: Die Taktik dafür ist aus *Bernoulli*.
+Eine Gleichung, die allein durch Rechnen mit `+`, `*` und Potenzen gilt: Die Taktik dafür ist aus *Mehrere Versuche*.
 :::
 :::solution
 ```

@@ -43,12 +43,12 @@ def binom (p : I) : ℕ → Measure ℕ
 
 :::proofen
 `Bool.toNat` counts `true` as $`1` and `false` as $`0`. Both sides move the same trial, with two maps
-that agree: `congr`, as in *Multi-Stage Experiments*.
+that agree: `congr`, as in *Several Trials*.
 :::
 
 :::proofde
 `Bool.toNat` zählt `true` als $`1` und `false` als $`0`. Beide Seiten bewegen denselben Versuch, mit
-zwei Abbildungen, die übereinstimmen: `congr`, wie in *Mehrstufige Experimente*.
+zwei Abbildungen, die übereinstimmen: `congr`, wie in *Mehrere Versuche*.
 :::
 :::solution
 ```
@@ -172,12 +172,12 @@ rfl
 
 :::proofen
 `binom p 2`, written out by its two rules, is a `do_rand` block in a `do_rand` block. Your laws `bind_bind`
-and `dirac_bind` from *Multi-Stage Experiments*, and `add_zero`, clean it up (under bound names: `simp_rw`).
+and `dirac_bind` from *Several Trials*, and `add_zero`, clean it up (under bound names: `simp_rw`).
 :::
 
 :::proofde
 `binom p 2`, mit seinen zwei Regeln ausgeschrieben, ist ein `do_rand`-Block in einem `do_rand`-Block. Deine
-Gesetze `bind_bind` und `dirac_bind` aus *Mehrstufige Experimente*, und `add_zero`, räumen ihn auf (unter
+Gesetze `bind_bind` und `dirac_bind` aus *Mehrere Versuche*, und `add_zero`, räumen ihn auf (unter
 gebundenen Namen: `simp_rw`).
 :::
 :::solution
@@ -290,13 +290,13 @@ Versuch muss in zwei Funktionen gehen.
 :::
 :::proofen
 The majority is a move on the number of `true`: at least two of three. The move at the end goes into
-the `do_rand` block, with `map_bind` and `map_dirac` from *Multi-Stage Experiments*. Then both sides draw the same
+the `do_rand` block, with `map_bind` from *Several Trials* and `map_dirac` from *Discrete*. Then both sides draw the same
 three trials and differ only in what they compute: `majority_count` from the level before.
 :::
 
 :::proofde
 Die Mehrheit ist ein Zug auf der Anzahl der `true`: mindestens zwei von dreien. Der Zug am Ende
-wandert in den `do_rand`-Block, mit `map_bind` und `map_dirac` aus *Mehrstufige Experimente*. Dann ziehen beide
+wandert in den `do_rand`-Block, mit `map_bind` aus *Mehrere Versuche* und `map_dirac` aus *Discrete*. Dann ziehen beide
 Seiten dieselben drei Versuche und unterscheiden sich nur darin, was sie rechnen: `majority_count` aus
 dem Level davor.
 :::

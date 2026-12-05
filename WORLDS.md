@@ -108,42 +108,39 @@ in the code, switched off. The switch "Types at the arrows" is gone.
 back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in game.js; `-norm` in
 `uses` switches it off). `ENNReal.ofReal` stays only in front of a computation in `ℝ`.
 
-## 5. Bernoulli (formerly Coins, 22 levels)
+## 5. Bernoulli (8 levels)
 
-**Goal.** The Bernoulli trial: its two masses, every distribution on `Bool` is one (`eq_Ber`), a
-flipped one is `Ber (σ p)`. Then several draws: a circuit with a trial at each input is a `do_rand`
-block; along a row the masses multiply, over the rows they add (`bind_true`): both `true` is
-`Ber (p * q)`.
+**Goal.** The Bernoulli trial: its two masses, every distribution on `Bool` is one (`eq_Ber`), and
+what moves do with it: a flipped one is `Ber (σ p)`.
 
-**Tactics.** `apply bool_ext`, `simp` (the game's, new here), `ring` (new here, on `a * b + b * a = 2 * a * b`).
+**Path.** The masses (the first board with a trial), `Ber_total` and `prob_Ber`, `eq_Ber`,
+`Ber_one` (with `push_cast`). Moves: `Ber_not` on the board, surely `false` on the board, flipped
+twice (`map_map`).
 
-**Path** (order of 2026-12-05). The masses (the first board with a trial), `Ber_total` and
-`prob_Ber`, `eq_Ber`, `Ber_one` (with `push_cast`). Moves: `Ber_not` on the board, surely `false`
-on the board, flipped twice (`map_map`). The `bind` gate on `Bool` (three boards: `x` chooses one of
-four maps for `y`; `x && y`, xor, `!x || y`). `bind` of trials: two steps on a board with a waiting
-trial, `do_rand` is `bind` (`rfl`); `bind_true` with a board of its own (`board := "bind"`, each
-experiment connected with its result); two draws are a distribution (`prob_bind`); `bind_dirac`,
-proved on `Bool`; a move is a `do_rand` block (`bind_dirac_eq_map`). One draw, used twice
-(`x && x`). At least one `true`; the simplifier and its quiz. `Ber_and`. The same product twice
-(`ring`). Boss: exactly one `true`, its mass computed.
+## 5b. Several Trials (16 levels, since 2026-12-05)
 
-## 6. Multi-Stage Experiments (25 levels)
+**Goal.** Independent trials one after the other: a `do_rand` block, its masses, and the laws of
+`do_rand` that *Counting*, *Binomial* and *Sequences* need. (The dependent case is the side world
+*Multi-Stage Experiments*.)
 
-**Goal.** A circuit is rebuilt, not computed: laws between moves and draws, and a coin that is not
-used. Then two-stage experiments: which coin is thrown second depends on the first; the mass of the
-result is the sum over the two ways, `p · q + (1 − p) · r` (total probability).
+**Tactics.** `simp` (the game's), `ring`, `congr`.
 
-**Tactics.** `congr` (new here); `cases f true <;> cases f false` for the laws; `simp_rw` under bound names;
-`rw [bind_true]`, then `simp`: the standard computation of the game.
+**Path.** Two trials on a board (`do_rand` is `bind`, `rfl`); two ways to true (`bind_true`, a
+board where each experiment is connected with its result); `bind_dirac` proved on `Bool`; a move is
+a `do_rand` block (`bind_dirac_eq_map`); at least one `true`; the simplifier's quiz; `Ber_and`; the
+same product twice (`ring`); the laws `dirac_bind`, `bind_bind`, `bind_map`, `map_bind`,
+`Ber_unused` with its board; the same `Ber p`, two results (`congr`). Boss: exactly one `true`.
 
-**Path.** First the laws (levels 1–14, before the world *Laws of `do`*): flipped twice, by `map_map`.
-Each law (`pure_bind`, `bind_assoc`, `bind_map_left`, `map_bind`, `coin_unused`; `map_eq_pure_bind`
-is in Coins), proved on `Bool` and then used on a board, in one line. `eq_symm_of_add`, at least one
-`true`. Then the stages (levels 15–26, before the world of this name): the `bind` gate without coins,
-waiting coins on the board, the same in general at `true` and at `false`, a distribution that stays, the same with a balance of the masses `↑(σ p) * ↑r = ↑p * ↑(σ q)` in `ℝ≥0∞` (`coin_stays`; no `ℝ`),
-forgetting. Boss: three tries.
+## 6. Multi-Stage Experiments (10 levels; a side world since 2026-12-05)
 
-**Open.** Long; the two halves meet only through the laws. The boss has the same proof as *A chain*.
+**Goal.** A second stage that depends on the first: which trial comes second depends on what the
+first showed. Total probability; chains that keep a distribution or forget their start. *Counting*
+does not need it.
+
+**Path.** The `bind` gate on `Bool` (xor: `x` chooses one of four maps for `y`); two steps on a
+board with a waiting trial (what `bind` is); only after true; one more try; a `Ber` that remembers;
+flip and flip back; one step forward; a distribution that stays; a chain that forgets. Boss: three
+tries.
 
 ## 7. Counting (12 levels)
 
