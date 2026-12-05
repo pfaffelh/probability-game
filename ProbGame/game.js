@@ -3302,10 +3302,10 @@
     { name: "induction'", kind: 'tactic', insert: "induction' n with n ih", sig: "induction' n with n ih",
       en: 'Induction on the natural number n: first the goal for 0, then the goal for n + 1, with the hypothesis ih for n.',
       de: 'Induktion nach der natürlichen Zahl n: zuerst das Ziel für 0, dann das Ziel für n + 1, mit der Annahme ih für n.' },
-    { name: 'prob_iff', kind: 'rule', measure: true, sig: 'prob_iff P : IsProbabilityMeasure P ↔ ∑ a, P {a} = 1', en: 'What IsProbabilityMeasure P says, on a finite space (Bool, Fin n): the masses of P, summed over all points (∑), give one.', de: 'Was IsProbabilityMeasure P sagt, auf einem endlichen Raum (Bool, Fin n): Die Massen von P, über alle Punkte summiert (∑), ergeben eins.' },
-    { name: 'prob_bool', kind: 'lemma', measure: true, sig: 'prob_bool P : IsProbabilityMeasure P ↔ P {true} + P {false} = 1', en: 'Proved by you in Discrete: P on Bool is a distribution when its two masses add up to one.', de: 'Von dir bewiesen in „Discrete“: P auf Bool ist eine Verteilung, wenn seine beiden Massen zusammen eins ergeben.' },
+    { name: 'prob_iff', kind: 'rule', sig: 'prob_iff P : IsProbabilityMeasure P ↔ ∑ a, P {a} = 1', en: 'What IsProbabilityMeasure P says, on a finite space (Bool, Fin n): the masses of P, summed over all points (∑), give one.', de: 'Was IsProbabilityMeasure P sagt, auf einem endlichen Raum (Bool, Fin n): Die Massen von P, über alle Punkte summiert (∑), ergeben eins.' },
+    { name: 'prob_bool', kind: 'lemma', sig: 'prob_bool P : IsProbabilityMeasure P ↔ P {true} + P {false} = 1', en: 'Proved by you in Discrete: P on Bool is a distribution when its two masses add up to one.', de: 'Von dir bewiesen in „Discrete“: P auf Bool ist eine Verteilung, wenn seine beiden Massen zusammen eins ergeben.' },
     { name: 'prob_dirac', kind: 'lemma', sig: 'prob_dirac b : IsProbabilityMeasure (dirac b)', en: 'Proved by you in Discrete: a point mass is a distribution.', de: 'Von dir bewiesen in „Discrete“: Eine Punktmasse ist eine Verteilung.' },
-    { name: 'prob_map', kind: 'lemma', measure: true, sig: 'prob_map f P [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)', en: 'Proved by you in Discrete: a move of a distribution is a distribution.', de: 'Von dir bewiesen in „Discrete“: Ein Zug einer Verteilung ist eine Verteilung.' },
+    { name: 'prob_map', kind: 'lemma', sig: 'prob_map f P [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)', en: 'Proved by you in Discrete: a move of a distribution is a distribution.', de: 'Von dir bewiesen in „Discrete“: Ein Zug einer Verteilung ist eine Verteilung.' },
     { name: 'prob_Ber', kind: 'lemma', sig: 'prob_Ber p : IsProbabilityMeasure (Ber p)', en: 'Proved by you in Bernoulli: Ber p is a distribution.', de: 'Von dir bewiesen in „Bernoulli“: Ber p ist eine Verteilung.' },
     { name: 'prob_bind', kind: 'lemma', sig: 'prob_bind P f [IsProbabilityMeasure P] [IsProbabilityMeasure (f true)] [IsProbabilityMeasure (f false)] : IsProbabilityMeasure (do_rand let x ← P; f x)', en: 'Proved by you in Bernoulli: two draws of distributions in a row give a distribution.', de: 'Von dir bewiesen in „Bernoulli“: Zwei Züge von Verteilungen nacheinander ergeben eine Verteilung.' },
     { name: 'mass_total', kind: 'lemma', measure: true, sig: 'mass_total P [IsProbabilityMeasure P] : P {true} + P {false} = 1', en: 'Proved by you in Discrete: a distribution on Bool has total mass one.', de: 'Von dir bewiesen in „Discrete“: Eine Verteilung auf Bool hat die Gesamtmasse eins.' },
@@ -4064,10 +4064,14 @@
     // Else it starts a line: with which tactic, the player chooses (a bubble at the rule: rw, simp_rw,
     // apply, exact, those of the inventory), since that is what is to be learnt; with rw alone, rw [rule].
     // (the distributions a theorem with a distribution as its first argument can be about: those of the
-    // context, P, and the coins of the goal, (coin p); Lean cannot guess it from `1` in `rw [← mass_total]`)
+    // context, P, f true and f false of a kernel f, and the trials of the goal, (Ber p); Lean cannot guess
+    // it from `1` in `rw [← mass_total]`. Not for prob_bool and its like: the goal IsProbabilityMeasure …
+    // says which, the user)
     measures() {
       const goal = String(this.goals?.[0] ?? ''), i = goal.indexOf('⊢')
       const vs = this.vars().filter(x => /^(Measure|DiscreteMeasure)\b/.test(x.type)).map(x => x.name)
+      // (a kernel f : Bool → Measure Bool: its two measures, f true and f false)
+      for (const x of this.vars()) if (/^Bool → (Measure|DiscreteMeasure)\b/.test(x.type)) vs.push(`(${x.name} true)`, `(${x.name} false)`)
       const cs = [...(i < 0 ? '' : goal.slice(i)).matchAll(/\bBer (\w+|\([^()]*\))/g)].map(m => `(Ber ${m[1]})`)
       return [...new Set([...vs, ...cs])]
     }
