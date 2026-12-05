@@ -103,6 +103,9 @@ exact Ber_apply_false p
 :::::
 
 ::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (uses := "prob_bool, Ber_true, Ber_false, add_symm_eq_one, exact, rw")
+:::hint (anchor := "none")
+:::
+
 :::en
 *`Ber p` is a distribution.*
 :::
