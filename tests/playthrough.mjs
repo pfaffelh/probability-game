@@ -99,7 +99,7 @@ for (const path of paths) {
       await notation(`${path} level ${i + 1} board`)
       await playCircuit(lv.play)
       await notation(`${path} level ${i + 1} board played`)
-      board = /goals accomplished/.test(await status()) ? 'ok' : `NOT (${await status()})`
+      board = /goals accomplished|Board solved|Ziele erreicht|Spielfeld gelöst/.test(await status()) ? 'ok' : `NOT (${await status()})`
       green = await page.locator(`${L}.pg-level-done, .pg-level-done:not([hidden])`).count() > 0
       if (board !== 'ok' || !green) fail(`${path} level ${i + 1}: board ${board}, green ${green}`)
     } else if (lv.kind === 'quiz') {

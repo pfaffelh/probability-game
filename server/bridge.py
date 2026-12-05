@@ -55,6 +55,8 @@ ALLOWED = ({l.split()[0] for l in Path(os.environ['ALLOWED']).read_text().splitl
            if os.environ.get('ALLOWED') else None)
 WARM = Path(os.environ['WARM']) if os.environ.get('WARM') else None
 QUEUE = 8          # requests waiting for one process; beyond that the server is busy
+WAIT = 30          # seconds a request waits for its process; beyond that the server is busy, too
+BUDGET = 2 * TIMEOUT  # seconds for one request with all its lines; then it ends (asked again, it goes on)
 BODY = 64 * 1024   # the largest request
 IDLE = 3 * 3600    # a session not used for this long is forgotten
 
@@ -126,14 +128,22 @@ class Repl:
 
     @contextlib.contextmanager
     def use(self):
-        """The process for one request: waits for it, and restarts it afterwards if it has grown."""
+        """The process for one request: waits for it, and restarts it afterwards if it has grown.
+        Every request counts for the queue, a line of a proof as well as a new statement; and none
+        waits longer than WAIT (the game asks again for a while, then says that Lean is busy)."""
+        if self.waiting >= QUEUE:
+            raise OverflowError('Lean is busy, please try again in a moment')
         self.waiting += 1
         try:
-            with self.lock:
+            if not self.lock.acquire(timeout=WAIT):
+                raise OverflowError('Lean is busy, please try again in a moment')
+            try:
                 yield self
                 if self.rss() > MEMORY / 2:
                     print(f"{time.strftime('%H:%M:%S')} REPL {self.n} at {self.rss() / 2**30:.1f} GB: restart", flush=True)
                     self.start()
+            finally:
+                self.lock.release()
         finally:
             self.waiting -= 1
 
@@ -286,11 +296,13 @@ class Session:
                 self.cache[key] = None
         return self.cache[key]
 
-    def check(self, proof, hovers=False, info=None):
+    def check(self, proof, hovers=False, info=None, deadline=None):
         """The whole proof, line by line, as lean4game's Game.getProofState answers. With `hovers`, the
         last step has `hovers`: its goals with what hovering over their parts shows. With `info` (a
         tactic of the context that writes JSON, as `game_hints "World" 2`), the last step has `info`:
-        that JSON for its state."""
+        that JSON for its state. After `deadline` no new line is given to Lean (each line may take
+        TIMEOUT: many slow lines would hold the process, and all who wait for it); the lines done
+        are kept, so the same proof asked again goes on from there."""
         if self.generation != self.worker.generation:
             self.begin()
         goals = lambda gs: [{'goal': {'text': g}, 'hints': []} for g in gs]
@@ -300,6 +312,8 @@ class Session:
             tactic = re.sub(r'^\s*·\s*', '', line).strip()
             if not tactic or tactic.startswith('--'):
                 continue
+            if deadline and time.time() > deadline and (state['id'], tactic) not in self.cache:
+                raise TimeoutError('Lean took too long (more than %d s)' % BUDGET)
             r = self.step(state['id'], tactic)
             if 'error' in r:
                 steps.append({'line': i + 1, 'goals': goals(state['goals']), 'diags': [{
@@ -400,7 +414,7 @@ class Handler(BaseHTTPRequestHandler):
                     info = req.get('info')
                     if info is not None and (not isinstance(info, str) or '\n' in info or len(info) > 200):
                         return self.answer({'error': {'kind': 'info', 'message': 'info: one tactic'}}, 400)
-                    return self.answer(s.check(req.get('proof', ''), bool(req.get('hovers')), info))
+                    return self.answer(s.check(req.get('proof', ''), bool(req.get('hovers')), info, self.t0 + BUDGET))
             self.answer({'error': {'kind': 'path', 'message': self.path}}, 404)
         except PermissionError as e:
             self.answer({'error': {'kind': 'context', 'message': str(e)}}, 403)

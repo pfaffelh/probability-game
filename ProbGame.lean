@@ -33,6 +33,20 @@ ihre Umsetzung im interaktiven Beweisassistenten Lean.
 :::
 
 :::en
+*How to play.* Each world is a row of short levels. In many levels you first build a small circuit
+on a board; then you prove in Lean what the board shows, line by line, by tapping tactics and
+theorems of your inventory or by typing them. Lean checks every line, and what you have proved goes
+into your inventory for the levels to come.
+:::
+
+:::de
+*So spielst du.* Jede Welt ist eine Reihe kurzer Level. In vielen Leveln baust du zuerst auf einem
+Spielfeld eine kleine Schaltung; dann beweist du in Lean, was das Spielfeld zeigt, Zeile für Zeile:
+du tippst Taktiken und Sätze aus deinem Inventar an oder schreibst sie. Lean prüft jede Zeile, und
+was du bewiesen hast, kommt in dein Inventar für die nächsten Level.
+:::
+
+:::en
 *Prerequisites.* Having taken a course in probability theory, as well as a first contact with Lean, is helpful, but not required.
 :::
 

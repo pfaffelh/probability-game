@@ -168,8 +168,9 @@ html.pg-playing .prev-next-buttons { display: none !important; }
 .pg-toolbar .pg-bar-slider input { width: 8rem; accent-color: #b07a2a; }
 @media (max-width: 600px) { .pg-toolbar .pg-bar-slider { margin: 0; } .pg-toolbar .pg-bar-slider input { width: 5.5rem; } }
 .pg-toolbar .pg-ico, .pg-toolbar .pg-short { display: none; }
-.pg-toolbar .pg-next-button { background: #2e8b37; border-color: #2e8b37; }
-.pg-toolbar .pg-next-button:disabled { background: #a9cdb0; border-color: #a9cdb0; }
+/* Next: a button like the others until this level (or its board) is solved; then green, and it glows */
+.pg-toolbar .pg-next-button.pg-next-ready { background: #2e8b37; border-color: #2e8b37; }
+.pg-toolbar .pg-next-button.pg-next-ready:hover { background: #26742e; }
 .pg-toolbar .pg-glow { animation: pg-pulse 1.2s ease-in-out infinite; font-weight: bold; }
 @keyframes pg-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(46, 139, 55, 0.5); } 50% { box-shadow: 0 0 0 6px rgba(46, 139, 55, 0); } }
 @media (prefers-reduced-motion: reduce) { .pg-toolbar .pg-glow { animation: none; } }
@@ -565,6 +566,11 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 /* the board in a frame that zooms (two fingers, or + and −); the frame keeps its size */
 .pg-czoom-box { position: relative; flex: 1 1 24rem; max-width: 480px; width: 100%; margin: 0 auto; }
 .pg-cboard-col .pg-czoom-box { flex: none; }
+/* (on the stage the board is as wide as its height allows, set by fit: on a desktop wider than drawn) */
+.pg-stage .pg-cboard-col .pg-czoom-box { max-width: none; }
+/* the parts of a board from the keyboard: the one that has the focus */
+.pg-csvg [tabindex]:focus { outline: none; }
+.pg-csvg [tabindex]:focus-visible { outline: 3px solid #2e6fb8; outline-offset: 2px; border-radius: 4px; }
 .pg-czoom { width: 100%; overflow: hidden; border-radius: 10px; touch-action: pan-x pan-y; overscroll-behavior: contain; }
 .pg-czoom.pg-zoomed { overflow: auto; }
 .pg-czoom > .pg-svg.pg-csvg { flex: none; max-width: none; width: calc(var(--pg-zoom, 1) * 100%); margin: 0; touch-action: pan-x pan-y; }

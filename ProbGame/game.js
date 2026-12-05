@@ -1568,6 +1568,30 @@
   // (`final`: the line is sent, an abbreviation at its end counts too; else only one followed by a space, bracket or comma)
   const unabbrev = (text, final) => text.replace(final ? /\\([A-Za-z_0-9<>=-]+)(?=[\s\[\](),]|$)/g : /\\([A-Za-z_0-9<>=-]+)(?=[\s\[\](),])/g, (m, k) => ABBREV[k] ?? m)
 
+  // Lean on the server: the answer of the bridge (an error of Lean too), or an exception when it cannot
+  // be reached. Lean restarts now and then, e.g. when the game is deployed: for some seconds the answer
+  // is no JSON, or none, or the server is busy; then ask again, for about 20 seconds. A request the
+  // server refuses for good (too large) is not asked again, and one without an answer ends in time.
+  async function leanPost(path, body) {
+    let last = ''
+    const t0 = Date.now()
+    for (let k = 0; k < 10 && Date.now() - t0 < 60000; k++) {
+      if (k) await new Promise(res => setTimeout(res, 2000))
+      const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 110000)
+      try {
+        const r = await fetch(BACKEND.replace(/\/$/, '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal })
+        let j = null
+        try { j = JSON.parse(await r.text()) } catch {}
+        if (j && j.error?.kind !== 'busy') return j
+        last = j ? j.error.message : `HTTP ${r.status}`
+        if (!j && r.status >= 400 && r.status < 500 && r.status !== 429) break
+      } catch (e) {
+        if (ac.signal.aborted) { last = tr('no answer in time'); break }
+        last = e?.message ?? String(e)
+      } finally { clearTimeout(timer) }
+    }
+    throw new Error(last)
+  }
   class LeanOnly {
     constructor(root, index) { this.root = root; this.index = index; this.board = root.querySelector('.pg-board'); this.picture = null; this.key = `pg:${location.pathname}:${index}` }
     get solved() { return true }
@@ -1597,8 +1621,14 @@
       this.key = `pg:${location.pathname}:${index}`
       this.picked = new Set(); this.verdicts = null; this.msg = ''; this.busy = false; this.wrong = false
       try { for (const i of JSON.parse(localStorage.getItem(this.key + ':picked') ?? '[]')) this.picked.add(i) } catch {}
-      if (this.solved) this.ask().then(() => this.render())
       this.render()
+    }
+    // (a quiz solved before: what Lean says about its statements is asked when the level is shown, not
+    // for every quiz of the world when the page loads)
+    onShow() {
+      if (!this.solved || this.verdicts || this.asking) return
+      this.asking = true
+      this.ask().then(() => this.render(), () => {}).finally(() => { this.asking = false })
     }
     get solved() { try { return localStorage.getItem(this.key) === '1' } catch { return false } }
     get done() { return this.solved && !!this.verdicts && this.same() }
@@ -1609,26 +1639,34 @@
     reset() { this.picked.clear(); this.msg = ''; this.wrong = false; this.save(); this.render() }
     save() { try { localStorage.setItem(this.key + ':picked', JSON.stringify([...this.picked])) } catch {} }
     same() { return this.statements.every((_, i) => this.picked.has(i) === this.verdicts[i].ok) }
-    async post(path, body) {
-      const r = await fetch(BACKEND.replace(/\/$/, '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      return JSON.parse(await r.text())
+    // Lean on a statement with a proof. Only what Lean says about them is a verdict: a server that is
+    // busy, too slow or restarting is no "Lean does not prove this" (an exception; the quiz then says
+    // that Lean cannot be reached, and Check asks again).
+    async prove(s, proof) {
+      for (let k = 0; ; k++) {
+        const st = await leanPost('/start', { context: this.context, statement: leanStatement(s) })
+        if (st.error?.kind === 'statement') return st
+        if (st.error) throw new Error(st.error.message)
+        const r = await leanPost('/check', { session: st.session, proof })
+        // (the session gone, as Lean was restarted in between: once more)
+        if (r.error?.kind === 'session' && k < 2) continue
+        if (r.error) throw new Error(r.error.message)
+        return r
+      }
     }
     // what Lean says about each statement: proved by the tactic, or the first error
     async ask() {
       if (this.verdicts) return
       if (!BACKEND) { this.verdicts = this.statements.map((_, i) => ({ ok: this.answer.has(i), text: '' })); return }
       this.verdicts = await Promise.all(this.statements.map(async s => {
-        const st = await this.post('/start', { context: this.context, statement: leanStatement(s) })
-        if (st.error) return { ok: false, text: st.error.message }
-        const r = await this.post('/check', { session: st.session, proof: this.lean })
+        const r = await this.prove(s, this.lean)
         if (r.error) return { ok: false, text: r.error.message }
         const bad = r.steps.flatMap(x => x.diags.filter(g => g.severity === 1).map(g => g.message.text))
         if (!bad.length && r.completed) return { ok: true, text: '' }
         // (t₁ <;> t₂ that fails: the goals t₂ does not close, with t₁ <;> try (t₂))
         const k = this.lean.lastIndexOf('<;>'), kt = this.tactic.lastIndexOf('<;>')
         if (k >= 0) {
-          const st2 = await this.post('/start', { context: this.context, statement: leanStatement(s) })
-          const r2 = st2.error ? st2 : await this.post('/check', { session: st2.session, proof: `${this.lean.slice(0, k)}<;> try (${this.lean.slice(k + 3).trim()})` })
+          const r2 = await this.prove(s, `${this.lean.slice(0, k)}<;> try (${this.lean.slice(k + 3).trim()})`)
           const gs = r2.error ? [] : r2.steps[r2.steps.length - 1].goals.map(g => g.goal.text.split('\n').filter(l => !/^case /.test(l)).join('\n'))
           if (gs.length) return { ok: false, text: tr('{t} does not close:', { t: this.tactic.slice(kt + 3).trim() }) + '\n' + gs.join('\n\n') }
         }
@@ -1637,7 +1675,7 @@
     }
     async check() {
       this.busy = true; this.msg = tr('Lean is thinking …'); this.render()
-      try { await this.ask() } catch (e) { this.verdicts = null; this.busy = false; this.msg = tr('Lean cannot be reached: {e}', { e: String(e) }); this.render(); return }
+      try { await this.ask() } catch (e) { this.verdicts = null; this.busy = false; this.msg = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }); this.render(); return }
       this.busy = false
       if (this.same()) {
         this.msg = tr('Right: this is what Lean says.')
@@ -1754,7 +1792,9 @@
       const v = this.picks[k][j], f = svg('g', { class: 'pg-fill-field' + (this.open?.[0] === k && this.open?.[1] === j ? ' pg-fill-open' : ''), 'data-col': k, 'data-i': j, 'data-answer': this.spec.cols[k].answer[j], 'data-value': v ?? '' })
       f.append(svg('rect', { class: 'pg-cslot' + (v ? ' pg-cslot-full' : ''), x, y, width: w, height: h, rx: 6 }))
       f.append(svg('text', { class: v ? 'pg-tmass pg-fill-v' + (this.spec.mu ? ' pg-fill-mu' : '') + (this.right ? ' pg-tmass-ok' : '') : 'pg-cfield pg-cfield-empty', x: x + w / 2, y: y + h / 2 + 5, 'text-anchor': 'middle' }, v ? this.txt(v) : '?'))
-      f.addEventListener('click', ev => { ev.stopPropagation(); this.open = this.open?.[0] === k && this.open?.[1] === j ? null : [k, j]; this.render() })
+      const tap = () => { this.open = this.open?.[0] === k && this.open?.[1] === j ? null : [k, j]; this.render() }
+      f.addEventListener('click', ev => { ev.stopPropagation(); tap() })
+      keyed(f, `fill:${k}:${j}`, tr('Field {t}: {c}', { t: `${k + 1}.${j + 1}`, c: v ? this.txt(v) : '?' }), tap)
       return f
     }
     // the second coin: T and F, each with its coin, as the coin of a later stage in a circuit
@@ -1848,7 +1888,7 @@
           onTap(c, ev => { ev.stopPropagation(); this.put(k, j, v) })
           pop.append(c)
         }
-        const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.addEventListener('click', ev => { ev.stopPropagation(); this.open = null; this.render() })
+        const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', tr('Close')); x.addEventListener('click', ev => { ev.stopPropagation(); this.open = null; this.render() })
         pop.append(x); wrap.append(pop)
         const field = s.querySelector(`.pg-fill-field[data-col="${k}"][data-i="${j}"]`)
         requestAnimationFrame(() => {
@@ -1997,7 +2037,10 @@
         g.append(svg('text', { class: 'pg-cbr-label' + (off(i) ? ' pg-cbr-off' : ''), x: cx(i) + (i ? 10 : -10), y: top + 22, 'text-anchor': 'middle' }, i ? 'F' : 'T'))
         const f = svg('g', { class: 'pg-cwfield' + (off(i) ? ' pg-cbr-off' : '') + (open ? ' pg-cwfield-open' : '') })
         f.append(svg('rect', { class: 'pg-cslot' + (c ? ' pg-cslot-full' : ''), x: cx(i) - fw / 2, y: yf, width: fw, height: fh, rx: 6 }), distGlyph(c, cx(i) - fw / 2, yf, fw, fh))
-        if (open) f.addEventListener('click', ev => { if (this.sel) return; ev.stopPropagation(); this.cycleField(k, i) })
+        if (open) {
+          f.addEventListener('click', ev => { if (this.sel) return; ev.stopPropagation(); this.cycleField(k, i) })
+          keyed(f, `field:${k}:${i}`, tr('Field {t} of {x}', { t: i ? 'F' : 'T', x }), () => { if (!this.sel) this.cycleField(k, i) })
+        }
         g.append(f)
       })
       // (its name below, and in the row shown its value)
@@ -2043,7 +2086,7 @@
       f(); this.save(); this.sel = null; this.selWire = null; this.selBlock = null
       this.render(); this.check()
     }
-    undo() { const h = this.history.pop(); if (!h) return; const o = JSON.parse(h); this.gatesOn = o.gates; this.wires = o.wires; this.seq = o.seq; this.picks = o.picks ?? {}; this.save(); this.render() }
+    undo() { const h = this.history.pop(); if (!h) return; const o = JSON.parse(h); this.gatesOn = o.gates; this.wires = o.wires; this.seq = o.seq; this.picks = o.picks ?? {}; this.save(); this.render(); this.check() }
     // (something on the board beyond what the level starts with: also after a reload, with no history)
     get canReset() { return this.gatesOn.length > this.fixedGates.length || this.wires.length > this.fixedWires.length || this.gatesOn.some(g => g.maps?.some(Boolean)) || Object.values(this.picks ?? {}).some(p => p.some(Boolean)) }
     // (the level from scratch: what is stored of it goes too, also that it was solved)
@@ -2299,7 +2342,8 @@
       return colon < 0 || eq < 0 ? null : [p.slice(0, colon), p.slice(colon + 1, eq).trim(), p.slice(eq + 1).trim()]
     }
     status() {
-      if (this.done) return 'goals accomplished 🎉' + (this.shapeOk ? '' : ' ' + tr('In Lean: {s}.', { s: this.shape }))
+      // (the board solved, its proof in Lean still to do: the status says what comes next)
+      if (this.done) return (this.proof && !this.proof.proved ? tr('Board solved: now prove it in Lean.') : tr('goals accomplished 🎉')) + (this.shapeOk ? '' : ' ' + tr('In Lean: {s}.', { s: this.shape }))
       if (this.sel?.kind === 'out') return tr('Now tap where it goes: a gate, or Output.')
       if (this.sel?.kind === 'in') return tr('Now tap where it comes from: a trial above, or a gate.')
       const loose = this.names.find((x, k) => this.ctl[k] && !this.wireTo(x, 0))
@@ -2469,13 +2513,18 @@
       const bg = svg('rect', { class: 'pg-cbg', x: 0, y: 0, width: this.CW, height: this.CH })
       bg.addEventListener('click', () => { if (this.sel || this.selWire !== null || this.selBlock) { this.sel = null; this.selWire = null; this.selBlock = null; this.render() } })
       s.append(bg)
+      s.setAttribute('role', 'group'); s.setAttribute('aria-label', tr('Board'))
+      // (the parts by name, for the keyboard and for screen readers)
+      const nameOf = id => id === 'out' ? tr('Output') : this.names.includes(id) ? id : `${tr(GATES[this.block(id).kind].label)} ${id}`
       // the wires, with the coin each carries in the row shown
       this.wires.forEach((w, k) => {
         const a = this.port(w.from, 'out'), b = this.port(w.to, 'in', w.i), d = wirePath(a, b)
         const g = svg('g', { class: 'pg-cwire-g' + (this.selWire === k ? ' pg-cwire-sel' : '') })
         const hit = svg('path', { class: 'pg-cwire-hit', d }), path = svg('path', { class: 'pg-cwire' + (this.typeOut(w.from) === 'nat' ? ' pg-cwire-nat' : ''), d, 'data-from': w.from, 'data-to': w.to, 'data-k': k })
         g.append(hit, path)
-        g.addEventListener('click', () => { this.selWire = this.selWire === k || w.fixed ? null : k; this.sel = null; this.selBlock = null; this.render() })
+        const tapWire = () => { this.selWire = this.selWire === k || w.fixed ? null : k; this.sel = null; this.selBlock = null; this.render() }
+        g.addEventListener('click', tapWire)
+        keyed(g, `wire:${w.from}:${w.to}:${w.i}`, tr('Wire from {x} to {y}', { x: nameOf(w.from), y: nameOf(w.to) }), tapWire, w.fixed ? null : () => this.change(() => { this.wires.splice(k, 1) }))
         if (this.selWire === k) {
           const m = { x: (a.x + b.x) / 2 + 22, y: (a.y + b.y) / 2 }
           const x = svg('g', { class: 'pg-cx' })
@@ -2497,6 +2546,8 @@
         const q = this.port(id, kind, i)
         const c = svg('circle', { class: portClass(id, kind, i), cx: q.x, cy: q.y, r: kind === 'out' ? 7 : 9, 'data-block': id, 'data-kind': kind, 'data-i': i })
         this.makePort(c, id, kind, i)
+        keyed(c, `port:${id}:${kind}:${i}`, kind === 'out' ? tr('Output of {x}', { x: nameOf(id) }) : id === 'out' ? tr('Output') : tr('Input {i} of {x}', { i: i + 1, x: nameOf(id) }), () => kind === 'out' ? this.tapOut(id) : this.tapIn(id, i))
+        if (this.sel && this.sel.kind === kind && this.sel.id === id && (kind === 'out' || this.sel.i === i)) c.setAttribute('aria-pressed', 'true')
         g.append(c)
       }
       // the inputs: a coin each, with its value in the row shown
@@ -2549,6 +2600,10 @@
           g.append(x)
         }
         this.makeGateDraggable(g, gate)
+        for (const r of g.querySelectorAll('[data-slot]')) keyed(r, `slot:${gate.id}:${r.dataset.slot}`, tr('Field {t} of {x}', { t: Number(r.dataset.slot) + 1, x: nameOf(gate.id) }), () => { if (!this.sel) this.cycleSlot(gate.id, Number(r.dataset.slot)) })
+        keyed(g, `gate:${gate.id}`, nameOf(gate.id), () => this.tapGate(gate.id),
+          gate.fixed ? null : () => this.change(() => { this.gatesOn = this.gatesOn.filter(y => y.id !== gate.id); this.wires = this.wires.filter(w => w.from !== gate.id && w.to !== gate.id) }),
+          (dx, dy) => this.change(() => { const x = this.block(gate.id), c = this.clamp({ x: x.x + 20 * dx, y: x.y + 20 * dy }, gate.kind); x.x = c.x; x.y = c.y }))
         s.append(g)
       }
       // the output
@@ -2616,6 +2671,7 @@
           const hit = svg('rect', { class: 'pg-ccol-hit', x: cx(k) - cw / 2, y: b.top + 6, width: cw, height: b.h - 12 })
           // (while the output has no wire, a tap on the box chooses its input, for a wire to it, in either order)
           hit.addEventListener('click', ev => { if (this.sel || !this.wireTo('out', 0)) return; ev.stopPropagation(); this.row = this.row === k ? null : k; this.render() })
+          keyed(hit, `col:${k}`, tr('Row {k} on the board', { k: k + 1 }), () => { if (this.sel || !this.wireTo('out', 0)) return; this.row = this.row === k ? null : k; this.render() })
           og.append(hit)
         })
       }
@@ -2682,7 +2738,7 @@
       for (const kind of this.paletteKinds) {
         const b = el('button', 'pg-move pg-gate-item')
         b.append(gateIcon(kind)); b.title = kind.startsWith('dist:') ? distName(kind.slice(5)) : tr(kind.startsWith('map:') ? MAPS[kind.slice(4)].label : GATES[kind].label)
-        b.type = 'button'; b.dataset.move = kind
+        b.type = 'button'; b.dataset.move = kind; b.dataset.fk = `move:${kind}`; b.setAttribute('aria-label', b.title)
         this.makePaletteDraggable(b, kind)
         moves.append(b)
       }
@@ -2706,7 +2762,7 @@
       // that nothing moves when the level is solved)
       if (done && !STAGE) {
         const box = el('div', 'pg-solved')
-        box.append(el('div', 'pg-solved-head', 'goals accomplished 🎉'))
+        box.append(el('div', 'pg-solved-head', tr('goals accomplished 🎉')))
         {
           box.append(el('div', 'pg-solved-lean-head', tr(this.random ? 'In Lean, for every p:' : 'In Lean:')))
           box.append(el('pre', 'pg-lean', this.random ? `${this.leanState()}\n  -- ${tr('Ber: true with probability')} ${new Poly(this.target.mass.get('true')?.c ?? [])}` : `${this.proof?.lemma ? theoremHead(this.proof.lemma) : 'example'} ${this.shape ? this.root.dataset.proof.replace(/⟦[^⟧]*⟧/g, '▢') : this.statement()}`))
@@ -2786,7 +2842,9 @@
       if (!sc.clientHeight) return
       const top = f.s.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop
       const avail = sc.clientHeight - top - (f.bar ? f.bar.offsetHeight + 8 : 0) - 10
-      const w = Math.max(180, Math.min(this.CW, Math.floor(avail * this.CW / this.CH)))
+      // (on a desktop up to half as large again as drawn, when the window is that high)
+      const cap = PHONE() ? this.CW : Math.round(this.CW * 1.5)
+      const w = Math.max(180, Math.min(cap, Math.floor(avail * this.CW / this.CH)))
       f.box.style.maxWidth = `${w}px`
       // On a phone the frame goes from edge to edge of the screen, but the board in it is at first only
       // as large as its top and its bottom both show (the user: else one does not know what to do);
@@ -2806,7 +2864,7 @@
         const side = f.s.parentElement?.querySelector(':scope > .pg-cside')
         if (side) {
           const sum = side.querySelector('summary')?.offsetHeight ?? 0
-          const w2 = Math.max(180, Math.min(this.CW, Math.floor((avail - sum - 24) * this.CW / this.CH)))
+          const w2 = Math.max(180, Math.min(cap, Math.floor((avail - sum - 24) * this.CW / this.CH)))
           f.box.style.maxWidth = `${w2}px`; f.s.style.setProperty('--pg-fitw', `${w2}px`)
         }
       }
@@ -2944,7 +3002,7 @@
   // (and the game's push_cast closes a goal that became x = x, as simp does; Mathlib's leaves it open)
   // (and the game's constructor as apply And.intro: Lean's constructor also closes a = a, by Eq.refl, as rfl
   // would, even in a level without rfl; the game's splits A ∧ B, and nothing else)
-  const simpToLean = (line, rules) => line.split('<;>').map(p => p.replace(/^(\s*)simp(?:\s*\[(.*)\])?\s*$/, (_, sp, args) => `${sp}simp only [${[...rules, ...(args ? [args] : [])].join(', ')}] `).replace(/^(\s*)constructor\s*$/, '$1apply And.intro ').replace(/^(\s*)push_cast\s*$/, '$1push_cast [eq_self_iff_true] ')).join('<;>')
+  const simpToLean = (line, rules) => line.split('<;>').map(p => p.replace(/^(\s*)simp(?:\s*\[(.*)\])?(\s+at\s.*?)?\s*$/, (_, sp, args, at) => `${sp}simp only [${[...rules, ...(args ? [args] : [])].join(', ')}]${at ?? ''} `).replace(/^(\s*)constructor\s*$/, '$1apply And.intro ').replace(/^(\s*)push_cast\s*$/, '$1push_cast [eq_self_iff_true] ')).join('<;>')
   let HOVER = null
   function hoverShow(chip, sig, text) {
     hoverHide()
@@ -3546,7 +3604,7 @@
     status() {
       if (!BACKEND) return ''
       if (this.gapsOpen) return tr('Fill the gap ▢ in the statement first.')
-      if (this.done) return 'goals accomplished 🎉'
+      if (this.done) return tr('goals accomplished 🎉')
       if (this.busy) return tr('Lean is thinking …')
       if (this.error) return tr('Lean did not take the line: see why above the input.')
       if (!this.lines.length) return tr('Type a tactic, or tap one in the inventory.')
@@ -3608,20 +3666,7 @@
     }
     focus() { this.box.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => this.input?.focus({ preventScroll: true }), 400) }
 
-    // (Lean on the server restarts now and then, e.g. when the game is deployed: for some seconds the
-    // answer is no JSON, or none; then ask again, for about 20 seconds)
-    async post(path, body) {
-      let last = ''
-      for (let k = 0; k < 10; k++) {
-        if (k) await new Promise(res => setTimeout(res, 2000))
-        try {
-          const r = await fetch(BACKEND.replace(/\/$/, '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-          if (r.status < 500) { const t = await r.text(); try { return JSON.parse(t) } catch { last = `HTTP ${r.status}` } }
-          else last = `HTTP ${r.status}`
-        } catch (e) { last = String(e) }
-      }
-      throw new Error(last)
-    }
+    post(path, body) { return leanPost(path, body) }
     async begin() {
       if (!BACKEND || this.gapsOpen) { this.render(); return }
       this.busy = true; this.render()
@@ -3631,7 +3676,7 @@
         if (r.error?.kind === 'statement' && this.gapCount) { this.error = 'the statement: ' + r.error.message; this.goals = null }
         else if (r.error) { this.error = r.error.message; this.goals = null }
         else { this.session = r.session; this.goals = r.state.goals.map(cleanGoal); await this.check(this.lines, true) }
-      } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: String(e) }) }
+      } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
       this.busy = false; this.render()
     }
     // the rules of the game's simp in this level (see SIMP_ITEMS)
@@ -3689,6 +3734,9 @@
     refuse(line) {
       const local = new Set((this.goals ?? []).join('\n').split('\n').flatMap(l => (/^([^⊢:][^:]*?) :/.exec(l.trim())?.[1] ?? '').split(/\s+/)).filter(Boolean))
       if (/sorry|\?|DiscreteMeasure|MeasureTheory|ProbGame\./.test(line)) return tr('{x} is not in your inventory.', { x: line })
+      // (one tactic a line: what stands after `;` or `<|>`, or in a term after `by`, would reach Lean
+      // without being checked against the inventory)
+      if (/\n|(?<!<);(?!>)|<\|>|\bby\b/.test(line)) return tr('One tactic a line, from your inventory: no ";", no "<|>", no "by".')
       const parts = line.split('<;>')
       if (parts.length > 1 && !this.available(INVENTORY.find(i => i.name === '<;>'))) return tr('This tactic is not in your inventory: {x}', { x: '<;>' })
       for (let t of parts) {
@@ -3696,12 +3744,16 @@
         const tac = TACTIC_HEAD().exec(t)?.[1]
         const item = INVENTORY.find(i => i.name === tac)
         if (!item || !this.available(item)) return tr('This tactic is not in your inventory: {x}', { x: t.split(/\s/)[0] || t })
-        // the rules: in brackets, or the term of `have h := rule args`
-        const inside = tac === 'have' ? /:=(.*)$/.exec(t)?.[1]?.trim().split(/\s+/)[0] : tac === 'apply' || tac === 'exact' ? t.slice(5).trim().split(/\s+/)[0] : /\[(.*)\]/.exec(t)?.[1]
+        // (the game's simp: `simp`, `simp [rules]`, each also `at h`; in no other form, as with options,
+        // which would be Lean's own simp)
+        if (tac === 'simp' && !/^simp(\s*\[.*\])?(\s+at\s+[^\[\]()]+)?$/.test(t)) return tr('This tactic is not in your inventory: {x}', { x: t })
+        // the rules: in brackets, or the term of `exact`, `apply` and `have h := rule args`, with its arguments
+        const inside = tac === 'have' ? /:=(.*)$/.exec(t)?.[1]?.trim() : tac === 'apply' || tac === 'exact' ? t.slice(5).trim() : /\[(.*)\]/.exec(t)?.[1]
         if ((tac === 'rw' || tac === 'simp_rw' || tac === 'simp only') && inside === undefined) return tr('This tactic is not in your inventory: {x}', { x: t })
         // each rule: its name is in the inventory (or a hypothesis of the goal, as ih), and so are the
         // names in its arguments
-        for (const arg of (inside ?? '').split(',').map(a => a.replace('←', '').trim()).filter(Boolean)) {
+        const term = tac === 'have' || tac === 'apply' || tac === 'exact'
+        for (const arg of (term ? [inside ?? ''] : (inside ?? '').split(',')).map(a => a.replace('←', '').trim()).filter(Boolean)) {
           const ids = arg.match(/[A-Za-z_][\w.']*/g) ?? []
           for (const [k, id] of ids.entries()) {
             const it = INVENTORY.find(i => i.name === id)
@@ -3769,7 +3821,7 @@
       if (no) { this.error = no; this.failed = line; this.typed = ''; this.render(); return }
       this.busy = true; this.render()
       let ok = false
-      try { ok = await this.check([...this.lines, line]); if (!ok) this.failed = line; this.typed = '' } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: String(e) }) }
+      try { ok = await this.check([...this.lines, line]); if (!ok) this.failed = line; this.typed = '' } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true }); this.reveal()
       // (a tip that comes in between, after a line with this tactic: `:::hint (anchor := "after:cases")`)
       if (ok) this.onLine?.(line)
@@ -3778,14 +3830,15 @@
       if (!this.lines.length && this.fill.length) return this.reopen(this.fill.length - 1)
       if (this.busy || !this.lines.length) return
       this.busy = true; this.render()
-      await this.check(this.lines.slice(0, -1)); this.done = false
+      try { await this.check(this.lines.slice(0, -1)) } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
+      this.done = false
       this.busy = false; this.render()
     }
     // the proof from line k on removed (✕ at the line), and the input empty
     async cut(k) {
       if (this.busy || k < 1 || k > this.lines.length) return
       this.busy = true; this.error = ''; this.failed = null; this.choice = null; this.view = null; this.typed = ''; this.render()
-      try { await this.check(this.lines.slice(0, k - 1)) } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: String(e) }) }
+      try { await this.check(this.lines.slice(0, k - 1)) } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
       this.done = false
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true }); this.reveal()
     }
@@ -3820,7 +3873,7 @@
       if (this.gapCount) return this.reopen(0)
       if (this.busy || !this.lines.length) return
       this.busy = true; this.error = ''; this.typed = ''; this.render()
-      try { await this.check([]) } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: String(e) }) }
+      try { await this.check([]) } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
       this.done = false
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true })
     }
@@ -3960,7 +4013,7 @@
         })
         pop.append(c)
       }
-      const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.addEventListener('click', () => { this.choice = null; this.render() })
+      const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', tr('Close')); x.addEventListener('click', () => { this.choice = null; this.render() })
       pop.append(x)
       return pop
     }
@@ -4123,7 +4176,7 @@
       const goals = el('div', 'pg-goals')
       // (on the stage the other goals come below the input: the line works on the one above it)
       const later = el('div', 'pg-goals pg-goals-later')
-      if (this.done) goals.append(el('div', 'pg-proof-done', 'goals accomplished 🎉' + (this.lemma ? ' ' + tr(this.lemma.includes(',') ? 'Your lemmas {x} are now in your inventory.' : 'Your lemma {x} is now in your inventory.', { x: this.lemma }) : '')))
+      if (this.done) goals.append(el('div', 'pg-proof-done', tr('goals accomplished 🎉') + (this.lemma ? ' ' + tr(this.lemma.includes(',') ? 'Your lemmas {x} are now in your inventory.' : 'Your lemma {x} is now in your inventory.', { x: this.lemma }) : '')))
       // (once proved: a closing text, `::::hint (anchor := "solved")` in the level, as the end of the game)
       if (this.done) for (const h of this.root.querySelectorAll(':scope > .pg-text > .pg-hint[data-at="solved"]')) {
         const end = el('div', 'pg-quiz-why pg-proof-end'); end.append(...[...h.children].map(c => c.cloneNode(true))); goals.append(end)
@@ -4230,7 +4283,7 @@
           if (this.peek === item.name) {
             const pk = el('div', 'pg-chip-peek')
             pk.append(el('code', 'pg-inv-sig', fullOf(item)), el('div', '', textOf(item) ?? ''))
-            const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.addEventListener('click', () => { this.peek = null; this.render() })
+            const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', tr('Close')); x.addEventListener('click', () => { this.peek = null; this.render() })
             pk.append(x)
             group.append(pk)
           }
@@ -4507,6 +4560,19 @@
     ok.focus({ preventScroll: true })
   }
   // a button of the tool bar: a word on large screens, a symbol over a short word on phones
+  // A part of a board from the keyboard: Tab reaches it, Enter or Space taps it, Delete removes it, the
+  // arrows move it. (`fk` names the part: after the board is drawn anew, the same part has the focus.)
+  function keyed(e, fk, label, tap, del = null, move = null) {
+    e.setAttribute('tabindex', '0'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', label); e.setAttribute('data-fk', fk)
+    e.addEventListener('keydown', ev => {
+      if (ev.target !== e || ev.ctrlKey || ev.metaKey || ev.altKey) return
+      const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]
+      const f = ev.key === 'Enter' || ev.key === ' ' ? tap : ev.key === 'Delete' || ev.key === 'Backspace' ? del : arrow && move ? () => move(...arrow) : null
+      if (!f) return
+      ev.preventDefault(); ev.stopPropagation(); f()
+    })
+    return e
+  }
   function barButton(cls, icon, label, short = label) {
     const b = el('button', `pg-button ${cls}`)
     b.type = 'button'; b.title = label
@@ -4520,8 +4586,11 @@
     const scrolled = [level.board, ...level.board.querySelectorAll('.pg-main, .pg-site, .pg-palette')]
       .map(e => [e === level.board ? null : e.classList[0], e.scrollTop, e.scrollLeft])
     const y = window.scrollY
+    // (and the part that has the focus of the keyboard keeps it)
+    const fk = level.board.contains(document.activeElement) ? document.activeElement.getAttribute('data-fk') : null
     const keep = () => {
       for (const [c, t, l] of scrolled) { const e = c ? level.board.querySelector('.' + c) : level.board; if (e) { e.scrollTop = t; e.scrollLeft = l } }
+      if (fk) level.board.querySelector(`[data-fk="${CSS.escape(fk)}"]`)?.focus({ preventScroll: true })
       if (window.scrollY !== y) window.scrollTo(window.scrollX, y)
     }
     if (!STAGE) { level.board.replaceChildren(...parts); keep(); return }
@@ -4574,6 +4643,8 @@
     for (let n = stg.previousSibling; n && n !== h1; n = n.previousSibling) intro.unshift(n)
     const world = el('div', 'pg-world-text'); world.append(...intro); world.hidden = true
     const leanBox = el('div', 'pg-lean-box'), status = el('div', 'pg-status'), bar = el('div', 'pg-toolbar')
+    // (read out when it changes: what the last tap did, and what comes next)
+    status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite')
     stg.append(top, ...roots, leanBox, status, bar, world)
     if (h1) h1.hidden = true
     document.documentElement.classList.add('pg-playing')
@@ -4706,7 +4777,7 @@
     const openPop = () => {
       const l = levels[current]
       const head = el('div', 'pg-pop-head'), close = el('button', 'pg-pop-close', '✕'), list = el('div', 'pg-pop-list')
-      close.type = 'button'; close.addEventListener('click', closePop)
+      close.type = 'button'; close.setAttribute('aria-label', tr('Close')); close.addEventListener('click', closePop)
       head.append(el('span', 'pg-pop-title', tr('Add a gate')), close)
       for (const kind of l.paletteKinds) {
         const b = el('button', 'pg-move pg-gate-item')
@@ -4757,20 +4828,28 @@
 
     const refresh = () => {
       const l = levels[current], v = view()
+      const dotAt = [...dots.children].indexOf(document.activeElement)
       dots.replaceChildren(...levels.map((x, k) => {
         // (half: the board solved, the proof not yet; a level in Lean only has no board, so no half)
-        const d = el('button', 'pg-dot' + (done(x) ? ' pg-dot-done' : x.solved && !(x instanceof LeanOnly) ? ' pg-dot-half' : '') + (k === current ? ' pg-dot-current' : ''))
+        const half = !done(x) && x.solved && !(x instanceof LeanOnly)
+        const d = el('button', 'pg-dot' + (done(x) ? ' pg-dot-done' : half ? ' pg-dot-half' : '') + (k === current ? ' pg-dot-current' : ''))
         d.type = 'button'
         d.title = tr('Level {i} of {n}', { i: k + 1, n: levels.length })
+        d.setAttribute('aria-label', d.title + (done(x) ? `, ${tr('solved')}` : half ? `, ${tr('board solved')}` : ''))
+        if (k === current) d.setAttribute('aria-current', 'step')
         d.addEventListener('click', () => show(k))
         return d
       }))
+      if (dotAt >= 0) dots.children[dotAt]?.focus({ preventScroll: true })
       levels.forEach(x => x.proof?.update())
       levelTitle.textContent = levelName(current)
-      status.textContent = (v === 'proof' ? l.proof.status() : l.status?.()) ?? ''
       // (the part shown solved: the status line and the frame of the level green)
       // (what is on the screen now: after Start over no longer, though the level stays solved, ✓)
       const shownDone = v === 'proof' ? !!l.proof?.done : !!(l.done ?? l.checked?.ok)
+      // (a board solved, its proof in Lean still to do: the status says so; a circuit does itself)
+      let st = (v === 'proof' ? l.proof.status() : l.status?.()) ?? ''
+      if (toLean() && shownDone && !(l instanceof Circuit)) st = `${st} ${tr('Now prove it in Lean.')}`.trim()
+      if (status.textContent !== st) status.textContent = st
       status.classList.toggle('pg-status-done', shownDone)
       for (const x of levels) x.root.classList.toggle('pg-level-done', x === l && shownDone)
       undo.disabled = v === 'proof' ? !l.proof.canUndo : !l.canUndo
@@ -4793,7 +4872,13 @@
       tabLean.title = l.solved ? '' : tr('Solve the board first.')
       const last = current === levels.length - 1, lean2 = toLean()
       next.disabled = last && !nextWorld && !lean2
-      for (const e of next.querySelectorAll('.pg-lbl')) e.textContent = tr(last && !lean2 ? 'Next world ›' : 'Next ›')
+      // (Next names where it goes: to the proof of the board just solved, else on; and it is green only
+      // when this level, or its board, is solved: before, it is a button like the others)
+      const nextLabel = tr(lean2 ? 'To the proof ›' : last ? 'Next world ›' : 'Next ›')
+      for (const e of next.querySelectorAll('.pg-lbl')) e.textContent = nextLabel
+      for (const e of next.querySelectorAll('.pg-short')) e.textContent = tr(lean2 ? 'Proof' : 'Next')
+      next.title = nextLabel
+      next.classList.toggle('pg-next-ready', (lean2 || done(l)) && !next.disabled)
       next.classList.toggle('pg-glow', (lean2 || done(l)) && !next.disabled)
       const n = levels.filter(done).length
       if (n !== doneBefore) { doneBefore = n; worldMap() }
@@ -4805,6 +4890,7 @@
       roots.forEach((r, i) => { r.hidden = i !== current; r.classList.remove('pg-view-proof') })
       history.replaceState(null, '', `${location.pathname}${location.search}#level-${current + 1}`)
       try { localStorage.setItem(`pg:last:${siteRoot()}`, JSON.stringify({ href: `${location.pathname}#level-${current + 1}`, title: `${worldTitle.textContent} · ${levelName(current) || current + 1}` })) } catch {}
+      levels[current].onShow?.()
       levels[current].render()
       if (levels[current] instanceof LeanOnly) { showBoardTip(current); setView('proof'); return }
       refresh()
@@ -4845,6 +4931,14 @@
   // its levels done (board solved, and proof proved where there is one), and lines along the way.
   // How many levels a world has, and which have a proof, is kept when its page is shown, and
   // fetched from its page once otherwise.
+  Object.assign(DE, {
+    'goals accomplished 🎉': 'Ziele erreicht 🎉', 'Board solved: now prove it in Lean.': 'Spielfeld gelöst: jetzt in Lean beweisen.',
+    'Now prove it in Lean.': 'Jetzt in Lean beweisen.', 'To the proof ›': 'Zum Beweis ›', 'Proof': 'Beweis',
+    'solved': 'gelöst', 'board solved': 'Spielfeld gelöst', 'no answer in time': 'keine Antwort in der Zeit',
+    'One tactic a line, from your inventory: no ";", no "<|>", no "by".': 'Eine Taktik pro Zeile, aus deinem Inventar: kein „;“, kein „<|>“, kein „by“.',
+    'Wire from {x} to {y}': 'Leitung von {x} nach {y}', 'Output of {x}': 'Ausgang von {x}', 'Input {i} of {x}': 'Eingang {i} von {x}',
+    'Field {t} of {x}': 'Feld {t} von {x}', 'Field {t}: {c}': 'Feld {t}: {c}', 'Row {k} on the board': 'Zeile {k} auf dem Spielfeld',
+  })
   Object.assign(DE, { 'Start the game over': 'Spiel neu beginnen', 'Yes, delete': 'Ja, löschen', No: 'Nein',
     'Delete all progress in this browser?': 'Allen Fortschritt in diesem Browser löschen?', Worlds: 'Welten', 'Lexicon': 'Lexikon', '📖 Lexicon': '📖 Lexikon', '▶ Start': '▶ Start', '▶ Continue': '▶ Weiterspielen',
     'Continue: {w}': 'Weiter: {w}' })
