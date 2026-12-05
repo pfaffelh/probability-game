@@ -838,3 +838,12 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 
 /* the circle around a port that a finger hits, not seen */
 .pg-cport.pg-cport-hit, .pg-cport.pg-cport-hit[data-kind="out"] { fill: transparent; stroke: none; animation: none; }
+
+/* the sliders for p and q: side by side; on a phone one above the other, small */
+.pg-sliders { display: flex; align-items: center; gap: 0.6rem; flex: 0 1 auto; min-width: 0; }
+.pg-sliders:not(:has(.pg-bar-slider:not([hidden]))) { display: none; }
+@media (max-width: 760px) {
+  .pg-sliders { flex-direction: column; align-items: stretch; gap: 0; }
+  .pg-sliders .pg-bar-slider { font-size: 0.7rem; line-height: 1.1; }
+  .pg-sliders:has(.pg-bar-slider + .pg-bar-slider:not([hidden])) .pg-bar-slider input { height: 16px; }
+}

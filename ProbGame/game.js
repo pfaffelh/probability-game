@@ -1254,7 +1254,7 @@
     
     
     
-    'the picture for p =': 'das Bild für p =', '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)',
+    'the picture for p =': 'das Bild für p =', '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)', '(only an example; the masses hold for every q)': '(nur ein Beispiel; die Massen gelten für jedes q)',
   }
   // a screen large enough for the stage's two columns (as in game.css)
   const WIDE = window.matchMedia('(min-width: 761px) and (min-height: 501px)')
@@ -1366,32 +1366,56 @@
   }
   const neg = q => new Q(-q.n, q.d)
 
-  // A mass: a polynomial in p with exact fractions as coefficients (c[i] at p^i), the same for every
-  // p; two masses are equal for every p exactly when their coefficients are.
+  // A mass: a polynomial in p (and q, for a second Bernoulli trial Ber q) with exact fractions as
+  // coefficients, the same for every p and q; two masses are equal for every p and q exactly when
+  // their coefficients are. Its terms: 'i,j' for p^i q^j; from an array, the coefficients of 1, p, p², …
   class Poly {
     constructor(c) {
-      c = c.slice(); while (c.length && c[c.length - 1].zero) c.pop()
-      this.c = c
+      this.t = new Map()
+      if (c instanceof Map) { for (const [k, v] of c) if (!v.zero) this.t.set(k, v) }
+      else c.forEach((v, i) => { if (!v.zero) this.t.set(`${i},0`, v) })
     }
-    coef(i) { return this.c[i] ?? new Q(0) }
-    add(o) { return new Poly(Array.from({ length: Math.max(this.c.length, o.c.length) }, (_, i) => this.coef(i).add(o.coef(i)))) }
-    neg() { return new Poly(this.c.map(neg)) }
+    get hasQ() { return [...this.t.keys()].some(k => !k.endsWith(',0')) }
+    // (the coefficients in p, for a mass without q)
+    get c() {
+      const n = Math.max(-1, ...[...this.t.keys()].map(k => Number(k.split(',')[0])))
+      return Array.from({ length: n + 1 }, (_, i) => this.t.get(`${i},0`) ?? new Q(0))
+    }
+    coef(i) { return this.t.get(`${i},0`) ?? new Q(0) }
+    plain() { return new Poly(this.t) }
+    add(o) { const m = new Map(this.t); for (const [k, v] of o.t) m.set(k, (m.get(k) ?? new Q(0)).add(v)); return new Poly(m) }
+    neg() { return new Poly(new Map([...this.t].map(([k, v]) => [k, neg(v)]))) }
     sub(o) { return this.add(o.neg()) }
     mul(o) {
-      const r = Array.from({ length: Math.max(0, this.c.length + o.c.length - 1) }, () => new Q(0))
-      this.c.forEach((a, i) => o.c.forEach((b, j) => { r[i + j] = r[i + j].add(new Q(a.n * b.n, a.d * b.d)) }))
-      return new Poly(r)
+      const m = new Map()
+      for (const [a, x] of this.t) for (const [b, y] of o.t) {
+        const [i, j] = a.split(',').map(Number), [k, l] = b.split(',').map(Number), key = `${i + k},${j + l}`
+        m.set(key, (m.get(key) ?? new Q(0)).add(new Q(x.n * y.n, x.d * y.d)))
+      }
+      return new Poly(m)
     }
     eq(o) { return this.sub(o).zero }
-    get zero() { return this.c.length === 0 }
-    value(p) { return this.c.reduce((s, q, i) => s + q.value * p ** i, 0) }
+    get zero() { return this.t.size === 0 }
+    value(p, q = QV) { let s = 0; for (const [k, v] of this.t) { const [i, j] = k.split(',').map(Number); s += v.value * p ** i * q ** j } return s }
     toString() { return this.text ?? showPoly(this) }
   }
   const SUP = n => (n === 1 ? '' : String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]))
   const showQ = q => String(q).replace('-', '−')
   // c·p^i·(1 − p)^j, when the mass is of this form (as in the binomial masses); else as a sum
+  function showPolyPQ(m) {
+    const mono = (k, q) => {
+      const [i, j] = k.split(',').map(Number), a = new Q(Math.abs(q.n), q.d), vars = `${i ? 'p' + SUP(i) : ''}${j ? 'q' + SUP(j) : ''}`
+      return vars ? `${a.n === a.d ? '' : a.d === 1 ? String(a) : a + '·'}${vars}` : String(a)
+    }
+    const terms = t => [...t].sort(([a], [b]) => { const [i, j] = a.split(',').map(Number), [k, l] = b.split(',').map(Number); return (i + j) - (k + l) || k - i })
+    const sum = t => terms(t).reduce((out, [k, q]) => out ? `${out} ${q.n < 0 ? '−' : '+'} ${mono(k, q)}` : (q.n < 0 ? '−' : '') + mono(k, q), '')
+    const r = ONE.sub(m)
+    if (m.t.size > 1 && r.t.size === 1) return `1 − ${sum(r.t)}`
+    return sum(m.t)
+  }
   function showPoly(m) {
     if (m.zero) return '0'
+    if (m.hasQ) return showPolyPQ(m)
     if (m.c.length === 1) return showQ(m.c[0])
     let i = 0; while (m.c[i].zero) i++
     let r = new Poly(m.c.slice(i)), j = 0
@@ -1419,11 +1443,11 @@
   function parsePoly(str) {
     const r = parsePoly1(str)
     r.text = str.replace(/\s/g, '').replace(/\^(\d+)/g, (_, n) => SUP(Number(n))).replace(/\*/g, '·')
-      .replace(/(?<=[\dp)²³⁴⁵⁶⁷⁸⁹])-/g, ' − ').replace(/\+/g, ' + ').replace(/-/g, '−')
+      .replace(/(?<=[\dpq)²³⁴⁵⁶⁷⁸⁹])-/g, ' − ').replace(/\+/g, ' + ').replace(/-/g, '−')
     return r
   }
   function parsePoly1(str) {
-    const t = str.replace(/\s/g, '').match(/\d+|[p+\-*/^()]/g) ?? []
+    const t = str.replace(/\s/g, '').match(/\d+|[pq+\-*/^()]/g) ?? []
     let i = 0
     const peek = () => t[i], take = () => t[i++]
     const expr = () => {
@@ -1436,7 +1460,7 @@
       for (;;) {
         if (peek() === '*') { take(); r = r.mul(factor()) }
         else if (peek() === '/') { take(); const d = factor(); r = r.mul(new Poly([new Q(d.c[0].d, d.c[0].n)])) }
-        else if (peek() !== undefined && /^(\d+|p|\()$/.test(peek())) r = r.mul(factor())
+        else if (peek() !== undefined && /^(\d+|p|q|\()$/.test(peek())) r = r.mul(factor())
         else return r
       }
     }
@@ -1445,6 +1469,7 @@
       let b
       const x = take()
       if (x === 'p') b = new Poly([new Q(0), new Q(1)])
+      else if (x === 'q') b = new Poly(new Map([['0,1', new Q(1)]]))
       else if (x === '(') { b = expr(); take() }
       else b = new Poly([new Q(Number(x))])
       if (peek() === '^') { take(); const n = Number(take()); let r = ONE; for (let k = 0; k < n; k++) r = r.mul(b); b = r }
@@ -1457,6 +1482,9 @@
   // the example p of the picture
   let P = 0.3
   try { P = Number(localStorage.getItem('pg:p') ?? 0.3) || 0.3 } catch {}
+  // (and the example q, for a board with a trial Ber q)
+  let QV = 0.6
+  try { QV = Number(localStorage.getItem('pg:q') ?? 0.6) || 0.6 } catch {}
 
   // ---------------------------------------------------------------- distributions
 
@@ -1627,7 +1655,7 @@
   // the distributions a field of a waiting coin can take, and their picture: a small histogram (false,
   // true, for the p of the picture) and the name
   const DISTS = ['p', '1-p', '1', '0']
-  const distName = c => c === 'p' ? 'Ber p' : c === '1-p' ? 'Ber (σ p)' : c === '0' ? 'dirac false' : c === '1' ? 'dirac true' : `Ber (${c})`
+  const distName = c => c === 'p' ? 'Ber p' : c === '1-p' ? 'Ber (σ p)' : c === 'q' ? 'Ber q' : c === '1-q' ? 'Ber (σ q)' : c === '0' ? 'dirac false' : c === '1' ? 'dirac true' : `Ber (${c})`
   function distGlyph(c, x0, y0, w, h) {
     const g = svg('g', { class: 'pg-dglyph' })
     if (c === null || c === undefined) { g.append(svg('text', { class: 'pg-cfield pg-cfield-empty', x: x0 + w / 2, y: y0 + h / 2 + 4, 'text-anchor': 'middle' }, '?')); return g }
@@ -2578,7 +2606,7 @@
         if (!d) return tr('An input of a gate is still open.')
         if (d.space !== t.space) return tr('The distribution lives on {a}, the target on {b}.', { a: spaceName(d.space), b: spaceName(t.space) })
         const k = axis(t.space, [...d.mass.keys(), ...t.mass.keys()]).find(k => !(d.mass.get(k) ?? ZERO).eq(t.mass.get(k) ?? ZERO)) ?? 'true'
-        return tr('At {k}: P = {m}, the target has {t}.', { k, m: String(new Poly((d.mass.get(k) ?? ZERO).c)), t: String(t.mass.get(k) ?? ZERO) })
+        return tr('At {k}: P = {m}, the target has {t}.', { k, m: String((d.mass.get(k) ?? ZERO).plain()), t: String(t.mass.get(k) ?? ZERO) })
       }
       const k = outs.filter((o, r) => this.rowOk(r, outs)).length
       return tr('{k} of {n} rows are right.', { k, n: outs.length })
@@ -2839,7 +2867,7 @@
         og.append(svg('line', { class: 'pg-chist-axis', x1: x0 + 80, y1: base, x2: x0 + b.w - 8, y2: base }))
         const val = m => { try { const v = m?.value(P); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : null } catch { return null } }
         b.keys.forEach((k, j) => {
-          const tv = val(new Poly((t.mass.get(k) ?? ZERO).c)), dmk = d && d.space === t.space ? (d.mass.get(k) ?? ZERO) : null, dv = dmk ? val(new Poly(dmk.c)) : null
+          const tv = val((t.mass.get(k) ?? ZERO).plain()), dmk = d && d.space === t.space ? (d.mass.get(k) ?? ZERO) : null, dv = dmk ? val(dmk.plain()) : null
           if (dv !== null) og.append(svg('rect', { class: 'pg-chist-out' + (k === 'true' || k === 'false' ? ' pg-chist-' + k : ''), x: cx(j) - bw / 2, y: base - dv * hh, width: bw, height: dv * hh }))
           if (tv !== null) og.append(svg('rect', { class: 'pg-chist-target', x: cx(j) - bw / 2, y: base - tv * hh, width: bw, height: tv * hh }))
         })
@@ -2857,7 +2885,7 @@
           text(cx(j), y(0), String(k), 'pg-tmass')
           textM(cx(j), y(1), String(tm), 'pg-tmass pg-tmass-target')
           const dm = d && d.space === t.space ? (d.mass.get(k) ?? ZERO) : null
-          textM(cx(j), y(2), dm ? String(new Poly(dm.c)) : '·', 'pg-tmass ' + (dm ? (dm.eq(tm) ? 'pg-tmass-ok' : 'pg-tmass-bad') : ''))
+          textM(cx(j), y(2), dm ? String(dm.plain()) : '·', 'pg-tmass ' + (dm ? (dm.eq(tm) ? 'pg-tmass-ok' : 'pg-tmass-bad') : ''))
         })
         if (shown && vals.out !== null && vals.out !== undefined) { const j = b.keys.indexOf(String(vals.out)); if (j >= 0) og.insertBefore(svg('rect', { class: 'pg-gused-col', x: cx(j) - cw / 2, y: b.top + 6, width: cw, height: b.h - 12, rx: 7 }), og.children[1]) }
       } else {
@@ -2937,7 +2965,7 @@
           // (for each point of the output: the masses of its rows, added up)
           for (const k of axis(d.space, [...d.mass.keys()]).filter(k => d.space === 'bool' ? k === 'true' : true)) {
             const terms = this.rows.filter((r, j) => String(outs[j]) === k).map(r => String(this.mass(r)))
-            sideB.append(el('div', 'pg-truth-sum', `P(${tr('Output')} = ${k}) = ${terms.length ? terms.join(' + ') : '0'}${terms.length > 1 ? ' = ' + new Poly((d.mass.get(k) ?? ZERO).c) : ''}`))
+            sideB.append(el('div', 'pg-truth-sum', `P(${tr('Output')} = ${k}) = ${terms.length ? terms.join(' + ') : '0'}${terms.length > 1 ? ' = ' + (d.mass.get(k) ?? ZERO).plain() : ''}`))
           }
           sideB.append(targetChart([{ dist: d }], tr('Output'), 'pg-out-svg'))
         }
@@ -2986,7 +3014,7 @@
         box.append(el('div', 'pg-solved-head', tr('goals accomplished 🎉')))
         {
           box.append(el('div', 'pg-solved-lean-head', tr(this.random ? 'In Lean, for every p:' : 'In Lean:')))
-          box.append(el('pre', 'pg-lean', this.random ? `${this.leanState()}\n  -- ${tr('Ber: true with probability')} ${new Poly(this.target.mass.get('true')?.c ?? [])}` : `${this.proof?.lemma ? theoremHead(this.proof.lemma) : 'example'} ${this.shape ? this.root.dataset.proof.replace(/⟦[^⟧]*⟧/g, '▢') : this.statement()}`))
+          box.append(el('pre', 'pg-lean', this.random ? `${this.leanState()}\n  -- ${tr('Ber: true with probability')} ${(this.target.mass.get('true') ?? ZERO).plain()}` : `${this.proof?.lemma ? theoremHead(this.proof.lemma) : 'example'} ${this.shape ? this.root.dataset.proof.replace(/⟦[^⟧]*⟧/g, '▢') : this.statement()}`))
         }
         const next = el('button', 'pg-next', tr('Next ›'))
         next.type = 'button'
@@ -5116,7 +5144,17 @@
     })
     pBox.title = tr('(only an example; the masses hold for every p)')
     pBox.append(pVal, pIn)
-    bar.append(undo, restart, pBox, add, tips, next)
+    const qBox = el('label', 'pg-slider pg-bar-slider'), qIn = el('input'), qVal = el('span', 'pg-slider-val')
+    qIn.type = 'range'; qIn.min = '0.05'; qIn.max = '0.95'; qIn.step = '0.05'
+    qIn.addEventListener('input', () => {
+      QV = Number(qIn.value); try { localStorage.setItem('pg:q', qIn.value) } catch {}
+      levels[current].render(); refresh()
+    })
+    qBox.title = tr('(only an example; the masses hold for every q)')
+    qBox.append(qVal, qIn)
+    // (the sliders together: on a phone one above the other, so that the buttons keep their room)
+    const sliders = el('div', 'pg-sliders'); sliders.append(pBox, qBox)
+    bar.append(undo, restart, sliders, add, tips, next)
     bar.before(pop)
 
     const refresh = () => {
@@ -5154,6 +5192,8 @@
       add.hidden = !(l instanceof Circuit) || v === 'proof'
       pBox.hidden = !(l instanceof Circuit && l.random) || v === 'proof'
       pIn.value = String(P); pVal.textContent = `p = ${P.toFixed(2)}`
+      qBox.hidden = pBox.hidden || !l.coins?.some(c => /q/.test(c))
+      qIn.value = String(QV); qVal.textContent = `q = ${QV.toFixed(2)}`
       if (add.hidden || pop.dataset.level !== String(current)) { closePop(); pop.dataset.level = String(current) }
       lean.setAttribute('aria-pressed', String(leanOpen))
       leanBox.hidden = true

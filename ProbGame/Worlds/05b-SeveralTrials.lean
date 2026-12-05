@@ -255,7 +255,7 @@ simp
 
 ::::
 
-::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber ⟦p * q ‖ p * q, σ p * σ q, p * σ q, σ (p * q)⟧") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, Bool.true_and, Bool.false_and, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, mass_mul, eq_Ber, one_mul, zero_add, apply, push_cast, rw, simp, simp_rw")
+::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p q") (target := "bool true:pq false:1-pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber ⟦p * q ‖ p * q, σ p * σ q, p * σ q, σ (p * q)⟧") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, Bool.true_and, Bool.false_and, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, mass_mul, eq_Ber, one_mul, zero_add, apply, push_cast, rw, simp, simp_rw")
 :::hint (anchor := "none")
 :::
 
@@ -270,7 +270,7 @@ simp
 :::proofen
 Your circuit, read from top to bottom, is a `do_rand` block: `let x ← Ber p` draws from `Ber p`
 and calls the result `x`, and `dirac` at the end is the result. Each `←` is a new draw, independent of
-the others. Prove it for `Ber p` and `Ber q` (on the board both were `p`): both `true` with probability
+the others. Both `true` with probability
 $`p \cdot q`. It becomes your lemma `Ber_and`, independence itself.
 
 Compare the masses at `true`; every draw splits into its two ways (`bind_true`). The rule
@@ -280,8 +280,7 @@ Compare the masses at `true`; every draw splits into its two ways (`bind_true`).
 :::proofde
 Dein Schaltplan, von oben nach unten gelesen, ist ein `do_rand`-Block: `let x ← Ber p` zieht aus
 `Ber p` und nennt das Ergebnis `x`, und `dirac` am Ende ist das Ergebnis. Jedes `←` ist eine neue
-Ziehung, unabhängig von den anderen. Beweise es für `Ber p` und `Ber q` (auf dem Spielfeld waren
-beide `p`): beide `true` mit Wahrscheinlichkeit $`p \cdot q`. Es wird dein Lemma `Ber_and`, die
+Ziehung, unabhängig von den anderen. Beide `true` mit Wahrscheinlichkeit $`p \cdot q`. Es wird dein Lemma `Ber_and`, die
 Unabhängigkeit selbst.
 
 Vergleiche die Massen bei `true`; jeder Zug teilt sich in seine zwei Wege (`bind_true`). Die Regel
