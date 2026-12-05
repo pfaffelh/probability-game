@@ -239,6 +239,9 @@ simp
 ::::
 
 ::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, mass_mul, eq_Ber, apply, rw, simp, push_cast")
+:::hint (anchor := "none")
+:::
+
 :::en
 *Both `true`.* Two trials, and `true` only when both give `true`.
 :::
