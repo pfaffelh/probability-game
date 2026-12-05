@@ -14,6 +14,7 @@ POST /step  {"session", "state": 0, "tactic": "rw [h]"}  → {"state": …} or {
 POST /simp  {"context", "open": "DiscreteMeasure", "vars": "(p : unitInterval)", "rules": "coin_not', …", "expr": "(coin p).map not"}
                                                          → {"result": "coin (σ p)"}: the normal form of `expr`
                                                            by `#simp only [rules]`
+POST /event {"id", "ev", "world", "level", …}             → 204: what a player did (game.js, track), appended to EVENTS
 POST /check {"session", "proof": "rw [h]\nrfl"}         → the proof state as lean4game's Game.getProofState
                                                            gives it (steps, diagnostics, completed)
                                                            with "hovers": true, the last step also has "hovers": its goals
@@ -34,6 +35,8 @@ Settings (environment):
              with IO) can neither reach out nor read the home directory
   ALLOWED    a file with a SHA-256 of an accepted context per line (`sha256sum Lean/*.lean`);
              without it, any context
+  EVENTS     a file to which POST /event appends what players do (one JSON object a line, with the
+             time; no address), for server/stats.py; without it, events are dropped
   WARM       a folder of contexts (*.lean): each process elaborates them after its start, in the
              background, so that the first player of a context does not wait for it (some seconds)
 
@@ -58,6 +61,34 @@ QUEUE = 8          # requests waiting for one process; beyond that the server is
 WAIT = 30          # seconds a request waits for its process; beyond that the server is busy, too
 BUDGET = 2 * TIMEOUT  # seconds for one request with all its lines; then it ends (asked again, it goes on)
 BODY = 64 * 1024   # the largest request
+EVENTS = Path(os.path.expanduser(os.environ['EVENTS'])) if os.environ.get('EVENTS') else None
+events_lock = threading.Lock()
+# the fields of an event, and what each may be
+EVENT_FIELDS = {
+    'id': lambda v: isinstance(v, str) and re.fullmatch(r'[0-9a-f]{16,32}', v),
+    'ev': lambda v: v in ('open', 'time', 'board', 'solved', 'line', 'wrong', 'tips'),
+    'world': lambda v: isinstance(v, str) and re.fullmatch(r'[\w-]{1,60}', v),
+    'level': lambda v: isinstance(v, int) and 0 <= v <= 200,
+    'lang': lambda v: v in ('en', 'de'),
+    'secs': lambda v: isinstance(v, int) and 0 <= v <= 86400,
+    'done': lambda v: isinstance(v, bool), 'ok': lambda v: isinstance(v, bool),
+    'view': lambda v: v in ('board', 'proof'),
+    'tac': lambda v: isinstance(v, str) and len(v) <= 120, 'msg': lambda v: isinstance(v, str) and len(v) <= 200,
+}
+
+
+def event(raw):
+    """Appends one event of a player to EVENTS: only the known fields, each as it may be."""
+    if not EVENTS:
+        return
+    req = json.loads(raw)
+    if not isinstance(req, dict) or not all(k in req for k in ('id', 'ev', 'world', 'level')):
+        return
+    ev = {'t': int(time.time())} | {k: v for k, v in req.items() if k in EVENT_FIELDS and EVENT_FIELDS[k](v)}
+    if not all(k in ev for k in ('id', 'ev', 'world', 'level')):
+        return
+    with events_lock, EVENTS.open('a') as f:
+        f.write(json.dumps(ev, ensure_ascii=False) + '\n')
 IDLE = 3 * 3600    # a session not used for this long is forgotten
 
 
@@ -392,7 +423,16 @@ class Handler(BaseHTTPRequestHandler):
             n = int(self.headers.get('Content-Length', 0))
             if n > BODY:
                 return self.answer({'error': {'kind': 'size', 'message': 'the request is too large'}}, 413)
-            req = json.loads(self.rfile.read(n) or b'{}')
+            raw = self.rfile.read(n) or b'{}'
+            if self.path == '/event':
+                # (quietly: no line in the log, no answer but 204; a broken event is dropped)
+                with contextlib.suppress(Exception):
+                    event(raw)
+                self.send_response(204)
+                self.cors()
+                self.end_headers()
+                return
+            req = json.loads(raw)
             self.what = f"{self.path} {req.get('statement', '')[:50] or req.get('expr', '')[:70] or (req.get('tactic') or (req.get('proof') or '').strip().replace(chr(10), '; '))[:60]}"
 
             if self.path == '/start':

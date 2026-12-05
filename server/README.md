@@ -36,6 +36,14 @@ After that, `~/lean/probability-game/server/deploy.sh` brings the server to the 
 `main`, served at `/main/` (`/show/` and `/monad/`, editions until 2026-12-02, lead there).
 `journalctl --user -u probgame-bridge -f` shows what Lean is asked (a line per request).
 
+## What players do
+
+The game sends events (a level opened, solved, the time played at it, lines Lean does not take, taps
+on Tips) with a random id of the browser, no address; the bridge appends them to `~/lean/events.jsonl`
+(`EVENTS` in the service). Not from browsers driven by a program (the tests). Per level:
+
+    python3 ~/lean/probability-game/server/stats.py ~/lean/events.jsonl [--since 2026-12-06] [--world Bernoulli] [--errors 3]
+
 ## The sandbox
 
 Each REPL runs in `bwrap --unshare-all`: no network, its own processes, and a file system that is

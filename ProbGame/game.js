@@ -1568,6 +1568,30 @@
   // (`final`: the line is sent, an abbreviation at its end counts too; else only one followed by a space, bracket or comma)
   const unabbrev = (text, final) => text.replace(final ? /\\([A-Za-z_0-9<>=-]+)(?=[\s\[\](),]|$)/g : /\\([A-Za-z_0-9<>=-]+)(?=[\s\[\](),])/g, (m, k) => ABBREV[k] ?? m)
 
+  // What players do, for the statistics of the game (server/stats.py): which level they open, how long
+  // they play it, what they solve, which lines Lean does not take, when they ask for tips. No name and
+  // no address: a random id of this browser (`pg:id`), sent with each event to the bridge (POST
+  // /event), which writes it to a file. Not from a browser driven by a program (the tests).
+  const PLAYER = (() => {
+    if (navigator.webdriver) return null
+    try {
+      let id = localStorage.getItem('pg:id')
+      if (!/^[0-9a-f]{16,32}$/.test(id ?? '')) {
+        id = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('')
+        localStorage.setItem('pg:id', id)
+      }
+      return id
+    } catch { return null }
+  })()
+  function track(ev, root, more = {}) {
+    if (!PLAYER || !BACKEND) return
+    const level = [...document.querySelectorAll('.pg-level')].indexOf(root) + 1
+    const world = /([^/]+)\/?$/.exec(location.pathname)?.[1] ?? ''
+    const body = JSON.stringify({ id: PLAYER, ev, world, level, lang: LANG, ...more })
+    // (as text: no question of CORS before it; sent also when the page is closed)
+    try { navigator.sendBeacon(BACKEND.replace(/\/$/, '') + '/event', new Blob([body], { type: 'text/plain' })) } catch {}
+  }
+
   // Lean on the server: the answer of the bridge (an error of Lean too), or an exception when it cannot
   // be reached. Lean restarts now and then, e.g. when the game is deployed: for some seconds the answer
   // is no JSON, or none, or the server is busy; then ask again, for about 20 seconds. A request the
@@ -1681,7 +1705,7 @@
         this.msg = tr('Right: this is what Lean says.')
         try { localStorage.setItem(this.key, '1') } catch {}
         this.render(); this.onSolved?.()
-      } else { this.msg = tr('Not quite: at least one choice is wrong.'); this.wrong = true; this.render() }
+      } else { this.msg = tr('Not quite: at least one choice is wrong.'); this.wrong = true; this.render(); track('wrong', this.root) }
     }
     render() {
       const box = el('div', 'pg-quiz-box'), list = el('div', 'pg-quiz-list')
@@ -1784,6 +1808,7 @@
           this.render(); this.onRendered?.(); this.onSolved?.(); return
         }
         this.wrong = true
+        track('wrong', this.root)
       }
       this.render()
     }
@@ -3673,7 +3698,10 @@
       try {
         const r = await this.post('/start', { context: this.context, statement: leanStatement(this.statement) })
         // (a gap filled with something of a wrong type: Lean cannot even read the statement)
-        if (r.error?.kind === 'statement' && this.gapCount) { this.error = 'the statement: ' + r.error.message; this.goals = null }
+        if (r.error?.kind === 'statement' && this.gapCount) {
+          this.error = 'the statement: ' + r.error.message; this.goals = null
+          track('line', this.levelRoot, { tac: `gaps: ${this.fill.join(' | ')}`.slice(0, 120), ok: false, msg: r.error.message.slice(0, 200) })
+        }
         else if (r.error) { this.error = r.error.message; this.goals = null }
         else { this.session = r.session; this.goals = r.state.goals.map(cleanGoal); await this.check(this.lines, true) }
       } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
@@ -3818,10 +3846,12 @@
       const no = this.refuse(line)
       // (a line that is refused, or that Lean does not take, leaves the input: it is shown with the error)
       this.failed = null
-      if (no) { this.error = no; this.failed = line; this.typed = ''; this.render(); return }
+      if (no) { this.error = no; this.failed = line; this.typed = ''; this.render(); track('line', this.levelRoot, { tac: line.slice(0, 120), ok: false, msg: no.slice(0, 200) }); return }
       this.busy = true; this.render()
       let ok = false
-      try { ok = await this.check([...this.lines, line]); if (!ok) this.failed = line; this.typed = '' } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
+      let reached = true
+      try { ok = await this.check([...this.lines, line]); if (!ok) this.failed = line; this.typed = '' } catch (e) { reached = false; this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
+      if (reached) track('line', this.levelRoot, { tac: line.slice(0, 120), ok, ...(ok ? {} : { msg: String(this.error).slice(0, 200) }) })
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true }); this.reveal()
       // (a tip that comes in between, after a line with this tactic: `:::hint (anchor := "after:cases")`)
       if (ok) this.onLine?.(line)
@@ -4802,7 +4832,7 @@
     // come by themselves); greyed out in a level without any)
     const sameTips = k => [...(view() !== 'proof' || levels[k] instanceof LeanOnly ? introSteps(k) : []), ...(view() !== 'proof' ? boardTip(k, k === 0, true)
       : [...(levels[k] instanceof LeanOnly ? [...(pointing(k) ? [] : boardTip(k, k === 0, true)), ...proofTip(k, true)] : proofTip(k, true)), ...afterTipsNow(k)])].filter(s => s.nodes.length)
-    tips.addEventListener('click', () => { const t = sameTips(current); if (t.length) tipBox(tr('Tips'), t) })
+    tips.addEventListener('click', () => { const t = sameTips(current); if (t.length) { tipBox(tr('Tips'), t); track('tips', roots[current], { view: view() }) } })
     tabBoard.addEventListener('click', () => setView('board'))
     tabLean.addEventListener('click', () => { if (levels[current].solved) setView('proof') })
     // Next: from the board to the Lean proof of the same level, from there to the next level
@@ -4882,11 +4912,35 @@
       next.classList.toggle('pg-glow', (lean2 || done(l)) && !next.disabled)
       const n = levels.filter(done).length
       if (n !== doneBefore) { doneBefore = n; worldMap() }
+      progress()
     }
     let doneBefore = -1
+    // (for the statistics: the time played at a level, counted while one taps or types, with pauses of
+    // at most two minutes; sent when one leaves the level or the page; board and proof when first solved)
+    let since = Date.now(), active = 0, playing = null
+    const solvedNow = levels.map(l => [!!l.solved, done(l)])
+    const tick = () => { const t = Date.now(); active += Math.min(t - since, 120000); since = t }
+    const spent = () => {
+      if (playing === null) return
+      tick()
+      if (active >= 1000) track('time', roots[playing], { secs: Math.round(active / 1000) })
+      active = 0
+    }
+    for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, tick, true)
+    document.addEventListener('visibilitychange', () => { if (document.hidden) spent(); else since = Date.now() })
+    window.addEventListener('pagehide', spent)
+    const progress = () => levels.forEach((l, k) => {
+      const [b, d] = solvedNow[k]
+      if (l.solved && !b && !(l instanceof LeanOnly)) track('board', roots[k])
+      if (done(l) && !d) track('solved', roots[k])
+      solvedNow[k] = [!!l.solved, done(l)]
+    })
     levels.forEach(l => { l.onRendered = () => { if (l === levels[current]) refresh() } })
     const show = k => {
+      spent()
       current = Math.max(0, Math.min(levels.length - 1, k))
+      playing = current; since = Date.now(); active = 0
+      track('open', roots[current], { done: done(levels[current]) })
       roots.forEach((r, i) => { r.hidden = i !== current; r.classList.remove('pg-view-proof') })
       history.replaceState(null, '', `${location.pathname}${location.search}#level-${current + 1}`)
       try { localStorage.setItem(`pg:last:${siteRoot()}`, JSON.stringify({ href: `${location.pathname}#level-${current + 1}`, title: `${worldTitle.textContent} · ${levelName(current) || current + 1}` })) } catch {}
