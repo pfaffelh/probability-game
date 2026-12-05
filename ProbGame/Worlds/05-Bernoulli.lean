@@ -180,14 +180,14 @@ rw [h, Ber_true]
 :::
 ::::
 
-:::::leanonly (proof := ": Ber 1 = ⟦dirac true ‖ dirac true, dirac false⟧") (lemma := "Ber_one") (uses := "bool_ext, Ber_true, dirac_true, Bool.cond_true, mass_one, Ber_false, Ber_total, Bool.cond_false, apply, rw")
+:::::leanonly (proof := ": Ber 1 = ⟦dirac true ‖ dirac true, dirac false⟧") (lemma := "Ber_one") (uses := "bool_ext, Ber_true, dirac_true, Bool.cond_true, mass_one, Ber_false, Ber_total, Bool.cond_false, apply, rw, push_cast")
 ::::hint (anchor := "item:mass_one")
 :::en
-`(↑1 : ℝ≥0∞)` in the goal is `(↑(1 : I) : ℝ≥0∞)`, the number one of `I` as a mass: `mass_one` makes it `1`.
+`(↑1 : ℝ≥0∞)` in the goal is `(↑(1 : I) : ℝ≥0∞)`, the number one of `I` as a mass: `mass_one` makes it `1`, and so does `push_cast`.
 :::
 
 :::de
-`(↑1 : ℝ≥0∞)` im Ziel ist `(↑(1 : I) : ℝ≥0∞)`, die Zahl eins aus `I` als Masse: `mass_one` macht daraus `1`.
+`(↑1 : ℝ≥0∞)` im Ziel ist `(↑(1 : I) : ℝ≥0∞)`, die Zahl eins aus `I` als Masse: `mass_one` macht daraus `1`, ebenso `push_cast`.
 :::
 ::::
 
@@ -209,6 +209,13 @@ rw [Ber_true, dirac_true, Bool.cond_true, mass_one]
 ```
 apply bool_ext
 rw [Ber_true, mass_one, dirac_true, Bool.cond_true]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [Ber_true, dirac_true, Bool.cond_true]
+push_cast
 ```
 :::
 :::::
