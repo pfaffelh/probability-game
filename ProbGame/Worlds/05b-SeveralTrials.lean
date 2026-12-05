@@ -143,6 +143,9 @@ simp [bind_true]
 ::::
 
 :::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "map_bool, bind_apply, Fintype.sum_bool, dirac_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
+::::hint (anchor := "none")
+::::
+
 ::::hint (anchor := "statement")
 :::en
 A move `P.map f` is a `do_rand` block: draw `x` from `P`, then `f x` for sure.
