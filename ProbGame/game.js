@@ -1597,18 +1597,13 @@
 
   // What players do, for the statistics of the game (server/stats.py): which level they open, how long
   // they play it, what they solve, which lines Lean does not take, when they ask for tips. No name and
-  // no address: a random id of this browser (`pg:id`), sent with each event to the bridge (POST
-  // /event), which writes it to a file. Not from a browser driven by a program (the tests).
+  // no address: a random id made anew with each page and kept nowhere (nothing is stored for it in the
+  // browser, so no window asks for consent; the user), sent with each event to the bridge (POST /event),
+  // which writes it to a file. Not from a browser driven by a program (the tests).
   const PLAYER = (() => {
+    try { localStorage.removeItem('pg:id') } catch {}  // (kept in the browser until 2026-12-05)
     if (navigator.webdriver) return null
-    try {
-      let id = localStorage.getItem('pg:id')
-      if (!/^[0-9a-f]{16,32}$/.test(id ?? '')) {
-        id = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('')
-        localStorage.setItem('pg:id', id)
-      }
-      return id
-    } catch { return null }
+    return [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('')
   })()
   function track(ev, root, more = {}) {
     if (!PLAYER || !BACKEND) return

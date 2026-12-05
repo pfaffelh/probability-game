@@ -4,7 +4,8 @@ to EVENTS (server/bridge.py). On the server:
     python3 ~/lean/probability-game/server/stats.py ~/lean/events.jsonl [--since 2026-12-06] [--world Bernoulli] [--errors 3]
 
 For each level of each world (in the order of the game):
-  players   how many players (browsers) opened it
+  players   how many players opened it (a player: one visit of a world's page, as the id is made anew
+            with each page)
   board     how many of them solved its board, solved  how many solved it all (with the proof)
   min       the time a player spent at it (median, minutes; counted while they tap or type)
   min✓      the same for those who solved it, until they solved it
