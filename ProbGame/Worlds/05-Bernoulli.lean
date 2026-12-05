@@ -260,6 +260,9 @@ rw [map_bool, Bool.true_beq, Bool.cond_false, Bool.cond_false, zero_add]
 ::::
 
 :::::circuit (height := "440") (inputs := "x") (gates := "not") (coins := "p") (target := "bool true:1-p false:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map not = Ber ⟦σ p ‖ p, σ p⟧") (lemma := "Ber_not") (play := "a=not; x>a.0; a>out") (uses := "eq_Ber, map_not_true, Ber_false, bool_ext, Ber_true, map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Ber_total, add_zero, mul_zero, apply, rw")
+::::hint (anchor := "none")
+::::
+
 ::::hint (anchor := "gap")
 :::en
 Flip `Ber p`: what is its mass at `true` now?
@@ -348,6 +351,9 @@ rw [map_id]
 :::::
 
 :::::circuit (height := "440") (inputs := "x y") (gates := "") (coins := "p p") (target := "bool true:p false:1-p") (start := "a=and; a>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; dirac (x && x)) = Ber p") (new := "bind_dirac") (play := "x>a.0; x>a.1") (uses := "Bool.and_self, bind_dirac, dirac_bind, exact, rw, simp_rw")
+:::hint (anchor := "none")
+:::
+
 ::::hint (anchor := "statement")
 :::en
 `x` is not a random variable: it is the name of one draw from `Ber p`, and the whole `do_rand` block is a
