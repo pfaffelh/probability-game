@@ -13,7 +13,7 @@ const check = (ok, what) => { if (!ok) { failures++; console.log('FAIL', what) }
 await page.goto(base); await page.evaluate(() => localStorage.clear()); await page.reload()
 check(await page.evaluate(() => document.documentElement.lang) === 'en', 'the default is not English')
 const pages = ['', ...await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map(a => /^([^/#?.]+)\/#/.exec(a.getAttribute('href'))?.[1]).filter(Boolean))].map(p => p + '/'))]
-for (const [lang, other, title] of [['de', 'en', 'Wahrscheinlichkeit|Wahr und falsch|Schaltungen|Gitter|Münze|ziehen|Bauen|Zählen|Lexikon'], ['en', 'de', 'Probability|True and False|Circuits|Grid|Coin|Draw|Building|Counting|Lexicon']]) {
+for (const [lang, other] of [['de', 'en'], ['en', 'de']]) {
   await page.locator('header .pg-langbtn', { hasText: lang.toUpperCase() }).click()
   await page.waitForLoadState('load'); await page.waitForTimeout(300)
   for (const path of pages) {
@@ -25,7 +25,8 @@ for (const [lang, other, title] of [['de', 'en', 'Wahrscheinlichkeit|Wahr und fa
       world: /(World|Welt) \d+: /.test(document.querySelector('main')?.innerText ?? ''),
     }), other)
     check(s.lang === lang, `${lang} ${path}: lang ${s.lang}`)
-    check(new RegExp(title).test(s.title), `${lang} ${path}: title ${s.title}`)
+    // (the tab's title is the heading of the page, in the same language)
+    check(s.title && s.h1.replace(/­/g, '').includes(s.title), `${lang} ${path}: title ${s.title}, heading ${s.h1}`)
     check(s.shown === 0, `${lang} ${path}: ${s.shown} blocks in ${other}`)
     check(s.switch, `${lang} ${path}: no switch in the header`)
     check(!s.wide, `${lang} ${path}: wider than the phone`)

@@ -1,4 +1,4 @@
-# The worlds: what each one is for (state of 2026-12-02)
+# The worlds: what each one is for (state of 2026-12-05)
 
 *Since 2026-12-04 the game runs on plain `Measure` (unbundled, as Mathlib's PR #34138): `P : Measure
 Bool` with `[IsProbabilityMeasure P]`, masses `P {b}`, `dirac` for `pure`, `do_rand` blocks, Mathlib's
@@ -21,17 +21,17 @@ A world is measured against four questions.
 
 For each world: its goal, the tactics, how the levels get there, and what is open. The six
 proposals of the first version of this file are carried out, and after them the thin tactics got
-their levels (see the end); "open" is what is left. 9 worlds.
+their levels; "open" is what is left. 9 worlds.
 
 **The first version (since 2026-12-04)** goes up to Binomial. Conditioning and the worlds after
 Binomial (Geometric, Thinning, ℝ, Hypergeometric, Uniform) are in the branch `later-worlds`, with
 their sections of this file, for later. Remarks below on these worlds ("Across the worlds") refer
 to that branch.
 
-**Order and map.** Bool, ℝ≥0∞, DiscreteMeasure, [0, 1], Coins, Multi-Stage Experiments, Counting,
-Sequences, Binomial (then the Lexicon). On the map (`PREDS`, `COLUMN` in game.js) the number worlds
+**Order and map.** Bool, ℝ≥0∞, Discrete, [0, 1], Bernoulli, Multi-Stage Experiments, Counting,
+Binomial, Sequences (then the Lexicon). On the map (`PREDS`, `COLUMN` in game.js) the number worlds
 ℝ≥0∞ and [0, 1] are side worlds: no way leads into them, and each has one way out, to the world that
-needs it (ℝ≥0∞ → DiscreteMeasure, [0, 1] → Coins).
+needs it (ℝ≥0∞ → Discrete, [0, 1] → Bernoulli).
 
 ## 1. Bool (17 levels)
 
@@ -161,6 +161,18 @@ a coin that never shows `true` (`binom_never`). The coin at the other end (`bino
 
 **Open.** One level with a gap.
 
+## 8. Binomial (14 levels)
+
+**Goal.** The masses of `B(n, p)`: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)`, from "one
+coin more" (Pascal's rule for masses).
+
+**Tactics.** `induction'` (also `generalizing`), long `rw` chains, `ring`, `constructor`.
+
+**Path.** Tools (`coin_bind_apply`, `pure_self`, no throw, shift). The two recursions of the masses.
+The edges. Pascal's triangle. Boss: the formula. Encore: `binom_symm`.
+
+**Open.** It opens with tool levels before the question is posed.
+
 ## 9. Sequences (the last world) (7 levels)
 
 **Goal.** `n` throws are a list. Its mass depends only on its numbers of `true` and `false`
@@ -203,9 +215,9 @@ convenience is better shown as what it means, with the handy form proved by the 
 yours). Where `rfl` would skip the rewriting to be learnt, the level takes it away (`-rfl` in `uses`).
 
 **Proved before used.** As far as possible, a rule is proved by the player before it is in the
-inventory: the truth tables of `&&` and `||` and De Morgan in Bool, `add_zero` in DiscreteMeasure (from
-`add_comm` and `zero_add`), `one_mul` and `zero_mul` in Two Coins, the laws `pure_bind` and
-`bind_assoc` in Laws of `do` (on `Bool`, then for every type). Given are only the basic rules of
+inventory: the truth tables of `&&` and `||` and De Morgan in Bool, `add_zero` (from `add_comm` and
+`zero_add`), `one_mul` and `zero_mul` in ℝ≥0∞, the laws `dirac_bind` and `bind_bind` in Multi-Stage
+Experiments (on `Bool`, then for every type). Given are only the basic rules of
 computing (`zero_add`, `mul_one`, `mul_zero`, `mul_comm`, `add_mul`, …) and Mathlib's tools.
 
 **The game's simp.** `simp` is `simp only` with the simp-marked rules that the player has: proved
@@ -216,56 +228,35 @@ theorem or tactic is shown and allowed in a level only when one of them uses it.
 
 **Tactics per world.** A world has the tactics that its levels use (their solutions and quizzes,
 written into `uses` by `tests/uses.py`), as far as earned; `rfl`, `exact`, `rw`, `cases` and `ring`
-stay in every world once earned. So `field_simp` is there only in ℝ, Hypergeometric and Uniform, `revert` and
-`decide` only in Bool, Multi-Stage Experiments and Counting (not in the number worlds).
+stay in every world once earned. So `revert` and `decide` are there only in Bool and Multi-Stage
+Experiments (not in the number worlds).
 
 **Questions.** Levels with a gap in the statement, only in Lean levels (on a board the answer can be read
-off the board): Bool 6, DiscreteMeasure 7, One Coin 6, Two Coins 1, Laws of `do` 5, Counting 1, Balance 3, Sequences 1, Binomial 2, Geometric 6, Thinning 2, Hypergeometric 6. Five quizzes.
+off the board): Bool 6, ℝ≥0∞ 4, Discrete 12, Bernoulli 5, Multi-Stage Experiments 6, Counting 1, Binomial 2,
+Sequences 1. Six quizzes: Bool 2, ℝ≥0∞, Discrete, Bernoulli and Counting 1 each.
 
 **Tactics: three meetings.** A tactic is introduced (its text says what it does), practised in its world,
 and used again in a later world. `python3 tests/tactics.py` counts, from the solutions, the levels
 and worlds of each tactic, and fails when one occurs in fewer than three levels or in one world only.
-Its table (world names of 2026-11-22: *Balance* is now ℝ, *One Coin*/*Two Coins* are Coins,
-*Laws of `do`* is the first half of Multi-Stage Experiments):
+Its table (2026-12-05; the first solution of each level counted):
 
-| tactic | introduced | levels, by world | weak point |
-|---|---|---|---|
-| `rfl`, `rw`, `cases`, `<;>` | Bool | everywhere | none |
-| `constructor` | Binomial | Binomial 1 | two levels, far from the others |
-| `exact` | ℝ≥0∞ | DiscreteMeasure 3, Multi-Stage Experiments 1, Balance 1, Thinning 1 | none; a theorem with its argument only twice |
-| `apply` | ℝ≥0∞ | One Coin 4, Hypergeometric 2, five worlds 1 each | mostly `bool_ext`; now also `balance`, `coin_stays` twice |
-| `ext` | DiscreteMeasure | Laws of `do` 6, DiscreteMeasure 2, Counting 2, three worlds 1 | none |
-| `revert`, `decide` | Bool | Bool 2, Multi-Stage Experiments 3, Counting 1 | not in the number worlds |
-| `simp_rw` | DiscreteMeasure | Laws of `do` 4, DiscreteMeasure 3, Two Coins 1 | used on to the end; `simp only` is not given (it would do the same) |
-| `simp` | Two Coins | 31 levels in 9 worlds | none |
-| `congr` | Multi-Stage Experiments | Multi-Stage Experiments 2, ℝ 1, Thinning 1 | none |
-| `ring` | Coins | 14 levels in 6 worlds | none |
-| `induction'` | Counting | 15 levels in 6 worlds | none |
-| `linear_combination` | Balance | Balance 3, Hypergeometric 1 | one world after its own; none other follows *Balance* |
-| `field_simp` | Balance | Balance 2, Hypergeometric 2 | the same |
+| tactic | levels | levels, by world |
+|---|---|---|
+| `rfl` | 22 | Bool 11, Discrete 1, Bernoulli 1, Multi-Stage Experiments 2, Counting 6, Sequences 1 |
+| `rw` | 94 | Bool 3, ℝ≥0∞ 10, Discrete 16, [0, 1] 6, Bernoulli 13, Multi-Stage Experiments 19, Counting 7, Binomial 13, Sequences 7 |
+| `cases` | 26 | Bool 10, Discrete 9, Bernoulli 1, Multi-Stage Experiments 3, Counting 2, Sequences 1 |
+| `exact` | 15 | ℝ≥0∞ 3, Discrete 6, [0, 1] 2, Bernoulli 3, Multi-Stage Experiments 1 |
+| `apply` | 15 | ℝ≥0∞ 1, Discrete 5, [0, 1] 1, Bernoulli 4, Multi-Stage Experiments 4 |
+| `constructor` | 10 | Bool 4, ℝ≥0∞ 1, Discrete 1, Multi-Stage Experiments 1, Binomial 2, Sequences 1 |
+| `ext` | 8 | Discrete 1, Bernoulli 1, Multi-Stage Experiments 5, Counting 1 |
+| `revert` | 3 | Bool 2, Multi-Stage Experiments 1 |
+| `decide` | 3 | Bool 2, Multi-Stage Experiments 1 |
+| `simp_rw` | 19 | Discrete 2, Bernoulli 3, Multi-Stage Experiments 7, Counting 5, Sequences 2 |
+| `simp` | 24 | Discrete 2, Bernoulli 5, Multi-Stage Experiments 14, Counting 1, Binomial 2 |
+| `push_cast` | 2 | [0, 1] 1, Bernoulli 1 | (thin: also in Binomial, in its other solutions)
+| `congr` | 3 | Multi-Stage Experiments 2, Counting 1 |
+| `ring` | 8 | Bernoulli 2, Multi-Stage Experiments 1, Binomial 3, Sequences 2 |
+| `induction'` | 9 | Counting 3, Binomial 4, Sequences 2 |
 
 When which of the three that rewrite: the inventory says it at each (`rw`: not under bound names;
 `simp_rw`: there, in the order given; `simp`: computing).
-
-## What was done (2026-11-22)
-
-1. Fading tips, and no tip in a boss.
-2. Bosses: *DiscreteMeasure* `map_pure`; `eq_coin` before the boss in *One Coin*; `binom_add` the boss of
-   *Counting*; *Building with Coins* split into *Two Coins* (boss: exactly one `true`) and
-   *Laws of `do`* (boss: at least one `true`).
-3. Gaps for the masses in *Multi-Stage Experiments*, *Geometric*, *Hypergeometric*.
-4. *Geometric* from the waiting coin; *Hypergeometric* with one draw, one of each, and the boss
-   *the second ball*.
-5. A first, easy induction in *Counting* (`binom_never`); in *DiscreteMeasure* a quiz and a level for
-   `cases f true`; a board for `map_map` in *Laws of `do`*.
-6. *Sequences*: the mass of a list (`mass_cons`, `seq_mass`). *Real Numbers* is called *Balance*
-   and is used by the boss of *Hypergeometric*.
-
-Then, for the tactics that occurred too seldom:
-
-7. *Balance*: two hypotheses for `linear_combination`; `field_simp` introduced here, on shares, and
-   used for "which coin is in balance?"; the lemma `balance`, used by `apply` in the boss.
-8. *Hypergeometric*: put back (`apply coin_stays`), two colours (`rw [← h]; ring`).
-9. `constructor` introduced in *Binomial* 2, where `∧` is first needed; `exact` introduced on
-   `mass_le_one` (`exact le_self_add`).
-10. *DiscreteMeasure*: a quiz, where `rw` fails. `tests/tactics.py`: three meetings.

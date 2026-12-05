@@ -50,13 +50,13 @@ def readContext (path : String) : DocElabM String := do
 
 A level names what it brings into the inventory (`(new := "bool_ext, apply")`) and the lemma it
 becomes (`(lemma := "coin_not")`); it has no number. In the traverse pass each level is entered in
-`ProbGame.levels`, in the order of the document, with its group (`chance`, `bool` or `walk`: each
+`ProbGame.levels`, in the order of the document, with its group (`chance` or `bool`: each
 group has an inventory of its own; the chance group also keeps what the bool group brought; a side
 route of the chance worlds, `(route := "count")`, is the group `chance.count`: it keeps what `chance`
 brought before it, and the main route does not see what it brings). When a level is rendered, its inventory is what the levels of its
 group before it brought, and what it brings itself: so a level can be moved or removed alone. -/
 
-/-- The world of a level: the module it is in (`ProbGame.Worlds.05-Coins`, without «»), for the tests. -/
+/-- The world of a level: the module it is in (`ProbGame.Worlds.05-Bernoulli`, without «»), for the tests. -/
 def worldOf : DocElabM String := return (← getMainModule).toString (escape := false)
 
 /-- The names in a list `"a, b, c"`. -/
@@ -114,10 +114,10 @@ def solution : DirectiveExpanderOf Unit
 -- world (`bool`). With coins (`coins := "p p"`: a coin `coin p` at each input) the target is the
 -- distribution of the output (`target := "bool true:2p(1-p) false:1-2p(1-p)"`), and the group is
 -- that of chance.
-block_extension Block.circuit (inputs gates table goal coins target new proof lemma context world shape maps start size height group uses : String) where
+block_extension Block.circuit (inputs gates table goal coins target new proof lemma context world shape start size height group uses : String) where
   data := Json.mkObj [("inputs", inputs), ("gates", gates), ("table", table), ("goal", goal), ("coins", coins),
     ("target", target), ("new", new), ("proof", proof), ("lemma", lemma), ("context", context), ("world", world),
-    ("shape", shape), ("maps", maps), ("start", start), ("size", size), ("height", height), ("group", group), ("uses", uses)]
+    ("shape", shape), ("start", start), ("size", size), ("height", height), ("group", group), ("uses", uses)]
   traverse id data _ := do registerLevel id data; pure none
   extraJs := {JS.mk gameJs}
   extraCss := {CSS.mk gameCss}
@@ -125,7 +125,7 @@ block_extension Block.circuit (inputs gates table goal coins target new proof le
     let get (k : String) := (data.getObjValAs? String k).toOption.getD ""
     pure <| .element "div" (#[("class", "pg-level pg-circuit"), ("data-inputs", get "inputs"), ("data-gates", get "gates"),
         ("data-table", get "table"), ("data-goal", get "goal"), ("data-coins", get "coins"), ("data-target", get "target"),
-        ("data-shape", get "shape"), ("data-maps", get "maps"), ("data-start", get "start"), ("data-size", get "size"), ("data-height", get "height")] ++
+        ("data-shape", get "shape"), ("data-start", get "start"), ("data-size", get "size"), ("data-height", get "height")] ++
         proofAttrs id (← Doc.Html.HtmlT.state) data (get "context")) <|
       .seq #[.element "div" #[("class", "pg-text")] (← content.mapM goB), .element "div" #[("class", "pg-board")] .empty]
   toTeX := none
@@ -143,7 +143,6 @@ structure CircuitConfig where
   context : String
   play : String
   shape : String
-  maps : String
   start : String
   size : String
   -- the height of the board (its width stays): `height := "420"` for a level with few gates
@@ -157,7 +156,7 @@ instance : FromArgs CircuitConfig DocElabM where
     .namedD `table .string "" <*> .namedD `goal .string "" <*> .namedD `coins .string "" <*> .namedD `target .string "" <*>
     .namedD `new .string "" <*> .namedD `proof .string "" <*> .namedD `lemma .string "" <*>
     .namedD `context .string "Lean/WorldBool.lean" <*> .namedD `play .string "" <*>
-    .namedD `shape .string "" <*> .namedD `maps .string "" <*> .namedD `start .string "" <*>
+    .namedD `shape .string "" <*> .namedD `start .string "" <*>
     .namedD `size .string "" <*> .namedD `height .string "" <*> .namedD `route .string "" <*> .namedD `uses .string ""
 
 /-- A circuit: `::::circuit (inputs := "x y") (gates := "and, or, not") (table := "0110") (goal := "x ^^ y")`. -/
@@ -169,7 +168,7 @@ def circuit : DirectiveExpanderOf CircuitConfig
     let world ← worldOf
     ``(Verso.Doc.Block.other (Block.circuit $(quote cfg.inputs) $(quote cfg.gates) $(quote cfg.table) $(quote cfg.goal)
         $(quote cfg.coins) $(quote cfg.target) $(quote cfg.new) $(quote cfg.proof) $(quote cfg.lemma) $(quote context)
-        $(quote world) $(quote cfg.shape) $(quote cfg.maps) $(quote cfg.start) $(quote cfg.size) $(quote cfg.height)
+        $(quote world) $(quote cfg.shape) $(quote cfg.start) $(quote cfg.size) $(quote cfg.height)
         $(quote (if cfg.coins.isEmpty then "bool" else if cfg.route.isEmpty then "chance" else s!"chance.{cfg.route}")) $(quote cfg.uses)) #[$blocks,*])
 
 -- A level in Lean only, without a board: for a statement the board cannot show (every

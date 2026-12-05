@@ -374,19 +374,6 @@ theorem Ber_unused {β : Type} [MeasurableSpace β] (p : I) (Q : Measure β) :
     (do_rand let _ ← Ber p; Q) = Q :=
   prob_unused (Ber p) Q
 
-/-- Two numbers behind one test are one number behind it, in both cases (proved by the player in
-*Discrete*). -/
-theorem cond_add {α : Type} [Add α] (c : Bool) (x y w z : α) :
-    (bif c then x else w) + (bif c then y else z) = bif c then x + y else w + z := by
-  cases c <;> rfl
-
-/-- Two numbers behind one test are one number behind it (Bool, proved there on `ℕ`; for masses too). -/
-theorem cond_add_cond {α : Type} [AddZeroClass α] (c : Bool) (x y : α) :
-    (bif c then x else 0) + (bif c then y else 0) = bif c then x + y else 0 := by
-  cases c
-  · simp only [Bool.cond_false, add_zero]
-  · rfl
-
 /-! The laws of `dirac`, `bind` and `map`, with Mathlib's names; on a discrete space without the
 conditions of measurability. -/
 
@@ -464,14 +451,6 @@ theorem binom_succ (p : I) (n : ℕ) :
 theorem Ber_not_true (p : I) : ((Ber p).map not) {true} = σ p := by
   rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Ber_false]
 
-/-- One Coin, *Always true*: a constant move sends all the mass to one point. -/
-theorem Ber_const (p : I) (b : Bool) : (Ber p).map (fun _ => b) = dirac b := by
-  apply bool_ext
-  rw [map_true, dirac_true]
-  cases b
-  · rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, zero_add]
-  · rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, Ber_total]
-
 /-- Discrete, *Always the same*: a constant move sends all the mass of a distribution to one point
 (Mathlib's `Measure.map_const`, there with the total mass `μ univ` in front). -/
 theorem map_const (P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = dirac b := by
@@ -492,12 +471,6 @@ theorem eq_Ber (P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true}
 theorem Ber_not (p : I) : (Ber p).map not = Ber (σ p) := by
   apply bool_ext
   rw [Ber_not_true, Ber_true]
-
-/-- `B(1, p)` is a Ber as a number. -/
-theorem binom_one (p : I) : (Ber p).map Bool.toNat = binom p 1 := by
-  rw [binom_succ, binom_zero]
-  simp only [dirac_bind, add_zero]
-  rw [bind_dirac_eq_map]
 
 /-- Building with Coins, *A new building block*: one throw more, at the end. -/
 theorem binom_succ' (p : I) (n : ℕ) :
@@ -704,8 +677,6 @@ theorem Ber_one : Ber 1 = dirac true := by
   apply bool_ext; rw [Ber_true, dirac_true, Bool.cond_true]
   show ENNReal.ofReal 1 = 1
   simp
-
-theorem cond_same {α : Type} (c : Bool) (a : α) : (bif c then a else a) = a := by cases c <;> rfl
 
 theorem mass_eq_ofReal (p : I) : (↑p : ENNReal) = ENNReal.ofReal (p : ℝ) := rfl
 

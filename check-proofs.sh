@@ -32,7 +32,8 @@ js = (here / 'ProbGame' / 'game.js').read_text()
 simp_all = [n for k in ('SIMP_ITEMS', 'SIMP_ALWAYS') for n in re.findall(r"'([^']+)'", re.search(k + r' = \[(.*?)\]', js, re.S).group(1))]
 def to_lean(line, new):
     rules = [n for n in simp_all if n not in new]
-    return '<;>'.join(re.sub(r'^(\s*)simp(?:\s*\[(.*)\])?\s*$', lambda m: m.group(1) + 'simp only [' + ', '.join(rules + ([m.group(2)] if m.group(2) else [])) + '] ', p) for p in line.split('<;>'))
+    # (and the game's push_cast, which closes a goal that became x = x)
+    return '<;>'.join(re.sub(r'^(\s*)push_cast\s*$', r'\1push_cast [eq_self_iff_true] ', re.sub(r'^(\s*)simp(?:\s*\[(.*)\])?\s*$', lambda m: m.group(1) + 'simp only [' + ', '.join(rules + ([m.group(2)] if m.group(2) else [])) + '] ', p)) for p in line.split('<;>'))
 for world, levels in json.loads((tmp / 'levels.json').read_text()).items():
     for l in levels:
         if l['kind'] == 'quiz':

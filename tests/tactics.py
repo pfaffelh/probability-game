@@ -5,12 +5,12 @@ tactic occurs, and warns of a tactic in fewer than three levels or in one world 
 import json, re, subprocess, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 TACTICS = ['rfl', 'rw', 'cases', 'exact', 'apply', 'constructor', 'ext', 'revert', 'decide', 'simp_rw', 'simp only',
-           'simp', 'congr', 'ring', "induction'", 'linear_combination', 'field_simp', 'intro', 'have', 'funext', 'exists']
+           'simp', 'push_cast', 'congr', 'ring', "induction'", 'linear_combination', 'field_simp', 'intro', 'have', 'funext', 'exists']
 pat = re.compile(r'^(' + '|'.join(re.escape(t) for t in sorted(TACTICS, key=len, reverse=True)) + r')(?=\s|\[|$)')
 worlds = json.loads(subprocess.run([sys.executable, '-I', str(root / 'tests/levels.py')], capture_output=True, text=True, check=True).stdout)
 # the worlds of the game, in its order (`{include 1 ProbGame.Worlds.X}` in ProbGame.lean)
-order = re.findall(r'\{include 1 (ProbGame\.Worlds\.\w+)\}', (root / 'ProbGame.lean').read_text())
-worlds = {w.split('.')[-1]: worlds[w] for w in order}
+order = re.findall(r'\{include 1 ProbGame\.Worlds\.«?([\w-]+)»?\}', (root / 'ProbGame.lean').read_text())
+worlds = {w.split('-', 1)[-1]: worlds['ProbGame.Worlds.' + w] for w in order}
 levels, lines = {}, {}
 for world, ls in worlds.items():
     for n, l in enumerate(ls, 1):

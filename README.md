@@ -95,7 +95,7 @@ block with its picture, and every tactic and rule, of the game.
 * A world `W` is `ProbGame/Worlds/NN-W.lean` (numbered in the order of the game, module `ProbGame.Worlds.«NN-W»`); its rules are in `Lean/Rules.lean` (with the proved
   lemmas). After a change there: `python3 tests/sigs.py` (the statements in the inventory's popup),
   and the bridge must accept the new context (`ALLOWED`, see below). `./check-proofs.sh` checks every solution with Lean, `python3 -I tests/proofs.py` plays them
-  through the bridge, `node tests/play.mjs` plays the site (`ONLY=<page>` for one world).
+  through the bridge, `node tests/playthrough.mjs [World …]` plays the site.
 
 ## Lean as the referee
 
@@ -133,7 +133,6 @@ cd _out/html-multi && python3 -m http.server 8004
 python3 -I tests/proofs.py               # the solutions through the bridge, line by line
 node tests/language.mjs                  # EN and DE on every page
 BASE=http://127.0.0.1:8004/ node tests/playthrough.mjs <World>   # a world as a player plays it (mouse, stage)
-node tests/play.mjs [desktop|phone]      # every level in Chrome: board, then proof (playwright-core)
 node tests/stage.mjs                     # the stage: tips, tool bar, nothing to scroll, five screen sizes
 ```
 

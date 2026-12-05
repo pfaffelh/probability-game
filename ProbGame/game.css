@@ -24,9 +24,7 @@ header .pg-langs { align-self: center; margin: 0 0.8em 0 0.5em; flex-shrink: 0; 
 .pg-axis { stroke: #8f7a55; stroke-width: 2; }
 .pg-space { font: italic 14px var(--verso-structure-font-family, sans-serif); fill: #8f7a55; }
 
-.pg-bar { cursor: pointer; }
 
-.pg-target { fill: none; stroke: #2e6fb8; stroke-width: 2.5; stroke-dasharray: 7 5; }
 
 .pg-info { text-align: center; color: #5c3d0e; min-height: 1.5em; margin: 0.3rem 0; font-family: var(--verso-structure-font-family, sans-serif); }
 .pg-info.pg-warn { color: #b03a2e; font-weight: bold; }
@@ -66,7 +64,6 @@ header .pg-langs { align-self: center; margin: 0 0.8em 0 0.5em; flex-shrink: 0; 
 
 .pg-circuit { display: block; max-width: 100%; height: auto; user-select: none; }
 
-.pg-gate { fill: white; stroke-width: 2.5; }
 
 .pg-check { font: inherit; font-family: var(--verso-structure-font-family, sans-serif); font-weight: bold; color: white; background: #2e6fb8; border: none; border-radius: 20px; padding: 0.4em 1.4em; cursor: pointer; }
 .pg-check:hover { background: #245a96; }
@@ -341,7 +338,6 @@ html.pg-front .prev-next-buttons { display: none !important; }
 
 .pg-coin-true .pg-coin-text, .pg-coin-false .pg-coin-text { font-family: Georgia, 'Times New Roman', serif; }
 
-circle.pg-target { stroke-dasharray: 6 4; }
 
 .pg-gap { cursor: pointer; }
 
@@ -353,8 +349,6 @@ circle.pg-target { stroke-dasharray: 6 4; }
 /* two coins: the colour of where each starts (b = false purple, b = true green), and of its ring */
 .pg-who-0 .pg-coin-face { stroke: #7b3fa0; stroke-width: 5; }
 .pg-who-1 .pg-coin-face { stroke: #138a72; stroke-width: 5; }
-circle.pg-target.pg-who-0 { stroke: #7b3fa0; stroke-width: 3; }
-circle.pg-target.pg-who-1 { stroke: #138a72; stroke-width: 3; }
 text.pg-who-0 { fill: #7b3fa0; font-weight: bold; }
 text.pg-who-1 { fill: #138a72; font-weight: bold; }
 .pg-start-coin.pg-who-0, .pg-start-coin.pg-who-1 { opacity: 0.6; }
@@ -417,7 +411,6 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-cport-nat { stroke: #2e6fb8; }
 .pg-cport-nat[data-kind="out"] { fill: #2e6fb8; }
 .pg-tf-num { background: #fff6e2; border: 2px solid #b0782a; font-family: var(--verso-code-font-family, monospace); }
-.pg-truth-count { font: 0.9em var(--verso-structure-font-family, sans-serif); color: #2e6fb8; }
 .pg-target-svg.pg-out-svg { border: 2px solid #b0782a; background: #fffaf0; }
 .pg-out-svg rect.pg-target-mass { fill: #5c3d0e; stroke: #b0782a; }
 .pg-out-svg text.pg-target-mass { fill: #5c3d0e; }
@@ -493,7 +486,6 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-gdash-target { fill: #2e6fb8; }
 .pg-gdash.pg-gchip-ok { fill: #2e8b37; }
 .pg-gdash.pg-gchip-bad { fill: #b03a2e; }
-.pg-cportname { font: bold 11px var(--verso-code-font-family, monospace); fill: #8a5a16; pointer-events: none; }
 .pg-cslot { fill: #fffdf7; stroke: #b0782a; stroke-width: 1.5; stroke-dasharray: 4 3; cursor: pointer; }
 .pg-cslot-full { stroke-dasharray: none; fill: white; }
 .pg-mapglyph { pointer-events: none; }
@@ -556,15 +548,6 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-chip-peek { flex-basis: 100%; display: flex; flex-direction: column; gap: 0.2rem; position: relative; margin: 0.2rem 0; padding: 0.4rem 1.6rem 0.4rem 0.6rem; border: 1.5px solid #2e6fb8; border-radius: 8px; background: #f3f7fd; font-size: 0.9em; }
 .pg-chip-peek .pg-chip-x { position: absolute; right: 0.3rem; top: 0.2rem; }
 .pg-chip-peek .pg-inv-sig { overflow-wrap: anywhere; }
-.pg-simp-pick { gap: 0.15rem; }
-.pg-simp-pick-head { margin-bottom: 0.2rem; }
-.pg-simp-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; width: 100%; text-align: left; padding: 0.25rem 0.3rem; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
-.pg-simp-row:hover { border-color: #2e6fb8; }
-.pg-simp-row.pg-on { background: #dfeafa; }
-.pg-simp-box { flex: none; }
-.pg-simp-name { flex: none; font-family: var(--verso-code-font-family, monospace); font-weight: 600; }
-.pg-simp-row .pg-inv-sig { flex: 1 1 14rem; min-width: 0; }
-.pg-simp-go { align-self: flex-start; margin-top: 0.3rem; font-family: var(--verso-code-font-family, monospace); }
 
 .pg-ccol-hit { fill: transparent !important; stroke: none !important; cursor: pointer; }
 .pg-cfield { font: 10.5px var(--verso-code-font-family, monospace); fill: #5a3a0c; pointer-events: none; }
@@ -783,7 +766,7 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 :root.pg-de .pg-proof .pg-proof-text.pg-lang-en { display: none; }
 .pg-inv-sig { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9em; line-height: 1.5; }
 :root:not(.pg-de) .pg-tip-body .pg-lang-de, :root.pg-de .pg-tip-body .pg-lang-en { display: none; }
-.pg-gate-x, .pg-gap { cursor: pointer; }
+.pg-gap { cursor: pointer; }
 
 /* hovering over a part of a goal (hoverPre in game.js) */
 .pg-hv-at { background: #fde9b0; border-radius: 2px; }

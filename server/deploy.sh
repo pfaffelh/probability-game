@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # On the server (without root): fetch, build and restart the game. Everything lives in ~/lean:
-#   journal/            the journal (DiscreteMeasure), branch master, with Mathlib from the cache
+#   journal/            the journal (Journal.Notes.RandDoUnbundled), branch master, with Mathlib from the cache
 #   repl/               leanprover-community/repl, built with the journal's toolchain
 #   probability-game/   this repository, branch main (the bridge runs from here)
 #   sites/main          the built site, served at /main/ (server/build-sites.sh)

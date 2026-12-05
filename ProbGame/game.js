@@ -1,13 +1,9 @@
-// The probability game: distributions as bar charts, moves as maps, the result as the image measure.
-//
-// Each `.pg-level` (from `::::level` in ProbGame/Level.lean) has a start distribution, a target and
-// the moves offered. A distribution is a space ('bool', 'nat', 'int') with masses on its points that
-// are polynomials in p (with exact fractions: the same for every p); the picture draws them for an example p,
-// which a slider changes; a move is a map, and applying it pushes the distribution forward: the mass of each
-// point goes to its image (animated), where it adds up with the masses of the other points of the
-// same image. A tapped bar shows its preimage. The level is solved when the distribution is the
-// target; its Lean statement (for every p) is then shown. A world page shows one level at a time,
-// with a dot per level above it; progress is kept in the browser.
+// The probability game. Each `.pg-level` (from the directives of ProbGame/Level.lean) is a board, a
+// circuit of gates and Bernoulli trials (`::::circuit`), a board to fill in, or a quiz, and then a
+// proof in Lean, checked line by line through the bridge (server/bridge.py); or a proof alone
+// (`::::leanonly`). Masses on a board are polynomials in p with exact fractions, the same for every p;
+// the picture draws them for an example p. A world page shows one level at a time, with a dot per
+// level above it; progress is kept in the browser.
 (function () {
   'use strict'
 
@@ -1112,18 +1108,18 @@
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
-    'Tap a bar to see where its mass came from.': 'Tippe eine Säule an, um zu sehen, woher ihre Masse kommt.',
-    'This move needs a trial, not a number.': 'Dieser Zug braucht einen Bernoulli-Versuch, keine Zahl.',
-    'Level {i} of {n}': 'Level {i} von {n}', 'no mass comes here': 'hierher kommt keine Masse',
-    '{b}: the mass comes from {from}, P = {sum}{m}': '{b}: Die Masse kommt aus {from}, P = {sum}{m}',
-    'not: swap the sides': 'not: Seiten tauschen', 'always true': 'immer true', 'always false': 'immer false', 'do nothing': 'nichts tun',
-    'toNat: false = 0, true = 1': 'toNat: false = 0, true = 1', 'true: win {a}, false: {b}': 'true: {a} gewinnen, false: {b}',
+    
+    
+    'Level {i} of {n}': 'Level {i} von {n}', 
+    
+    'always true': 'immer true', 
+    
     'the start': 'der Anfang', 'Lean:': 'Lean:',
-    'confirmed by Lean, for every p': 'von Lean bestätigt, für jedes p', 'Lean is normalising …': 'Lean normalisiert …',
-    'Lean disagrees: the target is': 'Lean widerspricht: Das Ziel ist',
-    'Lean is not connected: the board checks for every p by itself, without Lean.': 'Lean ist nicht verbunden: Das Spielfeld prüft selbst, für jedes p, aber ohne Lean.',
-    'Task: bring the distribution into the shape of the target': 'Aufgabe: Bring die Verteilung in die Form des Ziels',
-    'surely {b}': 'sicher {b}', 'the picture for p =': 'das Bild für p =', '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)',
+    
+    
+    
+    
+    'the picture for p =': 'das Bild für p =', '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)',
   }
   // a screen large enough for the stage's two columns (as in game.css)
   const WIDE = window.matchMedia('(min-width: 761px) and (min-height: 501px)')
@@ -1135,8 +1131,7 @@
   // Headings of the site, which come from Verso.
   const DE_TITLES = {
     'The Probability Game': 'Das Wahrscheinlichkeits\u00ADspiel',  // (a soft hyphen, for phones)
-    'Thinning': 'Ausdünnen', 'Balance': 'Gleichgewicht', 'Real Numbers': 'Reelle Zahlen', 'Hypergeometric': 'Hypergeometrisch', 'Uniform': 'Gleichverteilung', 'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Geometric': 'Geometrisch', 'Rows and masses': 'Zeilen und Massen', 'One Coin': 'Eine Münze', 'Coins': 'Münzen', 'Maps': 'Abbildungen', 'Draw, then Compute': 'Erst ziehen, dann rechnen', 'Two Coins': 'Zwei Münzen', 'Laws of ': 'Gesetze von ',
-    'Counting': 'Zählen', 'Walking on the Grid': 'Gehen auf dem Gitter', 'True and False': 'Wahr und falsch', 'Circuits with Coins': 'Schaltungen mit Münzen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Conditioning': 'Bedingen', 'Circuits': 'Schaltungen', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
+    'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Counting': 'Zählen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
   }
   function translatePage() {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -1201,7 +1196,7 @@
 
   // ---------------------------------------------------------------- Lean
 
-  // A backend with Lean (server/bridge.py, with the journal's DiscreteMeasure as base): on a server,
+  // A backend with Lean (server/bridge.py, with the journal's Journal.Notes.RandDoUnbundled as base): on a server,
   // `/lean` next to the site; else `?backend=http://127.0.0.1:8091` in the address (kept;
   // `?backend=` switches it off). It checks the proofs line by line.
   let BACKEND = (() => {
@@ -1424,8 +1419,6 @@
     and: { n: 2, f: ([a, b]) => a && b, lean: ([a, b]) => `${arg(a)} && ${arg(b)}`, sym: '∧', label: 'and' },
     or: { n: 2, f: ([a, b]) => a || b, lean: ([a, b]) => `${arg(a)} || ${arg(b)}`, sym: '∨', label: 'or' },
     xor: { n: 2, f: ([a, b]) => a !== b, lean: ([a, b]) => `${arg(a)} ^^ ${arg(b)}`, sym: '⊕', label: 'xor' },
-    // a gate of your own: for `true` the one value, for `false` the other (`if c then a else b`)
-    if: { n: 3, ports: ['c', 'T', 'F'], f: ([c, a, b]) => (c ? a : b), lean: ([c, a, b]) => `bif ${c} then ${a} else ${b}`, sym: 'if', label: 'if' },
     // a gate built of two maps Bool → Bool: `c` chooses the map (the one for true or the one for
     // false), and `v` goes through it: `if c then f v else g v`; the maps are put into its two fields
     // (its inputs: c on top decides which field; v at the right side goes into both)
@@ -1438,7 +1431,6 @@
     // the constant maps (the moves heads and tails of a coin): whatever comes in, the same comes out
     alwaysT: { n: 1, f: () => true, lean: () => 'true', sym: 'T', label: 'always T' },
     alwaysF: { n: 1, f: () => false, lean: () => 'false', sym: 'F', label: 'always F' },
-    nand: { n: 2, f: ([a, b]) => !(a && b), lean: ([a, b]) => `!(${arg(a)} && ${arg(b)})`, sym: '⊼', label: 'nand' },
     // counting: a coin becomes a number, numbers are added (wires of numbers are blue)
     toNat: { n: 1, ins: ['bool'], out: 'nat', f: ([a]) => (a ? 1 : 0), lean: ([a]) => `${arg(a)}.toNat`, sym: '#', label: 'toNat' },
     plus: { n: 2, ins: ['nat', 'nat'], out: 'nat', f: ([a, b]) => a + b, lean: ([a, b]) => `${a} + ${b}`, sym: '+', label: 'plus' },
@@ -1464,31 +1456,29 @@
   const gateIn = (kind, i) => (GATES[kind].ins?.[i] === 'nat' ? 'nat' : 'bool')
   const gateOut = kind => GATES[kind].out ?? 'bool'
   Object.assign(DE, {
-    'and': 'und', 'or': 'oder', 'xor': 'xor', 'nand': 'nand', 'plus': 'plus',
-    'A number does not fit into an input for a trial.': 'Eine Zahl passt nicht in einen Eingang für einen Bernoulli-Versuch.', 'A trial does not fit into an input for a number (first toNat).': 'Ein Bernoulli-Versuch passt nicht in einen Eingang für eine Zahl (erst toNat).', 'Output': 'Ausgang', 'yours': 'deine', 'Gates': 'Bausteine',
-    'Connect the output.': 'Verbinde den Ausgang.', 'An input of a gate is still open.': 'Ein Eingang eines Bausteins ist noch offen.',
-    '{k} of {n} rows are right.': '{k} von {n} Zeilen stimmen.', 'Now tap an input (a circle above a block).': 'Tippe jetzt einen Eingang an (ein Kreis oben an einem Baustein).',
-    'Now tap an output (a dot below a block).': 'Tippe jetzt einen Ausgang an (ein Punkt unten an einem Baustein).',
+    'and': 'und', 'or': 'oder', 'xor': 'xor', 'plus': 'plus',
+    'A number does not fit into an input for a trial.': 'Eine Zahl passt nicht in einen Eingang für einen Bernoulli-Versuch.', 'A trial does not fit into an input for a number (first toNat).': 'Ein Bernoulli-Versuch passt nicht in einen Eingang für eine Zahl (erst toNat).', 'Output': 'Ausgang', 'Gates': 'Bausteine',
+    'An input of a gate is still open.': 'Ein Eingang eines Bausteins ist noch offen.',
+    '{k} of {n} rows are right.': '{k} von {n} Zeilen stimmen.', 
+    
     'That would go round in a circle.': 'Das ginge im Kreis.', 'always T': 'immer T', 'always F': 'immer F',
     'Fill bind: a map into the field true, one into false (drag it in, or tap the field).': 'Füll bind: eine Abbildung ins Feld true, eine ins Feld false (hineinziehen, oder das Feld antippen).',
     'Drop the map into a field of bind (true or false).': 'Leg die Abbildung in ein Feld von bind (true oder false).',
     'First take an f; its field takes the map.': 'Nimm erst ein f; sein Feld nimmt die Abbildung.', 'Choose f: drag a map into f, or tap its field.': 'Wähle f: zieh eine Abbildung in f, oder tippe sein Feld an.',
-    'Your circuit is {a}; build {b}.': 'Deine Schaltung ist {a}; bau {b}.', 'right for this f. Now the next map in f.': 'richtig für dieses f. Jetzt die nächste Abbildung in f.',
-    'right, but this f does not count here. Choose another map in f.': 'richtig, aber dieses f zählt hier nicht. Wähle eine andere Abbildung in f.',
-    'not right for this f. Choose another map in f.': 'nicht richtig für dieses f. Wähle eine andere Abbildung in f.', 'First take a bind; its fields take the maps.': 'Nimm erst ein bind; seine Felder nehmen die Abbildungen.', 'value': 'Wert',
+            'First take a bind; its fields take the maps.': 'Nimm erst ein bind; seine Felder nehmen die Abbildungen.', 'value': 'Wert',
     'The trial {y} can only depend on the trials drawn before it.': 'Der Versuch {y} kann nur von Versuchen abhängen, die vor ihm gezogen werden.',
     'Wire the trial {y}: which trial it is depends on a wire into it, from a trial above or a gate.': 'Verdrahte den Versuch {y}: welcher Versuch es ist, hängt von einem Draht in ihn hinein ab, von einem Versuch oben oder einem Baustein.',
-    'previous row': 'vorige Zeile', 'next row': 'nächste Zeile', 'row {k} of {n}': 'Zeile {k} von {n}', 'hide': 'ausblenden',
-    'Show the values row by row': 'Werte Zeile für Zeile zeigen', 'Or tap a row of the table.': 'Oder tippe eine Zeile der Tafel an.',
+    'hide': 'ausblenden',
+    
     'Now tap where it goes: a gate, or Output.': 'Tippe jetzt an, wohin es geht: einen Baustein oder den Ausgang.',
     'Now tap where it comes from: a trial above, or a gate.': 'Tippe jetzt an, woher es kommt: einen Versuch oben oder einen Baustein.',
     
     'Wire {g}: tap a trial above (or a gate), then {g}. Wires run from a dot ● down to a circle ○.': 'Verdrahte {g}: tippe einen Versuch oben (oder einen Baustein) an, dann {g}. Drähte laufen von einem Punkt ● nach unten zu einem Kreis ○.',
-    'Drag gates onto the board, or tap them.': 'Zieh Bausteine aufs Spielfeld, oder tippe sie an.',
+    
 
     'Task: build a circuit whose output has the distribution of the target.': 'Aufgabe: Bau eine Schaltung, deren Ausgang die Verteilung des Ziels hat.',
     'Tap a row to see its trials on the board.': 'Tippe eine Zeile an, um ihre Versuche auf dem Spielfeld zu sehen.', 'Drag the trial into a field, T or F.': 'Zieh den Versuch in ein Feld, T oder F.', 'Fill {y}: drag a trial into the field T and one into F (or tap a field).': 'Füll {y}: zieh einen Versuch ins Feld T und einen ins Feld F (oder tippe ein Feld an).',
-    'P(row)': 'P(Zeile)', 'thrown': 'geworfen', '{n} throws': '{n} Würfe', 'Ber: true with probability': 'Ber: true mit Wahrscheinlichkeit', 'The mass of each output: the sum of P over its rows.': 'Die Masse jedes Ausgangs: die Summe von P über seine Zeilen.',
+    'P(row)': 'P(Zeile)', 'Ber: true with probability': 'Ber: true mit Wahrscheinlichkeit', 'The mass of each output: the sum of P over its rows.': 'Die Masse jedes Ausgangs: die Summe von P über seine Zeilen.',
   })
   // the bin: one for the page, shown while a gate is dragged
   const trashCan = () => document.querySelector('body > .pg-bin') ?? document.body.appendChild(el('div', 'pg-bin', '🗑'))
@@ -1528,7 +1518,6 @@
     if (G.slots) g.append(bindInside(null, 0, 0, kind))
     else { const pic = gatePicture(kind); pic.setAttribute('transform', 'translate(-14,-2)'); g.append(pic) }
     for (let i = 0; i < G.n; i++) g.append(svg('circle', { class: 'pg-cport' + (gateIn(kind, i) === 'nat' ? ' pg-cport-nat' : ''), cx: G.inPos?.[i][0] ?? -GW / 2 + GW * (i + 1) / (G.n + 1), cy: -H / 2 + (G.inPos?.[i][1] ?? 0), r: 9 }))
-    G.ports?.forEach((t, i) => g.append(svg('text', { class: 'pg-cportname', x: -GW / 2 + GW * (i + 1) / (G.n + 1), y: -H / 2 + 21, 'text-anchor': 'middle' }, t)))
     g.append(svg('circle', { class: 'pg-cport' + (gateOut(kind) === 'nat' ? ' pg-cport-nat' : ''), 'data-kind': 'out', cx: 0, cy: H / 2, r: 7 }))
     s.append(g); return s
   }
@@ -1566,8 +1555,6 @@
   // the picture of a gate: its sign, its name below
   function gatePicture(kind) {
     const G = GATES[kind], g = svg('g', { class: 'pg-gpic' })
-    // (a gate with names at its inputs: its name alone, below them)
-    if (G.ports) { g.append(svg('text', { class: 'pg-csym', x: 14, y: 18, 'text-anchor': 'middle' }, G.sym)); return g }
     g.append(svg('text', { class: 'pg-csym', x: 0, y: 4, 'text-anchor': 'middle' }, G.sym))
     g.append(svg('text', { class: 'pg-clabel', x: 0, y: 22, 'text-anchor': 'middle' }, tr(G.label)))
     return g
@@ -1706,7 +1693,7 @@
   const FILL_VALUES = ['p', '1-p', '1', '0']
   const fillText = v => (v === '1-p' ? '1 − p' : v)
   const FILL_BOARDS = {
-    // (in DiscreteMeasure, before the coins: the distribution is any P, its masses P true and P false)
+    // (in Discrete, before the trials: the distribution is any P, its masses P true and P false)
     maps: { kind: 'map', trial: 'p', mu: true, cols: [{ map: 'id', answer: ['p'] }, { map: 'not', answer: ['1-p'] }, { map: 'true', answer: ['1'] }, { map: 'false', answer: ['0'] }] },
     // (the coin thrown second: at T when the first draw is true, at F else; its mass at true is what is filled in)
     bind: { kind: 'bind', trial: 'p', cols: [['1', '0'], ['p', '0'], ['1', 'p'], ['1-p', '1-p']].map(k => ({ kern: k, answer: k })) },
@@ -1890,12 +1877,10 @@
       this.natOut = /^nat\s/.test(d.table ?? '')
       this.table = (d.table ?? '').replace(/^nat\s+/, '').replace(/\s+/g, '')
       this.goal = d.goal ?? ''
-      // (an unknown map f: the circuit must be `shape`; with `every`, it is checked for each of these maps)
+      // (an unknown map f: the circuit must be `shape`)
       this.shape = d.shape ?? ''
-      // (the maps there are for the fields: all four, or those of `maps`, as a hypothesis on f allows)
-      this.allowed = (d.maps ?? '').split(/[\s,]+/).filter(m => MAPS[m])
-      if (!this.allowed.length) this.allowed = MAP_ORDER
-      this.every = []
+      // (the maps there are for the fields: all four)
+      this.allowed = MAP_ORDER
       // (what lies on the board from the start and cannot be removed: `a=not; x>a.0`, gates and wires as in `play`)
       this.fixedGates = []; this.fixedWires = []
       for (const t of (d.start ?? '').split(';').map(t => t.trim()).filter(Boolean)) {
@@ -1920,8 +1905,6 @@
       this.key = `pg:${location.pathname}:${index}`
       this.row = null; this.sel = null; this.selWire = null; this.selBlock = null
       this.history = []
-      // the throws (with coins): how often each row came; they stay when the circuit changes
-      this.counts = this.rows.map(() => 0); this.thrown = 0
       this.load()
       this.render()
     }
@@ -1954,7 +1937,6 @@
       this.wires = saved?.wires ?? []     // { from: id, to: id, i }
       this.putFixed()
       this.seq = saved?.seq ?? 1
-      this.seen = saved?.seen ?? []       // (with every) the maps f for which the circuit was right
       this.picks = saved?.picks ?? {}     // the coins in the open fields of waiting coins: { k: [T, F] }
       // (what was saved before the level changed: gates of kinds it has not, wires to what is not there)
       this.gatesOn = this.gatesOn.filter(g => GATES[g.kind] && !this.names.includes(g.id) && g.id !== 'out')
@@ -1965,7 +1947,7 @@
       for (const f of this.fixedGates) if (!this.block(f.id)) this.gatesOn.unshift({ ...f })
       for (const f of this.fixedWires) if (!this.wires.some(w => w.from === f.from && w.to === f.to && w.i === f.i)) { this.wires = this.wires.filter(w => !(w.to === f.to && w.i === f.i)); this.wires.unshift({ ...f }) }
     }
-    save() { try { localStorage.setItem(this.key + ':circuit', JSON.stringify({ gates: this.gatesOn, wires: this.wires, seq: this.seq, seen: this.seen, picks: this.picks })) } catch {} }
+    save() { try { localStorage.setItem(this.key + ':circuit', JSON.stringify({ gates: this.gatesOn, wires: this.wires, seq: this.seq, picks: this.picks })) } catch {} }
     inputAt(k) {
       // (a coin thrown after others, which coin depending on a wire: on the left, one below the other)
       // (with coins: below the coin it waits on, when that is a coin of the top row and has a column of its
@@ -2067,7 +2049,7 @@
     // (the level from scratch: what is stored of it goes too, also that it was solved)
     reset() {
       if (!this.canReset) return
-      this.change(() => { this.gatesOn = []; this.wires = []; this.seq = 1; this.seen = []; this.picks = {}; this.putFixed() })
+      this.change(() => { this.gatesOn = []; this.wires = []; this.seq = 1; this.picks = {}; this.putFixed() })
       try { localStorage.removeItem(this.key) } catch {}
       this.render(); this.onSolved?.(false)
     }
@@ -2206,16 +2188,6 @@
       this.rows.forEach((r, k) => { const v = String(outs[k]); mass.set(v, (mass.get(v) ?? ZERO).add(this.mass(r))) })
       return { space: nat ? 'nat' : 'bool', mass }
     }
-    // a hundred throws of the coins at the inputs, for the p of the picture
-    throwMany(n) {
-      const ms = this.rows.map(r => this.mass(r)?.value(P) ?? 0)
-      for (let j = 0; j < n; j++) {
-        let u = Math.random() * ms.reduce((a, b) => a + b, 0), r = 0
-        while (r < ms.length - 1 && u >= ms[r]) u -= ms[r++]
-        this.counts[r]++
-      }
-      this.thrown += n; this.render()
-    }
     want(k) {
       // (`f`: the target is f itself, for the map now in f)
       if (this.table === 'f') { const m = this.fmap; return m ? MAPS[m].f(this.rows[k][0]) : null }
@@ -2253,7 +2225,6 @@
     // (the circuit of the statement: brackets around a single !x do not count)
     get shapeOk() { const n = s => s.replace(/\s+/g, ' ').replace(/\((!\w+)\)/g, '$1'); return !this.shape || n(this.leanExpr()) === n(this.shape) }
     get done() {
-      if (this.every.length) return this.every.every(m => this.seen.includes(m)) && !!this.shape && this.leanExpr().replace(/\s+/g, ' ') === this.shape
       const outs = this.outputs()
       if (outs.some(o => o === null)) return false
       if (this.gatesOn.some(g => GATES[g.kind].slots && [...Array(GATES[g.kind].slots).keys()].some(i => !g.maps?.[i]))) return false
@@ -2346,10 +2317,6 @@
       if (!this.wireTo('out', 0)) return ''
       const outs = this.outputs()
       if (outs.some(o => o === null)) return tr('An input of a gate is still open.')
-      if (this.every.length) {
-        const ticks = this.every.map(m => `${tr(MAPS[m].label)} ${this.seen.includes(m) ? '✓' : '·'}`).join('  ')
-        return `f: ${ticks} — ` + tr(this.right && this.every.includes(this.fmap) ? 'right for this f. Now the next map in f.' : this.right ? 'right, but this f does not count here. Choose another map in f.' : 'not right for this f. Choose another map in f.')
-      }
       if (this.random) {
         const d = this.dist(), t = this.target
         if (!d) return tr('An input of a gate is still open.')
@@ -2361,8 +2328,6 @@
       return tr('{k} of {n} rows are right.', { k, n: outs.length })
     }
     check() {
-      // (with every: a map f for which the circuit is right is ticked off)
-      if (this.every.length && !this.random && this.right && this.every.includes(this.fmap) && !this.seen.includes(this.fmap)) { this.seen = [...this.seen, this.fmap]; this.save(); this.render() }
       if (!this.done) return
       if (this.shape && !this.shapeOk) this.commute()
       const first = !this.solved
@@ -2571,7 +2536,6 @@
         g.append(svg('rect', { x: gate.x - GW / 2, y: gate.y - H / 2, width: GW, height: H, rx: 12 }))
         if (G.slots) g.append(bindInside(gate.maps, gate.x, gate.y, gate.kind, shown && gate.kind === 'bind' ? vals[this.wireTo(gate.id, 0)?.from] : null))
         else { const pic = gatePicture(gate.kind); pic.setAttribute('transform', `translate(${gate.x - 14},${gate.y - 2})`); g.append(pic) }
-        G.ports?.forEach((t, i) => { const q = this.port(gate.id, 'in', i); g.append(svg('text', { class: 'pg-cportname', x: q.x, y: q.y + 21, 'text-anchor': 'middle' }, t)) })
         for (let i = 0; i < G.n; i++) addPort(g, gate.id, 'in', i)
         addPort(g, gate.id, 'out')
         // the coin at its output, in the row shown
@@ -2665,7 +2629,6 @@
       const head = el('tr')
       for (const x of this.names) head.append(el('th', '', x))
       if (this.random) head.append(el('th', '', tr('P(row)')))
-      if (this.random && this.thrown) head.append(el('th', '', tr('thrown')))
       if (!this.random) head.append(el('th', 'pg-truth-target', tr('Target')))
       head.append(el('th', '', tr('Output')))
       table.append(head)
@@ -2675,7 +2638,6 @@
         const tr_ = el('tr', (k === this.row ? 'pg-truth-sel ' : '') + (this.random ? (got ? 'pg-truth-true' : '') : got === null ? '' : got === want ? 'pg-truth-ok' : 'pg-truth-bad'))
         for (const v of r) { const td = el('td'); td.append(chip(v)); tr_.append(td) }
         if (this.random) tr_.append(el('td', 'pg-truth-p', String(this.mass(r) ?? '?')))
-        if (this.random && this.thrown) tr_.append(el('td', 'pg-truth-count', `${this.counts[k]}×`))
         if (!this.random) { const td = el('td', 'pg-truth-target'); td.append(chip(want)); tr_.append(td) }
         const td = el('td'); td.append(chip(got)); tr_.append(td)
         tr_.addEventListener('click', () => { this.row = this.row === k ? null : k; this.render() })
@@ -2705,7 +2667,7 @@
         sideB.append(targetChart([{ dist: this.target }]), el('div', 'pg-truth-note', tr('The mass of each output: the sum of P over its rows.')))
         const slider = el('label', 'pg-slider'), input = el('input')
         input.type = 'range'; input.min = '0.05'; input.max = '0.95'; input.step = '0.05'; input.value = String(P)
-        input.addEventListener('input', () => { P = Number(input.value); this.counts = this.rows.map(() => 0); this.thrown = 0; try { localStorage.setItem('pg:p', input.value) } catch {}; this.render() })
+        input.addEventListener('input', () => { P = Number(input.value); try { localStorage.setItem('pg:p', input.value) } catch {}; this.render() })
         slider.append(`${tr('the picture for p =')} ${P.toFixed(2)} `, input)
         sideB.append(slider)
       }
@@ -2880,17 +2842,12 @@
   const TRAINING_STRICT = new Set(['ProbGame.Worlds.02-ENNReal'])
   // the worlds where a proof is normalised after each line (Proof.toLean)
   const NORM_WORLDS = new Set(['ProbGame.Worlds.06-MultiStage'])
-  // (the worlds where simp asks which statements it uses besides its own rules: a tap on simp opens a list
-  // of the theorems at hand and the facts of the goal, the player ticks those it needs; simp then also
-  // proves the conditions of a rule from them, 0 ≤ ↑p, ↑p ≠ ∞, …, which is why ≠ is opened by itself)
-  const SIMP_PICK = new Set([])
-  const SIMP_PICK_ALWAYS = ['ne_eq', 'not_false_eq_true']
   const SIMP_ITEMS = ['Ber_true', 'Ber_false', 'dirac_true', 'dirac_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
     'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_false', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_dirac', 'dirac_bind', 'Bool.and_not_self',
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
-    'Nat.cast_one', 'Nat.add_sub_cancel', 'ENNReal.tsum_geometric', 'Ber_bind_apply', 'dirac_self', 'dirac_zero_succ', 'shift_succ', 'shift_zero',
+    'Nat.cast_one', 'Ber_bind_apply', 'dirac_self', 'dirac_zero_succ', 'shift_succ', 'shift_zero',
     'zero_add', 'add_zero', 'mul_one', 'one_mul', 'mul_zero', 'zero_mul', 'Bool.true_and', 'Bool.false_and', 'Bool.true_or', 'Bool.false_or',
-    'tsub_zero', 'mass_zero', 'Set.mem_ofPred_eq', 'Bool.false_eq_true', 'Bool.true_eq_false', 'ne_eq', 'not_false_eq_true', 'reduceIte']
+    'tsub_zero', 'mass_zero']
   const SIMP_ALWAYS = ['Function.comp_apply', 'id_eq', 'Nat.bodd_succ']
   const SIMP = new Set([...SIMP_ITEMS, ...SIMP_ALWAYS])
   // the head of a level's lemma: `@[simp] theorem` for a lemma that later goes into the game's simp
@@ -2899,17 +2856,10 @@
   let TACTIC_RE = null
   const TACTIC_HEAD = () => TACTIC_RE ??= new RegExp(`^(${['simp only', 'norm_num', ...INVENTORY.filter(i => i.kind === 'tactic' && i.name !== '<;>').map(i => i.name)]
     .sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=\\s|\\[|$)`)
-  // (the switch ↑ of the tool bar: Lean writes the type at every arrow, (↑p : ℝ≥0∞) or (↑p : ℝ); the
-  // statement goes to Lean with the option, and the goals come back with it)
-  // (off since 2026-12-01: [0, 1] has one cast only, ↑p : ℝ≥0∞, and the user found it not needed)
-  const typesHere = () => false
-  const typesOn = () => { if (!typesHere()) return false; try { return localStorage.getItem('pg:types') === '1' } catch { return false } }
-  const leanStatement = s => `${typesOn() ? 'set_option pp.coercions.types true in\n' : ''}example ${s}`
-  // (with the option, a variable p : I reads p : (↑I : Type); back to ↑I)
-  // (and a mass as the statements write it: `Ber p {true}`, `f true {x}`, not Lean's `(Ber p) {true}`; the
+  const leanStatement = s => `example ${s}`
+  // (a mass as the statements write it: `Ber p {true}`, `f true {x}`, not Lean's `(Ber p) {true}`; the
   // brackets stay around a move or a block, `(P.map f) {true}`)
-  const cleanGoal = g => g.replace(/\(↑(\w+) : Type\)/g, '↑$1')
-    .replace(/\((Ber (?:\w+|\([^()]*\))|[a-z]\w* (?:true|false|\w+)|binom \w+ (?:\w+|\([^()]*\))|dirac (?:\w+|\([^()]*\)))\) \{/g, '$1 {')
+  const cleanGoal = g => g.replace(/\((Ber (?:\w+|\([^()]*\))|[a-z]\w* (?:true|false|\w+)|binom \w+ (?:\w+|\([^()]*\))|dirac (?:\w+|\([^()]*\)))\) \{/g, '$1 {')
   // (the pictures of the worlds' intros: beside the text on a large screen, above it on a phone)
   const ARROW = '<defs><marker id="pg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a16"/></marker></defs>'
   const WORLD_ART = {
@@ -2923,18 +2873,6 @@
       <text x="76" y="50" text-anchor="middle" class="pg-art-label">1 − 2 = 0</text>
       <path d="M180,160 C220,225 300,225 328,136" fill="none" stroke="#8a5a16" stroke-width="2.5" marker-end="url(#pg-ah)"/>
       <text x="252" y="232" text-anchor="middle" class="pg-art-label">∞ + a = ∞</text>
-    </svg>`,
-    'Real-Numbers': `<svg viewBox="0 0 360 260" role="img" aria-label="ℝ → ℝ≥0∞">${ARROW}
-      <text x="12" y="64" class="pg-art-label">ℝ</text>
-      <line x1="40" y1="60" x2="345" y2="60" stroke="#5c3d0e" stroke-width="3"/>
-      ${[-2, -1, 0, 1, 2].map(k => `<line x1="${170 + 60 * k}" y1="53" x2="${170 + 60 * k}" y2="67" stroke="#5c3d0e" stroke-width="2"/><text x="${170 + 60 * k}" y="40" text-anchor="middle" class="pg-art-num">${k < 0 ? '−' + -k : k}</text>`).join('')}
-      <text x="4" y="204" class="pg-art-label">ℝ≥0∞</text>
-      <line x1="170" y1="200" x2="320" y2="200" stroke="#5c3d0e" stroke-width="3"/>
-      <circle cx="340" cy="200" r="7" fill="#b0782a"/>
-      ${[0, 1, 2].map(k => `<line x1="${170 + 60 * k}" y1="193" x2="${170 + 60 * k}" y2="207" stroke="#5c3d0e" stroke-width="2"/><text x="${170 + 60 * k}" y="230" text-anchor="middle" class="pg-art-num">${k}</text>`).join('')}
-      <text x="340" y="230" text-anchor="middle" class="pg-art-num">∞</text>
-      ${[[-2, 0], [-1, 0], [0, 0], [1, 1], [2, 2]].map(([a, b]) => `<line x1="${170 + 60 * a}" y1="72" x2="${170 + 60 * b}" y2="186" stroke="${a < 0 ? '#c0392b' : '#2e6fb8'}" stroke-width="2" marker-end="url(#pg-ah)"/>`).join('')}
-      <text x="14" y="150" class="pg-art-label">ofReal</text>
     </svg>`,
     'Unit-Interval': `<svg viewBox="0 0 360 260" role="img" aria-label="p and σ p in [0, 1]">${ARROW}
       <line x1="40" y1="130" x2="320" y2="130" stroke="#5c3d0e" stroke-width="4"/>
@@ -2958,10 +2896,6 @@
       en: { at: 'Born in Lincoln, from 1849 professor in Cork, died near Cork.', world: 'The type Bool bears his name: he computed with true and false as with 1 and 0, the algebra of the circuits here.' },
       de: { at: 'Geboren in Lincoln, ab 1849 Professor in Cork, gestorben bei Cork.', world: 'Der Typ Bool trägt seinen Namen: Er rechnete mit wahr und falsch wie mit 1 und 0, die Algebra der Schaltungen hier.' },
       by: 'photo c. 1864', lic: PD, src: C + 'George_Boole_color.jpg' },
-    'Real-Numbers': { img: 'dedekind.jpg', sig: 'dedekind-signature.png', sigSrc: C + 'Signature_of_Richard_Dedekind.png', name: 'Richard Dedekind', life: '1831–1916',
-      en: { at: 'Born and died in Braunschweig; doctorate under Gauss in Göttingen, professor in Zürich, then in Braunschweig.', world: 'In 1872 he built the real numbers from the rationals, by cuts: ℝ without gaps, the numbers of this world.' },
-      de: { at: 'Geboren und gestorben in Braunschweig; Promotion bei Gauß in Göttingen, Professor in Zürich, dann in Braunschweig.', world: '1872 baute er die reellen Zahlen aus den rationalen, mit Schnitten: ℝ ohne Lücken, die Zahlen dieser Welt.' },
-      by: 'photo c. 1900', lic: PD, src: C + 'Richard_Dedekind_1900s.jpg' },
     'Discrete': { img: 'kolmogorov.jpg', name: 'Andrey Kolmogorov', life: '1903–1987',
       en: { at: 'Born in Tambov, professor in Moscow, died in Moscow.', world: 'His axioms of 1933: a distribution is a measure with total mass 1. A Measure with [IsProbabilityMeasure P] is exactly that.' },
       de: { at: 'Geboren in Tambow, Professor in Moskau, gestorben in Moskau.', world: 'Seine Axiome von 1933: Eine Verteilung ist ein Maß mit Gesamtmasse 1. Ein Measure mit [IsProbabilityMeasure P] ist genau das.' },
@@ -2974,22 +2908,10 @@
       en: { at: 'Born in Vitry-le-François in Champagne; as a Huguenot he fled to London in 1688, where he died.', world: 'In The Doctrine of Chances (1718) he multiplied along the stages: the chance of the second event given the first. That is the do-block of this world.' },
       de: { at: 'Geboren in Vitry-le-François in der Champagne; als Hugenotte floh er 1688 nach London, wo er starb.', world: 'In The Doctrine of Chances (1718) multiplizierte er entlang der Stufen: die Chance des zweiten Ereignisses, wenn das erste eingetreten ist. Das ist der do-Block dieser Welt.' },
       by: 'Joseph Highmore, 1736', lic: PD, src: C + 'Abraham_de_Moivre_by_Joseph_Highmore.jpg' },
-    'Conditioning': { img: 'bayes.gif', sig: 'bayes-signature.png', sigSrc: C + 'Bayes_sig.svg', name: 'Thomas Bayes', life: '1701–1761',
-      en: { at: 'Probably born in London, studied in Edinburgh, minister in Tunbridge Wells, died there.', world: 'His essay, printed in 1763 after his death, reverses a two-stage tree: from P(B | A) to P(A | B). The only known portrait; whether it shows him is uncertain.' },
-      de: { at: 'Vermutlich in London geboren, Studium in Edinburgh, Pfarrer in Tunbridge Wells, dort gestorben.', world: 'Sein Aufsatz, 1763 nach seinem Tod gedruckt, dreht einen zweistufigen Baum um: von P(B | A) zu P(A | B). Das einzige bekannte Bild; ob es ihn zeigt, ist unsicher.' },
-      by: 'unknown', lic: PD, src: C + 'Thomas_Bayes.gif' },
     'Binomial': { img: 'pascal.jpg', sig: 'pascal-signature.png', sigSrc: C + 'Blaise_Pascal_signature.svg', name: 'Blaise Pascal', life: '1623–1662',
       en: { at: 'Born in Clermont in Auvergne, lived in Rouen and Paris, died in Paris.', world: 'His Traité du triangle arithmétique (1654) is the triangle of this world, and with Fermat he founded the calculus of chances in the same year.' },
       de: { at: 'Geboren in Clermont in der Auvergne, lebte in Rouen und Paris, gestorben in Paris.', world: 'Sein Traité du triangle arithmétique (1654) ist das Dreieck dieser Welt, und mit Fermat begründete er im selben Jahr die Wahrscheinlichkeitsrechnung.' },
       by: 'after François Quesnel', lic: PD, src: C + 'Blaise_Pascal_Versailles.JPG' },
-    'Thinning': { img: 'poisson.jpg', sig: 'poisson-signature.png', sigSrc: C + 'Signature_Siméon_Denis_Poisson.svg', name: 'Siméon Denis Poisson', life: '1781–1840',
-      en: { at: 'Born in Pithiviers, student and professor at the École polytechnique in Paris, died in Sceaux near Paris.', world: 'The distribution of rare events bears his name, the limit of binomials with small p. It too stays what it is when thinned, like the Bernoulli, the geometric and the binomial distribution here.' },
-      de: { at: 'Geboren in Pithiviers, Student und Professor an der École polytechnique in Paris, gestorben in Sceaux bei Paris.', world: 'Die Verteilung seltener Ereignisse trägt seinen Namen, die Grenze von Binomialverteilungen mit kleinem p. Auch sie bleibt beim Ausdünnen, was sie ist, wie hier Bernoulli-, geometrische und Binomialverteilung.' },
-      by: 'F.-S. Delpech after N. E. Maurin', lic: PD, src: C + 'Simeon_Poisson_(cropped).jpg' },
-    'Uniform': { img: 'laplace.jpg', sig: 'laplace-signature.png', sigSrc: C + 'Pierre-Simon_Laplace_signature.svg', name: 'Pierre-Simon Laplace', life: '1749–1827',
-      en: { at: 'Born in Beaumont-en-Auge in Normandy, studied in Caen, worked in Paris, died there.', world: 'Favourable over possible cases, when all are equally likely: his classical probability. A die with equal chances is a Laplace experiment, unif n here.' },
-      de: { at: 'Geboren in Beaumont-en-Auge in der Normandie, Studium in Caen, wirkte in Paris, dort gestorben.', world: 'Günstige durch mögliche Fälle, wenn alle gleich wahrscheinlich sind: seine klassische Wahrscheinlichkeit. Ein Würfel mit gleichen Chancen ist ein Laplace-Experiment, hier unif n.' },
-      by: 'Jean-Baptiste Guérin, 1838', lic: PD, src: C + 'Pierre-Simon,_marquis_de_Laplace_(1745-1827)_-_Guérin.jpg' },
   }
   const worldSlug = () => location.pathname.split('/').filter(Boolean).pop() ?? ''
   const imgBase = () => location.pathname.replace(/index\.html$/, '').replace(/[^/]+\/$/, '') + 'img/'
@@ -3154,55 +3076,28 @@
     "binom_eq_count": "theorem binom_eq_count (p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map fun l => List.count true l",
     "Ber_zero": "theorem Ber_zero : Ber 0 = dirac false",
     "binom_never": "theorem binom_never (n : ℕ) : binom 0 n = dirac 0",
-    "Nat.add_sub_cancel": "theorem Nat.add_sub_cancel (n m : ℕ) : n + m - m = n",
     "Bool.and_not_self": "theorem Bool.and_not_self (x : Bool) : (x && !x) = false",
     "Bool.or_not_self": "theorem Bool.or_not_self (x : Bool) : (x || !x) = true",
     "binom_add": "theorem binom_add (p : I) (n m : ℕ) : (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)",
-    "Ber_bind_binom": "theorem Ber_bind_binom (p q : I) : (do_rand let C ← Ber p; binom q C.toNat) = do_rand let B ← Ber (p * q); dirac B.toNat",
-    "binom_thin": "theorem binom_thin (p q : I) (n : ℕ) : (do_rand let X ← binom p n; binom q X) = binom (p * q) n",
     "binom_symm": "theorem binom_symm (p : I) (k m : ℕ) : (binom (σ p) (k + m) : Set ℕ → ℝ≥0∞) {m} = (binom p (k + m) : Set ℕ → ℝ≥0∞) {k}",
-    "bind_comm": "theorem bind_comm {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [Countable α] [Countable β] [MeasurableSingletonClass β] [Countable γ] [MeasurableSingletonClass γ] (P : Measure α) (Q : Measure β) (f : α → β → Measure γ) : (do_rand let x ← P; let y ← Q; f x y) = do_rand let y ← Q; let x ← P; f x y",
     "symm_twice": "theorem symm_twice (p : I) : σ (σ p) = p",
     "Nat.choose_symm_add": "theorem Nat.choose_symm_add {a b : ℕ} : (a + b).choose a = (a + b).choose b",
     "mul_assoc": "theorem mul_assoc {G : Type u_1} [Semigroup G] (a b c : G) : a * b * c = a * (b * c)",
-    "ENNReal.tsum_geometric": "theorem ENNReal.tsum_geometric (r : ℝ≥0∞) : ∑' (n : ℕ), r ^ n = (1 - r)⁻¹",
     "one_sub_symm": "theorem one_sub_symm (p : I) : 1 - (↑(σ p) : ℝ≥0∞) = (↑p : ℝ≥0∞)",
     "mass_symm": "theorem mass_symm (p : I) : (↑(σ p) : ℝ≥0∞) = 1 - (↑p : ℝ≥0∞)",
     "ENNReal.add_sub_cancel_right": "theorem ENNReal.add_sub_cancel_right {a b : ℝ≥0∞} (hb : b ≠ ∞) : a + b - b = a",
     "ENNReal.mul_div_cancel_right": "theorem ENNReal.mul_div_cancel_right {a b : ℝ≥0∞} (hb₀ : b ≠ 0) (hb : b ≠ ∞) : a * b / b = a",
-    "ENNReal.tsum_mul_right": "theorem ENNReal.tsum_mul_right {α : Type u_1} {a : ℝ≥0∞} {f : α → ℝ≥0∞} : ∑' (i : α), f i * a = (∑' (i : α), f i) * a",
-    "ENNReal.inv_mul_cancel": "theorem ENNReal.inv_mul_cancel {a : ℝ≥0∞} (h0 : a ≠ 0) (ht : a ≠ ∞) : a⁻¹ * a = 1",
     "mass_ne_zero": "theorem mass_ne_zero {p : I} (h : p ≠ 0) : (↑p : ℝ≥0∞) ≠ 0",
     "mass_finite": "theorem mass_finite (p : I) : (↑p : ℝ≥0∞) ≠ ∞",
-    "ENNReal.ofReal_add": "theorem ENNReal.ofReal_add {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) : ENNReal.ofReal (p + q) = ENNReal.ofReal p + ENNReal.ofReal q",
-    "ite_eq_left": "theorem ite_eq_left {c : Prop} {h : Decidable c} (hc : c) {α : Sort u} {t e : α} : (if c then t else e) = t",
-    "ite_eq_right": "theorem ite_eq_right {c : Prop} {h : Decidable c} (hnc : ¬c) {α : Sort u} {t e : α} : (if c then t else e) = e",
-    "Set.mem_univ": "theorem Set.mem_univ {α : Type u} (x : α) : x ∈ Set.univ",
-    "ENNReal.sum_div": "theorem ENNReal.sum_div {α : Type u_1} {s : Finset α} {f : α → ℝ≥0∞} (a : ℝ≥0∞) : (∑ i ∈ s, f i) / a = ∑ i ∈ s, f i / a",
-    "Fintype.sum_prod_type": "theorem Fintype.sum_prod_type {γ : Type u_3} {α₁ : Type u_4} {α₂ : Type u_5} [Fintype α₁] [Fintype α₂] [AddCommMonoid γ] (f : α₁ × α₂ → γ) : ∑ x, f x = ∑ x, ∑ y, f (x, y)",
     "mass_mul_div": "theorem mass_mul_div (p : I) (h : p ≠ 0) (a : ℝ≥0∞) : (↑p : ℝ≥0∞) * a / (↑p : ℝ≥0∞) = a",
     "mass_pow": "theorem mass_pow (p : I) (n : ℕ) : (↑(p ^ n) : ℝ≥0∞) = (↑p : ℝ≥0∞) ^ n",
-    "pow_ne_zero": "theorem pow_ne_zero {M₀ : Type u_1} [MonoidWithZero M₀] {a : M₀} [IsReduced M₀] (n : ℕ) (h : a ≠ 0) : a ^ n ≠ 0",
-    "ENNReal.ofReal_sub": "theorem ENNReal.ofReal_sub (p : ℝ) {q : ℝ} (hq : 0 ≤ q) : ENNReal.ofReal (p - q) = ENNReal.ofReal p - ENNReal.ofReal q",
-    "ENNReal.ofReal_mul": "theorem ENNReal.ofReal_mul {p q : ℝ} (hp : 0 ≤ p) : ENNReal.ofReal (p * q) = ENNReal.ofReal p * ENNReal.ofReal q",
-    "add_nonneg": "theorem add_nonneg {α : Type u_1} {a b : α} [AddZeroClass α] [Preorder α] [AddLeftMono α] (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a + b",
-    "mul_nonneg": "theorem mul_nonneg {α : Type u_1} [MulZeroClass α] {a b : α} [Preorder α] [PosMulMono α] (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b",
-    "cond_apply": "theorem cond_apply {Ω : Type u_1} {m : MeasurableSpace Ω} {s : Set Ω} (hms : MeasurableSet s) (μ : Measure Ω) (t : Set Ω) : μ[t | s] = (μ s)⁻¹ * μ (s ∩ t)",
-    "ENNReal.zero_div": "theorem ENNReal.zero_div {a : ℝ≥0∞} : 0 / a = 0",
-    "div_one": "theorem div_one {G : Type u_3} [DivInvOneMonoid G] (a : G) : a / 1 = a",
-    "ENNReal.div_self": "theorem ENNReal.div_self {a : ℝ≥0∞} (h0 : a ≠ 0) (hI : a ≠ ∞) : a / a = 1",
-    "ENNReal.div_mul_cancel": "theorem ENNReal.div_mul_cancel {a b : ℝ≥0∞} (ha₀ : a ≠ 0) (ha : a ≠ ∞) : b / a * a = b",
     "mass_I_le_one": "theorem mass_I_le_one (p : I) : (↑p : ℝ≥0∞) ≤ 1",
     "mass_le_mass": "theorem mass_le_mass {p q : I} (h : p ≤ q) : (↑p : ℝ≥0∞) ≤ (↑q : ℝ≥0∞)",
     "le_one_I": "theorem le_one_I (p : I) : p ≤ 1",
-    "ENNReal.ofReal_le_ofReal": "theorem ENNReal.ofReal_le_ofReal {p q : ℝ} (h : p ≤ q) : ENNReal.ofReal p ≤ ENNReal.ofReal q",
     "add_tsub_cancel_of_le": "theorem add_tsub_cancel_of_le {α : Type u_1} [AddCommSemigroup α] [PartialOrder α] [ExistsAddOfLE α] [AddLeftMono α] [Sub α] [OrderedSub α] {a b : α} (h : a ≤ b) : a + (b - a) = b",
     "ENNReal.sub_sub_cancel": "theorem ENNReal.sub_sub_cancel {a b : ℝ≥0∞} (h : a ≠ ∞) (h2 : b ≤ a) : a - (a - b) = b",
-    "ENNReal.ofReal_zero": "theorem ENNReal.ofReal_zero : ENNReal.ofReal 0 = 0",
-    "ENNReal.ofReal_one": "theorem ENNReal.ofReal_one : ENNReal.ofReal 1 = 1",
     "Ber_stays": "theorem Ber_stays (p q r : I) (h : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p",
     "majority_count": "theorem majority_count (x y z : Bool) : decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)",
-    "Ber_thin": "theorem Ber_thin (p q : I) : (do_rand let x ← Ber p; bif x then Ber q else dirac false) = Ber (p * q)",
     "binom_succ_zero": "theorem binom_succ_zero (p : I) (n : ℕ) : (binom p (n + 1) : Set ℕ → ℝ≥0∞) {0} = (↑(σ p) : ℝ≥0∞) * (binom p n) {0}",
     "binom_succ_succ": "theorem binom_succ_succ (p : I) (n k : ℕ) : (binom p (n + 1) : Set ℕ → ℝ≥0∞) {k + 1} = (↑p : ℝ≥0∞) * (binom p n) {k} + (↑(σ p) : ℝ≥0∞) * (binom p n) {k + 1}",
     "binom_all_false": "theorem binom_all_false (p : I) (n : ℕ) : (binom p n) {0} = (↑(σ p) : ℝ≥0∞) ^ n",
@@ -3383,110 +3278,39 @@
     { name: 'mass_cons', kind: 'lemma', sig: 'Ber p {y} * ((↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false', en: 'Proved by you in Sequences: one more in front, one more factor.', de: 'Von dir bewiesen in „Folgen“: einer mehr vorne, ein Faktor mehr.' },
     { name: 'seq_mass', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Sequences: the mass of a list.', de: 'Von dir bewiesen in „Folgen“: die Masse einer Liste.' },
     { name: 'binom_eq_count', kind: 'lemma', sig: 'binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Sequences: binom counts the true in n trials.', de: 'Von dir bewiesen in „Folgen“: binom zählt die true in n Versuchen.' },
-    { name: 'frac_zero', kind: 'rule', sig: 'frac 0 b = 0', en: 'No white ball: chance 0.', de: 'Keine weiße Kugel: Chance 0.' },
-    { name: 'frac_white', kind: 'rule', sig: 'frac (w + 1) 0 = 1', en: 'Only white balls: chance 1.', de: 'Nur weiße Kugeln: Chance 1.' },
     { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'Ber 0 is surely false.', de: 'Ber 0 ist sicher false.' },
     { name: 'binom_never', kind: 'lemma', sig: 'binom 0 n = dirac 0', en: 'Proved by you in Counting: Ber 0 never gives true and is never counted.', de: 'Von dir bewiesen in „Zählen“: Ber 0 ergibt nie true und wird nie gezählt.' },
-    { name: 'Nat.add_sub_cancel', kind: 'rule', sig: 'n + m - m = n', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
-    { name: 'hyper_zero', kind: 'lemma', sig: 'hyper w b 0 = dirac 0', en: 'Proved by you in Hypergeometric: no draw.', de: 'Von dir bewiesen in „Hypergeometrisch“: kein Zug.' },
-    { name: 'hyper_succ', kind: 'lemma', sig: 'hyper w b (n + 1) = do_rand let X ← Ber (frac w b); bif X then (1 + hyper (w - 1) b n) else hyper w (b - 1) n', en: 'Proved by you in Hypergeometric: one ball after the other.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel nach der anderen.' },
-    { name: 'hyper_one_one', kind: 'lemma', sig: 'hyper w b 1 1 = (↑(frac w b) : ℝ≥0∞)', en: 'Proved by you in Hypergeometric: one draw, white.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Zug, weiß.' },
-    { name: 'pure_one_zero', kind: 'rule', sig: '(dirac 1) {0} = 0', en: 'Surely 1: no mass at 0.', de: 'Sicher 1: keine Masse bei 0.' },
-    { name: 'hyper_one_zero', kind: 'lemma', sig: 'hyper w b 1 0 = (↑(σ (frac w b)) : ℝ≥0∞)', en: 'Proved by you in Hypergeometric: one draw, black.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Zug, schwarz.' },
-    { name: 'hyper_black', kind: 'lemma', sig: 'hyper 0 b n = dirac 0', en: 'Proved by you in Hypergeometric: only black.', de: 'Von dir bewiesen in „Hypergeometrisch“: nur schwarze.' },
-    { name: 'hyper_white', kind: 'lemma', sig: 'hyper w 0 w = dirac w', en: 'Proved by you in Hypergeometric: only white.', de: 'Von dir bewiesen in „Hypergeometrisch“: nur weiße.' },
-    { name: 'hyper_all', kind: 'lemma', sig: 'hyper w b (w + b) = dirac w', en: 'Proved by you in Hypergeometric: drawing all the balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: alle Kugeln ziehen.' },
-    { name: 'frac_real', kind: 'rule', sig: '(↑(frac w b) : ℝ) = ↑w / (↑w + ↑b)', en: 'The share of white, as a real number.', de: 'Der Anteil der weißen, als reelle Zahl.' },
     { name: 'Bool.and_not_self', kind: 'lemma', sig: '(x && !x) = false', en: 'Proved by you in Bool: x and not x is never true.', de: 'Von dir bewiesen in „Bool“: x und nicht x ist nie true.' },
     { name: 'Bool.or_not_self', kind: 'lemma', sig: '(x || !x) = true', en: 'Proved by you in Bool: x or not x is always true.', de: 'Von dir bewiesen in „Bool“: x oder nicht x ist immer true.' },
     { name: 'binom_add', kind: 'lemma', sig: '(do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)', en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
-    { name: 'Ber_bind_binom', kind: 'lemma', sig: '(do_rand let C ← Ber p; binom q C.toNat) = (do_rand let B ← Ber (p * q); dirac B.toNat)', en: 'Proved by you in Thinning: Ber p, then as many trials Ber q as it gives.', de: 'Von dir bewiesen in „Ausdünnen“: Ber p, dann so viele Versuche Ber q, wie es ergibt.' },
     { name: "Ber_bind_binom'", kind: 'lemma', sig: '(do_rand let C ← Ber p; let U ← binom q C.toNat; f U) = (do_rand let B ← Ber (p * q); f B.toNat)', en: 'Proved by you in Thinning: the same, with something after it.', de: 'Von dir bewiesen in „Ausdünnen“: dasselbe, mit etwas danach.' },
-    { name: 'binom_thin', kind: 'lemma', sig: '(do_rand let X ← binom p n; binom q X) = binom (p * q) n', en: 'Proved by you in Thinning: thinning a binomial.', de: 'Von dir bewiesen in „Ausdünnen“: eine Binomialverteilung ausdünnen.' },
     { name: 'binom_symm', kind: 'lemma', sig: 'binom (σ p) (k + m) {m} = binom p (k + m) {k}', en: 'Proved by you in Binomial: true and false swapped.', de: 'Von dir bewiesen in „Binomial“: true und false getauscht.' },
-    { name: 'geom_formula', kind: 'lemma', sig: 'geom p k = (↑(σ p) : ℝ≥0∞) ^ k * ↑p', en: 'Proved by you in Geometric: the masses of the geometric distribution.', de: 'Von dir bewiesen in „Geometrisch“: die Massen der geometrischen Verteilung.' },
-    { name: 'geom_memoryless', kind: 'lemma', sig: 'geom p (k + m) = (↑(σ p) : ℝ≥0∞) ^ k * geom p m', en: 'Proved by you in Geometric: without memory.', de: 'Von dir bewiesen in „Geometrisch“: ohne Gedächtnis.' },
-    { name: 'bind_comm', kind: 'rule', sig: '(do_rand let x ← P; let y ← Q; f x y) = (do_rand let y ← Q; let x ← P; f x y)', en: 'Two independent draws, in the other order.', de: 'Zwei unabhängige Ziehungen, in der anderen Reihenfolge.' },
     { name: 'symm_twice', kind: 'rule', sig: 'σ (σ p) = p', en: 'Given: the rest of the rest, 1 - (1 - p) = p.', de: 'Gegeben: der Rest vom Rest, 1 - (1 - p) = p.' },
     { name: 'Nat.choose_symm_add', kind: 'rule', sig: '(m + k).choose m = (m + k).choose k', en: 'Choosing m of m + k is leaving out k.', de: 'm aus m + k wählen heißt k weglassen.' },
     { name: "pow_succ'", kind: 'rule', sig: 'a ^ (n + 1) = a * a ^ n', en: 'One factor more, at the front.', de: 'Ein Faktor mehr, vorne.' },
     { name: 'mul_assoc', kind: 'rule', sig: 'a * b * c = a * (b * c)', en: 'Brackets in a product.', de: 'Klammern in einem Produkt.' },
-    { name: 'ENNReal.tsum_geometric', kind: 'rule', sig: "∑' k, r ^ k = (1 - r)⁻¹", en: 'The geometric series.', de: 'Die geometrische Reihe.' },
     { name: 'one_sub_symm', kind: 'lemma', sig: '1 - (↑(σ p) : ℝ≥0∞) = ↑p', en: 'Proved by you in [0, 1]: the rest of the rest, as a mass.', de: 'Von dir bewiesen in „[0, 1]“: der Rest vom Rest, als Masse.' },
     { name: 'mass_symm', kind: 'rule', sig: '(↑(σ p) : ℝ≥0∞) = 1 - ↑p', en: 'Given: the rest of p to one, as a mass.', de: 'Gegeben: der Rest von p bis eins, als Masse.' },
     { name: 'ENNReal.add_sub_cancel_right', kind: 'rule', sig: 'b ≠ ∞ → a + b - b = a', en: 'Added and taken back, on the right: for a finite b.', de: 'Dazu und wieder weg, rechts: für ein endliches b.' },
     { name: 'ENNReal.mul_div_cancel_right', kind: 'rule', sig: 'b ≠ 0 → b ≠ ∞ → a * b / b = a', en: 'Multiplied and divided away: for b neither 0 nor ∞.', de: 'Multipliziert und weggeteilt: für b weder 0 noch ∞.' },
-    { name: 'ENNReal.tsum_mul_right', kind: 'rule', sig: "∑' k, f k * a = (∑' k, f k) * a", en: 'Factoring out of a sum.', de: 'Aus einer Summe ausklammern.' },
-    { name: 'ENNReal.inv_mul_cancel', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → a⁻¹ * a = 1', en: 'One over a, times a.', de: 'Eins durch a, mal a.' },
     { name: 'mass_ne_zero', kind: 'rule', sig: 'p ≠ 0 → (↑p : ℝ≥0∞) ≠ 0', en: 'A number ≠ 0 is a mass ≠ 0.', de: 'Eine Zahl ≠ 0 ist eine Masse ≠ 0.' },
     { name: 'mass_finite', kind: 'lemma', sig: '(↑p : ℝ≥0∞) ≠ ∞', en: 'Proved by you in [0, 1]: a number in [0, 1] is a finite mass.', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl in [0, 1] ist eine endliche Masse.' },
-    { name: 'linarith', kind: 'tactic', insert: 'linarith', sig: 'linarith', en: 'Proves an equation or inequality that follows from the hypotheses by adding them up with factors (linear arithmetic, over ℝ).', de: 'Beweist eine Gleichung oder Ungleichung, die aus den Annahmen folgt, indem es sie mit Faktoren addiert (lineare Arithmetik, über ℝ).' },
     { name: 'push_cast', kind: 'tactic', insert: 'push_cast', sig: 'push_cast', en: 'Moves the arrows ↑ inward, from a cast of a computation to a computation with casts: (↑(p * q) : ℝ≥0∞) (compute in I, then make a mass) becomes ↑p * ↑q (make masses, then compute in ℝ≥0∞); (↑(n + 1) : ℝ) becomes ↑n + 1. Afterwards the rules of the target type apply.', de: 'Schiebt die Pfeile ↑ nach innen, vom Cast einer Rechnung zur Rechnung mit Casts: (↑(p * q) : ℝ≥0∞) (in I rechnen, dann zur Masse machen) wird zu ↑p * ↑q (zu Massen machen, dann in ℝ≥0∞ rechnen); (↑(n + 1) : ℝ) wird zu ↑n + 1. Danach greifen die Regeln des Zieltyps.' },
-    { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
-    { name: 'mass_mul_real', kind: 'rule', sig: '(↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))', en: 'Given. Left: two masses, multiplied in ℝ≥0∞. Right: the two real numbers, multiplied in ℝ, and the product made a mass by ENNReal.ofReal. Both are the same.', de: 'Gegeben. Links: zwei Massen, multipliziert in ℝ≥0∞. Rechts: die zwei reellen Zahlen, multipliziert in ℝ, und das Produkt mit ENNReal.ofReal zur Masse gemacht. Beides ist dasselbe.' },
-    { name: 'ofReal_eq_mass', kind: 'rule', sig: '(h : x = (↑p : ℝ)) : ENNReal.ofReal x = (↑p : ℝ≥0∞)', en: 'Given: back from ℝ to a mass. apply ofReal_eq_mass turns the goal ENNReal.ofReal x = ↑p into x = ↑p, in ℝ.', de: 'Gegeben: zurück von ℝ zu einer Masse. apply ofReal_eq_mass macht aus dem Ziel ENNReal.ofReal x = ↑p das Ziel x = ↑p, in ℝ.' },
-    { name: 'ENNReal.ofReal_add', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → ENNReal.ofReal (a + b) = ENNReal.ofReal a + ENNReal.ofReal b', en: 'A sum through ofReal, when both are ≥ 0.', de: 'Eine Summe durch ofReal, wenn beide ≥ 0 sind.' },
-    { name: 'symm_real', kind: 'rule', sig: '(↑(σ p) : ℝ) = 1 - ↑p', en: 'Given: σ p is 1 - p, as real numbers, by definition.', de: 'Gegeben: σ p ist 1 - p, als reelle Zahlen, nach Definition.' },
-    { name: 'unif_zero', kind: 'rule', sig: 'unif 0 = dirac 0', en: 'One ticket: drawn for sure.', de: 'Ein Los: sicher gezogen.' },
-    { name: 'unif_succ', kind: 'rule', sig: 'unif (n + 1) = do_rand let X ← Ber (frac 1 (n + 1)); bif X then dirac (n + 1) else unif n', en: 'A new ticket: taken with chance one in n + 2, else the old draw stays.', de: 'Ein neues Los: mit Chance eins zu n + 2 genommen, sonst bleibt der alte Zug.' },
-    { name: 'pure_above', kind: 'rule', sig: '(dirac n) {n + k + 1} = 0', en: 'A point mass has nothing above its point.', de: 'Eine Punktmasse hat über ihrem Punkt nichts.' },
-    { name: 'pure_below', kind: 'rule', sig: '(dirac (k + m + 1)) {k} = 0', en: 'A point mass has nothing below its point.', de: 'Eine Punktmasse hat unter ihrem Punkt nichts.' },
-    { name: 'unif_succ_apply', kind: 'lemma', sig: 'unif (n + 1) k = (↑(frac 1 (n + 1)) : ℝ≥0∞) * (dirac (n + 1)) {k} + ↑(σ (frac 1 (n + 1))) * unif n k', en: 'Proved by you in Uniform: the two ways of a new ticket.', de: 'Von dir bewiesen in „Gleichverteilung“: die zwei Wege eines neuen Loses.' },
-    { name: 'unif_above', kind: 'lemma', sig: 'unif n (n + k + 1) = 0', en: 'Proved by you in Uniform: no ticket above n.', de: 'Von dir bewiesen in „Gleichverteilung“: kein Los über n.' },
-    { name: 'unif_top', kind: 'lemma', sig: 'unif n n = (↑(frac 1 n) : ℝ≥0∞)', en: 'Proved by you in Uniform: the newest ticket.', de: 'Von dir bewiesen in „Gleichverteilung“: das neueste Los.' },
-    { name: 'frac_step', kind: 'lemma', sig: '(↑(σ (frac 1 (n + 1))) : ℝ≥0∞) * ↑(frac 1 n) = ↑(frac 1 (n + 1))', en: 'Proved by you in Uniform: not taken, then taken.', de: 'Von dir bewiesen in „Gleichverteilung“: nicht genommen, dann genommen.' },
-    { name: 'unif_apply', kind: 'lemma', sig: 'unif (k + m) k = (↑(frac 1 (k + m)) : ℝ≥0∞)', en: 'Proved by you in Uniform: every ticket has the same chance.', de: 'Von dir bewiesen in „Gleichverteilung“: jedes Los hat dieselbe Chance.' },
-    { name: 'tree_tf', kind: 'rule', sig: 'tree p q r (true, false) = (↑p : ℝ≥0∞) * ↑(σ q)', en: 'The path true, false of the tree.', de: 'Der Pfad true, false des Baums.' },
-    { name: 'tree_ft', kind: 'rule', sig: 'tree p q r (false, true) = (↑(σ p) : ℝ≥0∞) * ↑r', en: 'The path false, true of the tree.', de: 'Der Pfad false, true des Baums.' },
-    { name: 'mem_ge', kind: 'rule', sig: 'n + k ∈ {j | n ≤ j}', en: 'n + k is at least n.', de: 'n + k ist mindestens n.' },
-    { name: 'mem_le', kind: 'rule', sig: 'k ∈ {i | i ≤ k + m}', en: 'k is at most k + m.', de: 'k ist höchstens k + m.' },
-    { name: 'prob_def', kind: 'rule', sig: 'P.prob A = ∑\' a, if a ∈ A then P a else 0', en: 'The mass of an event: the sum of the masses of its points.', de: 'Die Masse eines Ereignisses: die Summe der Massen seiner Punkte.' },
-    { name: 'prob_fintype', kind: 'rule', sig: 'P.prob A = ∑ a, if a ∈ A then P {a} else 0', en: 'On a finite space, the mass of an event is a finite sum.', de: 'Auf einem endlichen Raum ist die Masse eines Ereignisses eine endliche Summe.' },
-    { name: 'prob_univ', kind: 'rule', sig: '[IsProbabilityMeasure P] → P.prob Set.univ = 1', en: 'Everything has the whole mass.', de: 'Alles hat die ganze Masse.' },
-    { name: 'ite_eq_left', kind: 'rule', sig: 'c → (if c then t else e) = t', en: 'if, when the condition holds.', de: 'if, wenn die Bedingung gilt.' },
-    { name: 'ite_eq_right', kind: 'rule', sig: '¬c → (if c then t else e) = e', en: 'if, when the condition does not hold.', de: 'if, wenn die Bedingung nicht gilt.' },
-    { name: 'Set.mem_univ', kind: 'rule', sig: 'a ∈ Set.univ', en: 'Every point is in everything.', de: 'Jeder Punkt liegt in allem.' },
-    { name: 'ENNReal.sum_div', kind: 'rule', sig: '(∑ i, f i) / a = ∑ i, f i / a', en: 'A sum divided: each summand divided.', de: 'Eine Summe geteilt: jeder Summand geteilt.' },
-    { name: 'Fintype.sum_prod_type', kind: 'rule', sig: '∑ z, f z = ∑ x, ∑ y, f (x, y)', en: 'A sum over pairs: over the first, then the second.', de: 'Eine Summe über Paare: über das erste, dann das zweite.' },
     { name: 'mass_mul_div', kind: 'lemma', sig: 'p ≠ 0 → (↑p : ℝ≥0∞) * a / ↑p = a', en: 'Proved by you in [0, 1]: a mass, taken and divided away again.', de: 'Von dir bewiesen in „[0, 1]“: eine Masse, genommen und wieder weggeteilt.' },
     { name: 'mass_pow', kind: 'rule', sig: '(↑(p ^ n) : ℝ≥0∞) = ↑p ^ n', en: 'The mass of a power.', de: 'Die Masse einer Potenz.' },
-    { name: 'pow_ne_zero', kind: 'rule', sig: 'pow_ne_zero n : a ≠ 0 → a ^ n ≠ 0', en: 'A power of a number that is not 0 is not 0.', de: 'Eine Potenz einer Zahl, die nicht 0 ist, ist nicht 0.' },
-    { name: 'geom_tail', kind: 'rule', sig: 'p ≠ 0 → (geom p).prob {j | n ≤ j} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Waiting at least n throws: the first n are false.', de: 'Mindestens n Würfe warten: Die ersten n sind false.' },
-    { name: 'unif_tail', kind: 'rule', sig: '(unif (n + 1)).prob {i | i ≤ n} = (↑(σ (frac 1 (n + 1))) : ℝ≥0∞)', en: 'The tickets up to n: the new ticket not taken.', de: 'Die Lose bis n: das neue Los nicht genommen.' },
-    { name: 'symm_frac_ne_zero', kind: 'rule', sig: 'σ (frac 1 (n + 1)) ≠ 0', en: 'The new ticket is not taken for sure.', de: 'Das neue Los wird nicht sicher genommen.' },
-    { name: 'ENNReal.ofReal_sub', kind: 'rule', sig: '0 ≤ q → ENNReal.ofReal (p - q) = ENNReal.ofReal p - ENNReal.ofReal q', en: 'A difference of real numbers as a mass: for q ≥ 0.', de: 'Eine Differenz reeller Zahlen als Masse: für q ≥ 0.' },
-    { name: 'ENNReal.ofReal_mul', kind: 'rule', sig: '0 ≤ a → ENNReal.ofReal (a * b) = ENNReal.ofReal a * ENNReal.ofReal b', en: 'A product of real numbers as a mass.', de: 'Ein Produkt reeller Zahlen als Masse.' },
-    { name: 'add_nonneg', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → 0 ≤ a + b', en: 'A sum of numbers ≥ 0 is ≥ 0.', de: 'Eine Summe von Zahlen ≥ 0 ist ≥ 0.' },
-    { name: 'mul_nonneg', kind: 'rule', sig: '0 ≤ a → 0 ≤ b → 0 ≤ a * b', en: 'A product of numbers ≥ 0 is ≥ 0.', de: 'Ein Produkt von Zahlen ≥ 0 ist ≥ 0.' },
-    { name: 'cond_apply', kind: 'lemma', sig: 'cond P A a = (if a ∈ A then P {a} else 0) / P.prob A', en: 'Proved by you in Conditioning: the definition of conditioning.', de: 'Von dir bewiesen in „Bedingen“: die Definition des Bedingens.' },
-    { name: 'ENNReal.zero_div', kind: 'rule', sig: '0 / a = 0', en: 'Zero divided.', de: 'Null geteilt.' },
-    { name: 'div_one', kind: 'rule', sig: 'a / 1 = a', en: 'Divided by one.', de: 'Durch eins geteilt.' },
-    { name: 'ENNReal.div_self', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → a / a = 1', en: 'A mass divided by itself.', de: 'Eine Masse durch sich selbst.' },
-    { name: 'ENNReal.div_mul_cancel', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → b / a * a = b', en: 'Divided and multiplied back.', de: 'Geteilt und zurückmultipliziert.' },
-    { name: 'tree_def', kind: 'rule', sig: 'tree p q r = do_rand let x ← Ber p; let y ← (bif x then Ber q else Ber r); dirac (x, y)', en: 'The two-stage tree, written out.', de: 'Der zweistufige Baum, ausgeschrieben.' },
-    { name: 'tree_snd', kind: 'lemma', sig: '(tree p q r).prob {z | z.2 = true} = (↑p : ℝ≥0∞) * ↑q + ↑(σ p) * ↑r', en: 'Proved by you in Conditioning: the second stage shows true, in two ways.', de: 'Von dir bewiesen in „Bedingen“: Die zweite Stufe zeigt true, auf zwei Wegen.' },
-    { name: 'tree_tt', kind: 'rule', sig: 'tree p q r (true, true) = (↑p : ℝ≥0∞) * ↑q', en: 'The path true, true of the tree (a rule in the draft).', de: 'Der Pfad true, true des Baums (im Entwurf eine Regel).' },
     { name: 'mass_I_le_one', kind: 'lemma', sig: 'mass_I_le_one p : (↑p : ℝ≥0∞) ≤ 1', en: 'Proved by you in [0, 1]: a number of [0, 1] is at most one as a mass.', de: 'Von dir bewiesen in „[0, 1]“: Eine Zahl aus [0, 1] ist als Masse höchstens eins.' },
     { name: 'mass_le_mass', kind: 'rule', sig: 'mass_le_mass (h : p ≤ q) : (↑p : ℝ≥0∞) ≤ ↑q', en: 'As masses, numbers of [0, 1] keep their order.', de: 'Als Massen behalten Zahlen aus [0, 1] ihre Reihenfolge.' },
     { name: 'le_one_I', kind: 'rule', sig: 'le_one_I p : p ≤ 1', en: 'A number of [0, 1] is at most one.', de: 'Eine Zahl aus [0, 1] ist höchstens eins.' },
-    { name: 'ENNReal.ofReal_le_ofReal', kind: 'rule', sig: 'ENNReal.ofReal_le_ofReal (h : a ≤ b) : ENNReal.ofReal a ≤ ENNReal.ofReal b', en: '≤ goes through ENNReal.ofReal.', de: '≤ geht durch ENNReal.ofReal hindurch.' },
     { name: 'add_tsub_cancel_of_le', kind: 'rule', sig: 'add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b', en: 'Taking away and adding back: when a ≤ b, since taking away stops at 0.', de: 'Abziehen und wieder dazu: wenn a ≤ b, weil Abziehen bei 0 aufhört.' },
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
-    { name: 'ENNReal.ofReal_zero', kind: 'rule', sig: 'ENNReal.ofReal 0 = 0', en: 'The real number 0, as a mass.', de: 'Die reelle Zahl 0, als Masse.' },
-    { name: 'ENNReal.ofReal_one', kind: 'rule', sig: 'ENNReal.ofReal 1 = 1', en: 'The real number 1, as a mass.', de: 'Die reelle Zahl 1, als Masse.' },
     { name: 'Ber_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p', en: 'Proved by you in Multi-Stage Experiments: a trial that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: ein Versuch, der bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
     { name: 'majority_count', kind: 'lemma', sig: 'decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)', en: 'Proved by you in Counting: the majority of three, counted, is the majority with && and ||.', de: 'Von dir bewiesen in „Zählen“: Die Mehrheit von dreien, gezählt, ist die Mehrheit mit && und ||.' },
-    { name: 'balance_of_real', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → ↑(σ p) * ↑r = ↑p * ↑(σ q)', en: 'Proved by you in Hypergeometric: a balance in ℝ is a balance of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Ein Gleichgewicht in ℝ ist eines der Massen.' },
-    { name: 'Ber_thin', kind: 'lemma', sig: '(do_rand let x ← Ber p; bif x then Ber q else dirac false) = Ber (p * q)', en: 'Proved by you in Thinning: Ber p, kept with probability q.', de: 'Von dir bewiesen in „Ausdünnen“: Ber p, behalten mit Wahrscheinlichkeit q.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binom p n {0}', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', sig: 'binom p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binom p n {k} + ↑(σ p) * binom p n {k + 1}', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
     { name: 'binom_all_false', kind: 'lemma', sig: 'binom p n {0} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all false.', de: 'Von dir bewiesen in „Binomial“: alle false.' },
     { name: 'binom_above', kind: 'lemma', sig: 'binom p n {n + k + 1} = 0', en: 'Proved by you in Binomial: never more true than throws.', de: 'Von dir bewiesen in „Binomial“: nie mehr true als Würfe.' },
     { name: 'binom_diag', kind: 'lemma', sig: 'binom p n {n} = (↑p : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all true.', de: 'Von dir bewiesen in „Binomial“: alle true.' },
     { name: 'binom_formula', kind: 'lemma', sig: 'binom p (k + m) {k} = (↑p : ℝ≥0∞) ^ k * ↑(σ p) ^ m * ↑((k + m).choose k)', en: 'Proved by you in Binomial: the binomial formula.', de: 'Von dir bewiesen in „Binomial“: die Binomialformel.' },
-    { name: 'geom_zero', kind: 'lemma', sig: 'geom p 0 = (↑p : ℝ≥0∞)', en: 'Proved by you in Geometric: true at once.', de: 'Von dir bewiesen in „Geometrisch“: sofort true.' },
-    { name: 'geom_succ', kind: 'lemma', sig: 'geom p (k + 1) = (↑(σ p) : ℝ≥0∞) * geom p k', en: 'Proved by you in Geometric: one false more.', de: 'Von dir bewiesen in „Geometrisch“: ein false mehr.' },
-    { name: 'geom_first', kind: 'lemma', sig: 'geom p = do_rand let x ← Ber p; bif x then dirac 0 else (do_rand let Y ← geom p; dirac (1 + Y))', en: 'Proved by you in Geometric: wait for the first true.', de: 'Von dir bewiesen in „Geometrisch“: auf das erste true warten.' },
   ]
   Object.assign(DE, {
     Proof: 'Beweis', 'Run': 'Ausführen', 'Inventory': 'Inventar', Tactics: 'Taktiken', Theorems: 'Sätze',
@@ -3494,14 +3318,14 @@
     'Your lemma {x} is now in your inventory.': 'Dein Lemma {x} ist jetzt in deinem Inventar.',
     'In Lean: {s}.': 'In Lean: {s}.',
     'Your lemmas {x} are now in your inventory.': 'Deine Lemmas {x} sind jetzt in deinem Inventar.',
-    'To the proof ›': 'Zum Beweis ›', 'Your solution on the board': 'Deine Lösung auf dem Spielfeld', 'Insert': 'Einsetzen', 'Remove the last line': 'Letzte Zeile entfernen',
+    'Remove the last line': 'Letzte Zeile entfernen',
     'The proof needs Lean: open the game with ?backend=… (the address of a bridge).': 'Der Beweis braucht Lean: Öffne das Spiel mit ?backend=… (der Adresse einer Bridge).',
     'Lean cannot be reached: {e}': 'Lean ist nicht erreichbar: {e}',
     '{x} is not unlocked yet.': '{x} ist noch nicht freigeschaltet.',
     '{x} is not in your inventory.': '{x} ist nicht in deinem Inventar.',
     'This tactic is not in your inventory: {x}': 'Diese Taktik ist nicht in deinem Inventar: {x}',
-    'Statement': 'Aussage', 'a tactic, e.g. rw [Ber_true]': 'eine Taktik, z. B. rw [Ber_true]', 'a tactic, e.g. rfl': 'eine Taktik, z. B. rfl', 'a tactic, e.g. rw [dirac_bind]': 'eine Taktik, z. B. rw [dirac_bind]',
-    'Proved earlier; the proof is kept.': 'Schon bewiesen; der Beweis ist gespeichert.',
+    'Statement': 'Aussage', 'a tactic, e.g. rw [Ber_true]': 'eine Taktik, z. B. rw [Ber_true]', 'a tactic, e.g. rfl': 'eine Taktik, z. B. rfl', 
+    
   })
   // Lean's messages, as the player sees the goals: short names, I for the unit interval; and in front of
   // the usual ones a sentence that says what to do
@@ -3781,7 +3605,6 @@
       else if (!show) this.box.hidden = true
       // Lean is asked only for the level shown
       if (show && !this.started && !this.root.hidden) { this.started = true; this.begin() }
-      else if (show && this.session && !this.busy && !this.root.hidden && this.typesAt !== typesOn()) this.begin()
     }
     focus() { this.box.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => this.input?.focus({ preventScroll: true }), 400) }
 
@@ -3807,69 +3630,18 @@
         // (a gap filled with something of a wrong type: Lean cannot even read the statement)
         if (r.error?.kind === 'statement' && this.gapCount) { this.error = 'the statement: ' + r.error.message; this.goals = null }
         else if (r.error) { this.error = r.error.message; this.goals = null }
-        else { this.session = r.session; this.typesAt = typesOn(); this.goals = r.state.goals.map(cleanGoal); await this.check(this.lines, true) }
+        else { this.session = r.session; this.goals = r.state.goals.map(cleanGoal); await this.check(this.lines, true) }
       } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: String(e) }) }
       this.busy = false; this.render()
     }
     // the rules of the game's simp in this level (see SIMP_ITEMS)
-    simpRules() { return [...simpRulesOf(this.inventory, this.newHere), ...(SIMP_PICK.has(this.world) ? SIMP_PICK_ALWAYS : [])] }
-    // (the list of simp in such a world: the facts of the goal, forwards and backwards, and the theorems
-    // at hand that are not simp's own rules)
-    // the first line whose simp [a, b] has a rule that simp did not use (Lean's `Try this: simp only [...]`
-    // after the line), with those rules; null when there is none
-    unusedPicks(lines, steps) {
-      if (!SIMP_PICK.has(this.world)) return null
-      const norm = x => x.replace(/\s+/g, '')
-      for (const [k, line] of lines.entries()) {
-        const m = /^\s*simp\s*\[(.*)\]\s*$/.exec(line)
-        if (!m) continue
-        const picks = m[1].split(',').map(x => x.trim()).filter(Boolean)
-        const info = (steps[k + 1]?.infos ?? []).map(t => /simp only \[([^\]]*)\]/.exec(t)).find(Boolean)
-        const used = new Set(info ? info[1].split(',').map(norm) : [])
-        const unused = picks.filter(p => !used.has(norm(p)))
-        if (unused.length) return { line: k, unused }
-      }
-      return null
-    }
-    simpCandidates(sigOf) {
-      const facts = this.vars().filter(v => isFact(v.type)).flatMap(v => [{ name: v.name, sig: v.type }, { name: `← ${v.name}`, sig: tr('{h}, backwards', { h: v.name }) }])
-      const thms = INVENTORY.filter(i => i.kind !== 'tactic' && this.available(i) && !SIMP.has(i.name)).map(i => ({ name: i.name, sig: sigOf(i) }))
-      return [...facts, ...thms]
-    }
-    simpPanel(sigOf) {
-      const cands = this.simpCandidates(sigOf), on = new Set(this.simpPick)
-      const box = el('div', 'pg-chip-peek pg-simp-pick')
-      box.append(el('div', 'pg-simp-pick-head', tr('simp uses its own rules. Which statements does it need besides? Tick them.')))
-      for (const c of cands) {
-        const r = el('button', 'pg-simp-row' + (on.has(c.name) ? ' pg-on' : '')); r.type = 'button'; r.dataset.pick = c.name
-        r.append(el('span', 'pg-simp-box', on.has(c.name) ? '☑' : '☐'), el('span', 'pg-simp-name', c.name), el('code', 'pg-inv-sig', c.sig))
-        r.addEventListener('click', () => {
-          // (h and ← h: one of them)
-          const other = c.name.startsWith('← ') ? c.name.slice(2) : `← ${c.name}`
-          this.simpPick = on.has(c.name) ? this.simpPick.filter(x => x !== c.name) : [...this.simpPick.filter(x => x !== other), c.name]
-          // (the line as it is now, in the input: Run runs it, as the button below the list)
-          const now = new Set(this.simpPick), ns = cands.map(d => d.name).filter(n => now.has(n))
-          this.input.value = this.typed = ns.length ? `simp [${ns.join(', ')}]` : 'simp'
-          this.render()
-        })
-        box.append(r)
-      }
-      const picked = cands.map(c => c.name).filter(n => on.has(n))
-      const line = picked.length ? `simp [${picked.join(', ')}]` : 'simp'
-      const go = el('button', 'pg-chip pg-simp-go', line); go.type = 'button'
-      go.addEventListener('click', () => { this.simpPick = null; this.put(line); this.run() })
-      const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.addEventListener('click', () => { this.simpPick = null; this.render() })
-      box.append(go, x)
-      return box
-    }
+    simpRules() { return simpRulesOf(this.inventory, this.newHere) }
     // a line as Lean gets it: the game's simp as simp only with its rules
     // (in the worlds where ℝ and ℝ≥0∞ meet, the game normalises after each line: `ENNReal.ofReal ↑p` is
     // written back as the mass `↑p`, one form for one mass; `-norm` in `uses` switches it off)
     get normalises() { return NORM_WORLDS.has(this.world) && !this.without.has('norm') }
     toLean(line) {
       let l = simpToLean(line, this.simpRules())
-      // (simp with its list: as simp?, which tells which rules it used; see unusedPicks)
-      if (SIMP_PICK.has(this.world)) l = l.replace(/(^|<;>)(\s*)simp only \[/g, '$1$2simp? only [')
       if (!this.normalises || !l.trim()) return l
       const m = /^(\s*(?:·\s*)?)(.*)$/.exec(l)
       return `${m[1]}(${m[2]}) <;> try (repeat rw [← mass_eq_ofReal])`
@@ -3897,13 +3669,6 @@
           this.lines = lines.slice(0, k - 1); this.goals = r.steps[k - 1].goals.map(g => cleanGoal(g.goal.text))
           this.states = r.steps.slice(0, k).map(st => st.goals.map(g => cleanGoal(g.goal.text)))
         }
-        return false
-      }
-      // (simp with its list: a ticked rule that simp did not use is refused, so that ticking all is no way)
-      const un = this.unusedPicks(lines, r.steps)
-      if (un) {
-        this.error = tr(un.unused.length > 1 ? 'simp did not need {x}. Leave them out.' : 'simp did not need {x}. Leave it out.', { x: un.unused.join(', ') })
-        if (quiet) { const k = un.line; this.lines = lines.slice(0, k); this.goals = r.steps[k].goals.map(g => cleanGoal(g.goal.text)); this.states = r.steps.slice(0, k + 1).map(st => st.goals.map(g => cleanGoal(g.goal.text))) }
         return false
       }
       this.lines = lines; this.error = ''
@@ -3973,7 +3738,6 @@
       this.input.value = this.typed = ''; this.choice = null; this.render()
     }
     async run() {
-      this.simpPick = null
       // (a gap open: the input fills it; with the last one Lean starts on the statement as filled)
       if (this.gapsOpen) {
         const v = this.input.value.trim()
@@ -4121,13 +3885,7 @@
         case 'simp only': return this.put('simp only [')
         case 'simp_rw': return this.put('simp_rw [')
         case 'norm_num': return this.put('norm_num')
-        case 'simp':
-          if (SIMP_PICK.has(this.world)) {
-            this.choice = null; this.simpPick = this.simpPick ? null : []
-            this.input.value = this.typed = this.simpPick ? 'simp' : ''
-            return this.render()
-          }
-          return this.put('simp')
+        case 'simp': return this.put('simp')
         case 'apply': case 'exists': return this.put(it.name + ' ')
         default: return this.put(it.insert.trim())
       }
@@ -4166,8 +3924,8 @@
       if (/^(norm_num|simp)$/.test(seg)) return this.put(`${t} [${n}]`, '')
       if (/\[[^\]]*\S[^\]]*\]$/.test(t)) return set(x => t.replace(/\s*\]$/, `, ${x}]`))
       if (/:=$/.test(t) || /^exists$/.test(seg) || /^(apply|exact|have|exists)\b/.test(seg)) return set(x => t + ' ' + x)
-      // (simp [rule]: here, since a tapped simp runs right away; not where simp asks for its list)
-      const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ...(SIMP_PICK.has(this.world) ? [] : [['simp', x => `simp [${x}]`]]), ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}`]]
+      // (simp [rule]: here, since a tapped simp runs right away)
+      const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ['simp', x => `simp [${x}]`], ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}`]]
         .filter(([k]) => { const i = INVENTORY.find(x => x.name === k); return i && this.available(i) })
       // (rw at an assumption of the goal, `rw [prob_bool] at h`: one way for each named assumption that
       // is a statement, not a thing such as `P : Measure Bool`)
@@ -4489,10 +4247,6 @@
         inv.append(group)
       }
       parts.push(...(STAGE ? [head] : []), hist, goals, err)
-      // (simp in a world where it asks: the list to tick, wide, above the input; on a phone below the
-      // input, in the place of the keys and the inventory, where the tap was)
-      const pick = this.simpPick && !this.done && !this.busy ? this.simpPanel(sigOf) : null
-      if (pick && !(STAGE && PHONE())) parts.push(pick)
       const below = STAGE && PHONE()
       if (!this.done && !below) parts.push(row)
       if (!STAGE) parts.push(tools)
@@ -4510,8 +4264,7 @@
         main.append(scroll)
         // (a phone: only the input stays; the keys scroll with the inventory under it; on a large
         // screen the keys head the inventory column: the same inventory everywhere, all by clicks)
-        if (below && pick) { const rest = el('div', 'pg-side-scroll'); rest.append(pick); side.append(foot, rest) }
-        else if (below) { const rest = el('div', 'pg-side-scroll'); if (!this.done) { if (later.childElementCount) rest.append(later); rest.append(this.keys()) } rest.append(inv); side.append(foot, rest) }
+        if (below) { const rest = el('div', 'pg-side-scroll'); if (!this.done) { if (later.childElementCount) rest.append(later); rest.append(this.keys()) } rest.append(inv); side.append(foot, rest) }
         else { if (!this.done) { main.append(foot); side.append(this.keys()) } side.append(inv) }
         // (where the proof and the inventory were scrolled to stays, after a tap)
         const top = this.box.querySelector('.pg-proof-scroll')?.scrollTop, oldInv = this.box.querySelector('.pg-side-scroll, .pg-proof-side .pg-inventory')?.scrollTop, oldSide = this.box.querySelector('.pg-proof-side')?.scrollTop
@@ -4524,8 +4277,7 @@
         new ResizeObserver(() => { if (scroll.clientHeight && !this.keptAt) end() }).observe(scroll)
         scroll.addEventListener('scroll', () => { this.keptAt = scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 4 }, { passive: true })
         this.keptAt = false
-        if (oldInv && !(below && pick && !this.pickShown)) (side.querySelector('.pg-side-scroll') ?? inv).scrollTop = oldInv
-        this.pickShown = !!(below && pick)
+        if (oldInv) (side.querySelector('.pg-side-scroll') ?? inv).scrollTop = oldInv
         if (oldSide) side.scrollTop = oldSide
         this.level.onRendered?.()
         return
@@ -4552,19 +4304,19 @@
   // when the proof is first opened; the moves and rules new in a level come with it.
   let STAGE = false
   Object.assign(DE, {
-    'Tap a move.': 'Tippe einen Zug an.', 'The distribution lives on {a}, the target on {b}.': 'Die Verteilung lebt auf {a}, das Ziel auf {b}.',
-    'The right shape, but in {n} moves, please.': 'Die richtige Form, aber bitte in {n} Zügen.', 'Lean is checking …': 'Lean prüft …',
-    'At {k}: P = {m}, the target has {t}.': 'Bei {k}: P = {m}, das Ziel hat {t}.', 'Lean disagrees.': 'Lean widerspricht.',
-    'Lay down a building block.': 'Leg einen Baustein hin.', '1 chosen: now a function, Check, or Delete.': '1 ausgewählt: jetzt eine Funktion, Prüfen oder Löschen.',
-    '{n} chosen: now a function, or Delete.': '{n} ausgewählt: jetzt eine Funktion, oder Löschen.',
-    'The trials of the level stay; nothing is built on this one yet.': 'Die Versuche des Levels bleiben; auf diesem ist noch nichts gebaut.', Delete: 'Löschen',
-    'Deletes the chosen lines, and what is built on them.': 'Löscht die ausgewählten Leitungen und was auf ihnen gebaut ist.',
-    'Tap lines to choose them, then a function. Check compares one chosen line with the target.': 'Tippe Leitungen an, dann eine Funktion. Prüfen vergleicht eine ausgewählte Leitung mit dem Ziel.',
-    'Not at the flag yet.': 'Noch nicht bei der Fahne.', '{n} points; the target has {m}.': '{n} Punkte; das Ziel hat {m}.',
+    'The distribution lives on {a}, the target on {b}.': 'Die Verteilung lebt auf {a}, das Ziel auf {b}.',
+    
+    'At {k}: P = {m}, the target has {t}.': 'Bei {k}: P = {m}, das Ziel hat {t}.', 
+    
+    
+    Delete: 'Löschen',
+    
+    
+    
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
-    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'photo c. 1864': 'Foto um 1864', 'photo c. 1900': 'Foto um 1900', 'after François Quesnel': 'nach François Quesnel', 'F.-S. Delpech after N. E. Maurin': 'F.-S. Delpech nach N. E. Maurin', 'Types': 'Typen', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
-    'Next world ›': 'Nächste Welt ›', 'Which?': 'Welche?', 'simp uses its own rules. Which statements does it need besides? Tick them.': 'simp benutzt seine eigenen Regeln. Welche Aussagen braucht es zusätzlich? Hake sie an.', '{h}, backwards': '{h}, rückwärts', 'simp did not need {x}. Leave it out.': 'simp hat {x} nicht gebraucht. Lass es weg.', 'simp did not need {x}. Leave them out.': 'simp hat {x} nicht gebraucht. Lass sie weg.', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
+    'Tips': 'Tipps', 'Picture': 'Bild', 'constructor splits a goal A ∧ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'photo c. 1864': 'Foto um 1864', 'after François Quesnel': 'nach François Quesnel', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
+    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',
@@ -4584,40 +4336,16 @@
   })
   // What the moves and building blocks do, for the tips (by kind of board: level, bool, build, src, walk).
   const MOVE_DOC = {
-    'level:not': ['Swaps the sides: the mass of false goes to true, and the other way round.', 'Tauscht die Seiten: Die Masse von false geht nach true und umgekehrt.'],
-    'level:heads': ['All the mass goes to true: the result is sure.', 'Die ganze Masse geht nach true: Das Ergebnis ist sicher.'],
-    'level:tails': ['All the mass goes to false: the result is sure.', 'Die ganze Masse geht nach false: Das Ergebnis ist sicher.'],
-    'level:id': ['Does nothing: the mass stays where it is.', 'Tut nichts: Die Masse bleibt, wo sie ist.'],
-    'level:toNat': ['From sides to numbers: false becomes 0, true becomes 1.', 'Von Seiten zu Zahlen: false wird 0, true wird 1.'],
-    'level:payoff': ['A bet: true becomes the gain, false the loss.', 'Eine Wette: true wird zum Gewinn, false zum Verlust.'],
-    'bool:not': ['Flips the trial: true becomes false, false becomes true.', 'Dreht den Versuch um: true wird false, false wird true.'],
-    'bool:true': ['Sets the trial to true, whatever it gave.', 'Setzt den Versuch auf true, was immer er ergab.'],
-    'bool:false': ['Sets the trial to false, whatever it gave.', 'Setzt den Versuch auf false, was immer er ergab.'],
-    'src:coin': ['A new trial: true with probability p, independent of all the others.', 'Ein neuer Bernoulli-Versuch: true mit Wahrscheinlichkeit p, unabhängig von allen anderen.'],
-    'src:binom': ['A new binomial distribution B(n, p): how many of n trials show true; independent of all the others.', 'Eine neue Binomialverteilung B(n, p): wie viele von n Versuchen true ergeben; unabhängig von allen anderen.'],
-    'build:not': ['One line in: true where it shows false, and the other way round.', 'Eine Leitung hinein: true, wo sie false zeigt, und umgekehrt.'],
-    'build:and': ['Two or more lines in: true when all of them show true.', 'Zwei oder mehr Leitungen hinein: true, wenn alle true zeigen.'],
-    'build:or': ['Two or more lines in: true when at least one shows true.', 'Zwei oder mehr Leitungen hinein: true, wenn mindestens eine true zeigt.'],
-    'build:xor': ['true when an odd number of the lines show true.', 'true, wenn eine ungerade Zahl der Leitungen true zeigt.'],
-    'build:toNat': ['From a trial to a number: false is 0, true is 1.', 'Von einem Versuch zu einer Zahl: false ist 0, true ist 1.'],
-    'build:count': ['Counts how many of its lines show true.', 'Zählt, wie viele seiner Leitungen true zeigen.'],
-    'build:add': ['Adds the numbers of its lines.', 'Addiert die Zahlen seiner Leitungen.'],
-    'build:pos': ['true when the number is at least 1.', 'true, wenn die Zahl mindestens 1 ist.'],
-    'build:max': ['The largest of the numbers of its lines.', 'Die größte der Zahlen seiner Leitungen.'],
     'circuit:not': ['One input: true where it is false, and the other way round.', 'Ein Eingang: true, wo er false ist, und umgekehrt.'],
     'circuit:and': ['Two inputs: true when both are true.', 'Zwei Eingänge: true, wenn beide true sind.'],
     'circuit:or': ['Two inputs: true when at least one is true.', 'Zwei Eingänge: true, wenn mindestens einer true ist.'],
     'circuit:xor': ['Two inputs: true when exactly one is true.', 'Zwei Eingänge: true, wenn genau einer true ist.'],
-    'circuit:nand': ['Two inputs: true unless both are true.', 'Zwei Eingänge: true, außer wenn beide true sind.'],
     'circuit:toNat': ['From a trial to a number: false is 0, true is 1. Numbers run on blue wires.', 'Von einem Versuch zu einer Zahl: false ist 0, true ist 1. Zahlen laufen auf blauen Drähten.'],
     'circuit:alwaysT': ['One input, and whatever it is: true. All the mass goes to true; the result is sure.', 'Ein Eingang, und was auch immer er ist: true. Die ganze Masse geht nach true; das Ergebnis ist sicher.'],
     'circuit:alwaysF': ['One input, and whatever it is: false. All the mass goes to false.', 'Ein Eingang, und was auch immer er ist: false. Die ganze Masse geht nach false.'],
     'circuit:bind': ['Two fields for maps Bool → Bool. The input on top chooses the field (T or F); the input on the right goes through the map in that field.', 'Zwei Felder für Abbildungen Bool → Bool. Der Eingang oben wählt das Feld (T oder F); der Eingang rechts geht durch die Abbildung in diesem Feld.'],
     'circuit:f': ['An unknown map: one field for a map, the same in every f on the board.', 'Eine unbekannte Abbildung: ein Feld für eine Abbildung, dieselbe in jedem f auf dem Spielfeld.'],
     'circuit:plus': ['Two numbers in: their sum.', 'Zwei Zahlen hinein: ihre Summe.'],
-    'walk:north': ['One step up.', 'Ein Schritt nach oben.'], 'walk:south': ['One step down.', 'Ein Schritt nach unten.'],
-    'walk:east': ['One step to the right.', 'Ein Schritt nach rechts.'], 'walk:west': ['One step to the left.', 'Ein Schritt nach links.'],
-    'walk:step': ['All four ways at once: in Set the figure is wherever it can be.', 'Alle vier Richtungen zugleich: In Set ist die Figur überall, wo sie sein kann.'],
   }
   // A picture of a map Bool → …: the two sides on top, arrows to their images below.
   // the moves and building blocks a level offers: [key, label, picture]
@@ -4887,7 +4615,7 @@
     // (hints in the proof: at an item, `item:rfl`; at the gap to fill, `gap`; at the keys, `keys`; at the statement, `statement`)
     // (and `lean`: a tip of the proof at nothing, in the middle)
     // (`back`: at the key ←)
-    const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', types: '.pg-types-button', lean: null }
+    const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', lean: null }
     // (`word:DiscreteMeasure`: at this word of the statement)
     const proofHint = h => h.dataset.at.startsWith('item:') || h.dataset.at.startsWith('word:') || h.dataset.at in PROOF_AT
     const boardHints = k => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint:not([data-at="none"])')].filter(h => !proofHint(h) && !/^(after|old|wrong):/.test(h.dataset.at) && h.dataset.at !== 'solved')
@@ -4969,7 +4697,6 @@
     const undo = barButton('pg-undo', '↶', tr('Undo')), restart = barButton('pg-restart', '⟲', tr('Start over'), tr('Restart'))
     const lean = barButton('pg-lean-button', 'λ', 'Lean'), tips = barButton('pg-tips-button', '💡', tr('Tips'))
     const next = barButton('pg-next-button', '›', tr('Next ›'), tr('Next'))
-    const types = barButton('pg-types-button', '↑:', tr('Types at the arrows'), tr('Types'))
     const nextWorld = document.querySelector('nav.prev-next-buttons a[rel="next"]')
     // On phones the gates of a circuit are behind ＋ (as in the IPM): a popover above the tool bar;
     // a tap takes a gate, a finger held on one drags it onto the board.
@@ -4999,7 +4726,6 @@
     restart.addEventListener('click', () => { const l = levels[current]; if (view() === 'proof') l.proof.restart(); else l.reset() })
     let leanOpen = false
     try { leanOpen = localStorage.getItem('pg:lean') === '1' } catch {}
-    types.addEventListener('click', () => { try { localStorage.setItem('pg:types', typesOn() ? '0' : '1') } catch {}; refresh(); levels[current].proof?.update() })
     lean.addEventListener('click', () => { leanOpen = !leanOpen; try { localStorage.setItem('pg:lean', leanOpen ? '1' : '0') } catch {}; refresh() })
     // (the button Tips: exactly the tips that come by themselves, in a quiet level too (where none
     // come by themselves); greyed out in a level without any)
@@ -5022,11 +4748,11 @@
     pIn.type = 'range'; pIn.min = '0.05'; pIn.max = '0.95'; pIn.step = '0.05'
     pIn.addEventListener('input', () => {
       P = Number(pIn.value); try { localStorage.setItem('pg:p', pIn.value) } catch {}
-      const l = levels[current]; l.counts = l.rows?.map(() => 0); l.thrown = 0; l.render(); refresh()
+      levels[current].render(); refresh()
     })
     pBox.title = tr('(only an example; the masses hold for every p)')
     pBox.append(pVal, pIn)
-    bar.append(undo, restart, pBox, types, tips, next)
+    bar.append(undo, restart, pBox, tips, next)
     bar.before(pop)
 
     const refresh = () => {
@@ -5051,7 +4777,6 @@
       tips.disabled = !sameTips(current).length
       restart.disabled = v === 'proof' ? !l.proof.canUndo : !(l.canReset ?? l.canUndo)
       lean.hidden = v === 'proof'
-      types.hidden = v !== 'proof' || !typesHere(); types.setAttribute('aria-pressed', String(typesOn()))
       add.hidden = !(l instanceof Circuit) || v === 'proof'
       pBox.hidden = !(l instanceof Circuit && l.random) || v === 'proof'
       pIn.value = String(P); pVal.textContent = `p = ${P.toFixed(2)}`
@@ -5133,8 +4858,8 @@
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  const PREDS = { 'Conditioning': ['Multi-Stage-Experiments'], 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Real-Numbers': [], 'Uniform': ['Hypergeometric', 'Conditioning'], 'Binomial': ['Counting'], 'Sequences': ['Binomial'], 'Geometric': ['Binomial', 'Conditioning'], 'Thinning': ['Geometric'], 'Hypergeometric': ['Binomial', 'Real-Numbers'] }
-  const COLUMN = { 'Conditioning': 2, 'ENNReal': 1, 'Unit-Interval': 1, 'Real-Numbers': 2, 'Hypergeometric': 1, 'Uniform': 1 }
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Binomial': ['Counting'], 'Sequences': ['Binomial'] }
+  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
@@ -5187,16 +4912,16 @@
         g.append(svg('path', { d: `M${x},${y - r} A${r},${r} 0 ${frac > 0.5 ? 1 : 0} 1 ${ex},${ey}`, class: 'pg-map-ring' }))
       }
       // (the worlds before chance have no number: a sign of their own)
-      const sign = /True-and-False\/$/.test(w.path) ? '⊤' : /Walking-on-the-Grid\/$/.test(w.path) ? '⌗' : /Circuits\/$/.test(w.path) ? '∧' : /(Masses|DiscreteMeasure|Discrete)\/$/.test(w.path) ? 'P' : /ENNReal\/$/.test(w.path) ? '∞' : /Real-Numbers\/$/.test(w.path) ? 'ℝ' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
+      const sign = /Circuits\/$/.test(w.path) ? '∧' : /Discrete\/$/.test(w.path) ? 'P' : /ENNReal\/$/.test(w.path) ? '∞' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
       // (the worlds of chance: a sign of their own too; a two-stage tree for the stages, a ring for the coin)
-      const SIGNS = { 'Bernoulli': '€', 'Counting': 'ℕ', 'Conditioning': '|', 'Sequences': '[ ]', 'Binomial': 'B', 'Geometric': 'G', 'Thinning': 'T', 'Hypergeometric': 'H', 'Uniform': 'U' }
+      const SIGNS = { 'Bernoulli': '€', 'Counting': 'ℕ', 'Sequences': '[ ]', 'Binomial': 'B' }
       const ws = slug(w)
       if (ws === 'Multi-Stage-Experiments') {
         const d = [[0, -9, -7, 0], [0, -9, 7, 0], [-7, 0, -11, 9], [-7, 0, -3, 9], [7, 0, 3, 9], [7, 0, 11, 9]].map(([a, b, c, e]) => `M${x + a},${y + b}L${x + c},${y + e}`).join('')
         g.append(svg('path', { d, class: 'pg-map-tree' }))
       } else {
         if (ws === 'Bernoulli') g.append(svg('circle', { cx: x, cy: y, r: r - 4, class: 'pg-map-coin' }))
-        g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' + (/^(Masses|DiscreteMeasure|Discrete)$/.test(ws) ? ' pg-map-bf' : '') }, SIGNS[ws] ?? (/^(Masses|DiscreteMeasure|Discrete)$/.test(ws) ? 'P' : w.num || sign)))
+        g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' + (/^Discrete$/.test(ws) ? ' pg-map-bf' : '') }, SIGNS[ws] ?? (/^Discrete$/.test(ws) ? 'P' : w.num || sign)))
       }
       // (a long name in two lines: *Mehrstufige Experimente* does not fit beside the tree)
       const two = name.length > 18 && name.includes(' ') ? [name.slice(0, name.indexOf(' ')), name.slice(name.indexOf(' ') + 1)] : null
@@ -5296,7 +5021,7 @@
       .filter(g => GATES[g]).map(g => ['circuit:' + g, tr(GATES[g].label), gateIcon(g)]))
     {
       parts.push(el('h2', '', tr('Tactics and rules')))
-      // what the levels of this edition bring (ProbGame/Level.lean)
+      // what the levels bring (ProbGame/Level.lean)
       let items = new Set()
       try { items = new Set(JSON.parse(box.dataset.items ?? '[]')) } catch {}
       const shown = INVENTORY.filter(i => items.has(i.name))
