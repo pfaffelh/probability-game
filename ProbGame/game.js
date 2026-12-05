@@ -2649,12 +2649,12 @@
       g.addEventListener('pointerdown', ev => {
         if (ev.target.closest('.pg-cport, .pg-cx') || ev.button > 0) return
         try { g.setPointerCapture(ev.pointerId) } catch {}
-        const start = this.toSvg(ev), bin = trashCan()
+        const start = this.toSvg(ev), bin = trashCan(), still = ev.pointerType === 'touch' ? 10 : 6
         let moved = false, d = { x: 0, y: 0 }
         const move = e => {
           if (this.pinched) { if (moved) { moved = false; g.removeAttribute('transform'); bin.classList.remove('pg-bin-shown', 'pg-bin-hot'); this.render() } return }
           const now = this.toSvg(e); d = { x: now.x - start.x, y: now.y - start.y }
-          if (!moved && Math.hypot(d.x, d.y) < 6) return
+          if (!moved && Math.hypot(d.x, d.y) < still) return
           moved = true
           // the bin, as in the IPM: in the corner of the part of the board that is seen
           if (!bin.classList.contains('pg-bin-shown')) {
@@ -2693,11 +2693,11 @@
         if (ev.button > 0) return
         ev.stopPropagation()
         try { c.setPointerCapture(ev.pointerId) } catch {}
-        const a = this.port(id, kind, i), start = { x: ev.clientX, y: ev.clientY }
+        const a = this.port(id, kind, i), start = { x: ev.clientX, y: ev.clientY }, still = ev.pointerType === 'touch' ? 12 : 6
         let line = null
         const move = e => {
           if (this.pinched) { line?.remove(); line = null; return }
-          if (!line && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6) return
+          if (!line && Math.hypot(e.clientX - start.x, e.clientY - start.y) < still) return
           if (!line) { line = svg('path', { class: 'pg-cwire pg-cwire-new' }); this.svg.append(line) }
           const b = this.toSvg(e)
           line.setAttribute('d', kind === 'out' ? wirePath(a, b) : wirePath(b, a))
@@ -2708,7 +2708,12 @@
           if (!line) { if (e.type === 'pointerup') (kind === 'out' ? this.tapOut(id) : this.tapIn(id, i)); return }
           line.remove()
           if (e.type !== 'pointerup') return
-          const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pg-cport')
+          // (the port under the finger, or else the nearest one of the other kind within reach)
+          let t = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pg-cport')
+          if (!t || t.dataset.kind === kind) {
+            const reach = ev.pointerType === 'touch' ? 34 : 18, dist = x => { const r = x.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) }
+            t = [...this.svg.querySelectorAll('.pg-cport:not(.pg-cport-hit)')].filter(x => x.dataset.kind && x.dataset.kind !== kind && dist(x) < reach).sort((x, y) => dist(x) - dist(y))[0]
+          }
           if (!t || t.dataset.kind === kind) return
           if (kind === 'out') this.connect(id, t.dataset.block, Number(t.dataset.i))
           else this.connect(t.dataset.block, id, i)
@@ -2757,6 +2762,10 @@
       const addPort = (g, id, kind, i = 0) => {
         const q = this.port(id, kind, i)
         const c = svg('circle', { class: portClass(id, kind, i), cx: q.x, cy: q.y, r: kind === 'out' ? 7 : 9, 'data-block': id, 'data-kind': kind, 'data-i': i })
+        // (around it a larger circle that is not seen: a finger hits a port of 7 units, on a phone some
+        // 11 pixels wide, only now and then, the user; 18 units still keep the two inputs of a gate apart)
+        const hit = svg('circle', { class: 'pg-cport pg-cport-hit', cx: q.x, cy: q.y, r: TOUCH() ? 18 : 12, 'data-block': id, 'data-kind': kind, 'data-i': i })
+        this.makePort(hit, id, kind, i); g.append(hit)
         this.makePort(c, id, kind, i)
         keyed(c, `port:${id}:${kind}:${i}`, kind === 'out' ? tr('Output of {x}', { x: nameOf(id) }) : id === 'out' ? tr('Output') : tr('Input {i} of {x}', { i: i + 1, x: nameOf(id) }), () => kind === 'out' ? this.tapOut(id) : this.tapIn(id, i))
         if (this.sel && this.sel.kind === kind && this.sel.id === id && (kind === 'out' || this.sel.i === i)) c.setAttribute('aria-pressed', 'true')

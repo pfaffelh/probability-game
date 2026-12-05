@@ -835,3 +835,6 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
   .pg-stage .pg-proof-side .pg-inventory { padding: 0.3rem 0.45rem; }
   .pg-stage .pg-proof-side .pg-chip { font-size: 0.8em; padding: 0.25em 0.6em; }
 }
+
+/* the circle around a port that a finger hits, not seen */
+.pg-cport.pg-cport-hit, .pg-cport.pg-cport-hit[data-kind="out"] { fill: transparent; stroke: none; animation: none; }

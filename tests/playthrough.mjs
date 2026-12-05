@@ -35,7 +35,7 @@ async function notation(where) {
   const hits = await page.evaluate(() => [...document.body.innerText.matchAll(/.{0,60}(>>=|<\$>).{0,40}/g)].map(m => m[0]))
   for (const h of hits) if (!seen.has(h)) { seen.add(h); fail(`${where}: shows "${h}"`) }
 }
-const port = (id, kind, i = 0) => page.locator(`${L}.pg-cport[data-block="${id}"][data-kind="${kind}"][data-i="${i}"]`)
+const port = (id, kind, i = 0) => page.locator(`${L}.pg-cport:not(.pg-cport-hit)[data-block="${id}"][data-kind="${kind}"][data-i="${i}"]`)
 
 async function tapPalette(kind) {
   let item = page.locator(`${L}.pg-palette .pg-gate-item[data-move="${kind}"]`)
