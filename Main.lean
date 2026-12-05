@@ -14,6 +14,16 @@ def config : RenderConfig where
   emitHtmlMulti := .immediately
   -- One page per world.
   htmlDepth := 1
-  extraHead := #[html%{<link rel="icon" type="image/svg+xml" href={favicon}/>}]
+  -- (as an app on the home screen of a phone, without the bars of the browser: the manifest, and for
+  -- iOS its own tags; the files are in ProbGame/img/app, copied to img/ with the site)
+  extraHead := #[
+    html%{<link rel="icon" type="image/svg+xml" href={favicon}/>},
+    html%{<link rel="manifest" href="img/app/manifest.json"/>},
+    html%{<link rel="apple-touch-icon" href="img/app/icon-180.png"/>},
+    html%{<meta name="mobile-web-app-capable" content="yes"/>},
+    html%{<meta name="apple-mobile-web-app-capable" content="yes"/>},
+    html%{<meta name="apple-mobile-web-app-title" content="Probability"/>},
+    html%{<meta name="apple-mobile-web-app-status-bar-style" content="default"/>},
+    html%{<meta name="theme-color" content="#fdfaf3"/>}]
 
 def main := manualMain (%doc ProbGame) (config := config)
