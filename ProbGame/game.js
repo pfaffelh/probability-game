@@ -1176,16 +1176,20 @@
   // release, the page moves (a tip closes, the input loses focus) or is drawn anew. The press keeps the focus
   // in the input; a release more than a few pixels away (a scroll) takes nothing; Enter or Space still works.
   const onTap = (b, f) => {
+    let last = 0
+    const fire = ev => { last = Date.now(); f(ev) }
     b.addEventListener('mousedown', e => e.preventDefault())
     b.addEventListener('pointerdown', e => {
       if (e.button !== 0 || b.disabled) return
       e.preventDefault()
       const x = e.clientX, y = e.clientY
       const off = () => { document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', off, true) }
-      const up = ev => { off(); if (Math.hypot(ev.clientX - x, ev.clientY - y) < 16) f(ev) }
+      const up = ev => { off(); if (Math.hypot(ev.clientX - x, ev.clientY - y) < 16) fire(ev) }
       document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', off, true)
     })
-    b.addEventListener('click', e => { if (e.detail === 0) f(e); else e.stopPropagation() })
+    // (a click that press and release did not take, as when the browser took the touch for a scroll or
+    // the pointer moved a bit: taken all the same; one that they took just now is not taken twice)
+    b.addEventListener('click', e => { if (e.detail === 0 || Date.now() - last > 700) fire(e); else e.stopPropagation() })
   }
   const svg = (tag, attrs = {}, text) => {
     const e = document.createElementNS('http://www.w3.org/2000/svg', tag)
@@ -3560,7 +3564,14 @@
     [/^the statement: /, 'Filled like this, the statement has a part of a wrong type: Lean cannot even read it. Fill the gaps anew.',
       'So gefüllt hat die Aussage einen Teil vom falschen Typ: Lean kann sie nicht einmal lesen. Füll die Lücken neu.'],
     // (the left side may stand there after all, with a bound name in it: then that is the reason)
-    [/Did not find an occurrence of the pattern[\s\S]*in the target expression[\s\S]*(\bdo(?:_rand)?\b|\bfun\b|∑)/,
+    // (only when the left side does stand in the goal, its blanks ?a anything: else it is simply not there)
+    [{ test: m => {
+      const g = /Did not find an occurrence of the pattern\s*([\s\S]*?)\s*in the target expression\s*([\s\S]*?)(?:\n\n|$)/.exec(m)
+      if (!g || !/(\bdo(?:_rand)?\b|\bfun\b|∑)/.test(g[2])) return false
+      const norm = t => t.replace(/\s+/g, ' ').trim()
+      const pat = norm(g[1]).replace(/[.*+^${}()|[\]\\]/g, '\\$&').replace(/\?[\w'.₀-₉]+/g, '.+?')
+      try { return new RegExp(pat).test(norm(g[2])) } catch { return true }
+    } },
       'rw rewrites only parts without a bound name (the x in fun x => …, ∑ x, …, let x ← P). So rw may not see a part that stands there, such as !!x. simp_rw can rewrite there.',
       'rw schreibt nur Teile ohne gebundenen Namen um (das x in fun x => …, ∑ x, …, let x ← P). Deshalb sieht rw einen Teil nicht, auch wenn er dasteht, etwa !!x. simp_rw kann dort umschreiben.'],
     [/Did not find an occurrence of the pattern/, 'The left side of the rule does not occur in the goal as it stands.',
