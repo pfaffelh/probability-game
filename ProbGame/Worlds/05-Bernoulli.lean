@@ -355,26 +355,33 @@ rw [map_id]
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (uses := "rfl")
+::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (play := "y.T=p; y.F=0") (uses := "rfl")
 :::en
-*`do_rand` is `bind`.* `do_rand let x ← P; f x` draws `x` from `P` and goes on with `f x`: `f` says, for each
-result of the first draw, how to go on. As a distribution, this is `P.bind f`, as `Measure.bind` for
-measures. `do_rand` is only a way to write it, easier to read when several draws follow each other.
+*Two steps: `bind`.* For probability measures `P`, `f true` and `f false`, this describes a two-step
+experiment: first, draw a random variable from `P`. If it shows `true`, draw a second random
+variable from `f true`; if it shows `false`, draw it from `f false`. The result is a random
+variable, and its distribution is called `P.bind f`, or `do_rand let x ← P; f x`. On the board, `P`
+is `Ber p`, and the second trial waits for the first: at `T` the trial for `true`, at `F` the one for
+`false`.
 :::
 
 :::de
-*`do_rand` ist `bind`.* `do_rand let x ← P; f x` zieht `x` aus `P` und macht mit `f x` weiter: `f` sagt für
-jedes Ergebnis des ersten Zugs, wie es weitergeht. Als Verteilung ist das `P.bind f`, wie
-`Measure.bind` für Maße. `do_rand` ist nur eine Schreibweise dafür, leichter zu lesen, wenn mehrere Züge
-aufeinander folgen.
+*Zwei Schritte: `bind`.* Für Wahrscheinlichkeitsmaße `P`, `f true` und `f false` beschreibt das ein
+zweistufiges Experiment: Zuerst ziehst du eine Zufallsvariable aus `P`. Zeigt sie `true`, ziehst du
+eine zweite Zufallsvariable aus `f true`; zeigt sie `false`, aus `f false`. Das Ergebnis ist eine
+Zufallsvariable, und ihre Verteilung heißt `P.bind f`, oder `do_rand let x ← P; f x`. Auf dem
+Spielfeld ist `P` gleich `Ber p`, und der zweite Versuch wartet auf den ersten: bei `T` der Versuch
+für `true`, bei `F` der für `false`.
 :::
 
 :::proofen
-Both sides are the same, only written differently.
+`do_rand let x ← P; f x` and `P.bind f` are the same, only written differently: `do_rand` is easier
+to read when several draws follow each other.
 :::
 
 :::proofde
-Beide Seiten sind dasselbe, nur anders geschrieben.
+`do_rand let x ← P; f x` und `P.bind f` sind dasselbe, nur anders geschrieben: `do_rand` ist leichter
+zu lesen, wenn mehrere Züge aufeinander folgen.
 :::
 :::solution
 ```
