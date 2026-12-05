@@ -4232,6 +4232,12 @@
         if (f !== undefined) { g.title = tr('Fill the gaps anew'); g.addEventListener('click', () => this.reopen(k)) }
         stmt.append(g)
       }
+      // (on a phone: the statement in two lines, a tap shows all of it; the goal below says it anyway,
+      // and the room is for the goal, the user)
+      if (STAGE && PHONE() && !this.gapsOpen) {
+        if (!this.stmtOpen) stmt.classList.add('pg-clamp')
+        stmt.addEventListener('click', e => { if (e.target.closest('.pg-gap, .pg-word')) return; this.stmtOpen = !this.stmtOpen; this.render() })
+      }
       // (in the stage: the statement first, the heading Proof under it, over the lines)
       const parts = STAGE ? [stmt] : [head, ...this.texts, stmt]
       if (this.gapCount && !this.gapsOpen) {
@@ -4342,6 +4348,8 @@
       this.input = el('textarea'); this.input.rows = 1; this.input.spellcheck = false; this.input.autocapitalize = 'off'; this.input.autocomplete = 'off'; this.input.enterKeyHint = 'go'; this.input.setAttribute('autocorrect', 'off')
       this.input.placeholder = this.gapsOpen ? (this.gapChoices ? tr('what goes into ▢: choose it above') : tr('what goes into ▢, e.g. p')) : this.worldB ? tr('a tactic, e.g. rfl') : tr('a tactic, e.g. rw [Ber_true]')
       this.input.value = this.typed ?? ''
+      // (on a phone in one line: without the example)
+      if (PHONE()) this.input.placeholder = this.input.placeholder.replace(/, (e\.g\.|z\. ?B\.) .*$/, '')
       // (on a phone: no keyboard, unless asked for with ⌨)
       if (TOUCH() && !KEYBOARD) { this.input.readOnly = true; this.input.inputMode = 'none' }
       // (the abbreviations of Lean's editors: \l becomes ←, once a space, a bracket or a comma follows)
