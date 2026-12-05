@@ -5089,8 +5089,12 @@
     lean.addEventListener('click', () => { leanOpen = !leanOpen; try { localStorage.setItem('pg:lean', leanOpen ? '1' : '0') } catch {}; refresh() })
     // (the button Tips: exactly the tips that come by themselves, in a quiet level too (where none
     // come by themselves); greyed out in a level without any)
-    const sameTips = k => [...(view() !== 'proof' || levels[k] instanceof LeanOnly ? introSteps(k) : []), ...(view() !== 'proof' ? boardTip(k, k === 0, true)
-      : [...(levels[k] instanceof LeanOnly ? [...(pointing(k) ? [] : boardTip(k, k === 0, true)), ...proofTip(k, true)] : proofTip(k, true)), ...afterTipsNow(k)])].filter(s => s.nodes.length)
+    // (exactly what comes by itself, no more, the user: a tip that comes by itself can be had again
+    // with the button, and there is no tip that only the button has; a quiet level has none)
+    const autoBoard = k => (quiet(k) || pointing(k)) ? introSteps(k) : [...introSteps(k), ...boardTip(k, k === 0, true)]
+    const autoProof = k => (quiet(k) && (levels[k] instanceof LeanOnly || !proofTip(k, true).some(s => s.anchor))) ? [] : proofTip(k, true)
+    const sameTips = k => (view() !== 'proof' ? autoBoard(k)
+      : [...(levels[k] instanceof LeanOnly ? autoBoard(k) : []), ...autoProof(k), ...afterTipsNow(k)]).filter(s => s.nodes.length)
     tips.addEventListener('click', () => { const t = sameTips(current); if (t.length) { tipBox(tr('Tips'), t); track('tips', roots[current], { view: view() }) } })
     tabBoard.addEventListener('click', () => setView('board'))
     tabLean.addEventListener('click', () => { if (levels[current].solved) setView('proof') })
