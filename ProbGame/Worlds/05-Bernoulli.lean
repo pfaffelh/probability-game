@@ -111,13 +111,6 @@ exact Ber_apply_false p
 *`Ber p` ist eine Verteilung.*
 :::
 
-:::proofen
-`prob_bool`, the masses of `Ber p`, and `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` from *\[0, 1\]*.
-:::
-
-:::proofde
-`prob_bool`, die Massen von `Ber p`, und `add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1` aus *\[0, 1\]*.
-:::
 :::solution
 ```
 rw [prob_bool, Ber_true, Ber_false, add_symm_eq_one]

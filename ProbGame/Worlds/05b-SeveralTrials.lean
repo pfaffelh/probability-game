@@ -112,22 +112,13 @@ exact Fintype.sum_bool _
 :::
 
 :::en
-*Draw and give back.* Draw `x` from `P`, then give `x` back for sure.
+*Draw and give back.*
 :::
 
 :::de
-*Ziehen und zurückgeben.* `x` aus `P` ziehen, dann sicher `x` zurückgeben.
+*Ziehen und zurückgeben.*
 :::
 
-:::proofen
-One bar is enough (`bool_ext`): compare the masses at `true`, with `bind_true`. You prove it on `Bool`; it holds for
-every type, and it is unlocked as `bind_dirac` in this general form.
-:::
-
-:::proofde
-Eine Säule genügt (`bool_ext`): Vergleiche die Massen bei `true`, mit `bind_true`. Du beweist es auf `Bool`; es gilt
-für jeden Typ und wird in dieser allgemeinen Form als `bind_dirac` freigeschaltet.
-:::
 :::solution
 ```
 apply bool_ext
