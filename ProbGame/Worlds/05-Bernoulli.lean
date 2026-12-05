@@ -457,6 +457,9 @@ rw [← mul_add, ← mul_add, mass_total, mass_total, mul_one, mul_one, mass_tot
 ::::
 
 ::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, apply, rw, simp")
+:::hint (anchor := "none")
+:::
+
 :::en
 *Draw and give back.* Draw `x` from `P`, then give `x` back for sure.
 :::
