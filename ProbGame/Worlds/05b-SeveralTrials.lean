@@ -511,6 +511,9 @@ simp
 :::::
 
 :::::leanonly (proof := "(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (lemma := "map_bind") (uses := "bind_dirac_eq_map, bind_bind, map_bool, bind_apply, Fintype.sum_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
+::::hint (anchor := "none")
+::::
+
 ::::hint (anchor := "gap")
 :::en
 A move after the whole draw: where can it go inside?
