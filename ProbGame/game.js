@@ -3121,6 +3121,9 @@
   const TRAINING_STRICT = new Set(['ProbGame.Worlds.02-ENNReal'])
   // the worlds where a proof is normalised after each line (Proof.toLean)
   const NORM_WORLDS = new Set(['ProbGame.Worlds.06-MultiStage'])
+  // (theorems that a world always shows, once earned, whatever its solutions use: in Several Trials,
+  // bool_ext, as it is so often about two distributions being equal, the user)
+  const WORLD_ALWAYS = { 'ProbGame.Worlds.05b-SeveralTrials': new Set(['bool_ext']) }
   const SIMP_ITEMS = ['Ber_true', 'Ber_false', 'dirac_true', 'dirac_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
     'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_false', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_dirac', 'dirac_bind', 'Bool.and_not_self',
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
@@ -3887,6 +3890,7 @@
       // (ℝ≥0∞, the first of them: only that, the packages of its levels 1 and 7 and the lemmas proved here;
       // nothing that a level needs besides, so the inventory gives no solution away)
       if (TRAINING_STRICT.has(this.world)) return false
+      if (WORLD_ALWAYS[this.world]?.has(item.name)) return true
       // (theorems: those that a solution of the level uses; every level lists its natural solutions)
       return !this.uses || this.uses.has(item.name)
     }
@@ -4736,7 +4740,10 @@
         // the levels stay visible, to go elsewhere)
         const st = stage?.getBoundingClientRect(), head = stage?.querySelector(':scope > .pg-stage-top')?.getBoundingClientRect()
         card.style.left = st ? `${Math.max(0, st.left - 8)}px` : ''
-        card.style.top = head ? `${Math.max(0, head.bottom + 4)}px` : ''
+        // (without a stage, as on the front page and in the lexicon: below the header of the site, which
+        // stays on top and covered its title)
+        const siteHead = document.querySelector('header')?.getBoundingClientRect()
+        card.style.top = head ? `${Math.max(0, head.bottom + 4)}px` : siteHead && siteHead.bottom > 0 ? `${Math.round(siteHead.bottom)}px` : ''
         spot.hidden = tail.hidden = true
         return
       }
