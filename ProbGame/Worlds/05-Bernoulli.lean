@@ -132,7 +132,6 @@ exact add_symm_eq_one p
 :::
 ::::
 
-
 ::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = Ber ⟦p ‖ p, σ p⟧") (lemma := "eq_Ber") (uses := "bool_ext, Ber_true, Ber_false, Ber_total, apply, exact, rfl, rw")
 :::hint (anchor := "none")
 :::
@@ -350,51 +349,6 @@ rw [map_id]
 :::
 :::::
 
-:::::circuit (height := "440") (inputs := "x y") (gates := "") (coins := "p p") (target := "bool true:p false:1-p") (start := "a=and; a>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; dirac (x && x)) = Ber p") (new := "bind_dirac") (play := "x>a.0; x>a.1") (uses := "Bool.and_self, bind_dirac, dirac_bind, exact, rw, simp_rw")
-:::hint (anchor := "none")
-:::
-
-::::hint (anchor := "statement")
-:::en
-`x` is not a random variable: it is the name of one draw from `Ber p`, and the whole `do_rand` block is a
-distribution.
-:::
-
-:::de
-`x` ist keine Zufallsvariable: Es ist der Name eines Zugs aus `Ber p`, und der ganze `do_rand`-Block ist
-eine Verteilung.
-:::
-::::
-
-:::en
-*One draw, used twice.* An `and` lies on the board already, and the target is `Ber p` itself:
-`true` with $`p`.
-:::
-
-:::de
-*Ein Zug, zweimal benutzt.* Ein `and` liegt schon auf dem Spielfeld, und das Ziel ist `Ber p`
-selbst: `true` mit $`p`.
-:::
-
-:::solution
-```
-simp_rw [Bool.and_self, bind_dirac]
-```
-:::
-:::solution
-```
-simp_rw [Bool.and_self]
-rw [bind_dirac]
-```
-:::
-:::solution
-```
-simp_rw [Bool.and_self]
-exact bind_dirac (Ber p)
-```
-:::
-:::::
-
 ::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (uses := "rfl")
 :::en
 *`do_rand` is `bind`.* `do_rand let x ← P; f x` draws `x` from `P` and goes on with `f x`: `f` says, for each
@@ -489,45 +443,45 @@ rw [← mul_add, ← mul_add, mass_total, mass_total, mul_one, mul_one, mass_tot
 :::
 ::::
 
-
-:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x || y)) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bind_true, Ber_true, Ber_false, Ber_total, rw, simp, simp_rw")
-
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, apply, rw, simp")
 :::en
-*At least one true.* Split by the first trial: two ways to `true`.
+*Draw and give back.* Draw `x` from `P`, then give `x` back for sure.
 :::
 
 :::de
-*Mindestens einmal true.* Nach dem ersten Versuch geteilt: zwei Wege zu `true`.
+*Ziehen und zurückgeben.* `x` aus `P` ziehen, dann sicher `x` zurückgeben.
 :::
 
+:::proofen
+One bar is enough (`bool_ext`): compare the masses at `true`, with `bind_true`. You prove it on `Bool`; it holds for
+every type, and it is unlocked as `bind_dirac` in this general form.
+:::
+
+:::proofde
+Eine Säule genügt (`bool_ext`): Vergleiche die Massen bei `true`, mit `bind_true`. Du beweist es auf `Bool`; es gilt
+für jeden Typ und wird in dieser allgemeinen Form als `bind_dirac` freigeschaltet.
+:::
 :::solution
 ```
-rw [bind_true, bind_true, bind_true]
-simp
+apply bool_ext
+rw [bind_true, dirac_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero]
 ```
 :::
 :::solution
 ```
-simp_rw [bind_true]
-simp
+apply bool_ext
+rw [bind_true]
+rw [dirac_true, dirac_true]
+rw [Bool.cond_true, Bool.cond_false]
+rw [mul_one, mul_zero, add_zero]
 ```
 :::
 :::solution
 ```
+apply bool_ext
 simp [bind_true]
 ```
 :::
-:::solution
-```
-rw [bind_true, bind_true, bind_true]
-rw [Ber_true, Ber_false]
-simp
-```
-:::
-:::::
-
-::::quiz (tactic := "simp") (statements := "(p : I) : Ber p {true} = ↑p ;; (p : I) : (Ber p).map not = Ber (σ p) ;; (b : Bool) : dirac b {true} + dirac b {false} = 1 ;; (p : I) : Ber p {true} + Ber p {false} = 1 ;; (x : Bool) : (x && !x) = false ;; (x y : Bool) : (x && y) = (y && x)") (answer := "1, 4, 5") (context := "Lean/Rules.lean") (group := "chance")
-
 ::::
 
 :::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "map_bool, bind_apply, Fintype.sum_bool, dirac_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
@@ -621,6 +575,91 @@ rw [← Ber_not, ← bind_dirac_eq_map]
 ```
 :::
 :::::
+
+:::::circuit (height := "440") (inputs := "x y") (gates := "") (coins := "p p") (target := "bool true:p false:1-p") (start := "a=and; a>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; dirac (x && x)) = Ber p") (play := "x>a.0; x>a.1") (uses := "Bool.and_self, bind_dirac, dirac_bind, exact, rw, simp_rw")
+:::hint (anchor := "none")
+:::
+
+::::hint (anchor := "statement")
+:::en
+`x` is not a random variable: it is the name of one draw from `Ber p`, and the whole `do_rand` block is a
+distribution.
+:::
+
+:::de
+`x` ist keine Zufallsvariable: Es ist der Name eines Zugs aus `Ber p`, und der ganze `do_rand`-Block ist
+eine Verteilung.
+:::
+::::
+
+:::en
+*One draw, used twice.* An `and` lies on the board already, and the target is `Ber p` itself:
+`true` with $`p`.
+:::
+
+:::de
+*Ein Zug, zweimal benutzt.* Ein `and` liegt schon auf dem Spielfeld, und das Ziel ist `Ber p`
+selbst: `true` mit $`p`.
+:::
+
+:::solution
+```
+simp_rw [Bool.and_self, bind_dirac]
+```
+:::
+:::solution
+```
+simp_rw [Bool.and_self]
+rw [bind_dirac]
+```
+:::
+:::solution
+```
+simp_rw [Bool.and_self]
+exact bind_dirac (Ber p)
+```
+:::
+:::::
+
+:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x || y)) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bind_true, Ber_true, Ber_false, Ber_total, rw, simp, simp_rw")
+
+:::en
+*At least one true.* Split by the first trial: two ways to `true`.
+:::
+
+:::de
+*Mindestens einmal true.* Nach dem ersten Versuch geteilt: zwei Wege zu `true`.
+:::
+
+:::solution
+```
+rw [bind_true, bind_true, bind_true]
+simp
+```
+:::
+:::solution
+```
+simp_rw [bind_true]
+simp
+```
+:::
+:::solution
+```
+simp [bind_true]
+```
+:::
+:::solution
+```
+rw [bind_true, bind_true, bind_true]
+rw [Ber_true, Ber_false]
+simp
+```
+:::
+:::::
+
+::::quiz (tactic := "simp") (statements := "(p : I) : Ber p {true} = ↑p ;; (p : I) : (Ber p).map not = Ber (σ p) ;; (b : Bool) : dirac b {true} + dirac b {false} = 1 ;; (p : I) : Ber p {true} + Ber p {false} = 1 ;; (x : Bool) : (x && !x) = false ;; (x y : Bool) : (x && y) = (y && x)") (answer := "1, 4, 5") (context := "Lean/Rules.lean") (group := "chance")
+
+::::
 
 ::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q)") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, mass_mul, eq_Ber, apply, rw, simp, push_cast")
 :::en

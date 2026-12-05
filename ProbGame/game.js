@@ -1105,6 +1105,29 @@
       localStorage.setItem('pg:moved:2026-12-04h', '1')
     }
   } catch {}
+  // (since 2026-12-05: Bernoulli in a new order, the user: the moves (map), then do_rand = bind with
+  // bind_dirac proved on Bool (a new level 12), then moves as do_rand blocks, then circuits of several
+  // draws; numbers from 0, old -> new)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-05b')) {
+      const TO = [0, 1, 2, 3, 4, 5, 6, 7, 14, 8, 9, 10, 15, 16, 12, 13, 17, 18, 19]
+      const re = /^(pg:\/(?:[^/]+\/)*Bernoulli\/:)(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || TO[+m[2]] === undefined || TO[+m[2]] === +m[2]) continue
+        moved.push([m[1] + TO[+m[2]] + m[3], localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      // (the level last played, as a link)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (m && TO[+m[1] - 1] !== undefined) { l.href = l.href.replace(/#level-\d+$/, `#level-${TO[+m[1] - 1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
+      }
+      localStorage.setItem('pg:moved:2026-12-05b', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3365,7 +3388,7 @@
     { name: 'add_assoc', kind: 'rule', sig: 'a + b + c = a + (b + c)', en: 'Brackets in sums.', de: 'Klammern in Summen.' },
     { name: 'bind_dirac_eq_map', kind: 'lemma', sig: '(do_rand let x ← P; dirac (f x)) = P.map f',
       en: 'Proved by you in Bernoulli, for Bool; it holds for every type: a move as a do_rand block.', de: 'Von dir bewiesen in „Bernoulli“, für Bool; es gilt für jeden Typ: ein Zug als do_rand-Block.' },
-    { name: 'bind_dirac', kind: 'rule', sig: '(do_rand let x ← P; dirac x) = P', en: 'Draw and give back: that is P itself.', de: 'Ziehen und zurückgeben: Das ist P selbst.' },
+    { name: 'bind_dirac', kind: 'lemma', sig: '(do_rand let x ← P; dirac x) = P', en: 'Proved by you in Bernoulli, for Bool; it holds for every type: draw and give back, that is P itself.', de: 'Von dir bewiesen in „Bernoulli“, für Bool; es gilt für jeden Typ: ziehen und zurückgeben, das ist P selbst.' },
     { name: "binom_succ'", kind: 'lemma', sig: "(do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)", en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
     // the first world only
     { name: 'Bool.and_self', kind: 'lemma', sig: '(x && x) = x', en: 'Proved by you in Bool: x and x is x.', de: 'Von dir bewiesen in „Bool“: x und x ist x.' },
@@ -3605,7 +3628,16 @@
       // (the choice of a tapped theorem closes with Escape, and with a tap beside it)
       const close = () => { if (this.choice) { this.choice = null; this.render() } }
       document.addEventListener('keydown', e => { if (e.key === 'Escape') close() })
-      document.addEventListener('pointerdown', e => { if (this.choice && !e.target.closest?.('.pg-chip-pop, .pg-chip, .pg-key, .pg-proof-input')) close() })
+      // (a press on a choice that something else took, the user: "the choice stays open but is not taken,
+      // sometimes": by its place, the choice all the same)
+      document.addEventListener('pointerdown', e => {
+        if (!this.choice || e.button !== 0 || e.target.closest?.('.pg-chip-pop')) return
+        const hit = [...this.box.querySelectorAll('.pg-chip-pop .pg-chip-choice')].find(c => {
+          const r = c.getBoundingClientRect(); return r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+        })
+        if (hit) { console.warn('pg: a choice taken by its place; the press went to', e.target); e.preventDefault(); e.stopPropagation(); hit.pgTap?.(e); return }
+        if (!e.target.closest?.('.pg-chip, .pg-key, .pg-proof-input')) close()
+      }, true)
       this.statement = root.dataset.proof; this.lemma = root.dataset.lemma
       // what this level may use, and what is new in it (ProbGame/Level.lean: from the levels before it)
       const names = a => { try { return new Set(JSON.parse(root.dataset[a] ?? '[]')) } catch { return new Set() } }
@@ -4088,7 +4120,7 @@
       for (const o of this.choice.options) {
         const c = el('button', 'pg-chip pg-chip-choice', o.label); c.type = 'button'; c.title = o.text
         // (an option with a second choice: `f`, then `true` or `false`)
-        onTap(c, () => {
+        onTap(c, c.pgTap = () => {
           if (!this.choice) return
           if (o.next) {
             const v = this.input?.value ?? '', base = this.choice.base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')
@@ -5060,7 +5092,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels26:${path}`
+  const levelsKey = path => `pg:levels27:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

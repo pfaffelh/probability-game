@@ -108,22 +108,25 @@ in the code, switched off. The switch "Types at the arrows" is gone.
 back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in game.js; `-norm` in
 `uses` switches it off). `ENNReal.ofReal` stays only in front of a computation in `ℝ`.
 
-## 5. Bernoulli (formerly Coins, 19 levels)
+## 5. Bernoulli (formerly Coins, 20 levels)
 
-**Goal.** The coin: its two masses, every distribution on `Bool` is a coin (`eq_coin`), a flipped coin
-is the coin `σ p`. Then several coins: a circuit with a coin at each input is a `do` block; along a
-row the masses multiply, over the rows they add (`bind_true`): both `true` is `coin (p * q)`.
+**Goal.** The Bernoulli trial: its two masses, every distribution on `Bool` is one (`eq_Ber`), a
+flipped one is `Ber (σ p)`. Then several draws: a circuit with a trial at each input is a `do_rand`
+block; along a row the masses multiply, over the rows they add (`bind_true`): both `true` is
+`Ber (p * q)`.
 
 **Tactics.** `apply bool_ext`, `simp` (the game's, new here), `ring` (new here, on `a * b + b * a = 2 * a * b`).
 
-**Path.** The masses of the coin (the first board with a coin), `coin_total` (with `add_symm_eq_one`
-from ENNReal), a coin is a distribution (`prob_coin`), `eq_coin`, `coin_one`, surely `false` on the board, `coin_not` on the board. One draw,
-used twice (`bind_pure`). `do` is `bind`; `bind_true`, with a board of its own (`board := "bind"`):
-`coin p`, then four second coins (T: a, F: b, fixed), the player fills in a and b in
-`p · a + (1 − p) · b`, the mass at true. Two draws are a distribution (`prob_bind`, with the new
-rule `add_add_add_comm`). The simplifier on a board and its quiz. A move is a `do`
-block (`map_eq_pure_bind`), and on the board `(do let x ← coin p; pure (!x)) = coin (σ p)`.
-`coin_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
+**Path** (order of 2026-12-05: moves, then `do_rand` = `bind`, then moves as `do_rand` blocks, then
+circuits of several draws). The masses (the first board with a trial), `Ber_total` and `prob_Ber`,
+`eq_Ber`, `Ber_one`. Moves: surely `false` on the board, `Ber_not` on the board, flipped twice
+(`map_map`). `do_rand` is `bind` (`rfl`); `bind_true`, with a board of its own (`board := "bind"`):
+`Ber p`, then four second trials (T, F fixed); each experiment is connected with its result (p, p²,
+2p − p², 1 − p) from cards below. Two draws are a distribution (`prob_bind`, with the new rule
+`add_add_add_comm`). `bind_dirac`, proved on `Bool` (draw and give back). A move is a `do_rand`
+block (`bind_dirac_eq_map`), and on the board `(do_rand let x ← Ber p; dirac (!x)) = Ber (σ p)`.
+One draw, used twice (`x && x`, with `bind_dirac`). At least one `true`; the simplifier and its
+quiz. `Ber_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
 
 ## 6. Multi-Stage Experiments (25 levels)
 
