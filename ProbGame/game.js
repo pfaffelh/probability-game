@@ -3548,6 +3548,10 @@
     constructor(level, onChange) {
       const root = level.root
       this.level = level; this.root = root; this.onChange = onChange
+      // (the choice of a tapped theorem closes with Escape, and with a tap beside it)
+      const close = () => { if (this.choice) { this.choice = null; this.render() } }
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close() })
+      document.addEventListener('pointerdown', e => { if (this.choice && !e.target.closest?.('.pg-chip-pop, .pg-chip, .pg-key, .pg-proof-input')) close() })
       this.statement = root.dataset.proof; this.lemma = root.dataset.lemma
       // what this level may use, and what is new in it (ProbGame/Level.lean: from the levels before it)
       const names = a => { try { return new Set(JSON.parse(root.dataset[a] ?? '[]')) } catch { return new Set() } }
