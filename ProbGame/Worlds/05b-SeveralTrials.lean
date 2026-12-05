@@ -197,6 +197,9 @@ cases f true <;> cases f false <;> simp
 
 :::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x || y)) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bind_true, Ber_true, Ber_false, Ber_total, rw, simp, simp_rw")
 
+::::hint (anchor := "none")
+::::
+
 :::en
 *At least one true.* Split by the first trial: two ways to `true`.
 :::
