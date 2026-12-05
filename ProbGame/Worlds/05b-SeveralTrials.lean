@@ -31,21 +31,23 @@ def bind (P : Measure α) (f : α → Measure β) : Measure β
 ```
 ::::
 
-::::circuit (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(P Q : Measure Bool) : (do_rand let x ← P; let y ← Q; dirac (x && y)) = P.bind (fun x => Q.bind (fun y => dirac (x && y)))") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "rfl")
+::::circuit (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "rfl")
 :::en
 *Two trials.* Two random experiments, one after the other, that do not depend on each other: first
 draw `x` from `P`, then `y` from `Q`; the result is `x && y`. In Lean this experiment is a `do_rand`
 block, `do_rand let x ← P; let y ← Q; dirac (x && y)`: each `let … ←` is a draw, and `dirac (…)` at
-the end gives the result for sure. Its distribution is a `bind`. On the board, `P` and `Q` are
-`Ber p`: build the `and`.
+the end gives the result for sure. Its distribution is a `bind`: `do_rand let x ← P; f x` is
+`P.bind f`, where `f` says how to go on after the first draw. On the board, `P` and `Q` are `Ber p`:
+build the `and`.
 :::
 
 :::de
 *Zwei Versuche.* Zwei Zufallsexperimente nacheinander, die nicht voneinander abhängen: Zuerst
 ziehst du `x` aus `P`, dann `y` aus `Q`; das Ergebnis ist `x && y`. In Lean ist dieses Experiment ein
 `do_rand`-Block, `do_rand let x ← P; let y ← Q; dirac (x && y)`: Jedes `let … ←` ist ein Zug, und
-`dirac (…)` am Ende gibt sicher das Ergebnis. Seine Verteilung ist ein `bind`. Auf dem Spielfeld
-sind `P` und `Q` gleich `Ber p`: Bau das `and`.
+`dirac (…)` am Ende gibt sicher das Ergebnis. Seine Verteilung ist ein `bind`:
+`do_rand let x ← P; f x` ist `P.bind f`, wobei `f` sagt, wie es nach dem ersten Zug weitergeht. Auf
+dem Spielfeld sind `P` und `Q` gleich `Ber p`: Bau das `and`.
 :::
 
 :::proofen
