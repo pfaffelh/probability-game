@@ -304,13 +304,13 @@ rw [h]
 :::::leanonly (proof := "(b : Bool) : dirac b {true} = (bif b then ⟦1 ‖ 0, 1, ∞, true⟧ else ⟦0 ‖ 0, 1, ∞, true⟧) ∧ dirac b {false} = (bif b then ⟦0 ‖ 0, 1, ∞, true⟧ else ⟦1 ‖ 0, 1, ∞, true⟧)") (new := "dirac_apply") (lemma := "dirac_true, dirac_false") (uses := "dirac_apply, beq_true, beq_false, <;>, cases, constructor, rfl, rw")
 ::::hint (anchor := "statement")
 :::en
-`dirac b : Measure Bool` is the distribution that puts mass `1` on `b`. In other words, under `dirac b`, the point `b` has
-probability `1`.
+`dirac b` describes an experiment with a sure outcome: it always shows `b`. Its distribution,
+`dirac b : Measure Bool`, puts mass `1` on `b` and `0` on the other point.
 :::
 
 :::de
-`dirac b : Measure Bool` ist die Verteilung, die Masse `1` auf `b` legt. Mit anderen Worten: Unter `dirac b` hat der Punkt `b`
-die Wahrscheinlichkeit `1`.
+`dirac b` beschreibt ein Experiment mit sicherem Ausgang: Es zeigt immer `b`. Seine Verteilung,
+`dirac b : Measure Bool`, legt Masse `1` auf `b` und `0` auf den anderen Punkt.
 :::
 ::::
 
@@ -385,11 +385,15 @@ rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, add_zero]
 
 ::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then ⟦P {true} ‖ P {true}, P {false}, P {b}, f true⟧ else 0) + (bif f false == b then ⟦P {false} ‖ P {true}, P {false}, P {b}, f false⟧ else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, rw")
 :::en
-*Where the mass goes.*
+*Where the mass goes.* For a probability measure `P` and a map `f`, `P.map f` describes: draw a
+random variable `x` from `P` and apply `f`. The result `f x` is a random variable, and its
+distribution is called `P.map f` (the image measure).
 :::
 
 :::de
-*Wohin die Masse geht.*
+*Wohin die Masse geht.* Für ein Wahrscheinlichkeitsmaß `P` und eine Abbildung `f` beschreibt
+`P.map f`: Ziehe eine Zufallsvariable `x` aus `P` und wende `f` an. Das Ergebnis `f x` ist eine
+Zufallsvariable, und ihre Verteilung heißt `P.map f` (das Bildmaß).
 :::
 
 :::solution
