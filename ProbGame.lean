@@ -9,6 +9,7 @@ import ProbGame.Worlds.«05b-SeveralTrials»
 import ProbGame.Worlds.«06-MultiStage»
 import ProbGame.Worlds.«07-Counting»
 import ProbGame.Worlds.«08-Binomial»
+import ProbGame.Worlds.«09-Hypergeometric»
 import ProbGame.Lexicon
 
 open Verso.Genre Manual
@@ -104,5 +105,7 @@ die mit jeder Seite neu entsteht und nirgends gespeichert wird; dein Spielstand 
 {include 1 ProbGame.Worlds.«07-Counting»}
 
 {include 1 ProbGame.Worlds.«08-Binomial»}
+
+{include 1 ProbGame.Worlds.«09-Hypergeometric»}
 
 {include 1 ProbGame.Lexicon}

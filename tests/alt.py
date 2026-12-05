@@ -14,7 +14,7 @@ from levels import worlds, here
 
 SLUG = {'01-Bool': 'Circuits', '02-ENNReal': 'ENNReal', '03-Discrete': 'Discrete', '04-UnitInterval': 'Unit-Interval',
         '05-Bernoulli': 'Bernoulli', '05b-SeveralTrials': 'Several-Trials', '06-MultiStage': 'Multi-Stage-Experiments', '07-Counting': 'Counting',
-        '08-Binomial': 'Binomial'}
+        '08-Binomial': 'Binomial', '09-Hypergeometric': 'Hypergeometric'}
 js = (here / 'ProbGame/game.js').read_text()
 names = re.findall(r"""\{ name: (?:'([^']+)'|"([^"]+)"), kind: '(tactic|rule|lemma)'""", js)
 KIND = {a or b: k for a, b, k in names}

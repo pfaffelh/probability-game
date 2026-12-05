@@ -1221,6 +1221,25 @@
       localStorage.setItem('pg:moved:2026-12-05f', '1')
     }
   } catch {}
+  // (since 2026-12-05: Multi-Stage Experiments 9, a balance that stays (Ber_stays), is back for
+  // Hypergeometric; numbers from 0: 8 and on one further)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-05g')) {
+      const re = /^(pg:\/(?:[^/]+\/)*?Multi-Stage-Experiments\/:)(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || +m[2] < 8) continue
+        moved.push([m[1] + (+m[2] + 1) + m[3], localStorage.getItem(k)]); localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Multi-Stage-Experiments\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (m && +m[1] >= 9) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
+      }
+      localStorage.setItem('pg:moved:2026-12-05g', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -1247,7 +1266,7 @@
   // Headings of the site, which come from Verso.
   const DE_TITLES = {
     'The Probability Game': 'Das Wahrscheinlichkeits\u00ADspiel',  // (a soft hyphen, for phones)
-    'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Counting': 'Zählen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Several Trials': 'Mehrere Versuche', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
+    'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Counting': 'Zählen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Several Trials': 'Mehrere Versuche', 'Hypergeometric': 'Hypergeometrisch', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
   }
   function translatePage() {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -3555,6 +3574,23 @@
     { name: 'add_tsub_cancel_of_le', kind: 'rule', sig: 'add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b', en: 'Taking away and adding back: when a ≤ b, since taking away stops at 0.', de: 'Abziehen und wieder dazu: wenn a ≤ b, weil Abziehen bei 0 aufhört.' },
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
     { name: 'Ber_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p', en: 'Proved by you in Multi-Stage Experiments: a trial that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: ein Versuch, der bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
+    // (Hypergeometric, back on 2026-12-05)
+    { name: 'frac_zero', kind: 'rule', sig: 'frac 0 b = 0', en: 'No white ball: chance 0.', de: 'Keine weiße Kugel: Chance 0.' },
+    { name: 'frac_white', kind: 'rule', sig: 'frac (w + 1) 0 = 1', en: 'Only white balls: chance 1.', de: 'Nur weiße Kugeln: Chance 1.' },
+    { name: 'Nat.add_sub_cancel', kind: 'rule', sig: 'n + m - m = n', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
+    { name: 'hyper_zero', kind: 'lemma', sig: 'hyper w b 0 = dirac 0', en: 'Proved by you in Hypergeometric: no draw.', de: 'Von dir bewiesen in „Hypergeometrisch“: kein Zug.' },
+    { name: 'hyper_succ', kind: 'lemma', sig: 'hyper w b (n + 1) = (do_rand let X ← Ber (frac w b); bif X then (do_rand let Y ← hyper (w - 1) b n; dirac (1 + Y)) else hyper w (b - 1) n)', en: 'Proved by you in Hypergeometric: one ball after the other.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel nach der anderen.' },
+    { name: 'hyper_one_one', kind: 'lemma', sig: 'hyper w b 1 {1} = (↑(frac w b) : ℝ≥0∞)', en: 'Proved by you in Hypergeometric: one draw, white.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Zug, weiß.' },
+    { name: 'dirac_one_zero', kind: 'rule', sig: '(dirac 1 : Measure ℕ) {0} = 0', en: 'Surely 1: no mass at 0.', de: 'Sicher 1: keine Masse bei 0.' },
+    { name: 'hyper_one_zero', kind: 'lemma', sig: 'hyper w b 1 {0} = (↑(σ (frac w b)) : ℝ≥0∞)', en: 'Proved by you in Hypergeometric: one draw, black.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Zug, schwarz.' },
+    { name: 'hyper_black', kind: 'lemma', sig: 'hyper 0 b n = dirac 0', en: 'Proved by you in Hypergeometric: only black.', de: 'Von dir bewiesen in „Hypergeometrisch“: nur schwarze.' },
+    { name: 'hyper_white', kind: 'lemma', sig: 'hyper w 0 w = dirac w', en: 'Proved by you in Hypergeometric: only white.', de: 'Von dir bewiesen in „Hypergeometrisch“: nur weiße.' },
+    { name: 'hyper_all', kind: 'lemma', sig: 'hyper w b (w + b) = dirac w', en: 'Proved by you in Hypergeometric: drawing all the balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: alle Kugeln ziehen.' },
+    { name: 'frac_real', kind: 'rule', sig: '(↑(frac w b) : ℝ) = ↑w / (↑w + ↑b)', en: 'The share of white, as a real number.', de: 'Der Anteil der weißen, als reelle Zahl.' },
+    { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
+    { name: 'mass_mul_real', kind: 'rule', sig: '(↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))', en: 'Given. Left: two masses, multiplied in ℝ≥0∞. Right: the two real numbers, multiplied in ℝ, and the product made a mass by ENNReal.ofReal. Both are the same.', de: 'Gegeben. Links: zwei Massen, multipliziert in ℝ≥0∞. Rechts: die zwei reellen Zahlen, multipliziert in ℝ, und das Produkt mit ENNReal.ofReal zur Masse gemacht. Beides ist dasselbe.' },
+    { name: 'symm_real', kind: 'rule', sig: '(↑(σ p) : ℝ) = 1 - ↑p', en: 'Given: σ p is 1 - p, as real numbers, by definition.', de: 'Gegeben: σ p ist 1 - p, als reelle Zahlen, nach Definition.' },
+    { name: 'balance_of_real', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → ↑(σ p) * ↑r = ↑p * ↑(σ q)', en: 'Proved by you in Hypergeometric: a balance in ℝ is a balance of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Ein Gleichgewicht in ℝ ist eines der Massen.' },
     { name: 'majority_count', kind: 'lemma', sig: 'decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)', en: 'Proved by you in Counting: the majority of three, counted, is the majority with && and ||.', de: 'Von dir bewiesen in „Zählen“: Die Mehrheit von dreien, gezählt, ist die Mehrheit mit && und ||.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binom p n {0}', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', sig: 'binom p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binom p n {k} + ↑(σ p) * binom p n {k + 1}', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
@@ -5211,13 +5247,13 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels32:${path}`
+  const levelsKey = path => `pg:levels33:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
   // (Multi-Stage Experiments: a side way from Several Trials, which leads on to Counting, since 2026-12-05)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Several-Trials'], 'Counting': ['Several-Trials'], 'Binomial': ['Counting'] }
-  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Multi-Stage-Experiments': 1 }
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Several-Trials'], 'Counting': ['Several-Trials'], 'Binomial': ['Counting'], 'Hypergeometric': ['Multi-Stage-Experiments', 'Binomial'] }
+  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Multi-Stage-Experiments': 1, 'Hypergeometric': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
@@ -5272,7 +5308,7 @@
       // (the worlds before chance have no number: a sign of their own)
       const sign = /Circuits\/$/.test(w.path) ? '∧' : /Discrete\/$/.test(w.path) ? 'P' : /ENNReal\/$/.test(w.path) ? '∞' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
       // (the worlds of chance: a sign of their own too; a two-stage tree for the stages, a ring for the coin)
-      const SIGNS = { 'Bernoulli': '€', 'Several-Trials': '€€', 'Counting': 'ℕ', 'Binomial': 'B' }
+      const SIGNS = { 'Bernoulli': '€', 'Several-Trials': '€€', 'Counting': 'ℕ', 'Binomial': 'B', 'Hypergeometric': 'H' }
       const ws = slug(w)
       if (ws === 'Multi-Stage-Experiments') {
         const d = [[0, -9, -7, 0], [0, -9, 7, 0], [-7, 0, -11, 9], [-7, 0, -3, 9], [7, 0, 3, 9], [7, 0, 11, 9]].map(([a, b, c, e]) => `M${x + a},${y + b}L${x + c},${y + e}`).join('')

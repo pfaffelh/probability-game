@@ -131,7 +131,7 @@ a `do_rand` block (`bind_dirac_eq_map`); at least one `true`; the simplifier's q
 same product twice (`ring`); the laws `dirac_bind`, `bind_bind`, `bind_map`, `map_bind`,
 `Ber_unused` with its board; the same `Ber p`, two results (`congr`). Boss: exactly one `true`.
 
-## 6. Multi-Stage Experiments (10 levels; a side world since 2026-12-05)
+## 6. Multi-Stage Experiments (11 levels; a side world since 2026-12-05)
 
 **Goal.** A second stage that depends on the first: which trial comes second depends on what the
 first showed. Total probability; chains that keep a distribution or forget their start. *Counting*
@@ -139,8 +139,8 @@ does not need it.
 
 **Path.** The `bind` gate on `Bool` (xor: `x` chooses one of four maps for `y`); two steps on a
 board with a waiting trial (what `bind` is); only after true; one more try; a `Ber` that remembers;
-flip and flip back; one step forward; a distribution that stays; a chain that forgets. Boss: three
-tries.
+flip and flip back; one step forward; a distribution that stays; a balance that stays (`Ber_stays`,
+which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
 ## 7. Counting (12 levels)
 
@@ -178,6 +178,23 @@ rule in one level). Boss: the formula, with the closing text.
 
 **Open.** The number of lists with `k` times `true` (`n.choose k`) is not proved; the formula comes
 from the recursion, not from the lists.
+
+## 9. Hypergeometric (13 levels; a side world after Multi-Stage Experiments and Binomial, back since 2026-12-05)
+
+**Goal.** Drawing without putting back: `hyper w b n`, the number of white balls in `n` draws from
+an urn with `w` white and `b` black balls, ball by ball as a `do_rand` block, each draw a stage whose
+chance depends on what was drawn before (the dependent case). Boss: the second ball is white as
+often as the first.
+
+**Tactics.** `induction'` (with `generalizing`), `simp_rw`, `field_simp` (new here), `ring`.
+
+**Path.** No draw, one ball after the other (the definition), one draw, one of each; no white or no
+black ball; only black, only white, drawing all the balls (`hyper_all`); the share of black (in
+`ℝ`, `frac_real`); put back (`Ber_stays`); two colours put back; from `ℝ` to the masses
+(`balance_of_real`, given `mass_mul_real`, `symm_real`). Boss: the second ball.
+
+**Note.** Ported from the branch `later-worlds` (DiscreteMeasure) to `Measure`; `frac` and `hyper`
+are in `Lean/Rules.lean`. The world `ℝ` it needed is not back: its facts are given rules here.
 
 ## Across the worlds
 

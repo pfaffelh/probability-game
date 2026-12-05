@@ -749,6 +749,90 @@ theorem mass_pow (p : I) (n : ℕ) : (↑(p ^ n) : ℝ≥0∞) = ↑p ^ n := by
 -- (`push_cast` moves the arrows of masses inward, and knows `σ (σ p) = p`)
 attribute [push_cast] mass_mul mass_zero mass_one symm_twice mass_pow
 
+/-! Hypergeometric, drawn ball by ball (back on 2026-12-05, after Multi-Stage Experiments). -/
+
+/-- The chance to draw a white ball from an urn with `w` white and `b` black balls (`0` for an empty urn). -/
+noncomputable def frac (w b : ℕ) : I :=
+  ⟨(w : ℝ) / (w + b), div_nonneg (Nat.cast_nonneg _) (by positivity),
+    div_le_one_of_le₀ (by linarith [(Nat.cast_nonneg b : (0:ℝ) ≤ b)]) (by positivity)⟩
+
+/-- The hypergeometric distribution, drawn ball by ball: the number of white balls in `n` draws
+without replacement from an urn with `w` white and `b` black balls. -/
+noncomputable def hyper : ℕ → ℕ → ℕ → Measure ℕ
+  | _, _, 0 => dirac 0
+  | w, b, n + 1 => do_rand let X ← Ber (frac w b); bif X then (do_rand let Y ← hyper (w - 1) b n; dirac (1 + Y)) else hyper w (b - 1) n
+
+theorem hyper_zero (w b : ℕ) : hyper w b 0 = dirac 0 := rfl
+
+theorem hyper_succ (w b n : ℕ) : hyper w b (n + 1) =
+    (do_rand let X ← Ber (frac w b); bif X then (do_rand let Y ← hyper (w - 1) b n; dirac (1 + Y)) else hyper w (b - 1) n) := rfl
+
+theorem frac_zero (b : ℕ) : frac 0 b = 0 := by
+  apply Subtype.ext; simp [frac]
+
+theorem frac_white (w : ℕ) : frac (w + 1) 0 = 1 := by
+  apply Subtype.ext
+  show ((↑(w + 1) : ℝ) / (↑(w + 1) + ↑(0 : ℕ))) = 1
+  rw [Nat.cast_zero, add_zero]
+  exact div_self (by positivity)
+
+/-- Surely `1`: no mass at `0`. -/
+theorem dirac_one_zero : (dirac 1 : Measure ℕ) {0} = 0 := by
+  rw [dirac_apply]; rfl
+
+theorem hyper_one_one (w b : ℕ) : hyper w b 1 {1} = ↑(frac w b) := by
+  rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyper_zero, hyper_zero,
+    dirac_self, dirac_zero_succ, mul_one, mul_zero, add_zero]
+
+theorem hyper_one_zero (w b : ℕ) : hyper w b 1 {0} = ↑(σ (frac w b)) := by
+  rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_zero, hyper_zero, dirac_self,
+    mul_zero, zero_add, mul_one]
+
+theorem hyper_black (b n : ℕ) : hyper 0 b n = dirac 0 := by
+  induction' n with n ih generalizing b
+  rw [hyper_zero]
+  rw [hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, ih]
+
+theorem hyper_white (w : ℕ) : hyper w 0 w = dirac w := by
+  induction' w with w ih
+  rw [hyper_zero]
+  rw [hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, ih, dirac_bind,
+    add_comm]
+
+/-- Hypergeometric: drawing all the balls, one has all the white ones. -/
+theorem hyper_all (w b : ℕ) : hyper w b (w + b) = dirac w := by
+  induction' w with w ih generalizing b
+  rw [zero_add, hyper_black]
+  induction' b with b ih2
+  rw [add_zero, hyper_white]
+  rw [← add_assoc, hyper_succ, Nat.add_sub_cancel, Nat.add_sub_cancel, ih2, add_right_comm, add_assoc,
+    ih, dirac_bind, add_comm 1 w]
+  simp_rw [Bool.cond_self]
+  rw [Ber_unused]
+
+theorem mass_mul_real (p q : I) : (↑p : ENNReal) * ↑q = ENNReal.ofReal ((p : ℝ) * q) :=
+  (ENNReal.ofReal_mul p.2.1).symm
+
+theorem symm_real (p : I) : ((σ p : I) : ℝ) = 1 - p := unitInterval.coe_symm_eq p
+
+theorem frac_real (w b : ℕ) : ((frac w b : I) : ℝ) = (w : ℝ) / ((w : ℝ) + b) := rfl
+
+/-- Hypergeometric: a balance in `ℝ` is a balance of the masses. -/
+theorem balance_of_real (p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) :
+    (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q) := by
+  rw [mass_mul_real, mass_mul_real, symm_real, symm_real, h]
+
+/-- Hypergeometric, the boss: the second ball is white as often as the first. -/
+theorem second_ball (w b : ℕ) :
+    (do_rand let X ← Ber (frac (w + 1) (b + 1)); bif X then Ber (frac w (b + 1)) else Ber (frac (w + 1) b)) =
+      Ber (frac (w + 1) (b + 1)) := by
+  apply Ber_stays
+  apply balance_of_real
+  rw [frac_real, frac_real, frac_real]
+  simp only [Nat.cast_add, Nat.cast_one]
+  field_simp
+  ring
+
 end ProbGame
 
 open ProbGame

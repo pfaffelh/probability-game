@@ -367,6 +367,45 @@ exact h
 :::
 ::::
 
+::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, one_mul, apply, rw, simp")
+:::en
+*A balance that stays.* The same question, the hypothesis now a balance: what flows from `false` to
+`true`, $`(1 - p) r`, is what flows back, $`p (1 - q)`. Then `Ber p` stays.
+:::
+
+:::de
+*Ein Gleichgewicht, das bleibt.* Dieselbe Frage, die Annahme jetzt ein Gleichgewicht: Was von
+`false` nach `true` fließt, $`(1 - p) r`, ist gleich dem, was zurückfließt, $`p (1 - q)`. Dann bleibt
+`Ber p`.
+:::
+
+:::proofen
+As in the level before, up to the mass at `true`. Then `h`, `p` taken out of the sum (`mul_add`
+backwards), and `q` with its rest is `1`.
+:::
+
+:::proofde
+Wie im Level davor, bis zur Masse bei `true`. Dann `h`, `p` aus der Summe herausgezogen (`mul_add`
+rückwärts), und `q` mit seinem Rest ist `1`.
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true]
+simp
+rw [h, ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
+:::solution
+```
+apply eq_Ber
+rw [bind_true]
+simp
+rw [h, ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
+::::
+
 ::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli 1-p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber (σ p) else Ber (σ p))) {true} = (↑(σ p) : ℝ≥0∞)") (play := "y.T=1-p; y.F=1-p") (uses := "Bool.cond_self, Ber_unused, Ber_true, bind_true, add_mul, add_symm_eq_one, Bool.cond_true, Bool.cond_false, Ber_total, one_mul, Ber_false, mass_total, mul_one, rw, simp, simp_rw")
 :::en
 *A chain that forgets.* The target is `Ber (1 - p)`, whatever `x` shows. Fill both fields of `y`
