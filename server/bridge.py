@@ -66,7 +66,7 @@ events_lock = threading.Lock()
 # the fields of an event, and what each may be
 EVENT_FIELDS = {
     'id': lambda v: isinstance(v, str) and re.fullmatch(r'[0-9a-f]{16,32}', v),
-    'ev': lambda v: v in ('open', 'time', 'board', 'solved', 'line', 'wrong', 'tips'),
+    'ev': lambda v: v in ('open', 'time', 'board', 'solved', 'line', 'wrong', 'tips', 'diag'),
     'world': lambda v: isinstance(v, str) and re.fullmatch(r'[\w-]{1,60}', v),
     'level': lambda v: isinstance(v, int) and 0 <= v <= 200,
     'lang': lambda v: v in ('en', 'de'),

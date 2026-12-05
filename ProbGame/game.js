@@ -3655,6 +3655,11 @@
       document.addEventListener('keydown', e => { if (e.key === 'Escape') close() })
       // (a press on a choice that something else took, the user: "the choice stays open but is not taken,
       // sometimes": by its place, the choice all the same)
+      // (diagnosis, the user: "the choice stays open, sometimes": while a choice is open, each press and
+      // click, where it went, as an event to the server; at most 12 a choice)
+      const where = e => { const t = e.target, c = t?.closest?.('button, [class]'); return `${t?.tagName?.toLowerCase()}.${(c?.className?.baseVal ?? c?.className ?? '').toString().split(' ').slice(0, 2).join('.')} "${(c?.textContent ?? '').trim().slice(0, 18)}" ${e.pointerType ?? ''} ${Math.round(e.clientX)},${Math.round(e.clientY)}` }
+      this.diag = msg => { if (this.choice && (this.diagN = (this.diagN ?? 0) + 1) <= 12) track('diag', this.levelRoot, { msg: `${this.choice.from}: ${msg}`.slice(0, 200) }) }
+      for (const t of ['pointerdown', 'pointerup', 'click']) document.addEventListener(t, e => { if (this.choice && this.box.contains(e.target) || this.choice && t !== 'pointerup') this.diag(`${t} ${where(e)}`) }, true)
       document.addEventListener('pointerdown', e => {
         if (!this.choice || e.button !== 0 || e.target.closest?.('.pg-chip-pop')) return
         const hit = [...this.box.querySelectorAll('.pg-chip-pop .pg-chip-choice')].find(c => {
@@ -4145,11 +4150,13 @@
 
     // the choice of a tapped theorem or fact, right at it: rw, apply, exact, …
     choicePop() {
+      if (this.diagFor !== this.choice) { this.diagFor = this.choice; this.diagN = 0 }
       const pop = el('span', 'pg-chip-pop')
       for (const o of this.choice.options) {
         const c = el('button', 'pg-chip pg-chip-choice', o.label); c.type = 'button'; c.title = o.text
         // (an option with a second choice: `f`, then `true` or `false`)
         onTap(c, c.pgTap = () => {
+          this.diag?.(`taken ${o.label}`)
           if (!this.choice) return
           if (o.next) {
             const v = this.input?.value ?? '', base = this.choice.base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')
