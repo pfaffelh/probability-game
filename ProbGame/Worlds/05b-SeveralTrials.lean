@@ -554,6 +554,9 @@ simp_rw [← bind_dirac_eq_map, bind_bind]
 :::::
 
 :::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_rand let _ ← Ber p; Q) = ⟦Q ‖ Q, Ber p, dirac true⟧") (lemma := "Ber_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, Ber_total, one_mul, mass_total, mul_one, ext, rw, simp")
+::::hint (anchor := "none")
+::::
+
 ::::hint (anchor := "gap")
 :::en
 The outcome of the trial is not used (`_`): what is left?
@@ -601,6 +604,9 @@ rw [bind_apply, Fintype.sum_bool, ← add_mul, mass_total, one_mul]
 :::::
 
 :::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bernoulli p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let _ ← Ber p; Ber p) = Ber p") (play := "y>out") (uses := "Ber_unused, bool_ext, bind_true, add_mul, apply, exact, rw, simp, simp_rw")
+::::hint (anchor := "none")
+::::
+
 :::en
 *One `Ber p` too many.* Two trials, and one of them is not used.
 :::
@@ -685,6 +691,9 @@ rw [Bool.true_and, Bool.true_or]
 :::::
 
 ::::circuit (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p(1-p) false:p^2+(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac ((x || y) && !(x && y))) {true} = (2 * ↑p * ↑(σ p) : ℝ≥0∞)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "bind_true, Bool.true_or, Bool.false_or, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, Ber_true, Ber_false, one_mul, ring, rw, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
 :::en
 *Boss: exactly one `true`*, without a function for it: at least one, but not both.
 :::
