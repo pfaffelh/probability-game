@@ -324,7 +324,7 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bind_apply, Fintype.sum_bool, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, mul_one, mul_zero, <;>, cases, ext, rw, simp")
+::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, apply, bind_apply, Fintype.sum_bool, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, mul_one, mul_zero, <;>, cases, ext, rw, simp")
 :::en
 *A sure draw.* Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
 :::
@@ -334,15 +334,33 @@ ring
 :::
 
 :::proofen
-The masses at every `c`: `bind_apply`, then the masses of `dirac b` (`dirac_true`, `dirac_false`), and
-the two cases for `b`. You prove it on `Bool`; it holds for every type, and it is unlocked as
-`dirac_bind` in this general form.
+One bar is enough (`bool_ext`): the mass at `true`, with `bind_true`, then the masses of `dirac b`
+(`dirac_true`, `dirac_false`), and the two cases for `b`. `[∀ x, IsProbabilityMeasure (f x)]` says
+that every `f x` is a distribution: `bool_ext` needs that. You prove it on `Bool`; it holds for every
+type, even without that, and it is unlocked as `dirac_bind` in this general form.
 :::
 
 :::proofde
-Die Massen bei jedem `c`: `bind_apply`, dann die Massen von `dirac b` (`dirac_true`, `dirac_false`), und
-die zwei Fälle für `b`. Du beweist es auf `Bool`; es gilt für jeden Typ und wird in dieser
-allgemeinen Form als `dirac_bind` freigeschaltet.
+Eine Säule genügt (`bool_ext`): die Masse bei `true`, mit `bind_true`, dann die Massen von `dirac b`
+(`dirac_true`, `dirac_false`), und die zwei Fälle für `b`. `[∀ x, IsProbabilityMeasure (f x)]` sagt,
+dass jedes `f x` eine Verteilung ist: `bool_ext` braucht das. Du beweist es auf `Bool`; es gilt für
+jeden Typ, sogar ohne das, und wird in dieser allgemeinen Form als `dirac_bind` freigeschaltet.
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, dirac_true, dirac_false]
+cases b <;> simp
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, dirac_true, dirac_false]
+cases b
+rw [Bool.cond_false, Bool.cond_false, zero_mul, one_mul, zero_add]
+rw [Bool.cond_true, Bool.cond_true, one_mul, zero_mul, add_zero]
+```
 :::
 :::solution
 ```
