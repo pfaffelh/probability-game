@@ -108,7 +108,7 @@ in the code, switched off. The switch "Types at the arrows" is gone.
 back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in game.js; `-norm` in
 `uses` switches it off). `ENNReal.ofReal` stays only in front of a computation in `ℝ`.
 
-## 5. Bernoulli (formerly Coins, 20 levels)
+## 5. Bernoulli (formerly Coins, 22 levels)
 
 **Goal.** The Bernoulli trial: its two masses, every distribution on `Bool` is one (`eq_Ber`), a
 flipped one is `Ber (σ p)`. Then several draws: a circuit with a trial at each input is a `do_rand`
@@ -117,16 +117,15 @@ block; along a row the masses multiply, over the rows they add (`bind_true`): bo
 
 **Tactics.** `apply bool_ext`, `simp` (the game's, new here), `ring` (new here, on `a * b + b * a = 2 * a * b`).
 
-**Path** (order of 2026-12-05: moves, then `do_rand` = `bind`, then moves as `do_rand` blocks, then
-circuits of several draws). The masses (the first board with a trial), `Ber_total` and `prob_Ber`,
-`eq_Ber`, `Ber_one`. Moves: `Ber_not` on the board, surely `false` on the board, flipped twice
-(`map_map`). `do_rand` is `bind` (`rfl`); `bind_true`, with a board of its own (`board := "bind"`):
-`Ber p`, then four second trials (T, F fixed); each experiment is connected with its result (p, p²,
-2p − p², 1 − p) from cards below. Two draws are a distribution (`prob_bind`, with the new rule
-`add_add_add_comm`). `bind_dirac`, proved on `Bool` (draw and give back). A move is a `do_rand`
-block (`bind_dirac_eq_map`), and on the board `(do_rand let x ← Ber p; dirac (!x)) = Ber (σ p)`.
-One draw, used twice (`x && x`, with `bind_dirac`). At least one `true`; the simplifier and its
-quiz. `Ber_and`. The same product twice (`ring`). Boss: exactly one `true`, its mass computed.
+**Path** (order of 2026-12-05). The masses (the first board with a trial), `Ber_total` and
+`prob_Ber`, `eq_Ber`, `Ber_one` (with `push_cast`). Moves: `Ber_not` on the board, surely `false`
+on the board, flipped twice (`map_map`). The `bind` gate on `Bool` (three boards: `x` chooses one of
+four maps for `y`; `x && y`, xor, `!x || y`). `bind` of trials: two steps on a board with a waiting
+trial, `do_rand` is `bind` (`rfl`); `bind_true` with a board of its own (`board := "bind"`, each
+experiment connected with its result); two draws are a distribution (`prob_bind`); `bind_dirac`,
+proved on `Bool`; a move is a `do_rand` block (`bind_dirac_eq_map`). One draw, used twice
+(`x && x`). At least one `true`; the simplifier and its quiz. `Ber_and`. The same product twice
+(`ring`). Boss: exactly one `true`, its mass computed.
 
 ## 6. Multi-Stage Experiments (25 levels)
 

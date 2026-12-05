@@ -355,6 +355,89 @@ rw [map_id]
 :::
 :::::
 
+::::circuit (height := "540") (inputs := "x y") (gates := "") (context := "Lean/Rules.lean") (table := "0001") (goal := "x && y") (proof := "(x y : Bool) : (bif x then y else false) = (x && y)") (start := "a=bind@240,250; x>a.0; y>a.1; a>out") (play := "a.T=id; a.F=false") (uses := "Bool.cond_false, Bool.false_and, Bool.cond_true, Bool.true_and, <;>, cases, rfl, rw")
+:::en
+*A gate of your own.* New gate: `bind`. `x` decides which map is chosen, `y` determines the result.
+Soon the same with trials: the first draw decides which trial comes next.
+:::
+
+:::de
+*Ein eigener Baustein.* Neuer Baustein: `bind`. `x` entscheidet, welche Abbildung gewählt wird, `y`
+bestimmt das Ergebnis. Bald dasselbe mit Versuchen: Der erste Zug entscheidet, welcher Versuch als nächstes kommt.
+:::
+
+:::solution
+```
+cases x <;> cases y <;> rfl
+```
+:::
+:::solution
+```
+cases x <;> rfl
+```
+:::
+:::solution
+```
+cases x
+rw [Bool.cond_false, Bool.false_and]
+rw [Bool.cond_true, Bool.true_and]
+```
+:::
+::::
+
+::::circuit (height := "540") (inputs := "x y") (gates := "") (context := "Lean/Rules.lean") (table := "0110") (goal := "x ^^ y") (proof := "(x y : Bool) : (bif x then !y else y) = (x ^^ y)") (start := "a=bind@240,250; x>a.0; y>a.1; a>out") (play := "a.T=not; a.F=id") (uses := "<;>, cases, rfl")
+:::hint (anchor := "none")
+:::
+
+:::en
+*xor, chosen yourself.* `true` when exactly one input is. With `bind`: for `x = true` one map of `y`,
+for `x = false` another. Four maps for each field: sixteen gates with two inputs, all of them.
+:::
+
+:::de
+*xor, selbst gewählt.* `true`, wenn genau ein Eingang es ist. Mit `bind`: für `x = true` eine
+Abbildung von `y`, für `x = false` eine andere. Vier Abbildungen für jedes Feld: sechzehn Bausteine mit
+zwei Eingängen, alle.
+:::
+:::solution
+```
+cases x <;> cases y <;> rfl
+```
+:::
+::::
+
+::::circuit (height := "540") (inputs := "x y") (gates := "") (context := "Lean/Rules.lean") (table := "1101") (goal := "!x || y") (proof := "(x y : Bool) : (bif x then y else true) = (!x || y)") (start := "a=bind@240,250; x>a.0; y>a.1; a>out") (play := "a.T=id; a.F=true") (uses := "Bool.cond_false, Bool.not_false, Bool.true_or, Bool.cond_true, Bool.not_true, Bool.false_or, <;>, cases, rfl, rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*If x, then y.* The implication: `false` only when `x` is `true` and `y` is `false`. In Lean
+`!x || y`.
+:::
+
+:::de
+*Wenn x, dann y.* Die Implikation: `false` nur, wenn `x` `true` ist und `y` `false`. In Lean
+`!x || y`.
+:::
+:::solution
+```
+cases x <;> cases y <;> rfl
+```
+:::
+:::solution
+```
+cases x <;> rfl
+```
+:::
+:::solution
+```
+cases x
+rw [Bool.cond_false, Bool.not_false, Bool.true_or]
+rw [Bool.cond_true, Bool.not_true, Bool.false_or]
+```
+:::
+::::
+
 ::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (play := "y.T=p; y.F=0") (uses := "rfl")
 :::en
 *Two steps: `bind`.* For probability measures `P`, `f true` and `f false`, this describes a two-step
@@ -546,48 +629,6 @@ cases b <;> simp <;> cases f true <;> cases f false <;> simp
 apply bool_ext
 simp [map_true, bind_true]
 cases f true <;> cases f false <;> simp
-```
-:::
-:::::
-
-:::::circuit (height := "440") (inputs := "x") (gates := "not, and, or") (coins := "p") (target := "bool true:1-p false:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; dirac (!x)) = Ber (σ p)") (play := "a=not; x>a.0; a>out") (uses := "bind_dirac_eq_map, Ber_not, bool_ext, bind_true, eq_Ber, apply, rw, simp")
-:::en
-*A gate is a draw.* One trial, one `not`.
-:::
-
-:::de
-*Ein Baustein ist eine Ziehung.* Ein Versuch, ein `not`.
-:::
-
-:::proofen
-Your law `bind_dirac_eq_map`: a `do_rand` block that only applies a gate is a move.
-:::
-
-:::proofde
-Dein Gesetz `bind_dirac_eq_map`: Ein `do_rand`-Block, der nur einen Baustein anwendet, ist ein Zug.
-:::
-:::solution
-```
-rw [bind_dirac_eq_map, Ber_not]
-```
-:::
-:::solution
-```
-apply bool_ext
-rw [bind_true]
-simp
-```
-:::
-:::solution
-```
-apply eq_Ber
-rw [bind_true]
-simp
-```
-:::
-:::solution
-```
-rw [← Ber_not, ← bind_dirac_eq_map]
 ```
 :::
 :::::

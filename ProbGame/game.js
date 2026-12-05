@@ -1148,6 +1148,27 @@
       localStorage.setItem('pg:moved:2026-12-05c', '1')
     }
   } catch {}
+  // (since 2026-12-05: Bernoulli 14 (a gate is a draw, the same as Ber_not) gone, and the three levels of
+  // the bind gate on Bool back, before the bind of trials, the user; numbers from 0, old -> new, null gone)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-05d')) {
+      const TO = [0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, null, 16, 17, 18, 19, 20, 21]
+      const re = /^(pg:\/(?:[^/]+\/)*Bernoulli\/:)(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k), i = m ? +m[2] : -1
+        if (!m || i >= TO.length || TO[i] === i) continue
+        if (TO[i] !== null) moved.push([m[1] + TO[i] + m[3], localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (m && TO[+m[1] - 1] !== undefined) { l.href = l.href.replace(/#level-\d+$/, `#level-${(TO[+m[1] - 1] ?? 15) + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
+      }
+      localStorage.setItem('pg:moved:2026-12-05d', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -5138,7 +5159,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels29:${path}`
+  const levelsKey = path => `pg:levels30:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
