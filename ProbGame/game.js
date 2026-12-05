@@ -5196,6 +5196,10 @@
       t.href = lex.getAttribute('href').replace(/#.*$/, '')
       box.append(t)
     }
+    // (reload: an app on the home screen of a phone has no button of its own for it)
+    const rl = el('a', 'pg-map-lexicon pg-map-reload', tr('↻ Reload'))
+    rl.href = '#'; rl.addEventListener('click', ev => { ev.preventDefault(); location.reload() })
+    box.append(rl)
     // (small, under the worlds: who holds the game, and its legal notice, in a box of the game)
     const legal = el('div', 'pg-legal'), imp = el('a', '', tr('Legal notice'))
     imp.href = '#'; imp.addEventListener('click', ev => { ev.preventDefault(); tipBox(tr('Legal notice'), [{ nodes: legalNotice(), full: true }]) })
@@ -5204,6 +5208,25 @@
     ;(toc.querySelector('.first') ?? toc).prepend(box)
     toc.classList.add('pg-has-map')
   }
+
+  Object.assign(DE, { '↻ Reload': '↻ Neu laden' })
+  // A new version of the game, after a deploy: when the page comes back into sight (an app on the home
+  // screen has no reload), the game asks the server whether the page has changed; if so, it reloads,
+  // in the same level (the progress is in the browser's storage, the level in the address).
+  ;(() => {
+    if (!/^https?:$/.test(location.protocol)) return
+    const stamp = async () => {
+      try { const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }); return r.ok ? (r.headers.get('etag') ?? r.headers.get('last-modified')) : null } catch { return null }
+    }
+    let first = null, at = Date.now()
+    stamp().then(x => { first = x })
+    document.addEventListener('visibilitychange', async () => {
+      if (document.hidden || !first || Date.now() - at < 30000) return
+      at = Date.now()
+      const now = await stamp()
+      if (now && now !== first && !document.hidden) location.reload()
+    })
+  })()
 
   // The legal notice (Impressum): the game is a commissioned work of the Mathlib Initiative (from its
   // site, mathlib-initiative.org: its terms of use and its contact page)
