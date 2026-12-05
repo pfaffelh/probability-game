@@ -107,7 +107,7 @@ exact Fintype.sum_bool _
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, apply, rw, simp")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, one_mul, zero_add, apply, rw, simp")
 :::hint (anchor := "none")
 :::
 
@@ -142,7 +142,7 @@ simp [bind_true]
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "map_bool, bind_apply, Fintype.sum_bool, dirac_apply, bool_ext, map_true, bind_true, <;>, apply, cases, ext, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, map_bool, bind_apply, Fintype.sum_bool, dirac_apply, one_mul, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -164,6 +164,17 @@ Ein Zug `P.map f` ist ein `do_rand`-Block: `x` aus `P` ziehen, dann sicher `f x`
 *Ein Zug ist ein `do_rand`-Block.*
 :::
 
+:::solution
+```
+apply bool_ext
+rw [map_true, bind_true, dirac_true, dirac_true]
+cases f true <;> cases f false
+rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, mul_zero, mul_zero, add_zero]
+rw [Bool.cond_false, Bool.cond_true, Bool.cond_false, Bool.cond_true, mul_zero, mul_one, zero_add]
+rw [Bool.cond_true, Bool.cond_false, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero]
+rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, mul_one, mul_one]
+```
+:::
 :::solution
 ```
 ext b
@@ -195,7 +206,7 @@ cases f true <;> cases f false <;> simp
 :::
 :::::
 
-:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x || y)) {true} = (⟦↑p + ↑(σ p) * ↑p ‖ ↑p * ↑p, ↑p + ↑(σ p) * ↑p, ↑p + ↑p, ↑(σ p) * ↑(σ p)⟧ : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bind_true, Ber_true, Ber_false, Ber_total, rw, simp, simp_rw")
+:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x || y)) {true} = (⟦↑p + ↑(σ p) * ↑p ‖ ↑p * ↑p, ↑p + ↑(σ p) * ↑p, ↑p + ↑p, ↑(σ p) * ↑(σ p)⟧ : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bind_true, Bool.true_or, Bool.false_or, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, Ber_false, add_symm_eq_one, one_mul, zero_add, rw, simp, simp_rw")
 
 ::::hint (anchor := "none")
 ::::
@@ -208,6 +219,12 @@ cases f true <;> cases f false <;> simp
 *Mindestens einmal true.* Nach dem ersten Versuch geteilt: zwei Wege zu `true`.
 :::
 
+:::solution
+```
+simp_rw [bind_true, Bool.true_or, Bool.false_or, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, Ber_false]
+rw [add_symm_eq_one, mul_one]
+```
+:::
 :::solution
 ```
 rw [bind_true, bind_true, bind_true]
@@ -238,7 +255,7 @@ simp
 
 ::::
 
-::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber ⟦p * q ‖ p * q, σ p * σ q, p * σ q, σ (p * q)⟧") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, mass_mul, eq_Ber, apply, rw, simp, push_cast")
+::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:p^2 false:1-p^2") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber ⟦p * q ‖ p * q, σ p * σ q, p * σ q, σ (p * q)⟧") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, Bool.true_and, Bool.false_and, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, mass_mul, eq_Ber, one_mul, zero_add, apply, push_cast, rw, simp, simp_rw")
 :::hint (anchor := "none")
 :::
 
@@ -269,6 +286,13 @@ Unabhängigkeit selbst.
 
 Vergleiche die Massen bei `true`; jeder Zug teilt sich in seine zwei Wege (`bind_true`). Die Regel
 `push_cast` aus *\[0, 1\]* schiebt die Pfeile nach innen: aus `↑(p * q)` wird `↑p * ↑q`.
+:::
+:::solution
+```
+apply bool_ext
+simp_rw [bind_true, Bool.true_and, Bool.false_and, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, mass_mul]
+rw [mul_zero, add_zero]
+```
 :::
 :::solution
 ```
@@ -324,7 +348,10 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, apply, bind_apply, Fintype.sum_bool, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, mul_one, mul_zero, <;>, cases, ext, rw, simp")
+::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_one, mul_zero, <;>, apply, cases, ext, rw, simp")
+:::hint (anchor := "none")
+:::
+
 :::en
 *A sure draw.* Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
 :::
@@ -394,6 +421,9 @@ cases b <;> simp [bind_apply, Fintype.sum_bool]
 ::::
 
 ::::leanonly (proof := "(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (lemma := "bind_bind") (uses := "bind_apply, Fintype.sum_bool, ext, ring, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
 :::en
 *A `do_rand` block in a `do_rand` block.* A two-stage experiment and then one stage more: that is one
 three-stage experiment.
@@ -431,7 +461,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map") (uses := "bind_dirac_eq_map, bind_bind, dirac_bind, bind_apply, Fintype.sum_bool, map_bool, bind_dirac, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map") (uses := "bind_dirac_eq_map, bind_bind, dirac_bind, bind_apply, Fintype.sum_bool, map_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "gap")
 :::en
 First move with `f`, then go on with `g`: in one draw, with what does `g` go on?
@@ -517,7 +547,7 @@ simp_rw [← bind_dirac_eq_map, bind_bind]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_rand let _ ← Ber p; Q) = ⟦Q ‖ Q, Ber p, dirac true⟧") (lemma := "Ber_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, Ber_total, one_mul, mass_total, Ber_true, Ber_false, mul_one, ext, rw, simp")
+:::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_rand let _ ← Ber p; Q) = ⟦Q ‖ Q, Ber p, dirac true⟧") (lemma := "Ber_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, Ber_total, one_mul, mass_total, mul_one, ext, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 The outcome of the trial is not used (`_`): what is left?
@@ -648,7 +678,7 @@ rw [Bool.true_and, Bool.true_or]
 :::
 :::::
 
-::::circuit (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p(1-p) false:p^2+(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac ((x || y) && !(x && y))) {true} = (2 * ↑p * ↑(σ p) : ℝ≥0∞)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "bind_true, Ber_true, Ber_false, Ber_total, ring, rw, simp, simp_rw")
+::::circuit (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p(1-p) false:p^2+(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac ((x || y) && !(x && y))) {true} = (2 * ↑p * ↑(σ p) : ℝ≥0∞)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "bind_true, Bool.true_or, Bool.false_or, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, Ber_true, Ber_false, one_mul, ring, rw, simp, simp_rw")
 :::en
 *Boss: exactly one `true`*, without a function for it: at least one, but not both.
 :::
@@ -663,6 +693,14 @@ rw [Bool.true_and, Bool.true_or]
 
 :::proofde
 *Mit welcher Masse?* Diesmal nicht die ganze Verteilung: ihre Masse bei `true`, ausgerechnet.
+:::
+:::solution
+```
+rw [bind_true, bind_true, bind_true]
+simp_rw [Bool.true_or, Bool.false_or, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false]
+simp_rw [dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, Ber_true, Ber_false]
+ring
+```
 :::
 :::solution
 ```
