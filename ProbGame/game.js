@@ -1970,6 +1970,16 @@
       const wrap = el('div', 'pg-fill-wrap'); wrap.append(s)
       this.picture = wrap
       showBoard(this, [task, wrap, ...(this.wrong ? [el('div', 'pg-quiz-warn', '✗ ' + tr('Not quite: at least one mass is wrong.'))] : [])])
+      // (the whole board in sight, as a circuit: no wider than its height allows, on a phone too)
+      const fitFill = () => {
+        // (the room: from the top of the board to the bottom of the level as shown, less a warning below)
+        if (!s.isConnected || this.root.hidden || !this.root.clientHeight) return
+        const warn = this.board.querySelector('.pg-quiz-warn')?.offsetHeight ?? 0
+        const room = this.root.getBoundingClientRect().bottom - s.getBoundingClientRect().top - warn - 14
+        if (room > 0) { s.style.maxWidth = `${Math.max(200, Math.floor(room * W / H))}px`; s.style.marginInline = 'auto'; s.style.display = 'block' }
+      }
+      this.fitFill = fitFill; requestAnimationFrame(fitFill)
+      if (!this.fitObs && 'ResizeObserver' in window) { this.fitObs = new ResizeObserver(() => this.fitFill?.()); this.fitObs.observe(this.board) }
       // the choice at the field tapped: p, 1 − p, 1, 0, as the choice of rw, apply, … at a theorem
       if (this.open) {
         const [k, j] = this.open, pop = el('span', 'pg-chip-pop pg-fill-pop')
@@ -4942,7 +4952,7 @@
     })
     pBox.title = tr('(only an example; the masses hold for every p)')
     pBox.append(pVal, pIn)
-    bar.append(undo, restart, pBox, tips, next)
+    bar.append(undo, restart, pBox, add, tips, next)
     bar.before(pop)
 
     const refresh = () => {
@@ -4968,6 +4978,8 @@
       // (a board solved, its proof in Lean still to do: the status says so; a circuit does itself)
       let st = (v === 'proof' ? l.proof.status() : l.status?.()) ?? ''
       if (toLean() && shownDone && !(l instanceof Circuit)) st = `${st} ${tr('Now prove it in Lean.')}`.trim()
+      // (on a phone the task line is not shown: while the status has nothing to say, it says the task)
+      if (!st && v === 'board' && PHONE()) st = roots[current].querySelector('.pg-task')?.textContent.trim() ?? ''
       if (status.textContent !== st) status.textContent = st
       status.classList.toggle('pg-status-done', shownDone)
       for (const x of levels) x.root.classList.toggle('pg-level-done', x === l && shownDone)

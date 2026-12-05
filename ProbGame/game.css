@@ -799,3 +799,22 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-gap-choice { font-size: 1em; padding: 0.35em 0.8em; }
 .pg-gap-choice:hover:not(:disabled) { border-color: #b0782a; background: #fff3dc; }
 .pg-gap-pop-note { font-size: 0.82em; color: #6b5a3a; margin-top: 0.5em; }
+
+/* phones, all levels with a board (the user, 2026-12-05: the board used the screen badly): the gates
+   behind ＋ in the tool bar (a popover above it), not in a row below the board; the head in one row
+   (titles and Board | Lean), the dots as one thin row of segments; no task line (its text is in the
+   status line while that has nothing else to say) */
+@media (max-width: 700px) {
+  .pg-toolbar .pg-add-button:not([hidden]) { display: flex; }
+  .pg-stage .pg-level.pg-circuit .pg-palette:not(:has(.pg-blocks, .pg-palette-target)) { display: none; }
+  .pg-stage .pg-level.pg-circuit .pg-palette .pg-moves { display: none; }
+  .pg-stage .pg-task { display: none; }
+  .pg-stage-top { flex-wrap: wrap; gap: 0.25em 0.5em; padding-bottom: 0.25em; align-items: center; }
+  .pg-stage-top .pg-stage-titles { flex: 1 1 0; min-width: 0; gap: 0.4em; font-size: 0.95em; }
+  .pg-stage-top .pg-stage-title { font-size: 1em; }
+  .pg-stage-top .pg-tabs { font-size: 0.95rem; }
+  .pg-stage-top .pg-tab { padding: 0.25em 0.7em; }
+  .pg-stage .pg-dots { flex: 1 0 100%; flex-wrap: nowrap; gap: 3px; justify-content: flex-start; }
+  .pg-stage .pg-dot { flex: 1 1 0; min-width: 0; max-width: 22px; height: 9px; border-radius: 5px; border-width: 1.5px; }
+  .pg-stage .pg-dot.pg-dot-current { box-shadow: 0 0 0 2px #f0d9ac; }
+}
