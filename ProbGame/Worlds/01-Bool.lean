@@ -58,37 +58,21 @@ den Eingang `x` so mit dem Spielstein, dass *Ziel* und *Ausgang* übereinstimmen
 
 ::::hint (anchor := "statement")
 :::en
-Now in Lean. A statement: before the last `:` the variables (and assumptions), after it the claim,
-here `x = x`. `example` states it without a name; a `theorem` has a name and goes into your
-inventory, to be used later.
+Now in Lean, but we need to explain a few basics. In general, read `a : b` as `a` is a term of type `b`, e.g. read `x : Bool` as `x` is a Boolean variable. The type can also be a proposition, in the target this is `x = x`. For the name of such a statement, there is `example`, which comes without an explicit name, and `theorem`, which has a name.
 :::
 
 :::de
-Jetzt in Lean. Eine Aussage: vor dem letzten `:` die Variablen (und Annahmen), danach die
-Behauptung, hier `x = x`. `example` stellt sie ohne Namen auf; ein `theorem` hat einen Namen und
-kommt in dein Inventar, zum späteren Gebrauch.
-:::
-::::
-
-::::hint (anchor := "word:x : Bool")
-:::en
-`x : Bool` reads: `x` is a term of type `Bool`. Likewise `p : ℝ` is a real number `p`.
-:::
-
-:::de
-`x : Bool` heißt: `x` ist ein Term vom Typ `Bool`. Ebenso ist `p : ℝ` eine reelle Zahl `p`.
+Jetzt in Lean, dafür brauchen wir ein paar Grundlagen. Allgemein liest man `a : b` als: `a` ist ein Term vom Typ `b`; `x : Bool` etwa heißt: `x` ist eine boolesche Variable. Der Typ kann auch eine Aussage sein, im Ziel ist das `x = x`. Für den Namen einer solchen Aussage gibt es `example`, das ohne ausdrücklichen Namen auskommt, und `theorem`, das einen Namen hat.
 :::
 ::::
 
 ::::hint (anchor := "goal")
 :::en
-Above `⊢` is what you have, below it what is to be shown: the goal. A proof is a line of tactics, one
-step each; Lean checks every line and shows the new goal, until none is left.
+The goal, i.e. the statement you want to prove, always comes after the turnstile (the `⊢`). Above it, we have the context, consisting of all assumptions. In the proof, you provide steps (tactics), which are read by Lean, and change context and goal. Lean checks every line and shows the new goal, until none is left.
 :::
 
 :::de
-Über `⊢` steht, was du hast, darunter, was zu zeigen ist: das Ziel. Ein Beweis ist eine Folge von
-Taktiken, eine pro Zeile; Lean prüft jede Zeile und zeigt das neue Ziel, bis keins mehr übrig ist.
+Das Ziel, also die Aussage, die du beweisen willst, steht immer nach dem Drehkreuz (dem `⊢`). Darüber steht der Kontext, also alle Annahmen. Im Beweis gibst du Schritte (Taktiken) an, die Lean liest und die Kontext und Ziel verändern. Lean prüft jede Zeile und zeigt das neue Ziel, bis keins mehr übrig ist.
 :::
 ::::
 
@@ -133,12 +117,12 @@ Tippe einen Spielstein an oder zieh ihn aufs Spielfeld, um ihn zu benutzen!
 ::::hint (anchor := "item:rfl")
 :::en
 *Equal* means here: *equal after reduction*. `not` (abbreviated `!` here) is defined as the function
-`fun | true => false | false => true`.
+`fun | true => false | false => true`. (In mathematical terms, this is a function `f : Bool → Bool` such that `true ↦ false` and `false ↦ true`.)
 :::
 
 :::de
 *Gleich* heißt hier: *gleich nach Reduktion*. `not` (hier abgekürzt `!`) ist definiert als die
-Funktion `fun | true => false | false => true`.
+Funktion `fun | true => false | false => true`. (Mathematisch ist das eine Funktion `f : Bool → Bool` mit `true ↦ false` und `false ↦ true`.)
 :::
 ::::
 
@@ -241,11 +225,11 @@ rfl
 
 ::::hint (anchor := "word:||")
 :::en
-`||` is *or*: `false || b` reduces to `b`, and `true || b` to `true`.
+`||` is the Boolean *or*.
 :::
 
 :::de
-`||` ist *oder*: `false || b` reduziert zu `b`, und `true || b` zu `true`.
+`||` ist das boolesche *oder*.
 :::
 ::::
 
@@ -410,11 +394,11 @@ rfl
 :::::leanonly (proof := "(x : Bool) : (true && x) = ⟦x ‖ x, true, false⟧ ∧ (false && x) = ⟦false ‖ false, true, x⟧ ∧ (true || x) = ⟦true ‖ true, false, x⟧ ∧ (false || x) = ⟦x ‖ x, true, false⟧") (lemma := "Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or") (context := "Lean/WorldBool.lean") (group := "bool") (new := "decide") (uses := "<;>, cases, constructor, decide, rfl")
 ::::hint (anchor := "word:&&")
 :::en
-`&&` is *and*: `a && b` is `true` when `a` and `b` are both `true`, else `false`.
+`&&` is Boolean *and*.
 :::
 
 :::de
-`&&` ist *und*: `a && b` ist `true`, wenn `a` und `b` beide `true` sind, sonst `false`.
+`&&` ist das boolesche *und*.
 :::
 ::::
 
@@ -459,13 +443,6 @@ cases x <;> decide
 :::hint (anchor := "none")
 :::
 
-:::en
-*bif with the same twice.* When both branches are the same, the condition does not matter.
-:::
-
-:::de
-*bif mit zweimal demselben.* Sind beide Zweige gleich, ist die Bedingung egal.
-:::
 :::solution
 ```
 cases c
@@ -501,17 +478,8 @@ cases c <;> rfl
 ::::
 
 :::::leanonly (proof := "(b : Bool) : (b == b) = ⟦true ‖ true, false, b⟧ ∧ (b == true) = ⟦b ‖ b, !b, true⟧ ∧ (true == b) = ⟦b ‖ b, !b, true⟧ ∧ (false == b) = ⟦!b ‖ !b, b, false⟧ ∧ (b == false) = ⟦!b ‖ !b, b, false⟧") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq, beq_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, constructor, decide, rfl")
-::::hint (anchor := "word:b == b")
-:::en
-`a == b` compares `a` and `b` and gives `true` or `false`: a `Bool`, which can be computed.
-`a = b` is a statement (a `Prop`), which is proved.
+:::hint (anchor := "none")
 :::
-
-:::de
-`a == b` vergleicht `a` und `b` und liefert `true` oder `false`: ein `Bool`, das man ausrechnen
-kann. `a = b` ist eine Aussage (ein `Prop`), die man beweist.
-:::
-::::
 
 :::en
 *Tests.*
@@ -622,16 +590,6 @@ cases b <;> decide
 :::hint (anchor := "none")
 :::
 
-:::en
-*De Morgan.* Not both `true` means: at least one of them is not `true`. Build it without `and`: from
-`not` and `or` alone. Two inputs now, and four rows.
-:::
-
-:::de
-*De Morgan.* Nicht beide `true` heißt: Mindestens eines von ihnen ist nicht `true`. Bau es ohne `und`:
-nur aus `nicht` und `oder`. Jetzt mit zwei Eingängen und vier Zeilen.
-:::
-
 :::proofen
 Two variables, so four cases: with `<;>` in one line. Your result becomes the lemma `Bool.not_and`.
 :::
@@ -669,24 +627,13 @@ rfl
 :::hint (anchor := "none")
 :::
 
-:::en
-*The boss: exactly one.* Two inputs now, and four rows: one for each pair of values. `true` when exactly one
-input is `true`: at least one, but not both. In Lean this is `xor`, written `x ^^ y`.
-:::
-
-:::de
-*Der Endgegner: genau eines.* Jetzt zwei Eingänge und vier Zeilen: eine für jedes Paar von Werten. `true`, wenn
-genau ein Eingang `true` ist: mindestens einer, aber nicht beide. In Lean ist das `xor`, geschrieben
-`x ^^ y`.
-:::
-
 ::::hint (anchor := "word:^^")
 :::en
-`^^` is *xor*: `x ^^ y` is `true` when exactly one of `x` and `y` is `true`.
+`^^` is Boolean *xor*: `x ^^ y` is `true` when exactly one of `x` and `y` is `true`.
 :::
 
 :::de
-`^^` ist *xor*: `x ^^ y` ist `true`, wenn genau eines von `x` und `y` `true` ist.
+`^^` ist das boolesche *xor*: `x ^^ y` ist `true`, wenn genau eines von `x` und `y` `true` ist.
 :::
 ::::
 :::solution
