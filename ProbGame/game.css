@@ -222,6 +222,19 @@ html.pg-playing .prev-next-buttons { display: none !important; }
 .pg-tip-full .pg-tip-head { font-size: 1.4em; }
 .pg-tip-full > * { width: 100%; max-width: 64rem; margin-left: auto; margin-right: auto; box-sizing: border-box; }
 .pg-tip-full .pg-tip-top { cursor: default; }
+/* (on a large screen: exactly over the stage, flush with the level's title, the whole width of the
+   stage; Next right below the text, not at the bottom of the screen) */
+.pg-tip-card.pg-tip-full.pg-tip-at-stage { padding-left: 0; padding-right: 0; }
+.pg-tip-at-stage > * { max-width: none; }
+.pg-tip-at-stage .pg-tip-x { margin-right: 0; }
+.pg-tip-full .pg-tip-body { flex: 0 1 auto; }
+.pg-tip-full .pg-tip-foot { margin-top: 1.2em; }
+/* (a stage less wide: the portrait narrower and the code smaller, so that a line of Lean fits) */
+@media (max-width: 1700px) and (min-width: 900px) and (min-height: 560px) {
+  .pg-tip-at-stage .pg-intro { grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.8rem; }
+  .pg-tip-at-stage .pg-portrait > img { width: 9.5rem; height: 9.5rem; }
+  .pg-tip-full.pg-tip-at-stage .pg-tip-body pre { font-size: 0.8em; }
+}
 .pg-tip-full .pg-tip-body { font-size: 1.1em; line-height: 1.5; }
 .pg-tip-full .pg-tip-body pre { white-space: pre; font-size: 0.9em; background: #f6efe2; border-radius: 8px; padding: 0.6em 0.9em; overflow-x: auto; }
 .pg-intro-art svg { display: block; width: 100%; max-width: 20rem; height: auto; margin: 0 auto 0.6em; }
@@ -235,7 +248,7 @@ html.pg-playing .prev-next-buttons { display: none !important; }
 .pg-portrait-sig { display: block; max-width: 10rem; max-height: 3rem; margin: 0.4em 0; opacity: 0.85; }
 .pg-portrait-credit, .pg-portrait-credit a { font-size: 0.8em; color: #8f7a55; }
 @media (min-width: 900px) and (min-height: 560px) {
-    .pg-intro { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 2.5rem; align-items: start; }
+  .pg-intro { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 2.5rem; align-items: start; }
   .pg-intro-art { order: 2; background: #fbf6ec; border: 1px solid #eadcc0; border-radius: 16px; padding: 1.2rem; }
   .pg-intro-art svg { max-width: none; margin: 0; }
   .pg-portrait { flex-direction: column; align-items: center; text-align: center; }

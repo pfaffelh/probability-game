@@ -4798,7 +4798,12 @@
         // (it covers the stage below its title and dots: the header, the map of the worlds and the dots of
         // the levels stay visible, to go elsewhere)
         const st = stage?.getBoundingClientRect(), head = stage?.querySelector(':scope > .pg-stage-top')?.getBoundingClientRect()
-        card.style.left = st ? `${Math.max(0, st.left - 8)}px` : ''
+        // (on a large screen exactly over the stage, its text flush with the level's title; on a phone
+        // to the right edge)
+        const atStage = !!st && WIDE.matches
+        card.classList.toggle('pg-tip-at-stage', atStage)
+        card.style.left = st ? `${Math.max(0, atStage ? st.left : st.left - 8)}px` : ''
+        card.style.right = atStage ? `${Math.max(0, document.documentElement.clientWidth - st.right)}px` : ''
         // (without a stage, as on the front page and in the lexicon: below the header of the site, which
         // stays on top and covered its title)
         const siteHead = document.querySelector('header')?.getBoundingClientRect()
@@ -4806,6 +4811,7 @@
         spot.hidden = tail.hidden = true
         return
       }
+      card.classList.remove('pg-tip-at-stage'); card.style.right = ''
       const a = steps[i].anchor?.(), has = shown(a)
       // (a tip in the proof, at an item, the gap or the statement: right at it, on a phone too)
       const near = has && !!a.closest('.pg-proof')
