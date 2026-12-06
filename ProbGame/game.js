@@ -3203,8 +3203,8 @@
   const PD = { en: 'public domain', de: 'gemeinfrei' }
   const PORTRAITS = {
     'Circuits': { img: 'boole.jpg', name: 'George Boole', life: '1815–1864',
-      en: { at: 'Born in Lincoln, from 1849 professor in Cork, died near Cork.', world: 'The type Bool bears his name: he computed with true and false as with 1 and 0, the algebra of the circuits here.' },
-      de: { at: 'Geboren in Lincoln, ab 1849 Professor in Cork, gestorben bei Cork.', world: 'Der Typ Bool trägt seinen Namen: Er rechnete mit wahr und falsch wie mit 1 und 0, die Algebra der Schaltungen hier.' },
+      en: { at: 'Born in Lincoln, from 1849 professor in Cork, died near Cork.' },
+      de: { at: 'Geboren in Lincoln, ab 1849 Professor in Cork, gestorben bei Cork.' },
       by: 'photo c. 1864', lic: PD, src: C + 'George_Boole_color.jpg' },
     'Discrete': { img: 'kolmogorov.jpg', name: 'Andrey Kolmogorov', life: '1903–1987',
       en: { at: 'Born in Tambov, professor in Moscow, died in Moscow.', world: 'His axioms of 1933: a distribution is a measure with total mass 1. A Measure with [IsProbabilityMeasure P] is exactly that.' },
@@ -3229,7 +3229,8 @@
     const t = p[LANG] ?? p.en, f = el('figure', 'pg-portrait'), img = el('img'), cap = el('figcaption'), cred = el('div', 'pg-portrait-credit')
     img.src = imgBase() + p.img; img.alt = p.name; img.loading = 'lazy'
     const link = (href, text) => { const a = el('a', null, text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a }
-    cap.append(el('div', 'pg-portrait-name', `${p.name} (${p.life})`), el('div', 'pg-portrait-at', t.at), el('div', 'pg-portrait-text', t.world))
+    cap.append(el('div', 'pg-portrait-name', `${p.name} (${p.life})`), el('div', 'pg-portrait-at', t.at))
+    if (t.world) cap.append(el('div', 'pg-portrait-text', t.world))
     if (p.sig) { const s = el('img', 'pg-portrait-sig'); s.src = imgBase() + p.sig; s.alt = `${tr('Signature')}: ${p.name}`; s.loading = 'lazy'; cap.append(s) }
     cred.append(link(p.src, `${tr('Picture')}: ${tr(p.by)}, ${p.lic[LANG] ?? p.lic.en}, Wikimedia Commons`))
     if (p.sig) cred.append(' · ', link(p.sigSrc, `${tr('Signature')}: ${PD[LANG] ?? PD.en}, Wikimedia Commons`))
