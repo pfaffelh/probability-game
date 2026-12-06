@@ -833,6 +833,111 @@ theorem second_ball (w b : ℕ) :
   field_simp
   ring
 
+/-! The hypergeometric probabilities: what `hyper`, drawn ball by ball, gives (not a level yet). -/
+
+/-- Hypergeometric: never more white balls than draws. -/
+theorem hyper_above (w b n k : ℕ) (h : n < k) : hyper w b n {k} = 0 := by
+  induction n generalizing w b k with
+  | zero =>
+    obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+    rw [hyper_zero, dirac_zero_succ]
+  | succ n ih =>
+    obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+    rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, ih _ _ _ (by omega),
+      ih _ _ _ (by omega), mul_zero, mul_zero, add_zero]
+
+/-- A mass times a number of `ℝ≥0∞` from `ℝ`. -/
+theorem mass_mul_ofReal (p : I) (x : ℝ) : (↑p : ENNReal) * ENNReal.ofReal x = ENNReal.ofReal (p * x) := by
+  rw [mass_eq_ofReal, ← ENNReal.ofReal_mul p.2.1]
+
+/-- The first ball white: its part of the mass at `k`. -/
+theorem hyper_part_white (w b k m n : ℕ) (hkm : k + m = n + 1) (hn : n + 1 ≤ w + b) :
+    (w : ℝ) / (w + b) * (if k = 0 then 0 else ((w - 1).choose (k - 1) * b.choose m : ℝ) / (w - 1 + b).choose n) =
+      k / (n + 1) * ((w.choose k * b.choose m : ℝ) / (w + b).choose (n + 1)) := by
+  rcases k with _ | k
+  · simp
+  rcases w with _ | w
+  · simp
+  simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+  have h1 := Nat.add_one_mul_choose_eq w k
+  have h2 := Nat.add_one_mul_choose_eq (w + b) n
+  have c1 : ((w + b).choose n : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
+  have c2 : ((w + b + 1).choose (n + 1) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
+  have h1' : ((w : ℝ) + 1) * w.choose k = (w + 1).choose (k + 1) * (k + 1) := by exact_mod_cast h1
+  have h2' : ((w : ℝ) + b + 1) * (w + b).choose n = (w + b + 1).choose (n + 1) * (n + 1) := by exact_mod_cast h2
+  rw [show w + 1 + b = w + b + 1 by omega]
+  push_cast
+  field_simp
+  linear_combination (b.choose m * (n + 1) * (w + b + 1).choose (n + 1) : ℝ) * h1' -
+    ((k + 1) * (w + 1).choose (k + 1) * b.choose m : ℝ) * h2'
+
+/-- The first ball black: its part of the mass at `k`. -/
+theorem hyper_part_black (w b k m n : ℕ) (hkm : k + m = n + 1) (hn : n + 1 ≤ w + b) :
+    (b : ℝ) / (w + b) * (if m = 0 then 0 else (w.choose k * (b - 1).choose (m - 1) : ℝ) / (w + (b - 1)).choose n) =
+      m / (n + 1) * ((w.choose k * b.choose m : ℝ) / (w + b).choose (n + 1)) := by
+  rcases m with _ | m
+  · simp
+  rcases b with _ | b
+  · simp
+  simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+  have h1 := Nat.add_one_mul_choose_eq b m
+  have h2 := Nat.add_one_mul_choose_eq (w + b) n
+  have c1 : ((w + b).choose n : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
+  have c2 : ((w + b + 1).choose (n + 1) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
+  have h1' : ((b : ℝ) + 1) * b.choose m = (b + 1).choose (m + 1) * (m + 1) := by exact_mod_cast h1
+  have h2' : ((w : ℝ) + b + 1) * (w + b).choose n = (w + b + 1).choose (n + 1) * (n + 1) := by exact_mod_cast h2
+  rw [show w + (b + 1) = w + b + 1 by omega]
+  push_cast
+  field_simp
+  linear_combination (w.choose k * (n + 1) * (w + b + 1).choose (n + 1) : ℝ) * h1' -
+    ((m + 1) * (b + 1).choose (m + 1) * w.choose k : ℝ) * h2'
+
+/-- `hyper_apply`, by induction on the number of draws. -/
+theorem hyper_apply_aux (n : ℕ) : ∀ w b k m, k + m = n → n ≤ w + b →
+    hyper w b n {k} = ENNReal.ofReal ((w.choose k * b.choose m : ℝ) / (w + b).choose n) := by
+  induction n with
+  | zero =>
+    intro w b k m hkm _
+    obtain ⟨rfl, rfl⟩ : k = 0 ∧ m = 0 := by omega
+    simp [hyper_zero]
+  | succ n ih =>
+    intro w b k m hkm hn
+    rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false]
+    -- the first ball: white with `frac w b`, then `k - 1` white among `n`; black, then `k` white
+    have T1 : (↑(frac w b) : ENNReal) * (do_rand let Y ← hyper (w - 1) b n; dirac (1 + Y)) {k} =
+        ENNReal.ofReal (frac w b * (if k = 0 then 0 else
+          ((w - 1).choose (k - 1) * b.choose m : ℝ) / (w - 1 + b).choose n)) := by
+      rcases k with _ | k
+      · simp only [shift_zero, mul_zero, ↓reduceIte, ENNReal.ofReal_zero]
+      rcases w with _ | w
+      · rw [frac_zero, mass_zero, zero_mul]; simp
+      simp only [shift_succ, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+      rw [ih w b k m (by omega) (by omega), mass_mul_ofReal]
+    have T2 : (↑(σ (frac w b)) : ENNReal) * hyper w (b - 1) n {k} =
+        ENNReal.ofReal (σ (frac w b) * (if m = 0 then 0 else
+          (w.choose k * (b - 1).choose (m - 1) : ℝ) / (w + (b - 1)).choose n)) := by
+      rcases m with _ | m
+      · rw [hyper_above _ _ _ _ (by omega)]; simp only [mul_zero, ↓reduceIte, ENNReal.ofReal_zero]
+      rcases b with _ | b
+      · obtain ⟨w, rfl⟩ : ∃ v, w = v + 1 := ⟨w - 1, by omega⟩
+        rw [frac_white, symm_one, mass_zero, zero_mul]; simp
+      simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+      rw [ih w b k m (by omega) (by omega), mass_mul_ofReal]
+    rw [T1, T2, ← ENNReal.ofReal_add (mul_nonneg (frac w b).2.1 (by split_ifs <;> positivity))
+      (mul_nonneg (σ (frac w b)).2.1 (by split_ifs <;> positivity))]
+    congr 1
+    have hN : (w : ℝ) + b ≠ 0 := by exact_mod_cast (show w + b ≠ 0 by omega)
+    rw [symm_real, frac_real, show (1 : ℝ) - w / (w + b) = b / (w + b) by field_simp; ring,
+      hyper_part_white w b k m n hkm hn, hyper_part_black w b k m n hkm hn, ← add_mul, ← add_div]
+    rw [show (k : ℝ) + m = n + 1 by exact_mod_cast hkm, div_self (by positivity), one_mul]
+
+/-- The hypergeometric distribution: drawing `k + m` balls one by one without putting them back,
+from `w` white and `b` black, gives `k` white (and `m` black) with the probability
+`(w choose k) (b choose m) / ((w + b) choose (k + m))`, as for `k + m` balls taken at once. -/
+theorem hyper_apply (w b k m : ℕ) (h : k + m ≤ w + b) :
+    hyper w b (k + m) {k} = ENNReal.ofReal ((w.choose k * b.choose m : ℝ) / (w + b).choose (k + m)) :=
+  hyper_apply_aux _ w b k m rfl h
+
 end ProbGame
 
 open ProbGame
