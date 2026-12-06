@@ -12,17 +12,14 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-Several trials, one after the other and independent of each other: a `do_rand` block. Each
-`let x ← P` is a draw, `dirac (…)` at the end is the result. Its mass at `true` is a sum over the
-ways the first draw can go, and the laws of `do_rand` rebuild a block without computing: what
-*Counting* and *Binomial* need. In Lean a `do_rand` block is a `bind`:
+Several trials, one after the other. Here, for `P : Measure α` and `f : α → Measure β`, we write
+`do_rand let x ← P; f x` for the two-step experiment: draw `x` from `P`, then return `f x : Measure β`.
 :::
 
 :::de
-Mehrere Versuche, nacheinander und unabhängig voneinander: ein `do_rand`-Block. Jedes `let x ← P`
-ist ein Zug, `dirac (…)` am Ende das Ergebnis. Seine Masse bei `true` ist eine Summe über die Wege,
-die der erste Zug nehmen kann, und die Gesetze von `do_rand` bauen einen Block um, ohne zu rechnen:
-das, was *Zählen* und *Binomial* brauchen. In Lean ist ein `do_rand`-Block ein `bind`:
+Mehrere Versuche, einer nach dem anderen. Für `P : Measure α` und `f : α → Measure β` schreiben wir
+hier `do_rand let x ← P; f x` für das zweistufige Experiment: Zieh `x` aus `P`, dann gib
+`f x : Measure β` zurück.
 :::
 
 ```

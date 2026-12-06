@@ -1240,6 +1240,32 @@
       localStorage.setItem('pg:moved:2026-12-05g', '1')
     }
   } catch {}
+  // (since 2026-12-06: Counting only with Ber; what has binom goes to Binomial, whose definition opens
+  // it; the lists of Binomial are a side world, Sequences. Numbers from 0: old -> [world, new])
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-06a')) {
+      const C = 'Counting', B = 'Binomial', S = 'Sequences'
+      const TO = { Counting: [[C, 0], [C, 1], [B, 0], [B, 1], [B, 2], [B, 3], [B, 4], [C, 5], [B, 5], [B, 6], [B, 7], [B, 8]],
+        Binomial: [[S, 0], [S, 1], [S, 2], [S, 3], [S, 4], [S, 5], [S, 6], [B, 9], [B, 10], [B, 11], [C, 2], [B, 12], [B, 13], [B, 14], [B, 15], [B, 16], [B, 17], [B, 18]] }
+      const re = /^pg:(\/(?:[^/]+\/)*?)(Counting|Binomial)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = TO[m[2]][+m[3]]
+        if (t) moved.push([`pg:${m[1]}${t[0]}/:${t[1]}${m[4]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Counting|Binomial)\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = TO[m[1]][+m[2] - 1] ?? [m[1], 0]
+        l.href = l.href.replace(/[^/]+\/#level-\d+$/, `${t[0]}/#level-${t[1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-06a', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -1373,15 +1399,15 @@
     constructor(c) {
       this.t = new Map()
       if (c instanceof Map) { for (const [k, v] of c) if (!v.zero) this.t.set(k, v) }
-      else c.forEach((v, i) => { if (!v.zero) this.t.set(`${i},0`, v) })
+      else c.forEach((v, i) => { if (!v.zero) this.t.set(`${i},0,0`, v) })
     }
-    get hasQ() { return [...this.t.keys()].some(k => !k.endsWith(',0')) }
+    get hasQ() { return [...this.t.keys()].some(k => !k.endsWith(',0,0')) }
     // (the coefficients in p, for a mass without q)
     get c() {
       const n = Math.max(-1, ...[...this.t.keys()].map(k => Number(k.split(',')[0])))
-      return Array.from({ length: n + 1 }, (_, i) => this.t.get(`${i},0`) ?? new Q(0))
+      return Array.from({ length: n + 1 }, (_, i) => this.t.get(`${i},0,0`) ?? new Q(0))
     }
-    coef(i) { return this.t.get(`${i},0`) ?? new Q(0) }
+    coef(i) { return this.t.get(`${i},0,0`) ?? new Q(0) }
     plain() { return new Poly(this.t) }
     add(o) { const m = new Map(this.t); for (const [k, v] of o.t) m.set(k, (m.get(k) ?? new Q(0)).add(v)); return new Poly(m) }
     neg() { return new Poly(new Map([...this.t].map(([k, v]) => [k, neg(v)]))) }
@@ -1389,14 +1415,14 @@
     mul(o) {
       const m = new Map()
       for (const [a, x] of this.t) for (const [b, y] of o.t) {
-        const [i, j] = a.split(',').map(Number), [k, l] = b.split(',').map(Number), key = `${i + k},${j + l}`
+        const [i, j, h] = a.split(',').map(Number), [k, l, g] = b.split(',').map(Number), key = `${i + k},${j + l},${h + g}`
         m.set(key, (m.get(key) ?? new Q(0)).add(new Q(x.n * y.n, x.d * y.d)))
       }
       return new Poly(m)
     }
     eq(o) { return this.sub(o).zero }
     get zero() { return this.t.size === 0 }
-    value(p, q = QV) { let s = 0; for (const [k, v] of this.t) { const [i, j] = k.split(',').map(Number); s += v.value * p ** i * q ** j } return s }
+    value(p, q = QV, r = RV) { let s = 0; for (const [k, v] of this.t) { const [i, j, h] = k.split(',').map(Number); s += v.value * p ** i * q ** j * r ** h } return s }
     toString() { return this.text ?? showPoly(this) }
   }
   const SUP = n => (n === 1 ? '' : String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]))
@@ -1404,10 +1430,10 @@
   // c·p^i·(1 − p)^j, when the mass is of this form (as in the binomial masses); else as a sum
   function showPolyPQ(m) {
     const mono = (k, q) => {
-      const [i, j] = k.split(',').map(Number), a = new Q(Math.abs(q.n), q.d), vars = `${i ? 'p' + SUP(i) : ''}${j ? 'q' + SUP(j) : ''}`
+      const [i, j, h] = k.split(',').map(Number), a = new Q(Math.abs(q.n), q.d), vars = `${i ? 'p' + SUP(i) : ''}${j ? 'q' + SUP(j) : ''}${h ? 'r' + SUP(h) : ''}`
       return vars ? `${a.n === a.d ? '' : a.d === 1 ? String(a) : a + '·'}${vars}` : String(a)
     }
-    const terms = t => [...t].sort(([a], [b]) => { const [i, j] = a.split(',').map(Number), [k, l] = b.split(',').map(Number); return (i + j) - (k + l) || k - i })
+    const terms = t => [...t].sort(([a], [b]) => { const [i, j, h] = a.split(',').map(Number), [k, l, g] = b.split(',').map(Number); return (i + j + h) - (k + l + g) || k - i || l - j })
     const sum = t => terms(t).reduce((out, [k, q]) => out ? `${out} ${q.n < 0 ? '−' : '+'} ${mono(k, q)}` : (q.n < 0 ? '−' : '') + mono(k, q), '')
     const r = ONE.sub(m)
     if (m.t.size > 1 && r.t.size === 1) return `1 − ${sum(r.t)}`
@@ -1443,11 +1469,11 @@
   function parsePoly(str) {
     const r = parsePoly1(str)
     r.text = str.replace(/\s/g, '').replace(/\^(\d+)/g, (_, n) => SUP(Number(n))).replace(/\*/g, '·')
-      .replace(/(?<=[\dpq)²³⁴⁵⁶⁷⁸⁹])-/g, ' − ').replace(/\+/g, ' + ').replace(/-/g, '−')
+      .replace(/(?<=[\dpqr)²³⁴⁵⁶⁷⁸⁹])-/g, ' − ').replace(/\+/g, ' + ').replace(/-/g, '−')
     return r
   }
   function parsePoly1(str) {
-    const t = str.replace(/\s/g, '').match(/\d+|[pq+\-*/^()]/g) ?? []
+    const t = str.replace(/\s/g, '').match(/\d+|[pqr+\-*/^()]/g) ?? []
     let i = 0
     const peek = () => t[i], take = () => t[i++]
     const expr = () => {
@@ -1460,7 +1486,7 @@
       for (;;) {
         if (peek() === '*') { take(); r = r.mul(factor()) }
         else if (peek() === '/') { take(); const d = factor(); r = r.mul(new Poly([new Q(d.c[0].d, d.c[0].n)])) }
-        else if (peek() !== undefined && /^(\d+|p|q|\()$/.test(peek())) r = r.mul(factor())
+        else if (peek() !== undefined && /^(\d+|p|q|r|\()$/.test(peek())) r = r.mul(factor())
         else return r
       }
     }
@@ -1469,7 +1495,8 @@
       let b
       const x = take()
       if (x === 'p') b = new Poly([new Q(0), new Q(1)])
-      else if (x === 'q') b = new Poly(new Map([['0,1', new Q(1)]]))
+      else if (x === 'q') b = new Poly(new Map([['0,1,0', new Q(1)]]))
+      else if (x === 'r') b = new Poly(new Map([['0,0,1', new Q(1)]]))
       else if (x === '(') { b = expr(); take() }
       else b = new Poly([new Q(Number(x))])
       if (peek() === '^') { take(); const n = Number(take()); let r = ONE; for (let k = 0; k < n; k++) r = r.mul(b); b = r }
@@ -1484,6 +1511,8 @@
   try { P = Number(localStorage.getItem('pg:p') ?? 0.3) || 0.3 } catch {}
   // (and the example q, for a board with a trial Ber q)
   let QV = 0.6
+  // (a third coin Ber r, in Counting: drawn with a fixed r)
+  const RV = 0.3
   try { QV = Number(localStorage.getItem('pg:q') ?? 0.6) || 0.6 } catch {}
 
   // ---------------------------------------------------------------- distributions
@@ -1655,7 +1684,7 @@
   // the distributions a field of a waiting coin can take, and their picture: a small histogram (false,
   // true, for the p of the picture) and the name
   const DISTS = ['p', '1-p', '1', '0']
-  const distName = c => c === 'p' ? 'Ber p' : c === '1-p' ? 'Ber (σ p)' : c === 'q' ? 'Ber q' : c === '1-q' ? 'Ber (σ q)' : c === '0' ? 'dirac false' : c === '1' ? 'dirac true' : `Ber (${c})`
+  const distName = c => c === 'p' ? 'Ber p' : c === '1-p' ? 'Ber (σ p)' : c === 'q' ? 'Ber q' : c === '1-q' ? 'Ber (σ q)' : c === 'r' ? 'Ber r' : c === '1-r' ? 'Ber (σ r)' : c === '0' ? 'dirac false' : c === '1' ? 'dirac true' : `Ber (${c})`
   function distGlyph(c, x0, y0, w, h) {
     const g = svg('g', { class: 'pg-dglyph' })
     if (c === null || c === undefined) { g.append(svg('text', { class: 'pg-cfield pg-cfield-empty', x: x0 + w / 2, y: y0 + h / 2 + 4, 'text-anchor': 'middle' }, '?')); return g }
@@ -3219,8 +3248,8 @@
       de: { at: 'Geboren in Vitry-le-François in der Champagne; als Hugenotte floh er 1688 nach London, wo er starb.', world: 'In The Doctrine of Chances (1718) multiplizierte er entlang der Stufen: die Chance des zweiten Ereignisses, wenn das erste eingetreten ist. Das ist der do-Block dieser Welt.' },
       by: 'Joseph Highmore, 1736', lic: PD, src: C + 'Abraham_de_Moivre_by_Joseph_Highmore.jpg' },
     'Several-Trials': { img: 'markov.jpg', name: 'Andrey Markov', life: '1856–1922',
-      en: { at: 'Born in Ryazan, professor in St. Petersburg, died in Petrograd.', world: 'The law of large numbers was known for independent trials, as in this world. In 1906 he showed it also holds when each trial depends on the one before: the first Markov chains.' },
-      de: { at: 'Geboren in Rjasan, Professor in Sankt Petersburg, gestorben in Petrograd.', world: 'Das Gesetz der großen Zahlen kannte man für unabhängige Versuche wie in dieser Welt. 1906 zeigte er, dass es auch gilt, wenn jeder Versuch vom vorigen abhängt: die ersten Markov-Ketten.' },
+      en: { at: 'Born in Ryazan, professor in St. Petersburg, died in Petrograd.', world: 'Markov chains bear his name (1906): trials one after the other, where each one depends only on the one before.' },
+      de: { at: 'Geboren in Rjasan, Professor in Sankt Petersburg, gestorben in Petrograd.', world: 'Nach ihm sind die Markov-Ketten benannt (1906): Versuche nacheinander, von denen jeder nur vom vorigen abhängt.' },
       by: 'photo, 1886', lic: PD, src: C + 'Andrei_Markov.jpg' },
     'Binomial': { img: 'pascal.jpg', sig: 'pascal-signature.png', sigSrc: C + 'Blaise_Pascal_signature.svg', name: 'Blaise Pascal', life: '1623–1662',
       en: { at: 'Born in Clermont in Auvergne, lived in Rouen and Paris, died in Paris.', world: 'His Traité du triangle arithmétique (1654) is the triangle of this world, and with Fermat he founded the calculus of chances in the same year.' },
@@ -3259,7 +3288,7 @@
   // (and the game's push_cast closes a goal that became x = x, as simp does; Mathlib's leaves it open)
   // (and the game's constructor as apply And.intro: Lean's constructor also closes a = a, by Eq.refl, as rfl
   // would, even in a level without rfl; the game's splits A ∧ B, and nothing else)
-  const simpToLean = (line, rules) => line.split('<;>').map(p => p.replace(/^(\s*)simp(?:\s*\[(.*)\])?(\s+at\s.*?)?\s*$/, (_, sp, args, at) => `${sp}simp only [${[...rules, ...(args ? [args] : [])].join(', ')}]${at ?? ''} `).replace(/^(\s*)constructor\s*$/, '$1apply And.intro ').replace(/^(\s*)push_cast\s*$/, '$1push_cast [eq_self_iff_true] ')).join('<;>')
+  const simpToLean = (line, rules) => line.split('<;>').map(p => p.replace(/^(\s*)simp(?:\s*\[(.*)\])?(\s+at\s.*?)?\s*$/, (_, sp, args, at) => `${sp}simp only [${[...rules, ...(args ? [args] : []), 'Nat.reduceAdd', 'Nat.reduceBEq'].join(', ')}]${at ?? ''} `).replace(/^(\s*)constructor\s*$/, '$1apply And.intro ').replace(/^(\s*)push_cast\s*$/, '$1push_cast [eq_self_iff_true] ')).join('<;>')
   let HOVER = null
   function hoverShow(chip, sig, text) {
     hoverHide()
@@ -3558,8 +3587,8 @@
     { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + (↑p : ℝ≥0∞) = 1) : a = ↑(σ p)', en: 'Proved by you in [0, 1]: what is left to one.', de: 'Von dir bewiesen in „[0, 1]“: was zu eins fehlt.' },
     { name: 'map_bind', kind: 'lemma', sig: '(do_rand let x ← P; g x).map f = (do_rand let x ← P; (g x).map f)', en: 'Proved by you in Several Trials, for Bool; it holds for every type: A move after a do_rand block goes into it.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do_rand-Block wandert in ihn hinein.' },
     { name: 'Ber_unused', kind: 'lemma', sig: '(do_rand let _ ← Ber p; Q) = Q', en: 'Proved by you in Several Trials: A trial whose result is not used changes nothing.', de: 'Von dir bewiesen in „Mehrere Versuche“: Ein Versuch, dessen Ergebnis nicht benutzt wird, ändert nichts.' },
-    { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = dirac 0', en: 'Proved by you in Counting: no throw, surely 0.', de: 'Von dir bewiesen in „Zählen“: kein Wurf, sicher 0.' },
-    { name: 'binom_succ', kind: 'lemma', sig: 'binom p (n + 1) = do_rand let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)', en: 'Proved by you in Counting: one throw more.', de: 'Von dir bewiesen in „Zählen“: ein Wurf mehr.' },
+    { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = dirac 0', en: 'Proved by you in Binomial: no throw, surely 0.', de: 'Von dir bewiesen in „Binomial“: kein Wurf, sicher 0.' },
+    { name: 'binom_succ', kind: 'lemma', sig: 'binom p (n + 1) = do_rand let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)', en: 'Proved by you in Binomial: one throw more.', de: 'Von dir bewiesen in „Binomial“: ein Wurf mehr.' },
     { name: 'bind_bind', kind: 'lemma', sig: '(do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; g y)', en: 'Proved by you in Several Trials, for Bool; it holds for every type: a do_rand block in a do_rand block is one do_rand block.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: Ein do_rand-Block in einem do_rand-Block ist ein do_rand-Block.' },
     { name: 'dirac_bind', kind: 'lemma', sig: '(do_rand let x ← dirac a; f x) = f a',
       en: 'Proved by you in Several Trials, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
@@ -3568,7 +3597,7 @@
     { name: 'bind_dirac_eq_map', kind: 'lemma', sig: '(do_rand let x ← P; dirac (f x)) = P.map f',
       en: 'Proved by you in Several Trials, for Bool; it holds for every type: a move as a do_rand block.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: ein Zug als do_rand-Block.' },
     { name: 'bind_dirac', kind: 'lemma', sig: '(do_rand let x ← P; dirac x) = P', en: 'Proved by you in Several Trials, for Bool; it holds for every type: draw and give back, that is P itself.', de: 'Von dir bewiesen in „Mehrere Versuche“, für Bool; es gilt für jeden Typ: ziehen und zurückgeben, das ist P selbst.' },
-    { name: "binom_succ'", kind: 'lemma', sig: "(do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)", en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
+    { name: "binom_succ'", kind: 'lemma', sig: "(do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)", en: 'Proved by you in Binomial.', de: 'Von dir bewiesen in „Binomial“.' },
     // the first world only
     { name: 'Bool.and_self', kind: 'lemma', sig: '(x && x) = x', en: 'Proved by you in Bool: x and x is x.', de: 'Von dir bewiesen in „Bool“: x und x ist x.' },
     { name: 'Bool.not_not', kind: 'lemma', sig: '(!(!b)) = b', en: 'Proved by you in Bool: flipped twice is not flipped.', de: 'Von dir bewiesen in „Bool“: Zweimal umgedreht ist nicht umgedreht.' },
@@ -3579,7 +3608,7 @@
     { name: 'ring', kind: 'tactic', insert: 'ring', sig: 'ring', en: 'Proves an equation that holds by computing with + and * alone (commutative, associative, distributive, powers), whatever the letters are.', de: 'Beweist eine Gleichung, die allein durch Rechnen mit + und * gilt (kommutativ, assoziativ, distributiv, Potenzen), was auch immer die Buchstaben sind.' },
     { name: 'mass_zero', kind: 'rule', sig: '(↑(0 : I) : ℝ≥0∞) = 0', en: 'The number 0, as a mass.', de: 'Die Zahl 0, als Masse.' },
     { name: 'mass_mul', kind: 'rule', sig: '(↑(p * q) : ℝ≥0∞) = ↑p * ↑q', en: 'A product of numbers in [0, 1], as a mass.', de: 'Ein Produkt von Zahlen in [0, 1], als Masse.' },
-    { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_rand let b ← Ber p; f b) {x} = (↑p : ℝ≥0∞) * f true x + ↑(σ p) * f false x', en: 'Proved by you in Binomial: a draw that starts with Ber p, at any point, through true and through false.', de: 'Von dir bewiesen in „Binomial“: ein Ziehen, das mit Ber p beginnt, an jedem Punkt, über true und über false.' },
+    { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_rand let b ← Ber p; f b) {x} = (↑p : ℝ≥0∞) * f true x + ↑(σ p) * f false x', en: 'Proved by you in Counting: a draw that starts with Ber p, at any point, through true and through false.', de: 'Von dir bewiesen in „Zählen“: ein Ziehen, das mit Ber p beginnt, an jedem Punkt, über true und über false.' },
     { name: 'beq_self_eq_true', kind: 'lemma', sig: '(a == a) = true', en: 'Proved by you in Bool: a point tested against itself (on Bool; it holds for every type with ==).', de: 'Von dir bewiesen in „Bool“: ein Punkt, mit sich selbst verglichen (auf Bool; es gilt für jeden Typ mit ==).' },
     { name: 'dirac_self', kind: 'lemma', sig: '(dirac a) {a} = 1', en: 'Proved by you in Binomial: a point mass at its point.', de: 'Von dir bewiesen in „Binomial“: eine Punktmasse an ihrem Punkt.' },
     { name: 'dirac_zero_succ', kind: 'rule', sig: '(dirac 0) {k + 1} = 0', en: 'The point mass at 0 has nothing at k + 1.', de: 'Die Punktmasse bei 0 hat bei k + 1 nichts.' },
@@ -3607,14 +3636,14 @@
     { name: 'List.length_nil', kind: 'rule', sig: '[].length = 0', en: 'The empty list has length 0.', de: 'Die leere Liste hat Länge 0.' },
     { name: 'List.count_nil', kind: 'rule', sig: '[].count a = 0', en: 'Nothing to count in the empty list.', de: 'In der leeren Liste gibt es nichts zu zählen.' },
     { name: 'List.length_cons', kind: 'rule', sig: '(y :: l).length = l.length + 1', en: 'One entry in front: one longer.', de: 'Ein Eintrag vorne: eins länger.' },
-    { name: 'mass_cons', kind: 'lemma', sig: 'Ber p {y} * ((↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false', en: 'Proved by you in Binomial: one more in front, one more factor.', de: 'Von dir bewiesen in „Binomial“: einer mehr vorne, ein Faktor mehr.' },
-    { name: 'seq_mass', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Binomial: the mass of a list.', de: 'Von dir bewiesen in „Binomial“: die Masse einer Liste.' },
-    { name: 'binom_eq_count', kind: 'lemma', sig: 'binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Binomial: binom counts the true in n trials.', de: 'Von dir bewiesen in „Binomial“: binom zählt die true in n Versuchen.' },
+    { name: 'mass_cons', kind: 'lemma', sig: 'Ber p {y} * ((↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false', en: 'Proved by you in Sequences: one more in front, one more factor.', de: 'Von dir bewiesen in „Folgen“: einer mehr vorne, ein Faktor mehr.' },
+    { name: 'seq_mass', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Sequences: the mass of a list.', de: 'Von dir bewiesen in „Folgen“: die Masse einer Liste.' },
+    { name: 'binom_eq_count', kind: 'lemma', sig: 'binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Sequences: binom counts the true in n trials.', de: 'Von dir bewiesen in „Folgen“: binom zählt die true in n Versuchen.' },
     { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'Ber 0 is surely false.', de: 'Ber 0 ist sicher false.' },
-    { name: 'binom_never', kind: 'lemma', sig: 'binom 0 n = dirac 0', en: 'Proved by you in Counting: Ber 0 never gives true and is never counted.', de: 'Von dir bewiesen in „Zählen“: Ber 0 ergibt nie true und wird nie gezählt.' },
+    { name: 'binom_never', kind: 'lemma', sig: 'binom 0 n = dirac 0', en: 'Proved by you in Binomial: Ber 0 never gives true and is never counted.', de: 'Von dir bewiesen in „Binomial“: Ber 0 ergibt nie true und wird nie gezählt.' },
     { name: 'Bool.and_not_self', kind: 'lemma', sig: '(x && !x) = false', en: 'Proved by you in Bool: x and not x is never true.', de: 'Von dir bewiesen in „Bool“: x und nicht x ist nie true.' },
     { name: 'Bool.or_not_self', kind: 'lemma', sig: '(x || !x) = true', en: 'Proved by you in Bool: x or not x is always true.', de: 'Von dir bewiesen in „Bool“: x oder nicht x ist immer true.' },
-    { name: 'binom_add', kind: 'lemma', sig: '(do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)', en: 'Proved by you in Counting.', de: 'Von dir bewiesen in „Zählen“.' },
+    { name: 'binom_add', kind: 'lemma', sig: '(do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)', en: 'Proved by you in Binomial.', de: 'Von dir bewiesen in „Binomial“.' },
     { name: "Ber_bind_binom'", kind: 'lemma', sig: '(do_rand let C ← Ber p; let U ← binom q C.toNat; f U) = (do_rand let B ← Ber (p * q); f B.toNat)', en: 'Proved by you in Thinning: the same, with something after it.', de: 'Von dir bewiesen in „Ausdünnen“: dasselbe, mit etwas danach.' },
     { name: 'binom_symm', kind: 'lemma', sig: 'binom (σ p) (k + m) {m} = binom p (k + m) {k}', en: 'Proved by you in Binomial: true and false swapped.', de: 'Von dir bewiesen in „Binomial“: true und false getauscht.' },
     { name: 'symm_twice', kind: 'rule', sig: 'σ (σ p) = p', en: 'Given: the rest of the rest, 1 - (1 - p) = p.', de: 'Gegeben: der Rest vom Rest, 1 - (1 - p) = p.' },
@@ -5350,8 +5379,8 @@
   // a branch in a column of its own, the names to the right of the tree.
   // (Multi-Stage Experiments: a side way from Several Trials, which leads on to Counting, since 2026-12-05;
   // since 2026-12-06 after Binomial, and on to Hypergeometric: Binomial first, then Multi-Stage, then Hypergeometric)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Binomial'], 'Counting': ['Several-Trials'], 'Binomial': ['Counting'], 'Hypergeometric': ['Multi-Stage-Experiments'] }
-  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Multi-Stage-Experiments': 1, 'Hypergeometric': 1 }
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Binomial'], 'Counting': ['Several-Trials'], 'Binomial': ['Counting'], 'Hypergeometric': ['Multi-Stage-Experiments'], 'Sequences': ['Binomial'] }
+  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Sequences': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
@@ -5406,7 +5435,7 @@
       // (the worlds before chance have no number: a sign of their own)
       const sign = /Circuits\/$/.test(w.path) ? '∧' : /Discrete\/$/.test(w.path) ? 'P' : /ENNReal\/$/.test(w.path) ? '∞' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
       // (the worlds of chance: a sign of their own too; a two-stage tree for the stages, a ring for the coin)
-      const SIGNS = { 'Bernoulli': '€', 'Several-Trials': '€€', 'Counting': 'ℕ', 'Binomial': 'B', 'Hypergeometric': 'H' }
+      const SIGNS = { 'Bernoulli': '€', 'Several-Trials': '€€', 'Counting': 'ℕ', 'Binomial': 'B', 'Hypergeometric': 'H', 'Sequences': '[ ]' }
       const ws = slug(w)
       if (ws === 'Multi-Stage-Experiments') {
         const d = [[0, -9, -7, 0], [0, -9, 7, 0], [-7, 0, -11, 9], [-7, 0, -3, 9], [7, 0, 3, 9], [7, 0, 11, 9]].map(([a, b, c, e]) => `M${x + a},${y + b}L${x + c},${y + e}`).join('')

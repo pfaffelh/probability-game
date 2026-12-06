@@ -18,9 +18,9 @@ js = (here / 'ProbGame/game.js').read_text(encoding='utf-8')
 TACTICS = set(re.findall(r"\{ name: '([^']+)', kind: 'tactic'", js)) | {
     'rfl', 'rw', 'simp', 'exact', 'apply', 'cases', 'constructor', 'decide', '<;>', "induction'", 'ring',
     'field_simp', 'push_cast', 'simp_rw', 'congr', 'funext', 'revert', 'intro'}
-ORDER = ['Bool', 'ℝ≥0∞', 'Discrete', '[0, 1]', 'Bernoulli', 'Several Trials', 'Counting', 'Binomial', 'Multi-Stage', 'Hypergeometric']
+ORDER = ['Bool', 'ℝ≥0∞', 'Discrete', '[0, 1]', 'Bernoulli', 'Several Trials', 'Counting', 'Binomial', 'Sequences', 'Multi-Stage', 'Hypergeometric']
 COL = {'Bool': '#4e79a7', 'ℝ≥0∞': '#f28e2b', 'Discrete': '#59a14f', '[0, 1]': '#b07aa1', 'Bernoulli': '#e15759',
-       'Several Trials': '#76b7b2', 'Counting': '#d4a72c', 'Binomial': '#9c755f', 'Multi-Stage': '#ff9da7', 'Hypergeometric': '#6bbd5b'}
+       'Several Trials': '#76b7b2', 'Counting': '#d4a72c', 'Binomial': '#9c755f', 'Multi-Stage': '#ff9da7', 'Hypergeometric': '#6bbd5b', 'Sequences': '#8c8c8c'}
 
 # the levels and their dependencies
 heads = list(re.finditer(r'^### (.+?) (\d+)\. (.*)$', L, re.M))

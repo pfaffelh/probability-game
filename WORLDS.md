@@ -28,8 +28,10 @@ Binomial (Geometric, Thinning, ℝ, Hypergeometric, Uniform) are in the branch `
 their sections of this file, for later. Remarks below on these worlds ("Across the worlds") refer
 to that branch.
 
-**Order and map.** Bool, ℝ≥0∞, Discrete, [0, 1], Bernoulli, Multi-Stage Experiments, Counting,
-Binomial, Sequences (then the Lexicon). On the map (`PREDS`, `COLUMN` in game.js) the number worlds
+**Order and map.** Bool, ℝ≥0∞, Discrete, [0, 1], Bernoulli, Several Trials, Counting, Binomial,
+Sequences, Multi-Stage Experiments, Hypergeometric (then the Lexicon; since 2026-12-06). Sequences is
+a side world after Binomial (right column); Multi-Stage Experiments and Hypergeometric follow Binomial
+in the left column. On the map (`PREDS`, `COLUMN` in game.js) the number worlds
 ℝ≥0∞ and [0, 1] are side worlds: no way leads into them, and each has one way out, to the world that
 needs it (ℝ≥0∞ → Discrete, [0, 1] → Bernoulli).
 
@@ -142,39 +144,42 @@ board with a waiting trial (what `bind` is); only after true; one more try; a `B
 flip and flip back; one step forward; a distribution that stays; a balance that stays (`Ber_stays`,
 which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
-## 7. Counting (12 levels)
+## 7. Counting (8 levels; only `Ber`, no `binom`, since 2026-12-06)
 
-**Goal.** `binom p n` is the number of `true` among `n` coins, built one coin at a time; and
-counts add: `B(n, p)` and `B(m, p)` give `B(n + m, p)`.
+**Goal.** Counting the `true` with `Bool.toNat`, with coins of their own (`Ber p`, `Ber q`,
+`Ber r`): the masses of the count, and the majority of three.
 
-**Tactics.** `simp_rw` with `pure_bind`, `bind_assoc`; `induction'`.
+**Tactics.** `simp` (it also computes with numbers: `Nat.reduceAdd`, `Nat.reduceBEq` in the game's
+simp), `ring`, `simp_rw`.
 
-**Path.** `toNat`. `binom_zero`, `binom_succ`. Two and three coins (with `pure_bind`, `bind_assoc`
-from Multi-Stage Experiments; the levels that brought them and `add_zero`, `add_assoc` are gone since 2026-11-28) are `binom p 2`, `binom p 3`; a
-quiz on which circuits are `binom`. The majority, counted (`majority_count`: at least two of three
-`true`s, by `toNat` or by `&&` and `||`; `cases x <;> cases y <;> cases z <;> rfl`). The majority of
-three, then one `simp_rw [map_bind, …, majority_count]` (until 2026-12-01 with `congr`, which in Lean
-v4.36 computes the measures and runs out of time). A first induction with a one-line step:
-a coin that never shows `true` (`binom_never`). The coin at the other end (`binom_succ'`). Boss:
-`binom_add`.
+**Path.** `toNat`; surely zero; `Ber_bind_apply` (a draw that starts with `Ber p`, at any point); two
+coins `Ber p`, `Ber q`: the mass of exactly one `true`; three coins: the mass of two `true`; the
+majority, counted (`majority_count`); the majority of three under the draws (`simp_rw
+[majority_count]`). Boss: the mass of the majority of three coins of their own.
 
-**Open.** One level with a gap.
+## 8. Binomial (19 levels; the definition of `binom` opens it, since 2026-12-06)
 
-## 8. Binomial (18 levels; Sequences is part of it since 2026-12-05, the last world)
+**Goal.** `binom p n`, the number of `true` among `n` trials, built one trial at a time; counts add
+(`binom_add`); its masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)` (`binom_formula`), from
+"one trial more" (Pascal's rule for masses). The main way ends with the formula.
 
-**Goal.** What `binom p n` is, and how large its masses are. First $`n` trials as a list: its mass
-depends only on its numbers of `true` and `false` (`seq_mass`), and `binom p n` counts the `true`
-in it (`binom_eq_count`). Then the masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)`
-(`binom_formula`), from "one trial more" (Pascal's rule for masses). The game ends with the formula.
+**Tactics.** `induction'` (also `generalizing`), long `rw` chains, `ring`, `constructor`, `push_cast`.
 
-**Tactics.** `induction'` (also `generalizing`), over a list too; `cases y`, long `rw` chains,
-`ring`, `constructor`, `push_cast`.
+**Path.** `binom_zero`, `binom_succ` (the definition, given in the world text). Two and three trials
+are `binom p 2`, `binom p 3`; a quiz on which blocks are `binom`; the majority of three as a move of
+`binom p 3`. A first induction: a coin that never shows `true` (`binom_never`). The trial at the other
+end (`binom_succ'`); counts add (`binom_add`, the boss of Counting until 2026-12-06). Then
+`dirac_self`, no trial, shift, the two recursions of the masses, the edges (all false, with
+`pow_zero`, `pow_succ`; never more true than trials; all true), Pascal's triangle. Boss: the formula,
+with the closing text.
+
+## 8b. Sequences (7 levels; a side world after Binomial, since 2026-12-06)
+
+**Goal.** $`n` trials as a list: its mass depends only on its numbers of `true` and `false`
+(`seq_mass`), and `binom p n` counts the `true` in it (`binom_eq_count`, the boss).
 
 **Path.** One trial as a list; the mass of `[true, false]` (a gap); counting `true` and `false`; the
-empty list; one more in front (`mass_cons`); the mass of a list (`seq_mass`); binom counts
-(`binom_eq_count`). Then `dirac_self`, no trial, shift, `Ber_bind_apply`, the two recursions of the
-masses, the edges (all false, never more true than trials, all true), Pascal's triangle (edges and
-rule in one level). Boss: the formula, with the closing text.
+empty list; one more in front (`mass_cons`); the mass of a list (`seq_mass`); binom counts.
 
 **Open.** The number of lists with `k` times `true` (`n.choose k`) is not proved; the formula comes
 from the recursion, not from the lists.

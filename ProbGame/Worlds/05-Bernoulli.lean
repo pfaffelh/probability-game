@@ -13,16 +13,19 @@ htmlSplit := .never
 ::::hint (anchor := "intro")
 :::en
 Every distribution on `Bool` is a Bernoulli distribution: `Ber p` has mass $`p` at `true` and
-$`1 - p` at `false`. Here: its masses, and what moves do with it. In Lean (Mathlib):
+$`1 - p` at `false`.
 :::
 
 :::de
 Jede Verteilung auf `Bool` ist eine Bernoulli-Verteilung: `Ber p` hat Masse $`p` bei `true` und
-$`1 - p` bei `false`. Hier: ihre Massen, und was Züge mit ihr machen. In Lean (Mathlib):
+$`1 - p` bei `false`.
 :::
 
 ```
--- Mathlib's Bernoulli distribution with the values true and false
+-- Mathlib: mass p at x, mass 1 - p at y
+def bernoulliMeasure (x y : X) (p : I) : Measure X :=
+  toNNReal p • dirac x + toNNReal (σ p) • dirac y
+
 abbrev Ber (p : I) : Measure Bool := bernoulliMeasure true false p
 ```
 ::::

@@ -9,6 +9,7 @@ import ProbGame.Worlds.«05b-SeveralTrials»
 import ProbGame.Worlds.«06-MultiStage»
 import ProbGame.Worlds.«07-Counting»
 import ProbGame.Worlds.«08-Binomial»
+import ProbGame.Worlds.«10-Sequences»
 import ProbGame.Worlds.«09-Hypergeometric»
 import ProbGame.Lexicon
 
@@ -103,6 +104,8 @@ dein Spielstand bleibt in deinem Browser.
 {include 1 ProbGame.Worlds.«07-Counting»}
 
 {include 1 ProbGame.Worlds.«08-Binomial»}
+
+{include 1 ProbGame.Worlds.«10-Sequences»}
 
 {include 1 ProbGame.Worlds.«06-MultiStage»}
 
