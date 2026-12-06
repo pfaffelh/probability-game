@@ -5,7 +5,7 @@ credit under the picture, linked to the file's page on Commons.
 
 | File | Person | Author | Licence | Source |
 |---|---|---|---|---|
-| boole.jpg | George Boole | unknown, photo c. 1864 | public domain | https://commons.wikimedia.org/wiki/File:George_Boole_color.jpg |
+| boole.jpg | George Boole | unknown, engraving c. 1865 (scan from Martin Gardner, Mathematical Circus, 1981) | public domain | https://commons.wikimedia.org/wiki/File:George_Boole.jpg |
 | kolmogorov.jpg | Andrey Kolmogorov | Konrad Jacobs (Archives of the Mathematisches Forschungsinstitut Oberwolfach) | CC BY-SA 2.0 de | https://commons.wikimedia.org/wiki/File:Andrej_Nikolajewitsch_Kolmogorov.jpg |
 | bernoulli.jpg | Jakob Bernoulli | Niklaus Bernoulli, 1687 | public domain | https://commons.wikimedia.org/wiki/File:Jakob_Bernoulli.jpg |
 | pascal.jpg | Blaise Pascal | unknown, after François II Quesnel | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG |
