@@ -88,7 +88,7 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 
 - **Content.** Board + Lean. Statement: `(x : Bool) : (!(!x)) = x`. Proves `Bool.not_not`. New tactics: `cases`, `rw`.
 - **Depends on.** Bool 1 (`rfl`); Bool 2 (`Bool.not_false`, `Bool.not_true`).
-- **Needed by.** `Bool.not_not`: Discrete 14, Discrete 15, Bernoulli 8; `cases`: 33 levels: 12 in Bool, 11 in Discrete, 5 in Several Trials, 1 in Multi-Stage, 2 in Counting, 2 in Sequences; `rw`: 107 levels: 7 in Bool, 10 in ℝ≥0∞, 18 in Discrete, 6 in [0, 1], 6 in Bernoulli, 12 in Several Trials, 9 in Multi-Stage, 4 in Counting, 15 in Binomial, 13 in Hypergeometric, 7 in Sequences.
+- **Needed by.** `Bool.not_not`: Discrete 14, Discrete 15, Bernoulli 8; `cases`: 34 levels: 12 in Bool, 11 in Discrete, 5 in Several Trials, 1 in Multi-Stage, 2 in Counting, 1 in Binomial, 2 in Sequences; `rw`: 107 levels: 7 in Bool, 10 in ℝ≥0∞, 18 in Discrete, 6 in [0, 1], 6 in Bernoulli, 12 in Several Trials, 9 in Multi-Stage, 4 in Counting, 15 in Binomial, 13 in Hypergeometric, 7 in Sequences.
 - **Why.** The first equality of circuits proved row by row (`cases`): exactly the goal of the world. It brings `cases` and `rw`, used all through the game.
 
 ### Bool 4. Always true, without always true
@@ -109,7 +109,7 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 
 - **Content.** Board + Lean. Statement: `(x : Bool) : (x && x) = x`. Proves `Bool.and_self`. New tactic: `<;>`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`cases`).
-- **Needed by.** `Bool.and_self`: nothing (in the game's simp set); `<;>`: 26 levels: 8 in Bool, 6 in Discrete, 5 in Several Trials, 2 in Multi-Stage, 2 in Counting, 1 in Hypergeometric, 2 in Sequences.
+- **Needed by.** `Bool.and_self`: nothing (in the game's simp set); `<;>`: 27 levels: 8 in Bool, 6 in Discrete, 5 in Several Trials, 2 in Multi-Stage, 2 in Counting, 1 in Binomial, 1 in Hypergeometric, 2 in Sequences.
 - **Why.** Brings `<;>`, used in 26 later levels. The lemma `Bool.and_self` is never named later (only in the simp set).
 
 ### Bool 7. Never both
@@ -338,7 +338,7 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 
 - **Content.** Lean only. Statement: `(b : Bool) : dirac b {true} = (bif b then ⟦1⟧ else ⟦0⟧) ∧ dirac b {false} = (bif b then ⟦0⟧ else ⟦1⟧)`. 4 gaps. Proves `dirac_true`, `dirac_false`. New rule (given): `dirac_apply`.
 - **Depends on.** Bool 1 (`rfl`); Bool 2 (`constructor`); Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Bool 11 (`beq_true`, `beq_false`).
-- **Needed by.** `dirac_true`: 14 levels: 3 in Discrete, 2 in Bernoulli, 6 in Several Trials, 2 in Multi-Stage, 1 in Counting; `dirac_false`: Discrete 10, Discrete 15, Discrete 18, Several Trials 9; `dirac_apply`: Several Trials 4, Counting 4, Counting 5, Binomial 9.
+- **Needed by.** `dirac_true`: 15 levels: 3 in Discrete, 2 in Bernoulli, 6 in Several Trials, 2 in Multi-Stage, 1 in Counting, 1 in Binomial; `dirac_false`: Discrete 10, Discrete 15, Discrete 18, Several Trials 9, Binomial 9; `dirac_apply`: Several Trials 4, Counting 4, Counting 5, Binomial 9.
 - **Why.** The sure distribution `dirac b`. `dirac_true` is used in 13 later levels.
 
 ### Discrete 10. Surely a distribution
@@ -869,8 +869,8 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 
 ### Binomial 9. At its point
 
-- **Content.** Lean only. Statement: `{α : Type} [DecidableEq α] (a : α) : dirac a {a} = 1`. Proves `dirac_self`.
-- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Bool 5 (`Bool.cond_true`); Bool 11 (`beq_self_eq_true`); Discrete 9 (`dirac_apply`); Discrete 15 (`simp`).
+- **Content.** Lean only. Statement: `(b : Bool) : dirac b {b} = 1`. Proves `dirac_self`.
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_true`); Bool 6 (`<;>`); Bool 11 (`beq_self_eq_true`); Discrete 9 (`dirac_apply`, `dirac_true`, `dirac_false`); Discrete 15 (`simp`).
 - **Needed by.** `dirac_self`: Binomial 10, Binomial 14, Binomial 16, Hypergeometric 15.
 - **Why.** Used in Binomial 10, 14, 16.
 

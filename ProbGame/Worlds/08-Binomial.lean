@@ -323,23 +323,23 @@ simp [bind_bind, add_assoc]
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [DecidableEq α] (a : α) : dirac a {a} = 1") (lemma := "dirac_self") (group := "chance.count") (uses := "dirac_apply, beq_self_eq_true, Bool.cond_true, Bool.cond_false, rfl, rw, simp")
+::::leanonly (proof := "(b : Bool) : dirac b {b} = 1") (lemma := "dirac_self") (group := "chance.count") (uses := "dirac_apply, beq_self_eq_true, Bool.cond_true, Bool.cond_false, dirac_true, dirac_false, <;>, cases, rfl, rw, simp")
 :::en
-*At its point.* A point mass has mass one at its point, now on any type.
+*At its point.* A point mass has mass one at its point.
 :::
 
 :::de
-*An ihrem Punkt.* Eine Punktmasse hat an ihrem Punkt die Masse eins, jetzt auf jedem Typ.
+*An ihrem Punkt.* Eine Punktmasse hat an ihrem Punkt die Masse eins.
 :::
 
 :::proofen
-`dirac_apply : (dirac a) {b} = bif a == b then 1 else 0`, from *Discrete*. What you prove is unlocked as
-`dirac_self`, with the mark *simp*.
+On `Bool`. The same proof works on every type, so what you prove is unlocked as `dirac_self` for
+every type (also for numbers), with the mark *simp*.
 :::
 
 :::proofde
-`dirac_apply : (dirac a) {b} = bif a == b then 1 else 0`, aus *Discrete*. Was du beweist, wird als
-`dirac_self` freigeschaltet, mit der Marke *simp*.
+Auf `Bool`. Derselbe Beweis geht auf jedem Typ, darum wird, was du beweist, als `dirac_self` für
+jeden Typ freigeschaltet (auch für Zahlen), mit der Marke *simp*.
 :::
 :::solution
 ```
@@ -361,6 +361,20 @@ simp [dirac_apply]
 ```
 rw [dirac_apply, beq_self_eq_true]
 rfl
+```
+:::
+:::solution
+```
+cases b
+rw [dirac_false]
+rfl
+rw [dirac_true]
+rfl
+```
+:::
+:::solution
+```
+cases b <;> simp
 ```
 :::
 ::::
