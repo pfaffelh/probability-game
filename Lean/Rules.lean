@@ -833,6 +833,30 @@ theorem second_ball (w b : ℕ) :
   field_simp
   ring
 
+/-- Given (Hypergeometric): a mass plus a product of masses, as the mass of the same in `ℝ`. -/
+theorem mass_add_mul_real (p q r : I) :
+    (↑p : ENNReal) + ↑q * ↑r = ENNReal.ofReal ((p : ℝ) + q * r) := by
+  rw [mass_mul_real, mass_eq_ofReal p, ← ENNReal.ofReal_add p.2.1 (mul_nonneg q.2.1 r.2.1)]
+
+/-- Hypergeometric: a mixture computed in `ℝ` is one of the masses. -/
+theorem mix_of_real (p q r : I) (h : (p : ℝ) + (1 - p) * q = r) :
+    (↑p : ENNReal) + ↑(σ p) * ↑q = ↑r := by
+  rw [mass_add_mul_real, symm_real, h]
+  rfl
+
+/-- Hypergeometric, the boss: one white ball among `m + n + 1`; it is among the first `n + 1` draws
+with chance `(n + 1) / (m + n + 1)`, so its place is uniform. -/
+theorem white_ball_place (m n : ℕ) : hyper 1 (m + n) (n + 1) {1} = ↑(frac (n + 1) m) := by
+  induction' n with n ih
+  · rw [add_zero, zero_add, hyper_one_one]
+  · rw [← add_assoc, hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, tsub_self,
+      hyper_black, dirac_self, Nat.add_sub_cancel, ih, mul_one]
+    apply mix_of_real
+    rw [frac_real, frac_real, frac_real]
+    push_cast
+    field_simp
+    ring
+
 /-! The hypergeometric probabilities: what `hyper`, drawn ball by ball, gives (not a level yet). -/
 
 /-- Hypergeometric: never more white balls than draws. -/

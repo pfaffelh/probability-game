@@ -42,7 +42,7 @@ Every level of the game, world by world in game order: 133 levels in 10 worlds. 
 - Several Trials: 1 (*Two trials*), 5 (*At least one true*), 6 (*Quiz: what the game's `simp` proves*), 14 (*One `Ber p` too many*), 16 (*Boss: exactly one `true`*)
 - Multi-Stage: 1 (*A gate of your own*), 2 (*Two steps: `bind`*), 3 (*Only after true*), 4 (*One more try*), 5 (*A `Ber` that remembers*), 6 (*A chain: flip, and flip back*), 7 (*One step forward*), 8 (*A distribution that stays*), 10 (*A chain that forgets*), 11 (*Boss: three tries*)
 - Counting: 2 (*Surely zero*), 5 (*The number of `true`*), 6 (*Quiz: which blocks are `binom`*), 7 (*Three times `Ber p`*), 9 (*The majority of three*)
-- Hypergeometric: 4 (*One of each*), 10 (*Put back*), 11 (*Put back: two colours*), 13 (*Boss: the second ball*)
+- Hypergeometric: 4 (*One of each*), 10 (*Put back*), 11 (*Put back: two colours*), 13 (*The second ball*)
 
 **C. Levels where part of what they bring is never used later (15).** The level is needed, the listed items are not.
 
@@ -956,7 +956,7 @@ Every level of the game, world by world in game order: 133 levels in 10 worlds. 
 - **Needed by.** Nothing: `binom_formula` is never used later.
 - **Why.** The boss and the end of the game: the binomial formula. Nothing builds on it.
 
-## 10. Hypergeometric (13 levels)
+## 10. Hypergeometric (15 levels)
 
 *File `ProbGame/Worlds/09-Hypergeometric.lean`. Side world after Multi-Stage Experiments and Binomial. End of a side way.*
 
@@ -1046,9 +1046,23 @@ Every level of the game, world by world in game order: 133 levels in 10 worlds. 
 - **Needed by.** `balance_of_real`: Hypergeometric 13; `mass_mul_real`: nothing; `symm_real`: nothing.
 - **Why.** From a balance in `ℝ` to masses. Needed by the boss.
 
-### Hypergeometric 13. Boss: the second ball
+### Hypergeometric 13. The second ball
 
 - **Content.** Lean only. First ball from an urn with `w + 1` white and `b + 1` black balls, the second from what is left: the second ball is `Ber (frac (w + 1) (b + 1))`, like the first. 1 gap.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); [0, 1] 1 (`push_cast`); Several Trials 8 (`ring`); Multi-Stage 9 (`Ber_stays`); Binomial 17 (`Nat.cast_add`, `Nat.cast_one`); Hypergeometric 9 (`frac_real`, `field_simp`); Hypergeometric 12 (`balance_of_real`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
-- **Why.** The boss of the world. It uses `Ber_stays` (Multi-Stage 9) and the fractions of Hypergeometric 9 and 12, not `hyper`.
+- **Why.** The boss until 2026-12-06. It uses `Ber_stays` (Multi-Stage 9) and the fractions of Hypergeometric 9 and 12, not `hyper`.
+
+### Hypergeometric 14. A mixture of masses
+
+- **Content.** Lean only. Statement: `(p q r : I) (h : (p : ℝ) + (1 - p) * q = r) : ↑p + ↑(σ p) * ↑q = (↑r : ℝ≥0∞)`. Proves `mix_of_real`. New rule (given): `mass_add_mul_real`.
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Hypergeometric 12 (`symm_real`).
+- **Needed by.** `mix_of_real`: Hypergeometric 15; `mass_add_mul_real`: nothing.
+- **Why.** As Hypergeometric 12, but for a sum: a first stage that decides surely or passes on. Needed by the boss.
+
+### Hypergeometric 15. Boss: when the white ball comes
+
+- **Content.** Lean only. One white and `m + n` black balls: the white ball is among the first `n + 1` draws with chance `frac (n + 1) m`, so its place is uniform. 1 gap.
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); [0, 1] 1 (`push_cast`); Several Trials 8 (`ring`); Binomial (`induction'`, `shift_succ`, `dirac_self`, `Ber_bind_apply`); Hypergeometric 2 (`hyper_succ`), 3 (`hyper_one_one`), 6 (`hyper_black`), 7 (`Nat.add_sub_cancel`), 9 (`frac_real`, `field_simp`), 14 (`mix_of_real`); `tsub_self` from ℝ≥0∞.
+- **Needed by.** Nothing.
+- **Why.** The boss of the world: an induction on `hyper` itself, with an answer one sees at once (the uniform distribution, as the case of one white ball).

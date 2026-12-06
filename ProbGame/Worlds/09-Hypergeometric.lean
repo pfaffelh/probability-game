@@ -35,11 +35,11 @@ def hyper : ℕ → ℕ → ℕ → Measure ℕ
 ::::
 
 :::en
-An urn with white and black balls; balls are drawn one after the other, without putting them back. The hypergeometric distribution, the number of white balls drawn, as a `do_rand` block that draws ball by ball: each draw is a stage (as in *Multi-Stage Experiments*), its chance depending on what was drawn before. At the end, a balance (as in *A balance that stays*): the second ball. In Lean only.
+An urn with white and black balls; balls are drawn one after the other, without putting them back. The hypergeometric distribution, the number of white balls drawn, as a `do_rand` block that draws ball by ball: each draw is a stage (as in *Multi-Stage Experiments*), its chance depending on what was drawn before. Then a balance (as in *A balance that stays*): the second ball. At the end, one white ball: when it comes. In Lean only.
 :::
 
 :::de
-Eine Urne mit weißen und schwarzen Kugeln; Kugeln werden eine nach der anderen gezogen, ohne sie zurückzulegen. Die hypergeometrische Verteilung, die Anzahl der gezogenen weißen Kugeln, als `do_rand`-Block, der Kugel für Kugel zieht: Jeder Zug ist eine Stufe (wie in *Mehrstufige Experimente*), ihre Chance hängt davon ab, was vorher gezogen wurde. Am Ende ein Gleichgewicht (wie in *Ein Gleichgewicht, das bleibt*): die zweite Kugel. Nur in Lean.
+Eine Urne mit weißen und schwarzen Kugeln; Kugeln werden eine nach der anderen gezogen, ohne sie zurückzulegen. Die hypergeometrische Verteilung, die Anzahl der gezogenen weißen Kugeln, als `do_rand`-Block, der Kugel für Kugel zieht: Jeder Zug ist eine Stufe (wie in *Mehrstufige Experimente*), ihre Chance hängt davon ab, was vorher gezogen wurde. Dann ein Gleichgewicht (wie in *Ein Gleichgewicht, das bleibt*): die zweite Kugel. Am Ende eine weiße Kugel: wann sie kommt. Nur in Lean.
 :::
 
 ::::leanonly (proof := "(w b : ℕ) : hyper w b 0 = dirac 0") (lemma := "hyper_zero") (group := "chance.count") (uses := "rfl")
@@ -571,11 +571,11 @@ rw [h]
 
 ::::leanonly (proof := "(w b : ℕ) : (do_rand let X ← Ber (frac (w + 1) (b + 1)); bif X then Ber (frac w (b + 1)) else Ber (frac (w + 1) b)) = Ber (⟦frac (w + 1) (b + 1) ‖ frac w (b + 1), frac (w + 1) b, frac (w + 1) (b + 1), frac w b⟧)") (group := "chance.count") (uses := "Ber_stays, balance_of_real, frac_real, Nat.cast_add, Nat.cast_one, apply, field_simp, push_cast, ring, rw, simp, simp_rw")
 :::en
-*Boss: the second ball.* An urn with $`w + 1` white and $`b + 1` black balls. The first ball is drawn and put aside, unseen. The second ball: white with which chance?
+*The second ball.* An urn with $`w + 1` white and $`b + 1` black balls. The first ball is drawn and put aside, unseen. The second ball: white with which chance?
 :::
 
 :::de
-*Endgegner: die zweite Kugel.* Eine Urne mit $`w + 1` weißen und $`b + 1` schwarzen Kugeln. Die erste Kugel wird gezogen und beiseitegelegt, ungesehen. Die zweite Kugel: mit welcher Chance weiß?
+*Die zweite Kugel.* Eine Urne mit $`w + 1` weißen und $`b + 1` schwarzen Kugeln. Die erste Kugel wird gezogen und beiseitegelegt, ungesehen. Die zweite Kugel: mit welcher Chance weiß?
 :::
 :::solution
 ```
@@ -612,6 +612,87 @@ ring
 apply Ber_stays
 apply balance_of_real
 rw [frac_real, frac_real, frac_real, Nat.cast_add, Nat.cast_add, Nat.cast_one]
+field_simp
+ring
+```
+:::
+::::
+
+::::leanonly (proof := "(p q r : I) (h : (p : ℝ) + (1 - p) * q = r) : ↑p + ↑(σ p) * ↑q = (↑r : ℝ≥0∞)") (group := "chance.count") (lemma := "mix_of_real") (new := "mass_add_mul_real") (uses := "mass_add_mul_real, symm_real, rfl, rw")
+:::en
+*A mixture of masses.* First a coin with chance $`p`; on `true` the event comes surely, on `false` with chance $`q`. Its chance $`p + (1 - p) q` is computed in `ℝ`, so the next level states it there.
+
+*Given.* `mass_add_mul_real : ↑p + ↑q * ↑r = ENNReal.ofReal (↑p + ↑q * ↑r)`, as `mass_mul_real`.
+:::
+
+:::de
+*Eine Mischung von Massen.* Erst eine Münze mit Chance $`p`; bei `true` tritt das Ereignis sicher ein, bei `false` mit Chance $`q`. Seine Chance $`p + (1 - p) q` rechnet man in `ℝ`, deshalb steht sie im nächsten Level dort.
+
+*Gegeben.* `mass_add_mul_real : ↑p + ↑q * ↑r = ENNReal.ofReal (↑p + ↑q * ↑r)`, wie `mass_mul_real`.
+:::
+
+:::proofen
+To `ℝ`, `σ` as `1 - …`, then `h`. What is left, `ENNReal.ofReal ↑r = ↑r`, holds by definition. Your result becomes the lemma `mix_of_real`.
+:::
+
+:::proofde
+Nach `ℝ`, `σ` als `1 - …`, dann `h`. Was bleibt, `ENNReal.ofReal ↑r = ↑r`, gilt nach Definition. Dein Ergebnis wird das Lemma `mix_of_real`.
+:::
+:::solution
+```
+rw [mass_add_mul_real, symm_real, h]
+rfl
+```
+:::
+:::solution
+```
+rw [mass_add_mul_real]
+rw [symm_real]
+rw [h]
+rfl
+```
+:::
+::::
+
+::::leanonly (proof := "(m n : ℕ) : hyper 1 (m + n) (n + 1) {1} = ↑(⟦frac (n + 1) m ‖ frac 1 (m + n), frac 1 m, frac (n + 1) m, frac (n + 1) (m + n)⟧)") (group := "chance.count") (uses := "add_zero, zero_add, hyper_one_one, add_assoc, hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, tsub_self, hyper_black, dirac_self, Nat.add_sub_cancel, mul_one, mix_of_real, frac_real, Nat.cast_add, Nat.cast_one, apply, field_simp, induction', push_cast, ring, rw, simp")
+:::en
+*Boss: when the white ball comes.* An urn with one white and $`m + n` black balls, drawn one after the other. The white ball is among the first $`n + 1` draws: with which chance?
+:::
+
+:::de
+*Endgegner: wann die weiße Kugel kommt.* Eine Urne mit einer weißen und $`m + n` schwarzen Kugeln, eine nach der anderen gezogen. Die weiße Kugel ist unter den ersten $`n + 1` Zügen: mit welcher Chance?
+:::
+
+:::proofen
+$`(n + 1)` of $`m + n + 1` draws: the place of the white ball is uniform. Induction on $`n`; in the step the first ball is white (then only black ones are left) or black (then the hypothesis), and `mix_of_real` puts both together.
+:::
+
+:::proofde
+$`(n + 1)` von $`m + n + 1` Zügen: Der Platz der weißen Kugel ist gleichverteilt. Induktion über $`n`; im Schritt ist die erste Kugel weiß (dann sind nur noch schwarze übrig) oder schwarz (dann die Annahme), und `mix_of_real` setzt beides zusammen.
+:::
+:::solution
+```
+induction' n with n ih
+rw [add_zero, zero_add, hyper_one_one]
+rw [← add_assoc, hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, tsub_self, hyper_black, dirac_self, Nat.add_sub_cancel, ih, mul_one]
+apply mix_of_real
+rw [frac_real, frac_real, frac_real]
+push_cast
+field_simp
+ring
+```
+:::
+:::solution
+```
+induction' n with n ih
+simp
+rw [hyper_one_one]
+rw [← add_assoc, hyper_succ]
+simp
+rw [hyper_black, dirac_self, Nat.add_sub_cancel, ih, mul_one]
+apply mix_of_real
+simp_rw [frac_real]
+push_cast
 field_simp
 ring
 ```
