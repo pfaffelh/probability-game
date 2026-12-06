@@ -41,7 +41,7 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 - Bernoulli: 7 (*Surely `false`, but there is no “always `false`”*), 8 (*Flipped twice*)
 - Several Trials: 1 (*Two trials*), 5 (*At least one true*), 6 (*Quiz: what the game's `simp` proves*), 14 (*One `Ber p` too many*), 16 (*Boss: exactly one `true`*)
 - Multi-Stage: 1 (*A gate of your own*), 2 (*Two steps: `bind`*), 3 (*Only after true*), 4 (*One more try*), 5 (*A `Ber` that remembers*), 6 (*A chain: flip, and flip back*), 7 (*One step forward*), 8 (*A distribution that stays*), 10 (*A chain that forgets*), 11 (*Boss: three tries*)
-- Counting: 2 (*Surely zero*), 4 (*Two coins, counted*), 5 (*Three coins*), 7 (*The majority of three*), 8 (*Boss: the majority, weighed*)
+- Counting: 1 (*From sides to numbers*), 2 (*Surely zero*), 5 (*Three coins*), 7 (*At least two*), 8 (*Boss: the majority, weighed*)
 - Binomial: 3 (*The number of `true`*), 4 (*Quiz: which blocks are `binom`*), 5 (*Three times `Ber p`*), 6 (*The majority of three*)
 - Hypergeometric: 4 (*One of each*), 10 (*Put back*), 11 (*Put back: two colours*), 13 (*The second ball*), 15 (*Boss: when the white ball comes*)
 
@@ -744,15 +744,15 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 
 ### Counting 1. From sides to numbers
 
-- **Content.** Board + Lean. Statement: `(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)`. New rules (given): `Bool.toNat_true`, `Bool.toNat_false`.
+- **Content.** Board + Lean. Statement: `(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`cases`); Bool 6 (`<;>`); Bool 8 (`decide`); Bool 13 (`revert`); Discrete 8 (`ext`); Several Trials 15 (`congr`).
-- **Needed by.** `Bool.toNat_true`: Counting 4, Binomial 13, Binomial 14, Sequences 3, Sequences 5; `Bool.toNat_false`: Counting 2, Counting 4, Binomial 13, Binomial 14, Sequences 3, Sequences 5.
+- **Needed by.** Nothing (it brings no lemma and nothing new).
 - **Why.** From `Bool` to numbers. `Bool.toNat_true` and `Bool.toNat_false` are used throughout Counting, and in Binomial and Sequences.
 
 ### Counting 2. Surely zero
 
 - **Content.** Board + Lean. Statement: `(p : I) : ((Ber p).map (fun _ => false)).map Bool.toNat = dirac 0`.
-- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Discrete 18 (`map_dirac`); Discrete 19 (`map_const`); Discrete 20 (`map_map`); Several Trials 4 (`bind_dirac_eq_map`); Several Trials 13 (`Ber_unused`); Counting 1 (`Bool.toNat_false`).
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Discrete 18 (`map_dirac`); Discrete 19 (`map_const`); Discrete 20 (`map_map`); Several Trials 4 (`bind_dirac_eq_map`); Several Trials 13 (`Ber_unused`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
 - **Why.** A number that is surely 0, on the board. Practice; nothing builds on it.
 
@@ -765,9 +765,9 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 
 ### Counting 4. Two coins, counted
 
-- **Content.** Board + Lean. Statement: `(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) {1} = ↑p * ↑(σ q) + ↑(σ p) * ↑q`.
-- **Depends on.** Bool 3 (`rw`); Discrete 9 (`dirac_apply`); Discrete 15 (`simp`); Counting 1 (`Bool.toNat_true`, `Bool.toNat_false`); Counting 3 (`Ber_bind_apply`).
-- **Needed by.** Nothing (it brings no lemma and nothing new).
+- **Content.** Board + Lean. Statement: `(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) {1} = ↑p * ↑(σ q) + ↑(σ p) * ↑q`. New rules (given): `Bool.toNat_true`, `Bool.toNat_false`.
+- **Depends on.** Bool 3 (`rw`); Discrete 9 (`dirac_apply`); Discrete 15 (`simp`); Counting 3 (`Ber_bind_apply`).
+- **Needed by.** `Bool.toNat_true`: Binomial 13, Binomial 14, Sequences 3, Sequences 5; `Bool.toNat_false`: Binomial 13, Binomial 14, Sequences 3, Sequences 5.
 - **Why.** Two coins of their own, counted: the mass of exactly one `true`. `simp` computes with numbers here. Nothing builds on it.
 
 ### Counting 5. Three coins
@@ -784,12 +784,12 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 - **Needed by.** `majority_count`: Counting 7, Counting 8, Binomial 6.
 - **Why.** A `Bool` fact, needed by Counting 7, 8 and Binomial 6.
 
-### Counting 7. The majority of three
+### Counting 7. At least two
 
-- **Content.** Board + Lean. Statement: `(do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac ((x && y) || (x && z) || (y && z))) = (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (decide (2 ≤ x.toNat + (y.toNat + z.toNat))))`.
+- **Content.** Board + Lean. Statement: `(do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (decide (2 ≤ x.toNat + (y.toNat + z.toNat)))) = (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (x && y || x && z || y && z))`.
 - **Depends on.** Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Counting 6 (`majority_count`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
-- **Why.** The majority of three, with `&&`/`||` and counted: `majority_count` under the draws. Nothing builds on it.
+- **Why.** The majority of three, counted on the board (`toNat`, `plus`, at least 2) and in Lean the same as with `&&`/`||`: `majority_count` under the draws. Nothing builds on it.
 
 ### Counting 8. Boss: the majority, weighed
 
@@ -891,14 +891,14 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 ### Binomial 13. No true in one trial more
 
 - **Content.** Lean only. Statement: `(p : I) (n : ℕ) : binom p (n + 1) {0} = ↑(σ p) * binom p n {0}`. Proves `binom_succ_zero`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_zero`, `zero_add`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Several Trials 3 (`bind_dirac`); Counting 1 (`Bool.toNat_true`, `Bool.toNat_false`); Counting 3 (`Ber_bind_apply`); Binomial 2 (`binom_succ`); Binomial 12 (`shift_zero`).
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_zero`, `zero_add`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Several Trials 3 (`bind_dirac`); Counting 3 (`Ber_bind_apply`); Counting 4 (`Bool.toNat_true`, `Bool.toNat_false`); Binomial 2 (`binom_succ`); Binomial 12 (`shift_zero`).
 - **Needed by.** `binom_succ_zero`: Binomial 15.
 - **Why.** A recursion of the masses. Needed by Binomial 15.
 
 ### Binomial 14. Pascal for masses
 
 - **Content.** Lean only. Statement: `(p : I) (n k : ℕ) : binom p (n + 1) {k + 1} = ↑p * binom p n {k} + ↑(σ p) * binom p n {k + 1}`. Proves `binom_succ_succ`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Several Trials 3 (`bind_dirac`); Counting 1 (`Bool.toNat_true`, `Bool.toNat_false`); Counting 3 (`Ber_bind_apply`); Binomial 2 (`binom_succ`); Binomial 12 (`shift_succ`).
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Several Trials 3 (`bind_dirac`); Counting 3 (`Ber_bind_apply`); Counting 4 (`Bool.toNat_true`, `Bool.toNat_false`); Binomial 2 (`binom_succ`); Binomial 12 (`shift_succ`).
 - **Needed by.** `binom_succ_succ`: Binomial 16, Binomial 17, Binomial 19.
 - **Why.** Pascal's rule for masses, the main step to the formula. Used in Binomial 16, 17, 19.
 
@@ -1071,7 +1071,7 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 ### Sequences 3. Counting true and false
 
 - **Content.** Lean only. Statement: `(l : List Bool) : (true :: l).count true = 1 + l.count true ∧ (true :: l).count false = l.count false`. New rules (given): `count_true_cons`, `count_false_cons`.
-- **Depends on.** Bool 2 (`Bool.not_true`, `constructor`); Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`); Discrete 15 (`simp`); Counting 1 (`Bool.toNat_true`, `Bool.toNat_false`).
+- **Depends on.** Bool 2 (`Bool.not_true`, `constructor`); Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`); Discrete 15 (`simp`); Counting 4 (`Bool.toNat_true`, `Bool.toNat_false`).
 - **Needed by.** `count_true_cons`: Sequences 5, Sequences 6, Sequences 7; `count_false_cons`: Sequences 5, Sequences 6.
 - **Why.** Counting in a list. Used in Sequences 5, 6, 7.
 
@@ -1085,7 +1085,7 @@ Every level of the game, world by world in game order: 139 levels in 11 worlds. 
 ### Sequences 5. One more in front
 
 - **Content.** Lean only. Statement: `(p : I) (y : Bool) (l : List Bool) : Ber p {y} * (↑p ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false`. Proves `mass_cons`.
-- **Depends on.** Bool 2 (`Bool.not_false`, `Bool.not_true`); Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Discrete 15 (`simp`); Bernoulli 1 (`Ber_true`); Bernoulli 2 (`Ber_false`); Several Trials 8 (`ring`); Counting 1 (`Bool.toNat_false`, `Bool.toNat_true`); Sequences 3 (`count_true_cons`, `count_false_cons`).
+- **Depends on.** Bool 2 (`Bool.not_false`, `Bool.not_true`); Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Discrete 15 (`simp`); Bernoulli 1 (`Ber_true`); Bernoulli 2 (`Ber_false`); Several Trials 8 (`ring`); Counting 4 (`Bool.toNat_false`, `Bool.toNat_true`); Sequences 3 (`count_true_cons`, `count_false_cons`).
 - **Needed by.** `mass_cons`: Sequences 6.
 - **Why.** The step of `seq_mass`. Needed only by Sequences 6.
 

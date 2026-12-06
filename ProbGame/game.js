@@ -1644,6 +1644,8 @@
     // counting: a coin becomes a number, numbers are added (wires of numbers are blue)
     toNat: { n: 1, ins: ['bool'], out: 'nat', f: ([a]) => (a ? 1 : 0), lean: ([a]) => `${arg(a)}.toNat`, sym: '#', label: 'toNat' },
     plus: { n: 2, ins: ['nat', 'nat'], out: 'nat', f: ([a, b]) => a + b, lean: ([a, b]) => `${a} + ${b}`, sym: '+', label: 'plus' },
+    // (and back from a number to a trial: is the count at least 2? the majority of three, counted)
+    atLeast2: { n: 1, ins: ['nat'], f: ([a]) => a >= 2, lean: ([a]) => `decide (2 ≤ ${a})`, sym: '≥2', label: 'at least 2' },
   }
   // the four maps Bool → Bool, for the fields of bind
   const MAPS = {
@@ -1666,7 +1668,7 @@
   const gateIn = (kind, i) => (GATES[kind].ins?.[i] === 'nat' ? 'nat' : 'bool')
   const gateOut = kind => GATES[kind].out ?? 'bool'
   Object.assign(DE, {
-    'and': 'und', 'or': 'oder', 'xor': 'xor', 'plus': 'plus',
+    'and': 'und', 'or': 'oder', 'xor': 'xor', 'plus': 'plus', 'at least 2': 'ab 2',
     'A number does not fit into an input for a trial.': 'Eine Zahl passt nicht in einen Eingang für einen Bernoulli-Versuch.', 'A trial does not fit into an input for a number (first toNat).': 'Ein Bernoulli-Versuch passt nicht in einen Eingang für eine Zahl (erst toNat).', 'Output': 'Ausgang', 'Gates': 'Bausteine',
     'An input of a gate is still open.': 'Ein Eingang eines Bausteins ist noch offen.',
     '{k} of {n} rows are right.': '{k} von {n} Zeilen stimmen.', 
@@ -4791,6 +4793,7 @@
     'circuit:or': ['Two inputs: true when at least one is true.', 'Zwei Eingänge: true, wenn mindestens einer true ist.'],
     'circuit:xor': ['Two inputs: true when exactly one is true.', 'Zwei Eingänge: true, wenn genau einer true ist.'],
     'circuit:toNat': ['From a trial to a number: false is 0, true is 1. Numbers run on blue wires.', 'Von einem Versuch zu einer Zahl: false ist 0, true ist 1. Zahlen laufen auf blauen Drähten.'],
+    'circuit:atLeast2': ['From a number back to a trial: true when the number is at least 2.', 'Von einer Zahl zurück zu einem Versuch: true, wenn die Zahl mindestens 2 ist.'],
     'circuit:alwaysT': ['One input, and whatever it is: true. All the mass goes to true; the result is sure.', 'Ein Eingang, und was auch immer er ist: true. Die ganze Masse geht nach true; das Ergebnis ist sicher.'],
     'circuit:alwaysF': ['One input, and whatever it is: false. All the mass goes to false.', 'Ein Eingang, und was auch immer er ist: false. Die ganze Masse geht nach false.'],
     'circuit:bind': ['Two fields for maps Bool → Bool. The input on top chooses the field (T or F); the input on the right goes through the map in that field.', 'Zwei Felder für Abbildungen Bool → Bool. Der Eingang oben wählt das Feld (T oder F); der Eingang rechts geht durch die Abbildung in diesem Feld.'],
@@ -5584,7 +5587,7 @@
     const parts = []
     const group = (title, cards) => { if (cards.length) parts.push(el('h2', '', title), ...cards.map(moveCard)) }
     // the gates of the circuits (all worlds of coins and circuits are played as circuits)
-    group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'xor', 'alwaysT', 'alwaysF', 'toNat', 'plus', 'bind', 'f']
+    group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'xor', 'alwaysT', 'alwaysF', 'toNat', 'plus', 'atLeast2', 'bind', 'f']
       .filter(g => GATES[g]).map(g => ['circuit:' + g, tr(GATES[g].label), gateIcon(g)]))
     {
       parts.push(el('h2', '', tr('Tactics and rules')))

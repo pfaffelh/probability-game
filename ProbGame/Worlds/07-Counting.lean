@@ -202,18 +202,16 @@ cases x <;> cases y <;> cases z <;> rfl
 :::
 ::::
 
-::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "and, or") (coins := "p q r") (target := "bool true:pq+pr+qr-2pqr false:1-pq-pr-qr+2pqr") (context := "Lean/Rules.lean") (proof := "(p q r : I) : (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac ((x && y) || (x && z) || (y && z))) = (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (decide (2 ≤ x.toNat + (y.toNat + z.toNat))))") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "majority_count, rw, simp, simp_rw")
+::::circuit (height := "720") (route := "count") (size := "big") (inputs := "x y z") (gates := "toNat, plus, atLeast2") (coins := "p q r") (target := "bool true:pq+pr+qr-2pqr false:1-pq-pr-qr+2pqr") (context := "Lean/Rules.lean") (proof := "(p q r : I) : (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (decide (2 ≤ x.toNat + (y.toNat + z.toNat)))) = (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (x && y || x && z || y && z))") (play := "a=toNat; b=toNat; c=toNat; d=plus; e=plus; g=atLeast2; x>a.0; y>b.0; z>c.0; b>d.0; c>d.1; a>e.0; d>e.1; e>g.0; g>out") (uses := "majority_count, rw, simp, simp_rw")
 :::hint (anchor := "none")
 :::
 
 :::en
-*The majority of three.* `true` when at least two of three trials give `true`. Each trial has
-to go into two functions.
+*At least two.* `true` when at least two of three trials give `true`: count them.
 :::
 
 :::de
-*Die Mehrheit von dreien.* `true`, wenn mindestens zwei von drei Versuchen `true` ergeben. Jeder
-Versuch muss in zwei Funktionen gehen.
+*Mindestens zwei.* `true`, wenn mindestens zwei von drei Versuchen `true` ergeben: Zähl sie.
 :::
 :::solution
 ```
