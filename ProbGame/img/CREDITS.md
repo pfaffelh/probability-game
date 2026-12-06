@@ -10,4 +10,5 @@ credit under the picture, linked to the file's page on Commons.
 | bernoulli.jpg | Jakob Bernoulli | Niklaus Bernoulli, 1687 | public domain | https://commons.wikimedia.org/wiki/File:Jakob_Bernoulli.jpg |
 | pascal.jpg | Blaise Pascal | unknown, after François II Quesnel | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG |
 | de-moivre.jpg | Abraham de Moivre | Joseph Highmore, 1736 | public domain | https://commons.wikimedia.org/wiki/File:Abraham_de_Moivre_by_Joseph_Highmore.jpg |
+| markov.jpg | Andrey Markov | unknown, photo 1870–1880 (from История Академии наук СССР, vol. 2, 1964, p. 475) | public domain (PD-RusEmpire; in the US published before 1931) | https://commons.wikimedia.org/wiki/File:AAMarkov.jpg |
 | pascal-signature.png | signature of Blaise Pascal | Blaise Pascal | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_signature.svg |
