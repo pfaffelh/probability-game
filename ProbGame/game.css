@@ -224,7 +224,8 @@ html.pg-playing .prev-next-buttons { display: none !important; }
 .pg-tip-full .pg-tip-top { cursor: default; }
 /* (on a large screen: exactly over the stage, flush with the level's title, the whole width of the
    stage; Next right below the text, not at the bottom of the screen) */
-.pg-tip-card.pg-tip-full.pg-tip-at-stage { padding-left: 0; padding-right: 0; }
+/* (inside the level's frame, as far in as the level's own content: the frame of a solved level is green) */
+.pg-tip-card.pg-tip-full.pg-tip-at-stage { padding-left: calc(0.8rem + 2px); padding-right: calc(0.8rem + 2px); }
 .pg-tip-at-stage > * { max-width: none; }
 .pg-tip-at-stage .pg-tip-x { margin-right: 0; }
 .pg-tip-full .pg-tip-body { flex: 0 1 auto; }
