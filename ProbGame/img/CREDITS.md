@@ -1,6 +1,6 @@
 # Picture credits
 
-The portraits in the worlds' intros, from Wikimedia Commons (300 px thumbnails). Each intro shows its
+The portraits in the worlds' intros, from Wikimedia Commons (300 px thumbnails, cut to a square around the face, so that it stands in the middle of the round frame). Each intro shows its
 credit under the picture, linked to the file's page on Commons.
 
 | File | Person | Author | Licence | Source |
