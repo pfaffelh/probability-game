@@ -61,7 +61,7 @@ decide
 :::
 ::::
 
-::::circuit (height := "540") (route := "count") (inputs := "x") (gates := "not, alwaysT, alwaysF, toNat") (coins := "p") (target := "pure 0") (context := "Lean/Rules.lean") (proof := "(p : I) : ((Ber p).map (fun _ => false)).map Bool.toNat = dirac 0") (play := "a=alwaysF; b=toNat; x>a.0; a>b.0; b>out") (uses := "map_map, bind_dirac_eq_map, Ber_unused, rfl, rw")
+::::circuit (height := "540") (route := "count") (inputs := "x") (gates := "not, alwaysT, alwaysF, toNat") (coins := "p") (target := "pure 0") (context := "Lean/Rules.lean") (proof := "(p : I) : ((Ber p).map (fun _ => false)).map Bool.toNat = dirac 0") (play := "a=alwaysF; b=toNat; x>a.0; a>b.0; b>out") (uses := "map_map, bind_dirac_eq_map, Ber_unused, map_const, map_dirac, Bool.toNat_false, Bool.toNat_true, rfl, rw")
 :::hint (anchor := "none")
 :::
 
@@ -77,6 +77,17 @@ decide
 ```
 rw [map_map, ← bind_dirac_eq_map, Ber_unused]
 rfl
+```
+:::
+:::solution
+```
+rw [map_const, map_dirac]
+rfl
+```
+:::
+:::solution
+```
+rw [map_const, map_dirac, Bool.toNat_false]
 ```
 :::
 ::::
