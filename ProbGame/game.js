@@ -1426,6 +1426,20 @@
     toString() { return this.text ?? showPoly(this) }
   }
   const SUP = n => (n === 1 ? '' : String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]))
+  // a mass in lines, one summand a line (the sign in front of the summand), and their distance
+  const massLines = s => {
+    const out = []; let d = 0, cur = ''
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i]
+      if (ch === '(') d++; else if (ch === ')') d--
+      // (a summand begins at a sign outside brackets)
+      if (d === 0 && ch === ' ' && (s[i + 1] === '+' || s[i + 1] === '−') && s[i + 2] === ' ' && cur.trim()) { out.push(cur.trim()); cur = '' }
+      cur += ch
+    }
+    if (cur.trim()) out.push(cur.trim())
+    return out
+  }
+  const MASS_LH = 14
   const showQ = q => String(q).replace('-', '−')
   // c·p^i·(1 − p)^j, when the mass is of this form (as in the binomial masses); else as a sum
   function showPolyPQ(m) {
@@ -2281,9 +2295,13 @@
         const t = this.target, keys = axis(t.space, [...t.mass.keys()])
         const longest = Math.max(...keys.map(k => String(t.mass.get(k) ?? ZERO).length), 3)
         const cols = keys.length, cw = Math.max(46, Math.min(Math.floor((this.CW - 104) / cols), longest * 8 + 14)), rh = 24
+        // (a long mass that would need a small font: in lines, one summand a line, as in Counting with
+        // three coins of their own; the rows of the target and the output grow with it)
+        const lines = Math.floor((cw - 4) / (longest * 0.62)) >= 11 ? 1 : Math.max(...keys.map(k => massLines(String(t.mass.get(k) ?? ZERO)).length))
+        const rhT = rh + (lines - 1) * MASS_LH
         // (above the masses a small histogram: the target dashed, the output filled, for the p of the picture)
-        const hist = 64, h = 12 + hist + 3 * rh + 8, w = 84 + cols * cw + 12
-        return { x: this.CW / 2, top: this.CH - 12 - h, w, h, cw, rh, keys, hist }
+        const hist = 64, h = 12 + hist + rh + 2 * rhT + 8, w = 84 + cols * cw + 12
+        return { x: this.CW / 2, top: this.CH - 12 - h, w, h, cw, rh, rhT, lines, keys, hist }
       }
       // (few rows: bigger coins)
       const n = this.names.length, cols = this.rows.length, cw = cols <= 4 ? 32 : 22, rh = cols <= 4 ? 28 : 20
@@ -2889,7 +2907,8 @@
       if (this.random) {
         const b = this.outBox(), x0 = b.x - b.w / 2, t = this.target, d = this.dist(), { cw, rh } = b
         og.append(svg('rect', { class: 'pg-cbox', x: x0, y: b.top, width: b.w, height: b.h, rx: 14 }))
-        const cx = k => x0 + 84 + cw / 2 + k * cw, y = i => b.top + 12 + b.hist + rh / 2 + i * rh + 4
+        const { rhT } = b, top1 = b.top + 12 + b.hist + rh
+        const cx = k => x0 + 84 + cw / 2 + k * cw, y = i => (i === 0 ? b.top + 12 + b.hist + rh / 2 : top1 + rhT / 2 + (i - 1) * rhT) + 4
         const text = (x, yy, s, cls, anchor = 'middle') => og.append(svg('text', { class: cls, x, y: yy, 'text-anchor': anchor }, s))
         // the histogram
         const base = b.top + 8 + b.hist, hh = b.hist - 6, bw = Math.min(26, cw - 14)
@@ -2905,10 +2924,14 @@
         text(x0 + 10, y(2), tr('Output'), 'pg-tlabel', 'start')
         og.append(svg('line', { class: 'pg-gsep', x1: x0 + 8, y1: b.top + 12 + b.hist + rh + 2, x2: x0 + b.w - 8, y2: b.top + 12 + b.hist + rh + 2 }))
         // (long masses in narrow columns: a smaller font)
-        const longest = Math.max(...b.keys.map(k => String(t.mass.get(k) ?? ZERO).length))
+        const piece = s => (b.lines > 1 ? massLines(s) : [s])
+        const longest = Math.max(...b.keys.flatMap(k => piece(String(t.mass.get(k) ?? ZERO)).map(x => x.length)))
         const fs = Math.max(7, Math.min(12, Math.floor((cw - 4) / (longest * 0.62))))
-        const text0 = text
-        const textM = (x, yy, s, cls) => { text0(x, yy, s, cls); og.lastChild.style.fontSize = fs + 'px' }
+        const textM = (x, yy, s, cls) => {
+          const ls = piece(s), te = svg('text', { class: cls, x, y: yy - (ls.length - 1) * MASS_LH / 2, 'text-anchor': 'middle' })
+          ls.forEach((l, i) => te.append(svg('tspan', { x, dy: i ? MASS_LH : 0 }, l)))
+          te.style.fontSize = fs + 'px'; og.append(te)
+        }
         b.keys.forEach((k, j) => {
           const tm = t.mass.get(k) ?? ZERO
           text(cx(j), y(0), String(k), 'pg-tmass')
