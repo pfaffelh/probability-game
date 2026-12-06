@@ -1266,6 +1266,31 @@
       localStorage.setItem('pg:moved:2026-12-06a', '1')
     }
   } catch {}
+  // (since 2026-12-06: the majority of three, its mass without binom, is in Several Trials before the
+  // boss; Binomial 6, the majority with binom, is gone. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-06b')) {
+      const re = /^pg:(\/(?:[^/]+\/)*?)(Several-Trials|Binomial)\/:(\d+)((?::.*)?)$/
+      const to = (w, i) => (w === 'Several-Trials' ? (i >= 15 ? i + 1 : i) : i === 5 ? null : i > 5 ? i - 1 : i)
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(m[2], +m[3])
+        if (t === +m[3]) continue
+        if (t !== null) moved.push([`pg:${m[1]}${m[2]}/:${t}${m[4]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Several-Trials|Binomial)\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = to(m[1], +m[2] - 1) ?? 5
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-06b', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -5399,7 +5424,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels34:${path}`
+  const levelsKey = path => `pg:levels35:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

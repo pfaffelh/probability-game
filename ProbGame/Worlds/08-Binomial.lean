@@ -170,36 +170,6 @@ simp [bind_bind, add_assoc]
 :::
 ::::
 
-::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "and, or") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) = (binom p 3).map (fun n => decide (2 ≤ n))") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "binom_succ, binom_zero, map_bind, bind_bind, dirac_bind, map_dirac, add_zero, majority_count, bind_map, bind_dirac, zero_add, rw, simp_rw")
-:::en
-*The majority of three.* `true` when at least two of three trials give `true`. Each trial has
-to go into two functions.
-:::
-
-:::de
-*Die Mehrheit von dreien.* `true`, wenn mindestens zwei von drei Versuchen `true` ergeben. Jeder
-Versuch muss in zwei Funktionen gehen.
-:::
-:::proofen
-The majority is a move on the number of `true`: at least two of three. The move at the end goes into
-the `do_rand` block, with `map_bind` from *Several Trials* and `map_dirac` from *Discrete*. Then both sides draw the same
-three trials and differ only in what they compute: `majority_count` from *Counting*.
-:::
-
-:::proofde
-Die Mehrheit ist ein Zug auf der Anzahl der `true`: mindestens zwei von dreien. Der Zug am Ende
-wandert in den `do_rand`-Block, mit `map_bind` aus *Mehrere Versuche* und `map_dirac` aus *Discrete*. Dann ziehen beide
-Seiten dieselben drei Versuche und unterscheiden sich nur darin, was sie rechnen: `majority_count` aus
-*Zählen*.
-:::
-:::solution
-```
-rw [binom_succ, binom_succ, binom_succ, binom_zero]
-simp_rw [map_bind, bind_bind, dirac_bind, map_dirac, add_zero, majority_count]
-```
-:::
-::::
-
 ::::leanonly (proof := "(n : ℕ) : binom 0 n = dirac 0") (lemma := "binom_never") (new := "induction', Ber_zero") (group := "chance.count") (uses := "binom_zero, binom_succ, Ber_zero, dirac_bind, Ber_one, bind_dirac, induction', rfl, rw, simp")
 :::en
 *`Ber 0` never shows `true`.*

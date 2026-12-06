@@ -119,7 +119,7 @@ what moves do with it: a flipped one is `Ber (σ p)`.
 `Ber_one` (with `push_cast`). Moves: `Ber_not` on the board, surely `false` on the board, flipped
 twice (`map_map`).
 
-## 5b. Several Trials (16 levels, since 2026-12-05)
+## 5b. Several Trials (17 levels, since 2026-12-05)
 
 **Goal.** Independent trials one after the other: a `do_rand` block, its masses, and the laws of
 `do_rand` that *Counting*, *Binomial* and *Sequences* need. (The dependent case is the side world
@@ -157,7 +157,7 @@ coins `Ber p`, `Ber q`: the mass of exactly one `true`; three coins: the mass of
 majority, counted (`majority_count`); the majority of three under the draws (`simp_rw
 [majority_count]`). Boss: the mass of the majority of three coins of their own.
 
-## 8. Binomial (19 levels; the definition of `binom` opens it, since 2026-12-06)
+## 8. Binomial (18 levels; the definition of `binom` opens it, since 2026-12-06)
 
 **Goal.** `binom p n`, the number of `true` among `n` trials, built one trial at a time; counts add
 (`binom_add`); its masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)` (`binom_formula`), from
@@ -166,8 +166,7 @@ majority, counted (`majority_count`); the majority of three under the draws (`si
 **Tactics.** `induction'` (also `generalizing`), long `rw` chains, `ring`, `constructor`, `push_cast`.
 
 **Path.** `binom_zero`, `binom_succ` (the definition, given in the world text). Two and three trials
-are `binom p 2`, `binom p 3`; a quiz on which blocks are `binom`; the majority of three as a move of
-`binom p 3`. A first induction: a coin that never shows `true` (`binom_never`). The trial at the other
+are `binom p 2`, `binom p 3`; a quiz on which blocks are `binom`. A first induction: a coin that never shows `true` (`binom_never`). The trial at the other
 end (`binom_succ'`); counts add (`binom_add`, the boss of Counting until 2026-12-06). Then
 `dirac_self`, no trial, shift, the two recursions of the masses, the edges (all false, with
 `pow_zero`, `pow_succ`; never more true than trials; all true), Pascal's triangle. Boss: the formula,

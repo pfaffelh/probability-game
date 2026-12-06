@@ -734,6 +734,34 @@ rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool, Bool.true_and, B
 :::
 :::::
 
+::::circuit (height := "660") (size := "big") (inputs := "x y z") (gates := "and, or, not") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) {true} = (↑p ^ 2 + 2 * ↑p ^ 2 * ↑(σ p) : ℝ≥0∞)") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "bind_true, dirac_true, Ber_true, Ber_false, add_symm_eq_one, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, ring, rw, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*The majority of three.* `true` when at least two of three trials give `true`. Each trial has
+to go into two functions.
+:::
+
+:::de
+*Die Mehrheit von dreien.* `true`, wenn mindestens zwei von drei Versuchen `true` ergeben. Jeder
+Versuch muss in zwei Funktionen gehen.
+:::
+:::solution
+```
+simp [bind_true]
+ring
+```
+:::
+:::solution
+```
+simp_rw [bind_true]
+simp
+ring
+```
+:::
+::::
+
 ::::circuit (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p(1-p) false:p^2+(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac ((x || y) && !(x && y))) {true} = (2 * ↑p * ↑(σ p) : ℝ≥0∞)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "bind_true, Bool.true_or, Bool.false_or, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, Ber_true, Ber_false, one_mul, ring, rw, simp, simp_rw")
 :::hint (anchor := "none")
 :::
