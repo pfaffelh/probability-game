@@ -552,7 +552,7 @@ simp_rw [← bind_dirac_eq_map, bind_bind]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_rand let _ ← Ber p; Q) = ⟦Q ‖ Q, Ber p, dirac true⟧") (lemma := "Ber_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, Ber_total, one_mul, mass_total, mul_one, ext, rw, simp")
+:::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_rand let _ ← Ber p; Q) = ⟦Q ‖ Q, Ber p, dirac true⟧") (lemma := "Ber_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, Ber_total, one_mul, mass_total, mul_one, Ber_true, Ber_false, add_symm_eq_one, mul_comm, mul_add, ext, rw, simp")
 ::::hint (anchor := "none")
 ::::
 
@@ -600,9 +600,21 @@ ext b
 rw [bind_apply, Fintype.sum_bool, ← add_mul, mass_total, one_mul]
 ```
 :::
+:::solution
+```
+ext b
+rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, ← add_mul, add_symm_eq_one, one_mul]
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, mul_comm, mul_comm (↑(σ p) : ℝ≥0∞), ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
 :::::
 
-:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bernoulli p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let _ ← Ber p; Ber p) = Ber p") (play := "y>out") (uses := "Ber_unused, bool_ext, bind_true, add_mul, apply, exact, rw, simp, simp_rw")
+:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bernoulli p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let _ ← Ber p; Ber p) = Ber p") (play := "y>out") (uses := "Ber_unused, bool_ext, bind_true, add_mul, Ber_true, Ber_false, Ber_total, mass_total, add_symm_eq_one, one_mul, mul_comm, mul_add, mul_one, apply, exact, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -643,9 +655,33 @@ simp [← add_mul]
 exact Ber_unused p (Ber p)
 ```
 :::
+:::solution
+```
+apply bool_ext
+rw [bind_true, Ber_true, Ber_false, ← add_mul, add_symm_eq_one, one_mul]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, Ber_true, Ber_false, mul_comm (↑(σ p) : ℝ≥0∞), ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, ← add_mul, Ber_total, one_mul]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, ← add_mul, mass_total, one_mul]
+```
+:::
 :::::
 
-:::::leanonly (proof := "(p : I) : (do_rand let x ← Ber p; dirac (x && x)) = (do_rand let x ← Ber p; dirac ⟦x || x ‖ x || x, !x, x && !x⟧)") (new := "congr") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, <;>, cases, congr, ext, rfl, rw, simp")
+:::::leanonly (proof := "(p : I) : (do_rand let x ← Ber p; dirac (x && x)) = (do_rand let x ← Ber p; dirac ⟦x || x ‖ x || x, !x, x && !x⟧)") (new := "congr") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, bool_ext, bind_true, bind_apply, Fintype.sum_bool, <;>, apply, cases, congr, ext, rfl, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 Which result is the same as `x && x`, for every `x`?
@@ -685,6 +721,18 @@ ext x
 cases x
 rw [Bool.false_and, Bool.false_or]
 rw [Bool.true_and, Bool.true_or]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, bind_true, Bool.true_and, Bool.true_or, Bool.false_and, Bool.false_or]
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool, Bool.true_and, Bool.true_or, Bool.false_and, Bool.false_or]
 ```
 :::
 :::::
