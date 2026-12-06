@@ -5348,8 +5348,9 @@
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  // (Multi-Stage Experiments: a side way from Several Trials, which leads on to Counting, since 2026-12-05)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Several-Trials'], 'Counting': ['Several-Trials'], 'Binomial': ['Counting'], 'Hypergeometric': ['Multi-Stage-Experiments', 'Binomial'] }
+  // (Multi-Stage Experiments: a side way from Several Trials, which leads on to Counting, since 2026-12-05;
+  // since 2026-12-06 after Binomial, and on to Hypergeometric: Binomial first, then Multi-Stage, then Hypergeometric)
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Binomial'], 'Counting': ['Several-Trials'], 'Binomial': ['Counting'], 'Hypergeometric': ['Multi-Stage-Experiments'] }
   const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Multi-Stage-Experiments': 1, 'Hypergeometric': 1 }
   const fetched = new Set()
   function worldMap() {

@@ -14,15 +14,15 @@ htmlSplit := .never
 :::en
 A second stage that depends on the first: which trial comes second depends on what the first
 showed, as in a tree diagram. The mass at the end is a sum over the ways, $`p q + (1 - p) r` (total
-probability), and chains of such stages keep a distribution or forget where they started. A side
-way: *Counting* does not need this world. In Lean the stages are `bind`:
+probability), and chains of such stages keep a distribution or forget where they started. It comes
+after *Binomial* and leads to *Hypergeometric*, where the balls are drawn stage by stage. In Lean the stages are `bind`:
 :::
 
 :::de
 Eine zweite Stufe, die von der ersten abhängt: Welcher Versuch als zweiter kommt, hängt davon ab, was
 der erste zeigte, wie im Baumdiagramm. Die Masse am Ende ist eine Summe über die Wege,
 $`p q + (1 - p) r` (totale Wahrscheinlichkeit), und Ketten solcher Stufen halten eine Verteilung
-oder vergessen, wo sie anfingen. Ein Nebenweg: *Zählen* braucht diese Welt nicht. In Lean sind die
+oder vergessen, wo sie anfingen. Sie kommt nach *Binomial* und führt zu *Hypergeometrisch*, wo die Kugeln Stufe für Stufe gezogen werden. In Lean sind die
 Stufen `bind`:
 :::
 

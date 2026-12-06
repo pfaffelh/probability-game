@@ -100,11 +100,11 @@ dein Spielstand bleibt in deinem Browser.
 
 {include 1 ProbGame.Worlds.«05b-SeveralTrials»}
 
-{include 1 ProbGame.Worlds.«06-MultiStage»}
-
 {include 1 ProbGame.Worlds.«07-Counting»}
 
 {include 1 ProbGame.Worlds.«08-Binomial»}
+
+{include 1 ProbGame.Worlds.«06-MultiStage»}
 
 {include 1 ProbGame.Worlds.«09-Hypergeometric»}
 
