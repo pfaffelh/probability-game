@@ -75,17 +75,17 @@ Induktion, `simp`, `ring`, `congr`, `funext`, `Bool`, `ℕ`, `ℝ≥0∞`, `do`-
 :::
 
 :::en
-*Statistics.* To see which levels are hard, the game tells our server what you do in a level: when
+*Statistics.* The game tells our server what you do in a level: when
 you open and solve it, how long you play it, which lines Lean does not take, when you ask for tips.
-It sends no name and no address, only a random number made anew with each page and kept nowhere;
+It sends neither your name nor your IP address, only a random identifier of your browser;
 your progress stays in your browser.
 :::
 
 :::de
-*Statistik.* Damit wir sehen, welche Level schwer sind, meldet das Spiel unserem Server, was du in
-einem Level tust: wann du es öffnest und löst, wie lange du spielst, welche Zeilen Lean nicht
-annimmt, wann du Tipps aufrufst. Es schickt keinen Namen und keine Adresse, nur eine Zufallszahl,
-die mit jeder Seite neu entsteht und nirgends gespeichert wird; dein Spielstand bleibt in deinem Browser.
+*Statistik.* Das Spiel meldet unserem Server, was du in einem Level tust: wann du es öffnest und
+löst, wie lange du spielst, welche Zeilen Lean nicht annimmt, wann du Tipps aufrufst. Es schickt
+weder deinen Namen noch deine IP-Adresse, nur eine zufällige Kennung deines Browsers;
+dein Spielstand bleibt in deinem Browser.
 :::
 
 {include 1 ProbGame.Worlds.«01-Bool»}
