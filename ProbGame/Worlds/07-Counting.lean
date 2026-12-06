@@ -33,6 +33,9 @@ def binom (p : I) : ℕ → Measure ℕ
 
 
 ::::circuit (height := "440") (route := "count") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (new := "Bool.toNat_true, Bool.toNat_false") (uses := "<;>, cases, congr, decide, ext, revert, rfl")
+:::hint (anchor := "none")
+:::
+
 :::en
 *From sides to numbers.*
 :::
@@ -41,15 +44,6 @@ def binom (p : I) : ℕ → Measure ℕ
 *Von Seiten zu Zahlen.*
 :::
 
-:::proofen
-`Bool.toNat` counts `true` as $`1` and `false` as $`0`. Both sides move the same trial, with two maps
-that agree: `congr`, as in *Several Trials*.
-:::
-
-:::proofde
-`Bool.toNat` zählt `true` als $`1` und `false` als $`0`. Beide Seiten bewegen denselben Versuch, mit
-zwei Abbildungen, die übereinstimmen: `congr`, wie in *Mehrere Versuche*.
-:::
 :::solution
 ```
 congr
@@ -68,6 +62,9 @@ decide
 ::::
 
 ::::circuit (height := "540") (route := "count") (inputs := "x") (gates := "not, alwaysT, alwaysF, toNat") (coins := "p") (target := "pure 0") (context := "Lean/Rules.lean") (proof := "(p : I) : ((Ber p).map (fun _ => false)).map Bool.toNat = dirac 0") (play := "a=alwaysF; b=toNat; x>a.0; a>b.0; b>out") (uses := "map_map, bind_dirac_eq_map, Ber_unused, rfl, rw")
+:::hint (anchor := "none")
+:::
+
 :::en
 *Surely zero.*
 :::
@@ -76,13 +73,6 @@ decide
 *Sicher null.*
 :::
 
-:::proofen
-As in *Surely `false`* (of *Bernoulli*) and *From sides to numbers*, now with a number.
-:::
-
-:::proofde
-Wie in *Sicher `false`* (aus *Bernoulli*) und *Von Seiten zu Zahlen*, jetzt mit einer Zahl.
-:::
 :::solution
 ```
 rw [map_map, ← bind_dirac_eq_map, Ber_unused]
@@ -92,32 +82,7 @@ rfl
 ::::
 
 :::::leanonly (proof := "(p : I) : binom p 0 = dirac 0") (lemma := "binom_zero") (group := "chance.count") (uses := "rfl")
-::::hint (anchor := "statement")
-:::en
-`binom p n`: the number of `true` in $`n` trials `Ber p`. Lean defines it by recursion on $`n`:
-
-```
-def binom (p : I) : ℕ → Measure ℕ
-  | 0 => dirac 0
-  | n + 1 => do
-    let X ← Ber p
-    let Y ← binom p n
-    dirac (X.toNat + Y)
-```
-:::
-
-:::de
-`binom p n`: die Anzahl der `true` in $`n` Versuchen `Ber p`. Lean definiert sie durch Rekursion über $`n`:
-
-```
-def binom (p : I) : ℕ → Measure ℕ
-  | 0 => dirac 0
-  | n + 1 => do
-    let X ← Ber p
-    let Y ← binom p n
-    dirac (X.toNat + Y)
-```
-:::
+::::hint (anchor := "none")
 ::::
 
 :::en
