@@ -1063,6 +1063,6 @@ Every level of the game, world by world in game order: 133 levels in 10 worlds. 
 ### Hypergeometric 15. Boss: when the white ball comes
 
 - **Content.** Lean only. One white and `m + n` black balls: the white ball is among the first `n + 1` draws with chance `frac (n + 1) m`, so its place is uniform. 1 gap.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); [0, 1] 1 (`push_cast`); Several Trials 8 (`ring`); Binomial (`induction'`, `shift_succ`, `dirac_self`, `Ber_bind_apply`); Hypergeometric 2 (`hyper_succ`), 3 (`hyper_one_one`), 6 (`hyper_black`), 7 (`Nat.add_sub_cancel`), 9 (`frac_real`, `field_simp`), 14 (`mix_of_real`); `tsub_self` from ℝ≥0∞.
+- **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `mul_one`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 7 (`tsub_self`); ℝ≥0∞ 10 (`apply`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); [0, 1] 1 (`push_cast`); Several Trials 8 (`ring`); Counting 10 (`induction'`); Binomial 8 (`dirac_self`); Binomial 10 (`shift_succ`); Binomial 11 (`Ber_bind_apply`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 3 (`hyper_one_one`); Hypergeometric 6 (`hyper_black`); Hypergeometric 7 (`Nat.add_sub_cancel`); Hypergeometric 9 (`frac_real`, `field_simp`); Hypergeometric 14 (`mix_of_real`).
 - **Needed by.** Nothing.
 - **Why.** The boss of the world: an induction on `hyper` itself, with an answer one sees at once (the uniform distribution, as the case of one white ball).
