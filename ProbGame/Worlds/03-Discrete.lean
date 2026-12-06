@@ -57,6 +57,18 @@ Punkt, `P {true}` und `P {false}`.
 :::
 ::::
 
+::::hint (anchor := "word:P {true}")
+:::en
+`P {true}` is `P` applied to `{true}`: applying needs no brackets. Here `{true}` is a set, the set
+with the one point `true`.
+:::
+
+:::de
+`P {true}` ist `P` angewandt auf `{true}`: Anwenden braucht keine Klammern. Hier ist `{true}` eine
+Menge, die Menge mit dem einen Punkt `true`.
+:::
+::::
+
 ::::hint (anchor := "statement")
 :::en
 `A ↔ B`: `A` holds exactly when `B` holds. `rw` rewrites with `↔` as with `=`.
@@ -91,13 +103,17 @@ rw [Fintype.sum_bool]
 
 ::::hint (anchor := "word:h : IsProbabilityMeasure P")
 :::en
-`h` says that `P` is a distribution. Unfold it with your lemma `prob_bool` from level 1:
+Square brackets `[ ]` hold an assumption that Lean looks up by itself (round ones `( )` what you
+give). Without a name, `[IsProbabilityMeasure P]`, the goal shows it as `inst✝`. Here it is
+named `h`, and `h` says that `P` is a distribution. Unfold it with your lemma `prob_bool` from level 1:
 `rw [prob_bool] at h` rewrites `h` instead of the goal, and then `h` is the statement about the two
 masses.
 :::
 
 :::de
-`h` sagt, dass `P` eine Verteilung ist. Falte es mit deinem Lemma `prob_bool` aus Level 1 auf:
+Eckige Klammern `[ ]` enthalten eine Annahme, die Lean selbst nachschlägt (runde `( )` das, was du
+angibst). Ohne Namen, `[IsProbabilityMeasure P]`, zeigt das Ziel sie als `inst✝`. Hier heißt sie
+`h`, und `h` sagt, dass `P` eine Verteilung ist. Falte es mit deinem Lemma `prob_bool` aus Level 1 auf:
 `rw [prob_bool] at h` schreibt `h` um statt des Ziels, und dann ist `h` die Aussage über die beiden
 Massen.
 :::
@@ -383,17 +399,17 @@ rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, add_zero]
 ::::
 
 
-::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then ⟦P {true} ‖ P {true}, P {false}, P {b}, f true⟧ else 0) + (bif f false == b then ⟦P {false} ‖ P {true}, P {false}, P {b}, f false⟧ else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, rw")
+:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then ⟦P {true} ‖ P {true}, P {false}, P {b}, f true⟧ else 0) + (bif f false == b then ⟦P {false} ‖ P {true}, P {false}, P {b}, f false⟧ else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, rw")
 :::en
-*Where the mass goes.* For a probability measure `P` and a map `f`, `P.map f` describes: draw a
-random variable `x` from `P` and apply `f`. The result `f x` is a random variable, and its
-distribution is called `P.map f` (the image measure).
+*Where the mass goes.* For a probability measure `P` and a map `f`, `P.map f` describes: draw a random variable `x` from
+`P` and apply `f`. The result `f x` is a random variable, and its distribution is called `P.map f`
+(the image measure). The dot is short: `P.map f` is `Measure.map f P`.
 :::
 
 :::de
-*Wohin die Masse geht.* Für ein Wahrscheinlichkeitsmaß `P` und eine Abbildung `f` beschreibt
-`P.map f`: Ziehe eine Zufallsvariable `x` aus `P` und wende `f` an. Das Ergebnis `f x` ist eine
-Zufallsvariable, und ihre Verteilung heißt `P.map f` (das Bildmaß).
+*Wohin die Masse geht.* Für ein Wahrscheinlichkeitsmaß `P` und eine Abbildung `f` beschreibt `P.map f`: Ziehe eine
+Zufallsvariable `x` aus `P` und wende `f` an. Das Ergebnis `f x` ist eine Zufallsvariable, und ihre
+Verteilung heißt `P.map f` (das Bildmaß). Der Punkt kürzt ab: `P.map f` ist `Measure.map f P`.
 :::
 
 :::solution
@@ -408,7 +424,7 @@ rw [sum_with]
 rw [Fintype.sum_bool]
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) : (P.map f) {true} = (bif f true then P {true} else 0) + (bif f false then P {false} else 0)") (lemma := "map_true") (uses := "map_bool, beq_true, map_apply, sum_with, Fintype.sum_bool, <;>, cases, rfl, rw")
 :::en
@@ -437,24 +453,38 @@ cases f true <;> cases f false <;> rfl
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, mul_zero, add_assoc, apply, cases, ext, rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, mul_zero, add_assoc, apply, cases, ext, rw")
 :::en
-*Doing nothing.* The move `fun x => x` leaves every point where it is.
+*Doing nothing.*
 :::
 
 :::de
-*Nichts tun.* Der Zug `fun x => x` lässt jeden Punkt, wo er ist.
+*Nichts tun.*
 :::
 
-:::proofen
-One bar is enough (`bool_ext`): compare the masses at `true`, with `map_true`. You prove it on `Bool`; it holds for every type, and it is unlocked as `map_id` in
-this general form.
+::::hint (anchor := "word:fun x => x")
+:::en
+`fun x => x` is a function: it takes `x` and gives `x`, so it leaves every point where it is. The
+`x` is a bound name: `fun y => y` is the same function.
 :::
 
-:::proofde
-Eine Säule genügt (`bool_ext`): Vergleiche die Massen bei `true`, mit `map_true`. Du beweist es auf `Bool`; es gilt für jeden Typ und wird in dieser
-allgemeinen Form als `map_id` freigeschaltet.
+:::de
+`fun x => x` ist eine Funktion: Sie nimmt `x` und gibt `x`, lässt also jeden Punkt, wo er ist. Das
+`x` ist ein gebundener Name: `fun y => y` ist dieselbe Funktion.
 :::
+::::
+
+::::hint (anchor := "item:bool_ext")
+:::en
+One bar is enough (`bool_ext`): compare the masses at `true`, with `map_true`. You prove it on
+`Bool`; it holds for every type, and it is unlocked as `map_id` in this general form.
+:::
+
+:::de
+Eine Säule genügt (`bool_ext`): Vergleiche die Massen bei `true`, mit `map_true`. Du beweist es auf
+`Bool`; es gilt für jeden Typ und wird in dieser allgemeinen Form als `map_id` freigeschaltet.
+:::
+::::
 :::solution
 ```
 apply bool_ext
@@ -478,7 +508,7 @@ rw [Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 rw [Bool.not_true, Bool.cond_true, Bool.cond_false, add_comm, zero_add]
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(P : Measure Bool) : P.map (fun x => !(!x)) = ⟦P ‖ P, P.map not, P {true}, not⟧") (new := "simp_rw") (uses := "Bool.not_not, map_id, rw, simp_rw")
 :::en

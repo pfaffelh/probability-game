@@ -56,13 +56,39 @@ den Eingang `x` so mit dem Spielstein, dass *Ziel* und *Ausgang* übereinstimmen
 :::
 ::::
 
-::::hint (anchor := "lean")
+::::hint (anchor := "statement")
 :::en
-Let us prove this in Lean!
+Now in Lean. A statement: before the last `:` the variables (and assumptions), after it the claim,
+here `x = x`. `example` states it without a name; a `theorem` has a name and goes into your
+inventory, to be used later.
 :::
 
 :::de
-Beweisen wir das in Lean!
+Jetzt in Lean. Eine Aussage: vor dem letzten `:` die Variablen (und Annahmen), danach die
+Behauptung, hier `x = x`. `example` stellt sie ohne Namen auf; ein `theorem` hat einen Namen und
+kommt in dein Inventar, zum späteren Gebrauch.
+:::
+::::
+
+::::hint (anchor := "word:x : Bool")
+:::en
+`x : Bool` reads: `x` is a term of type `Bool`. Likewise `p : ℝ` is a real number `p`.
+:::
+
+:::de
+`x : Bool` heißt: `x` ist ein Term vom Typ `Bool`. Ebenso ist `p : ℝ` eine reelle Zahl `p`.
+:::
+::::
+
+::::hint (anchor := "goal")
+:::en
+Above `⊢` is what you have, below it what is to be shown: the goal. A proof is a line of tactics, one
+step each; Lean checks every line and shows the new goal, until none is left.
+:::
+
+:::de
+Über `⊢` steht, was du hast, darunter, was zu zeigen ist: das Ziel. Ein Beweis ist eine Folge von
+Taktiken, eine pro Zeile; Lean prüft jede Zeile und zeigt das neue Ziel, bis keins mehr übrig ist.
 :::
 ::::
 
@@ -94,13 +120,13 @@ Tippe einen Spielstein an oder zieh ihn aufs Spielfeld, um ihn zu benutzen!
 
 ::::hint (anchor := "after:constructor")
 :::en
-`constructor` has made two new goals out of one: first `(!true) = false`, then `(!false) = true`.
-Prove them one after the other.
+`A ∧ B` is the statement *`A` and `B`*. `constructor` has made two new goals out of one: first
+`(!true) = false`, then `(!false) = true`. Prove them one after the other.
 :::
 
 :::de
-`constructor` hat aus einem Ziel zwei neue gemacht: erst `(!true) = false`, dann `(!false) = true`.
-Beweise sie nacheinander.
+`A ∧ B` ist die Aussage *`A` und `B`*. `constructor` hat aus einem Ziel zwei neue gemacht: erst
+`(!true) = false`, dann `(!false) = true`. Beweise sie nacheinander.
 :::
 ::::
 
@@ -477,11 +503,13 @@ cases c <;> rfl
 :::::leanonly (proof := "(b : Bool) : (b == b) = ⟦true ‖ true, false, b⟧ ∧ (b == true) = ⟦b ‖ b, !b, true⟧ ∧ (true == b) = ⟦b ‖ b, !b, true⟧ ∧ (false == b) = ⟦!b ‖ !b, b, false⟧ ∧ (b == false) = ⟦!b ‖ !b, b, false⟧") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq, beq_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, constructor, decide, rfl")
 ::::hint (anchor := "word:b == b")
 :::en
-`a == b` compares `a` and `b` and gives `true` or `false`.
+`a == b` compares `a` and `b` and gives `true` or `false`: a `Bool`, which can be computed.
+`a = b` is a statement (a `Prop`), which is proved.
 :::
 
 :::de
-`a == b` vergleicht `a` und `b` und liefert `true` oder `false`.
+`a == b` vergleicht `a` und `b` und liefert `true` oder `false`: ein `Bool`, das man ausrechnen
+kann. `a = b` ist eine Aussage (ein `Prop`), die man beweist.
 :::
 ::::
 
@@ -535,6 +563,18 @@ rw [Fintype.sum_bool, Bool.cond_false, Bool.cond_true]
 ::::
 
 :::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : f (f (f b)) = ⟦f b ‖ b, f b, f (f b)⟧") (lemma := "Bool.apply_apply_apply") (new := "revert") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, decide, revert")
+::::hint (anchor := "word:f : Bool → Bool")
+:::en
+`f : Bool → Bool` is a function from `Bool` to `Bool`. `f b` applies it to `b`, without brackets;
+`f (f b)` needs them, to group.
+:::
+
+:::de
+`f : Bool → Bool` ist eine Funktion von `Bool` nach `Bool`. `f b` wendet sie auf `b` an, ohne
+Klammern; `f (f b)` braucht sie, zum Gruppieren.
+:::
+::::
+
 ::::hint (anchor := "item:revert")
 :::en
 `revert x` takes the variable `x` back into the statement: from `x : Bool` and `⊢ P x` it makes

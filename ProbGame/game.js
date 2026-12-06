@@ -3642,6 +3642,7 @@
   Object.assign(DE, {
     Proof: 'Beweis', 'Run': 'Ausführen', 'Inventory': 'Inventar', Tactics: 'Taktiken', Theorems: 'Sätze',
     'Goal': 'Ziel', 'goal {i} of {n}': 'Ziel {i} von {n}', 'Lean is thinking …': 'Lean denkt …',
+    'Lean did not take this line. The message says why. Change the line and send it again; the lines before stay.': 'Lean hat diese Zeile nicht angenommen. Die Meldung sagt, warum. Ändere die Zeile und schick sie noch einmal; die Zeilen davor bleiben.',
     'Your lemma {x} is now in your inventory.': 'Dein Lemma {x} ist jetzt in deinem Inventar.',
     'In Lean: {s}.': 'In Lean: {s}.',
     'Your lemmas {x} are now in your inventory.': 'Deine Lemmas {x} sind jetzt in deinem Inventar.',
@@ -4125,6 +4126,12 @@
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true }); this.reveal()
       // (a tip that comes in between, after a line with this tactic: `:::hint (anchor := "after:cases")`)
       if (ok) this.onLine?.(line)
+      // (the first line Lean does not take, in the whole game: one tip at its message)
+      if (reached && !ok) this.firstRed()
+    }
+    firstRed() {
+      try { if (localStorage.getItem('pg:tips') === 'off' || localStorage.getItem('pg:first-red')) return; localStorage.setItem('pg:first-red', '1') } catch { return }
+      tipBox(tr('Tip'), [{ nodes: [el('p', '', tr('Lean did not take this line. The message says why. Change the line and send it again; the lines before stay.'))], anchor: () => this.box.querySelector('.pg-proof-error') }])
     }
     async back() {
       if (!this.lines.length && this.fill.length) return this.reopen(this.fill.length - 1)
@@ -5001,9 +5008,9 @@
     const introSteps = k => k === 0 && introHint() ? [{ head: worldTitle.textContent, nodes: introNodes(hintText(introHint())), full: true }] : []
     // (`move:not`: at the move or building block not, in place of its card)
     // (hints in the proof: at an item, `item:rfl`; at the gap to fill, `gap`; at the keys, `keys`; at the statement, `statement`)
-    // (and `lean`: a tip of the proof at nothing, in the middle)
+    // (`goal`: at the goals; and `lean`: a tip of the proof at nothing, in the middle)
     // (`back`: at the key ←)
-    const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', lean: null }
+    const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', goal: '.pg-goals', lean: null }
     // (`word:DiscreteMeasure`: at this word of the statement)
     const proofHint = h => h.dataset.at.startsWith('item:') || h.dataset.at.startsWith('word:') || h.dataset.at in PROOF_AT
     const boardHints = k => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint:not([data-at="none"])')].filter(h => !proofHint(h) && !/^(after|old|wrong):/.test(h.dataset.at) && h.dataset.at !== 'solved')

@@ -50,14 +50,14 @@ $`1 - p` bei `false`.
 ::::
 
 :::proofen
-`Ber p {true}` is the mass of `Ber p` at `true`. Mathlib computes it: the given rule
+`Ber p {true}` is `(Ber p) {true}`, the mass of `Ber p` at `true`. Mathlib computes it: the given rule
 `Ber_apply_true p : Ber p {true} = ENNReal.ofReal p`, and `ENNReal.ofReal p` is the mass `↑p`.
 `I` is the unit interval $`[0, 1]`, where the probability `p` lies; `σ p` is $`1 - p`, again in `I`.
 The statement is the rule `Ber_true`; once proved, it is in your inventory.
 :::
 
 :::proofde
-`Ber p {true}` ist die Masse von `Ber p` bei `true`. Mathlib rechnet sie aus: die gegebene Regel
+`Ber p {true}` ist `(Ber p) {true}`, die Masse von `Ber p` bei `true`. Mathlib rechnet sie aus: die gegebene Regel
 `Ber_apply_true p : Ber p {true} = ENNReal.ofReal p`, und `ENNReal.ofReal p` ist die Masse `↑p`.
 `I` ist das Einheitsintervall $`[0, 1]`, in dem die Wahrscheinlichkeit `p` liegt; `σ p` ist $`1 - p`,
 wieder in `I`. Die Aussage ist die Regel `Ber_true`; bewiesen, ist sie in deinem Inventar.

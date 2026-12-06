@@ -245,6 +245,18 @@ rw [tsub_self, zero_add]
 :::::
 
 :::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b") (new := "exact") (uses := "ENNReal.add_sub_cancel_left, exact, rw")
+::::hint (anchor := "word:h : a ≠ ∞")
+:::en
+An assumption with the name `h`. Proofs are terms too: `h` is a proof of `a ≠ ∞`, and you use it
+like a rule, `rw [… h]` or `exact h`.
+:::
+
+:::de
+Eine Annahme mit dem Namen `h`. Auch Beweise sind Terme: `h` ist ein Beweis von `a ≠ ∞`, und du
+benutzt ihn wie eine Regel, `rw [… h]` oder `exact h`.
+:::
+::::
+
 ::::hint (anchor := "item:exact")
 :::en
 `exact h`: closes a goal that is exactly `h`.
@@ -301,13 +313,15 @@ exact le_self_add
 :::::leanonly (proof := "(a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ⟦∞ ‖ 0, 1, ∞⟧") (lemma := "ne_top_of_le_one") (new := "apply") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, apply, exact")
 ::::hint (anchor := "after:apply")
 :::en
-`?b` is a place holder: Lean in principle knows what you mean, but you have to provide a concrete
-value for `?b` in the next step. (Maybe it is `1`.)
+`apply` works backwards: a rule `A → B` (from `A` follows `B`) turns the goal `B` into the goal `A`;
+`→` is the same arrow as in functions. `?b` is a place holder: Lean in principle knows what you mean,
+but you have to provide a concrete value for `?b` in the next step. (Maybe it is `1`.)
 :::
 
 :::de
-`?b` ist ein Platzhalter: Lean weiß im Prinzip, was du meinst, aber du musst im nächsten Schritt
-einen konkreten Wert für `?b` angeben. (Vielleicht ist es `1`.)
+`apply` arbeitet rückwärts: Eine Regel `A → B` (aus `A` folgt `B`) macht aus dem Ziel `B` das Ziel
+`A`; `→` ist derselbe Pfeil wie bei Funktionen. `?b` ist ein Platzhalter: Lean weiß im Prinzip, was du
+meinst, aber du musst im nächsten Schritt einen konkreten Wert für `?b` angeben. (Vielleicht ist es `1`.)
 :::
 ::::
 
