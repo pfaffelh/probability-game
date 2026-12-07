@@ -2028,8 +2028,11 @@
   const CTLW = 160, CTLH = 104
   // the distributions a field of a waiting coin can take, and their picture: a small histogram (false,
   // true, for the p of the picture) and the name
-  const DISTS = ['p', '1-p', '1', '0']
-  const distName = c => c === 'p' ? 'Ber p' : c === '1-p' ? 'Ber (σ p)' : c === 'q' ? 'Ber q' : c === '1-q' ? 'Ber (σ q)' : c === 'r' ? 'Ber r' : c === '1-r' ? 'Ber (σ r)' : c === '0' ? 'dirac false' : c === '1' ? 'dirac true' : `Ber (${c})`
+  // (in Discrete there are no coins yet: the first draw is from P, with mass p at true, as on the
+  // board of map_bool; no Ber (σ p) among the blocks)
+  const MU_PAGE = (() => { try { return /\/Discrete\/?$/.test(location.pathname) } catch { return false } })()
+  const DISTS = MU_PAGE ? ['p', '1', '0'] : ['p', '1-p', '1', '0']
+  const distName = c => c === 'p' ? (MU_PAGE ? 'P' : 'Ber p') : c === '1-p' ? (MU_PAGE ? 'P.map not' : 'Ber (σ p)') : c === 'q' ? 'Ber q' : c === '1-q' ? 'Ber (σ q)' : c === 'r' ? 'Ber r' : c === '1-r' ? 'Ber (σ r)' : c === '0' ? 'dirac false' : c === '1' ? 'dirac true' : `Ber (${c})`
   function distGlyph(c, x0, y0, w, h) {
     const g = svg('g', { class: 'pg-dglyph' })
     if (c === null || c === undefined) { g.append(svg('text', { class: 'pg-cfield pg-cfield-empty', x: x0 + w / 2, y: y0 + h / 2 + 4, 'text-anchor': 'middle' }, '?')); return g }
@@ -2418,17 +2421,18 @@
       ;[0, 1].forEach(i => {
         g.append(svg('path', { class: 'pg-cbr pg-cbr-c', d: `M ${x} ${top + 9} H ${cx(i)} V ${yf} M ${cx(i) - 4} ${yf - 5} L ${cx(i)} ${yf} L ${cx(i) + 4} ${yf - 5}` }))
         g.append(svg('text', { class: 'pg-cbr-label', x: cx(i) + (i ? 9 : -9), y: top + 20, 'text-anchor': 'middle' }, i ? 'F' : 'T'))
-        // (the coin with its bars; below, not its Lean name, which is too long here, but its mass at true)
+        // (the coin with its bars; below its name as on the blocks of the circuits, small (in Discrete: P,
+        // P.map not, dirac true, dirac false); elsewhere its mass at true)
         const d = distGlyph(kern[i], cx(i) - fw / 2, yf, fw, fh); d.querySelector('text')?.remove()
         g.append(svg('rect', { class: 'pg-cslot pg-cslot-full', x: cx(i) - fw / 2, y: yf, width: fw, height: fh, rx: 6 }), d)
-        g.append(svg('text', { class: 'pg-cfield', x: cx(i), y: yf + fh - 3, 'text-anchor': 'middle' }, fillText(kern[i])))
+        g.append(svg('text', { class: 'pg-cfield' + (MU_PAGE ? ' pg-cfield-name' : ''), x: cx(i), y: yf + fh - 3, 'text-anchor': 'middle' }, MU_PAGE ? distName(kern[i]) : fillText(kern[i])))
       })
       g.append(svg('circle', { class: 'pg-cport', cx: x, cy: top, r: 9 }), svg('circle', { class: 'pg-cport', cx: x, cy: top + h, r: 7 }))
       return g
     }
     render() {
       const bind = this.spec.kind === 'bind', n = this.spec.cols.length, W = CW, xs = this.spec.cols.map((_, k) => W * (2 * k + 1) / (2 * n))
-      const gy = 196, gw = bind ? 108 : 100, gh = bind ? 88 : 76, oy = 292, ow = 114, rh = 24, hist = 64
+      const gy = 196, gw = bind ? 116 : 100, gh = bind ? 88 : 76, oy = 292, ow = 114, rh = 24, hist = 64
       const oh = bind ? 170 : 132, cy = oy + oh + 46, ch = 36, chw = 96, H = bind ? cy + ch + 16 : oy + oh + 18
       const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pg-svg pg-csvg pg-fill-svg' + (this.right ? ' pg-done' : '') })
       s.append(svg('rect', { class: 'pg-cbg', x: 0, y: 0, width: W, height: H }))

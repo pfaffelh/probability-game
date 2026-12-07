@@ -656,8 +656,8 @@ cases f true <;> cases f false <;> cases g true <;> cases g false <;> cases b <;
 experiment: first, draw a random variable from `P`. If it shows `true`, draw a second random
 variable from `f true`; if it shows `false`, draw it from `f false`. The result is a random
 variable, and its distribution is called `P.bind f`, or `do_rand let x ← P; f x`. On the board, `P`
-is `Ber p`, and the second trial waits for the first: at `T` the trial for `true`, at `F` the one for
-`false`.
+has mass $`p` at `true`, and the second trial waits for the first: at `T` the trial for `true`, at
+`F` the one for `false`.
 :::
 
 :::de
@@ -665,8 +665,8 @@ is `Ber p`, and the second trial waits for the first: at `T` the trial for `true
 zweistufiges Experiment: Zuerst ziehst du eine Zufallsvariable aus `P`. Zeigt sie `true`, ziehst du
 eine zweite Zufallsvariable aus `f true`; zeigt sie `false`, aus `f false`. Das Ergebnis ist eine
 Zufallsvariable, und ihre Verteilung heißt `P.bind f`, oder `do_rand let x ← P; f x`. Auf dem
-Spielfeld ist `P` gleich `Ber p`, und der zweite Versuch wartet auf den ersten: bei `T` der Versuch
-für `true`, bei `F` der für `false`.
+Spielfeld hat `P` die Masse $`p` bei `true`, und der zweite Versuch wartet auf den ersten: bei `T`
+der Versuch für `true`, bei `F` der für `false`.
 :::
 
 :::proofen

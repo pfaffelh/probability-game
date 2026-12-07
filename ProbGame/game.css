@@ -583,6 +583,7 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-dbar-f { fill: #d9d6ce; stroke: #6f6a5e; stroke-width: 0.8; } .pg-dbar-t { fill: #f2cd62; stroke: #9a6a14; stroke-width: 0.8; }
 .pg-dbase { stroke: #8a5a16; stroke-width: 1; }
 .pg-cfield-empty { font-size: 16px; fill: #b0782a; }
+.pg-cfield-name { font-size: 7.5px; }
 .pg-cwfield-open { cursor: pointer; }
 .pg-dist-icon { width: 72px; height: 50px; }
 
