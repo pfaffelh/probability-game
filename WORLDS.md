@@ -144,7 +144,7 @@ board with a waiting trial (what `bind` is); only after true; one more try; a `B
 flip and flip back; one step forward; a distribution that stays; a balance that stays (`Ber_stays`,
 which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
-## 7. Binomial (22 levels; the definition of `binom` opens it, since 2026-12-06)
+## 7. Binomial (16 levels; the definition of `binom` opens it, since 2026-12-06)
 
 **Goal.** `binom p n`, the number of `true` among `n` trials, built one trial at a time; counts add
 (`binom_add`); its masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)` (`binom_formula`), from
@@ -152,11 +152,10 @@ which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
 **Tactics.** `induction'` (also `generalizing`), long `rw` chains, `ring`, `constructor`, `push_cast`.
 
-**Path.** `binom_zero`, `binom_succ` (the definition, given in the world text). Two and three trials
-are `binom p 2`, `binom p 3`; a quiz on which blocks are `binom`. Next to three times `Ber p`
-(from Counting, 2026-12-07): three coins of their own (`Ber p`, `Ber q`, `Ber r`), the mass of two
-`true`; the majority, counted (`majority_count`); at least two (`simp_rw [majority_count]`); the
-majority weighed. A first induction: a coin that never shows `true` (`binom_never`). The trial at the other
+**Path.** `binom_zero`, `binom_succ` (the definition, given in the world text). Two trials
+is `binom p 2` (the binomial distribution in words). (Until 2026-12-07 also: a quiz on which
+blocks are `binom`, three times `Ber p`, and from Counting three coins of their own and the
+majority; cut by the user, nothing built on them.) A first induction: a coin that never shows `true` (`binom_never`). The trial at the other
 end (`binom_succ'`); counts add (`binom_add`). Then
 `dirac_self`, no trial, shift, the two recursions of the masses, the edges (all false, with
 `pow_zero`, `pow_succ`; never more true than trials; all true), Pascal's triangle. Boss: the formula,

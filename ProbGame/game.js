@@ -1346,6 +1346,31 @@
       localStorage.setItem('pg:moved:2026-12-07b', '1')
     }
   } catch {}
+  // (since 2026-12-07, after the one above: Binomial 4-9 are gone, the user: the quiz of binom, three
+  // times Ber p, and the four levels from Counting (three coins, the majority). Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-07c')) {
+      const to = i => i < 3 ? i : i <= 8 ? null : i - 6
+      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(+m[2])
+        if (t === +m[2]) continue
+        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = to(+m[1] - 1) ?? 3
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-07c', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3789,7 +3814,6 @@
     { name: 'balance_of_real', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → ↑(σ p) * ↑r = ↑p * ↑(σ q)', en: 'Proved by you in Hypergeometric: a balance in ℝ is a balance of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Ein Gleichgewicht in ℝ ist eines der Massen.' },
     { name: 'mass_add_mul_real', kind: 'rule', sig: '(↑p : ℝ≥0∞) + ↑q * ↑r = ENNReal.ofReal ((↑p : ℝ) + ↑q * ↑r)', en: 'Given. A mass plus a product of masses, computed in ℝ and made a mass by ENNReal.ofReal: the same.', de: 'Gegeben. Eine Masse plus ein Produkt von Massen, in ℝ gerechnet und mit ENNReal.ofReal zur Masse gemacht: dasselbe.' },
     { name: 'mix_of_real', kind: 'lemma', sig: 'p + (1 - p) * q = r → ↑p + ↑(σ p) * ↑q = ↑r', en: 'Proved by you in Hypergeometric: a mixture computed in ℝ is one of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Eine Mischung, in ℝ gerechnet, ist eine der Massen.' },
-    { name: 'majority_count', kind: 'lemma', sig: 'decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)', en: 'Proved by you in Binomial: the majority of three, counted, is the majority with && and ||.', de: 'Von dir bewiesen in „Binomial“: Die Mehrheit von dreien, gezählt, ist die Mehrheit mit && und ||.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binom p n {0}', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', sig: 'binom p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binom p n {k} + ↑(σ p) * binom p n {k + 1}', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
     { name: 'binom_all_false', kind: 'lemma', sig: 'binom p n {0} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all false.', de: 'Von dir bewiesen in „Binomial“: alle false.' },
@@ -5479,7 +5503,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels37:${path}`
+  const levelsKey = path => `pg:levels38:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
@@ -5667,7 +5691,7 @@
     const parts = []
     const group = (title, cards) => { if (cards.length) parts.push(el('h2', '', title), ...cards.map(moveCard)) }
     // the gates of the circuits (all worlds of coins and circuits are played as circuits)
-    group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'xor', 'alwaysT', 'alwaysF', 'toNat', 'plus', 'atLeast2', 'bind', 'f']
+    group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'xor', 'alwaysT', 'alwaysF', 'toNat', 'plus', 'bind', 'f']
       .filter(g => GATES[g]).map(g => ['circuit:' + g, tr(GATES[g].label), gateIcon(g)]))
     {
       parts.push(el('h2', '', tr('Tactics and rules')))

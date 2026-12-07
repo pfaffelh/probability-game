@@ -1,6 +1,6 @@
 # The levels: content and dependencies (state of 2026-12-06)
 
-Every level of the game, world by world in game order: 139 levels in 9 worlds. For each level: what it asks and brings, which earlier levels its solutions build on, which later levels build on it, and whether it serves the goal of its world. See WORLDS.md for the worlds themselves.
+Every level of the game, world by world in game order: 133 levels in 9 worlds. For each level: what it asks and brings, which earlier levels its solutions build on, which later levels build on it, and whether it serves the goal of its world. See WORLDS.md for the worlds themselves.
 
 ## How the dependencies were computed
 
@@ -27,20 +27,20 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 - [0, 1] 7, *Boss, part 2: the rest of the rest*: `one_sub_symm`
 - Bernoulli 6, *Flip `Ber p`*: `Ber_not`
 - Bernoulli 11, *Both `true`*: `Ber_and`
-- Binomial 12, *B(2, p) * B(2, p) = B(4, p)*: `binom_add`
-- Binomial 22, *The end, for now*: `binom_formula`
+- Binomial 6, *B(2, p) * B(2, p) = B(4, p)*: `binom_add`
+- Binomial 16, *The end, for now*: `binom_formula`
 - Hypergeometric 8, *Drawing all the balls*: `hyper_all`
 - Sequences 6, *The mass of a list*: `seq_mass`, `List.length_cons`
 - Sequences 7, *Boss: binom counts*: `binom_eq_count`
 
-**B. Levels that bring nothing (no lemma, no new item), so nothing can depend on them (40).** Quizzes, practice levels and bosses. Whether they are worth their place is a question of the world's goal, not of dependencies.
+**B. Levels that bring nothing (no lemma, no new item), so nothing can depend on them (35).** Quizzes, practice levels and bosses. Whether they are worth their place is a question of the world's goal, not of dependencies.
 
 - Bool: 14 (*Quiz: what `revert f b; decide` proves*), 15 (*Quiz: what `cases x <;> rfl` proves*), 17 (*The boss: exactly one*)
 - ℝ≥0∞: 3 (*Brackets, and `←`*), 4 (*Quiz: where `rw [add_comm]` rewrites*), 6 (*Multiplying out*), 11 (*Boss*)
 - Discrete: 3 (*Quiz: what `exact mass_total _` proves*), 4 (*Nothing at true*), 21 (*Two trials*)
 - Bernoulli: 7 (*Surely `false`, but there is no “always `false`”*), 8 (*Flipped twice*), 9 (*At least one true*), 10 (*Quiz: what the game's `simp` proves*), 13 (*One `Ber p` too many*), 14 (*The majority of three*), 15 (*From sides to numbers*), 16 (*Surely zero*), 19 (*Boss: exactly one `true`*)
 - Multi-Stage: 1 (*A gate of your own*), 2 (*Two steps: `bind`*), 3 (*Only after true*), 4 (*One more try*), 5 (*A `Ber` that remembers*), 6 (*A chain: flip, and flip back*), 7 (*One step forward*), 8 (*A distribution that stays*), 10 (*A chain that forgets*), 11 (*Boss: three tries*)
-- Binomial: 3 (*The number of `true`*), 4 (*Quiz: which blocks are `binom`*), 5 (*Three times `Ber p`*), 6 (*Three coins*), 8 (*At least two*), 9 (*The majority, weighed*)
+- Binomial: 3 (*The number of `true`*)
 - Hypergeometric: 4 (*One of each*), 10 (*Put back*), 11 (*Put back: two colours*), 13 (*The second ball*), 15 (*Boss: when the white ball comes*)
 
 **C. Levels where part of what they bring is never used later (16).** The level is needed, the listed items are not.
@@ -56,8 +56,8 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 - Bernoulli 1: `Ber_apply_true`
 - Bernoulli 2: `Ber_apply_false`
 - Bernoulli 3: `prob_Ber` (Lean takes the instance from Mathlib)
-- Binomial 10: `binom_never`
-- Binomial 18: `mul_assoc`
+- Binomial 4: `binom_never`
+- Binomial 12: `mul_assoc`
 - Hypergeometric 3: `dirac_one_zero`
 - Hypergeometric 12: `mass_mul_real`
 - Hypergeometric 14: `mass_add_mul_real`
@@ -72,7 +72,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Board + Lean. Statement: `(x : Bool) : x = x`. New tactic: `rfl`.
 - **Depends on.** Nothing.
-- **Needed by.** `rfl`: 33 levels: 12 in Bool, 4 in Discrete, 2 in Bernoulli, 2 in Multi-Stage, 7 in Binomial, 5 in Hypergeometric, 1 in Sequences.
+- **Needed by.** `rfl`: 32 levels: 12 in Bool, 4 in Discrete, 2 in Bernoulli, 2 in Multi-Stage, 6 in Binomial, 5 in Hypergeometric, 1 in Sequences.
 - **Why.** The entry point: the board and Lean on the trivial circuit. It brings `rfl`, which 32 later levels use.
 
 ### Bool 2. Not
@@ -86,7 +86,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Board + Lean. Statement: `(x : Bool) : (!(!x)) = x`. Proves `Bool.not_not`. New tactics: `cases`, `rw`.
 - **Depends on.** Bool 1 (`rfl`); Bool 2 (`Bool.not_false`, `Bool.not_true`).
-- **Needed by.** `Bool.not_not`: Discrete 14, Discrete 15, Bernoulli 8; `cases`: 34 levels: 12 in Bool, 16 in Discrete, 1 in Bernoulli, 1 in Multi-Stage, 2 in Binomial, 2 in Sequences; `rw`: 107 levels: 7 in Bool, 10 in ℝ≥0∞, 25 in Discrete, 6 in [0, 1], 14 in Bernoulli, 9 in Multi-Stage, 16 in Binomial, 13 in Hypergeometric, 7 in Sequences.
+- **Needed by.** `Bool.not_not`: Discrete 14, Discrete 15, Bernoulli 8; `cases`: 33 levels: 12 in Bool, 16 in Discrete, 1 in Bernoulli, 1 in Multi-Stage, 1 in Binomial, 2 in Sequences; `rw`: 105 levels: 7 in Bool, 10 in ℝ≥0∞, 25 in Discrete, 6 in [0, 1], 14 in Bernoulli, 9 in Multi-Stage, 14 in Binomial, 13 in Hypergeometric, 7 in Sequences.
 - **Why.** The first equality of circuits proved row by row (`cases`): exactly the goal of the world. It brings `cases` and `rw`, used all through the game.
 
 ### Bool 4. Always true, without always true
@@ -107,7 +107,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Board + Lean. Statement: `(x : Bool) : (x && x) = x`. Proves `Bool.and_self`. New tactic: `<;>`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`cases`).
-- **Needed by.** `Bool.and_self`: nothing (in the game's simp set); `<;>`: 27 levels: 8 in Bool, 11 in Discrete, 1 in Bernoulli, 2 in Multi-Stage, 2 in Binomial, 1 in Hypergeometric, 2 in Sequences.
+- **Needed by.** `Bool.and_self`: nothing (in the game's simp set); `<;>`: 26 levels: 8 in Bool, 11 in Discrete, 1 in Bernoulli, 2 in Multi-Stage, 1 in Binomial, 1 in Hypergeometric, 2 in Sequences.
 - **Why.** Brings `<;>`, used in 26 later levels. The lemma `Bool.and_self` is never named later (only in the simp set).
 
 ### Bool 7. Never both
@@ -142,8 +142,8 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `(b : Bool) : (b == b) = ⟦true⟧ ∧ (b == true) = ⟦b⟧ ∧ (true == b) = ⟦b⟧ ∧ (false == b) = ⟦!b⟧ ∧ (b == false) = ⟦!b⟧`. 5 gaps. Proves `beq_self_eq_true`, `beq_true`, `Bool.true_beq`, `Bool.false_beq`, `beq_false`.
 - **Depends on.** Bool 1 (`rfl`); Bool 2 (`constructor`); Bool 3 (`cases`); Bool 6 (`<;>`); Bool 8 (`decide`).
-- **Needed by.** `beq_self_eq_true`: Discrete 15, Binomial 13; `beq_true`: Discrete 9, Discrete 12, Discrete 17; `Bool.true_beq`: Discrete 13, Discrete 16, Bernoulli 7; `Bool.false_beq`: Discrete 13, Discrete 16; `beq_false`: Discrete 9.
-- **Why.** The point tests `==`, which later appear in `map_apply` and `dirac_apply` (Discrete 9, 12, 13, 15, 16, 17, Bernoulli 7, Binomial 13). It serves Discrete more than Bool.
+- **Needed by.** `beq_self_eq_true`: Discrete 15, Binomial 7; `beq_true`: Discrete 9, Discrete 12, Discrete 17; `Bool.true_beq`: Discrete 13, Discrete 16, Bernoulli 7; `Bool.false_beq`: Discrete 13, Discrete 16; `beq_false`: Discrete 9.
+- **Why.** The point tests `==`, which later appear in `map_apply` and `dirac_apply` (Discrete 9, 12, 13, 15, 16, 17, Bernoulli 7, Binomial 7). It serves Discrete more than Bool.
 
 ### Bool 12. A sum over Bool
 
@@ -197,14 +197,14 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `(a b : ℝ≥0∞) : 0 + (a + b) = b + a`. New rules (given): `zero_add`, `add_comm`, `add_assoc`, `mul_one`, `mul_zero`, `mul_comm`, `add_mul`, `mul_add`.
 - **Depends on.** Bool 3 (`rw`).
-- **Needed by.** `zero_add`: 22 levels: 2 in ℝ≥0∞, 9 in Discrete, 3 in Bernoulli, 5 in Binomial, 2 in Hypergeometric, 1 in Sequences; `add_comm`: 14 levels: 5 in ℝ≥0∞, 6 in Discrete, 1 in Binomial, 2 in Hypergeometric; `add_assoc`: ℝ≥0∞ 3, ℝ≥0∞ 11, Binomial 5, Binomial 11, Binomial 12, Binomial 19, Binomial 22, Hypergeometric 8, Hypergeometric 15; `mul_one`: 18 levels: 2 in ℝ≥0∞, 3 in Discrete, 1 in [0, 1], 5 in Bernoulli, 2 in Multi-Stage, 1 in Binomial, 1 in Hypergeometric, 3 in Sequences; `mul_zero`: 11 levels: 1 in ℝ≥0∞, 3 in Discrete, 3 in Bernoulli, 1 in Multi-Stage, 3 in Binomial; `mul_comm`: ℝ≥0∞ 5, [0, 1] 1, [0, 1] 5, Bernoulli 12, Bernoulli 13, Binomial 18, Binomial 20, Hypergeometric 10; `add_mul`: ℝ≥0∞ 6, Bernoulli 12, Bernoulli 13, Multi-Stage 10; `mul_add`: ℝ≥0∞ 6, Bernoulli 12, Bernoulli 13, Multi-Stage 9.
+- **Needed by.** `zero_add`: 22 levels: 2 in ℝ≥0∞, 9 in Discrete, 3 in Bernoulli, 5 in Binomial, 2 in Hypergeometric, 1 in Sequences; `add_comm`: 14 levels: 5 in ℝ≥0∞, 6 in Discrete, 1 in Binomial, 2 in Hypergeometric; `add_assoc`: ℝ≥0∞ 3, ℝ≥0∞ 11, Binomial 5, Binomial 6, Binomial 13, Binomial 16, Hypergeometric 8, Hypergeometric 15; `mul_one`: 18 levels: 2 in ℝ≥0∞, 3 in Discrete, 1 in [0, 1], 5 in Bernoulli, 2 in Multi-Stage, 1 in Binomial, 1 in Hypergeometric, 3 in Sequences; `mul_zero`: 11 levels: 1 in ℝ≥0∞, 3 in Discrete, 3 in Bernoulli, 1 in Multi-Stage, 3 in Binomial; `mul_comm`: ℝ≥0∞ 5, [0, 1] 1, [0, 1] 5, Bernoulli 12, Bernoulli 13, Binomial 12, Binomial 14, Hypergeometric 10; `add_mul`: ℝ≥0∞ 6, Bernoulli 12, Bernoulli 13, Multi-Stage 10; `mul_add`: ℝ≥0∞ 6, Bernoulli 12, Bernoulli 13, Multi-Stage 9.
 - **Why.** Brings the basic rules of computing (`zero_add` alone is used in 21 later levels). First `rw` with given rules.
 
 ### ℝ≥0∞ 2. Zero on the right
 
 - **Content.** Lean only. Statement: `(a : ℝ≥0∞) : a + 0 = ⟦a⟧`. 1 gap. Proves `add_zero`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`add_comm`, `zero_add`).
-- **Needed by.** `add_zero`: 24 levels: 1 in ℝ≥0∞, 8 in Discrete, 1 in [0, 1], 3 in Bernoulli, 1 in Multi-Stage, 8 in Binomial, 2 in Hypergeometric.
+- **Needed by.** `add_zero`: 23 levels: 1 in ℝ≥0∞, 8 in Discrete, 1 in [0, 1], 3 in Bernoulli, 1 in Multi-Stage, 7 in Binomial, 2 in Hypergeometric.
 - **Why.** Proved before used: `add_zero` from `add_comm` and `zero_add`. Used in 24 later levels.
 
 ### ℝ≥0∞ 3. Brackets, and `←` (no title in the source)
@@ -212,7 +212,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 - **Content.** Lean only. Statement: `(a b c : ℝ≥0∞) : a + (b + c) = c + (a + b)`. Also new (in a hint, not an inventory item, so not counted): `rw [← h]`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`add_assoc`, `add_comm`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
-- **Why.** Brings `rw [← …]`, used in many later chains (Discrete 4, 5, 7, Binomial 12, Hypergeometric 8, …). It proves no lemma.
+- **Why.** Brings `rw [← …]`, used in many later chains (Discrete 4, 5, 7, Binomial 6, Hypergeometric 8, …). It proves no lemma.
 
 ### ℝ≥0∞ 4. Quiz: where `rw [add_comm]` rewrites (no title in the source)
 
@@ -225,7 +225,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `(a : ℝ≥0∞) : 1 * a = ⟦a⟧ ∧ 0 * a = ⟦0⟧`. 2 gaps. Proves `one_mul`, `zero_mul`.
 - **Depends on.** Bool 2 (`constructor`); Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_comm`, `mul_one`, `mul_zero`).
-- **Needed by.** `one_mul`: Discrete 27, Bernoulli 12, Bernoulli 13, Multi-Stage 10, Binomial 22; `zero_mul`: ℝ≥0∞ 11, Discrete 27.
+- **Needed by.** `one_mul`: Discrete 27, Bernoulli 12, Bernoulli 13, Multi-Stage 10, Binomial 16; `zero_mul`: ℝ≥0∞ 11, Discrete 27.
 - **Why.** Proved before used: `one_mul` and `zero_mul` from `mul_comm`. Used in 4 and 2 later levels.
 
 ### ℝ≥0∞ 6. Multiplying out
@@ -336,7 +336,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `(b : Bool) : dirac b {true} = (bif b then ⟦1⟧ else ⟦0⟧) ∧ dirac b {false} = (bif b then ⟦0⟧ else ⟦1⟧)`. 4 gaps. Proves `dirac_true`, `dirac_false`. New rule (given): `dirac_apply`.
 - **Depends on.** Bool 1 (`rfl`); Bool 2 (`constructor`); Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Bool 11 (`beq_true`, `beq_false`).
-- **Needed by.** `dirac_true`: 15 levels: 6 in Discrete, 5 in Bernoulli, 2 in Multi-Stage, 2 in Binomial; `dirac_false`: Discrete 10, Discrete 15, Discrete 18, Discrete 27, Binomial 13; `dirac_apply`: Discrete 24, Bernoulli 18, Binomial 6, Binomial 13.
+- **Needed by.** `dirac_true`: 14 levels: 6 in Discrete, 5 in Bernoulli, 2 in Multi-Stage, 1 in Binomial; `dirac_false`: Discrete 10, Discrete 15, Discrete 18, Discrete 27, Binomial 7; `dirac_apply`: Discrete 24, Bernoulli 18, Binomial 7.
 - **Why.** The sure distribution `dirac b`. `dirac_true` is used in 13 later levels.
 
 ### Discrete 10. Surely a distribution
@@ -371,14 +371,14 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `(P : Measure Bool) : P.map (fun x => !(!x)) = ⟦P⟧`. 1 gap. New tactic: `simp_rw`.
 - **Depends on.** Bool 3 (`Bool.not_not`, `rw`); Discrete 13 (`map_id`).
-- **Needed by.** `simp_rw`: 26 levels: 6 in Discrete, 6 in Bernoulli, 1 in Multi-Stage, 8 in Binomial, 3 in Hypergeometric, 2 in Sequences.
+- **Needed by.** `simp_rw`: 23 levels: 6 in Discrete, 6 in Bernoulli, 1 in Multi-Stage, 5 in Binomial, 3 in Hypergeometric, 2 in Sequences.
 - **Why.** Shows that `rw` does not reach under `fun`, and brings `simp_rw` (24 later levels). The level itself proves no lemma.
 
 ### Discrete 15. The simplifier
 
 - **Content.** Lean only. A long expression with `bif`, `==`, `!(!true)`, `* 0`, `* 1` and `dirac true {false}` equals `P {true} + P {false}`. New tactic: `simp`.
 - **Depends on.** Bool 2 (`Bool.not_true`); Bool 3 (`Bool.not_not`, `rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); Bool 11 (`beq_self_eq_true`); ℝ≥0∞ 1 (`mul_zero`, `mul_one`); ℝ≥0∞ 2 (`add_zero`); Discrete 9 (`dirac_false`).
-- **Needed by.** `simp`: 63 levels: 10 in Discrete, 10 in Bernoulli, 9 in Multi-Stage, 18 in Binomial, 9 in Hypergeometric, 7 in Sequences.
+- **Needed by.** `simp`: 58 levels: 10 in Discrete, 10 in Bernoulli, 9 in Multi-Stage, 13 in Binomial, 9 in Hypergeometric, 7 in Sequences.
 - **Why.** Brings `simp` (57 later levels). It is a tactic level, not about distributions.
 
 ### Discrete 16. A move keeps the whole mass
@@ -400,7 +400,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 - **Content.** Lean only. Statement: `(f : Bool → Bool) (b : Bool) : (dirac b).map f = ⟦dirac (f b)⟧`. 1 gap. Proves `map_dirac`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_false`, `Bool.cond_true`); Bool 9 (`Bool.cond_self`); ℝ≥0∞ 1 (`zero_add`, `add_comm`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 10 (`apply`); Discrete 8 (`bool_ext`); Discrete 9 (`dirac_true`, `dirac_false`); Discrete 12 (`map_true`).
 - **Needed by.** `map_dirac`: Bernoulli 7, Bernoulli 16, Sequences 7.
-- **Why.** Used in Bernoulli 7, Binomial 10 and Sequences 7.
+- **Why.** Used in Bernoulli 7, 16 and Sequences 7.
 
 ### Discrete 19. Always the same
 
@@ -434,8 +434,8 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P⟧`. 1 gap. Proves `bind_dirac`.
 - **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); ℝ≥0∞ 1 (`mul_one`, `mul_zero`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 10 (`apply`); Discrete 8 (`bool_ext`); Discrete 9 (`dirac_true`); Discrete 15 (`simp`); Discrete 22 (`bind_true`).
-- **Needed by.** `bind_dirac`: Binomial 12, Binomial 16, Binomial 17.
-- **Why.** A law of `do_rand`, used in Binomial 12 and Binomial 20, Binomial 21.
+- **Needed by.** `bind_dirac`: Binomial 6, Binomial 10, Binomial 11.
+- **Why.** A law of `do_rand`, used in Binomial 6, 10, 11.
 
 ### Discrete 24. A move is a `do_rand` block
 
@@ -455,21 +455,21 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b`. New tactic: `ring`.
 - **Depends on.** Nothing.
-- **Needed by.** `ring`: 18 levels: 3 in Discrete, 2 in Bernoulli, 5 in Binomial, 5 in Hypergeometric, 3 in Sequences.
+- **Needed by.** `ring`: 16 levels: 3 in Discrete, 2 in Bernoulli, 3 in Binomial, 5 in Hypergeometric, 3 in Sequences.
 - **Why.** Brings `ring` (14 later levels). A tactic level, not about trials.
 
 ### Discrete 27. A sure draw
 
 - **Content.** Lean only. Statement: `(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b⟧`. 1 gap. Proves `dirac_bind`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_false`, `Bool.cond_true`); Bool 6 (`<;>`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 1 (`zero_add`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 5 (`zero_mul`, `one_mul`); ℝ≥0∞ 10 (`apply`); Discrete 8 (`bool_ext`, `ext`); Discrete 9 (`dirac_true`, `dirac_false`); Discrete 15 (`simp`); Discrete 22 (`bind_true`, `bind_apply`).
-- **Needed by.** `dirac_bind`: 11 levels: 1 in Discrete, 5 in Binomial, 3 in Hypergeometric, 2 in Sequences.
+- **Needed by.** `dirac_bind`: Discrete 29, Binomial 3, Binomial 4, Binomial 5, Binomial 6, Hypergeometric 6, Hypergeometric 7, Hypergeometric 8, Sequences 1, Sequences 7.
 - **Why.** A law of `do_rand`, used in 12 later levels.
 
 ### Discrete 28. A `do_rand` block in a `do_rand` block
 
 - **Content.** Lean only. Statement: `(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y⟧)`. 1 gap. Proves `bind_bind`.
 - **Depends on.** Bool 12 (`Fintype.sum_bool`); Discrete 8 (`ext`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 22 (`bind_apply`); Discrete 26 (`ring`).
-- **Needed by.** `bind_bind`: Discrete 29, Discrete 30, Binomial 3, Binomial 4, Binomial 5, Binomial 11, Binomial 12, Sequences 7.
+- **Needed by.** `bind_bind`: Discrete 29, Discrete 30, Binomial 3, Binomial 5, Binomial 6, Sequences 7.
 - **Why.** A law of `do_rand`, used in 9 later levels.
 
 ### Discrete 29. A move before a draw
@@ -484,7 +484,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 - **Content.** Lean only. Statement: `(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f⟧)`. 1 gap. Proves `map_bind`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Bool 12 (`Fintype.sum_bool`); Discrete 8 (`ext`); Discrete 11 (`map_bool`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 22 (`bind_apply`); Discrete 24 (`bind_dirac_eq_map`); Discrete 26 (`ring`); Discrete 28 (`bind_bind`).
 - **Needed by.** `map_bind`: Sequences 7.
-- **Why.** The boss of the world. A law of `do_rand`, used in Binomial 10 and Sequences 7.
+- **Why.** The boss of the world. A law of `do_rand`, used only in Sequences 7.
 
 ## 4. [0, 1] (7 levels)
 
@@ -496,7 +496,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)`. New tactic: `push_cast`. New rules (given): `mass_mul`, `mass_zero`, `mass_one`, `mass_pow`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_one`, `mul_comm`); ℝ≥0∞ 2 (`add_zero`).
-- **Needed by.** `push_cast`: Bernoulli 5, Bernoulli 11, Binomial 21, Binomial 22, Hypergeometric 9, Hypergeometric 13, Hypergeometric 15; `mass_mul`: Bernoulli 11; `mass_zero`: nothing (in the game's simp set; a `push_cast` rule); `mass_one`: [0, 1] 2; `mass_pow`: nothing (a `push_cast` rule).
+- **Needed by.** `push_cast`: Bernoulli 5, Bernoulli 11, Binomial 15, Binomial 16, Hypergeometric 9, Hypergeometric 13, Hypergeometric 15; `mass_mul`: Bernoulli 11; `mass_zero`: nothing (in the game's simp set; a `push_cast` rule); `mass_one`: [0, 1] 2; `mass_pow`: nothing (a `push_cast` rule).
 - **Why.** Brings the casts and `push_cast` (6 later levels). `mass_zero` and `mass_pow` are never named later, but they carry the `push_cast` attribute, so `push_cast` may use them.
 
 ### [0, 1] 2. At most one
@@ -650,7 +650,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 - **Content.** Board + Lean. Statement: `(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`cases`); Bool 6 (`<;>`); Bool 8 (`decide`); Bool 13 (`revert`); Discrete 8 (`ext`); Discrete 25 (`congr`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
-- **Why.** From `Bool` to numbers. `Bool.toNat_true` and `Bool.toNat_false` are used in Bernoulli 18, Binomial 6–9, and in Binomial and Sequences.
+- **Why.** From `Bool` to numbers. `Bool.toNat_true` and `Bool.toNat_false` are used in Bernoulli 18, and in Binomial and Sequences.
 
 ### Bernoulli 16. Surely zero
 
@@ -663,14 +663,14 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}`. Proves `Ber_bind_apply`.
 - **Depends on.** Bool 3 (`rw`); Bool 12 (`Fintype.sum_bool`); Discrete 15 (`simp`); Discrete 22 (`bind_apply`); Bernoulli 1 (`Ber_true`); Bernoulli 2 (`Ber_false`).
-- **Needed by.** `Ber_bind_apply`: Bernoulli 18, Binomial 6, Binomial 16, Binomial 17, Hypergeometric 4, Hypergeometric 15.
-- **Why.** `bind_true` at any point. Used in Bernoulli 18, Binomial 10, Binomial 13, Binomial 20, Binomial 21 and Hypergeometric 4.
+- **Needed by.** `Ber_bind_apply`: Bernoulli 18, Binomial 10, Binomial 11, Hypergeometric 4, Hypergeometric 15.
+- **Why.** `bind_true` at any point. Used in Bernoulli 18, Binomial 10, 11 and Hypergeometric 4, 15.
 
 ### Bernoulli 18. Two coins, counted
 
 - **Content.** Board + Lean. Statement: `(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) {1} = ↑p * ↑(σ q) + ↑(σ p) * ↑q`. New rules (given): `Bool.toNat_true`, `Bool.toNat_false`.
 - **Depends on.** Bool 3 (`rw`); Discrete 9 (`dirac_apply`); Discrete 15 (`simp`); Bernoulli 17 (`Ber_bind_apply`).
-- **Needed by.** `Bool.toNat_true`: Binomial 16, Binomial 17, Sequences 3, Sequences 5; `Bool.toNat_false`: Binomial 16, Binomial 17, Sequences 3, Sequences 5.
+- **Needed by.** `Bool.toNat_true`: Binomial 10, Binomial 11, Sequences 3, Sequences 5; `Bool.toNat_false`: Binomial 10, Binomial 11, Sequences 3, Sequences 5.
 - **Why.** Two coins of their own, counted: the mass of exactly one `true`. `simp` computes with numbers here. Nothing builds on it.
 
 ### Bernoulli 19. Boss: exactly one `true`
@@ -763,7 +763,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 - **Needed by.** Nothing (it brings no lemma and nothing new).
 - **Why.** The boss of the world. Nothing builds on it.
 
-## 7. Binomial (22 levels)
+## 7. Binomial (16 levels)
 
 *File `ProbGame/Worlds/08-Binomial.lean`. After Bernoulli. Leads to Multi-Stage Experiments and to Sequences.*
 
@@ -773,14 +773,14 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 
 - **Content.** Lean only. Statement: `(p : I) : binom p 0 = dirac 0`. Proves `binom_zero`.
 - **Depends on.** Bool 1 (`rfl`).
-- **Needed by.** `binom_zero`: 11 levels: 10 in Binomial, 1 in Sequences.
+- **Needed by.** `binom_zero`: Binomial 3, Binomial 4, Binomial 5, Binomial 6, Binomial 8, Binomial 12, Binomial 13, Binomial 14, Sequences 7.
 - **Why.** The definition of `binom`, first case. Used in 12 later levels.
 
 ### Binomial 2. One trial more
 
 - **Content.** Lean only. Statement: `(p : I) (n : ℕ) : binom p (n + 1) = (do_rand let X ← Ber p; let Y ← binom p n; dirac ⟦X.toNat + Y⟧)`. 1 gap. Proves `binom_succ`.
 - **Depends on.** Bool 1 (`rfl`).
-- **Needed by.** `binom_succ`: Binomial 3, Binomial 4, Binomial 5, Binomial 10, Binomial 11, Binomial 16, Binomial 17, Sequences 7.
+- **Needed by.** `binom_succ`: Binomial 3, Binomial 4, Binomial 5, Binomial 10, Binomial 11, Sequences 7.
 - **Why.** The definition of `binom`, second case. Used in 9 later levels.
 
 ### Binomial 3. The number of `true`
@@ -790,136 +790,94 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 - **Needed by.** Nothing (it brings no lemma and nothing new).
 - **Why.** `binom p 2` is two counted trials, on the board. Serves the goal; nothing builds on it.
 
-### Binomial 4. Quiz: which blocks are `binom` (no title in the source)
-
-- **Content.** Quiz. Which of 6 statements does `simp [binom_succ, binom_zero, bind_bind]` prove? Right: 1, 3, 6 (`binom p 2 = (do_rand let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat))`; `binom p 1 = (do_rand let x ← Ber p; dirac x.toNat)`; `binom p 3 = (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac (x.toNat + (y.toNat + z.toNat)))`).
-- **Depends on.** Discrete 15 (`simp`); Discrete 28 (`bind_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`).
-- **Needed by.** Nothing (a quiz).
-- **Why.** Checks what `binom p n` is. Nothing builds on it.
-
-### Binomial 5. Three times `Ber p`
-
-- **Content.** Board + Lean. Statement: `(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac (x.toNat + y.toNat + z.toNat)) = binom p 3`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`add_assoc`); ℝ≥0∞ 2 (`add_zero`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 27 (`dirac_bind`); Discrete 28 (`bind_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`).
-- **Needed by.** Nothing (it brings no lemma and nothing new).
-- **Why.** `binom p 3`, on the board. Practice; nothing builds on it.
-
-### Binomial 6. Three coins
-
-- **Content.** Board + Lean. Statement: `(do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (x.toNat + y.toNat + z.toNat)) {2} = ↑p * ↑q * ↑(σ r) + ↑p * ↑(σ q) * ↑r + ↑(σ p) * ↑q * ↑r`.
-- **Depends on.** Bool 3 (`rw`); Discrete 9 (`dirac_apply`); Discrete 15 (`simp`); Discrete 26 (`ring`); Bernoulli 17 (`Ber_bind_apply`).
-- **Needed by.** Nothing (it brings no lemma and nothing new).
-- **Why.** Three coins of their own: the mass of two `true`, in three ways. Practice; nothing builds on it.
-
-### Binomial 7. The majority, counted
-
-- **Content.** Lean only. Statement: `(x y z : Bool) : decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)`. Proves `majority_count`.
-- **Depends on.** Bool 1 (`rfl`); Bool 3 (`cases`); Bool 6 (`<;>`).
-- **Needed by.** `majority_count`: Binomial 8, Binomial 9.
-- **Why.** A `Bool` fact, needed by Binomial 8 and 8.
-
-### Binomial 8. At least two
-
-- **Content.** Board + Lean. Statement: `(do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (decide (2 ≤ x.toNat + (y.toNat + z.toNat)))) = (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (x && y || x && z || y && z))`.
-- **Depends on.** Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Binomial 7 (`majority_count`).
-- **Needed by.** Nothing (it brings no lemma and nothing new).
-- **Why.** The majority of three, counted on the board (`toNat`, `plus`, at least 2) and in Lean the same as with `&&`/`||`: `majority_count` under the draws. Nothing builds on it.
-
-### Binomial 9. The majority, weighed
-
-- **Content.** Lean only. Statement: `(do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (decide (2 ≤ x.toNat + (y.toNat + z.toNat)))) {true} = ↑p * ↑q + ↑p * ↑(σ q) * ↑r + ↑(σ p) * ↑q * ↑r`.
-- **Depends on.** Discrete 9 (`dirac_true`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 26 (`ring`); Binomial 7 (`majority_count`).
-- **Needed by.** Nothing (it brings no lemma and nothing new).
-- **Why.** The mass of the majority of three coins of their own, through `majority_count`.
-
-### Binomial 10. `Ber 0` never shows `true`
+### Binomial 4. `Ber 0` never shows `true`
 
 - **Content.** Lean only. Statement: `(n : ℕ) : binom 0 n = dirac 0`. Proves `binom_never`. New tactic: `induction'`. New rule (given): `Ber_zero`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Discrete 15 (`simp`); Discrete 27 (`dirac_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`).
 - **Needed by.** `binom_never`: nothing; `induction'`: 12 levels: 6 in Binomial, 4 in Hypergeometric, 2 in Sequences; `Ber_zero`: Hypergeometric 5, Hypergeometric 6.
 - **Why.** Brings `induction'` (11 later levels) and `Ber_zero` (Hypergeometric 5, 6). The lemma `binom_never` is never used.
 
-### Binomial 11. A new building block
+### Binomial 5. A new building block
 
 - **Content.** Board + Lean. Statement: `(p : I) (n : ℕ) : (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)`. Proves `binom_succ'`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`); ℝ≥0∞ 2 (`add_zero`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 27 (`dirac_bind`); Discrete 28 (`bind_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`); Binomial 10 (`induction'`).
-- **Needed by.** `binom_succ'`: Binomial 12.
-- **Why.** The trial at the other end. Needed by Binomial 12 only.
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`); ℝ≥0∞ 2 (`add_zero`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 27 (`dirac_bind`); Discrete 28 (`bind_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`); Binomial 4 (`induction'`).
+- **Needed by.** `binom_succ'`: Binomial 6.
+- **Why.** The trial at the other end. Needed by Binomial 6 only.
 
-### Binomial 12. B(2, p) * B(2, p) = B(4, p)
+### Binomial 6. B(2, p) * B(2, p) = B(4, p)
 
 - **Content.** Board + Lean. Statement: `(p : I) (n m : ℕ) : (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)`. Proves `binom_add`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`add_assoc`); ℝ≥0∞ 2 (`add_zero`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 23 (`bind_dirac`); Discrete 27 (`dirac_bind`); Discrete 28 (`bind_bind`); Binomial 1 (`binom_zero`); Binomial 10 (`induction'`); Binomial 11 (`binom_succ'`).
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`add_assoc`); ℝ≥0∞ 2 (`add_zero`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 23 (`bind_dirac`); Discrete 27 (`dirac_bind`); Discrete 28 (`bind_bind`); Binomial 1 (`binom_zero`); Binomial 4 (`induction'`); Binomial 5 (`binom_succ'`).
 - **Needed by.** Nothing: `binom_add` is never used later.
 - **Why.** Counts add: `binom_add`. Not used later.
 
-### Binomial 13. At its point
+### Binomial 7. At its point
 
 - **Content.** Lean only. Statement: `(b : Bool) : dirac b {b} = 1`. Proves `dirac_self`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_true`); Bool 6 (`<;>`); Bool 11 (`beq_self_eq_true`); Discrete 9 (`dirac_apply`, `dirac_true`, `dirac_false`); Discrete 15 (`simp`).
-- **Needed by.** `dirac_self`: Binomial 14, Binomial 18, Binomial 20, Hypergeometric 15.
-- **Why.** Used in Binomial 18, Binomial 22, Binomial 20.
+- **Needed by.** `dirac_self`: Binomial 8, Binomial 12, Binomial 14, Hypergeometric 15.
+- **Why.** `dirac_self`, used in Binomial 8, 12, 14 and Hypergeometric 15.
 
-### Binomial 14. No trial
+### Binomial 8. No trial
 
 - **Content.** Lean only. Statement: `(p : I) (k : ℕ) : binom p 0 {0} = ⟦1⟧ ∧ binom p 0 {k + 1} = ⟦0⟧`. 2 gaps. New rule (given): `dirac_zero_succ`.
-- **Depends on.** Bool 1 (`rfl`); Bool 2 (`constructor`); Bool 3 (`rw`); Discrete 15 (`simp`); Binomial 1 (`binom_zero`); Binomial 13 (`dirac_self`).
-- **Needed by.** `dirac_zero_succ`: Binomial 19.
-- **Why.** The masses with no trial. `dirac_zero_succ` is used in Binomial 19.
+- **Depends on.** Bool 1 (`rfl`); Bool 2 (`constructor`); Bool 3 (`rw`); Discrete 15 (`simp`); Binomial 1 (`binom_zero`); Binomial 7 (`dirac_self`).
+- **Needed by.** `dirac_zero_succ`: Binomial 13.
+- **Why.** The masses with no trial. `dirac_zero_succ` is used in Binomial 13.
 
-### Binomial 15. One more
+### Binomial 9. One more
 
 - **Content.** Lean only. Statement: `(P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {k + 1} + (do_rand let Y ← P; dirac (1 + Y)) {0} = P {k}`. New rules (given): `shift_succ`, `shift_zero`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 2 (`add_zero`); Discrete 15 (`simp`).
-- **Needed by.** `shift_succ`: Binomial 17, Hypergeometric 4, Hypergeometric 15; `shift_zero`: Binomial 16.
-- **Why.** Shifting a count by one. Used in Binomial 20, Binomial 21 and Hypergeometric 4.
+- **Needed by.** `shift_succ`: Binomial 11, Hypergeometric 4, Hypergeometric 15; `shift_zero`: Binomial 10.
+- **Why.** Shifting a count by one. Used in Binomial 10, 11 and Hypergeometric 4, 15.
 
-### Binomial 16. No true in one trial more
+### Binomial 10. No true in one trial more
 
 - **Content.** Lean only. Statement: `(p : I) (n : ℕ) : binom p (n + 1) {0} = ↑(σ p) * binom p n {0}`. Proves `binom_succ_zero`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_zero`, `zero_add`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 23 (`bind_dirac`); Bernoulli 17 (`Ber_bind_apply`); Bernoulli 18 (`Bool.toNat_true`, `Bool.toNat_false`); Binomial 2 (`binom_succ`); Binomial 15 (`shift_zero`).
-- **Needed by.** `binom_succ_zero`: Binomial 18.
-- **Why.** A recursion of the masses. Needed by Binomial 18.
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_zero`, `zero_add`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 23 (`bind_dirac`); Bernoulli 17 (`Ber_bind_apply`); Bernoulli 18 (`Bool.toNat_true`, `Bool.toNat_false`); Binomial 2 (`binom_succ`); Binomial 9 (`shift_zero`).
+- **Needed by.** `binom_succ_zero`: Binomial 12.
+- **Why.** A recursion of the masses. Needed by Binomial 12.
 
-### Binomial 17. Pascal for masses
+### Binomial 11. Pascal for masses
 
 - **Content.** Lean only. Statement: `(p : I) (n k : ℕ) : binom p (n + 1) {k + 1} = ↑p * binom p n {k} + ↑(σ p) * binom p n {k + 1}`. Proves `binom_succ_succ`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 23 (`bind_dirac`); Bernoulli 17 (`Ber_bind_apply`); Bernoulli 18 (`Bool.toNat_true`, `Bool.toNat_false`); Binomial 2 (`binom_succ`); Binomial 15 (`shift_succ`).
-- **Needed by.** `binom_succ_succ`: Binomial 19, Binomial 20, Binomial 22.
-- **Why.** Pascal's rule for masses, the main step to the formula. Used in Binomial 19, Binomial 20, Binomial 22.
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 23 (`bind_dirac`); Bernoulli 17 (`Ber_bind_apply`); Bernoulli 18 (`Bool.toNat_true`, `Bool.toNat_false`); Binomial 2 (`binom_succ`); Binomial 9 (`shift_succ`).
+- **Needed by.** `binom_succ_succ`: Binomial 13, Binomial 14, Binomial 16.
+- **Why.** Pascal's rule for masses, the main step to the formula. Used in Binomial 13, 14, 16.
 
-### Binomial 18. All false
+### Binomial 12. All false
 
 - **Content.** Board + Lean. Statement: `(p : I) (n : ℕ) : binom p n {0} = ↑(σ p) ^ n`. Proves `binom_all_false`. New rules (given): `pow_zero`, `pow_succ`, `pow_succ'`, `mul_assoc`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_comm`); Discrete 15 (`simp`); Discrete 26 (`ring`); Binomial 1 (`binom_zero`); Binomial 10 (`induction'`); Binomial 13 (`dirac_self`); Binomial 16 (`binom_succ_zero`).
-- **Needed by.** `binom_all_false`: Binomial 22; `pow_zero`: Binomial 20, Binomial 22, Sequences 4, Sequences 6; `pow_succ`: Binomial 20; `pow_succ'`: Binomial 20; `mul_assoc`: nothing.
-- **Why.** An edge of the triangle; brings `pow_zero` and `pow_succ` (also used by Binomial 20, Binomial 22). Needed by the boss.
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_comm`); Discrete 15 (`simp`); Discrete 26 (`ring`); Binomial 1 (`binom_zero`); Binomial 4 (`induction'`); Binomial 7 (`dirac_self`); Binomial 10 (`binom_succ_zero`).
+- **Needed by.** `binom_all_false`: Binomial 16; `pow_zero`: Binomial 14, Binomial 16, Sequences 4, Sequences 6; `pow_succ`: Binomial 14; `pow_succ'`: Binomial 14; `mul_assoc`: nothing.
+- **Why.** An edge of the triangle; brings `pow_zero` and `pow_succ` (also used by Binomial 14, 16). Needed by the boss.
 
-### Binomial 19. Never more true than trials
+### Binomial 13. Never more true than trials
 
 - **Content.** Lean only. Statement: `(p : I) (n k : ℕ) : binom p n {n + k + 1} = 0`. Proves `binom_above`. New rule (given): `add_right_comm`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `mul_zero`, `add_comm`); ℝ≥0∞ 2 (`add_zero`); Discrete 15 (`simp`); Binomial 1 (`binom_zero`); Binomial 10 (`induction'`); Binomial 14 (`dirac_zero_succ`); Binomial 17 (`binom_succ_succ`).
-- **Needed by.** `binom_above`: Binomial 20; `add_right_comm`: Binomial 22, Hypergeometric 8.
-- **Why.** An edge of the triangle. Needed by Binomial 20; `add_right_comm` also by the boss and Hypergeometric 8.
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `mul_zero`, `add_comm`); ℝ≥0∞ 2 (`add_zero`); Discrete 15 (`simp`); Binomial 1 (`binom_zero`); Binomial 4 (`induction'`); Binomial 8 (`dirac_zero_succ`); Binomial 11 (`binom_succ_succ`).
+- **Needed by.** `binom_above`: Binomial 14; `add_right_comm`: Binomial 16, Hypergeometric 8.
+- **Why.** An edge of the triangle. Needed by Binomial 14; `add_right_comm` also by the boss and Hypergeometric 8.
 
-### Binomial 20. All true
+### Binomial 14. All true
 
 - **Content.** Lean only. Statement: `(p : I) (n : ℕ) : binom p n {n} = ↑p ^ n`. Proves `binom_diag`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_zero`, `mul_comm`); ℝ≥0∞ 2 (`add_zero`); Discrete 15 (`simp`); Discrete 26 (`ring`); Binomial 1 (`binom_zero`); Binomial 10 (`induction'`); Binomial 13 (`dirac_self`); Binomial 17 (`binom_succ_succ`); Binomial 18 (`pow_zero`, `pow_succ`, `pow_succ'`); Binomial 19 (`binom_above`).
-- **Needed by.** `binom_diag`: Binomial 22.
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_zero`, `mul_comm`); ℝ≥0∞ 2 (`add_zero`); Discrete 15 (`simp`); Discrete 26 (`ring`); Binomial 1 (`binom_zero`); Binomial 4 (`induction'`); Binomial 7 (`dirac_self`); Binomial 11 (`binom_succ_succ`); Binomial 12 (`pow_zero`, `pow_succ`, `pow_succ'`); Binomial 13 (`binom_above`).
+- **Needed by.** `binom_diag`: Binomial 16.
 - **Why.** An edge of the triangle. Needed by the boss.
 
-### Binomial 21. Pascal's triangle
+### Binomial 15. Pascal's triangle
 
 - **Content.** Lean only. `n.choose 0 = 1`, `n.choose n = 1` and `(n + 1).choose (k + 1) = n.choose ⟦k⟧ + n.choose (k + 1)`, all cast to `ℝ≥0∞`. 1 gap. New rules (given): `Nat.choose_zero_right`, `Nat.choose_self`, `Nat.cast_one`, `Nat.choose_succ_succ'`, `Nat.cast_add`.
 - **Depends on.** Bool 1 (`rfl`); Bool 2 (`constructor`); Bool 3 (`rw`); [0, 1] 1 (`push_cast`).
-- **Needed by.** `Nat.choose_zero_right`: Binomial 22; `Nat.choose_self`: Binomial 22; `Nat.cast_one`: Binomial 22, Hypergeometric 9, Hypergeometric 13; `Nat.choose_succ_succ'`: Binomial 22; `Nat.cast_add`: Binomial 22, Hypergeometric 9, Hypergeometric 13.
+- **Needed by.** `Nat.choose_zero_right`: Binomial 16; `Nat.choose_self`: Binomial 16; `Nat.cast_one`: Binomial 16, Hypergeometric 9, Hypergeometric 13; `Nat.choose_succ_succ'`: Binomial 16; `Nat.cast_add`: Binomial 16, Hypergeometric 9, Hypergeometric 13.
 - **Why.** Pascal's triangle of the numbers `choose`. Its rules are needed by the boss (and `Nat.cast_*` by Hypergeometric 9, 13).
 
-### Binomial 22. The end, for now
+### Binomial 16. The end, for now
 
 - **Content.** Lean only. Statement: `(p : I) (k m : ℕ) : binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)`. Proves `binom_formula`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_one`, `zero_add`, `add_assoc`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 5 (`one_mul`); Discrete 15 (`simp`); Discrete 26 (`ring`); [0, 1] 1 (`push_cast`); Binomial 10 (`induction'`); Binomial 17 (`binom_succ_succ`); Binomial 18 (`pow_zero`, `binom_all_false`); Binomial 19 (`add_right_comm`); Binomial 20 (`binom_diag`); Binomial 21 (`Nat.choose_self`, `Nat.cast_one`, `Nat.choose_zero_right`, `Nat.choose_succ_succ'`, `Nat.cast_add`).
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_one`, `zero_add`, `add_assoc`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 5 (`one_mul`); Discrete 15 (`simp`); Discrete 26 (`ring`); [0, 1] 1 (`push_cast`); Binomial 4 (`induction'`); Binomial 11 (`binom_succ_succ`); Binomial 12 (`pow_zero`, `binom_all_false`); Binomial 13 (`add_right_comm`); Binomial 14 (`binom_diag`); Binomial 15 (`Nat.choose_self`, `Nat.cast_one`, `Nat.choose_zero_right`, `Nat.choose_succ_succ'`, `Nat.cast_add`).
 - **Needed by.** Nothing: `binom_formula` is never used later.
 - **Why.** The boss and the end of the game: the binomial formula. Nothing builds on it.
 
@@ -953,42 +911,42 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 ### Hypergeometric 4. One of each
 
 - **Content.** Lean only. Statement: `(w b : ℕ) : hyper w b 2 {1} = (⟦↑(frac w b) * ↑(σ (frac (w - 1) b)) + ↑(σ (frac w b)) * ↑(frac w (b - 1))⟧ : ℝ≥0∞)`. 1 gap.
-- **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); Discrete 15 (`simp`); Bernoulli 17 (`Ber_bind_apply`); Binomial 15 (`shift_succ`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 3 (`hyper_one_zero`, `hyper_one_one`).
+- **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); Discrete 15 (`simp`); Bernoulli 17 (`Ber_bind_apply`); Binomial 9 (`shift_succ`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 3 (`hyper_one_zero`, `hyper_one_one`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
 - **Why.** Two draws, the second from another urn. Nothing builds on it.
 
 ### Hypergeometric 5. No white ball, no black ball
 
 - **Content.** Lean only. Statement: `(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true`. New rules (given): `frac_zero`, `frac_white`.
-- **Depends on.** Bool 2 (`constructor`); Bool 3 (`rw`); Discrete 15 (`simp`); Bernoulli 5 (`Ber_one`); Binomial 10 (`Ber_zero`).
+- **Depends on.** Bool 2 (`constructor`); Bool 3 (`rw`); Discrete 15 (`simp`); Bernoulli 5 (`Ber_one`); Binomial 4 (`Ber_zero`).
 - **Needed by.** `frac_zero`: Hypergeometric 6; `frac_white`: Hypergeometric 7.
 - **Why.** Needed by Hypergeometric 6 and 7.
 
 ### Hypergeometric 6. Only black
 
 - **Content.** Lean only. Statement: `(b n : ℕ) : hyper 0 b n = dirac 0`. Proves `hyper_black`.
-- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Bool 5 (`Bool.cond_false`); ℝ≥0∞ 8 (`exact`); Discrete 15 (`simp`); Discrete 27 (`dirac_bind`); Binomial 10 (`Ber_zero`, `induction'`); Hypergeometric 1 (`hyper_zero`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 5 (`frac_zero`).
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Bool 5 (`Bool.cond_false`); ℝ≥0∞ 8 (`exact`); Discrete 15 (`simp`); Discrete 27 (`dirac_bind`); Binomial 4 (`Ber_zero`, `induction'`); Hypergeometric 1 (`hyper_zero`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 5 (`frac_zero`).
 - **Needed by.** `hyper_black`: Hypergeometric 8, Hypergeometric 15.
 - **Why.** Needed by Hypergeometric 8 only.
 
 ### Hypergeometric 7. Only white
 
 - **Content.** Lean only. Statement: `(w : ℕ) : hyper w 0 w = dirac w`. Proves `hyper_white`. New rule (given): `Nat.add_sub_cancel`.
-- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Bool 5 (`Bool.cond_true`); ℝ≥0∞ 1 (`add_comm`); Discrete 15 (`simp`); Discrete 27 (`dirac_bind`); Bernoulli 5 (`Ber_one`); Binomial 10 (`induction'`); Hypergeometric 1 (`hyper_zero`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 5 (`frac_white`).
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Bool 5 (`Bool.cond_true`); ℝ≥0∞ 1 (`add_comm`); Discrete 15 (`simp`); Discrete 27 (`dirac_bind`); Bernoulli 5 (`Ber_one`); Binomial 4 (`induction'`); Hypergeometric 1 (`hyper_zero`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 5 (`frac_white`).
 - **Needed by.** `hyper_white`: Hypergeometric 8; `Nat.add_sub_cancel`: Hypergeometric 8, Hypergeometric 15.
 - **Why.** Needed by Hypergeometric 8 only.
 
 ### Hypergeometric 8. Drawing all the balls
 
 - **Content.** Lean only. Statement: `(w b : ℕ) : hyper w b (w + b) = dirac w`. Proves `hyper_all`.
-- **Depends on.** Bool 3 (`rw`); Bool 9 (`Bool.cond_self`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `add_comm`); ℝ≥0∞ 2 (`add_zero`); Discrete 14 (`simp_rw`); Discrete 27 (`dirac_bind`); Bernoulli 12 (`Ber_unused`); Binomial 10 (`induction'`); Binomial 19 (`add_right_comm`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 6 (`hyper_black`); Hypergeometric 7 (`hyper_white`, `Nat.add_sub_cancel`).
+- **Depends on.** Bool 3 (`rw`); Bool 9 (`Bool.cond_self`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `add_comm`); ℝ≥0∞ 2 (`add_zero`); Discrete 14 (`simp_rw`); Discrete 27 (`dirac_bind`); Bernoulli 12 (`Ber_unused`); Binomial 4 (`induction'`); Binomial 13 (`add_right_comm`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 6 (`hyper_black`); Hypergeometric 7 (`hyper_white`, `Nat.add_sub_cancel`).
 - **Needed by.** Nothing: `hyper_all` is never used later.
 - **Why.** Induction practice: `hyper_all` is never used. The boss does not use `hyper` at all, so Hypergeometric 1–8 describe `hyper` but do not lead to the boss.
 
 ### Hypergeometric 9. The share of black
 
 - **Content.** Lean only. Statement: `(w b : ℕ) : 1 - ((frac (w + 1) b : I) : ℝ) = (b : ℝ) / ((w : ℝ) + 1 + b)`. New tactic: `field_simp`. New rule (given): `frac_real`.
-- **Depends on.** Bool 3 (`rw`); Discrete 15 (`simp`); Discrete 26 (`ring`); [0, 1] 1 (`push_cast`); Binomial 21 (`Nat.cast_add`, `Nat.cast_one`).
+- **Depends on.** Bool 3 (`rw`); Discrete 15 (`simp`); Discrete 26 (`ring`); [0, 1] 1 (`push_cast`); Binomial 15 (`Nat.cast_add`, `Nat.cast_one`).
 - **Needed by.** `frac_real`: Hypergeometric 13, Hypergeometric 15; `field_simp`: Hypergeometric 13, Hypergeometric 15.
 - **Why.** Fractions in `ℝ`, with `field_simp`. Needed by the boss.
 
@@ -1016,7 +974,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 ### Hypergeometric 13. The second ball
 
 - **Content.** Lean only. First ball from an urn with `w + 1` white and `b + 1` black balls, the second from what is left: the second ball is `Ber (frac (w + 1) (b + 1))`, like the first. 1 gap.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 26 (`ring`); [0, 1] 1 (`push_cast`); Multi-Stage 9 (`Ber_stays`); Binomial 21 (`Nat.cast_add`, `Nat.cast_one`); Hypergeometric 9 (`frac_real`, `field_simp`); Hypergeometric 12 (`balance_of_real`).
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 26 (`ring`); [0, 1] 1 (`push_cast`); Multi-Stage 9 (`Ber_stays`); Binomial 15 (`Nat.cast_add`, `Nat.cast_one`); Hypergeometric 9 (`frac_real`, `field_simp`); Hypergeometric 12 (`balance_of_real`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
 - **Why.** The boss until 2026-12-06. It uses `Ber_stays` (Multi-Stage 9) and the fractions of Hypergeometric 9 and 12, not `hyper`.
 
@@ -1030,7 +988,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 ### Hypergeometric 15. Boss: when the white ball comes
 
 - **Content.** Lean only. One white and `m + n` black balls: the white ball is among the first `n + 1` draws with chance `frac (n + 1) m`, so its place is uniform. 1 gap.
-- **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `mul_one`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 7 (`tsub_self`); ℝ≥0∞ 10 (`apply`); Discrete 15 (`simp`); Discrete 26 (`ring`); [0, 1] 1 (`push_cast`); Bernoulli 17 (`Ber_bind_apply`); Binomial 10 (`induction'`); Binomial 13 (`dirac_self`); Binomial 15 (`shift_succ`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 3 (`hyper_one_one`); Hypergeometric 6 (`hyper_black`); Hypergeometric 7 (`Nat.add_sub_cancel`); Hypergeometric 9 (`frac_real`, `field_simp`); Hypergeometric 14 (`mix_of_real`).
+- **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `mul_one`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 7 (`tsub_self`); ℝ≥0∞ 10 (`apply`); Discrete 15 (`simp`); Discrete 26 (`ring`); [0, 1] 1 (`push_cast`); Bernoulli 17 (`Ber_bind_apply`); Binomial 4 (`induction'`); Binomial 7 (`dirac_self`); Binomial 9 (`shift_succ`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 3 (`hyper_one_one`); Hypergeometric 6 (`hyper_black`); Hypergeometric 7 (`Nat.add_sub_cancel`); Hypergeometric 9 (`frac_real`, `field_simp`); Hypergeometric 14 (`mix_of_real`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
 - **Why.** The boss of the world: an induction on `hyper` itself, with an answer one sees at once (the uniform distribution, as the case of one white ball).
 
@@ -1064,7 +1022,7 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 ### Sequences 4. The empty list
 
 - **Content.** Lean only. Statement: `(p : I) : iidSequence ([] : List Bool).length (Ber p) {[]} = ↑p ^ ([] : List Bool).count true * ↑(σ p) ^ ([] : List Bool).count false`. New rules (given): `List.length_nil`, `List.count_nil`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_one`); Discrete 15 (`simp`); Discrete 26 (`ring`); Binomial 18 (`pow_zero`); Sequences 2 (`seq_zero_nil`).
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_one`); Discrete 15 (`simp`); Discrete 26 (`ring`); Binomial 12 (`pow_zero`); Sequences 2 (`seq_zero_nil`).
 - **Needed by.** `List.length_nil`: Sequences 6; `List.count_nil`: Sequences 6, Sequences 7.
 - **Why.** The base case of `seq_mass`.
 
@@ -1078,13 +1036,13 @@ Every level of the game, world by world in game order: 139 levels in 9 worlds. F
 ### Sequences 6. The mass of a list
 
 - **Content.** Lean only. Statement: `(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false`. Proves `seq_mass`. New rule (given): `List.length_cons`.
-- **Depends on.** Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); ℝ≥0∞ 1 (`mul_one`); Discrete 15 (`simp`); Discrete 26 (`ring`); Binomial 10 (`induction'`); Binomial 18 (`pow_zero`); Sequences 2 (`seq_zero_nil`, `seq_succ_apply`); Sequences 3 (`count_true_cons`, `count_false_cons`); Sequences 4 (`List.length_nil`, `List.count_nil`); Sequences 5 (`mass_cons`).
+- **Depends on.** Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); ℝ≥0∞ 1 (`mul_one`); Discrete 15 (`simp`); Discrete 26 (`ring`); Binomial 4 (`induction'`); Binomial 12 (`pow_zero`); Sequences 2 (`seq_zero_nil`, `seq_succ_apply`); Sequences 3 (`count_true_cons`, `count_false_cons`); Sequences 4 (`List.length_nil`, `List.count_nil`); Sequences 5 (`mass_cons`).
 - **Needed by.** Nothing: `seq_mass`, `List.length_cons` are never used later.
 - **Why.** The mass of a list depends only on its counts: part of the goal. But `seq_mass` is never used: the formula comes from the recursion, not from the lists (an open point in WORLDS.md).
 
 ### Sequences 7. Boss: binom counts
 
 - **Content.** Lean only. Statement: `(p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)`. Proves `binom_eq_count`.
-- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 18 (`map_dirac`); Discrete 24 (`bind_dirac_eq_map`); Discrete 27 (`dirac_bind`); Discrete 28 (`bind_bind`); Discrete 29 (`bind_map`); Discrete 30 (`map_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`); Binomial 10 (`induction'`); Sequences 1 (`seq_zero`, `seq_succ`); Sequences 3 (`count_true_cons`); Sequences 4 (`List.count_nil`).
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Discrete 14 (`simp_rw`); Discrete 15 (`simp`); Discrete 18 (`map_dirac`); Discrete 24 (`bind_dirac_eq_map`); Discrete 27 (`dirac_bind`); Discrete 28 (`bind_bind`); Discrete 29 (`bind_map`); Discrete 30 (`map_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`); Binomial 4 (`induction'`); Sequences 1 (`seq_zero`, `seq_succ`); Sequences 3 (`count_true_cons`); Sequences 4 (`List.count_nil`).
 - **Needed by.** Nothing: `binom_eq_count` is never used later.
 - **Why.** The boss of the side world: `binom p n` counts the `true` in `n` trials. Nothing builds on it.
