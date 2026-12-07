@@ -2191,7 +2191,33 @@
         }
         list.append(row)
       })
-      const q = el('div', 'pg-quiz-q'); q.append(tr('Tap every statement that '), el('code', '', this.tactic), tr(' proves.'))
+      // (the names in the tactic, `exact mass_total _`: on hover what they say, as in the inventory; on a
+      // phone a tap or a long press shows it below the question)
+      const code = el('code', '')
+      for (const part of this.tactic.split(/([A-Za-z_][\w.']*)/)) {
+        const item = part && INVENTORY.find(i => i.name === part)
+        if (!item) { code.append(part); continue }
+        const full = (LEAN_SIGS[item.name] && !/>>=|<\$>|Monad m/.test(LEAN_SIGS[item.name]) && LEAN_SIGS[item.name]) || item.sig || item.name
+        const text = (LANG === 'de' ? item.de : item.en) ?? ''
+        const s = el('span', 'pg-quiz-name' + (this.peek === item.name ? ' pg-on' : ''), part)
+        s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hoverShow(s, full, text) })
+        s.addEventListener('pointerleave', hoverHide)
+        s.addEventListener('contextmenu', e => e.preventDefault())
+        s.addEventListener('click', e => { if (e.pointerType === 'mouse') return; this.peek = this.peek === item.name ? null : item.name; this.render() })
+        let timer = null
+        const stop = () => { clearTimeout(timer); timer = null }
+        s.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; stop(); timer = setTimeout(() => { timer = null; this.peek = item.name; this.render() }, 450) })
+        for (const ev of ['pointerup', 'pointercancel']) s.addEventListener(ev, stop)
+        this.peekOf ??= {}; this.peekOf[item.name] = [full, text]
+        code.append(s)
+      }
+      const q = el('div', 'pg-quiz-q'); q.append(tr('Tap every statement that '), code, tr(' proves.'))
+      if (this.peek && this.peekOf?.[this.peek]) {
+        const pk = el('div', 'pg-chip-peek pg-quiz-peek')
+        pk.append(el('code', 'pg-inv-sig', this.peekOf[this.peek][0]), el('div', '', this.peekOf[this.peek][1]))
+        const x = el('button', 'pg-chip-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', tr('Close')); x.addEventListener('click', () => { this.peek = null; this.render() })
+        pk.append(x); q.append(pk)
+      }
       const go = el('button', 'pg-quiz-check', tr('Check')); go.type = 'button'; go.disabled = this.busy || shown
       go.addEventListener('click', () => this.check())
       box.append(q, list, go)
