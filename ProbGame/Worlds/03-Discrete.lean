@@ -396,34 +396,7 @@ rw [Fintype.sum_bool]
 :::
 :::::
 
-::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) : (P.map f) {true} = (bif f true then P {true} else 0) + (bif f false then P {false} else 0)") (lemma := "map_true") (uses := "map_bool, beq_true, map_apply, sum_with, Fintype.sum_bool, beq_false, dirac_self, beq_self_eq_true, Bool.true_beq, Bool.false_beq, <;>, cases, rfl, rw")
-:::en
-*The mass at true after a move.*
-:::
-
-:::de
-*Die Masse bei true nach einem Zug.*
-:::
-:::solution
-```
-rw [map_bool]
-rw [beq_true, beq_true]
-```
-:::
-:::solution
-```
-rw [map_apply, sum_with, Fintype.sum_bool, beq_true, beq_true]
-```
-:::
-:::solution
-```
-rw [map_bool]
-cases f true <;> cases f false <;> rfl
-```
-:::
-::::
-
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, add_assoc, map_apply, beq_self_eq_true, beq_true, beq_false, apply, cases, ext, rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_bool, beq_true, Bool.cond_true, Bool.cond_false, add_zero, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, beq_false, add_assoc, map_apply, dirac_self, Bool.not_and, beq_self_eq_true, apply, cases, ext, rw")
 :::en
 *Doing nothing.*
 :::
@@ -446,25 +419,25 @@ cases f true <;> cases f false <;> rfl
 
 ::::hint (anchor := "item:bool_ext")
 :::en
-One bar is enough (`bool_ext`): compare the masses at `true`, with `map_true`. You prove it on
+One bar is enough (`bool_ext`): compare the masses at `true`, with `map_bool`. You prove it on
 `Bool`; it holds for every type, and it is unlocked as `map_id` in this general form.
 :::
 
 :::de
-Eine Säule genügt (`bool_ext`): Vergleiche die Massen bei `true`, mit `map_true`. Du beweist es auf
+Eine Säule genügt (`bool_ext`): Vergleiche die Massen bei `true`, mit `map_bool`. Du beweist es auf
 `Bool`; es gilt für jeden Typ und wird in dieser allgemeinen Form als `map_id` freigeschaltet.
 :::
 ::::
 :::solution
 ```
 apply bool_ext
-rw [map_true, Bool.cond_true, Bool.cond_false, add_zero]
+rw [map_bool, beq_true, beq_true, Bool.cond_true, Bool.cond_false, add_zero]
 ```
 :::
 :::solution
 ```
 apply bool_ext
-rw [map_true]
+rw [map_bool, beq_true, beq_true]
 rw [Bool.cond_true, Bool.cond_false]
 rw [add_zero]
 ```
@@ -480,7 +453,7 @@ rw [Bool.not_true, Bool.cond_true, Bool.cond_false, add_comm, zero_add]
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) : P.map (fun x => !(!x)) = ⟦P ‖ P, P.map not, P {true}, not⟧") (new := "simp_rw") (uses := "Bool.not_not, map_id, map_true, map_apply, map_bool, Bool.not_true, rw, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) : P.map (fun x => !(!x)) = ⟦P ‖ P, P.map not, P {true}, not⟧") (new := "simp_rw") (uses := "Bool.not_not, map_id, map_apply, map_bool, Bool.not_and, Bool.not_true, rw, simp_rw")
 :::en
 *Turned over twice, in one move.*
 :::
@@ -502,7 +475,7 @@ rw [map_id]
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) (b : Bool) : ((bif (b == b) then P {!(!true)} + P {false} * 0 else 1) + (bif !true then P {true} else P {false}) * 1) + dirac true {false} = P {true} + P {false}") (new := "simp") (uses := "beq_self_eq_true, Bool.cond_true, Bool.not_not, mul_zero, add_zero, Bool.not_true, Bool.cond_false, mul_one, dirac_false, zero_mul, zero_add, Bool.not_false, one_mul, dirac_true, map_id, map_true, dirac_self, dirac_apply, rw, simp")
+:::::leanonly (proof := "(P : Measure Bool) (b : Bool) : ((bif (b == b) then P {!(!true)} + P {false} * 0 else 1) + (bif !true then P {true} else P {false}) * 1) + dirac true {false} = P {true} + P {false}") (new := "simp") (uses := "beq_self_eq_true, Bool.cond_true, Bool.not_not, mul_zero, add_zero, Bool.not_true, Bool.cond_false, mul_one, dirac_false, zero_mul, zero_add, Bool.not_false, one_mul, dirac_true, Bool.not_and, map_id, map_bool, dirac_self, rw, simp")
 ::::hint (anchor := "item:simp")
 :::en
 `simp`: the simplifier, with all rules marked simp. `simp [h]` takes your rule `h` as well.
@@ -534,7 +507,7 @@ rw [dirac_false, Bool.cond_true, add_zero]
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) : (P.map not) {true} = ⟦P {false} ‖ P {true}, P {false}, false, P⟧") (lemma := "map_not_true") (uses := "map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, map_bool, beq_true, add_zero, beq_false, map_id, beq_self_eq_true, Bool.not_not, map_apply, rw")
+::::leanonly (proof := "(P : Measure Bool) : (P.map not) {true} = ⟦P {false} ‖ P {true}, P {false}, false, P⟧") (lemma := "map_not_true") (uses := "map_bool, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, beq_false, add_zero, map_id, Bool.not_and, beq_self_eq_true, Bool.not_not, rw")
 :::en
 *Where does the mass go?* `not` swaps the two points. The mass at `true` after the move: where
 did it come from?
@@ -546,22 +519,22 @@ Zug: Woher kam sie?
 :::
 
 :::proofen
-Your rule `map_true`, for the move `not`. What you prove is unlocked as `map_not_true`.
+Your rule `map_bool`, at `true`, for the move `not`. What you prove is unlocked as `map_not_true`.
 :::
 
 :::proofde
-Deine Regel `map_true`, für den Zug `not`. Was du beweist, wird als `map_not_true` freigeschaltet.
+Deine Regel `map_bool`, bei `true`, für den Zug `not`. Was du beweist, wird als `map_not_true` freigeschaltet.
 :::
 :::solution
 ```
-rw [map_true]
+rw [map_bool, beq_true, beq_true]
 rw [Bool.not_true, Bool.not_false]
 rw [Bool.cond_false, Bool.cond_true, zero_add]
 ```
 :::
 :::solution
 ```
-rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
+rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 ```
 :::
 :::solution
@@ -571,7 +544,7 @@ rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false
 :::
 ::::
 
-:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : (dirac b).map f = ⟦dirac (f b) ‖ dirac b, dirac (f b), dirac (f (f b)), f b⟧") (lemma := "map_dirac") (uses := "bool_ext, map_true, dirac_true, dirac_false, Bool.cond_false, Bool.cond_self, zero_add, Bool.cond_true, add_comm, add_zero, map_not_true, add_assoc, map_id, map_apply, map_bool, dirac_self, <;>, apply, cases, rw, simp")
+:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : (dirac b).map f = ⟦dirac (f b) ‖ dirac b, dirac (f b), dirac (f (f b)), f b⟧") (lemma := "map_dirac") (uses := "bool_ext, map_bool, beq_true, dirac_true, dirac_false, Bool.cond_false, Bool.cond_self, zero_add, Bool.cond_true, add_comm, add_zero, beq_false, add_assoc, map_id, beq_self_eq_true, map_not_true, map_apply, <;>, apply, cases, rw, simp")
 :::en
 *A sure thing, moved.*
 :::
@@ -583,7 +556,7 @@ rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false
 :::solution
 ```
 apply bool_ext
-rw [map_true, dirac_true, dirac_true, dirac_false]
+rw [map_bool, beq_true, beq_true, dirac_true, dirac_true, dirac_false]
 cases b
 rw [Bool.cond_false, Bool.cond_false, Bool.cond_self, zero_add]
 rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_comm, zero_add]
@@ -593,15 +566,15 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_comm, zero_add]
 ```
 cases b
 apply bool_ext
-rw [map_true, dirac_true, dirac_false, dirac_true, Bool.cond_false, Bool.cond_false, Bool.cond_self, zero_add]
+rw [map_bool, beq_true, beq_true, dirac_true, dirac_false, dirac_true, Bool.cond_false, Bool.cond_false, Bool.cond_self, zero_add]
 apply bool_ext
-rw [map_true, dirac_true, dirac_false, dirac_true, Bool.cond_true, Bool.cond_true, Bool.cond_self, add_comm, zero_add]
+rw [map_bool, beq_true, beq_true, dirac_true, dirac_false, dirac_true, Bool.cond_true, Bool.cond_true, Bool.cond_self, add_comm, zero_add]
 ```
 :::
 :::solution
 ```
 apply bool_ext
-rw [map_true, dirac_true, dirac_true, dirac_false]
+rw [map_bool, beq_true, beq_true, dirac_true, dirac_true, dirac_false]
 cases b
 rw [Bool.cond_false, Bool.cond_false, Bool.cond_self, zero_add]
 rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_zero]
@@ -610,12 +583,12 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_zero]
 :::solution
 ```
 apply bool_ext
-cases b <;> simp [map_true]
+cases b <;> simp [map_bool]
 ```
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = ⟦dirac b ‖ dirac b, P, dirac true, b⟧") (lemma := "map_const") (uses := "bool_ext, map_true, dirac_true, Bool.cond_false, zero_add, Bool.cond_true, mass_total, map_bool, map_not_true, dirac_false, add_zero, map_id, map_apply, dirac_self, add_comm, <;>, apply, cases, ext, rw, simp")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = ⟦dirac b ‖ dirac b, P, dirac true, b⟧") (lemma := "map_const") (uses := "bool_ext, map_bool, beq_true, dirac_true, Bool.cond_false, zero_add, Bool.cond_true, mass_total, beq_false, dirac_false, add_zero, map_not_true, map_id, map_apply, add_comm, <;>, apply, cases, ext, rw, simp")
 :::en
 *Always the same.*
 :::
@@ -626,7 +599,7 @@ cases b <;> simp [map_true]
 :::solution
 ```
 apply bool_ext
-rw [map_true, dirac_true]
+rw [map_bool, beq_true, dirac_true]
 cases b
 rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, zero_add]
 rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, mass_total]
@@ -635,7 +608,7 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, mass_total]
 :::solution
 ```
 apply bool_ext
-rw [map_true, dirac_true]
+rw [map_bool, beq_true, dirac_true]
 cases b <;> simp [mass_total]
 ```
 :::
@@ -647,7 +620,7 @@ cases b <;> cases c <;> simp [map_bool, mass_total]
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, add_comm, map_not_true, add_assoc, map_id, map_apply, add_zero, zero_add, <;>, apply, cases, ext, rw, simp")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_bool, add_comm, add_assoc, map_not_true, map_id, map_apply, add_zero, <;>, apply, cases, ext, rw, simp")
 :::en
 *Two moves are one.*
 :::
@@ -658,7 +631,7 @@ cases b <;> cases c <;> simp [map_bool, mass_total]
 :::solution
 ```
 apply bool_ext
-rw [map_true, map_true, map_true, map_bool]
+rw [map_bool, map_bool, map_bool, map_bool]
 cases f true <;> cases f false <;> cases g true <;> cases g false <;> simp [add_comm]
 ```
 :::
@@ -788,7 +761,7 @@ cases c <;> simp
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, map_bool, bind_apply, Fintype.sum_bool, dirac_apply, map_not_true, dirac_false, zero_mul, one_mul, map_map, dirac_self, add_comm, bind_dirac, <;>, apply, cases, ext, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_bool, beq_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, bind_apply, Fintype.sum_bool, dirac_apply, beq_false, dirac_false, zero_mul, one_mul, map_map, dirac_self, add_comm, bind_dirac, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -813,7 +786,7 @@ Ein Zug `P.map f` ist ein `do_rand`-Block: `x` aus `P` ziehen, dann sicher `f x`
 :::solution
 ```
 apply bool_ext
-rw [map_true, bind_true, dirac_true, dirac_true]
+rw [map_bool, beq_true, beq_true, bind_true, dirac_true, dirac_true]
 cases f true <;> cases f false
 rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, mul_zero, mul_zero, add_zero]
 rw [Bool.cond_false, Bool.cond_true, Bool.cond_false, Bool.cond_true, mul_zero, mul_one, zero_add]
@@ -832,7 +805,7 @@ cases f true <;> cases f false <;> cases b <;> simp
 :::solution
 ```
 apply bool_ext
-rw [map_true, bind_true]
+rw [map_bool, beq_true, beq_true, bind_true]
 cases f true <;> cases f false <;> simp
 ```
 :::
@@ -846,7 +819,7 @@ cases b <;> simp <;> cases f true <;> cases f false <;> simp
 :::solution
 ```
 apply bool_ext
-simp [map_true, bind_true]
+simp [map_bool, bind_true]
 cases f true <;> cases f false <;> simp
 ```
 :::

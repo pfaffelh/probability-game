@@ -72,10 +72,10 @@ swallows.
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world; it can be done by tapping only (a rule with a
 condition goes into `rw` without its argument, the condition comes as a goal of its own).
 
-## 3. Discrete (formerly DiscreteMeasure, 27 levels; with the trials of Several Trials since 2026-12-07)
+## 3. Discrete (formerly DiscreteMeasure, 26 levels; with the trials of Several Trials since 2026-12-07)
 
 **Goal.** A distribution on `Bool`, any `P : DiscreteMeasure Bool` with `[Prob P]`, is two masses that
-add up to 1 (`mass_total : P true + P false = 1`, from `prob_iff`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
+add up to 1 (`mass_total : P true + P false = 1`, from `prob_iff`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_bool`). No
 coin in this world: the only concrete distribution is the sure one, `pure b`.
 
 **Tactics.** `rw` in chains (practised here), `exact` and `apply` (from ENNReal), `ext`, `simp_rw`.
@@ -86,7 +86,7 @@ argument (`rw [← mass_total P]`); finite. The rest of the mass (`mass_not`). O
 the mass goes: on a board of its own (`board := "maps"`, game.js `Fill`, drawn as a circuit), `P`
 wired into the four maps `Bool → Bool` (their pictures, as in bind), the player fills in the mass at
 true of each output by the choice P true, P false, 1, 0 (the one at false follows); in Lean
-`map_apply`, then `map_true`. A quiz: where does `rw` fail (under `fun`)? After the answer it says why
+`map_apply`, as `map_bool` (`map_true`, its case at `true`, was cut on 2026-12-07: `map_bool` always does it). A quiz: where does `rw` fail (under `fun`)? After the answer it says why
 (`:::hint (anchor := "solved")`). Flipped twice with `simp_rw`, then `map_id` (by `bool_ext`, one line).
 `map_not_true : (P.map not) true = P false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Two moves are one (`map_map`, the boss until 2026-12-07).

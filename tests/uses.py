@@ -27,7 +27,7 @@ PAIRS = [('Ber_true', 'Ber_false'), ('Ber_apply_true', 'Ber_apply_false'), ('dir
          ('Bool.cond_true', 'Bool.cond_false'), ('Bool.not_true', 'Bool.not_false'), ('beq_true', 'beq_false'),
          ('Bool.true_beq', 'Bool.false_beq'), ('Bool.true_and', 'Bool.false_and'), ('Bool.true_or', 'Bool.false_or'),
          ('Bool.toNat_true', 'Bool.toNat_false'), ('Bool.and_not_self', 'Bool.or_not_self'),
-         ('bind_dirac', 'dirac_bind'), ('map_true', 'map_not_true'), ('map_bind', 'bind_map'),
+         ('bind_dirac', 'dirac_bind'), ('map_bind', 'bind_map'),
          ('zero_add', 'add_zero'), ('mul_one', 'one_mul'), ('mul_zero', 'zero_mul'), ('add_mul', 'mul_add'),
          ('add_comm', 'add_assoc'), ('add_assoc', 'add_right_comm'), ('mul_comm', 'mul_assoc'),
          ('add_top', 'top_add'), ('tsub_self', 'tsub_zero'), ('ENNReal.add_sub_cancel_left', 'ENNReal.add_sub_cancel_right'),

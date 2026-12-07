@@ -1548,6 +1548,31 @@
       localStorage.setItem('pg:moved:2026-12-07j', '1')
     }
   } catch {}
+  // (since 2026-12-07, after the one above: Discrete 10 (map_true, a part of map_bool) is gone, the
+  // user. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-07k')) {
+      const to = i => i < 9 ? i : i === 9 ? null : i - 1
+      const re = /^pg:(\/(?:[^/]+\/)*?)Discrete\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(+m[2])
+        if (t === +m[2]) continue
+        if (t !== null) moved.push([`pg:${m[1]}Discrete/:${t}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = to(+m[1] - 1) ?? 9
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-07k', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3666,7 +3691,6 @@
     "Ber_apply_false": "theorem Ber_apply_false (p : I) : (Ber p) {false} = ENNReal.ofReal (↑(σ p) : ℝ)",
     "Ber_true": "theorem Ber_true (p : I) : (Ber p) {true} = (↑p : ℝ≥0∞)",
     "Ber_false": "theorem Ber_false (p : I) : (Ber p) {false} = (↑(σ p) : ℝ≥0∞)",
-    "map_true": "theorem map_true (f : Bool → Bool) (P : Measure Bool) : (P.map f) {true} = (bif f true then P {true} else 0) + bif f false then P {false} else 0",
     "map_not_true": "theorem map_not_true (P : Measure Bool) : (P.map not) {true} = P {false}",
     "map_apply": "theorem map_apply (f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = ∑ a with f a = b, P {a}",
     "sum_with": "theorem sum_with {α : Type} [Fintype α] (f : α → Bool) (b : Bool) g : ∑ a with f a = b, g a = ∑ a, bif f a == b then g a else 0",
@@ -3870,7 +3894,6 @@
     { name: 'Ber_apply_false', kind: 'rule', sig: 'Ber_apply_false p : Ber p {false} = ENNReal.ofReal (σ p)', en: 'Given, from Mathlib: the mass of Ber p at false.', de: 'Gegeben, aus Mathlib: die Masse von Ber p bei false.' },
     { name: 'Ber_true', kind: 'lemma', sig: 'Ber p {true} = (↑p : ℝ≥0∞)', en: 'Proved by you in Bernoulli: the mass of Ber p at true.', de: 'Von dir bewiesen in „Bernoulli“: die Masse von Ber p bei true.' },
     { name: 'Ber_false', kind: 'lemma', sig: 'Ber p {false} = (↑(σ p) : ℝ≥0∞)', en: 'Proved by you in Bernoulli: the mass of Ber p at false.', de: 'Von dir bewiesen in „Bernoulli“: die Masse von Ber p bei false.' },
-    { name: 'map_true', kind: 'lemma', sig: '(P.map f) {true} = (bif f true then P {true} else 0) + (bif f false then P {false} else 0)', en: 'Proved by you in Discrete: where the mass of a move goes; to true comes the mass of the points that f sends to true.', de: 'Von dir bewiesen in „Discrete“: wohin die Masse eines Zuges geht; nach true kommt die Masse der Punkte, die f nach true schickt.' },
     { name: 'map_not_true', kind: 'lemma', sig: '(P.map not) {true} = P {false}', en: 'Proved by you in Discrete: not brings the mass at false to true.', de: 'Von dir bewiesen in „Discrete“: not bringt die Masse bei false nach true.' },
     { name: 'map_apply', kind: 'rule', sig: '(P.map f) {b} = ∑ a with f a = b, P {a}', en: 'The definition of a move: the mass at b is the sum of the masses of the points a with f a = b.', de: 'Die Definition eines Zuges: Die Masse bei b ist die Summe der Massen der Punkte a mit f a = b.' },
     { name: 'sum_with', kind: 'rule', sig: '(∑ a with f a = b, g a) = ∑ a, (bif f a == b then g a else 0)', en: 'A sum over the points with f a = b, as a sum over all points with a test.', de: 'Eine Summe über die Punkte mit f a = b, als Summe über alle Punkte mit einem Test.' },
