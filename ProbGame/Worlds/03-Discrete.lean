@@ -35,7 +35,7 @@ IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 ::::
 
 
-:::::leanonly (proof := "(P : Measure Bool) : IsProbabilityMeasure P ↔ P {true} + P {false} = 1") (lemma := "prob_bool") (new := "prob_iff") (uses := "prob_iff, Fintype.sum_bool, rw")
+:::::leanonly (proof := "(P : Measure Bool) [h : IsProbabilityMeasure P] : P {true} + P {false} = 1") (lemma := "mass_total") (new := "prob_iff") (uses := "prob_iff, Fintype.sum_bool, exact, rw")
 :::en
 *What a distribution is.*
 :::
@@ -68,7 +68,21 @@ Menge, die Menge mit dem einen Punkt `true`.
 :::
 ::::
 
-::::hint (anchor := "statement")
+::::hint (anchor := "word:h : IsProbabilityMeasure P")
+:::en
+Square brackets `[ ]` hold an assumption that Lean looks up by itself (round ones `( )` what you
+give). Without a name, `[IsProbabilityMeasure P]`, the goal shows it as `inst✝`. Here it is named
+`h`, and `h` says that `P` is a distribution. `rw [ … ] at h` rewrites `h` instead of the goal.
+:::
+
+:::de
+Eckige Klammern `[ ]` enthalten eine Annahme, die Lean selbst nachschlägt (runde `( )` das, was du
+angibst). Ohne Namen, `[IsProbabilityMeasure P]`, zeigt das Ziel sie als `inst✝`. Hier heißt sie
+`h`, und `h` sagt, dass `P` eine Verteilung ist. `rw [ … ] at h` schreibt `h` um statt des Ziels.
+:::
+::::
+
+::::hint (anchor := "item:prob_iff")
 :::en
 `A ↔ B`: `A` holds exactly when `B` holds. `rw` rewrites with `↔` as with `=`.
 :::
@@ -78,57 +92,16 @@ Menge, die Menge mit dem einen Punkt `true`.
 :::
 ::::
 
-:::hint (anchor := "item:prob_iff")
-:::
-
 :::solution
 ```
-rw [prob_iff, Fintype.sum_bool]
-```
-:::
-:::solution
-```
-rw [prob_iff]
-rw [Fintype.sum_bool]
-```
-:::
-:::::
-
-:::::leanonly (proof := "(P : Measure Bool) [h : IsProbabilityMeasure P] : P {true} + P {false} = 1") (lemma := "mass_total") (uses := "prob_bool, prob_iff, Fintype.sum_bool, exact, rw")
-:::en
-*The whole mass.*
-:::
-
-:::de
-*Die ganze Masse.*
-:::
-
-::::hint (anchor := "word:h : IsProbabilityMeasure P")
-:::en
-Square brackets `[ ]` hold an assumption that Lean looks up by itself (round ones `( )` what you
-give). Without a name, `[IsProbabilityMeasure P]`, the goal shows it as `inst✝`. Here it is
-named `h`, and `h` says that `P` is a distribution. Unfold it with your lemma `prob_bool` from level 1:
-`rw [prob_bool] at h` rewrites `h` instead of the goal, and then `h` is the statement about the two
-masses.
-:::
-
-:::de
-Eckige Klammern `[ ]` enthalten eine Annahme, die Lean selbst nachschlägt (runde `( )` das, was du
-angibst). Ohne Namen, `[IsProbabilityMeasure P]`, zeigt das Ziel sie als `inst✝`. Hier heißt sie
-`h`, und `h` sagt, dass `P` eine Verteilung ist. Falte es mit deinem Lemma `prob_bool` aus Level 1 auf:
-`rw [prob_bool] at h` schreibt `h` um statt des Ziels, und dann ist `h` die Aussage über die beiden
-Massen.
-:::
-::::
-:::solution
-```
-rw [prob_bool] at h
+rw [prob_iff, Fintype.sum_bool] at h
 exact h
 ```
 :::
 :::solution
 ```
-rw [← prob_bool]
+rw [prob_iff] at h
+rw [Fintype.sum_bool] at h
 exact h
 ```
 :::
@@ -152,7 +125,7 @@ Leerstelle `_` nimmt jede Verteilung, auch `Q`, aber bei `true` und bei `false` 
 ::::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, add_assoc, prob_bool, add_zero, zero_add, prob_iff, <;>, cases, exact, rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, add_assoc, add_zero, zero_add, prob_iff, Fintype.sum_bool, <;>, cases, exact, rw")
 :::en
 *At most one.*
 :::
@@ -403,7 +376,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(b : Bool) : IsProbabilityMeasure (dirac b)") (lemma := "prob_dirac") (uses := "prob_bool, dirac_true, dirac_false, Bool.cond_false, zero_add, Bool.cond_true, add_zero, dirac_self, dirac_apply, prob_iff, add_comm, add_assoc, cases, rw")
+::::leanonly (proof := "(b : Bool) : IsProbabilityMeasure (dirac b)") (lemma := "prob_dirac") (uses := "prob_iff, Fintype.sum_bool, dirac_true, dirac_false, Bool.cond_false, zero_add, Bool.cond_true, add_zero, dirac_self, dirac_apply, add_comm, add_assoc, Bool.cond_not, cases, rw")
 :::en
 *Surely a distribution.*
 :::
@@ -413,7 +386,7 @@ rfl
 :::
 :::solution
 ```
-rw [prob_bool, dirac_true, dirac_false]
+rw [prob_iff, Fintype.sum_bool, dirac_true, dirac_false]
 cases b
 rw [Bool.cond_false, Bool.cond_false, zero_add]
 rw [Bool.cond_true, Bool.cond_true, add_zero]
@@ -421,7 +394,7 @@ rw [Bool.cond_true, Bool.cond_true, add_zero]
 :::
 :::solution
 ```
-rw [prob_bool]
+rw [prob_iff, Fintype.sum_bool]
 cases b
 rw [dirac_true, dirac_false, Bool.cond_false, Bool.cond_false, zero_add]
 rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, add_zero]
@@ -429,7 +402,7 @@ rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, add_zero]
 :::
 :::solution
 ```
-rw [prob_bool]
+rw [prob_iff, Fintype.sum_bool]
 cases b
 rw [dirac_self, dirac_true, Bool.cond_false, zero_add]
 rw [dirac_self, dirac_false, Bool.cond_true, add_zero]
@@ -603,7 +576,7 @@ rw [dirac_false, Bool.cond_true, add_zero]
 :::
 :::::
 
-:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [h : IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, add_assoc, map_id, beq_self_eq_true, Bool.not_not, map_apply, <;>, cases, exact, rw, simp, simp_rw")
+:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [h : IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_iff, Fintype.sum_bool, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, add_assoc, map_id, beq_self_eq_true, Bool.not_not, map_apply, <;>, cases, exact, rw, simp, simp_rw")
 :::en
 *A move keeps the whole mass.* A move `P.map f` only carries the masses of `P` along. Is it a
 distribution again?
@@ -616,7 +589,7 @@ wieder eine Verteilung?
 
 :::solution
 ```
-rw [prob_bool, map_true, map_bool]
+rw [prob_iff, Fintype.sum_bool, map_true, map_bool]
 cases f true <;> cases f false
 simp_rw [Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 exact mass_total P
@@ -631,7 +604,7 @@ exact mass_total P
 :::
 :::solution
 ```
-rw [prob_bool, map_bool, map_bool]
+rw [prob_iff, Fintype.sum_bool, map_bool, map_bool]
 cases f true <;> cases f false <;> simp [mass_total]
 rw [add_comm]
 exact mass_total P
@@ -639,14 +612,14 @@ exact mass_total P
 :::
 :::solution
 ```
-rw [prob_bool, map_bool, map_bool]
+rw [prob_iff, Fintype.sum_bool, map_bool, map_bool]
 cases f true <;> cases f false <;> simp [add_comm (P {false}), mass_total]
 ```
 :::
 :::solution
 ```
-rw [prob_bool] at h
-rw [prob_bool, map_bool, map_bool]
+rw [prob_iff, Fintype.sum_bool] at h
+rw [prob_iff, Fintype.sum_bool, map_bool, map_bool]
 cases f true <;> cases f false <;> simp [add_comm (P {false}), h]
 ```
 :::

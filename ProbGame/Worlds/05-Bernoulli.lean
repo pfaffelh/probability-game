@@ -102,7 +102,7 @@ exact Ber_apply_false p
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (uses := "prob_bool, Ber_true, Ber_false, add_symm_eq_one, Ber_apply_true, Ber_apply_false, prob_map, prob_dirac, prob_iff, add_zero, exact, rw, simp")
+::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (uses := "prob_iff, Fintype.sum_bool, Ber_true, Ber_false, add_symm_eq_one, Ber_apply_true, Ber_apply_false, prob_map, prob_dirac, add_zero, zero_add, exact, rw, simp")
 :::hint (anchor := "none")
 :::
 
@@ -116,25 +116,25 @@ exact Ber_apply_false p
 
 :::solution
 ```
-rw [prob_bool, Ber_true, Ber_false, add_symm_eq_one]
+rw [prob_iff, Fintype.sum_bool, Ber_true, Ber_false, add_symm_eq_one]
 ```
 :::
 :::solution
 ```
-rw [prob_bool]
+rw [prob_iff, Fintype.sum_bool]
 rw [Ber_true, Ber_false]
 exact add_symm_eq_one p
 ```
 :::
 :::solution
 ```
-rw [prob_bool]
+rw [prob_iff, Fintype.sum_bool]
 simp
 ```
 :::
 :::solution
 ```
-rw [prob_bool, Ber_apply_true, Ber_apply_false]
+rw [prob_iff, Fintype.sum_bool, Ber_apply_true, Ber_apply_false]
 exact add_symm_eq_one p
 ```
 :::

@@ -1499,6 +1499,30 @@
       localStorage.setItem('pg:moved:2026-12-07h', '1')
     }
   } catch {}
+  // (since 2026-12-07, after the one above: prob_bool is gone, the user: Discrete 1 proves mass_total
+  // with prob_iff, the old 2 is gone. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-07i')) {
+      const to = i => i === 0 ? null : i - 1
+      const re = /^pg:(\/(?:[^/]+\/)*?)Discrete\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage).sort()) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(+m[2])
+        if (t !== null) moved.push([`pg:${m[1]}Discrete/:${t}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = to(+m[1] - 1) ?? 0
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-07i', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3567,7 +3591,6 @@
   // LEAN_SIGS begin (written by tests/sigs.py)
   const LEAN_SIGS = {
     "prob_iff": "theorem prob_iff {α : Type} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α] (P : Measure α) : IsProbabilityMeasure P ↔ ∑ a, P {a} = 1",
-    "prob_bool": "theorem prob_bool (P : Measure Bool) : IsProbabilityMeasure P ↔ P {true} + P {false} = 1",
     "prob_dirac": "theorem prob_dirac (b : Bool) : IsProbabilityMeasure (dirac b)",
     "prob_map": "theorem prob_map (f : Bool → Bool) (P : Measure Bool) [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)",
     "prob_Ber": "theorem prob_Ber (p : I) : IsProbabilityMeasure (Ber p)",
@@ -3774,7 +3797,6 @@
       en: 'Induction on the natural number n: first the goal for 0, then the goal for n + 1, with the hypothesis ih for n.',
       de: 'Induktion nach der natürlichen Zahl n: zuerst das Ziel für 0, dann das Ziel für n + 1, mit der Annahme ih für n.' },
     { name: 'prob_iff', kind: 'rule', sig: 'prob_iff P : IsProbabilityMeasure P ↔ ∑ a, P {a} = 1', en: 'What IsProbabilityMeasure P says, on a finite space (Bool, Fin n): the masses of P, summed over all points (∑), give one.', de: 'Was IsProbabilityMeasure P sagt, auf einem endlichen Raum (Bool, Fin n): Die Massen von P, über alle Punkte summiert (∑), ergeben eins.' },
-    { name: 'prob_bool', kind: 'lemma', sig: 'prob_bool P : IsProbabilityMeasure P ↔ P {true} + P {false} = 1', en: 'Proved by you in Discrete: P on Bool is a distribution when its two masses add up to one.', de: 'Von dir bewiesen in „Discrete“: P auf Bool ist eine Verteilung, wenn seine beiden Massen zusammen eins ergeben.' },
     { name: 'prob_dirac', kind: 'lemma', sig: 'prob_dirac b : IsProbabilityMeasure (dirac b)', en: 'Proved by you in Discrete: a point mass is a distribution.', de: 'Von dir bewiesen in „Discrete“: Eine Punktmasse ist eine Verteilung.' },
     { name: 'prob_map', kind: 'lemma', sig: 'prob_map f P [IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)', en: 'Proved by you in Discrete: a move of a distribution is a distribution.', de: 'Von dir bewiesen in „Discrete“: Ein Zug einer Verteilung ist eine Verteilung.' },
     { name: 'prob_Ber', kind: 'lemma', sig: 'prob_Ber p : IsProbabilityMeasure (Ber p)', en: 'Proved by you in Bernoulli: Ber p is a distribution.', de: 'Von dir bewiesen in „Bernoulli“: Ber p ist eine Verteilung.' },

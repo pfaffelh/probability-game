@@ -72,15 +72,15 @@ swallows.
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world; it can be done by tapping only (a rule with a
 condition goes into `rw` without its argument, the condition comes as a goal of its own).
 
-## 3. Discrete (formerly DiscreteMeasure, 30 levels; with the trials of Several Trials since 2026-12-07)
+## 3. Discrete (formerly DiscreteMeasure, 29 levels; with the trials of Several Trials since 2026-12-07)
 
 **Goal.** A distribution on `Bool`, any `P : DiscreteMeasure Bool` with `[Prob P]`, is two masses that
-add up to 1 (`prob_bool : Prob P ↔ P true + P false = 1`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
+add up to 1 (`mass_total : P true + P false = 1`, from `prob_iff`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
 coin in this world: the only concrete distribution is the sure one, `pure b`.
 
 **Tactics.** `rw` in chains (practised here), `exact` and `apply` (from ENNReal), `ext`, `simp_rw`.
 
-**Path.** What a distribution is (`prob_iff : Prob P ↔ ∑ a, P a = 1`, given, the one statement about `Prob`; on `Bool` the player proves `prob_bool`), then the whole mass (`mass_total`, from `[h : Prob P]` by `rw [prob_bool] at h`), then a quiz on `exact mass_total _`: tips at `DiscreteMeasure` and `[Prob P]`
+**Path.** What a distribution is: the whole mass (`mass_total`, from `[h : Prob P]` by `rw [prob_iff, Fintype.sum_bool] at h`; `prob_iff : Prob P ↔ ∑ a, P a = 1` is given, the one statement about `Prob`; `prob_bool` is gone since 2026-12-07, the user), then a quiz on `exact mass_total _`: tips at `DiscreteMeasure` and `[Prob P]`
 (`:::hint (anchor := "word:…")`, at that word of the statement). (Nothing at `true`, all at `false`, was cut on 2026-12-07.) At most one, with a theorem with its
 argument (`rw [← mass_total P]`); finite. The rest of the mass (`mass_not`). One bar is enough (`bool_ext`). The sure distribution `pure b` (`pure_true`, `pure_false`); at its point it has mass one (`dirac_self`, on `Bool`, unlocked for every type; since 2026-12-07, before Binomial 6), and it is a distribution (`prob_pure`). Where
 the mass goes: on a board of its own (`board := "maps"`, game.js `Fill`, drawn as a circuit), `P`
