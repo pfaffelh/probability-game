@@ -1319,6 +1319,33 @@
       localStorage.setItem('pg:moved:2026-12-07a', '1')
     }
   } catch {}
+  // (since 2026-12-07: the world Counting is gone, the user: its levels 1-4 (toNat, surely zero,
+  // Ber_bind_apply, two coins counted) are in Bernoulli before its boss, 5-8 (three coins, the majority)
+  // in Binomial after "three times Ber p". Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-07b')) {
+      const to = (w, i) => w === 'Counting' ? (i < 4 ? ['Bernoulli', 14 + i] : ['Binomial', 1 + i])
+        : w === 'Bernoulli' ? [w, i >= 14 ? i + 4 : i] : [w, i >= 5 ? i + 4 : i]
+      const re = /^pg:(\/(?:[^/]+\/)*?)(Counting|Bernoulli|Binomial)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const [w, t] = to(m[2], +m[3])
+        if (w === m[2] && t === +m[3]) continue
+        moved.push([`pg:${m[1]}${w}/:${t}${m[4]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Counting|Bernoulli|Binomial)\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const [w, t] = to(m[1], +m[2] - 1)
+        l.href = l.href.replace(/(Counting|Bernoulli|Binomial)\/#level-\d+$/, `${w}/#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-07b', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3686,7 +3713,7 @@
     { name: 'ring', kind: 'tactic', insert: 'ring', sig: 'ring', en: 'Proves an equation that holds by computing with + and * alone (commutative, associative, distributive, powers), whatever the letters are.', de: 'Beweist eine Gleichung, die allein durch Rechnen mit + und * gilt (kommutativ, assoziativ, distributiv, Potenzen), was auch immer die Buchstaben sind.' },
     { name: 'mass_zero', kind: 'rule', sig: '(↑(0 : I) : ℝ≥0∞) = 0', en: 'The number 0, as a mass.', de: 'Die Zahl 0, als Masse.' },
     { name: 'mass_mul', kind: 'rule', sig: '(↑(p * q) : ℝ≥0∞) = ↑p * ↑q', en: 'A product of numbers in [0, 1], as a mass.', de: 'Ein Produkt von Zahlen in [0, 1], als Masse.' },
-    { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_rand let b ← Ber p; f b) {x} = (↑p : ℝ≥0∞) * f true x + ↑(σ p) * f false x', en: 'Proved by you in Counting: a draw that starts with Ber p, at any point, through true and through false.', de: 'Von dir bewiesen in „Zählen“: ein Ziehen, das mit Ber p beginnt, an jedem Punkt, über true und über false.' },
+    { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_rand let b ← Ber p; f b) {x} = (↑p : ℝ≥0∞) * f true x + ↑(σ p) * f false x', en: 'Proved by you in Bernoulli: a draw that starts with Ber p, at any point, through true and through false.', de: 'Von dir bewiesen in „Bernoulli“: ein Ziehen, das mit Ber p beginnt, an jedem Punkt, über true und über false.' },
     { name: 'beq_self_eq_true', kind: 'lemma', sig: '(a == a) = true', en: 'Proved by you in Bool: a point tested against itself (on Bool; it holds for every type with ==).', de: 'Von dir bewiesen in „Bool“: ein Punkt, mit sich selbst verglichen (auf Bool; es gilt für jeden Typ mit ==).' },
     { name: 'dirac_self', kind: 'lemma', sig: '(dirac a) {a} = 1', en: 'Proved by you in Binomial: a point mass at its point.', de: 'Von dir bewiesen in „Binomial“: eine Punktmasse an ihrem Punkt.' },
     { name: 'dirac_zero_succ', kind: 'rule', sig: '(dirac 0) {k + 1} = 0', en: 'The point mass at 0 has nothing at k + 1.', de: 'Die Punktmasse bei 0 hat bei k + 1 nichts.' },
@@ -3762,7 +3789,7 @@
     { name: 'balance_of_real', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → ↑(σ p) * ↑r = ↑p * ↑(σ q)', en: 'Proved by you in Hypergeometric: a balance in ℝ is a balance of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Ein Gleichgewicht in ℝ ist eines der Massen.' },
     { name: 'mass_add_mul_real', kind: 'rule', sig: '(↑p : ℝ≥0∞) + ↑q * ↑r = ENNReal.ofReal ((↑p : ℝ) + ↑q * ↑r)', en: 'Given. A mass plus a product of masses, computed in ℝ and made a mass by ENNReal.ofReal: the same.', de: 'Gegeben. Eine Masse plus ein Produkt von Massen, in ℝ gerechnet und mit ENNReal.ofReal zur Masse gemacht: dasselbe.' },
     { name: 'mix_of_real', kind: 'lemma', sig: 'p + (1 - p) * q = r → ↑p + ↑(σ p) * ↑q = ↑r', en: 'Proved by you in Hypergeometric: a mixture computed in ℝ is one of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Eine Mischung, in ℝ gerechnet, ist eine der Massen.' },
-    { name: 'majority_count', kind: 'lemma', sig: 'decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)', en: 'Proved by you in Counting: the majority of three, counted, is the majority with && and ||.', de: 'Von dir bewiesen in „Zählen“: Die Mehrheit von dreien, gezählt, ist die Mehrheit mit && und ||.' },
+    { name: 'majority_count', kind: 'lemma', sig: 'decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)', en: 'Proved by you in Binomial: the majority of three, counted, is the majority with && and ||.', de: 'Von dir bewiesen in „Binomial“: Die Mehrheit von dreien, gezählt, ist die Mehrheit mit && und ||.' },
     { name: 'binom_succ_zero', kind: 'lemma', sig: 'binom p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binom p n {0}', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', sig: 'binom p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binom p n {k} + ↑(σ p) * binom p n {k + 1}', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
     { name: 'binom_all_false', kind: 'lemma', sig: 'binom p n {0} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all false.', de: 'Von dir bewiesen in „Binomial“: alle false.' },
@@ -5452,13 +5479,13 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels36:${path}`
+  const levelsKey = path => `pg:levels37:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
   // (Multi-Stage Experiments: a side way (until 2026-12-07 from Several Trials, now part of Discrete and Bernoulli), since 2026-12-05;
   // since 2026-12-06 after Binomial, and on to Hypergeometric: Binomial first, then Multi-Stage, then Hypergeometric)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Binomial'], 'Counting': ['Bernoulli'], 'Binomial': ['Counting'], 'Hypergeometric': ['Multi-Stage-Experiments'], 'Sequences': ['Binomial'] }
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Binomial'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Multi-Stage-Experiments'], 'Sequences': ['Binomial'] }
   const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Sequences': 1 }
   const fetched = new Set()
   function worldMap() {
@@ -5514,7 +5541,7 @@
       // (the worlds before chance have no number: a sign of their own)
       const sign = /Circuits\/$/.test(w.path) ? '∧' : /Discrete\/$/.test(w.path) ? 'P' : /ENNReal\/$/.test(w.path) ? '∞' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
       // (the worlds of chance: a sign of their own too; a two-stage tree for the stages, a ring for the coin)
-      const SIGNS = { 'Bernoulli': '€', 'Counting': 'ℕ', 'Binomial': 'B', 'Hypergeometric': 'H', 'Sequences': '[ ]' }
+      const SIGNS = { 'Bernoulli': '€', 'Binomial': 'B', 'Hypergeometric': 'H', 'Sequences': '[ ]' }
       const ws = slug(w)
       if (ws === 'Multi-Stage-Experiments') {
         const d = [[0, -9, -7, 0], [0, -9, 7, 0], [-7, 0, -11, 9], [-7, 0, -3, 9], [7, 0, 3, 9], [7, 0, 11, 9]].map(([a, b, c, e]) => `M${x + a},${y + b}L${x + c},${y + e}`).join('')

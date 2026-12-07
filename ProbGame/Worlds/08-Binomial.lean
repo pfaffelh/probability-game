@@ -170,6 +170,102 @@ simp [bind_bind, add_assoc]
 :::
 ::::
 
+::::circuit (height := "660") (route := "count") (size := "big") (inputs := "x y z") (gates := "toNat, plus") (coins := "p q r") (target := "nat 0:(1-p)(1-q)(1-r) 1:p(1-q)(1-r)+(1-p)q(1-r)+(1-p)(1-q)r 2:pq(1-r)+p(1-q)r+(1-p)qr 3:pqr") (context := "Lean/Rules.lean") (proof := "(p q r : I) : (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (x.toNat + y.toNat + z.toNat)) {2} = ↑p * ↑q * ↑(σ r) + ↑p * ↑(σ q) * ↑r + ↑(σ p) * ↑q * ↑r") (play := "a=toNat; b=toNat; c=toNat; d=plus; e=plus; x>a.0; y>b.0; z>c.0; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, dirac_apply, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, ring, rw, simp")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Three coins.* `Ber p`, `Ber q` and `Ber r`: twice `true`, in three ways.
+:::
+
+:::de
+*Drei Münzen.* `Ber p`, `Ber q` und `Ber r`: zweimal `true`, auf drei Weisen.
+:::
+:::solution
+```
+simp [dirac_apply]
+ring
+```
+:::
+:::solution
+```
+rw [Ber_bind_apply, Ber_bind_apply, Ber_bind_apply]
+simp [dirac_apply]
+ring
+```
+:::
+::::
+
+::::leanonly (proof := "(x y z : Bool) : decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)") (lemma := "majority_count") (uses := "<;>, cases, rfl")
+:::en
+*The majority, counted.* At least two of three `true`s: counted with `toNat`, or with `&&` and `||`.
+Both give the same, in all eight cases.
+:::
+
+:::de
+*Die Mehrheit, gezählt.* Mindestens zwei von drei `true`: gezählt mit `toNat`, oder mit `&&` und `||`.
+Beides ergibt dasselbe, in allen acht Fällen.
+:::
+
+:::proofen
+Eight cases: `cases x <;> cases y <;> cases z`, and each by `rfl`. Your result becomes the lemma
+`majority_count`.
+:::
+
+:::proofde
+Acht Fälle: `cases x <;> cases y <;> cases z`, und jeder mit `rfl`. Dein Ergebnis wird das Lemma
+`majority_count`.
+:::
+:::solution
+```
+cases x <;> cases y <;> cases z <;> rfl
+```
+:::
+::::
+
+::::circuit (height := "720") (route := "count") (size := "big") (inputs := "x y z") (gates := "toNat, plus, atLeast2") (coins := "p q r") (target := "bool true:pq+pr+qr-2pqr false:1-pq-pr-qr+2pqr") (context := "Lean/Rules.lean") (proof := "(p q r : I) : (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (decide (2 ≤ x.toNat + (y.toNat + z.toNat)))) = (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (x && y || x && z || y && z))") (play := "a=toNat; b=toNat; c=toNat; d=plus; e=plus; g=atLeast2; x>a.0; y>b.0; z>c.0; b>d.0; c>d.1; a>e.0; d>e.1; e>g.0; g>out") (uses := "majority_count, rw, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*At least two.* `true` when at least two of three trials give `true`: count them.
+:::
+
+:::de
+*Mindestens zwei.* `true`, wenn mindestens zwei von drei Versuchen `true` ergeben: Zähl sie.
+:::
+:::solution
+```
+simp_rw [majority_count]
+```
+:::
+:::solution
+```
+simp [majority_count]
+```
+:::
+::::
+
+::::leanonly (proof := "(p q r : I) : (do_rand let x ← Ber p; let y ← Ber q; let z ← Ber r; dirac (decide (2 ≤ x.toNat + (y.toNat + z.toNat)))) {true} = ↑p * ↑q + ↑p * ↑(σ q) * ↑r + ↑(σ p) * ↑q * ↑r") (group := "chance.count") (uses := "majority_count, Ber_bind_apply, dirac_true, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, add_symm_eq_one, ring, rw, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*The majority, weighed.* At least two `true` of three coins of their own: with which mass?
+:::
+
+:::de
+*Die Mehrheit, gewogen.* Mindestens zwei `true` von drei eigenen Münzen: mit welcher Masse?
+:::
+:::solution
+```
+simp_rw [majority_count]
+simp [dirac_true]
+ring
+```
+:::
+::::
+
 ::::leanonly (proof := "(n : ℕ) : binom 0 n = dirac 0") (lemma := "binom_never") (new := "induction', Ber_zero") (group := "chance.count") (uses := "binom_zero, binom_succ, Ber_zero, dirac_bind, Ber_one, bind_dirac, induction', rfl, rw, simp")
 :::en
 *`Ber 0` never shows `true`.*

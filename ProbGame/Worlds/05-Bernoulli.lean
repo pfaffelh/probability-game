@@ -13,12 +13,12 @@ htmlSplit := .never
 ::::hint (anchor := "intro")
 :::en
 Every distribution on `Bool` is a Bernoulli distribution: `Ber p` has mass $`p` at `true` and
-$`1 - p` at `false`. Then several of them, independent of each other.
+$`1 - p` at `false`. Then several of them, independent of each other, and the `true` among them counted.
 :::
 
 :::de
 Jede Verteilung auf `Bool` ist eine Bernoulli-Verteilung: `Ber p` hat Masse $`p` bei `true` und
-$`1 - p` bei `false`. Dann mehrere davon, unabhängig voneinander.
+$`1 - p` bei `false`. Dann mehrere davon, unabhängig voneinander, und die `true` unter ihnen gezählt.
 :::
 
 ```
@@ -626,6 +626,134 @@ ring
 simp_rw [bind_true]
 simp
 ring
+```
+:::
+::::
+
+::::circuit (height := "440") (route := "count") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (uses := "<;>, cases, congr, decide, ext, revert, rfl")
+:::hint (anchor := "none")
+:::
+
+:::en
+*From sides to numbers.* Count the `true`: `Bool.toNat` turns them into numbers, $`1` for `true`
+and $`0` for `false`, and added up they count.
+:::
+
+:::de
+*Von Seiten zu Zahlen.* Zähl die `true`: `Bool.toNat` macht Zahlen aus ihnen, $`1` für `true`
+und $`0` für `false`, und addiert zählen sie.
+:::
+
+:::solution
+```
+congr
+ext b
+cases b <;> rfl
+```
+:::
+:::solution
+```
+congr
+ext b
+revert b
+decide
+```
+:::
+::::
+
+::::circuit (height := "540") (route := "count") (inputs := "x") (gates := "not, alwaysT, alwaysF, toNat") (coins := "p") (target := "pure 0") (context := "Lean/Rules.lean") (proof := "(p : I) : ((Ber p).map (fun _ => false)).map Bool.toNat = dirac 0") (play := "a=alwaysF; b=toNat; x>a.0; a>b.0; b>out") (uses := "map_map, bind_dirac_eq_map, Ber_unused, map_const, map_dirac, rfl, rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Surely zero.*
+:::
+
+:::de
+*Sicher null.*
+:::
+
+:::solution
+```
+rw [map_map, ← bind_dirac_eq_map, Ber_unused]
+rfl
+```
+:::
+:::solution
+```
+rw [map_const, map_dirac]
+rfl
+```
+:::
+::::
+
+::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (group := "chance.count") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_total, rfl, rw, simp")
+:::en
+*`Ber p` first.* A draw that starts with `Ber p`: the mass at any point `x` comes through `true`
+(mass $`p`) and through `false` (mass $`1 - p`). That is `bind_true` again, now at any point.
+:::
+
+:::de
+*Erst `Ber p`.* Ein Ziehen, das mit `Ber p` beginnt: Die Masse an jedem Punkt `x` kommt
+über `true` (Masse $`p`) und über `false` (Masse $`1 - p`). Das ist wieder `bind_true`, jetzt an jedem
+Punkt.
+:::
+
+:::proofen
+As for `bind_true`, now at any point `b` and for `Ber p`. What you prove is unlocked as
+`Ber_bind_apply`, with the mark *simp*: from now on `simp` uses it by itself.
+:::
+
+:::proofde
+Wie bei `bind_true`, jetzt an jedem Punkt `b` und für `Ber p`. Was du beweist, wird als
+`Ber_bind_apply` freigeschaltet, mit der Marke *simp*: Ab jetzt benutzt `simp` es von selbst.
+:::
+:::solution
+```
+rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false]
+```
+:::
+:::solution
+```
+rw [bind_apply, Fintype.sum_bool]
+simp
+```
+:::
+:::solution
+```
+simp [bind_apply, Fintype.sum_bool]
+```
+:::
+::::
+
+::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p q") (target := "nat 0:(1-p)(1-q) 1:p(1-q)+(1-p)q 2:pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) {1} = ↑p * ↑(σ q) + ↑(σ p) * ↑q") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (new := "Bool.toNat_true, Bool.toNat_false") (uses := "Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, dirac_apply, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, rw, simp")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Two coins, counted.* `Ber p` and `Ber q`: how often does `true` come?
+:::
+
+:::de
+*Zwei Münzen, gezählt.* `Ber p` und `Ber q`: Wie oft kommt `true`?
+:::
+
+:::proofen
+`simp` also computes with numbers: `1 + 1 == 1` becomes `false`.
+:::
+
+:::proofde
+`simp` rechnet auch mit Zahlen: Aus `1 + 1 == 1` wird `false`.
+:::
+:::solution
+```
+simp [Bool.toNat_true, Bool.toNat_false, dirac_apply]
+```
+:::
+:::solution
+```
+rw [Ber_bind_apply, Ber_bind_apply, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false]
+simp [dirac_apply]
 ```
 :::
 ::::
