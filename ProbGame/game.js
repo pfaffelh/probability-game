@@ -1371,6 +1371,59 @@
       localStorage.setItem('pg:moved:2026-12-07c', '1')
     }
   } catch {}
+  // (since 2026-12-07, after the one above: Binomial 4, `Ber 0` never shows true, is gone; the circuit
+  // binom_succ' after it brings induction' now. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-07d')) {
+      const to = i => i < 3 ? i : i === 3 ? null : i - 1
+      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(+m[2])
+        if (t === +m[2]) continue
+        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = to(+m[1] - 1) ?? 3
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-07d', '1')
+    }
+  } catch {}
+  // (since 2026-12-07, after the one above: Bernoulli 6-10, 13, 16 and 19 are gone, the user: the flip,
+  // surely false, flipped twice, at least one true, the quiz, one Ber p too many, surely zero, the old
+  // boss; two coins counted is the boss. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-07e')) {
+      const cut = [5, 6, 7, 8, 9, 12, 15, 18]
+      const below = i => cut.filter(c => c < i).length
+      const to = i => cut.includes(i) ? null : i - below(i)
+      const re = /^pg:(\/(?:[^/]+\/)*?)Bernoulli\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(+m[2])
+        if (t === +m[2]) continue
+        if (t !== null) moved.push([`pg:${m[1]}Bernoulli/:${t}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const i = +m[1] - 1, t = to(i) ?? Math.min(i - below(i), 10)
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-07e', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3481,7 +3534,6 @@
     "Bool.cond_self": "theorem Bool.cond_self {α : Sort u_1} (c : Bool) (t : α) : (bif c then t else t) = t",
     "Bool.cond_false": "theorem Bool.cond_false {α : Sort u} {a b : α} : (bif false then a else b) = b",
     "zero_add": "theorem zero_add {M : Type u_2} [AddZeroClass M] (a : M) : 0 + a = a",
-    "Ber_not": "theorem Ber_not (p : I) : (Ber p).map not = Ber (σ p)",
     "Ber_total": "theorem Ber_total (p : I) : (Ber p) {true} + (Ber p) {false} = 1",
     "dirac_apply": "theorem dirac_apply {α : Type} [MeasurableSpace α] [MeasurableSingletonClass α] [DecidableEq α] (a b : α) : (dirac a) {b} = bif a == b then 1 else 0",
     "ne_top_of_le_one": "theorem ne_top_of_le_one (a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ∞",
@@ -3549,7 +3601,6 @@
     "seq_mass": "theorem seq_mass (p : I) (l : List Bool) : (iidSequence l.length (Ber p) : Set (List Bool) → ℝ≥0∞) {l} = (↑p : ℝ≥0∞) ^ List.count true l * (↑(σ p) : ℝ≥0∞) ^ List.count false l",
     "binom_eq_count": "theorem binom_eq_count (p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map fun l => List.count true l",
     "Ber_zero": "theorem Ber_zero : Ber 0 = dirac false",
-    "binom_never": "theorem binom_never (n : ℕ) : binom 0 n = dirac 0",
     "Bool.and_not_self": "theorem Bool.and_not_self (x : Bool) : (x && !x) = false",
     "Bool.or_not_self": "theorem Bool.or_not_self (x : Bool) : (x || !x) = true",
     "binom_add": "theorem binom_add (p : I) (n m : ℕ) : (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)",
@@ -3693,7 +3744,6 @@
     { name: 'Bool.cond_self', kind: 'lemma', sig: '(bif c then a else a) = a', en: 'Proved by you in Bool: twice the same, whatever the condition.', de: 'Von dir bewiesen in „Bool“: zweimal dasselbe, egal welche Bedingung.' },
     { name: 'Bool.cond_false', kind: 'lemma', sig: '(bif false then a else b) = b', en: 'Proved by you in Bool: bif with false is the second.', de: 'Von dir bewiesen in „Bool“: bif mit false ist das Zweite.' },
     { name: 'zero_add', kind: 'rule', sig: '0 + a = a', en: 'Adding to zero.', de: 'Zu null addieren.' },
-    { name: 'Ber_not', kind: 'lemma', sig: '(Ber p).map not = Ber (σ p)', en: 'Proved by you: the boss of One Coin. Flipping a trial swaps the masses.', de: 'Von dir bewiesen: der Endgegner von „Eine Münze“. Umdrehen tauscht die Massen.' },
     { name: 'Ber_total', kind: 'lemma', sig: 'Ber p {true} + Ber p {false} = 1', en: 'Proved by you in Bernoulli: the total mass of Ber p is one.', de: 'Von dir bewiesen in „Bernoulli“: Die Gesamtmasse von Ber p ist eins.' },
     { name: 'dirac_apply', kind: 'rule', sig: '(dirac a) {b} = bif a == b then 1 else 0', en: 'The definition of a point mass: one at its point, zero elsewhere.', de: 'Die Definition einer Punktmasse: eins an ihrem Punkt, null sonst.' },
     { name: 'ne_top_of_le_one', kind: 'lemma', sig: 'ne_top_of_le_one a (h : a ≤ 1) : a ≠ ∞', en: 'Proved by you in ℝ≥0∞: what is at most one is finite.', de: 'Von dir bewiesen in „ℝ≥0∞“: Was höchstens eins ist, ist endlich.' },
@@ -3770,7 +3820,6 @@
     { name: 'seq_mass', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Sequences: the mass of a list.', de: 'Von dir bewiesen in „Folgen“: die Masse einer Liste.' },
     { name: 'binom_eq_count', kind: 'lemma', sig: 'binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Sequences: binom counts the true in n trials.', de: 'Von dir bewiesen in „Folgen“: binom zählt die true in n Versuchen.' },
     { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'Ber 0 is surely false.', de: 'Ber 0 ist sicher false.' },
-    { name: 'binom_never', kind: 'lemma', sig: 'binom 0 n = dirac 0', en: 'Proved by you in Binomial: Ber 0 never gives true and is never counted.', de: 'Von dir bewiesen in „Binomial“: Ber 0 ergibt nie true und wird nie gezählt.' },
     { name: 'Bool.and_not_self', kind: 'lemma', sig: '(x && !x) = false', en: 'Proved by you in Bool: x and not x is never true.', de: 'Von dir bewiesen in „Bool“: x und nicht x ist nie true.' },
     { name: 'Bool.or_not_self', kind: 'lemma', sig: '(x || !x) = true', en: 'Proved by you in Bool: x or not x is always true.', de: 'Von dir bewiesen in „Bool“: x oder nicht x ist immer true.' },
     { name: 'binom_add', kind: 'lemma', sig: '(do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)', en: 'Proved by you in Binomial.', de: 'Von dir bewiesen in „Binomial“.' },
@@ -5503,7 +5552,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels38:${path}`
+  const levelsKey = path => `pg:levels40:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.

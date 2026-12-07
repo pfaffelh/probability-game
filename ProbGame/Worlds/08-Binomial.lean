@@ -129,50 +129,7 @@ simp [binom_succ, binom_zero, bind_bind]
 :::
 ::::
 
-::::leanonly (proof := "(n : ℕ) : binom 0 n = dirac 0") (lemma := "binom_never") (new := "induction', Ber_zero") (group := "chance.count") (uses := "binom_zero, binom_succ, Ber_zero, dirac_bind, Ber_one, bind_dirac, induction', rfl, rw, simp")
-:::en
-*`Ber 0` never shows `true`.*
-:::
-
-:::de
-*`Ber 0` zeigt nie `true`.*
-:::
-
-:::solution
-```
-induction' n with n ih
-rw [binom_zero]
-rw [binom_succ, Ber_zero, dirac_bind, ih, dirac_bind]
-rfl
-```
-:::
-:::solution
-```
-induction' n with n ih
-rfl
-rw [binom_succ, Ber_zero, dirac_bind, ih, dirac_bind]
-rfl
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [binom_zero]
-rw [binom_succ, Ber_zero, ih]
-simp
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [binom_zero]
-rw [binom_succ, ih, Ber_zero, dirac_bind, dirac_bind]
-rfl
-```
-:::
-::::
-
-::::circuit (route := "count") (inputs := "x y z") (gates := "toNat, plus") (coins := "p p p") (target := "nat 0:(1-p)^3 1:3p(1-p)^2 2:3p^2(1-p) 3:p^3") (start := "a=toNat@120,160; b=toNat@240,160; c=plus@180,270; x>a.0; y>b.0; a>c.0; b>c.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n : ℕ) : (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)") (lemma := "binom_succ'") (play := "d=toNat; e=plus; z>d.0; c>e.0; d>e.1; e>out") (uses := "binom_zero, binom_succ, dirac_bind, zero_add, add_zero, bind_bind, add_assoc, bind_dirac, mul_zero, add_comm, add_right_comm, induction', rw, simp, simp_rw")
+::::circuit (route := "count") (inputs := "x y z") (gates := "toNat, plus") (coins := "p p p") (target := "nat 0:(1-p)^3 1:3p(1-p)^2 2:3p^2(1-p) 3:p^3") (start := "a=toNat@120,160; b=toNat@240,160; c=plus@180,270; x>a.0; y>b.0; a>c.0; b>c.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n : ℕ) : (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)") (lemma := "binom_succ'") (new := "induction'") (play := "d=toNat; e=plus; z>d.0; c>e.0; d>e.1; e>out") (uses := "binom_zero, binom_succ, dirac_bind, zero_add, add_zero, bind_bind, add_assoc, bind_dirac, mul_zero, add_comm, add_right_comm, induction', rw, simp, simp_rw")
 :::en
 *A new building block.* $`B(2, p)` is already built: the two trials on the left, counted and added
 (it stays). Add one more trial `z`: one more chance to count, and $`B(3, p)` comes out.
@@ -185,14 +142,16 @@ kommt heraus.
 :::
 
 :::proofen
-`binom_succ` draws the new trial first; here it comes last, for every `n`: induction, as in the
-level before. Rules can be given their arguments: `binom_succ p n` is the rule for this `n` only.
-The lemma is called `binom_succ'`.
+`binom_succ` draws the new trial first; here it comes last, for every `n`: that needs induction.
+`induction' n with n ih` splits the goal: first for `0`, then for `n + 1`, with the hypothesis `ih`
+for `n`. Rules can be given their arguments: `binom_succ p n` is the rule for this `n` only. The
+lemma is called `binom_succ'`.
 :::
 
 :::proofde
-`binom_succ` zieht den neuen Versuch zuerst; hier kommt er zuletzt, für jedes `n`: Induktion, wie im
-Level davor. Regeln kann man ihre Argumente mitgeben: `binom_succ p n` ist die Regel nur für dieses
+`binom_succ` zieht den neuen Versuch zuerst; hier kommt er zuletzt, für jedes `n`: Das braucht
+Induktion. `induction' n with n ih` teilt das Ziel: zuerst für `0`, dann für `n + 1`, mit der Annahme
+`ih` für `n`. Regeln kann man ihre Argumente mitgeben: `binom_succ p n` ist die Regel nur für dieses
 `n`. Das Lemma heißt `binom_succ'`.
 :::
 :::solution

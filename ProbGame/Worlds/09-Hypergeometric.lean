@@ -201,7 +201,7 @@ rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyp
 :::
 :::::
 
-::::leanonly (proof := "(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true") (new := "frac_zero, frac_white") (group := "chance.count") (uses := "frac_zero, Ber_zero, frac_white, Ber_one, constructor, rw, simp")
+::::leanonly (proof := "(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true") (new := "frac_zero, frac_white, Ber_zero") (group := "chance.count") (uses := "frac_zero, Ber_zero, frac_white, Ber_one, constructor, rw, simp")
 :::en
 *No white ball, no black ball.* Without white balls, the ball drawn is surely black; without black balls (and with at least one white one), surely white.
 :::

@@ -704,14 +704,6 @@ theorem majority_count (x y z : Bool) :
     decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z) := by
   cases x <;> cases y <;> cases z <;> rfl
 
-/-- Counting: a Ber that never shows `true` is never counted. -/
-theorem binom_never (n : ℕ) : binom 0 n = dirac 0 := by
-  induction n with
-  | zero => rw [binom_zero]
-  | succ n ih =>
-    rw [binom_succ, Ber_zero, dirac_bind, ih, dirac_bind]
-    rfl
-
 theorem count_false_cons (y : Bool) (l : List Bool) :
     (y :: l).count false = (!y).toNat + l.count false := by
   cases y <;> simp [add_comm]
