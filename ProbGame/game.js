@@ -3843,7 +3843,7 @@
     { name: 'mul_one', kind: 'rule', sig: 'a * 1 = a', en: 'Times one.', de: 'Mal eins.' },
     { name: 'mul_zero', kind: 'rule', sig: 'a * 0 = 0', en: 'Times zero.', de: 'Mal null.' },
     { name: 'add_comm', kind: 'rule', sig: 'a + b = b + a', en: 'The order of a sum does not matter.', de: 'Die Reihenfolge einer Summe ist egal.' },
-    { name: 'mass_not', kind: 'lemma', measure: true, sig: 'mass_not P [IsProbabilityMeasure P] b : P {b} = 1 - P {!b}', en: 'Proved by you in Discrete: what is not at b lies at !b.', de: 'Von dir bewiesen in „Discrete“: Was nicht bei b liegt, liegt bei !b.' },
+    { name: 'mass_not', kind: 'lemma', measure: true, point: true, sig: 'mass_not P [IsProbabilityMeasure P] b : P {b} = 1 - P {!b}', en: 'Proved by you in Discrete: what is not at b lies at !b.', de: 'Von dir bewiesen in „Discrete“: Was nicht bei b liegt, liegt bei !b.' },
     { name: 'bool_ext', kind: 'lemma', sig: 'bool_ext P Q [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {true}) : P = Q', en: 'Proved by you in Discrete: two distributions on Bool (total mass one, [IsProbabilityMeasure P]) are the same when they have the same mass at true. Not for any measure on Bool: there the mass at false is free.', de: 'Von dir bewiesen in „Discrete“: Zwei Verteilungen auf Bool (Gesamtmasse eins, [IsProbabilityMeasure P]) sind gleich, wenn sie bei true dieselbe Masse haben. Nicht für irgendein Maß auf Bool: Dort ist die Masse bei false frei.' },
     { name: 'Ber_apply_true', kind: 'rule', sig: 'Ber_apply_true p : Ber p {true} = ENNReal.ofReal p', en: 'Given, from Mathlib: the mass of Ber p at true. ENNReal.ofReal p is the mass ↑p.', de: 'Gegeben, aus Mathlib: die Masse von Ber p bei true. ENNReal.ofReal p ist die Masse ↑p.' },
     { name: 'Ber_apply_false', kind: 'rule', sig: 'Ber_apply_false p : Ber p {false} = ENNReal.ofReal (σ p)', en: 'Given, from Mathlib: the mass of Ber p at false.', de: 'Gegeben, aus Mathlib: die Masse von Ber p bei false.' },
@@ -4628,7 +4628,15 @@
       const v = this.input?.value ?? '', n = it.name, t = v.replace(/\s+$/, '')
       this.choice = null
       // (a theorem about a distribution, `measure: true`: the name alone, or with one of them)
-      const ms = it.measure ? this.measures() : [], names = [n, ...ms.map(m => `${n} ${m}`)]
+      const ms = it.measure ? this.measures() : []
+      let names = [n, ...ms.map(m => `${n} ${m}`)]
+      // (a theorem at a point too, `point: true`, mass_not P b: the places P {b} of the goal, so that the
+      // player says where it goes; plain rw [mass_not] takes the first it finds)
+      if (it.point) {
+        const goal = String(this.goals?.[0] ?? ''), i = goal.indexOf('⊢'), tgt = i < 0 ? '' : goal.slice(i)
+        const at = ms.flatMap(m => ['true', 'false'].filter(b => tgt.includes(`${m} {${b}}`)).map(b => `${n} ${m} ${b}`))
+        if (at.length) names = [n, ...at]
+      }
       const set = make => {
         if (names.length > 1) { this.choice = { from: n, options: names.map(x => ({ label: x, text: make(x), set: true })) }; return this.render() }
         this.input.value = this.typed = make(n); this.render()

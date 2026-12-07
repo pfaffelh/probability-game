@@ -254,7 +254,7 @@ apply mass_le_one
 :::
 ::::
 
-::::leanonly (proof := "(P Q : Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {⟦true ‖ true, false, 1, h⟧}) : P = Q") (lemma := "bool_ext") (new := "ext") (uses := "mass_not, Bool.not_false, Bool.not_true, mass_total, mass_ne_top, Bool.not_and, Bool.and_not_self, cases, exact, ext, rw")
+::::leanonly (proof := "(P Q : Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {⟦true ‖ true, false, 1, h⟧}) : P = Q") (lemma := "bool_ext") (new := "ext") (uses := "mass_not, Bool.not_false, Bool.not_true, mass_total, mass_ne_top, Bool.not_and, Bool.and_not_self, cases, exact, ext, rw, +ENNReal.add_sub_cancel_left, +ENNReal.add_sub_cancel_right")
 :::en
 *One bar is enough.*
 :::
