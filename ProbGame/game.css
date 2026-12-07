@@ -84,6 +84,14 @@ header .pg-langs { align-self: center; margin: 0 0.8em 0 0.5em; flex-shrink: 0; 
 /* a word of the statement that a tip points at: one block, so that the ring around it stays tight when the line breaks */
 .pg-word { display: inline-block; }
 .pg-proof-statement { background: #eef3fb; border-left: 4px solid #2e6fb8; border-radius: 6px; padding: 0.5em 0.7em; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88em; margin: 0.5rem 0; }
+/* large screens (the user, 2026-12-07): the statement is what one reads first, so larger, framed, with a label */
+@media (min-width: 900px) and (min-height: 560px) {
+  .pg-proof-statement { font-size: 1.05em; line-height: 1.5; padding: 0.7em 1em 0.8em; margin: 0.6rem 0 0.9rem;
+    border: 2px solid #2e6fb8; border-left-width: 6px; border-radius: 8px; box-shadow: 0 2px 10px rgba(46, 111, 184, 0.18); }
+  .pg-proof-statement[data-label]::before { content: attr(data-label); display: block; margin-bottom: 0.3em;
+    font-family: var(--verso-structure-font-family, sans-serif); font-size: 0.72em; font-weight: bold; letter-spacing: 0.06em;
+    text-transform: uppercase; color: #2e6fb8; }
+}
 
 .pg-goals { display: flex; flex-direction: column; gap: 0.4rem; margin: 0.4rem 0; }
 .pg-goal { background: #fffaf0; border: 1px solid #e3d5bb; border-radius: 8px; padding: 0.3em 0.6em; overflow-x: auto; }

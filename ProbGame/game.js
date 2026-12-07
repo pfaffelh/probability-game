@@ -4704,6 +4704,8 @@
       if (this.box.hidden) return
       const head = el('h3', 'pg-proof-head', tr('Proof'))
       const stmt = el('pre', 'pg-proof-statement', `${this.lemma ? theoremHead(this.lemma) : 'example'} `)
+      // (on large screens a label above it: the statement is what to read first, the user)
+      stmt.dataset.label = tr('To prove')
       // (the gaps: filled ones marked, the one to fill now ringed; a tap on a filled one opens it again)
       let gi = 0
       // (the words of the statement that a tip points at, `:::hint (anchor := "word:DiscreteMeasure")`)
@@ -5004,7 +5006,7 @@
     'backwards (in rw)': 'rückwärts (in rw)', 'a space: what comes next is an argument': 'ein Leerzeichen: was danach kommt, ist ein Argument', 'Delete the last word': 'Das letzte Wort löschen', 'Clear the input': 'Die Eingabe leeren',
     'Keyboard': 'Tastatur', 'No keyboard': 'Keine Tastatur',
     'Zoom in': 'Vergrößern', 'Zoom out': 'Verkleinern', 'Whole board': 'Ganzes Spielfeld',
-    'Fill the gap ▢ in the statement first.': 'Erst die Lücke ▢ in der Aussage füllen.', 'First, fill in the gaps in the statement.': 'Fülle zuerst die Lücken in der Aussage.', 'Fill the gaps anew': 'Lücken neu füllen',
+    'To prove': 'Zu zeigen', 'Fill the gap ▢ in the statement first.': 'Erst die Lücke ▢ in der Aussage füllen.', 'First, fill in the gaps in the statement.': 'Fülle zuerst die Lücken in der Aussage.', 'Fill the gaps anew': 'Lücken neu füllen',
     'what goes into ▢: choose it above': 'was in ▢ gehört: wähl es oben aus',
     'What belongs in the gap ▢?': 'Was gehört in die Lücke ▢?',
     'Legal notice': 'Impressum', 'Provider': 'Anbieter', 'a program of Renaissance Philanthropy': 'ein Programm von Renaissance Philanthropy',
