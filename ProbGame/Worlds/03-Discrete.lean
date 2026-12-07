@@ -396,7 +396,7 @@ rw [Fintype.sum_bool]
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_bool, beq_true, Bool.cond_true, Bool.cond_false, add_zero, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, beq_false, add_assoc, map_apply, dirac_self, Bool.not_and, beq_self_eq_true, apply, cases, ext, rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_bool, beq_true, Bool.cond_true, Bool.cond_false, add_zero, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, map_apply, sum_with, Fintype.sum_bool, beq_false, add_assoc, dirac_self, Bool.not_and, beq_self_eq_true, Bool.cond_not, apply, cases, ext, rw")
 :::en
 *Doing nothing.*
 :::
@@ -449,6 +449,12 @@ rw [map_bool, Bool.true_beq, Bool.false_beq]
 cases b
 rw [Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 rw [Bool.not_true, Bool.cond_true, Bool.cond_false, add_comm, zero_add]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [map_apply, sum_with, Fintype.sum_bool, beq_true, beq_true, Bool.cond_true, Bool.cond_false, add_zero]
 ```
 :::
 :::::

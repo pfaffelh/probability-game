@@ -43,13 +43,12 @@ Every level of the game, world by world in game order: 120 levels in 8 worlds. F
 - Binomial: 3 (*The number of `true`*)
 - Hypergeometric: 4 (*One more*), 5 (*One of each*), 11 (*Put back*), 12 (*Put back: two colours*), 14 (*The second ball*), 16 (*Boss: when the white ball comes*)
 
-**C. Levels where part of what they bring is never used later (13).** The level is needed, the listed items are not.
+**C. Levels where part of what they bring is never used later (12).** The level is needed, the listed items are not.
 
 - Bool 6: `Bool.and_self` (in the game's simp set)
 - Bool 13: `Bool.apply_apply_apply`
 - ℝ≥0∞ 7: `tsub_zero` (in the game's simp set)
 - ℝ≥0∞ 9: `top_add`, `add_top`
-- Discrete 9: `map_apply`, `sum_with`
 - [0, 1] 1: `mass_zero` (in the game's simp set; a `push_cast` rule), `mass_pow` (a `push_cast` rule)
 - [0, 1] 2: `mass_le_mass`, `le_one_I`
 - [0, 1] 3: `symm_twice` (a `push_cast` rule)
@@ -146,7 +145,7 @@ Every level of the game, world by world in game order: 120 levels in 8 worlds. F
 
 - **Content.** Lean only. Statement: `(x y : ℕ) : ∑ a, (bif a then x else y) = x + y`. New rule (given): `Fintype.sum_bool`. Takes away `rfl`.
 - **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`).
-- **Needed by.** `Fintype.sum_bool`: 18 levels: 10 in Discrete, 4 in Bernoulli, 4 in Multi-Stage.
+- **Needed by.** `Fintype.sum_bool`: 19 levels: 11 in Discrete, 4 in Bernoulli, 4 in Multi-Stage.
 - **Why.** Prepares the sums behind masses (`prob_iff`, `bind_apply`); `Fintype.sum_bool` is used in 15 later levels. Not about circuits. `rfl` is taken away so that the rules are used.
 
 ### Bool 13. Three times
@@ -333,13 +332,13 @@ Every level of the game, world by world in game order: 120 levels in 8 worlds. F
 
 - **Content.** Fill board (maps) + Lean. Statement: `(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then ⟦P {true}⟧ else 0) + (bif f false == b then ⟦P {false}⟧ else 0)`. 2 gaps. Proves `map_bool`. New rules (given): `map_apply`, `sum_with`.
 - **Depends on.** Bool 3 (`rw`); Bool 12 (`Fintype.sum_bool`).
-- **Needed by.** `map_bool`: Discrete 10, Discrete 13, Discrete 14, Discrete 15, Discrete 16, Discrete 20, Discrete 25, Discrete 26; `map_apply`: nothing; `sum_with`: nothing.
+- **Needed by.** `map_bool`: Discrete 10, Discrete 13, Discrete 14, Discrete 15, Discrete 16, Discrete 20, Discrete 25, Discrete 26; `map_apply`: Discrete 10; `sum_with`: Discrete 10.
 - **Why.** The image measure on `Bool`, the "move" half of the goal. `map_bool` is used in 8 later levels.
 
 ### Discrete 10. Doing nothing
 
 - **Content.** Lean only. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P⟧`. 1 gap. Proves `map_id`.
-- **Depends on.** Bool 2 (`Bool.not_false`, `Bool.not_true`); Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); Bool 11 (`beq_true`, `Bool.true_beq`, `Bool.false_beq`); ℝ≥0∞ 1 (`zero_add`, `add_comm`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`, `ext`); Discrete 9 (`map_bool`).
+- **Depends on.** Bool 2 (`Bool.not_false`, `Bool.not_true`); Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); Bool 11 (`beq_true`, `Bool.true_beq`, `Bool.false_beq`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 1 (`zero_add`, `add_comm`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`, `ext`); Discrete 9 (`map_bool`, `map_apply`, `sum_with`).
 - **Needed by.** `map_id`: Discrete 11.
 - **Why.** Used in Discrete 11 only.
 
