@@ -21,20 +21,20 @@ A world is measured against four questions.
 
 For each world: its goal, the tactics, how the levels get there, and what is open. The six
 proposals of the first version of this file are carried out, and after them the thin tactics got
-their levels; "open" is what is left. 9 worlds.
+their levels; "open" is what is left. 8 worlds.
 
 **The first version (since 2026-12-04)** goes up to Binomial. Conditioning and the worlds after
 Binomial (Geometric, Thinning, ℝ, Hypergeometric, Uniform) are in the branch `later-worlds`, with
 their sections of this file, for later. Remarks below on these worlds ("Across the worlds") refer
 to that branch.
 
-**Order and map.** Bool, ℝ≥0∞, Discrete, [0, 1], Bernoulli, Multi-Stage Experiments,
-Hypergeometric, Binomial, Sequences (then the Lexicon; since 2026-12-07: Several Trials and Counting
-are gone, their levels are in Discrete, Bernoulli and Binomial). Since 2026-12-07 Multi-Stage
+**Order and map.** Bool, ℝ≥0∞, Discrete, [0, 1], Bernoulli, Binomial, Multi-Stage Experiments,
+Hypergeometric (then the Lexicon; since 2026-12-07: Several Trials, Counting and Sequences are
+gone, their levels are in Discrete, Bernoulli and Binomial). 8 worlds. Since 2026-12-07 Multi-Stage
 Experiments hangs directly on Bernoulli and Hypergeometric on Multi-Stage Experiments (both in the
-second column): neither needs Binomial, and drawing without putting back is a multi-stage experiment
-(each draw depends on the ones before; Hypergeometric 11 and 14 use `Ber_stays`). Binomial follows Bernoulli in the left column, Sequences is a side world after it
-(second column). On the map (`PREDS`, `COLUMN` in game.js) the number worlds
+third column, after Binomial in the file order): neither needs Binomial, and drawing without putting
+back is a multi-stage experiment (each draw depends on the ones before; Hypergeometric 11 and 14 use
+`Ber_stays`). Binomial follows Bernoulli in the left column. On the map (`PREDS`, `COLUMN` in game.js) the number worlds
 ℝ≥0∞ and [0, 1] are side worlds: no way leads into them, and each has one way out, to the world that
 needs it (ℝ≥0∞ → Discrete, [0, 1] → Bernoulli).
 
@@ -146,7 +146,7 @@ board with a waiting trial (what `bind` is); only after true; one more try; a `B
 flip and flip back; one step forward; a distribution that stays; a balance that stays (`Ber_stays`,
 which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
-## 7. Binomial (14 levels; the definition of `binom` opens it, since 2026-12-06)
+## 7. Binomial (21 levels; with Sequences since 2026-12-07; the definition of `binom` opens it, since 2026-12-06)
 
 **Goal.** `binom p n`, the number of `true` among `n` trials, built one trial at a time; counts add
 (`binom_add`); its masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)` (`binom_formula`), from
@@ -159,21 +159,12 @@ is `binom p 2` (the binomial distribution in words). (Until 2026-12-07 also: a q
 blocks are `binom`, three times `Ber p`, and from Counting three coins of their own and the
 majority; and a coin that never shows `true`, `binom_never`; cut by the user, nothing built on
 them.) The first induction: the trial at the other end (`binom_succ'`, on the board; `Ber_zero` is
-now given in Hypergeometric). Counts add (`binom_add`). Then
-no trial, shift, the two recursions of the masses, the edges (all false, with
+now given in Hypergeometric). Counts add (`binom_add`). Then the seven levels of Sequences (until
+2026-12-07 a world of its own): one trial as a list; the mass of `[true, false]` (a gap); counting
+`true` and `false`; the empty list (given `pow_zero`); one more in front (`mass_cons`); the mass of
+a list (`seq_mass`); binom counts (`binom_eq_count`, no longer a boss). Then no trial, shift, the two recursions of the masses, the edges (all false, with
 `pow_zero`, `pow_succ`; never more true than trials; all true), Pascal's triangle. Boss: the formula,
 with the closing text.
-
-## 7b. Sequences (7 levels; a side world after Binomial, since 2026-12-06)
-
-**Goal.** $`n` trials as a list: its mass depends only on its numbers of `true` and `false`
-(`seq_mass`), and `binom p n` counts the `true` in it (`binom_eq_count`, the boss).
-
-**Path.** One trial as a list; the mass of `[true, false]` (a gap); counting `true` and `false`; the
-empty list; one more in front (`mass_cons`); the mass of a list (`seq_mass`); binom counts.
-
-**Open.** The number of lists with `k` times `true` (`n.choose k`) is not proved; the formula comes
-from the recursion, not from the lists.
 
 ## 8. Hypergeometric (16 levels; back since 2026-12-05; since 2026-12-07 after Multi-Stage Experiments, without Binomial)
 
@@ -226,8 +217,7 @@ stay in every world once earned. So `revert` and `decide` are there only in Bool
 Experiments (not in the number worlds).
 
 **Questions.** Levels with a gap in the statement, only in Lean levels (on a board the answer can be read
-off the board; 2026-12-07): Bool 6, ℝ≥0∞ 4, Discrete 18, Bernoulli 4, Binomial 3, Hypergeometric 6,
-Sequences 1. Four quizzes: Bool 2, ℝ≥0∞ and Discrete 1 each.
+off the board; 2026-12-07): Bool 6, ℝ≥0∞ 4, Discrete 18, Bernoulli 4, Binomial 4, Hypergeometric 6. Four quizzes: Bool 2, ℝ≥0∞ and Discrete 1 each.
 
 **Tactics: three meetings.** A tactic is introduced (its text says what it does), practised in its world,
 and used again in a later world. `python3 tests/tactics.py` counts, from the solutions, the levels
@@ -237,21 +227,21 @@ three meetings):
 
 | tactic | levels | levels, by world |
 |---|---|---|
-| `rfl` | 22 | Bool 11, Discrete 3, Bernoulli 1, Multi-Stage Experiments 1, Hypergeometric 3, Binomial 2, Sequences 1 |
-| `rw` | 88 | Bool 3, ℝ≥0∞ 10, Discrete 22, [0, 1] 6, Bernoulli 6, Multi-Stage Experiments 9, Hypergeometric 13, Binomial 12, Sequences 7 |
-| `cases` | 24 | Bool 10, Discrete 12, Bernoulli 1, Sequences 1 |
+| `rfl` | 22 | Bool 11, Discrete 3, Bernoulli 1, Binomial 3, Multi-Stage Experiments 1, Hypergeometric 3 |
+| `rw` | 88 | Bool 3, ℝ≥0∞ 10, Discrete 22, [0, 1] 6, Bernoulli 6, Binomial 19, Multi-Stage Experiments 9, Hypergeometric 13 |
+| `cases` | 24 | Bool 10, Discrete 12, Bernoulli 1, Binomial 1 |
 | `exact` | 14 | ℝ≥0∞ 3, Discrete 6, [0, 1] 2, Bernoulli 2, Multi-Stage Experiments 1 |
 | `apply` | 18 | ℝ≥0∞ 1, Discrete 8, [0, 1] 1, Bernoulli 3, Multi-Stage Experiments 2, Hypergeometric 3 |
-| `constructor` | 12 | Bool 4, ℝ≥0∞ 1, Discrete 1, Multi-Stage Experiments 1, Hypergeometric 2, Binomial 2, Sequences 1 |
+| `constructor` | 12 | Bool 4, ℝ≥0∞ 1, Discrete 1, Binomial 3, Multi-Stage Experiments 1, Hypergeometric 2 |
 | `ext` | 5 | Discrete 3, Bernoulli 2 |
 | `revert` | 3 | Bool 2, Multi-Stage Experiments 1 |
 | `decide` | 3 | Bool 2, Multi-Stage Experiments 1 |
-| `simp_rw` | 13 | Discrete 5, Bernoulli 1, Multi-Stage Experiments 1, Hypergeometric 1, Binomial 3, Sequences 2 |
-| `simp` | 19 | Discrete 3, Bernoulli 3, Multi-Stage Experiments 8, Hypergeometric 3, Binomial 2 |
+| `simp_rw` | 13 | Discrete 5, Bernoulli 1, Binomial 5, Multi-Stage Experiments 1, Hypergeometric 1 |
+| `simp` | 19 | Discrete 3, Bernoulli 3, Binomial 2, Multi-Stage Experiments 8, Hypergeometric 3 |
 | `push_cast` | 3 | [0, 1] 1, Bernoulli 1, Hypergeometric 1 |
 | `congr` | 2 | Discrete 1, Bernoulli 1 |
-| `ring` | 11 | Discrete 2, Bernoulli 1, Hypergeometric 5, Binomial 1, Sequences 2 |
-| `induction'` | 12 | Hypergeometric 4, Binomial 6, Sequences 2 |
+| `ring` | 11 | Discrete 2, Bernoulli 1, Binomial 3, Hypergeometric 5 |
+| `induction'` | 12 | Binomial 8, Hypergeometric 4 |
 | `field_simp` | 3 | Hypergeometric 3 |
 
 When which of the three that rewrite: the inventory says it at each (`rw`: not under bound names;

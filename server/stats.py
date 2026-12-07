@@ -16,7 +16,7 @@ and with --errors n the n most frequent messages for lines Lean did not take.
 import argparse, json, statistics, sys, time
 from collections import Counter, defaultdict
 
-ORDER = ['Circuits', 'ENNReal', 'Discrete', 'Unit-Interval', 'Bernoulli', 'Multi-Stage-Experiments', 'Hypergeometric', 'Binomial', 'Sequences']
+ORDER = ['Circuits', 'ENNReal', 'Discrete', 'Unit-Interval', 'Bernoulli', 'Binomial', 'Multi-Stage-Experiments', 'Hypergeometric']
 
 
 def main():
