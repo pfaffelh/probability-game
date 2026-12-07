@@ -72,7 +72,7 @@ swallows.
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world; it can be done by tapping only (a rule with a
 condition goes into `rw` without its argument, the condition comes as a goal of its own).
 
-## 3. Discrete (formerly DiscreteMeasure, 29 levels; with the trials of Several Trials since 2026-12-07)
+## 3. Discrete (formerly DiscreteMeasure, 27 levels; with the trials of Several Trials since 2026-12-07)
 
 **Goal.** A distribution on `Bool`, any `P : DiscreteMeasure Bool` with `[Prob P]`, is two masses that
 add up to 1 (`mass_total : P true + P false = 1`, from `prob_iff`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
@@ -82,13 +82,12 @@ coin in this world: the only concrete distribution is the sure one, `pure b`.
 
 **Path.** What a distribution is: the whole mass (`mass_total`, from `[h : Prob P]` by `rw [prob_iff, Fintype.sum_bool] at h`; `prob_iff : Prob P ↔ ∑ a, P a = 1` is given, the one statement about `Prob`; `prob_bool` is gone since 2026-12-07, the user), then a quiz on `exact mass_total _`: tips at `DiscreteMeasure` and `[Prob P]`
 (`:::hint (anchor := "word:…")`, at that word of the statement). (Nothing at `true`, all at `false`, was cut on 2026-12-07.) At most one, with a theorem with its
-argument (`rw [← mass_total P]`); finite. The rest of the mass (`mass_not`). One bar is enough (`bool_ext`). The sure distribution `pure b` (`pure_true`, `pure_false`); at its point it has mass one (`dirac_self`, on `Bool`, unlocked for every type; since 2026-12-07, before Binomial 6), and it is a distribution (`prob_pure`). Where
+argument (`rw [← mass_total P]`); finite. The rest of the mass (`mass_not`). One bar is enough (`bool_ext`). The sure distribution `pure b` (`pure_true`, `pure_false`); at its point it has mass one (`dirac_self`, on `Bool`, unlocked for every type; since 2026-12-07, before Binomial 6). (That it is a distribution, `prob_dirac`, was cut on 2026-12-07, as was `prob_map`: nothing used them.) Where
 the mass goes: on a board of its own (`board := "maps"`, game.js `Fill`, drawn as a circuit), `P`
 wired into the four maps `Bool → Bool` (their pictures, as in bind), the player fills in the mass at
 true of each output by the choice P true, P false, 1, 0 (the one at false follows); in Lean
 `map_apply`, then `map_true`. A quiz: where does `rw` fail (under `fun`)? After the answer it says why
-(`:::hint (anchor := "solved")`). Flipped twice with `simp_rw`. A move is a distribution (`prob_map`,
-`cases f true <;> cases f false`, four goals, `simp_rw`), then `map_id` (by `bool_ext`, one line).
+(`:::hint (anchor := "solved")`). Flipped twice with `simp_rw`, then `map_id` (by `bool_ext`, one line).
 `map_not_true : (P.map not) true = P false`, `map_pure`, `cond_add_cond` (two masses behind one test).
 Two moves are one (`map_map`, the boss until 2026-12-07).
 
