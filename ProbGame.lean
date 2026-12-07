@@ -5,7 +5,6 @@ import ProbGame.Worlds.«02-ENNReal»
 import ProbGame.Worlds.«03-Discrete»
 import ProbGame.Worlds.«04-UnitInterval»
 import ProbGame.Worlds.«05-Bernoulli»
-import ProbGame.Worlds.«05b-SeveralTrials»
 import ProbGame.Worlds.«06-MultiStage»
 import ProbGame.Worlds.«07-Counting»
 import ProbGame.Worlds.«08-Binomial»
@@ -99,7 +98,6 @@ dein Spielstand bleibt in deinem Browser.
 
 {include 1 ProbGame.Worlds.«05-Bernoulli»}
 
-{include 1 ProbGame.Worlds.«05b-SeveralTrials»}
 
 {include 1 ProbGame.Worlds.«07-Counting»}
 

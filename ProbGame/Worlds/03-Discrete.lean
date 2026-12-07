@@ -16,14 +16,16 @@ number := false
 A distribution is a measure: `P : Measure α` gives every set `A` of points a mass `P A` in
 `ℝ≥0∞`. On `Bool` it is fixed by its masses at the points, `P {true}` and `P {false}`: it is the
 discrete measure `Discrete w` with these masses `w`. With `[IsProbabilityMeasure P]` the whole mass
-is one. Moves `P.map f` carry the masses along. In Lean (Mathlib):
+is one. Moves `P.map f` carry the masses along. Several trials, one after the other: for
+`f : α → Measure β`, `do_rand let x ← P; f x` draws `x` from `P`, then gives `f x`. In Lean (Mathlib):
 :::
 
 :::de
 Eine Verteilung ist ein Maß: `P : Measure α` gibt jeder Menge `A` von Punkten eine Masse `P A` in
 `ℝ≥0∞`. Auf `Bool` ist es durch seine Massen an den Punkten festgelegt, `P {true}` und `P {false}`:
 Es ist das diskrete Maß `Discrete w` mit diesen Massen `w`. Mit `[IsProbabilityMeasure P]` ist die
-ganze Masse eins. Züge `P.map f` nehmen die Massen mit. In Lean (Mathlib):
+ganze Masse eins. Züge `P.map f` nehmen die Massen mit. Mehrere Versuche nacheinander: Für
+`f : α → Measure β` zieht `do_rand let x ← P; f x` erst `x` aus `P` und gibt dann `f x`. In Lean (Mathlib):
 :::
 
 ```
@@ -32,6 +34,9 @@ Discrete w = ∑ a, w a • dirac a
 
 class IsProbabilityMeasure (P : Measure α) : Prop where
   measure_univ : P Set.univ = 1
+
+def bind (P : Measure α) (f : α → Measure β) : Measure β
+-- do_rand let x ← P; f x   is   P.bind f
 ```
 ::::
 
@@ -717,11 +722,11 @@ cases b <;> simp [mass_total]
 
 :::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, add_comm, <;>, apply, cases, ext, rw, simp")
 :::en
-*Boss: two moves are one.*
+*Two moves are one.*
 :::
 
 :::de
-*Endgegner: Zwei Züge sind einer.*
+*Zwei Züge sind einer.*
 :::
 :::solution
 ```
@@ -735,6 +740,457 @@ cases f true <;> cases f false <;> cases g true <;> cases g false <;> simp [add_
 ext b
 rw [map_bool, map_bool, map_bool, map_bool]
 cases f true <;> cases f false <;> cases g true <;> cases g false <;> cases b <;> simp [add_comm]
+```
+:::
+:::::
+
+::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (uses := "rfl")
+:::en
+*Two trials.* Two random experiments, one after the other, that do not depend on each other: first
+draw `x` from `P`, then `y` from `Q`; the result is `x && y`. In Lean this experiment is a `do_rand`
+block, `do_rand let x ← P; let y ← Q; dirac (x && y)`: each `let … ←` is a draw, and `dirac (…)` at
+the end gives the result for sure. Its distribution is a `bind`: `do_rand let x ← P; f x` is
+`P.bind f`, where `f` says how to go on after the first draw.
+:::
+
+:::de
+*Zwei Versuche.* Zwei Zufallsexperimente nacheinander, die nicht voneinander abhängen: Zuerst
+ziehst du `x` aus `P`, dann `y` aus `Q`; das Ergebnis ist `x && y`. In Lean ist dieses Experiment ein
+`do_rand`-Block, `do_rand let x ← P; let y ← Q; dirac (x && y)`: Jedes `let … ←` ist ein Zug, und
+`dirac (…)` am Ende gibt sicher das Ergebnis. Seine Verteilung ist ein `bind`:
+`do_rand let x ← P; f x` ist `P.bind f`, wobei `f` sagt, wie es nach dem ersten Zug weitergeht.
+:::
+
+:::proofen
+Both sides are the same, only written differently: `do_rand` is easier to read when several draws
+follow each other.
+:::
+
+:::proofde
+Beide Seiten sind dasselbe, nur anders geschrieben: `do_rand` ist leichter zu lesen, wenn mehrere
+Züge aufeinander folgen.
+:::
+:::solution
+```
+rfl
+```
+:::
+::::
+
+::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, exact, rw, simp_rw")
+:::en
+*Two ways to true.* A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
+shows `true`,
+a second trial is drawn, the one at `T`; if it shows `false`, the one at `F`. What is the
+probability that the second trial shows `true`?
+:::
+
+:::de
+*Zwei Wege zu true.* Ein zweistufiges Experiment: zuerst ein Zug aus `P`, mit Masse $`p` bei `true`. Zeigt er
+`true`, wird ein zweiter Versuch gezogen, der bei `T`; zeigt er `false`, der bei `F`. Wie groß ist
+die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
+:::
+
+:::proofen
+The same in Lean: the mass of `do_rand let x ← P; f x` at `true` comes two ways, the first draw is
+`true` or it is `false`. `bind_apply` writes it as a sum over both.
+:::
+
+:::proofde
+Dasselbe in Lean: Die Masse von `do_rand let x ← P; f x` bei `true` kommt auf zwei Wegen, der erste
+Zug ist `true` oder `false`. `bind_apply` schreibt sie als Summe über beide.
+:::
+
+:::solution
+```
+rw [bind_apply, Fintype.sum_bool]
+```
+:::
+:::solution
+```
+simp_rw [bind_apply, Fintype.sum_bool]
+```
+:::
+:::solution
+```
+rw [bind_apply]
+exact Fintype.sum_bool _
+```
+:::
+::::
+
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, one_mul, zero_add, apply, rw, simp")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Draw and give back.*
+:::
+
+:::de
+*Ziehen und zurückgeben.*
+:::
+
+:::solution
+```
+apply bool_ext
+rw [bind_true, dirac_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true]
+rw [dirac_true, dirac_true]
+rw [Bool.cond_true, Bool.cond_false]
+rw [mul_one, mul_zero, add_zero]
+```
+:::
+:::solution
+```
+apply bool_ext
+simp [bind_true]
+```
+:::
+::::
+
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, map_bool, bind_apply, Fintype.sum_bool, dirac_apply, one_mul, <;>, apply, cases, ext, rw, simp, simp_rw")
+::::hint (anchor := "none")
+::::
+
+::::hint (anchor := "statement")
+:::en
+A move `P.map f` is a `do_rand` block: draw `x` from `P`, then `f x` for sure.
+:::
+
+:::de
+Ein Zug `P.map f` ist ein `do_rand`-Block: `x` aus `P` ziehen, dann sicher `f x`.
+:::
+::::
+
+:::en
+*A move is a `do_rand` block.*
+:::
+
+:::de
+*Ein Zug ist ein `do_rand`-Block.*
+:::
+
+:::solution
+```
+apply bool_ext
+rw [map_true, bind_true, dirac_true, dirac_true]
+cases f true <;> cases f false
+rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, mul_zero, mul_zero, add_zero]
+rw [Bool.cond_false, Bool.cond_true, Bool.cond_false, Bool.cond_true, mul_zero, mul_one, zero_add]
+rw [Bool.cond_true, Bool.cond_false, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero]
+rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, mul_one, mul_one]
+```
+:::
+:::solution
+```
+ext b
+rw [map_bool, bind_apply]
+simp_rw [Fintype.sum_bool, dirac_apply]
+cases f true <;> cases f false <;> cases b <;> simp
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [map_true, bind_true]
+cases f true <;> cases f false <;> simp
+```
+:::
+:::solution
+```
+ext b
+rw [map_bool, bind_apply, Fintype.sum_bool]
+cases b <;> simp <;> cases f true <;> cases f false <;> simp
+```
+:::
+:::solution
+```
+apply bool_ext
+simp [map_true, bind_true]
+cases f true <;> cases f false <;> simp
+```
+:::
+:::::
+
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac (x && x)) = (do_rand let x ← P; dirac ⟦x || x ‖ x || x, !x, x && !x⟧)") (new := "congr") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, bool_ext, bind_true, bind_apply, Fintype.sum_bool, <;>, apply, cases, congr, ext, rfl, rw, simp")
+::::hint (anchor := "gap")
+:::en
+Which result is the same as `x && x`, for every `x`?
+:::
+
+:::de
+Welches Ergebnis ist dasselbe wie `x && x`, für jedes `x`?
+:::
+::::
+
+:::en
+*The same `P`, two results.*
+:::
+
+:::de
+*Dasselbe `P`, zwei Ergebnisse.*
+:::
+
+:::solution
+```
+congr
+ext x
+cases x <;> rfl
+```
+:::
+:::solution
+```
+congr
+ext x
+cases x <;> simp
+```
+:::
+:::solution
+```
+congr
+ext x
+cases x
+rw [Bool.false_and, Bool.false_or]
+rw [Bool.true_and, Bool.true_or]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, bind_true, Bool.true_and, Bool.true_or, Bool.false_and, Bool.false_or]
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool, Bool.true_and, Bool.true_or, Bool.false_and, Bool.false_or]
+```
+:::
+:::::
+
+::::leanonly (proof := "(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b") (new := "ring") (uses := "ring")
+:::en
+*The same product twice.*
+:::
+
+:::de
+*Zweimal dasselbe Produkt.*
+:::
+
+:::solution
+```
+ring
+```
+:::
+::::
+
+::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_one, mul_zero, <;>, apply, cases, ext, rw, simp")
+:::hint (anchor := "none")
+:::
+
+:::en
+*A sure draw.* Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
+:::
+
+:::de
+*Eine sichere Ziehung.* Aus der Punktmasse `dirac b` ziehen gibt sicher `b`: Die Ziehung kann weg.
+:::
+
+:::proofen
+One bar is enough (`bool_ext`): the mass at `true`, with `bind_true`, then the masses of `dirac b`
+(`dirac_true`, `dirac_false`), and the two cases for `b`. `[∀ x, IsProbabilityMeasure (f x)]` says
+that every `f x` is a distribution: `bool_ext` needs that. You prove it on `Bool`; it holds for every
+type, even without that, and it is unlocked as `dirac_bind` in this general form.
+:::
+
+:::proofde
+Eine Säule genügt (`bool_ext`): die Masse bei `true`, mit `bind_true`, dann die Massen von `dirac b`
+(`dirac_true`, `dirac_false`), und die zwei Fälle für `b`. `[∀ x, IsProbabilityMeasure (f x)]` sagt,
+dass jedes `f x` eine Verteilung ist: `bool_ext` braucht das. Du beweist es auf `Bool`; es gilt für
+jeden Typ, sogar ohne das, und wird in dieser allgemeinen Form als `dirac_bind` freigeschaltet.
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, dirac_true, dirac_false]
+cases b <;> simp
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, dirac_true, dirac_false]
+cases b
+rw [Bool.cond_false, Bool.cond_false, zero_mul, one_mul, zero_add]
+rw [Bool.cond_true, Bool.cond_true, one_mul, zero_mul, add_zero]
+```
+:::
+:::solution
+```
+ext c
+rw [bind_apply, Fintype.sum_bool, dirac_true, dirac_false]
+cases b <;> simp
+```
+:::
+:::solution
+```
+ext c
+rw [bind_apply, Fintype.sum_bool]
+cases b
+rw [dirac_true, dirac_false, Bool.cond_false, Bool.cond_false, zero_mul, one_mul, zero_add]
+rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, one_mul, zero_mul, add_zero]
+```
+:::
+:::solution
+```
+ext c
+rw [bind_apply, Fintype.sum_bool]
+cases b <;> simp
+```
+:::
+:::solution
+```
+ext c
+cases b <;> simp [bind_apply, Fintype.sum_bool]
+```
+:::
+::::
+
+::::leanonly (proof := "(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (lemma := "bind_bind") (uses := "bind_apply, Fintype.sum_bool, ext, ring, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*A `do_rand` block in a `do_rand` block.* A two-stage experiment and then one stage more: that is one
+three-stage experiment.
+:::
+
+:::de
+*Ein `do_rand`-Block in einem `do_rand`-Block.* Ein zweistufiges Experiment und danach noch eine Stufe: Das ist
+ein dreistufiges Experiment.
+:::
+
+:::proofen
+The masses at every `c`, with `bind_apply` everywhere (under the `do_rand`: `simp_rw`). Then both sides are
+sums of products, and `ring` sees that they agree. You prove it on `Bool`; it holds for every type,
+and it is unlocked as `bind_bind` in this general form.
+:::
+
+:::proofde
+Die Massen bei jedem `c`, mit `bind_apply` überall (unter dem `do_rand`: `simp_rw`). Dann sind beide Seiten
+Summen von Produkten, und `ring` sieht, dass sie übereinstimmen. Du beweist es auf `Bool`; es gilt für
+jeden Typ und wird in dieser allgemeinen Form als `bind_bind` freigeschaltet.
+:::
+:::solution
+```
+ext c
+simp_rw [bind_apply, Fintype.sum_bool]
+ring
+```
+:::
+:::solution
+```
+ext c
+simp [bind_apply, Fintype.sum_bool]
+ring
+```
+:::
+::::
+
+:::::leanonly (proof := "(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map") (uses := "bind_dirac_eq_map, bind_bind, dirac_bind, bind_apply, Fintype.sum_bool, map_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
+::::hint (anchor := "none")
+::::
+
+::::hint (anchor := "gap")
+:::en
+First move with `f`, then go on with `g`: in one draw, with what does `g` go on?
+:::
+
+:::de
+Erst mit `f` bewegen, dann mit `g` weitermachen: In einem Zug, womit macht `g` weiter?
+:::
+::::
+
+:::en
+*A move before a draw.*
+:::
+
+:::de
+*Ein Zug vor dem Ziehen.*
+:::
+
+:::solution
+```
+rw [← bind_dirac_eq_map, bind_bind]
+simp_rw [dirac_bind]
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, bind_apply]
+simp_rw [Fintype.sum_bool, map_bool]
+cases f true <;> cases f false <;> simp <;> ring
+```
+:::
+:::solution
+```
+simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind]
+```
+:::
+:::solution
+```
+rw [← bind_dirac_eq_map, bind_bind]
+simp
+```
+:::
+:::::
+
+:::::leanonly (proof := "(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (lemma := "map_bind") (uses := "bind_dirac_eq_map, bind_bind, map_bool, bind_apply, Fintype.sum_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
+::::hint (anchor := "none")
+::::
+
+::::hint (anchor := "gap")
+:::en
+A move after the whole draw: where can it go inside?
+:::
+
+:::de
+Ein Zug nach dem ganzen Ziehen: Wohin kann er hinein?
+:::
+::::
+
+:::en
+*Boss: a move after a draw.*
+:::
+
+:::de
+*Endgegner: Ein Zug nach dem Ziehen.*
+:::
+
+:::solution
+```
+rw [← bind_dirac_eq_map, bind_bind]
+simp_rw [bind_dirac_eq_map]
+```
+:::
+:::solution
+```
+ext b
+rw [map_bool, bind_apply]
+simp_rw [Fintype.sum_bool, bind_apply, map_bool, Fintype.sum_bool]
+cases f true <;> cases f false <;> cases b <;> simp <;> ring
+```
+:::
+:::solution
+```
+simp_rw [← bind_dirac_eq_map, bind_bind]
 ```
 :::
 :::::

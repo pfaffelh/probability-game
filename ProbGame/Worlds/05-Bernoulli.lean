@@ -13,12 +13,12 @@ htmlSplit := .never
 ::::hint (anchor := "intro")
 :::en
 Every distribution on `Bool` is a Bernoulli distribution: `Ber p` has mass $`p` at `true` and
-$`1 - p` at `false`.
+$`1 - p` at `false`. Then several of them, independent of each other.
 :::
 
 :::de
 Jede Verteilung auf `Bool` ist eine Bernoulli-Verteilung: `Ber p` hat Masse $`p` bei `true` und
-$`1 - p` bei `false`.
+$`1 - p` bei `false`. Dann mehrere davon, unabhängig voneinander.
 :::
 
 ```
@@ -347,3 +347,342 @@ rw [map_id]
 ```
 :::
 :::::
+
+:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p-p^2 false:(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x || y)) {true} = (⟦↑p + ↑(σ p) * ↑p ‖ ↑p * ↑p, ↑p + ↑(σ p) * ↑p, ↑p + ↑p, ↑(σ p) * ↑(σ p)⟧ : ℝ≥0∞)") (play := "a=or; x>a.0; y>a.1; a>out") (uses := "bind_true, Bool.true_or, Bool.false_or, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, Ber_false, add_symm_eq_one, one_mul, zero_add, rw, simp, simp_rw")
+
+::::hint (anchor := "none")
+::::
+
+:::en
+*At least one true.* Split by the first trial: two ways to `true`.
+:::
+
+:::de
+*Mindestens einmal true.* Nach dem ersten Versuch geteilt: zwei Wege zu `true`.
+:::
+
+:::solution
+```
+simp_rw [bind_true, Bool.true_or, Bool.false_or, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, Ber_false]
+rw [add_symm_eq_one, mul_one]
+```
+:::
+:::solution
+```
+rw [bind_true, bind_true, bind_true]
+simp
+```
+:::
+:::solution
+```
+simp_rw [bind_true]
+simp
+```
+:::
+:::solution
+```
+simp [bind_true]
+```
+:::
+:::solution
+```
+rw [bind_true, bind_true, bind_true]
+rw [Ber_true, Ber_false]
+simp
+```
+:::
+:::::
+
+::::quiz (tactic := "simp") (statements := "(p : I) : Ber p {true} = ↑p ;; (p : I) : (Ber p).map not = Ber (σ p) ;; (b : Bool) : dirac b {true} + dirac b {false} = 1 ;; (p : I) : Ber p {true} + Ber p {false} = 1 ;; (x : Bool) : (x && !x) = false ;; (x y : Bool) : (x && y) = (y && x)") (answer := "1, 4, 5") (context := "Lean/Rules.lean") (group := "chance")
+
+::::
+
+::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p q") (target := "bool true:pq false:1-pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber ⟦p * q ‖ p * q, σ p * σ q, p * σ q, σ (p * q)⟧") (lemma := "Ber_and") (play := "a=and; x>a.0; y>a.1; a>out") (uses := "bool_ext, bind_true, Bool.true_and, Bool.false_and, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, mass_mul, eq_Ber, one_mul, zero_add, apply, push_cast, rw, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Both `true`.* Two trials, and `true` only when both give `true`.
+:::
+
+:::de
+*Beide `true`.* Zwei Versuche, und `true` nur, wenn beide `true` ergeben.
+:::
+
+:::proofen
+Your circuit, read from top to bottom, is a `do_rand` block: `let x ← Ber p` draws from `Ber p`
+and calls the result `x`, and `dirac` at the end is the result. Each `←` is a new draw, independent of
+the others. Both `true` with probability
+$`p \cdot q`. It becomes your lemma `Ber_and`, independence itself.
+
+Compare the masses at `true`; every draw splits into its two ways (`bind_true`). The rule
+`push_cast` from *\[0, 1\]* moves the arrows inward: `↑(p * q)` becomes `↑p * ↑q`.
+:::
+
+:::proofde
+Dein Schaltplan, von oben nach unten gelesen, ist ein `do_rand`-Block: `let x ← Ber p` zieht aus
+`Ber p` und nennt das Ergebnis `x`, und `dirac` am Ende ist das Ergebnis. Jedes `←` ist eine neue
+Ziehung, unabhängig von den anderen. Beide `true` mit Wahrscheinlichkeit $`p \cdot q`. Es wird dein Lemma `Ber_and`, die
+Unabhängigkeit selbst.
+
+Vergleiche die Massen bei `true`; jeder Zug teilt sich in seine zwei Wege (`bind_true`). Die Regel
+`push_cast` aus *\[0, 1\]* schiebt die Pfeile nach innen: aus `↑(p * q)` wird `↑p * ↑q`.
+:::
+:::solution
+```
+apply bool_ext
+simp_rw [bind_true, Bool.true_and, Bool.false_and, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, Ber_true, mass_mul]
+rw [mul_zero, add_zero]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, bind_true, bind_true]
+simp
+push_cast
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, bind_true, bind_true]
+simp [mass_mul]
+```
+:::
+:::solution
+```
+apply eq_Ber
+rw [bind_true, bind_true, bind_true]
+simp [mass_mul]
+```
+:::
+:::solution
+```
+apply bool_ext
+simp [bind_true, mass_mul]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, bind_true, bind_true]
+simp
+rw [mass_mul]
+```
+:::
+::::
+
+:::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_rand let _ ← Ber p; Q) = ⟦Q ‖ Q, Ber p, dirac true⟧") (lemma := "Ber_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, Ber_total, one_mul, mass_total, mul_one, Ber_true, Ber_false, add_symm_eq_one, mul_comm, mul_add, ext, rw, simp")
+::::hint (anchor := "none")
+::::
+
+::::hint (anchor := "gap")
+:::en
+The outcome of the trial is not used (`_`): what is left?
+:::
+
+:::de
+Das Ergebnis des Versuchs wird nicht benutzt (`_`): Was bleibt?
+:::
+::::
+
+:::en
+*An unused `Ber p`.*
+:::
+
+:::de
+*Ein unbenutztes `Ber p`.*
+:::
+
+:::solution
+```
+ext b
+rw [bind_apply, Fintype.sum_bool, ← add_mul]
+simp
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, Fintype.sum_bool, ← add_mul, Ber_total, one_mul]
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, Fintype.sum_bool]
+simp [← add_mul]
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, Fintype.sum_bool, ← add_mul, mass_total, one_mul]
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, ← add_mul, add_symm_eq_one, one_mul]
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, mul_comm, mul_comm (↑(σ p) : ℝ≥0∞), ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
+:::::
+
+:::::circuit (height := "440") (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bernoulli p") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let _ ← Ber p; Ber p) = Ber p") (play := "y>out") (uses := "Ber_unused, bool_ext, bind_true, add_mul, Ber_true, Ber_false, Ber_total, mass_total, add_symm_eq_one, one_mul, mul_comm, mul_add, mul_one, apply, exact, rw, simp, simp_rw")
+::::hint (anchor := "none")
+::::
+
+:::en
+*One `Ber p` too many.* Two trials, and one of them is not used.
+:::
+
+:::de
+*Ein `Ber p` zu viel.* Zwei Versuche, und einer davon wird nicht benutzt.
+:::
+
+:::proofen
+Your new law `Ber_unused`.
+:::
+
+:::proofde
+Dein neues Gesetz `Ber_unused`.
+:::
+:::solution
+```
+rw [Ber_unused]
+```
+:::
+:::solution
+```
+simp_rw [Ber_unused]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true]
+simp [← add_mul]
+```
+:::
+:::solution
+```
+exact Ber_unused p (Ber p)
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, Ber_true, Ber_false, ← add_mul, add_symm_eq_one, one_mul]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, Ber_true, Ber_false, mul_comm (↑(σ p) : ℝ≥0∞), ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, ← add_mul, Ber_total, one_mul]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, ← add_mul, mass_total, one_mul]
+```
+:::
+:::::
+
+::::circuit (height := "660") (size := "big") (inputs := "x y z") (gates := "and, or, not") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) {true} = (↑p ^ 2 + 2 * ↑p ^ 2 * ↑(σ p) : ℝ≥0∞)") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "bind_true, dirac_true, Ber_true, Ber_false, add_symm_eq_one, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, ring, rw, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*The majority of three.* `true` when at least two of three trials give `true`. Each trial has
+to go into two functions.
+:::
+
+:::de
+*Die Mehrheit von dreien.* `true`, wenn mindestens zwei von drei Versuchen `true` ergeben. Jeder
+Versuch muss in zwei Funktionen gehen.
+:::
+:::solution
+```
+simp [bind_true]
+ring
+```
+:::
+:::solution
+```
+simp_rw [bind_true]
+simp
+ring
+```
+:::
+::::
+
+::::circuit (inputs := "x y") (gates := "and, or, not") (coins := "p p") (target := "bool true:2p(1-p) false:p^2+(1-p)^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac ((x || y) && !(x && y))) {true} = (2 * ↑p * ↑(σ p) : ℝ≥0∞)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "bind_true, Bool.true_or, Bool.false_or, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, Ber_true, Ber_false, one_mul, ring, rw, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Boss: exactly one `true`*, without a function for it: at least one, but not both.
+:::
+
+:::de
+*Endgegner: genau einmal `true`*, ohne eine Funktion dafür: mindestens einmal, aber nicht beide.
+:::
+
+:::proofen
+*With which mass?* Not the whole distribution this time: its mass at `true`, computed.
+:::
+
+:::proofde
+*Mit welcher Masse?* Diesmal nicht die ganze Verteilung: ihre Masse bei `true`, ausgerechnet.
+:::
+:::solution
+```
+rw [bind_true, bind_true, bind_true]
+simp_rw [Bool.true_or, Bool.false_or, Bool.true_and, Bool.false_and, Bool.not_true, Bool.not_false]
+simp_rw [dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, zero_add, Ber_true, Ber_false]
+ring
+```
+:::
+:::solution
+```
+rw [bind_true, bind_true, bind_true]
+simp
+ring
+```
+:::
+:::solution
+```
+simp_rw [bind_true]
+simp
+ring
+```
+:::
+:::solution
+```
+simp [bind_true]
+ring
+```
+:::
+:::solution
+```
+rw [bind_true, bind_true, bind_true]
+rw [Ber_true, Ber_false]
+simp
+ring
+```
+:::
+::::

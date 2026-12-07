@@ -294,11 +294,11 @@ simp
 :::
 
 :::proofen
-As on the boards before: split by the first trial, then compute. At `false` with `bind_apply` and the sum over `Bool`, as `bind_true` came about in *Several Trials*.
+As on the boards before: split by the first trial, then compute. At `false` with `bind_apply` and the sum over `Bool`, as `bind_true` came about in *Discrete*.
 :::
 
 :::proofde
-Wie auf den Spielfeldern davor: nach dem ersten Versuch teilen, dann rechnen. Bei `false` mit `bind_apply` und der Summe über `Bool`, so wie `bind_true` in *Mehrere Versuche* entstand.
+Wie auf den Spielfeldern davor: nach dem ersten Versuch teilen, dann rechnen. Bei `false` mit `bind_apply` und der Summe über `Bool`, so wie `bind_true` in *Discrete* entstand.
 :::
 :::solution
 ```

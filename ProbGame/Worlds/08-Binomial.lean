@@ -91,12 +91,12 @@ rfl
 
 :::proofen
 `binom p 2`, written out by its two rules, is a `do_rand` block in a `do_rand` block. Your laws `bind_bind`
-and `dirac_bind` from *Several Trials*, and `add_zero`, clean it up (under bound names: `simp_rw`).
+and `dirac_bind` from *Discrete*, and `add_zero`, clean it up (under bound names: `simp_rw`).
 :::
 
 :::proofde
 `binom p 2`, mit seinen zwei Regeln ausgeschrieben, ist ein `do_rand`-Block in einem `do_rand`-Block. Deine
-Gesetze `bind_bind` und `dirac_bind` aus *Mehrere Versuche*, und `add_zero`, räumen ihn auf (unter
+Gesetze `bind_bind` und `dirac_bind` aus *Discrete*, und `add_zero`, räumen ihn auf (unter
 gebundenen Namen: `simp_rw`).
 :::
 :::solution
