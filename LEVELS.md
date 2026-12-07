@@ -11,7 +11,7 @@ Every level of the game, world by world in game order: 124 levels in 9 worlds. F
 - **Where an item comes from.** The first level in game order that has the item in `lemma` (proved there) or `new` (a tactic or a given rule shown there for the first time). Every used item has such a level: rules from Mathlib or `Lean/Rules.lean` enter the inventory through the `new` of a level (for example ℝ≥0∞ 1 brings `zero_add`, `add_comm`, …). So no item is "given" without a level, and no level uses an item before the level that brings it.
 - **Depends on** lists, for each earlier level, the items of it that the solutions use. **Needed by** lists, for each item a level brings, the later levels (any world) that use it; long lists are counted per world.
 - **Not counted.** Uses that no solution names: `simp` uses the simp-marked rules of the inventory (`SIMP_ITEMS` in game.js) without naming them, `push_cast` the rules tagged `push_cast` (`mass_mul`, `mass_zero`, `mass_one`, `symm_twice`, `mass_pow`), and `IsProbabilityMeasure` instances come from Mathlib, not from the lemmas `prob_dirac`, `prob_map`, `prob_Ber`. Such items are marked where they occur. Syntax such as `←` is no inventory item. Hint texts are not read.
-- **Map** (`PREDS` in game.js): Bool → Discrete ← ℝ≥0∞; Discrete → Bernoulli ← [0, 1]; Bernoulli → Binomial → Sequences; Bernoulli → Multi-Stage Experiments; Bernoulli → Hypergeometric. ℝ≥0∞ and [0, 1] are side worlds with no way in; Multi-Stage Experiments, Hypergeometric and Sequences are side worlds. The sections below are in file order (Multi-Stage Experiments before Binomial, Hypergeometric after it). Dependencies follow the file order, not the map: ℝ≥0∞ uses `rw` from Bool 3, and [0, 1] uses `exact` and `apply` from ℝ≥0∞, although the map has no way from Bool into ℝ≥0∞ or from ℝ≥0∞ into [0, 1].
+- **Map** (`PREDS` in game.js): Bool → Discrete ← ℝ≥0∞; Discrete → Bernoulli ← [0, 1]; Bernoulli → Binomial → Sequences; Bernoulli → Multi-Stage Experiments → Hypergeometric. ℝ≥0∞ and [0, 1] are side worlds with no way in; Multi-Stage Experiments with Hypergeometric is a side way, Sequences a side world. The sections below are in file order (Multi-Stage Experiments before Binomial, Hypergeometric after it). Dependencies follow the file order, not the map: ℝ≥0∞ uses `rw` from Bool 3, and [0, 1] uses `exact` and `apply` from ℝ≥0∞, although the map has no way from Bool into ℝ≥0∞ or from ℝ≥0∞ into [0, 1].
 
 ## Levels that nothing later depends on
 
@@ -627,7 +627,7 @@ Every level of the game, world by world in game order: 124 levels in 9 worlds. F
 
 ## 6. Multi-Stage Experiments (11 levels)
 
-*File `ProbGame/Worlds/06-MultiStage.lean`. Side world after Bernoulli. End of a side way.*
+*File `ProbGame/Worlds/06-MultiStage.lean`. Side world after Bernoulli. Leads to Hypergeometric.*
 
 **Goal.** A second stage that depends on the first (total probability); chains that keep a distribution or forget their start. Binomial does not need it.
 
@@ -814,9 +814,9 @@ Every level of the game, world by world in game order: 124 levels in 9 worlds. F
 
 ## 8. Hypergeometric (16 levels)
 
-*File `ProbGame/Worlds/09-Hypergeometric.lean`. Side world after Bernoulli. End of a side way.*
+*File `ProbGame/Worlds/09-Hypergeometric.lean`. After Multi-Stage Experiments. End of a side way.*
 
-**Goal.** Drawing without putting back: `hyper w b n`, ball by ball, each draw depending on the ones before. Boss: when the white ball comes (its place is uniform). Tactics: `induction'`, `field_simp`. Needs nothing from Binomial (since 2026-12-07).
+**Goal.** Drawing without putting back: `hyper w b n`, ball by ball, each draw depending on the ones before. Boss: when the white ball comes (its place is uniform). Tactics: `induction'`, `field_simp`. Needs nothing from Binomial (since 2026-12-07); a multi-stage experiment itself.
 
 ### Hypergeometric 1. No draw
 

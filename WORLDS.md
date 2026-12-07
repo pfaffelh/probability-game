@@ -31,8 +31,9 @@ to that branch.
 **Order and map.** Bool, ℝ≥0∞, Discrete, [0, 1], Bernoulli, Multi-Stage Experiments,
 Hypergeometric, Binomial, Sequences (then the Lexicon; since 2026-12-07: Several Trials and Counting
 are gone, their levels are in Discrete, Bernoulli and Binomial). Since 2026-12-07 Multi-Stage
-Experiments (third column) and Hypergeometric (second column) hang directly on Bernoulli: neither
-needs Binomial. Binomial follows Bernoulli in the left column, Sequences is a side world after it
+Experiments hangs directly on Bernoulli and Hypergeometric on Multi-Stage Experiments (both in the
+second column): neither needs Binomial, and drawing without putting back is a multi-stage experiment
+(each draw depends on the ones before; Hypergeometric 11 and 14 use `Ber_stays`). Binomial follows Bernoulli in the left column, Sequences is a side world after it
 (second column). On the map (`PREDS`, `COLUMN` in game.js) the number worlds
 ℝ≥0∞ and [0, 1] are side worlds: no way leads into them, and each has one way out, to the world that
 needs it (ℝ≥0∞ → Discrete, [0, 1] → Bernoulli).
@@ -174,7 +175,7 @@ empty list; one more in front (`mass_cons`); the mass of a list (`seq_mass`); bi
 **Open.** The number of lists with `k` times `true` (`n.choose k`) is not proved; the formula comes
 from the recursion, not from the lists.
 
-## 8. Hypergeometric (16 levels; back since 2026-12-05; since 2026-12-07 a side world after Bernoulli, without Binomial)
+## 8. Hypergeometric (16 levels; back since 2026-12-05; since 2026-12-07 after Multi-Stage Experiments, without Binomial)
 
 **Goal.** Drawing without putting back: `hyper w b n`, the number of white balls in `n` draws from
 an urn with `w` white and `b` black balls, ball by ball as a `do_rand` block, each draw a stage whose

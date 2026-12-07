@@ -5608,10 +5608,11 @@
   // a branch in a column of its own, the names to the right of the tree.
   // (Multi-Stage Experiments: a side way (until 2026-12-07 from Several Trials, now part of Discrete and Bernoulli), since 2026-12-05;
   // since 2026-12-06 after Binomial, and on to Hypergeometric: Binomial first, then Multi-Stage, then Hypergeometric;
-  // since 2026-12-07 both directly after Bernoulli, the user: neither needs Binomial. Their columns: Multi-Stage
-  // in the third, Hypergeometric in the second, so that no way runs through a world)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Bernoulli'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Bernoulli'], 'Sequences': ['Binomial'] }
-  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Sequences': 1, 'Hypergeometric': 1, 'Multi-Stage-Experiments': 2 }
+  // since 2026-12-07 after Bernoulli, the user: neither needs Binomial; Hypergeometric after Multi-Stage, since
+  // drawing without putting back is a multi-stage experiment (each draw depends on the ones before). Both in the
+  // second column)
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Bernoulli'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Multi-Stage-Experiments'], 'Sequences': ['Binomial'] }
+  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Sequences': 1, 'Hypergeometric': 1, 'Multi-Stage-Experiments': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
