@@ -538,13 +538,13 @@ rw [Fintype.sum_bool, Bool.cond_false, Bool.cond_true]
 :::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : f (f (f b)) = ⟦f b ‖ b, f b, f (f b)⟧") (lemma := "Bool.apply_apply_apply") (new := "revert") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq, <;>, cases, decide, revert")
 ::::hint (anchor := "word:f : Bool → Bool")
 :::en
-`f : Bool → Bool` is a function from `Bool` to `Bool`. `f b` applies it to `b`, without brackets;
-`f (f b)` needs them, to group.
+`f : Bool → Bool` is a function from `Bool` to `Bool`. Lean leaves out many brackets: `f b` is
+$`f(b)`. Brackets only group: `f (f b)` is $`f(f(b))`.
 :::
 
 :::de
-`f : Bool → Bool` ist eine Funktion von `Bool` nach `Bool`. `f b` wendet sie auf `b` an, ohne
-Klammern; `f (f b)` braucht sie, zum Gruppieren.
+`f : Bool → Bool` ist eine Funktion von `Bool` nach `Bool`. Lean lässt viele Klammern weg: `f b`
+ist $`f(b)`. Klammern gruppieren nur: `f (f b)` ist $`f(f(b))`.
 :::
 ::::
 

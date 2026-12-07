@@ -14,29 +14,23 @@ number := false
 ::::hint (anchor := "intro")
 :::en
 A distribution is a measure: `P : Measure α` gives every set `A` of points a mass `P A` in
-`ℝ≥0∞`. On `Bool` it is fixed by its masses at the points, `P {true}` and `P {false}`: it is the
-discrete measure `Discrete w` with these masses `w`. With `[IsProbabilityMeasure P]` the whole mass
-is one. Moves `P.map f` carry the masses along. Several trials, one after the other: for
-`f : α → Measure β`, `do_rand let x ← P; f x` draws `x` from `P`, then gives `f x`. In Lean (Mathlib):
+`ℝ≥0∞`. A discrete one is fixed by its masses at the points: `Discrete w` has mass `w a` at each
+point `a`, a sum of point masses `dirac a`. It is a probability measure when the masses add up to
+one. In Lean (Mathlib):
 :::
 
 :::de
 Eine Verteilung ist ein Maß: `P : Measure α` gibt jeder Menge `A` von Punkten eine Masse `P A` in
-`ℝ≥0∞`. Auf `Bool` ist es durch seine Massen an den Punkten festgelegt, `P {true}` und `P {false}`:
-Es ist das diskrete Maß `Discrete w` mit diesen Massen `w`. Mit `[IsProbabilityMeasure P]` ist die
-ganze Masse eins. Züge `P.map f` nehmen die Massen mit. Mehrere Versuche nacheinander: Für
-`f : α → Measure β` zieht `do_rand let x ← P; f x` erst `x` aus `P` und gibt dann `f x`. In Lean (Mathlib):
+`ℝ≥0∞`. Ein diskretes ist durch seine Massen an den Punkten festgelegt: `Discrete w` hat die Masse
+`w a` an jedem Punkt `a`, eine Summe von Punktmassen `dirac a`. Es ist ein Wahrscheinlichkeitsmaß,
+wenn sich die Massen zu eins addieren. In Lean (Mathlib):
 :::
 
 ```
--- the masses w a at the points a
-Discrete w = ∑ a, w a • dirac a
+-- discreteMeasure w id, the masses w a at the points a
+Discrete w = ∑' a, w a • dirac a
 
-class IsProbabilityMeasure (P : Measure α) : Prop where
-  measure_univ : P Set.univ = 1
-
-def bind (P : Measure α) (f : α → Measure β) : Measure β
--- do_rand let x ← P; f x   is   P.bind f
+IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 ```
 ::::
 
