@@ -72,7 +72,7 @@ swallows.
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world; it can be done by tapping only (a rule with a
 condition goes into `rw` without its argument, the condition comes as a goal of its own).
 
-## 3. Discrete (formerly DiscreteMeasure, 26 levels; with the trials of Several Trials since 2026-12-07)
+## 3. Discrete (formerly DiscreteMeasure, 25 levels; with the trials of Several Trials since 2026-12-07)
 
 **Goal.** A distribution on `Bool`, any `P : DiscreteMeasure Bool` with `[Prob P]`, is two masses that
 add up to 1 (`mass_total : P true + P false = 1`, from `prob_iff`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_bool`). No
@@ -94,7 +94,7 @@ Two moves are one (`map_map`, the boss until 2026-12-07).
 **Trials one after the other** (from Several Trials, 2026-12-07; all for any `P`, no `Ber`: the
 coins come in Bernoulli, but the boards show `Ber p`). `do_rand` is `bind` (a board with a waiting trial, from Multi-Stage since 2026-12-07; `rfl` in Lean); two ways to true (`bind_true`, a
 board where each experiment is connected with its result); `bind_dirac`; a move is a `do_rand`
-block (`bind_dirac_eq_map`); the same `P`, two results (a gap); the same product twice (`ring`);
+block (`bind_dirac_eq_map`); the same product twice (`ring`);
 the laws `dirac_bind`, `bind_bind`, `bind_map`. Boss: `map_bind`, a move after a draw.
 
 ## 4. [0, 1] (Unit-Interval, 7 levels; side world, leads to Bernoulli)

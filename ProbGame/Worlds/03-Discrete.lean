@@ -833,39 +833,6 @@ cases f true <;> cases f false <;> simp
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac (x && x)) = (do_rand let x ← P; dirac ⟦x || x ‖ x || x, !x, x && !x⟧)") (uses := "bool_ext, bind_true, Bool.true_and, Bool.true_or, Bool.false_and, Bool.false_or, bind_apply, Fintype.sum_bool, bind_dirac, bind_dirac_eq_map, Bool.and_self, map_map, apply, ext, rw")
-::::hint (anchor := "gap")
-:::en
-Which result is the same as `x && x`, for every `x`?
-:::
-
-:::de
-Welches Ergebnis ist dasselbe wie `x && x`, für jedes `x`?
-:::
-::::
-
-:::en
-*The same `P`, two results.*
-:::
-
-:::de
-*Dasselbe `P`, zwei Ergebnisse.*
-:::
-
-:::solution
-```
-apply bool_ext
-rw [bind_true, bind_true, Bool.true_and, Bool.true_or, Bool.false_and, Bool.false_or]
-```
-:::
-:::solution
-```
-ext b
-rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool, Bool.true_and, Bool.true_or, Bool.false_and, Bool.false_or]
-```
-:::
-:::::
-
 ::::leanonly (proof := "(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b") (new := "ring") (uses := "bind_dirac_eq_map, bind_dirac, bind_apply, bind_true, ring")
 :::en
 *The same product twice.*
