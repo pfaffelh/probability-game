@@ -78,6 +78,9 @@ Menge, die Menge mit dem einen Punkt `true`.
 :::
 ::::
 
+:::hint (anchor := "item:prob_iff")
+:::
+
 :::solution
 ```
 rw [prob_iff, Fintype.sum_bool]
