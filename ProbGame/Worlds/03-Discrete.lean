@@ -337,22 +337,15 @@ cases b <;> constructor <;> rfl
 :::::
 
 ::::leanonly (proof := "(b : Bool) : dirac b {b} = 1") (lemma := "dirac_self") (uses := "dirac_apply, beq_self_eq_true, Bool.cond_true, dirac_false, dirac_true, Bool.cond_false, beq_true, Bool.true_beq, beq_false, bool_ext, cases, rfl, rw")
+:::hint (anchor := "none")
+:::
+
 :::en
 *At its point.* A point mass has mass one at its point.
 :::
 
 :::de
 *An ihrem Punkt.* Eine Punktmasse hat an ihrem Punkt die Masse eins.
-:::
-
-:::proofen
-On `Bool`. The proof with `dirac_apply` works on every type, so what you prove is unlocked as
-`dirac_self` for every type (also for numbers).
-:::
-
-:::proofde
-Auf `Bool`. Der Beweis mit `dirac_apply` geht auf jedem Typ, darum wird, was du beweist, als
-`dirac_self` für jeden Typ freigeschaltet (auch für Zahlen).
 :::
 :::solution
 ```
