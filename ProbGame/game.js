@@ -2667,7 +2667,9 @@
           const below = this.names.slice(0, k).filter((x, j) => this.ctl0[j] && this.wires.find(w => w.to === x)?.from === from).length
           return { x: this.inputAt(this.names.indexOf(from)).x, y: 185 + 140 * below }
         }
-        return { x: this.CW / 2, y: 185 + 140 * this.ctl0.slice(0, k).filter(Boolean).length }
+        // (a fixed gate before the first waiting coin, `a=not; x>a.0; a>y.0`: the coins one row lower)
+        const gated = this.fixedWires.some(w => this.fixedGates.some(g => g.id === w.from) && this.ctl0[this.names.indexOf(w.to)])
+        return { x: this.CW / 2, y: 185 + (gated ? 90 : 0) + 140 * this.ctl0.slice(0, k).filter(Boolean).length }
       }
       if (this.ctl0?.[k]) return { x: 110, y: 170 + 115 * this.ctl.slice(0, k).filter(Boolean).length }
       const top = this.names.map((_, j) => j).filter(j => !this.ctl?.[j]), r = top.indexOf(k)

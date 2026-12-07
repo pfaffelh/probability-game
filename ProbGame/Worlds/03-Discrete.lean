@@ -921,7 +921,7 @@ cases b <;> simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (lemma := "bind_bind") (uses := "bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, bind_true, dirac_bind, ext, ring, simp, simp_rw")
+::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:p-p^2+p^3 false:1-p+p^2-p^3") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (play := "y.T=p; y.F=1; z.T=p; z.F=0") (lemma := "bind_bind") (uses := "bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, bind_true, dirac_bind, ext, ring, simp, simp_rw")
 :::hint (anchor := "none")
 :::
 
@@ -962,7 +962,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map") (uses := "bind_dirac_eq_map, bind_bind, dirac_bind, bind_apply, Fintype.sum_bool, map_bool, bind_dirac, bind_true, map_map, map_const, map_dirac, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p-p^2 false:1-p+p^2") (start := "a=not@240,140; x>a.0; a>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (play := "y.T=p; y.F=0") (lemma := "bind_map") (uses := "bind_dirac_eq_map, bind_bind, dirac_bind, bind_apply, Fintype.sum_bool, map_bool, bind_dirac, bind_true, map_map, map_const, map_dirac, <;>, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -1011,7 +1011,7 @@ simp
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (lemma := "map_bind") (uses := "bind_dirac_eq_map, bind_bind, map_bool, bind_apply, Fintype.sum_bool, bind_dirac, bind_true, map_map, map_const, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-p^2 false:p^2") (start := "a=not@240,310; x>y.0; y>a.0; a>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (play := "y.T=p; y.F=0") (lemma := "map_bind") (uses := "bind_dirac_eq_map, bind_bind, map_bool, bind_apply, Fintype.sum_bool, bind_dirac, bind_true, map_map, map_const, <;>, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 

@@ -428,21 +428,21 @@ Every level of the game, world by world in game order: 118 levels in 8 worlds. F
 
 ### Discrete 23. A `do_rand` block in a `do_rand` block
 
-- **Content.** Lean only. Statement: `(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y⟧)`. 1 gap. Proves `bind_bind`.
+- **Content.** Board + Lean. Statement: `(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y⟧)`. 1 gap. Proves `bind_bind`.
 - **Depends on.** Bool 12 (`Fintype.sum_bool`); Discrete 6 (`ext`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`); Discrete 21 (`ring`).
 - **Needed by.** `bind_bind`: Discrete 24, Discrete 25, Binomial 3, Binomial 4, Binomial 5, Binomial 12.
 - **Why.** A law of `do_rand`, used in 6 later levels.
 
 ### Discrete 24. A move before a draw
 
-- **Content.** Lean only. Statement: `(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x)⟧)`. 1 gap. Proves `bind_map`.
+- **Content.** Board + Lean. Statement: `(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x)⟧)`. 1 gap. Proves `bind_map`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Bool 12 (`Fintype.sum_bool`); Discrete 6 (`ext`); Discrete 9 (`map_bool`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`); Discrete 20 (`bind_dirac_eq_map`); Discrete 21 (`ring`); Discrete 22 (`dirac_bind`); Discrete 23 (`bind_bind`).
 - **Needed by.** `bind_map`: Binomial 3, Binomial 12.
 - **Why.** A law of `do_rand`, used only in Binomial 12.
 
 ### Discrete 25. Boss: a move after a draw
 
-- **Content.** Lean only. Statement: `(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f⟧)`. 1 gap. Proves `map_bind`.
+- **Content.** Board + Lean. Statement: `(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f⟧)`. 1 gap. Proves `map_bind`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Bool 12 (`Fintype.sum_bool`); Discrete 6 (`ext`); Discrete 9 (`map_bool`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`); Discrete 20 (`bind_dirac_eq_map`); Discrete 21 (`ring`); Discrete 23 (`bind_bind`).
 - **Needed by.** `map_bind`: Binomial 12.
 - **Why.** The boss of the world. A law of `do_rand`, used only in Binomial 12.
