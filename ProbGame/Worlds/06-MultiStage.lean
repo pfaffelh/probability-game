@@ -15,14 +15,14 @@ htmlSplit := .never
 A second stage that depends on the first: which trial comes second depends on what the first
 showed, as in a tree diagram. The mass at the end is a sum over the ways, $`p q + (1 - p) r` (total
 probability), and chains of such stages keep a distribution or forget where they started. It comes
-after *Binomial* and leads to *Hypergeometric*, where the balls are drawn stage by stage. In Lean the stages are `bind`:
+after *Bernoulli* and leads to *Hypergeometric*, where the balls are drawn stage by stage. In Lean the stages are `bind`:
 :::
 
 :::de
 Eine zweite Stufe, die von der ersten abhängt: Welcher Versuch als zweiter kommt, hängt davon ab, was
 der erste zeigte, wie im Baumdiagramm. Die Masse am Ende ist eine Summe über die Wege,
 $`p q + (1 - p) r` (totale Wahrscheinlichkeit), und Ketten solcher Stufen halten eine Verteilung
-oder vergessen, wo sie anfingen. Sie kommt nach *Binomial* und führt zu *Hypergeometrisch*, wo die Kugeln Stufe für Stufe gezogen werden. In Lean sind die
+oder vergessen, wo sie anfingen. Sie kommt nach *Bernoulli* und führt zu *Hypergeometrisch*, wo die Kugeln Stufe für Stufe gezogen werden. In Lean sind die
 Stufen `bind`:
 :::
 
@@ -93,7 +93,7 @@ rfl
 :::
 ::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber p else dirac false)) {true} = (↑p * ↑p : ℝ≥0∞)") (play := "y.T=p; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, dirac_true, mul_zero, add_zero, dirac_false, zero_mul, zero_add, Ber_bind_apply, Ber_unused, Ber_and, Ber_one, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber p else dirac false)) {true} = (↑p * ↑p : ℝ≥0∞)") (play := "y.T=p; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, dirac_true, mul_zero, add_zero, Ber_bind_apply, dirac_false, zero_mul, zero_add, Ber_unused, Ber_and, Ber_one, Ber_total, rw, simp")
 :::en
 *Only after true.* `bind` for Bernoulli trials: the result of the trial `x` decides which trial is taken
 for the next experiment.
@@ -105,14 +105,12 @@ das nächste Experiment genommen wird.
 :::
 
 :::proofen
-`let y ← m; dirac y` is just `m` (Lean drops it already when it reads the statement). The mass at
-`true` comes two ways, `bind_true`; what is left is computing: which trial each way takes, its mass
+The mass at `true` comes two ways, `bind_true`; what is left is computing: which trial each way takes, its mass
 at `true`, products and sums.
 :::
 
 :::proofde
-`let y ← m; dirac y` ist einfach `m` (Lean lässt es schon beim Lesen der Aussage weg). Die Masse bei
-`true` kommt auf zwei Wegen, `bind_true`; was bleibt, ist Rechnen: welchen Versuch jeder Weg nimmt,
+Die Masse bei `true` kommt auf zwei Wegen, `bind_true`; was bleibt, ist Rechnen: welchen Versuch jeder Weg nimmt,
 seine Masse bei `true`, Produkte und Summen.
 :::
 :::solution
@@ -139,19 +137,23 @@ rw [Bool.cond_true, Bool.cond_false]
 rw [Ber_true, Ber_false, dirac_true, Bool.cond_false, mul_zero, add_zero]
 ```
 :::
+:::solution
+```
+rw [Ber_bind_apply]
+simp
+```
+:::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:2p-p^2 false:(1-p)^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then dirac true else Ber p)) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "y.T=1; y.F=p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, Ber_true, Ber_false, dirac_false, one_mul, Ber_bind_apply, Ber_unused, Ber_and, Ber_one, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:2p-p^2 false:(1-p)^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then dirac true else Ber p)) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "y.T=1; y.F=p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, Ber_true, Ber_false, Ber_bind_apply, dirac_false, one_mul, Ber_unused, Ber_and, Ber_one, Ber_total, rw, simp")
 :::en
 *One more try.* When `x` gave `true`, that is enough: `y` is surely `true`. When it gave `false`,
-try again. Compare with *At least one `true`* before: the same as `x || y`, but the
-second trial is only drawn when it is needed.
+try again. The same as `x || y`, but the second trial is only drawn when it is needed.
 :::
 
 :::de
 *Noch ein Versuch.* Ergab `x` `true`, reicht das: `y` ist sicher `true`. Ergab es `false`, versuch es noch
-einmal. Vergleiche mit *Mindestens einmal `true`* davor: dasselbe wie `x || y`, aber der
-zweite Versuch wird nur gezogen, wenn er gebraucht wird.
+einmal. Dasselbe wie `x || y`, aber der zweite Versuch wird nur gezogen, wenn er gebraucht wird.
 :::
 
 :::proofen
@@ -186,9 +188,15 @@ rw [dirac_true, Bool.cond_true, mul_one]
 rw [Ber_true, Ber_false]
 ```
 :::
+:::solution
+```
+rw [Ber_bind_apply]
+simp
+```
+:::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-2p+2p^2 false:2p-2p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber p else Ber (σ p))) {true} = (↑p * ↑p + ↑(σ p) * ↑(σ p) : ℝ≥0∞)") (play := "y.T=p; y.F=1-p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, Ber_bind_apply, Ber_unused, Ber_and, Ber_one, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-2p+2p^2 false:2p-2p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber p else Ber (σ p))) {true} = (↑p * ↑p + ↑(σ p) * ↑(σ p) : ℝ≥0∞)") (play := "y.T=p; y.F=1-p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, Ber_bind_apply, Ber_unused, Ber_and, Ber_one, Ber_total, rw, simp")
 :::en
 *A `Ber` that remembers.* After `true` again `Ber p`, after `false` the flipped `Ber (σ p)`:
 the second trial tends to repeat the first.
@@ -232,6 +240,12 @@ rw [Bool.cond_true, Bool.cond_false]
 rw [Ber_true, Ber_false, Ber_true]
 ```
 :::
+:::solution
+```
+rw [Ber_bind_apply]
+simp
+```
+:::
 :::::
 
 :::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bernoulli p") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← (bif x then dirac false else dirac true); (bif y then dirac false else dirac true)) {true} = (↑p : ℝ≥0∞)") (play := "y.T=0; y.F=1; z.T=0; z.F=1") (uses := "bind_true, bind_apply, bind_map, bind_bind, bind_dirac_eq_map, rw, simp")
@@ -250,14 +264,12 @@ Schritten?
 
 :::proofen
 What follows the first trial is a `do_rand` block again, inside the computation, where `rw` would have to
-pick the right place. A rule can be given to `simp` instead, `simp [h]`: it uses it wherever it
-fits.
+pick the right place. `simp [h]` uses `h` wherever it fits.
 :::
 
 :::proofde
 Was auf den ersten Versuch folgt, ist wieder ein `do_rand`-Block, mitten in der Rechnung, wo `rw` die
-richtige Stelle treffen müsste. Eine Regel kann man stattdessen `simp` geben, `simp [h]`: Es benutzt
-sie, wo sie passt.
+richtige Stelle treffen müsste. `simp [h]` benutzt `h`, wo es passt.
 :::
 :::solution
 ```
@@ -460,7 +472,7 @@ rw [bind_true, Bool.cond_true, Bool.cond_false, ← add_mul, Ber_total, one_mul,
 :::
 
 :::de
-*Boss: drei Versuche.* Versuch es, bis `true` kommt, höchstens dreimal. `y` kommt nach `x`, und `z` nach `y`. `false` nur, wenn alle drei Versuche scheitern: $`(1 - p)^3`.
+*Endgegner: drei Versuche.* Versuch es, bis `true` kommt, höchstens dreimal. `y` kommt nach `x`, und `z` nach `y`. `false` nur, wenn alle drei Versuche scheitern: $`(1 - p)^3`.
 :::
 :::solution
 ```

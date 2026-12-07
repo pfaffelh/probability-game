@@ -2077,7 +2077,7 @@
       this.tactic = d.tactic; this.statements = JSON.parse(d.statements || '[]'); this.context = d.context ?? ''
       // (the tactic as Lean gets it: the game's simp with the rules of this level's inventory)
       const names = a => { try { return new Set(JSON.parse(d[a] ?? '[]')) } catch { return new Set() } }
-      this.lean = simpToLean(this.tactic, simpRulesOf(names('inventory'), names('new')))
+      this.lean = simpToLean(this.tactic, simpRulesOf(names('inventory'), names('new'), d.world))
       // (t₁; t₂: two lines for Lean, which takes one tactic per line)
         .replace(/(?<!<)\s*;\s*(?!>)/g, '\n')
       this.answer = new Set((d.answer || '').split(',').map(s => Number(s.trim()) - 1).filter(i => i >= 0))
@@ -3439,6 +3439,10 @@
   // (theorems that a world always shows, once earned, whatever its solutions use: in Discrete and Bernoulli,
   // bool_ext, as it is so often about two distributions being equal, the user)
   const WORLD_ALWAYS = { 'ProbGame.Worlds.03-Discrete': new Set(['bool_ext']), 'ProbGame.Worlds.05-Bernoulli': new Set(['bool_ext']) }
+  // (the rules a world keeps out of the game's simp: in Multi-Stage Experiments, Ber_bind_apply (proved in
+  // Bernoulli) would do every level by itself, without the split by the first trial with bind_true that the
+  // world teaches; as a rule for rw it stays)
+  const SIMP_WITHOUT = { 'ProbGame.Worlds.06-MultiStage': ['Ber_bind_apply'] }
   const SIMP_ITEMS = ['Ber_true', 'Ber_false', 'dirac_true', 'dirac_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
     'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_false', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_dirac', 'dirac_bind', 'Bool.and_not_self',
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
@@ -3541,7 +3545,8 @@
   }
   const theoremHead = lemma => lemma.includes(',') ? 'example' : `${SIMP.has(lemma) ? '@[simp] ' : ''}theorem ${lemma}`
   // the rules of the game's simp with the inventory `inv`, without those new in the level (`newHere`)
-  const simpRulesOf = (inv, newHere) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n))].filter(n => !newHere.has(n))
+  // (and without those a world keeps out of simp, SIMP_WITHOUT: they stay in the inventory, for rw)
+  const simpRulesOf = (inv, newHere, world) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n))].filter(n => !newHere.has(n) && !SIMP_WITHOUT[world]?.includes(n))
   // a line as Lean gets it: the game's simp as simp only with its rules
   // (and the game's push_cast closes a goal that became x = x, as simp does; Mathlib's leaves it open)
   // (and the game's constructor as apply And.intro: Lean's constructor also closes a = a, by Eq.refl, as rfl
@@ -4286,7 +4291,7 @@
       this.busy = false; this.render()
     }
     // the rules of the game's simp in this level (see SIMP_ITEMS)
-    simpRules() { return simpRulesOf(this.inventory, this.newHere) }
+    simpRules() { return simpRulesOf(this.inventory, this.newHere, this.world) }
     // a line as Lean gets it: the game's simp as simp only with its rules
     // (in the worlds where ℝ and ℝ≥0∞ meet, the game normalises after each line: `ENNReal.ofReal ↑p` is
     // written back as the mass `↑p`, one form for one mass; `-norm` in `uses` switches it off)

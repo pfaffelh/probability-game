@@ -40,7 +40,21 @@ def page_levels(world):
         new = re.search(r'data-new="([^"]*)"', part.split('<div class="pg-level')[0])
         uses = re.search(r'data-uses="([^"]*)"', part.split('<div class="pg-level')[0])
         without = {x.strip()[1:] for x in html.unescape(uses.group(1) if uses else '').split(',') if x.strip().startswith('-') and len(x.strip()) > 1}
-        out.append((set(json.loads(html.unescape(inv.group(1)))) - without, set(json.loads(html.unescape(new.group(1))))) if inv else None)
+        shown = {x.strip().lstrip('+') for x in html.unescape(uses.group(1) if uses else '').split(',') if x.strip() and not x.strip().startswith('-')}
+        out.append((set(json.loads(html.unescape(inv.group(1)))) - without, set(json.loads(html.unescape(new.group(1)))), shown if uses else None,
+                    set(json.loads(html.unescape(inv.group(1))))) if inv else None)
+    return out
+
+
+TACTICS_KEPT = {'rfl', 'exact', 'apply', 'rw', 'cases', 'ring'}
+def world_tactics(world):
+    """the tactics that the levels of the world use (game.js worldTactics: data-uses and quizzes' data-tactic)"""
+    s = html.unescape((here / '_out/html-multi' / SLUG[world] / 'index.html').read_text())
+    out = set()
+    for u in re.findall(r'data-uses="([^"]*)"', s):
+        out |= {x.strip().lstrip('+') for x in u.split(',') if KIND.get(x.strip().lstrip('+')) == 'tactic'}
+    for t in re.findall(r'data-tactic="([^"]*)"', s):
+        out |= {k for k, v in KIND.items() if v == 'tactic' and (k in t if k == '<;>' else re.search(r"(?<![\w.'])" + re.escape(k) + r"(?![\w.'])", t))}
     return out
 
 
@@ -48,13 +62,32 @@ def check(world, n, proof):
     levels = [l for l in W['ProbGame.Worlds.' + world] if not l['edition'] or l['edition'] == 'main']
     l = levels[n - 1]
     pl = page_levels(world)
-    inv, new = pl[n - 1] if n - 1 < len(pl) and pl[n - 1] else (set(), set())
-    rules = [r for r in SIMP_ALWAYS + [x for x in SIMP_ITEMS if x in inv] if r not in new]
-    lean = '\n'.join('<;>'.join(re.sub(r'^(\s*)simp(?:\s*\[(.*)\])?\s*$', lambda m: f"{m.group(1)}simp only [{', '.join(rules + ([m.group(2)] if m.group(2) else []))}] ", p)
-                                for p in line.split('<;>')) for line in proof.split('\n'))
+    inv, new, shown, inv_all = pl[n - 1] if n - 1 < len(pl) and pl[n - 1] else (set(), set(), None, set())
+    h_uses = [x.strip() for x in (re.findall(r'\(uses := "([^"]*)"\)', [h for h in (here / f'ProbGame/Worlds/{world}.lean').read_text().split('\n') if re.match(r'^::::+(circuit|leanonly|quiz) ', h)][n - 1]) or [''])[0].split(',')]
+    # (as game.js simpRulesOf: the whole earned inventory, also what the level takes away with -x, without
+    # what is new here and what the world keeps out of simp)
+    without = {k.split('.')[-1]: v for k, v in re.findall(r"'(ProbGame\.Worlds\.[^']+)': \[([^\]]*)\]", re.search(r'const SIMP_WITHOUT = \{(.*?)\}\n', js).group(1))}
+    out = re.findall(r"'([^']+)'", without.get(world, ''))
+    rules = [r for r in SIMP_ALWAYS + [x for x in SIMP_ITEMS if x in inv_all] if r not in new and r not in out]
+    # (as game.js simpToLean: simp only with the rules and Nat.reduceAdd, Nat.reduceBEq; constructor as apply
+    # And.intro; push_cast closing x = x)
+    def to_lean(p):
+        p = re.sub(r'^(\s*)simp(?:\s*\[(.*)\])?(\s+at\s.*?)?\s*$', lambda m: f"{m.group(1)}simp only [{', '.join(rules + ([m.group(2)] if m.group(2) else []) + ['Nat.reduceAdd', 'Nat.reduceBEq'])}]{m.group(3) or ''} ", p)
+        p = re.sub(r'^(\s*)constructor\s*$', r'\1apply And.intro ', p)
+        return re.sub(r'^(\s*)push_cast\s*$', r'\1push_cast [eq_self_iff_true] ', p)
+    lean = ['<;>'.join(to_lean(p) for p in line.split('<;>')) for line in proof.split('\n')]
+    # (as game.js Proof.toLean: in the worlds that normalise, after each line ENNReal.ofReal ↑p back to ↑p)
+    norm = re.search(r"const NORM_WORLDS = new Set\(\[([^\]]*)\]\)", js).group(1)
+    if f"'ProbGame.Worlds.{world}'" in norm and '-norm' not in h_uses:
+        lean = [re.sub(r'^(\s*(?:·\s*)?)(.*)$', r'\1(\2) <;> try (repeat rw [← mass_eq_ofReal])', l) if l.strip() else l for l in lean]
+    lean = '\n'.join(lean)
     # what the proof uses that the inventory there does not have
     toks = set(re.findall(r"[A-Za-z_][\w.']*", proof)) | ({'<;>'} if '<;>' in proof else set())
     missing = sorted(t for t in toks if t in KIND and t not in inv)
+    # (what the level does not show: a theorem not in its uses, a tactic not used in its world)
+    wt = world_tactics(world)
+    missing += sorted(f'{t} (not shown)' for t in toks if t in KIND and t in inv and
+                      (KIND[t] != 'tactic' and shown is not None and t not in shown or KIND[t] == 'tactic' and t not in wt and t not in TACTICS_KEPT))
     tactics = {re.match(r"\s*(?:·\s*)?([\w']+(?: only)?)", p).group(1) for line in proof.split('\n') for p in line.split('<;>') if re.match(r"\s*(?:·\s*)?[\w']", p)}
     unknown = sorted(t for t in tactics if t not in KIND and t not in ('at',))
     # (as the game: a name with . or _ that is neither in the inventory nor a name of the statement or

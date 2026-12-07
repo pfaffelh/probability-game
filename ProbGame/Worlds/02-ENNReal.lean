@@ -138,6 +138,11 @@ rw [add_comm]
 rw [add_comm c, add_assoc]
 ```
 :::
+:::solution
+```
+rw [add_comm, add_comm b c, add_assoc, add_comm b a]
+```
+:::
 :::::
 
 :::::quiz (tactic := "rw [add_comm]") (statements := "(a b : ℝ≥0∞) : a + b = b + a ;; (a b c : ℝ≥0∞) : a + b + c = c + (a + b) ;; (a b c : ℝ≥0∞) : a + (b + c) = a + (c + b) ;; (a : ℝ≥0∞) : 0 + a = a + 0 ;; (a b : ℝ≥0∞) : a * b = b * a") (answer := "1, 2, 4") (context := "Lean/Rules.lean")
@@ -180,7 +185,7 @@ rw [mul_zero]
 :::
 ::::
 
-::::leanonly (proof := "(a b c d : ℝ≥0∞) : (a + b) * (c + d) = a * c + a * d + (b * c + b * d)") (uses := "add_mul, mul_add, mul_one, mul_zero, mul_comm, one_mul, rw")
+::::leanonly (proof := "(a b c d : ℝ≥0∞) : (a + b) * (c + d) = a * c + a * d + (b * c + b * d)") (uses := "add_mul, mul_add, add_assoc, add_comm, add_zero, zero_add, mul_one, mul_zero, rw")
 :::en
 *Multiplying out.* Recall that `add_mul : (a + b) * c = a * c + b * c` and
 `mul_add : a * (b + c) = a * b + a * c`.
@@ -202,9 +207,15 @@ rw [mul_add]
 rw [mul_add]
 ```
 :::
+:::solution
+```
+rw [mul_add, add_mul, add_mul]
+rw [add_assoc, ← add_assoc (b * c), add_comm (b * c), add_assoc, ← add_assoc]
+```
+:::
 ::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) : ⟦a - a + b ‖ a + b - a, b - a + a, a - a + b⟧ = b") (new := "tsub_self, tsub_zero, ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, add_tsub_cancel_of_le, ENNReal.sub_sub_cancel") (uses := "tsub_self, zero_add, tsub_zero, add_zero, one_mul, zero_mul, ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) : ⟦a - a + b ‖ a + b - a, b - a + a, a - a + b⟧ = b") (new := "tsub_self, tsub_zero, ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, add_tsub_cancel_of_le, ENNReal.sub_sub_cancel") (uses := "tsub_self, zero_add, tsub_zero, add_zero, add_comm, add_assoc, one_mul, zero_mul, rw")
 :::en
 *Subtracting masses.* In Lean, masses are numbers in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Adding is as
 usual, with `a + ∞ = ∞`. But `a - b : ℝ≥0∞` cannot be negative: `a - b = 0` when `b > a`. And with
@@ -244,7 +255,7 @@ rw [tsub_self, zero_add]
 :::
 :::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b") (new := "exact") (uses := "ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, tsub_self, tsub_zero, one_mul, zero_mul, exact, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b") (new := "exact") (uses := "ENNReal.add_sub_cancel_left, add_comm, ENNReal.add_sub_cancel_right, add_assoc, tsub_self, tsub_zero, add_zero, zero_add, exact, rw")
 ::::hint (anchor := "word:h : a ≠ ∞")
 :::en
 An assumption with the name `h`. Proofs are terms too: `h` is a proof of `a ≠ ∞`, and you use it
@@ -285,9 +296,14 @@ rw [ENNReal.add_sub_cancel_left h]
 exact ENNReal.add_sub_cancel_left h
 ```
 :::
+:::solution
+```
+rw [add_comm, ENNReal.add_sub_cancel_right h]
+```
+:::
 :::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) : a ≤ b + a") (new := "le_self_add, top_add, add_top, ne_top_of_le_ne_top, ENNReal.one_ne_top") (uses := "add_comm, le_self_add, add_assoc, one_mul, zero_mul, add_zero, zero_add, exact, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) : a ≤ b + a") (new := "le_self_add, top_add, add_top, ne_top_of_le_ne_top, ENNReal.one_ne_top") (uses := "add_comm, le_self_add, add_assoc, add_zero, zero_add, one_mul, zero_mul, exact, rw")
 :::en
 *At most.* `≤` on masses: a summand is at most the sum. New rules about `≤` and `∞` are in your inventory.
 :::
@@ -351,7 +367,7 @@ apply ne_top_of_le_ne_top ENNReal.one_ne_top h
 :::
 :::::
 
-::::leanonly (proof := "(a b c : ℝ≥0∞) (h : a ≤ 1) : b ≤ (c + (b + a)) * 1 - a + 0 * c") (uses := "mul_one, zero_mul, add_zero, add_assoc, ENNReal.add_sub_cancel_right, ne_top_of_le_one, add_comm, le_self_add, one_mul, mul_zero, zero_add, ENNReal.add_sub_cancel_left, top_add, ne_top_of_le_ne_top, ENNReal.one_ne_top, add_top, apply, exact, rw")
+::::leanonly (proof := "(a b c : ℝ≥0∞) (h : a ≤ 1) : b ≤ (c + (b + a)) * 1 - a + 0 * c") (uses := "mul_one, zero_mul, add_zero, add_assoc, ENNReal.add_sub_cancel_right, ne_top_of_le_one, add_comm, le_self_add, ENNReal.add_sub_cancel_left, one_mul, mul_zero, zero_add, top_add, ne_top_of_le_ne_top, ENNReal.one_ne_top, add_top, apply, exact, rw")
 :::hint (anchor := "none")
 :::
 
@@ -394,6 +410,12 @@ rw [add_comm]
 exact le_self_add
 apply ne_top_of_le_one
 exact h
+```
+:::
+:::solution
+```
+rw [mul_one, zero_mul, add_zero, add_comm c, add_comm b, add_assoc, ENNReal.add_sub_cancel_left (ne_top_of_le_one a h)]
+exact le_self_add
 ```
 :::
 ::::

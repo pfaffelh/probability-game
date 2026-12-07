@@ -47,7 +47,20 @@ Bernoulli always show `bool_ext` (`WORLD_ALWAYS`).
 
 The inventory is sorted by name, so a new entry does not move the others.
 
+## The game's simp
+
+`simp` uses the simp rules of the whole earned inventory, also those a level does not show or takes
+away with `-x`. A world can keep a rule out of simp with `SIMP_WITHOUT` in game.js; the rule stays in
+the inventory for `rw`. Multi-Stage Experiments keeps `Ber_bind_apply` out: since it is in the main
+group (2026-12-07), plain `simp` would solve nearly every level there without the split by the first
+trial (`bind_true`) that the world teaches.
+
 ## Checks
+
+`tests/alt.py` checks a proof as the game does (simp as `simp only` with the rules and
+`Nat.reduceAdd`, `Nat.reduceBEq`; `constructor` as `apply And.intro`; `push_cast` closing `x = x`;
+`SIMP_WITHOUT`; the normalisation after each line in Multi-Stage Experiments) and reports after
+`missing:` what the level has not earned, or `(not shown)` what it does not show.
 
 - **One step**: for every extra theorem of a level, `exact e`, `rw [e]` and `simp [e]` are tried with
   Lean (`tests/alt.py`). If one of them solves the level while `simp` alone does not, the extra gives

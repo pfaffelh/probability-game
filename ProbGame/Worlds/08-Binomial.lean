@@ -87,7 +87,7 @@ rfl
 :::
 :::::
 
-::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p p") (target := "nat 0:(1-p)^2 1:2p(1-p) 2:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binom p 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "binom_succ, binom_zero, bind_bind, dirac_bind, add_zero, bind_dirac, zero_add, add_symm_eq_one, bind_map, bind_dirac_eq_map, bind_apply, rw, simp, simp_rw")
+::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p p") (target := "nat 0:(1-p)^2 1:2p(1-p) 2:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binom p 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "binom_succ, binom_zero, bind_bind, dirac_bind, add_zero, bind_dirac_eq_map, bind_map, bind_dirac, zero_add, map_bind, add_symm_eq_one, bind_apply, bind_true, map_map, rw, simp, simp_rw")
 :::en
 *The number of `true`.* Draw $`n` trials and count how often `true` comes up: that is the
 *binomial distribution* $`B(n, p)`, with $`P(k) = \binom{n}{k} p^k (1 - p)^{n - k}`. Here $`n = 2`.
@@ -132,6 +132,14 @@ simp [bind_bind]
 :::solution
 ```
 simp [binom_succ, binom_zero, bind_bind]
+```
+:::
+:::solution
+```
+rw [binom_succ, binom_succ, binom_zero]
+simp_rw [dirac_bind, add_zero]
+rw [bind_dirac_eq_map]
+simp_rw [bind_map]
 ```
 :::
 ::::
@@ -190,7 +198,7 @@ simp_rw [bind_bind, dirac_bind, add_assoc]
 :::
 ::::
 
-::::circuit (height := "540") (route := "count") (inputs := "x y z w") (gates := "plus") (coins := "p p p p") (target := "nat 0:(1-p)^4 1:4p(1-p)^3 2:6p^2(1-p)^2 3:4p^3(1-p) 4:p^4") (start := "a=toNat@62,150; b=toNat@176,150; c=plus@119,255; d=toNat@304,150; e=toNat@418,150; f=plus@361,255; x>a.0; y>b.0; a>c.0; b>c.1; z>d.0; w>e.0; d>f.0; e>f.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n m : ℕ) : (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)") (lemma := "binom_add") (play := "g=plus; c>g.0; f>g.1; g>out") (uses := "binom_zero, dirac_bind, add_zero, bind_dirac, binom_succ', add_assoc, bind_bind, binom_succ, zero_add, add_comm, add_symm_eq_one, bind_map, bind_dirac_eq_map, bind_apply, induction', rw, simp, simp_rw")
+::::circuit (height := "540") (route := "count") (inputs := "x y z w") (gates := "plus") (coins := "p p p p") (target := "nat 0:(1-p)^4 1:4p(1-p)^3 2:6p^2(1-p)^2 3:4p^3(1-p) 4:p^4") (start := "a=toNat@62,150; b=toNat@176,150; c=plus@119,255; d=toNat@304,150; e=toNat@418,150; f=plus@361,255; x>a.0; y>b.0; a>c.0; b>c.1; z>d.0; w>e.0; d>f.0; e>f.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n m : ℕ) : (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)") (lemma := "binom_add") (play := "g=plus; c>g.0; f>g.1; g>out") (uses := "binom_zero, dirac_bind, add_zero, bind_dirac, binom_succ', add_assoc, bind_bind, zero_add, add_comm, binom_succ, add_symm_eq_one, bind_map, bind_dirac_eq_map, bind_apply, induction', rw, simp, simp_rw")
 :::en
 *$`B(2, p) * B(2, p) = B(4, p)`.* Two independent binomials, both already built: add them. The sum
 of independent random numbers has the *convolution* $`*` of their distributions as its distribution.
@@ -244,6 +252,15 @@ rw [binom_zero]
 simp
 rw [← binom_succ' p m, ← add_assoc, ← binom_succ' p (n + m), ← ih]
 simp [bind_bind, add_assoc]
+```
+:::
+:::solution
+```
+induction' n with n ih
+rw [binom_zero]
+simp_rw [dirac_bind, zero_add, bind_dirac]
+rw [add_assoc n 1 m, add_comm 1 m, ← add_assoc, binom_succ, binom_succ, ← ih]
+simp_rw [bind_bind, dirac_bind, add_assoc]
 ```
 :::
 ::::
@@ -438,7 +455,7 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, one_mul, binom_add, seq_zero, seq_succ, mass_pow, <;>, cases, induction', ring, rw, simp")
+::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, seq_zero, one_mul, seq_succ, binom_add, mass_pow, zero_mul, mul_zero, <;>, cases, induction', ring, rw, simp")
 :::en
 *The mass of a list.*
 :::
@@ -477,6 +494,14 @@ rw [List.length_nil, seq_zero_nil, List.count_nil, List.count_nil]
 ring
 rw [List.length_cons, seq_succ_apply, ih, count_true_cons, count_false_cons]
 cases y <;> simp <;> ring
+```
+:::
+:::solution
+```
+induction' l with y l ih
+rw [List.length_nil, seq_zero, List.count_nil, List.count_nil]
+simp
+rw [List.length_cons, seq_succ_apply, ih, mass_cons]
 ```
 :::
 ::::
@@ -620,14 +645,12 @@ rw [shift_zero, add_zero, shift_succ]
 
 :::proofen
 `binom_succ` writes the first trial out. The rest is computing, and the rules for it carry the mark
-*simp*. One rule is new: `mul_zero : a * 0 = 0`. `simp` does not use a rule by itself in the level
-that brings it; you give it to `simp` with `simp [h]`.
+*simp*.
 :::
 
 :::proofde
 `binom_succ` schreibt den ersten Versuch aus. Der Rest ist Rechnen, und die Regeln dafür tragen die
-Marke *simp*. Eine Regel ist neu: `mul_zero : a * 0 = 0`. In dem Level, das eine Regel bringt,
-benutzt `simp` sie nicht von selbst; du gibst sie ihm mit `simp [h]`.
+Marke *simp*.
 :::
 :::solution
 ```
@@ -739,6 +762,15 @@ ring
 induction' n with n ih
 simp [binom_zero, pow_zero]
 rw [binom_succ_zero, ih, pow_succ']
+```
+:::
+:::solution
+```
+induction' n with n ih
+rw [binom_zero, dirac_self, pow_zero]
+rw [binom_succ]
+simp
+rw [ih, pow_succ']
 ```
 :::
 ::::
@@ -855,6 +887,17 @@ simp
 ring
 ```
 :::
+:::solution
+```
+induction' n with n ih
+rw [binom_zero, dirac_self, pow_zero]
+rw [binom_succ]
+simp
+rw [ih, binom_above p n 0]
+simp
+ring
+```
+:::
 :::::
 
 :::::leanonly (proof := "(n k : ℕ) : (n.choose 0 : ℝ≥0∞) = 1 ∧ (n.choose n : ℝ≥0∞) = 1 ∧ ((n + 1).choose (k + 1) : ℝ≥0∞) = (n.choose ⟦k ‖ k, k + 1, k + 2⟧ : ℝ≥0∞) + (n.choose (k + 1) : ℝ≥0∞)") (new := "Nat.choose_zero_right, Nat.choose_self, Nat.cast_one, Nat.choose_succ_succ', Nat.cast_add") (group := "chance.count") (uses := "Nat.choose_zero_right, Nat.cast_one, Nat.choose_self, Nat.choose_succ_succ', Nat.cast_add, binom_diag, binom_above, add_right_comm, pow_succ, constructor, push_cast, rfl, rw")
@@ -918,7 +961,7 @@ push_cast
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (k m : ℕ) : binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binom_formula") (group := "chance.count") (uses := "add_zero, binom_diag, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, zero_add, binom_all_false, one_mul, Nat.choose_zero_right, add_assoc, binom_succ_succ, add_right_comm, Nat.choose_succ_succ', Nat.cast_add, pow_succ, add_comm, binom_succ_zero, binom_above, pow_succ', mul_assoc, binom_add, induction', push_cast, ring, rw, simp")
+:::::leanonly (proof := "(p : I) (k m : ℕ) : binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binom_formula") (group := "chance.count") (uses := "add_zero, binom_diag, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, zero_add, binom_all_false, one_mul, Nat.choose_zero_right, add_assoc, binom_succ_succ, add_right_comm, Nat.choose_succ_succ', Nat.cast_add, binom_succ_zero, pow_succ, add_comm, binom_above, pow_succ', mul_assoc, binom_add, induction', push_cast, ring, rw, simp")
 ::::hint (anchor := "solved")
 :::en
 *The end, for now.* You have seen what `binom p n` is: $`n` independent Bernoulli trials, and the
@@ -986,6 +1029,20 @@ induction' m with m ih2
 rw [add_zero, binom_diag]
 simp
 rw [← add_assoc, binom_succ_succ, ih2, add_right_comm k 1 m, add_assoc k m 1, ih (m + 1), Nat.choose_succ_succ', Nat.cast_add]
+ring
+```
+:::
+:::solution
+```
+induction' m with m ih generalizing k
+rw [add_zero, binom_diag]
+simp
+induction' k with k ih2
+rw [← add_assoc, binom_succ_zero, ih 0]
+simp
+ring
+rw [← add_assoc, binom_succ_succ, ih (k + 1), add_right_comm k 1 m, add_assoc k m 1, ih2]
+rw [Nat.choose_succ_succ', Nat.cast_add]
 ring
 ```
 :::

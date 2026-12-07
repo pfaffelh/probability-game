@@ -29,8 +29,9 @@ def hyper : ℕ → ℕ → ℕ → Measure ℕ
   | _, _, 0 => dirac 0
   | w, b, n + 1 => do_rand
       let X ← Ber (frac w b)
-      bif X then (do_rand let Y ← hyper (w - 1) b n; dirac (1 + Y))
+      bif X then (do_rand let Y ← hyper … n; dirac (1 + Y))
       else hyper w (b - 1) n
+-- (… : the urn after a white ball, Level 2 asks for it)
 ```
 ::::
 
@@ -114,7 +115,7 @@ rfl
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b 1 {1} = ⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧ ∧ hyper w b 1 {0} = ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧") (lemma := "hyper_one_one, hyper_one_zero") (new := "dirac_one_zero, dirac_zero_succ") (group := "chance.hyper") (uses := "hyper_succ, hyper_zero, dirac_zero_succ, dirac_one_zero, dirac_bind, dirac_self, dirac_apply, dirac_true, <;>, constructor, rw, simp")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b 1 {1} = ⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧ ∧ hyper w b 1 {0} = ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧") (lemma := "hyper_one_one, hyper_one_zero") (new := "dirac_one_zero, dirac_zero_succ") (group := "chance.hyper") (uses := "hyper_succ, hyper_zero, dirac_zero_succ, dirac_one_zero, dirac_bind, bind_dirac, bind_map, bind_bind, bind_dirac_eq_map, bind_apply, <;>, constructor, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 One ball drawn: with which chance is it white, with which not?
@@ -151,6 +152,14 @@ simp [hyper_zero, dirac_one_zero]
 :::solution
 ```
 constructor <;> simp [hyper_succ, hyper_zero, dirac_one_zero, dirac_zero_succ]
+```
+:::
+:::solution
+```
+rw [hyper_succ, hyper_zero, hyper_zero, dirac_bind]
+constructor
+simp [dirac_zero_succ]
+simp [dirac_one_zero]
 ```
 :::
 :::::
@@ -267,7 +276,7 @@ simp [frac_white, Ber_one]
 :::
 ::::
 
-:::::leanonly (proof := "(b n : ℕ) : hyper 0 b n = dirac 0") (lemma := "hyper_black") (new := "induction'") (group := "chance.hyper") (uses := "hyper_zero, hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, frac_white, Ber_one, bind_dirac, Bool.cond_true, Ber_stays, Ber_bind_apply, Ber_unused, Ber_and, exact, induction', rfl, rw, simp")
+:::::leanonly (proof := "(b n : ℕ) : hyper 0 b n = dirac 0") (lemma := "hyper_black") (new := "induction'") (group := "chance.hyper") (uses := "hyper_zero, hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, frac_white, Ber_one, bind_dirac, Bool.cond_true, Ber_stays, Ber_bind_apply, Ber_unused, Ber_and, apply, exact, induction', rfl, rw, simp")
 ::::hint (anchor := "after:induction'")
 :::en
 Without `generalizing b`, `ih` holds only for this `b`; the step needs it for `b - 1`.
@@ -325,6 +334,14 @@ rfl
 rw [hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, ih]
 ```
 :::
+:::solution
+```
+induction' n with n ih generalizing b
+rw [hyper_zero]
+rw [hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false]
+apply ih
+```
+:::
 :::::
 
 ::::leanonly (proof := "(w : ℕ) : hyper w 0 w = dirac w") (lemma := "hyper_white") (new := "Nat.add_sub_cancel") (group := "chance.hyper") (uses := "hyper_zero, hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, add_comm, frac_zero, Ber_zero, bind_dirac, Bool.cond_false, add_assoc, Ber_stays, Ber_bind_apply, Ber_unused, Ber_and, induction', rfl, rw, simp")
@@ -368,7 +385,7 @@ rw [hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_can
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b (w + b) = dirac w") (lemma := "hyper_all") (new := "add_right_comm") (group := "chance.hyper") (uses := "zero_add, hyper_black, add_zero, hyper_white, add_assoc, hyper_succ, Nat.add_sub_cancel, add_right_comm, dirac_bind, add_comm, Bool.cond_self, Ber_unused, hyper_zero, bind_dirac, Ber_zero, Ber_stays, Ber_bind_apply, Ber_and, induction', rw, simp_rw")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b (w + b) = dirac w") (lemma := "hyper_all") (new := "add_right_comm") (group := "chance.hyper") (uses := "zero_add, hyper_black, add_zero, hyper_white, add_assoc, hyper_succ, Nat.add_sub_cancel, add_right_comm, dirac_bind, add_comm, Bool.cond_self, Ber_unused, hyper_zero, bind_dirac, Ber_zero, Ber_stays, Ber_bind_apply, Ber_and, induction', rw, simp, simp_rw")
 ::::hint (anchor := "item:hyper_succ")
 :::en
 `hyper_succ` needs `hyper w b (n + 1)`: first `← add_assoc` turns `w + 1 + (b + 1)` into `w + 1 + b + 1`.
@@ -433,6 +450,16 @@ rw [zero_add, hyper_black]
 rw [← add_assoc, hyper_succ, Nat.add_sub_cancel, Nat.add_sub_cancel, ih (w + 1), add_right_comm, add_assoc, ih2, dirac_bind, add_comm 1 w]
 simp_rw [Bool.cond_self]
 rw [Ber_unused]
+```
+:::
+:::solution
+```
+induction' w with w ih generalizing b
+rw [zero_add, hyper_black]
+induction' b with b ih2
+rw [add_zero, hyper_white]
+rw [← add_assoc, hyper_succ, Nat.add_sub_cancel, Nat.add_sub_cancel, ih2, add_right_comm, add_assoc, ih]
+simp [Ber_unused, add_comm]
 ```
 :::
 :::::

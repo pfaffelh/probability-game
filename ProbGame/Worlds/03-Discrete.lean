@@ -191,7 +191,7 @@ exact le_self_add
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≠ ⟦∞ ‖ 0, 1, ∞, b⟧") (lemma := "mass_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, mass_le_one, mass_total, ne_top_of_le_one, top_add, add_top, apply, exact")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≠ ⟦∞ ‖ 0, 1, ∞, b⟧") (lemma := "mass_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, mass_le_one, ne_top_of_le_one, mass_total, top_add, add_top, prob_iff, apply, exact")
 :::en
 *Finite.*
 :::
@@ -216,9 +216,15 @@ apply ne_top_of_le_ne_top ENNReal.one_ne_top
 apply mass_le_one
 ```
 :::
+:::solution
+```
+apply ne_top_of_le_one
+exact mass_le_one P b
+```
+:::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} = ⟦1 - P {!b} ‖ 1 - P {!b}, P {!b} - 1, 1 - P {b}, !b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, ENNReal.add_sub_cancel_right, add_assoc, mass_le_one, ne_top_of_le_one, top_add, add_top, cases, exact, rw")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} = ⟦1 - P {!b} ‖ 1 - P {!b}, P {!b} - 1, 1 - P {b}, !b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, ENNReal.add_sub_cancel_right, ne_top_of_le_one, mass_le_one, add_assoc, top_add, add_top, ne_top_of_le_ne_top, ENNReal.one_ne_top, apply, cases, exact, rw")
 :::en
 *The rest of the mass.*
 :::
@@ -256,6 +262,24 @@ rw [← mass_total P]
 rw [add_comm]
 rw [ENNReal.add_sub_cancel_left]
 exact mass_ne_top
+```
+:::
+:::solution
+```
+cases b
+rw [Bool.not_false, ← mass_total P, ENNReal.add_sub_cancel_left mass_ne_top]
+rw [Bool.not_true, ← mass_total P, ENNReal.add_sub_cancel_right mass_ne_top]
+```
+:::
+:::solution
+```
+cases b
+rw [Bool.not_false, ← mass_total P, ENNReal.add_sub_cancel_left]
+apply ne_top_of_le_one
+apply mass_le_one
+rw [Bool.not_true, ← mass_total P, ENNReal.add_sub_cancel_right]
+apply ne_top_of_le_one
+apply mass_le_one
 ```
 :::
 ::::
@@ -352,13 +376,13 @@ cases b <;> constructor <;> rfl
 :::
 
 :::proofen
-On `Bool`. The same proof works on every type, so what you prove is unlocked as `dirac_self` for
-every type (also for numbers).
+On `Bool`. The proof with `dirac_apply` works on every type, so what you prove is unlocked as
+`dirac_self` for every type (also for numbers).
 :::
 
 :::proofde
-Auf `Bool`. Derselbe Beweis geht auf jedem Typ, darum wird, was du beweist, als `dirac_self` für
-jeden Typ freigeschaltet (auch für Zahlen).
+Auf `Bool`. Der Beweis mit `dirac_apply` geht auf jedem Typ, darum wird, was du beweist, als
+`dirac_self` für jeden Typ freigeschaltet (auch für Zahlen).
 :::
 :::solution
 ```
@@ -382,7 +406,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(b : Bool) : IsProbabilityMeasure (dirac b)") (lemma := "prob_dirac") (uses := "prob_bool, dirac_true, dirac_false, Bool.cond_false, zero_add, Bool.cond_true, add_zero, dirac_apply, dirac_self, prob_iff, add_comm, cases, rw")
+::::leanonly (proof := "(b : Bool) : IsProbabilityMeasure (dirac b)") (lemma := "prob_dirac") (uses := "prob_bool, dirac_true, dirac_false, Bool.cond_false, zero_add, Bool.cond_true, add_zero, dirac_self, dirac_apply, prob_iff, add_comm, add_assoc, cases, rw")
 :::en
 *Surely a distribution.*
 :::
@@ -404,6 +428,14 @@ rw [prob_bool]
 cases b
 rw [dirac_true, dirac_false, Bool.cond_false, Bool.cond_false, zero_add]
 rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, add_zero]
+```
+:::
+:::solution
+```
+rw [prob_bool]
+cases b
+rw [dirac_self, dirac_true, Bool.cond_false, zero_add]
+rw [dirac_self, dirac_false, Bool.cond_true, add_zero]
 ```
 :::
 ::::
@@ -661,7 +693,7 @@ rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false
 :::
 ::::
 
-:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : (dirac b).map f = ⟦dirac (f b) ‖ dirac b, dirac (f b), dirac (f (f b)), f b⟧") (lemma := "map_dirac") (uses := "bool_ext, map_true, dirac_true, dirac_false, Bool.cond_false, Bool.cond_self, zero_add, Bool.cond_true, add_comm, add_zero, map_not_true, add_assoc, map_id, map_apply, map_bool, prob_map, apply, cases, rw")
+:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : (dirac b).map f = ⟦dirac (f b) ‖ dirac b, dirac (f b), dirac (f (f b)), f b⟧") (lemma := "map_dirac") (uses := "bool_ext, map_true, dirac_true, dirac_false, Bool.cond_false, Bool.cond_self, zero_add, Bool.cond_true, add_comm, add_zero, map_not_true, add_assoc, map_id, map_apply, map_bool, prob_map, <;>, apply, cases, rw, simp")
 :::en
 *A sure thing, moved.*
 :::
@@ -697,9 +729,15 @@ rw [Bool.cond_false, Bool.cond_false, Bool.cond_self, zero_add]
 rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_zero]
 ```
 :::
+:::solution
+```
+apply bool_ext
+cases b <;> simp [map_true]
+```
+:::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = ⟦dirac b ‖ dirac b, P, dirac true, b⟧") (lemma := "map_const") (uses := "bool_ext, map_true, dirac_true, Bool.cond_false, zero_add, Bool.cond_true, mass_total, map_not_true, dirac_false, add_zero, map_id, map_apply, map_bool, add_comm, <;>, apply, cases, rw, simp")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = ⟦dirac b ‖ dirac b, P, dirac true, b⟧") (lemma := "map_const") (uses := "bool_ext, map_true, dirac_true, Bool.cond_false, zero_add, Bool.cond_true, mass_total, map_bool, map_not_true, dirac_false, add_zero, map_id, map_apply, add_comm, add_assoc, <;>, apply, cases, ext, rw, simp")
 :::en
 *Always the same.*
 :::
@@ -721,6 +759,12 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, mass_total]
 apply bool_ext
 rw [map_true, dirac_true]
 cases b <;> simp [mass_total]
+```
+:::
+:::solution
+```
+ext c
+cases b <;> cases c <;> simp [map_bool, mass_total]
 ```
 :::
 ::::
@@ -824,7 +868,7 @@ exact Fintype.sum_bool _
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, dirac_false, one_mul, zero_mul, zero_add, bind_apply, map_map, dirac_self, dirac_apply, apply, rw, simp")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, bind_apply, Fintype.sum_bool, dirac_false, one_mul, zero_mul, zero_add, map_map, dirac_self, dirac_apply, add_comm, <;>, apply, cases, ext, rw, simp, +Fintype.sum_bool")
 :::hint (anchor := "none")
 :::
 
@@ -857,9 +901,16 @@ apply bool_ext
 simp [bind_true]
 ```
 :::
+:::solution
+```
+ext c
+rw [bind_apply, Fintype.sum_bool]
+cases c <;> simp
+```
+:::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, map_bool, bind_apply, Fintype.sum_bool, dirac_apply, map_not_true, dirac_false, zero_mul, one_mul, map_map, dirac_self, bind_dirac, map_const, <;>, apply, cases, ext, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, map_bool, bind_apply, Fintype.sum_bool, dirac_apply, map_not_true, dirac_false, zero_mul, one_mul, map_map, dirac_self, add_comm, bind_dirac, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 

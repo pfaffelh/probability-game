@@ -102,7 +102,7 @@ exact Ber_apply_false p
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (uses := "prob_bool, Ber_true, Ber_false, add_symm_eq_one, Ber_apply_false, Ber_apply_true, prob_map, prob_dirac, exact, rw")
+::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (uses := "prob_bool, Ber_true, Ber_false, add_symm_eq_one, Ber_apply_true, Ber_apply_false, prob_map, prob_dirac, prob_iff, add_zero, exact, rw, simp")
 :::hint (anchor := "none")
 :::
 
@@ -126,9 +126,21 @@ rw [Ber_true, Ber_false]
 exact add_symm_eq_one p
 ```
 :::
+:::solution
+```
+rw [prob_bool]
+simp
+```
+:::
+:::solution
+```
+rw [prob_bool, Ber_apply_true, Ber_apply_false]
+exact add_symm_eq_one p
+```
+:::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = Ber ⟦p ‖ p, σ p⟧") (lemma := "eq_Ber") (uses := "bool_ext, Ber_true, Ber_false, Ber_apply_false, Ber_apply_true, Ber_total, prob_Ber, apply, exact, rw")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = Ber ⟦p ‖ p, σ p⟧") (lemma := "eq_Ber") (uses := "bool_ext, Ber_true, Ber_false, Ber_apply_false, Ber_apply_true, Ber_total, prob_Ber, apply, exact, rw, simp")
 :::hint (anchor := "none")
 :::
 
@@ -171,9 +183,15 @@ apply bool_ext
 rw [h, Ber_true]
 ```
 :::
+:::solution
+```
+apply bool_ext
+simp [h]
+```
+:::
 ::::
 
-:::::leanonly (proof := ": Ber 1 = ⟦dirac true ‖ dirac true, dirac false⟧") (lemma := "Ber_one") (uses := "bool_ext, Ber_true, dirac_true, Bool.cond_true, Ber_false, dirac_false, Bool.cond_false, Ber_total, Ber_apply_false, Ber_apply_true, eq_Ber, apply, push_cast, rw")
+:::::leanonly (proof := ": Ber 1 = ⟦dirac true ‖ dirac true, dirac false⟧") (lemma := "Ber_one") (uses := "bool_ext, Ber_true, dirac_true, Bool.cond_true, Ber_false, dirac_false, Bool.cond_false, Ber_total, Ber_apply_false, Ber_apply_true, eq_Ber, apply, push_cast, rw, simp")
 ::::hint (anchor := "item:push_cast")
 :::en
 `(↑1 : ℝ≥0∞)` in the goal is `(↑(1 : I) : ℝ≥0∞)`, the number one of `I` as a mass: `push_cast` makes it `1`.
@@ -205,6 +223,13 @@ apply bool_ext
 rw [Ber_true]
 push_cast
 rw [dirac_true, Bool.cond_true]
+```
+:::
+:::solution
+```
+apply bool_ext
+simp
+push_cast
 ```
 :::
 :::::
@@ -419,12 +444,12 @@ Punkt.
 :::
 
 :::proofen
-As for `bind_true`, now at any point `b` and for `Ber p`. What you prove is unlocked as
+As for `bind_true`, now at any point `x` and for `Ber p`. What you prove is unlocked as
 `Ber_bind_apply`, with the mark *simp*: from now on `simp` uses it by itself.
 :::
 
 :::proofde
-Wie bei `bind_true`, jetzt an jedem Punkt `b` und für `Ber p`. Was du beweist, wird als
+Wie bei `bind_true`, jetzt an jedem Punkt `x` und für `Ber p`. Was du beweist, wird als
 `Ber_bind_apply` freigeschaltet, mit der Marke *simp*: Ab jetzt benutzt `simp` es von selbst.
 :::
 :::solution
