@@ -1448,6 +1448,32 @@
       localStorage.setItem('pg:moved:2026-12-07f', '1')
     }
   } catch {}
+  // (since 2026-12-07, after the one above: Hypergeometric without Binomial, the user: dirac_self is
+  // Discrete 9 (Binomial 6 gone), shift_succ is Hypergeometric 4. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-07g')) {
+      const to = (w, i) => w === 'Discrete' ? (i >= 8 ? i + 1 : i)
+        : w === 'Binomial' ? (i < 5 ? i : i === 5 ? null : i - 1) : (i >= 3 ? i + 1 : i)
+      const re = /^pg:(\/(?:[^/]+\/)*?)(Discrete|Binomial|Hypergeometric)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(m[2], +m[3])
+        if (t === +m[3]) continue
+        if (t !== null) moved.push([`pg:${m[1]}${m[2]}/:${t}${m[4]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Discrete|Binomial|Hypergeometric)\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = to(m[1], +m[2] - 1) ?? 5
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-07g', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3814,7 +3840,7 @@
     { name: 'mass_mul', kind: 'rule', sig: '(↑(p * q) : ℝ≥0∞) = ↑p * ↑q', en: 'A product of numbers in [0, 1], as a mass.', de: 'Ein Produkt von Zahlen in [0, 1], als Masse.' },
     { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_rand let b ← Ber p; f b) {x} = (↑p : ℝ≥0∞) * f true x + ↑(σ p) * f false x', en: 'Proved by you in Bernoulli: a draw that starts with Ber p, at any point, through true and through false.', de: 'Von dir bewiesen in „Bernoulli“: ein Ziehen, das mit Ber p beginnt, an jedem Punkt, über true und über false.' },
     { name: 'beq_self_eq_true', kind: 'lemma', sig: '(a == a) = true', en: 'Proved by you in Bool: a point tested against itself (on Bool; it holds for every type with ==).', de: 'Von dir bewiesen in „Bool“: ein Punkt, mit sich selbst verglichen (auf Bool; es gilt für jeden Typ mit ==).' },
-    { name: 'dirac_self', kind: 'lemma', sig: '(dirac a) {a} = 1', en: 'Proved by you in Binomial: a point mass at its point.', de: 'Von dir bewiesen in „Binomial“: eine Punktmasse an ihrem Punkt.' },
+    { name: 'dirac_self', kind: 'lemma', sig: '(dirac a) {a} = 1', en: 'Proved by you in Discrete: a point mass at its point (on Bool; it holds for every type).', de: 'Von dir bewiesen in „Discrete“: eine Punktmasse an ihrem Punkt (auf Bool; es gilt für jeden Typ).' },
     { name: 'dirac_zero_succ', kind: 'rule', sig: '(dirac 0) {k + 1} = 0', en: 'The point mass at 0 has nothing at k + 1.', de: 'Die Punktmasse bei 0 hat bei k + 1 nichts.' },
     { name: 'shift_succ', kind: 'rule', sig: '(do_rand let Y ← P; dirac (1 + Y)) {k + 1} = P {k}', en: 'One more: the mass at k + 1 is the old mass at k.', de: 'Eins mehr: Die Masse bei k + 1 ist die alte Masse bei k.' },
     { name: 'shift_zero', kind: 'rule', sig: '(do_rand let Y ← P; dirac (1 + Y)) {0} = 0', en: 'One more is never 0.', de: 'Eins mehr ist nie 0.' },
@@ -5576,14 +5602,16 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels41:${path}`
+  const levelsKey = path => `pg:levels42:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
   // (Multi-Stage Experiments: a side way (until 2026-12-07 from Several Trials, now part of Discrete and Bernoulli), since 2026-12-05;
-  // since 2026-12-06 after Binomial, and on to Hypergeometric: Binomial first, then Multi-Stage, then Hypergeometric)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Binomial'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Multi-Stage-Experiments'], 'Sequences': ['Binomial'] }
-  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Sequences': 1 }
+  // since 2026-12-06 after Binomial, and on to Hypergeometric: Binomial first, then Multi-Stage, then Hypergeometric;
+  // since 2026-12-07 both directly after Bernoulli, the user: neither needs Binomial. Their columns: Multi-Stage
+  // in the third, Hypergeometric in the second, so that no way runs through a world)
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Bernoulli'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Bernoulli'], 'Sequences': ['Binomial'] }
+  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Sequences': 1, 'Hypergeometric': 1, 'Multi-Stage-Experiments': 2 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()

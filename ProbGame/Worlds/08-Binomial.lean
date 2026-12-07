@@ -241,62 +241,6 @@ simp [bind_bind, add_assoc]
 :::
 ::::
 
-::::leanonly (proof := "(b : Bool) : dirac b {b} = 1") (lemma := "dirac_self") (group := "chance.count") (uses := "dirac_apply, beq_self_eq_true, Bool.cond_true, Bool.cond_false, dirac_true, dirac_false, <;>, cases, rfl, rw, simp")
-:::en
-*At its point.* A point mass has mass one at its point.
-:::
-
-:::de
-*An ihrem Punkt.* Eine Punktmasse hat an ihrem Punkt die Masse eins.
-:::
-
-:::proofen
-On `Bool`. The same proof works on every type, so what you prove is unlocked as `dirac_self` for
-every type (also for numbers), with the mark *simp*.
-:::
-
-:::proofde
-Auf `Bool`. Derselbe Beweis geht auf jedem Typ, darum wird, was du beweist, als `dirac_self` für
-jeden Typ freigeschaltet (auch für Zahlen), mit der Marke *simp*.
-:::
-:::solution
-```
-rw [dirac_apply, beq_self_eq_true, Bool.cond_true]
-```
-:::
-:::solution
-```
-rw [dirac_apply]
-simp
-```
-:::
-:::solution
-```
-simp [dirac_apply]
-```
-:::
-:::solution
-```
-rw [dirac_apply, beq_self_eq_true]
-rfl
-```
-:::
-:::solution
-```
-cases b
-rw [dirac_false]
-rfl
-rw [dirac_true]
-rfl
-```
-:::
-:::solution
-```
-cases b <;> simp
-```
-:::
-::::
-
 :::::leanonly (proof := "(p : I) (k : ℕ) : binom p 0 {0} = ⟦1 ‖ 1, 0, ↑p⟧ ∧ binom p 0 {k + 1} = ⟦0 ‖ 0, 1, ↑p⟧") (new := "dirac_zero_succ") (group := "chance.count") (uses := "binom_zero, dirac_self, dirac_zero_succ, binom_succ, constructor, rfl, rw, simp")
 ::::hint (anchor := "gap")
 :::en

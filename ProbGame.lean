@@ -97,14 +97,12 @@ dein Spielstand bleibt in deinem Browser.
 
 {include 1 ProbGame.Worlds.«05-Bernoulli»}
 
+{include 1 ProbGame.Worlds.«06-MultiStage»}
 
+{include 1 ProbGame.Worlds.«09-Hypergeometric»}
 
 {include 1 ProbGame.Worlds.«08-Binomial»}
 
 {include 1 ProbGame.Worlds.«10-Sequences»}
-
-{include 1 ProbGame.Worlds.«06-MultiStage»}
-
-{include 1 ProbGame.Worlds.«09-Hypergeometric»}
 
 {include 1 ProbGame.Lexicon}
