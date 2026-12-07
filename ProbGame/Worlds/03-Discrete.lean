@@ -974,7 +974,7 @@ cases f true <;> cases f false <;> simp
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac (x && x)) = (do_rand let x ← P; dirac ⟦x || x ‖ x || x, !x, x && !x⟧)") (new := "congr") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, bool_ext, bind_true, bind_apply, Fintype.sum_bool, bind_dirac, bind_dirac_eq_map, Bool.and_self, map_map, <;>, apply, cases, congr, ext, rfl, rw, simp")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac (x && x)) = (do_rand let x ← P; dirac ⟦x || x ‖ x || x, !x, x && !x⟧)") (uses := "bool_ext, bind_true, Bool.true_and, Bool.true_or, Bool.false_and, Bool.false_or, bind_apply, Fintype.sum_bool, bind_dirac, bind_dirac_eq_map, Bool.and_self, map_map, apply, ext, rw")
 ::::hint (anchor := "gap")
 :::en
 Which result is the same as `x && x`, for every `x`?
@@ -993,29 +993,6 @@ Welches Ergebnis ist dasselbe wie `x && x`, für jedes `x`?
 *Dasselbe `P`, zwei Ergebnisse.*
 :::
 
-:::solution
-```
-congr
-ext x
-cases x <;> rfl
-```
-:::
-:::solution
-```
-congr
-ext x
-cases x <;> simp
-```
-:::
-:::solution
-```
-congr
-ext x
-cases x
-rw [Bool.false_and, Bool.false_or]
-rw [Bool.true_and, Bool.true_or]
-```
-:::
 :::solution
 ```
 apply bool_ext

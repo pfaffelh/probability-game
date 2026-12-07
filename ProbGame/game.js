@@ -3744,9 +3744,6 @@
     { name: 'rfl', kind: 'tactic', insert: 'rfl', sig: 'rfl',
       en: 'Closes a goal a = b whose two sides become the same after reducing: Lean unfolds definitions before comparing both sides.',
       de: 'Schließt ein Ziel a = b, dessen beide Seiten nach dem Reduzieren gleich werden: Lean löst Definitionen auf, bevor es beide Seiten vergleicht.' },
-    { name: 'congr', kind: 'tactic', insert: 'congr', sig: 'congr',
-      en: 'For a goal f a = f b, the same f on both sides: reduces it to a = b, the parts that differ. congr 1 goes one step deep.',
-      de: 'Für ein Ziel f a = f b, auf beiden Seiten dasselbe f: führt es auf a = b zurück, die Teile, die sich unterscheiden. congr 1 geht einen Schritt tief.' },
     { name: 'cases', kind: 'tactic', insert: 'cases x', sig: 'cases x',
      
      
@@ -4087,7 +4084,7 @@
       'Die linke Seite der Regel kommt im Ziel so nicht vor.'],
     [/motive is not type correct/, 'rw cannot rewrite here; try simp only.', 'rw kann hier nicht umschreiben; versuche simp only.'],
     [/simp made no progress/, 'simp found nothing to rewrite.', 'simp hat nichts gefunden, was es umschreiben kann.'],
-    [/could not unify the conclusion of `@funext`/, 'funext needs a goal g = h between functions (first congr?).', 'funext braucht ein Ziel g = h zwischen Funktionen (vorher congr?).'],
+    [/could not unify the conclusion of `@funext`/, 'funext needs a goal g = h between functions.', 'funext braucht ein Ziel g = h zwischen Funktionen.'],
     [/must not contain free variables/, 'decide computes only statements without variables: split the variables first, with cases.', 'decide rechnet nur Aussagen ohne Variablen aus: Teile die Variablen erst auf, mit cases.'],
     [/Tactic `decide` proved that the proposition/, 'The statement is false, at least in one case.', 'Die Aussage ist falsch, mindestens in einem Fall.'],
     [/abortTactic/, 'A tactic after <;> failed on one of the goals: for example rfl on a goal that is not true by computing alone (is a cases missing?).', 'Eine Taktik nach <;> ist an einem der Ziele gescheitert: zum Beispiel rfl an einem Ziel, das nicht schon durch Ausrechnen stimmt (fehlt ein cases?).'],

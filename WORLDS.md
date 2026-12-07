@@ -95,7 +95,7 @@ Two moves are one (`map_map`, the boss until 2026-12-07).
 **Trials one after the other** (from Several Trials, 2026-12-07; all for any `P`, no `Ber`: the
 coins come in Bernoulli). `do_rand` is `bind` (`rfl`, Lean only); two ways to true (`bind_true`, a
 board where each experiment is connected with its result); `bind_dirac`; a move is a `do_rand`
-block (`bind_dirac_eq_map`); the same `P`, two results (`congr`); the same product twice (`ring`);
+block (`bind_dirac_eq_map`); the same `P`, two results (a gap); the same product twice (`ring`);
 the laws `dirac_bind`, `bind_bind`, `bind_map`. Boss: `map_bind`, a move after a draw.
 
 ## 4. [0, 1] (Unit-Interval, 7 levels; side world, leads to Bernoulli)
@@ -222,7 +222,7 @@ off the board; 2026-12-07): Bool 6, ℝ≥0∞ 4, Discrete 18, Bernoulli 4, Bino
 **Tactics: three meetings.** A tactic is introduced (its text says what it does), practised in its world,
 and used again in a later world. `python3 tests/tactics.py` counts, from the solutions, the levels
 and worlds of each tactic, and fails when one occurs in fewer than three levels or in one world only.
-Its table (2026-12-07; the first solution of each level counted; `congr` and `field_simp` are below the
+Its table (2026-12-07; the first solution of each level counted; `field_simp` is below the
 three meetings):
 
 | tactic | levels | levels, by world |
@@ -239,7 +239,6 @@ three meetings):
 | `simp_rw` | 13 | Discrete 5, Bernoulli 1, Binomial 5, Multi-Stage Experiments 1, Hypergeometric 1 |
 | `simp` | 19 | Discrete 3, Bernoulli 3, Binomial 2, Multi-Stage Experiments 8, Hypergeometric 3 |
 | `push_cast` | 3 | [0, 1] 1, Bernoulli 1, Hypergeometric 1 |
-| `congr` | 2 | Discrete 1, Bernoulli 1 |
 | `ring` | 11 | Discrete 2, Bernoulli 1, Binomial 3, Hypergeometric 5 |
 | `induction'` | 12 | Binomial 8, Hypergeometric 4 |
 | `field_simp` | 3 | Hypergeometric 3 |
