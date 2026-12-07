@@ -155,41 +155,6 @@ Leerstelle `_` nimmt jede Verteilung, auch `Q`, aber bei `true` und bei `false` 
 ::::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (h : P {true} = 0) : P {false} = ⟦1 ‖ 0, 1, true, P⟧") (uses := "mass_total, zero_add, Ber_total, add_zero, mul_zero, rw")
-:::hint (anchor := "none")
-:::
-
-:::en
-*Nothing at true.* A distribution has the total mass one. If nothing lies at `true`, everything lies at `false`.
-:::
-
-:::de
-*Nichts bei true.* Eine Verteilung hat die Gesamtmasse eins. Liegt bei `true` nichts, liegt alles bei `false`.
-:::
-
-:::proofen
-`P : Measure Bool` is any distribution on `Bool`, and `[IsProbabilityMeasure P]` says that its total mass is
-one: your theorem `mass_total P : P {true} + P {false} = 1`. `h : P {true} = 0` is a hypothesis: a rule of
-this level only, used like every rule.
-:::
-
-:::proofde
-`P : Measure Bool` ist irgendeine Verteilung auf `Bool`, und `[IsProbabilityMeasure P]` sagt, dass ihre
-Gesamtmasse eins ist: dein Satz `mass_total P : P {true} + P {false} = 1`. `h : P {true} = 0` ist eine
-Annahme: eine Regel nur dieses Levels, benutzt wie jede Regel.
-:::
-:::solution
-```
-rw [← mass_total P, h, zero_add]
-```
-:::
-:::solution
-```
-rw [← zero_add (P {false}), ← h, mass_total]
-```
-:::
-::::
-
 :::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, Ber_total, add_assoc, <;>, cases, exact, rw")
 :::en
 *At most one.*

@@ -70,7 +70,7 @@ swallows.
 `a ≤ b + a` (`le_self_add`, `exact`); `a ≤ 1 → a ≠ ∞` (`apply ne_top_of_le_ne_top`; proved: `ne_top_of_le_one`); Boss: a computation with the rules of the world; it can be done by tapping only (a rule with a
 condition goes into `rw` without its argument, the condition comes as a goal of its own).
 
-## 3. Discrete (formerly DiscreteMeasure, 30 levels; with the trials of Several Trials since 2026-12-07)
+## 3. Discrete (formerly DiscreteMeasure, 29 levels; with the trials of Several Trials since 2026-12-07)
 
 **Goal.** A distribution on `Bool`, any `P : DiscreteMeasure Bool` with `[Prob P]`, is two masses that
 add up to 1 (`prob_bool : Prob P ↔ P true + P false = 1`); one of them fixes it (`bool_ext`); a map moves each mass to its image (`map_true`). No
@@ -79,7 +79,7 @@ coin in this world: the only concrete distribution is the sure one, `pure b`.
 **Tactics.** `rw` in chains (practised here), `exact` and `apply` (from ENNReal), `ext`, `simp_rw`.
 
 **Path.** What a distribution is (`prob_iff : Prob P ↔ ∑ a, P a = 1`, given, the one statement about `Prob`; on `Bool` the player proves `prob_bool`), then the whole mass (`mass_total`, from `[h : Prob P]` by `rw [prob_bool] at h`), then a quiz on `exact mass_total _`: tips at `DiscreteMeasure` and `[Prob P]`
-(`:::hint (anchor := "word:…")`, at that word of the statement); nothing at `true`, all at `false` (`zero_add`). At most one, with a theorem with its
+(`:::hint (anchor := "word:…")`, at that word of the statement). (Nothing at `true`, all at `false`, was cut on 2026-12-07.) At most one, with a theorem with its
 argument (`rw [← mass_total P]`); finite. The rest of the mass (`mass_not`). One bar is enough (`bool_ext`). The sure distribution `pure b` (`pure_true`, `pure_false`), and it is a distribution (`prob_pure`). Where
 the mass goes: on a board of its own (`board := "maps"`, game.js `Fill`, drawn as a circuit), `P`
 wired into the four maps `Bool → Bool` (their pictures, as in bind), the player fills in the mass at
@@ -223,7 +223,7 @@ stay in every world once earned. So `revert` and `decide` are there only in Bool
 Experiments (not in the number worlds).
 
 **Questions.** Levels with a gap in the statement, only in Lean levels (on a board the answer can be read
-off the board; 2026-12-07): Bool 6, ℝ≥0∞ 4, Discrete 19, Bernoulli 4, Binomial 3, Hypergeometric 6,
+off the board; 2026-12-07): Bool 6, ℝ≥0∞ 4, Discrete 18, Bernoulli 4, Binomial 3, Hypergeometric 6,
 Sequences 1. Four quizzes: Bool 2, ℝ≥0∞ and Discrete 1 each.
 
 **Tactics: three meetings.** A tactic is introduced (its text says what it does), practised in its world,
@@ -235,7 +235,7 @@ three meetings):
 | tactic | levels | levels, by world |
 |---|---|---|
 | `rfl` | 22 | Bool 11, Discrete 3, Bernoulli 1, Binomial 2, Sequences 1, Multi-Stage Experiments 1, Hypergeometric 3 |
-| `rw` | 88 | Bool 3, ℝ≥0∞ 10, Discrete 22, [0, 1] 6, Bernoulli 6, Binomial 13, Sequences 7, Multi-Stage Experiments 9, Hypergeometric 12 |
+| `rw` | 87 | Bool 3, ℝ≥0∞ 10, Discrete 21, [0, 1] 6, Bernoulli 6, Binomial 13, Sequences 7, Multi-Stage Experiments 9, Hypergeometric 12 |
 | `cases` | 24 | Bool 10, Discrete 12, Bernoulli 1, Sequences 1 |
 | `exact` | 14 | ℝ≥0∞ 3, Discrete 6, [0, 1] 2, Bernoulli 2, Multi-Stage Experiments 1 |
 | `apply` | 18 | ℝ≥0∞ 1, Discrete 8, [0, 1] 1, Bernoulli 3, Multi-Stage Experiments 2, Hypergeometric 3 |
