@@ -650,31 +650,33 @@ cases f true <;> cases f false <;> cases g true <;> cases g false <;> cases b <;
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (uses := "map_map, map_const, map_not_true, map_id, rfl")
+::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (play := "y.T=p; y.F=0") (uses := "map_map, map_const, map_not_true, map_id, rfl")
 :::en
-*Two trials.* Two random experiments, one after the other, that do not depend on each other: first
-draw `x` from `P`, then `y` from `Q`; the result is `x && y`. In Lean this experiment is a `do_rand`
-block, `do_rand let x ← P; let y ← Q; dirac (x && y)`: each `let … ←` is a draw, and `dirac (…)` at
-the end gives the result for sure. Its distribution is a `bind`: `do_rand let x ← P; f x` is
-`P.bind f`, where `f` says how to go on after the first draw.
+*Two steps: `bind`.* For probability measures `P`, `f true` and `f false`, this describes a two-step
+experiment: first, draw a random variable from `P`. If it shows `true`, draw a second random
+variable from `f true`; if it shows `false`, draw it from `f false`. The result is a random
+variable, and its distribution is called `P.bind f`, or `do_rand let x ← P; f x`. On the board, `P`
+is `Ber p`, and the second trial waits for the first: at `T` the trial for `true`, at `F` the one for
+`false`.
 :::
 
 :::de
-*Zwei Versuche.* Zwei Zufallsexperimente nacheinander, die nicht voneinander abhängen: Zuerst
-ziehst du `x` aus `P`, dann `y` aus `Q`; das Ergebnis ist `x && y`. In Lean ist dieses Experiment ein
-`do_rand`-Block, `do_rand let x ← P; let y ← Q; dirac (x && y)`: Jedes `let … ←` ist ein Zug, und
-`dirac (…)` am Ende gibt sicher das Ergebnis. Seine Verteilung ist ein `bind`:
-`do_rand let x ← P; f x` ist `P.bind f`, wobei `f` sagt, wie es nach dem ersten Zug weitergeht.
+*Zwei Schritte: `bind`.* Für Wahrscheinlichkeitsmaße `P`, `f true` und `f false` beschreibt das ein
+zweistufiges Experiment: Zuerst ziehst du eine Zufallsvariable aus `P`. Zeigt sie `true`, ziehst du
+eine zweite Zufallsvariable aus `f true`; zeigt sie `false`, aus `f false`. Das Ergebnis ist eine
+Zufallsvariable, und ihre Verteilung heißt `P.bind f`, oder `do_rand let x ← P; f x`. Auf dem
+Spielfeld ist `P` gleich `Ber p`, und der zweite Versuch wartet auf den ersten: bei `T` der Versuch
+für `true`, bei `F` der für `false`.
 :::
 
 :::proofen
-Both sides are the same, only written differently: `do_rand` is easier to read when several draws
-follow each other.
+`do_rand let x ← P; f x` and `P.bind f` are the same, only written differently: `do_rand` is easier
+to read when several draws follow each other.
 :::
 
 :::proofde
-Beide Seiten sind dasselbe, nur anders geschrieben: `do_rand` ist leichter zu lesen, wenn mehrere
-Züge aufeinander folgen.
+`do_rand let x ← P; f x` und `P.bind f` sind dasselbe, nur anders geschrieben: `do_rand` ist leichter
+zu lesen, wenn mehrere Züge aufeinander folgen.
 :::
 :::solution
 ```

@@ -1573,6 +1573,28 @@
       localStorage.setItem('pg:moved:2026-12-07k', '1')
     }
   } catch {}
+  // (since 2026-12-07, after the one above: Multi-Stage 2, bind on the board, is Discrete 17 (in place
+  // of the same statement in Lean only), the user. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-07l')) {
+      const re = /^pg:(\/(?:[^/]+\/)*?)Multi-Stage-Experiments\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || +m[2] < 1) continue
+        if (+m[2] === 1) moved.push([`pg:${m[1]}Discrete/:16${m[3]}`, localStorage.getItem(k)])
+        else moved.push([`pg:${m[1]}Multi-Stage-Experiments/:${+m[2] - 1}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Multi-Stage-Experiments\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m || +m[1] < 2) continue
+        l.href = l.href.replace(/#level-\d+$/, `#level-${Math.max(1, +m[1] - 1)}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-07l', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',

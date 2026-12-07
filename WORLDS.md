@@ -92,7 +92,7 @@ true of each output by the choice P true, P false, 1, 0 (the one at false follow
 Two moves are one (`map_map`, the boss until 2026-12-07).
 
 **Trials one after the other** (from Several Trials, 2026-12-07; all for any `P`, no `Ber`: the
-coins come in Bernoulli). `do_rand` is `bind` (`rfl`, Lean only); two ways to true (`bind_true`, a
+coins come in Bernoulli, but the boards show `Ber p`). `do_rand` is `bind` (a board with a waiting trial, from Multi-Stage since 2026-12-07; `rfl` in Lean); two ways to true (`bind_true`, a
 board where each experiment is connected with its result); `bind_dirac`; a move is a `do_rand`
 block (`bind_dirac_eq_map`); the same `P`, two results (a gap); the same product twice (`ring`);
 the laws `dirac_bind`, `bind_bind`, `bind_map`. Boss: `map_bind`, a move after a draw.
@@ -134,14 +134,14 @@ also: `Ber_not` on the board, surely `false`, flipped twice, at least one `true`
 quiz, one `Ber p` too many, surely zero, and the boss exactly one `true` without counting; cut by
 the user, nothing built on them.)
 
-## 6. Multi-Stage Experiments (11 levels; a side world since 2026-12-05, after Bernoulli since 2026-12-07)
+## 6. Multi-Stage Experiments (10 levels; a side world since 2026-12-05, after Bernoulli since 2026-12-07)
 
 **Goal.** A second stage that depends on the first: which trial comes second depends on what the
 first showed. Total probability; chains that keep a distribution or forget their start. *Binomial*
 does not need it.
 
-**Path.** The `bind` gate on `Bool` (xor: `x` chooses one of four maps for `y`); two steps on a
-board with a waiting trial (what `bind` is); only after true; one more try; a `Ber` that remembers;
+**Path.** The `bind` gate on `Bool` (xor: `x` chooses one of four maps for `y`); only after true (the board with a waiting trial is
+Discrete 17 since 2026-12-07); one more try; a `Ber` that remembers;
 flip and flip back; one step forward; a distribution that stays; a balance that stays (`Ber_stays`,
 which Hypergeometric needs); a chain that forgets. Boss: three tries.
 

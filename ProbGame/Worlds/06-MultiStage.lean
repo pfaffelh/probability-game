@@ -58,41 +58,6 @@ cases x <;> cases y <;> rfl
 :::
 ::::
 
-::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (play := "y.T=p; y.F=0") (uses := "rfl")
-:::en
-*Two steps: `bind`.* For probability measures `P`, `f true` and `f false`, this describes a two-step
-experiment: first, draw a random variable from `P`. If it shows `true`, draw a second random
-variable from `f true`; if it shows `false`, draw it from `f false`. The result is a random
-variable, and its distribution is called `P.bind f`, or `do_rand let x ← P; f x`. On the board, `P`
-is `Ber p`, and the second trial waits for the first: at `T` the trial for `true`, at `F` the one for
-`false`.
-:::
-
-:::de
-*Zwei Schritte: `bind`.* Für Wahrscheinlichkeitsmaße `P`, `f true` und `f false` beschreibt das ein
-zweistufiges Experiment: Zuerst ziehst du eine Zufallsvariable aus `P`. Zeigt sie `true`, ziehst du
-eine zweite Zufallsvariable aus `f true`; zeigt sie `false`, aus `f false`. Das Ergebnis ist eine
-Zufallsvariable, und ihre Verteilung heißt `P.bind f`, oder `do_rand let x ← P; f x`. Auf dem
-Spielfeld ist `P` gleich `Ber p`, und der zweite Versuch wartet auf den ersten: bei `T` der Versuch
-für `true`, bei `F` der für `false`.
-:::
-
-:::proofen
-`do_rand let x ← P; f x` and `P.bind f` are the same, only written differently: `do_rand` is easier
-to read when several draws follow each other.
-:::
-
-:::proofde
-`do_rand let x ← P; f x` und `P.bind f` sind dasselbe, nur anders geschrieben: `do_rand` ist leichter
-zu lesen, wenn mehrere Züge aufeinander folgen.
-:::
-:::solution
-```
-rfl
-```
-:::
-::::
-
 :::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber p else dirac false)) {true} = (↑p * ↑p : ℝ≥0∞)") (play := "y.T=p; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, dirac_true, mul_zero, add_zero, Ber_bind_apply, dirac_false, zero_mul, zero_add, Ber_unused, Ber_and, Ber_one, Ber_total, rw, simp")
 :::en
 *Only after true.* `bind` for Bernoulli trials: the result of the trial `x` decides which trial is taken
