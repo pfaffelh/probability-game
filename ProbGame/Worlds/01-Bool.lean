@@ -211,7 +211,7 @@ rfl
 :::
 :::::
 
-:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "11") (goal := "true") (shape := "x || !x") (proof := "(x : Bool) : (x || !x) = true") (lemma := "Bool.or_not_self") (play := "a=not; b=or; x>a.0; x>b.0; a>b.1; b>out") (uses := "Bool.not_false, Bool.not_true, cases, rfl, rw")
+:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "11") (goal := "true") (shape := "x || !x") (proof := "(x : Bool) : (x || !x) = true") (lemma := "Bool.or_not_self") (play := "a=not; b=or; x>a.0; x>b.0; a>b.1; b>out") (uses := "Bool.not_false, Bool.not_true, Bool.not_not, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 
@@ -267,7 +267,7 @@ rfl
 :::
 :::::
 
-:::::leanonly (proof := "(a b : Bool) : (bif true then a else b) = ⟦a ‖ a, b, true, false⟧ ∧ (bif false then a else b) = ⟦b ‖ a, b, true, false⟧") (lemma := "Bool.cond_true, Bool.cond_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "cases, constructor, rfl")
+:::::leanonly (proof := "(a b : Bool) : (bif true then a else b) = ⟦a ‖ a, b, true, false⟧ ∧ (bif false then a else b) = ⟦b ‖ a, b, true, false⟧") (lemma := "Bool.cond_true, Bool.cond_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.or_not_self, Bool.not_not, Bool.not_true, Bool.not_false, cases, constructor, rfl")
 ::::hint (anchor := "word:bif")
 :::en
 `bif` is Lean's *Boolean if*: `bif c then a else b` is if-then-else with a condition `c : Bool`.
@@ -304,7 +304,7 @@ rfl
 :::
 :::::
 
-:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "01") (goal := "x") (start := "a=and; a>out") (shape := "x && x") (proof := "(x : Bool) : (x && x) = x") (lemma := "Bool.and_self") (play := "x>a.0; x>a.1") (new := "<;>") (uses := "<;>, cases, rfl")
+:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "01") (goal := "x") (start := "a=and; a>out") (shape := "x && x") (proof := "(x : Bool) : (x && x) = x") (lemma := "Bool.and_self") (play := "x>a.0; x>a.1") (new := "<;>") (uses := "Bool.cond_true, Bool.cond_false, Bool.or_not_self, Bool.not_not, <;>, cases, rfl")
 ::::hint (anchor := "item:<;>")
 :::en
 `t₁ <;> t₂` runs `t₂` on every goal that `t₁` leaves.
@@ -337,7 +337,7 @@ rfl
 :::
 :::::
 
-:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "00") (goal := "false") (start := "b=and; b>out") (shape := "x && !x") (proof := "(x : Bool) : (x && !x) = false") (lemma := "Bool.and_not_self") (play := "a=not; x>a.0; x>b.0; a>b.1") (uses := "Bool.not_false, Bool.not_true, <;>, cases, rfl, rw")
+:::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "00") (goal := "false") (start := "b=and; b>out") (shape := "x && !x") (proof := "(x : Bool) : (x && !x) = false") (lemma := "Bool.and_not_self") (play := "a=not; x>a.0; x>b.0; a>b.1") (uses := "Bool.not_false, Bool.not_true, Bool.or_not_self, Bool.not_not, Bool.and_self, Bool.cond_true, <;>, cases, rfl, rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -391,7 +391,7 @@ rfl
 :::
 :::::
 
-:::::leanonly (proof := "(x : Bool) : (true && x) = ⟦x ‖ x, true, false⟧ ∧ (false && x) = ⟦false ‖ false, true, x⟧ ∧ (true || x) = ⟦true ‖ true, false, x⟧ ∧ (false || x) = ⟦x ‖ x, true, false⟧") (lemma := "Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or") (context := "Lean/WorldBool.lean") (group := "bool") (new := "decide") (uses := "<;>, cases, constructor, decide, rfl")
+:::::leanonly (proof := "(x : Bool) : (true && x) = ⟦x ‖ x, true, false⟧ ∧ (false && x) = ⟦false ‖ false, true, x⟧ ∧ (true || x) = ⟦true ‖ true, false, x⟧ ∧ (false || x) = ⟦x ‖ x, true, false⟧") (lemma := "Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or") (context := "Lean/WorldBool.lean") (group := "bool") (new := "decide") (uses := "Bool.and_not_self, Bool.and_self, Bool.cond_true, Bool.or_not_self, <;>, cases, constructor, decide, rfl")
 ::::hint (anchor := "word:&&")
 :::en
 `&&` is Boolean *and*.
@@ -439,7 +439,7 @@ cases x <;> decide
 :::
 :::::
 
-::::leanonly (proof := "(c a : Bool) : (bif c then a else a) = ⟦a ‖ a, c, true, false⟧") (lemma := "Bool.cond_self") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.cond_false, Bool.cond_true, cases, rw")
+::::leanonly (proof := "(c a : Bool) : (bif c then a else a) = ⟦a ‖ a, c, true, false⟧") (lemma := "Bool.cond_self") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.cond_false, Bool.cond_true, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or, cases, rw")
 :::hint (anchor := "none")
 :::
 
@@ -452,7 +452,7 @@ rw [Bool.cond_true]
 :::
 ::::
 
-::::leanonly (proof := "(c a b : Bool) : (bif !c then a else b) = ⟦bif c then b else a ‖ bif c then b else a, bif c then a else b, bif !c then b else a, a⟧") (lemma := "Bool.cond_not") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.not_false, Bool.not_true, Bool.cond_false, Bool.cond_true, <;>, cases, rfl, rw")
+::::leanonly (proof := "(c a b : Bool) : (bif !c then a else b) = ⟦bif c then b else a ‖ bif c then b else a, bif c then a else b, bif !c then b else a, a⟧") (lemma := "Bool.cond_not") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.not_false, Bool.cond_true, Bool.cond_false, Bool.not_true, Bool.cond_self, Bool.true_and, Bool.false_and, Bool.true_or, <;>, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 
@@ -477,7 +477,7 @@ cases c <;> rfl
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) : (b == b) = ⟦true ‖ true, false, b⟧ ∧ (b == true) = ⟦b ‖ b, !b, true⟧ ∧ (true == b) = ⟦b ‖ b, !b, true⟧ ∧ (false == b) = ⟦!b ‖ !b, b, false⟧ ∧ (b == false) = ⟦!b ‖ !b, b, false⟧") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq, beq_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, constructor, decide, rfl")
+:::::leanonly (proof := "(b : Bool) : (b == b) = ⟦true ‖ true, false, b⟧ ∧ (b == true) = ⟦b ‖ b, !b, true⟧ ∧ (true == b) = ⟦b ‖ b, !b, true⟧ ∧ (false == b) = ⟦!b ‖ !b, b, false⟧ ∧ (b == false) = ⟦!b ‖ !b, b, false⟧") (lemma := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq, beq_false") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Bool.cond_not, Bool.cond_self, Bool.true_and, Bool.false_and, <;>, cases, constructor, decide, rfl")
 :::hint (anchor := "none")
 :::
 
@@ -509,7 +509,7 @@ cases b <;> decide
 :::
 :::::
 
-::::leanonly (proof := "(x y : ℕ) : ∑ a, (bif a then x else y) = x + y") (new := "Fintype.sum_bool") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Fintype.sum_bool, Bool.cond_true, Bool.cond_false, rw, -rfl")
+::::leanonly (proof := "(x y : ℕ) : ∑ a, (bif a then x else y) = x + y") (new := "Fintype.sum_bool") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Bool.cond_not, Bool.cond_self, beq_self_eq_true, beq_true, rw, -rfl")
 :::en
 *A sum over Bool.*
 :::
@@ -530,7 +530,7 @@ rw [Fintype.sum_bool, Bool.cond_false, Bool.cond_true]
 :::
 ::::
 
-:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : f (f (f b)) = ⟦f b ‖ b, f b, f (f b)⟧") (lemma := "Bool.apply_apply_apply") (new := "revert") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "<;>, cases, decide, revert")
+:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : f (f (f b)) = ⟦f b ‖ b, f b, f (f b)⟧") (lemma := "Bool.apply_apply_apply") (new := "revert") (context := "Lean/WorldBool.lean") (group := "bool") (uses := "beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq, <;>, cases, decide, revert")
 ::::hint (anchor := "word:f : Bool → Bool")
 :::en
 `f : Bool → Bool` is a function from `Bool` to `Bool`. `f b` applies it to `b`, without brackets;
@@ -586,7 +586,7 @@ cases b <;> decide
 ::::quiz (tactic := "cases x <;> rfl") (statements := "(x : Bool) : (x && x) = x ;; (x : Bool) : x = true ;; (x : Bool) : (x || !x) = true ;; (x y : Bool) : (x && y) = (y && x) ;; (x : Bool) : (!x) = x ;; (x : Bool) : (true && x) = x") (answer := "1, 3, 6")
 ::::
 
-::::circuit (inputs := "x y") (gates := "not, or") (table := "1110") (goal := "!(x && y)") (shape := "!x || !y") (proof := "(x y : Bool) : (!(x && y)) = (!x || !y)") (lemma := "Bool.not_and") (play := "a=not; b=not; c=or; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_true, Bool.false_or, <;>, cases, rfl, rw")
+::::circuit (inputs := "x y") (gates := "not, or") (table := "1110") (goal := "!(x && y)") (shape := "!x || !y") (proof := "(x y : Bool) : (!(x && y)) = (!x || !y)") (lemma := "Bool.not_and") (play := "a=not; b=not; c=or; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_true, Bool.false_or, Bool.apply_apply_apply, beq_self_eq_true, beq_true, Bool.true_beq, <;>, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 
@@ -623,7 +623,7 @@ rfl
 :::
 ::::
 
-:::::circuit (inputs := "x y") (gates := "and, or, not") (table := "0110") (goal := "x ^^ y") (proof := "(x y : Bool) : ((x || y) && !(x && y)) = (x ^^ y)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "Bool.false_or, Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_and, Bool.not_true, <;>, cases, rfl, rw")
+:::::circuit (inputs := "x y") (gates := "and, or, not") (table := "0110") (goal := "x ^^ y") (proof := "(x y : Bool) : ((x || y) && !(x && y)) = (x ^^ y)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "Bool.false_or, Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_and, Bool.not_true, Bool.apply_apply_apply, Bool.and_not_self, Bool.and_self, Bool.or_not_self, <;>, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 

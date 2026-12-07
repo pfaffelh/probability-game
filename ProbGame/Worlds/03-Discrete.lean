@@ -97,7 +97,7 @@ rw [Fintype.sum_bool]
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [h : IsProbabilityMeasure P] : P {true} + P {false} = 1") (lemma := "mass_total") (uses := "prob_bool, exact, rw")
+:::::leanonly (proof := "(P : Measure Bool) [h : IsProbabilityMeasure P] : P {true} + P {false} = 1") (lemma := "mass_total") (uses := "prob_bool, prob_iff, Fintype.sum_bool, exact, rw")
 :::en
 *The whole mass.*
 :::
@@ -155,7 +155,7 @@ Leerstelle `_` nimmt jede Verteilung, auch `Q`, aber bei `true` und bei `false` 
 ::::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, Ber_total, add_assoc, <;>, cases, exact, rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, add_assoc, prob_bool, add_zero, zero_add, prob_iff, <;>, cases, exact, rw")
 :::en
 *At most one.*
 :::
@@ -191,7 +191,7 @@ exact le_self_add
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≠ ⟦∞ ‖ 0, 1, ∞, b⟧") (lemma := "mass_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, mass_le_one, apply, exact")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} ≠ ⟦∞ ‖ 0, 1, ∞, b⟧") (lemma := "mass_ne_top") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, mass_le_one, mass_total, ne_top_of_le_one, top_add, add_top, apply, exact")
 :::en
 *Finite.*
 :::
@@ -218,7 +218,7 @@ apply mass_le_one
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} = ⟦1 - P {!b} ‖ 1 - P {!b}, P {!b} - 1, 1 - P {b}, !b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, Ber_total, add_assoc, cases, exact, rw")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} = ⟦1 - P {!b} ‖ 1 - P {!b}, P {!b} - 1, 1 - P {b}, !b⟧") (lemma := "mass_not") (uses := "Bool.not_false, mass_total, ENNReal.add_sub_cancel_left, mass_ne_top, Bool.not_true, add_comm, ENNReal.add_sub_cancel_right, add_assoc, mass_le_one, ne_top_of_le_one, top_add, add_top, cases, exact, rw")
 :::en
 *The rest of the mass.*
 :::
@@ -260,7 +260,7 @@ exact mass_ne_top
 :::
 ::::
 
-::::leanonly (proof := "(P Q : Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {⟦true ‖ true, false, 1, h⟧}) : P = Q") (lemma := "bool_ext") (new := "ext") (uses := "mass_not, Bool.not_false, Bool.not_true, cases, exact, ext, rw")
+::::leanonly (proof := "(P Q : Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {⟦true ‖ true, false, 1, h⟧}) : P = Q") (lemma := "bool_ext") (new := "ext") (uses := "mass_not, Bool.not_false, Bool.not_true, mass_total, mass_ne_top, Bool.not_and, Bool.and_not_self, cases, exact, ext, rw")
 :::en
 *One bar is enough.*
 :::
@@ -287,7 +287,7 @@ rw [h]
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) : dirac b {true} = (bif b then ⟦1 ‖ 0, 1, ∞, true⟧ else ⟦0 ‖ 0, 1, ∞, true⟧) ∧ dirac b {false} = (bif b then ⟦0 ‖ 0, 1, ∞, true⟧ else ⟦1 ‖ 0, 1, ∞, true⟧)") (new := "dirac_apply") (lemma := "dirac_true, dirac_false") (uses := "dirac_apply, beq_true, beq_false, <;>, cases, constructor, rfl, rw")
+:::::leanonly (proof := "(b : Bool) : dirac b {true} = (bif b then ⟦1 ‖ 0, 1, ∞, true⟧ else ⟦0 ‖ 0, 1, ∞, true⟧) ∧ dirac b {false} = (bif b then ⟦0 ‖ 0, 1, ∞, true⟧ else ⟦1 ‖ 0, 1, ∞, true⟧)") (new := "dirac_apply") (lemma := "dirac_true, dirac_false") (uses := "dirac_apply, beq_true, beq_false, bool_ext, mass_not, beq_self_eq_true, Bool.true_beq, <;>, cases, constructor, rfl, rw")
 ::::hint (anchor := "statement")
 :::en
 `dirac b` describes an experiment with a sure outcome: it always shows `b`. Its distribution,
@@ -342,7 +342,7 @@ cases b <;> constructor <;> rfl
 :::
 :::::
 
-::::leanonly (proof := "(b : Bool) : dirac b {b} = 1") (lemma := "dirac_self") (uses := "dirac_apply, beq_self_eq_true, Bool.cond_true, Bool.cond_false, dirac_true, dirac_false, <;>, cases, rfl, rw")
+::::leanonly (proof := "(b : Bool) : dirac b {b} = 1") (lemma := "dirac_self") (uses := "dirac_apply, beq_self_eq_true, Bool.cond_true, dirac_false, dirac_true, Bool.cond_false, beq_true, Bool.true_beq, beq_false, bool_ext, cases, rfl, rw")
 :::en
 *At its point.* A point mass has mass one at its point.
 :::
@@ -382,7 +382,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(b : Bool) : IsProbabilityMeasure (dirac b)") (lemma := "prob_dirac") (uses := "prob_bool, dirac_true, dirac_false, Bool.cond_false, zero_add, Bool.cond_true, add_zero, mul_zero, cases, rw")
+::::leanonly (proof := "(b : Bool) : IsProbabilityMeasure (dirac b)") (lemma := "prob_dirac") (uses := "prob_bool, dirac_true, dirac_false, Bool.cond_false, zero_add, Bool.cond_true, add_zero, dirac_apply, dirac_self, prob_iff, add_comm, cases, rw")
 :::en
 *Surely a distribution.*
 :::
@@ -409,7 +409,7 @@ rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, add_zero]
 ::::
 
 
-:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then ⟦P {true} ‖ P {true}, P {false}, P {b}, f true⟧ else 0) + (bif f false == b then ⟦P {false} ‖ P {true}, P {false}, P {b}, f false⟧ else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, rw")
+:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then ⟦P {true} ‖ P {true}, P {false}, P {b}, f true⟧ else 0) + (bif f false == b then ⟦P {false} ‖ P {true}, P {false}, P {b}, f false⟧ else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, prob_dirac, dirac_self, dirac_apply, dirac_true, rw")
 :::en
 *Where the mass goes.* For a probability measure `P` and a map `f`, `P.map f` describes: draw a random variable `x` from
 `P` and apply `f`. The result `f x` is a random variable, and its distribution is called `P.map f`
@@ -436,7 +436,7 @@ rw [Fintype.sum_bool]
 :::
 :::::
 
-::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) : (P.map f) {true} = (bif f true then P {true} else 0) + (bif f false then P {false} else 0)") (lemma := "map_true") (uses := "map_bool, beq_true, map_apply, sum_with, Fintype.sum_bool, <;>, cases, rfl, rw")
+::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) : (P.map f) {true} = (bif f true then P {true} else 0) + (bif f false then P {false} else 0)") (lemma := "map_true") (uses := "map_bool, beq_true, map_apply, sum_with, Fintype.sum_bool, beq_false, prob_dirac, beq_self_eq_true, Bool.true_beq, Bool.false_beq, <;>, cases, rfl, rw")
 :::en
 *The mass at true after a move.*
 :::
@@ -463,7 +463,7 @@ cases f true <;> cases f false <;> rfl
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, mul_zero, add_assoc, apply, cases, ext, rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : P.map (fun x => x) = ⟦P ‖ P, P.map not, P {true}, not⟧") (lemma := "map_id") (uses := "bool_ext, map_true, Bool.cond_true, Bool.cond_false, add_zero, map_bool, Bool.true_beq, Bool.false_beq, Bool.not_false, zero_add, Bool.not_true, add_comm, add_assoc, map_apply, beq_self_eq_true, beq_true, beq_false, apply, cases, ext, rw")
 :::en
 *Doing nothing.*
 :::
@@ -520,7 +520,7 @@ rw [Bool.not_true, Bool.cond_true, Bool.cond_false, add_comm, zero_add]
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) : P.map (fun x => !(!x)) = ⟦P ‖ P, P.map not, P {true}, not⟧") (new := "simp_rw") (uses := "Bool.not_not, map_id, rw, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) : P.map (fun x => !(!x)) = ⟦P ‖ P, P.map not, P {true}, not⟧") (new := "simp_rw") (uses := "Bool.not_not, map_id, map_true, map_apply, map_bool, Bool.not_true, rw, simp_rw")
 :::en
 *Turned over twice, in one move.*
 :::
@@ -542,7 +542,7 @@ rw [map_id]
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) (b : Bool) : ((bif (b == b) then P {!(!true)} + P {false} * 0 else 1) + (bif !true then P {true} else P {false}) * 1) + dirac true {false} = P {true} + P {false}") (new := "simp") (uses := "beq_self_eq_true, Bool.cond_true, Bool.cond_false, Bool.not_not, Bool.not_true, mul_zero, add_zero, mul_one, dirac_false, rw, simp")
+:::::leanonly (proof := "(P : Measure Bool) (b : Bool) : ((bif (b == b) then P {!(!true)} + P {false} * 0 else 1) + (bif !true then P {true} else P {false}) * 1) + dirac true {false} = P {true} + P {false}") (new := "simp") (uses := "beq_self_eq_true, Bool.cond_true, Bool.not_not, mul_zero, add_zero, Bool.not_true, Bool.cond_false, mul_one, dirac_false, zero_mul, zero_add, Bool.not_false, one_mul, dirac_true, map_id, map_true, dirac_self, dirac_apply, rw, simp")
 ::::hint (anchor := "item:simp")
 :::en
 `simp`: the simplifier, with all rules marked simp. `simp [h]` takes your rule `h` as well.
@@ -574,7 +574,7 @@ rw [dirac_false, Bool.cond_true, add_zero]
 :::
 :::::
 
-:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [h : IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.true_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, add_zero, add_comm, mass_total, <;>, cases, exact, rw, simp, simp_rw")
+:::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) [h : IsProbabilityMeasure P] : IsProbabilityMeasure (P.map f)") (lemma := "prob_map") (uses := "prob_bool, map_true, map_bool, Bool.false_beq, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, mass_total, Bool.true_beq, add_zero, add_comm, Bool.not_true, add_assoc, map_id, beq_self_eq_true, Bool.not_not, map_apply, <;>, cases, exact, rw, simp, simp_rw")
 :::en
 *A move keeps the whole mass.* A move `P.map f` only carries the masses of `P` along. Is it a
 distribution again?
@@ -624,7 +624,7 @@ cases f true <;> cases f false <;> simp [add_comm (P {false}), h]
 :::::
 
 
-::::leanonly (proof := "(P : Measure Bool) : (P.map not) {true} = ⟦P {false} ‖ P {true}, P {false}, false, P⟧") (lemma := "map_not_true") (uses := "map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, map_bool, beq_true, add_zero, mul_zero, rw")
+::::leanonly (proof := "(P : Measure Bool) : (P.map not) {true} = ⟦P {false} ‖ P {true}, P {false}, false, P⟧") (lemma := "map_not_true") (uses := "map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, map_bool, beq_true, add_zero, beq_false, map_id, map_apply, add_comm, add_assoc, rw")
 :::en
 *Where does the mass go?* `not` swaps the two points. The mass at `true` after the move: where
 did it come from?
@@ -661,7 +661,7 @@ rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false
 :::
 ::::
 
-:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : (dirac b).map f = ⟦dirac (f b) ‖ dirac b, dirac (f b), dirac (f (f b)), f b⟧") (lemma := "map_dirac") (uses := "bool_ext, map_true, dirac_true, dirac_false, Bool.cond_false, Bool.cond_self, zero_add, Bool.cond_true, add_comm, add_zero, mul_zero, add_assoc, apply, cases, rw")
+:::::leanonly (proof := "(f : Bool → Bool) (b : Bool) : (dirac b).map f = ⟦dirac (f b) ‖ dirac b, dirac (f b), dirac (f (f b)), f b⟧") (lemma := "map_dirac") (uses := "bool_ext, map_true, dirac_true, dirac_false, Bool.cond_false, Bool.cond_self, zero_add, Bool.cond_true, add_comm, add_zero, map_not_true, add_assoc, map_id, map_apply, map_bool, prob_map, apply, cases, rw")
 :::en
 *A sure thing, moved.*
 :::
@@ -699,7 +699,7 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_zero]
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = ⟦dirac b ‖ dirac b, P, dirac true, b⟧") (lemma := "map_const") (uses := "bool_ext, map_true, dirac_true, Bool.cond_false, Bool.cond_true, zero_add, mass_total, <;>, apply, cases, rw, simp")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = ⟦dirac b ‖ dirac b, P, dirac true, b⟧") (lemma := "map_const") (uses := "bool_ext, map_true, dirac_true, Bool.cond_false, zero_add, Bool.cond_true, mass_total, map_not_true, dirac_false, add_zero, map_id, map_apply, map_bool, add_comm, <;>, apply, cases, rw, simp")
 :::en
 *Always the same.*
 :::
@@ -725,7 +725,7 @@ cases b <;> simp [mass_total]
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, add_comm, <;>, apply, cases, ext, rw, simp")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Bool) : (P.map f).map g = P.map ⟦fun x => g (f x) ‖ fun x => g (f x), fun x => f (g x), g, P⟧") (lemma := "map_map") (uses := "bool_ext, map_true, map_bool, add_comm, map_not_true, add_assoc, map_id, map_apply, add_zero, zero_add, <;>, apply, cases, ext, rw, simp")
 :::en
 *Two moves are one.*
 :::
@@ -749,7 +749,7 @@ cases f true <;> cases f false <;> cases g true <;> cases g false <;> cases b <;
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (uses := "rfl")
+::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (uses := "map_map, map_const, map_not_true, map_id, rfl")
 :::en
 *Two trials.* Two random experiments, one after the other, that do not depend on each other: first
 draw `x` from `P`, then `y` from `Q`; the result is `x && y`. In Lean this experiment is a `do_rand`
@@ -782,7 +782,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, exact, rw, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, map_map, map_const, map_not_true, map_id, exact, rw, simp_rw")
 :::en
 *Two ways to true.* A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
 shows `true`,
@@ -824,7 +824,7 @@ exact Fintype.sum_bool _
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, one_mul, zero_add, apply, rw, simp")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, dirac_false, one_mul, zero_mul, zero_add, bind_apply, map_map, dirac_self, dirac_apply, apply, rw, simp")
 :::hint (anchor := "none")
 :::
 
@@ -859,7 +859,7 @@ simp [bind_true]
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, map_bool, bind_apply, Fintype.sum_bool, dirac_apply, one_mul, <;>, apply, cases, ext, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, map_bool, bind_apply, Fintype.sum_bool, dirac_apply, map_not_true, dirac_false, zero_mul, one_mul, map_map, dirac_self, bind_dirac, map_const, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -923,7 +923,7 @@ cases f true <;> cases f false <;> simp
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac (x && x)) = (do_rand let x ← P; dirac ⟦x || x ‖ x || x, !x, x && !x⟧)") (new := "congr") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, bool_ext, bind_true, bind_apply, Fintype.sum_bool, <;>, apply, cases, congr, ext, rfl, rw, simp")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac (x && x)) = (do_rand let x ← P; dirac ⟦x || x ‖ x || x, !x, x && !x⟧)") (new := "congr") (uses := "Bool.false_and, Bool.false_or, Bool.true_and, Bool.true_or, bool_ext, bind_true, bind_apply, Fintype.sum_bool, bind_dirac, bind_dirac_eq_map, Bool.and_self, map_map, <;>, apply, cases, congr, ext, rfl, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 Which result is the same as `x && x`, for every `x`?
@@ -979,7 +979,7 @@ rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool, Bool.true_and, B
 :::
 :::::
 
-::::leanonly (proof := "(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b") (new := "ring") (uses := "ring")
+::::leanonly (proof := "(a b : ℝ≥0∞) : a * b + b * a = 2 * a * b") (new := "ring") (uses := "bind_dirac_eq_map, bind_dirac, bind_apply, bind_true, ring")
 :::en
 *The same product twice.*
 :::
@@ -995,7 +995,7 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_one, mul_zero, <;>, apply, cases, ext, rw, simp")
+::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_zero, mul_one, bind_dirac_eq_map, bind_dirac, dirac_self, dirac_apply, <;>, apply, cases, ext, rw, simp")
 :::hint (anchor := "none")
 :::
 
@@ -1067,7 +1067,7 @@ cases b <;> simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (lemma := "bind_bind") (uses := "bind_apply, Fintype.sum_bool, ext, ring, simp, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (lemma := "bind_bind") (uses := "bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, bind_true, dirac_bind, ext, ring, simp, simp_rw")
 :::hint (anchor := "none")
 :::
 
@@ -1108,7 +1108,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map") (uses := "bind_dirac_eq_map, bind_bind, dirac_bind, bind_apply, Fintype.sum_bool, map_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (lemma := "bind_map") (uses := "bind_dirac_eq_map, bind_bind, dirac_bind, bind_apply, Fintype.sum_bool, map_bool, bind_dirac, bind_true, map_map, map_const, map_dirac, <;>, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -1157,7 +1157,7 @@ simp
 :::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (lemma := "map_bind") (uses := "bind_dirac_eq_map, bind_bind, map_bool, bind_apply, Fintype.sum_bool, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (lemma := "map_bind") (uses := "bind_dirac_eq_map, bind_bind, map_bool, bind_apply, Fintype.sum_bool, bind_dirac, bind_true, map_map, map_const, <;>, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 

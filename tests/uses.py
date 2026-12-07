@@ -1,55 +1,138 @@
 """Writes `(uses := "…")` into every level that has a `:::solution`: the theorems (rules and lemmas of
-the inventory in game.js) that its solution uses, and its tactics. The game then shows only these
-theorems in the level, and in a world only the tactics that its levels use (all levels of the world
-together, quizzes too) and the ones always kept (rfl, exact, rw, cases, ring, once earned). A level whose `uses` was set by hand keeps it: mark it with
-`(uses := "!…")`.
-    python3 tests/uses.py            (all worlds of ProbGame/Worlds)"""
-import re, glob, pathlib
+the inventory in game.js) that the level shows, and the tactics of its solutions. The game shows only
+these theorems in the level (and allows only them), and in a world only the tactics that its levels use
+(all levels of the world together, quizzes too) and the ones always kept (rfl, exact, rw, cases, ring,
+once earned). See INVENTORY.md.
+
+The theorems shown (since 2026-12-07, the user: the inventory should also hold statements that sound
+right, so that the player picks what is needed):
+1. those that a solution of the level uses (all its `:::solution` blocks);
+2. their natural partners (PAIRS: `Ber_true` with `Ber_false`, …), when earned;
+3. up to EXTRA more from the inventory, when earned, in this order:
+   a. shown in the level before (in this world) and of a family the solutions use (no big jumps);
+   b. proved in the two levels before (in this world): what was just proved sounds right;
+   c. of a family the solutions use (FAMILIES: `dirac_…`, `map_…`, the rules of `+`, …), the latest first;
+   d. shown in the level before (in this world);
+4. by hand: `+name` in `uses` (kept, like `-name`, which takes a theorem or tactic away).
+A level whose `uses` was set by hand keeps it: mark it with `(uses := "!…")`.
+    python3 tests/uses.py            (all worlds, in the order of ProbGame.lean)"""
+import re, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 js = (root / 'ProbGame/game.js').read_text()
 tactics = set(re.findall(r"\{ name: '([^']+)', kind: 'tactic'", js)) | set(re.findall(r'\{ name: "([^"]+)", kind: \'tactic\'', js))
 theorems = set(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)'", js)) | set(re.findall(r'\{ name: "([^"]+)", kind: \'(?:rule|lemma)\'', js))
-# The natural partners of a theorem: shown with it (when earned), so that the inventory may also lead
-# astray a little, without being convoluted.
-PAIRS = [('coin_true', 'coin_false'), ('Bool.cond_true', 'Bool.cond_false'), ('Bool.not_true', 'Bool.not_false'),
-         ('bind_true', 'bind_false'), ('zero_add', 'add_zero'), ('mul_one', 'one_mul'), ('mul_zero', 'zero_add'),
-         ('pow_zero', 'pow_succ'), ('shift_succ', 'shift_zero'), ('pure_bind', 'bind_pure'),
-         ('map_bind', 'bind_map_left'), ('binom_zero', 'binom_succ'), ('geom_zero', 'geom_succ'),
-         ('hyper_zero', 'hyper_succ'), ('hyper_black', 'hyper_white'), ('coin_zero', 'coin_one'),
-         ('frac_zero', 'frac_white'), ('seq_zero', 'seq_succ'), ('Bool.and_not_self', 'Bool.or_not_self'),
-         ('coin_unused', 'prob_unused'), ('binom_succ_zero', 'binom_succ_succ'), ('binom_all_false', 'binom_diag'),
-         ('add_comm', 'add_assoc'), ('mass_total', 'coin_total'), ('coin_total', 'coin_true'), ('coin_total', 'coin_false'), ('pure_self', 'pure_zero_succ'),
-         ('Nat.choose_self', 'Nat.choose_zero_right'), ('Nat.cast_add', 'Nat.cast_one'), ('add_assoc', 'add_right_comm')]
+EXTRA = 4
+# The natural partners of a theorem: shown with it (when earned)
+PAIRS = [('Ber_true', 'Ber_false'), ('Ber_apply_true', 'Ber_apply_false'), ('dirac_true', 'dirac_false'),
+         ('Bool.cond_true', 'Bool.cond_false'), ('Bool.not_true', 'Bool.not_false'), ('beq_true', 'beq_false'),
+         ('Bool.true_beq', 'Bool.false_beq'), ('Bool.true_and', 'Bool.false_and'), ('Bool.true_or', 'Bool.false_or'),
+         ('Bool.toNat_true', 'Bool.toNat_false'), ('Bool.and_not_self', 'Bool.or_not_self'),
+         ('bind_dirac', 'dirac_bind'), ('map_true', 'map_not_true'), ('map_bind', 'bind_map'),
+         ('zero_add', 'add_zero'), ('mul_one', 'one_mul'), ('mul_zero', 'zero_mul'), ('add_mul', 'mul_add'),
+         ('add_comm', 'add_assoc'), ('add_assoc', 'add_right_comm'), ('mul_comm', 'mul_assoc'),
+         ('add_top', 'top_add'), ('tsub_self', 'tsub_zero'), ('ENNReal.add_sub_cancel_left', 'ENNReal.add_sub_cancel_right'),
+         ('pow_zero', 'pow_succ'), ('shift_succ', 'shift_zero'), ('binom_zero', 'binom_succ'),
+         ('binom_succ_zero', 'binom_succ_succ'), ('binom_all_false', 'binom_diag'), ('seq_zero', 'seq_succ'),
+         ('count_true_cons', 'count_false_cons'), ('List.length_nil', 'List.count_nil'),
+         ('hyper_zero', 'hyper_succ'), ('hyper_black', 'hyper_white'), ('hyper_one_one', 'hyper_one_zero'),
+         ('frac_zero', 'frac_white'), ('Ber_zero', 'Ber_one'), ('mass_total', 'Ber_total'),
+         ('Nat.choose_self', 'Nat.choose_zero_right'), ('Nat.cast_add', 'Nat.cast_one')]
 partners = {}
 for a, b in PAIRS: partners.setdefault(a, []).append(b); partners.setdefault(b, []).append(a)
-for f in sorted(glob.glob(str(root / 'ProbGame/Worlds/*.lean'))):
-    lines = open(f).read().split('\n'); changed = 0
-    i = 0
+# The families: statements about the same thing (the first pattern that matches)
+FAMILIES = [('Bool.cond', r'^Bool\.cond_'), ('Bool.not', r'^Bool\.(not_|.*_not_self$)'), ('Bool.andor', r'^Bool\.\w*(and|or)'),
+            ('beq', r'beq'), ('toNat', r'toNat'), ('sub', r'sub|^ENNReal\.sub'), ('top', r'top|finite|_le_one|le_one_'),
+            ('pow', r'^pow_|_pow$'), ('Nat', r'^Nat\.'), ('List', r'^List\.|_cons$|count'),
+            ('mul', r'^(mul_|one_mul|zero_mul|add_mul)'), ('add', r'^(add_|zero_add)'),
+            ('game', r'^([a-zA-Z]+)_')]
+def family(t):
+    for k, p in FAMILIES:
+        m = re.search(p, t)
+        if m: return k + ':' + m.group(1) if k == 'game' else k
+    return None
+
+def names(s): return [x.strip() for x in s.split(',') if x.strip()]
+def attr(h, k):
+    m = re.search(r'\(%s := "([^"]*)"\)' % k, h)
+    return m.group(1) if m else None
+
+# The levels, in the order of the game (ProbGame.lean)
+order = re.findall(r'\{include 1 ProbGame\.Worlds\.«([^»]+)»\}', (root / 'ProbGame.lean').read_text())
+files = {w: root / f'ProbGame/Worlds/{w}.lean' for w in order}
+texts = {w: files[w].read_text().split('\n') for w in order}
+levels = []
+for w in order:
+    lines = texts[w]; i = 0
     while i < len(lines):
-        m = re.match(r'^(::::+)(circuit|leanonly) ', lines[i])
+        m = re.match(r'^(::::+)(circuit|leanonly|quiz) ', lines[i])
         if m:
             end = next(j for j in range(i + 1, len(lines)) if lines[j] == m.group(1))
-            body = lines[i + 1:end]
-            if ':::solution' in body and '(uses := "!' not in lines[i]:
-                # (all its solutions: a theorem or tactic that one of them uses is shown)
-                sol = []
-                for j, b in enumerate(body):
-                    if b == ':::solution':
-                        k = j + 2
-                        while body[k] != '```': sol.append(body[k]); k += 1
-                used = []
-                for t in re.findall(r"[A-Za-z_][\w.']*", '\n'.join(sol)):
-                    if t in theorems and t not in used: used.append(t)
-                for t in list(used):
-                    for u in partners.get(t, []):
-                        if u in theorems and u not in used: used.append(u)
-                text = '\n'.join(sol)
-                used += [t for t in sorted(tactics) if (t in text if t == '<;>' else re.search(r"(?<![\w.'])" + re.escape(t) + r"(?![\w.'])", text))]
-                # (`-rfl`: the level takes the tactic away; set by hand, kept)
-                old = re.search(r'\(uses := "([^"]*)"\)', lines[i])
-                used += [x.strip() for x in (old.group(1).split(',') if old else []) if x.strip().startswith('-') and x.strip() != '-']
-                new = re.sub(r' \(uses := "[^"]*"\)', '', lines[i]) + (f' (uses := "{", ".join(used)}")' if used else ' (uses := "-")')
-                if new != lines[i]: lines[i] = new; changed += 1
+            h = lines[i]; kind = m.group(2)
+            if kind == 'circuit':
+                group = 'bool' if not attr(h, 'coins') else ('chance.' + attr(h, 'route') if attr(h, 'route') else 'chance')
+            else:
+                group = attr(h, 'group') or ('chance' if kind == 'leanonly' else 'bool')
+            body = lines[i + 1:end]; sol = []
+            for j, b in enumerate(body):
+                if b == ':::solution':
+                    k = j + 2
+                    while body[k] != '```': sol.append(body[k]); k += 1
+            levels.append(dict(world=w, line=i, kind=kind, group=group, new=names(attr(h, 'new') or ''),
+                               lemma=names(attr(h, 'lemma') or ''), sol='\n'.join(sol), has_sol=':::solution' in body,
+                               old=names(attr(h, 'uses') or ''), hand=(attr(h, 'uses') or '').startswith('!')))
             i = end
         i += 1
-    if changed: open(f, 'w').write('\n'.join(lines)); print(pathlib.Path(f).name, changed)
+
+def in_group(lg, mg): return lg == mg or mg.startswith(lg + '.') or (lg == 'bool' and mg.startswith('chance'))
+
+changed = {}
+stats = []
+prev_shown = {}  # world → what the level before showed
+recent_lemmas = {}  # world → the lemmas of the levels before, latest last
+for n, L in enumerate(levels):
+    w = L['world']
+    # what was earned before this level (with the place where it came: later is more recent), and what is new here
+    earned = {}
+    for k, l in enumerate(levels[:n]):
+        if in_group(l['group'], L['group']):
+            for x in l['new'] + l['lemma']: earned[x] = k
+    for x in L['new']: earned[x] = n
+    if L['kind'] != 'quiz' and L['has_sol'] and not L['hand']:
+        text = L['sol']
+        used = []
+        for t in re.findall(r"[A-Za-z_][\w.']*", text):
+            if t in theorems and t not in used: used.append(t)
+        shown = list(used)
+        for t in used:
+            for u in partners.get(t, []):
+                if u in earned and u not in shown: shown.append(u)
+        taken = [x[1:] for x in L['old'] if x.startswith('-') and x != '-']
+        hand = [x[1:] for x in L['old'] if x.startswith('+')]
+        fams = {family(t) for t in shown} - {None}
+        cand = [t for t in earned if t in theorems and t not in shown and t not in taken and t not in hand]
+        before = prev_shown.get(w, set())
+        lemmas2 = recent_lemmas.get(w, [])[-2:]
+        lemmas2 = [x for l in lemmas2 for x in l]
+        def rank(t):
+            fam = family(t) in fams
+            if t in before and fam: r = 0
+            elif t in lemmas2: r = 1
+            elif fam: r = 2
+            elif t in before: r = 3
+            else: return None
+            return (r, -earned[t])
+        extra = sorted((t for t in cand if rank(t) is not None), key=rank)[:EXTRA]
+        shown += extra
+        tacs = [t for t in sorted(tactics) if (t in text if t == '<;>' else re.search(r"(?<![\w.'])" + re.escape(t) + r"(?![\w.'])", text))]
+        out = shown + tacs + ['-' + x for x in taken] + ['+' + x for x in hand]
+        prev_shown[w] = set(shown) | set(hand)
+        stats.append((w, n, len(used), len(shown) - len(used), extra))
+        lines = texts[w]; h = lines[L['line']]
+        new = re.sub(r' \(uses := "[^"]*"\)', '', h) + (f' (uses := "{", ".join(out)}")' if out else ' (uses := "-")')
+        if new != h: lines[L['line']] = new; changed[w] = changed.get(w, 0) + 1
+    if L['lemma']: recent_lemmas.setdefault(w, []).append(L['lemma'])
+import sys
+if '-v' in sys.argv:
+    for w, n, u, e, x in stats: print(f'{w:22} {n:4} uses {u:2} +{e} {", ".join(x)}')
+for w, c in changed.items():
+    files[w].write_text('\n'.join(texts[w])); print(w, c)

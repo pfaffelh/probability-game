@@ -4130,8 +4130,9 @@
       this.root = root; this.group = root.dataset.group; this.world = root.dataset.world; this.inventory = names('inventory'); this.newHere = names('new')
       // (the theorems of this level only, if the level names them: the tactics: see available, the
       // theorems not needed here are left out, to keep the inventory short and to show the way)
-      this.uses = root.dataset.uses ? new Set(root.dataset.uses.split(',').map(x => x.trim()).filter(Boolean)) : null
-      // (`-rfl` in `uses`: the level takes this tactic away, so that the player rewrites)
+      this.uses = root.dataset.uses ? new Set(root.dataset.uses.split(',').map(x => x.trim().replace(/^\+(?=.)/, '')).filter(Boolean)) : null
+      // (`-rfl` in `uses`: the level takes this tactic away, so that the player rewrites; `+x`: shown as well, set by
+      // hand, see INVENTORY.md)
       this.without = new Set([...(this.uses ?? [])].filter(x => /^-./.test(x)).map(x => x.slice(1)))
       this.context = root.dataset.proofContext ?? ''
       this.key = level.key + ':proof'
@@ -4249,7 +4250,7 @@
     get worldTactics() {
       if (this._worldTactics !== undefined) return this._worldTactics
       const tactics = INVENTORY.filter(i => i.kind === 'tactic').map(i => i.name), s = new Set()
-      for (const e of document.querySelectorAll('[data-uses]')) for (const x of e.dataset.uses.split(',')) if (tactics.includes(x.trim())) s.add(x.trim())
+      for (const e of document.querySelectorAll('[data-uses]')) for (const x of e.dataset.uses.split(',').map(x => x.trim().replace(/^\+(?=.)/, ''))) if (tactics.includes(x)) s.add(x)
       const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       for (const e of document.querySelectorAll('[data-tactic]'))
         for (const t of tactics) if (t === '<;>' ? e.dataset.tactic.includes(t) : new RegExp(`(?<![\\w.'])${esc(t)}(?![\\w.'])`).test(e.dataset.tactic)) s.add(t)
@@ -5635,10 +5636,10 @@
   // since 2026-12-06 after Binomial, and on to Hypergeometric: Binomial first, then Multi-Stage, then Hypergeometric;
   // since 2026-12-07 after Bernoulli, the user: neither needs Binomial; Hypergeometric after Multi-Stage, since
   // drawing without putting back is a multi-stage experiment (each draw depends on the ones before). Since
-  // 2026-12-07 (later) Binomial comes first, with Sequences in it; the side way in the third column, so that
-  // the way from Bernoulli passes Binomial)
+  // 2026-12-07 (later) Binomial comes first, with Sequences in it; the side way in the middle column under
+  // [0, 1], the user)
   const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Bernoulli'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Multi-Stage-Experiments'] }
-  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Hypergeometric': 2, 'Multi-Stage-Experiments': 2 }
+  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Hypergeometric': 1, 'Multi-Stage-Experiments': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
@@ -5675,9 +5676,11 @@
       for (const p of preds) {
         const j = worlds.findIndex(v => slug(v) === p)
         if (j < 0) continue
-        const a = at(j), b = at(i), m = (a.y + b.y) / 2
+        // (over more than one row: the S in the first row, then straight down in the column of the world, so
+        // that the way does not touch the worlds in between, e.g. Binomial between Bernoulli and Multi-Stage)
+        const a = at(j), b = at(i), m = a.y + dy / 2, e = a.y + dy
         map.append(svg('path', { class: 'pg-map-edge' + (finished(worlds[j]) ? ' pg-map-edge-done' : ''),
-          d: a.x === b.x ? `M${a.x},${a.y}L${b.x},${b.y}` : `M${a.x},${a.y}C${a.x},${m} ${b.x},${m} ${b.x},${b.y}` }))
+          d: a.x === b.x ? `M${a.x},${a.y}L${b.x},${b.y}` : `M${a.x},${a.y}C${a.x},${m} ${b.x},${m} ${b.x},${e}L${b.x},${b.y}` }))
       }
     })
     worlds.forEach((w, i) => {

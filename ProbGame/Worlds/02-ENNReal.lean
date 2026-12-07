@@ -36,7 +36,7 @@ def ENNReal := WithTop ℝ≥0
 ::::
 
 
-::::leanonly (proof := "(a b : ℝ≥0∞) : 0 + (a + b) = b + a") (new := "zero_add, add_comm, add_assoc, mul_one, mul_zero, mul_comm, add_mul, mul_add") (uses := "zero_add, add_comm, add_zero, mul_zero, add_assoc, rw")
+::::leanonly (proof := "(a b : ℝ≥0∞) : 0 + (a + b) = b + a") (new := "zero_add, add_comm, add_assoc, mul_one, mul_zero, mul_comm, add_mul, mul_add") (uses := "zero_add, add_comm, add_assoc, rw")
 :::en
 *Adding.* Two rules to start: `zero_add : 0 + a = a` and `add_comm : a + b = b + a`.
 :::
@@ -63,7 +63,7 @@ rw [add_comm b a, zero_add]
 :::
 ::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) : a + 0 = ⟦a ‖ a, 0⟧") (lemma := "add_zero") (uses := "add_comm, zero_add, add_assoc, add_zero, mul_zero, rw")
+::::leanonly (proof := "(a : ℝ≥0∞) : a + 0 = ⟦a ‖ a, 0⟧") (lemma := "add_zero") (uses := "add_comm, zero_add, add_assoc, rw")
 :::hint (anchor := "none")
 :::
 
@@ -96,7 +96,7 @@ rw [zero_add]
 :::
 ::::
 
-:::::leanonly (proof := "(a b c : ℝ≥0∞) : a + (b + c) = c + (a + b)") (uses := "add_assoc, add_comm, add_right_comm, rw")
+:::::leanonly (proof := "(a b c : ℝ≥0∞) : a + (b + c) = c + (a + b)") (uses := "add_assoc, add_comm, zero_add, add_zero, rw")
 :::hint (anchor := "none")
 :::
 
@@ -159,7 +159,7 @@ der Regel ihre Leerstellen: `rw [add_comm b c]`.
 ::::
 :::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) : 1 * a = ⟦a ‖ a, 1, 0⟧ ∧ 0 * a = ⟦0 ‖ a, 1, 0⟧") (lemma := "one_mul, zero_mul") (uses := "mul_comm, mul_one, mul_zero, one_mul, zero_add, constructor, rw")
+::::leanonly (proof := "(a : ℝ≥0∞) : 1 * a = ⟦a ‖ a, 1, 0⟧ ∧ 0 * a = ⟦0 ‖ a, 1, 0⟧") (lemma := "one_mul, zero_mul") (uses := "mul_comm, mul_one, mul_zero, add_zero, add_mul, mul_add, zero_add, constructor, rw")
 :::hint (anchor := "none")
 :::
 :::solution
@@ -180,7 +180,7 @@ rw [mul_zero]
 :::
 ::::
 
-::::leanonly (proof := "(a b c d : ℝ≥0∞) : (a + b) * (c + d) = a * c + a * d + (b * c + b * d)") (uses := "add_mul, mul_add, rw")
+::::leanonly (proof := "(a b c d : ℝ≥0∞) : (a + b) * (c + d) = a * c + a * d + (b * c + b * d)") (uses := "add_mul, mul_add, mul_one, mul_zero, mul_comm, one_mul, rw")
 :::en
 *Multiplying out.* Recall that `add_mul : (a + b) * c = a * c + b * c` and
 `mul_add : a * (b + c) = a * b + a * c`.
@@ -204,7 +204,7 @@ rw [mul_add]
 :::
 ::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) : ⟦a - a + b ‖ a + b - a, b - a + a, a - a + b⟧ = b") (new := "tsub_self, tsub_zero, ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, add_tsub_cancel_of_le, ENNReal.sub_sub_cancel") (uses := "tsub_self, zero_add, add_zero, mul_zero, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) : ⟦a - a + b ‖ a + b - a, b - a + a, a - a + b⟧ = b") (new := "tsub_self, tsub_zero, ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, add_tsub_cancel_of_le, ENNReal.sub_sub_cancel") (uses := "tsub_self, zero_add, tsub_zero, add_zero, one_mul, zero_mul, ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, rw")
 :::en
 *Subtracting masses.* In Lean, masses are numbers in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Adding is as
 usual, with `a + ∞ = ∞`. But `a - b : ℝ≥0∞` cannot be negative: `a - b = 0` when `b > a`. And with
@@ -244,7 +244,7 @@ rw [tsub_self, zero_add]
 :::
 :::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b") (new := "exact") (uses := "ENNReal.add_sub_cancel_left, exact, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b") (new := "exact") (uses := "ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, tsub_self, tsub_zero, one_mul, zero_mul, exact, rw")
 ::::hint (anchor := "word:h : a ≠ ∞")
 :::en
 An assumption with the name `h`. Proofs are terms too: `h` is a proof of `a ≠ ∞`, and you use it
@@ -287,7 +287,7 @@ exact ENNReal.add_sub_cancel_left h
 :::
 :::::
 
-:::::leanonly (proof := "(a b : ℝ≥0∞) : a ≤ b + a") (new := "le_self_add, top_add, add_top, ne_top_of_le_ne_top, ENNReal.one_ne_top") (uses := "add_comm, le_self_add, add_assoc, exact, rw")
+:::::leanonly (proof := "(a b : ℝ≥0∞) : a ≤ b + a") (new := "le_self_add, top_add, add_top, ne_top_of_le_ne_top, ENNReal.one_ne_top") (uses := "add_comm, le_self_add, add_assoc, one_mul, zero_mul, add_zero, zero_add, exact, rw")
 :::en
 *At most.* `≤` on masses: a summand is at most the sum. New rules about `≤` and `∞` are in your inventory.
 :::
@@ -310,7 +310,7 @@ exact le_self_add
 :::
 :::::
 
-:::::leanonly (proof := "(a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ⟦∞ ‖ 0, 1, ∞⟧") (lemma := "ne_top_of_le_one") (new := "apply") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, apply, exact")
+:::::leanonly (proof := "(a : ℝ≥0∞) (h : a ≤ 1) : a ≠ ⟦∞ ‖ 0, 1, ∞⟧") (lemma := "ne_top_of_le_one") (new := "apply") (uses := "ne_top_of_le_ne_top, ENNReal.one_ne_top, one_mul, zero_mul, add_zero, top_add, apply, exact")
 ::::hint (anchor := "after:apply")
 :::en
 `apply` works backwards: a rule `A → B` (from `A` follows `B`) turns the goal `B` into the goal `A`;
@@ -351,7 +351,7 @@ apply ne_top_of_le_ne_top ENNReal.one_ne_top h
 :::
 :::::
 
-::::leanonly (proof := "(a b c : ℝ≥0∞) (h : a ≤ 1) : b ≤ (c + (b + a)) * 1 - a + 0 * c") (uses := "mul_one, zero_mul, add_zero, add_assoc, ENNReal.add_sub_cancel_right, ne_top_of_le_one, add_comm, le_self_add, one_mul, zero_add, add_right_comm, apply, exact, rw")
+::::leanonly (proof := "(a b c : ℝ≥0∞) (h : a ≤ 1) : b ≤ (c + (b + a)) * 1 - a + 0 * c") (uses := "mul_one, zero_mul, add_zero, add_assoc, ENNReal.add_sub_cancel_right, ne_top_of_le_one, add_comm, le_self_add, one_mul, mul_zero, zero_add, ENNReal.add_sub_cancel_left, top_add, ne_top_of_le_ne_top, ENNReal.one_ne_top, add_top, apply, exact, rw")
 :::hint (anchor := "none")
 :::
 

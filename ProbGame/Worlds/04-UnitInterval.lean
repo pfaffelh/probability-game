@@ -48,7 +48,7 @@ def unitInterval.symm : I → I :=
 ::::
 
 
-:::::leanonly (proof := "(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one, mass_pow") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_pow, mass_zero, mass_one, zero_add, one_mul, push_cast, rw")
+:::::leanonly (proof := "(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one, mass_pow") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_pow, mass_zero, mass_one, zero_add, one_mul, mass_not, mass_total, zero_mul, add_comm, push_cast, rw")
 ::::hint (anchor := "item:push_cast")
 :::en
 `push_cast` turns `↑(p * q)` into `↑p * ↑q`: first each number a mass, then compute.
@@ -92,7 +92,7 @@ rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (new := "mass_le_mass, le_one_I") (uses := "mass_one, mass_le_mass, le_one_I, apply, exact, rw")
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (new := "mass_le_mass, le_one_I") (uses := "mass_one, mass_le_mass, le_one_I, mass_mul, mass_zero, mass_not, mass_total, apply, exact, rw")
 :::en
 *At most one.* A number of `I` is at most one, and so is its mass.
 :::
@@ -116,7 +116,7 @@ exact mass_le_mass (le_one_I p)
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (new := "mass_symm, symm_twice") (uses := "ne_top_of_le_one, mass_I_le_one, exact")
+::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (new := "mass_symm, symm_twice") (uses := "ne_top_of_le_one, mass_I_le_one, le_one_I, mass_ne_top, mass_le_one, top_add, exact")
 :::en
 *A probability is finite.*
 :::
@@ -132,7 +132,7 @@ exact ne_top_of_le_one _ (mass_I_le_one p)
 :::
 ::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (uses := "mass_symm, ENNReal.add_sub_cancel_right, mass_finite, rw")
+::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (uses := "mass_symm, ENNReal.add_sub_cancel_right, mass_finite, ENNReal.add_sub_cancel_left, le_one_I, mass_I_le_one, mass_ne_top, mass_le_one, rw")
 :::en
 *What is left to one.* If `a` and `p` add up to `1`, then `a` is the mass `σ p`, that is $`1 - p`.
 :::
@@ -157,7 +157,7 @@ rw [mass_symm, ← h, ENNReal.add_sub_cancel_right (mass_finite p)]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a") (lemma := "mass_mul_div") (new := "mass_ne_zero, ENNReal.mul_div_cancel_right") (uses := "mul_comm, ENNReal.mul_div_cancel_right, mass_ne_zero, mass_finite, rw")
+::::leanonly (proof := "(p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a") (lemma := "mass_mul_div") (new := "mass_ne_zero, ENNReal.mul_div_cancel_right") (uses := "mul_comm, ENNReal.mul_div_cancel_right, mass_ne_zero, mass_finite, mass_symm, le_one_I, mass_I_le_one, mass_ne_top, rw")
 :::en
 *Taken and divided away.*
 :::
@@ -173,7 +173,7 @@ rw [mul_comm, ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, rw")
+::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, mass_ne_zero, mass_finite, le_one_I, mass_ne_top, rw")
 :::hint (anchor := "none")
 :::
 
@@ -195,7 +195,7 @@ rw [mass_symm, add_tsub_cancel_of_le (mass_I_le_one p)]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_I_le_one, rw")
+::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_I_le_one, mass_ne_zero, mass_finite, le_one_I, mass_ne_top, rw")
 :::hint (anchor := "none")
 :::
 
