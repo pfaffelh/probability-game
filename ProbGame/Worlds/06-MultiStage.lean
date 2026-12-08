@@ -58,7 +58,7 @@ cases x <;> cases y <;> rfl
 :::
 ::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber p else dirac false)) {true} = (↑p * ↑p : ℝ≥0∞)") (play := "y.T=p; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, dirac_true, mul_zero, add_zero, Ber_bind_apply, dirac_false, zero_mul, zero_add, Ber_unused, Ber_and, Ber_one, Ber_total, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber p else dirac false)) {true} = (↑p * ↑p : ℝ≥0∞)") (play := "y.T=p; y.F=0") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, dirac_true, mul_zero, add_zero, Ber_bind_apply, dirac_false, zero_mul, zero_add, Ber_unused, Ber_total, Ber_apply_true, Ber_apply_false, rw, simp")
 :::en
 *Only after true.* `bind` for Bernoulli trials: the result of the trial `x` decides which trial is taken
 for the next experiment.
@@ -110,7 +110,7 @@ simp
 :::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:2p-p^2 false:(1-p)^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then dirac true else Ber p)) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "y.T=1; y.F=p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, Ber_true, Ber_false, Ber_bind_apply, dirac_false, one_mul, Ber_unused, Ber_and, Ber_one, Ber_total, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:2p-p^2 false:(1-p)^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then dirac true else Ber p)) {true} = (↑p + ↑(σ p) * ↑p : ℝ≥0∞)") (play := "y.T=1; y.F=p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, dirac_true, mul_one, Ber_true, Ber_false, Ber_bind_apply, dirac_false, one_mul, Ber_unused, Ber_total, Ber_apply_true, Ber_apply_false, rw, simp")
 :::en
 *One more try.* When `x` gave `true`, that is enough: `y` is surely `true`. When it gave `false`,
 try again. The same as `x || y`, but the second trial is only drawn when it is needed.
@@ -161,7 +161,7 @@ simp
 :::
 :::::
 
-:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-2p+2p^2 false:2p-2p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber p else Ber (σ p))) {true} = (↑p * ↑p + ↑(σ p) * ↑(σ p) : ℝ≥0∞)") (play := "y.T=p; y.F=1-p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, Ber_bind_apply, Ber_unused, Ber_and, Ber_one, Ber_total, rw, simp")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-2p+2p^2 false:2p-2p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber p else Ber (σ p))) {true} = (↑p * ↑p + ↑(σ p) * ↑(σ p) : ℝ≥0∞)") (play := "y.T=p; y.F=1-p") (uses := "bind_true, bind_apply, Fintype.sum_bool, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, Ber_bind_apply, Ber_unused, Ber_total, Ber_apply_true, Ber_apply_false, rw, simp")
 :::en
 *A `Ber` that remembers.* After `true` again `Ber p`, after `false` the flipped `Ber (σ p)`:
 the second trial tends to repeat the first.

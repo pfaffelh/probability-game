@@ -127,12 +127,12 @@ independent trials of `Ber`, and the `true` among them counted with `Bool.toNat`
 `ring`, `simp_rw`.
 
 **Path.** The masses (the first board with a trial), `Ber_total` and `prob_Ber`, `eq_Ber`,
-`Ber_one` (with `push_cast`). Trials: `Ber_and` (the first board with two trials); `Ber_unused`; the
-majority of three. Counting: `toNat`; `Ber_bind_apply` (a draw that starts with `Ber p`, at any
+Trials: `Ber_unused`; the majority of three. Counting: `toNat`; `Ber_bind_apply` (a draw that starts with `Ber p`, at any
 point). Boss: two coins `Ber p`, `Ber q`, counted: the mass of exactly one `true`. (Until 2026-12-07
 also: `Ber_not` on the board, surely `false`, flipped twice, at least one `true`, the simplifier's
 quiz, one `Ber p` too many, surely zero, and the boss exactly one `true` without counting; cut by
-the user, nothing built on them.)
+the user, nothing built on them. Cut 2026-12-08: `Ber_one`, given in Hypergeometric 6 now beside
+`Ber_zero`, and `Ber_and`, used nowhere.)
 
 ## 6. Multi-Stage Experiments (10 levels; a side world since 2026-12-05, after Bernoulli since 2026-12-07)
 

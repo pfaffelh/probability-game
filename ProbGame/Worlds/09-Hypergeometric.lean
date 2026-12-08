@@ -198,7 +198,7 @@ rw [shift_zero, add_zero, shift_succ]
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b 2 {1} = (⟦↑(frac w b) * ↑(σ (frac (w - 1) b)) + ↑(σ (frac w b)) * ↑(frac w (b - 1)) ‖ ↑(frac w b) * ↑(σ (frac w b)) + ↑(σ (frac w b)) * ↑(frac w b), ↑(frac w b) * ↑(σ (frac (w - 1) b)) + ↑(σ (frac w b)) * ↑(frac w (b - 1)), ↑(frac w b) * ↑(σ (frac (w - 1) b))⟧ : ℝ≥0∞)") (group := "chance.hyper") (uses := "hyper_succ, hyper_one_zero, hyper_one_one, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyper_zero, shift_zero, Ber_stays, Ber_unused, Ber_and, Ber_one, rw, simp")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b 2 {1} = (⟦↑(frac w b) * ↑(σ (frac (w - 1) b)) + ↑(σ (frac w b)) * ↑(frac w (b - 1)) ‖ ↑(frac w b) * ↑(σ (frac w b)) + ↑(σ (frac w b)) * ↑(frac w b), ↑(frac w b) * ↑(σ (frac (w - 1) b)) + ↑(σ (frac w b)) * ↑(frac w (b - 1)), ↑(frac w b) * ↑(σ (frac (w - 1) b))⟧ : ℝ≥0∞)") (group := "chance.hyper") (uses := "hyper_succ, hyper_one_zero, hyper_one_one, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyper_zero, shift_zero, Ber_stays, Ber_unused, Ber_total, Ber_true, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 White and then black, or black and then white. The second ball comes from another urn than the first.
@@ -244,7 +244,7 @@ rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyp
 :::
 :::::
 
-::::leanonly (proof := "(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true") (new := "frac_zero, frac_white, Ber_zero") (group := "chance.hyper") (uses := "frac_zero, Ber_zero, frac_white, Ber_one, Ber_stays, Ber_bind_apply, Ber_unused, Ber_and, constructor, rw, simp")
+::::leanonly (proof := "(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true") (new := "frac_zero, frac_white, Ber_zero, Ber_one") (group := "chance.hyper") (uses := "frac_zero, Ber_zero, frac_white, Ber_one, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, constructor, rw, simp")
 :::en
 *No white ball, no black ball.* Without white balls, the ball drawn is surely black; without black balls (and with at least one white one), surely white.
 :::
@@ -276,7 +276,7 @@ simp [frac_white, Ber_one]
 :::
 ::::
 
-:::::leanonly (proof := "(b n : ℕ) : hyper 0 b n = dirac 0") (lemma := "hyper_black") (new := "induction'") (group := "chance.hyper") (uses := "hyper_zero, hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, frac_white, Ber_one, bind_dirac, Bool.cond_true, Ber_stays, Ber_bind_apply, Ber_unused, Ber_and, apply, exact, induction', rfl, rw, simp")
+:::::leanonly (proof := "(b n : ℕ) : hyper 0 b n = dirac 0") (lemma := "hyper_black") (new := "induction'") (group := "chance.hyper") (uses := "hyper_zero, hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, frac_white, Ber_one, bind_dirac, Bool.cond_true, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, apply, exact, induction', rfl, rw, simp")
 ::::hint (anchor := "after:induction'")
 :::en
 Without `generalizing b`, `ih` holds only for this `b`; the step needs it for `b - 1`.
@@ -344,7 +344,7 @@ apply ih
 :::
 :::::
 
-::::leanonly (proof := "(w : ℕ) : hyper w 0 w = dirac w") (lemma := "hyper_white") (new := "Nat.add_sub_cancel") (group := "chance.hyper") (uses := "hyper_zero, hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, add_comm, frac_zero, Ber_zero, bind_dirac, Bool.cond_false, add_assoc, Ber_stays, Ber_bind_apply, Ber_unused, Ber_and, induction', rfl, rw, simp")
+::::leanonly (proof := "(w : ℕ) : hyper w 0 w = dirac w") (lemma := "hyper_white") (new := "Nat.add_sub_cancel") (group := "chance.hyper") (uses := "hyper_zero, hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, add_comm, frac_zero, Ber_zero, bind_dirac, Bool.cond_false, add_assoc, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, induction', rfl, rw, simp")
 :::en
 *Only white.* $`w` draws from an urn with $`w` white balls: all of them, surely.
 :::
@@ -385,7 +385,7 @@ rw [hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_can
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b (w + b) = dirac w") (lemma := "hyper_all") (new := "add_right_comm") (group := "chance.hyper") (uses := "zero_add, hyper_black, add_zero, hyper_white, add_assoc, hyper_succ, Nat.add_sub_cancel, add_right_comm, dirac_bind, add_comm, Bool.cond_self, Ber_unused, hyper_zero, bind_dirac, Ber_zero, Ber_stays, Ber_bind_apply, Ber_and, induction', rw, simp, simp_rw")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b (w + b) = dirac w") (lemma := "hyper_all") (new := "add_right_comm") (group := "chance.hyper") (uses := "zero_add, hyper_black, add_zero, hyper_white, add_assoc, hyper_succ, Nat.add_sub_cancel, add_right_comm, dirac_bind, add_comm, Bool.cond_self, Ber_unused, hyper_zero, bind_dirac, Ber_zero, Ber_one, Ber_stays, Ber_bind_apply, induction', rw, simp, simp_rw")
 ::::hint (anchor := "item:hyper_succ")
 :::en
 `hyper_succ` needs `hyper w b (n + 1)`: first `← add_assoc` turns `w + 1 + (b + 1)` into `w + 1 + b + 1`.
@@ -507,7 +507,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : (do_rand let X ← Ber (frac w b); bif X then Ber (frac w b) else Ber (frac w b)) = Ber (frac w b)") (group := "chance.hyper") (uses := "Ber_stays, mul_comm, Bool.cond_self, Ber_unused, hyper_all, hyper_white, Ber_zero, Ber_bind_apply, apply, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(w b : ℕ) : (do_rand let X ← Ber (frac w b); bif X then Ber (frac w b) else Ber (frac w b)) = Ber (frac w b)") (group := "chance.hyper") (uses := "Ber_stays, mul_comm, Bool.cond_self, Ber_unused, hyper_all, hyper_white, Ber_zero, Ber_one, apply, ring, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp_rw")
 :::en
 `rw` does not rewrite under `let X ← Ber …`, where `X` is a bound name; `simp_rw` does.
@@ -559,7 +559,7 @@ simp [Bool.cond_self, Ber_unused]
 :::
 :::::
 
-:::::leanonly (proof := "(x y : ℝ) (h : x + y = 1) : x * y + y * x = ⟦2 * x * (1 - x) ‖ x * (1 - x), 2 * x * (1 - x), 1 - x * x⟧") (group := "chance.hyper") (uses := "hyper_all, hyper_white, Ber_zero, Ber_stays, ring, rw")
+:::::leanonly (proof := "(x y : ℝ) (h : x + y = 1) : x * y + y * x = ⟦2 * x * (1 - x) ‖ x * (1 - x), 2 * x * (1 - x), 1 - x * x⟧") (group := "chance.hyper") (uses := "hyper_all, hyper_white, Ber_zero, Ber_one, ring, rw")
 ::::hint (anchor := "gap")
 :::en
 White then black, or black then white; and $`y` is $`1 - x`.
