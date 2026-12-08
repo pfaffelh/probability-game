@@ -400,7 +400,7 @@ ring
 :::
 ::::
 
-::::circuit (height := "440") (route := "count") (new := "Bool.toNat_true, Bool.toNat_false") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => bif b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (uses := "map_apply, sum_with, Fintype.sum_bool, Bool.toNat_true, Bool.toNat_false, Bool.cond_true, Bool.cond_false, bind_dirac_eq_map, bind_apply, bind_bind, bind_true, Ber_unused, Ber_and, ext, rw, simp_rw, -rfl")
+::::circuit (height := "440") (route := "count") (new := "Bool.toNat_true, Bool.toNat_false, add_apply, smul_apply, smul_eq_mul") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (↑p : ℝ≥0∞) • dirac 1 + (↑(σ p) : ℝ≥0∞) • dirac 0") (play := "a=toNat; x>a.0; a>out") (uses := "bind_dirac_eq_map, bind_apply, Fintype.sum_bool, add_apply, smul_apply, smul_eq_mul, Bool.toNat_true, Bool.toNat_false, Ber_true, Ber_false, map_apply, sum_with, dirac_apply, Ber_unused, Ber_and, bind_bind, bind_true, <;>, cases, ext, rw, simp, +Bool.cond_true, +Bool.cond_false")
 :::hint (anchor := "none")
 :::
 
@@ -416,23 +416,18 @@ und $`0` für `false`, und addiert zählen sie.
 
 :::solution
 ```
+rw [← bind_dirac_eq_map]
 ext n
-rw [map_apply, map_apply, sum_with, sum_with, Fintype.sum_bool, Fintype.sum_bool]
-rw [Bool.toNat_true, Bool.toNat_false, Bool.cond_true, Bool.cond_false]
+rw [bind_apply, Fintype.sum_bool, add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
+rw [Bool.toNat_true, Bool.toNat_false, Ber_true, Ber_false]
 ```
 :::
 :::solution
 ```
 ext n
-simp_rw [map_apply, sum_with, Fintype.sum_bool, Bool.toNat_true, Bool.toNat_false, Bool.cond_true, Bool.cond_false]
-```
-:::
-:::solution
-```
-rw [← bind_dirac_eq_map, ← bind_dirac_eq_map]
-ext n
-rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
-rw [Bool.toNat_true, Bool.toNat_false, Bool.cond_true, Bool.cond_false]
+rw [map_apply, sum_with, Fintype.sum_bool, add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
+rw [dirac_apply, dirac_apply, Bool.toNat_true, Bool.toNat_false, Ber_true, Ber_false]
+cases 1 == n <;> cases 0 == n <;> simp
 ```
 :::
 ::::

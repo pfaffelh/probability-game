@@ -43,7 +43,7 @@ Every level of the game, world by world in game order: 118 levels in 8 worlds. F
 - Binomial: 3 (*The number of `true`*)
 - Hypergeometric: 4 (*One more*), 5 (*One of each*), 11 (*Put back*), 12 (*Put back: two colours*), 14 (*The second ball*), 16 (*Boss: when the white ball comes*)
 
-**C. Levels where part of what they bring is never used later (12).** The level is needed, the listed items are not.
+**C. Levels where part of what they bring is never used later (13).** The level is needed, the listed items are not.
 
 - Bool 6: `Bool.and_self` (in the game's simp set)
 - Bool 13: `Bool.apply_apply_apply`
@@ -53,6 +53,7 @@ Every level of the game, world by world in game order: 118 levels in 8 worlds. F
 - [0, 1] 2: `mass_le_mass`, `le_one_I`
 - [0, 1] 3: `symm_twice` (a `push_cast` rule)
 - Bernoulli 3: `prob_Ber` (Lean takes the instance from Mathlib)
+- Bernoulli 9: `add_apply`, `smul_apply`, `smul_eq_mul`
 - Binomial 17: `mul_assoc`
 - Hypergeometric 3: `dirac_one_zero`
 - Hypergeometric 13: `mass_mul_real`
@@ -82,7 +83,7 @@ Every level of the game, world by world in game order: 118 levels in 8 worlds. F
 
 - **Content.** Board + Lean. Statement: `(x : Bool) : (!(!x)) = x`. Proves `Bool.not_not`. New tactics: `cases`, `rw`.
 - **Depends on.** Bool 1 (`rfl`); Bool 2 (`Bool.not_false`, `Bool.not_true`).
-- **Needed by.** `Bool.not_not`: Discrete 11, Discrete 12; `cases`: 29 levels: 12 in Bool, 14 in Discrete, 1 in Multi-Stage, 2 in Binomial; `rw`: 94 levels: 7 in Bool, 10 in ℝ≥0∞, 21 in Discrete, 6 in [0, 1], 8 in Bernoulli, 9 in Multi-Stage, 19 in Binomial, 14 in Hypergeometric.
+- **Needed by.** `Bool.not_not`: Discrete 11, Discrete 12; `cases`: 30 levels: 12 in Bool, 14 in Discrete, 1 in Bernoulli, 1 in Multi-Stage, 2 in Binomial; `rw`: 94 levels: 7 in Bool, 10 in ℝ≥0∞, 21 in Discrete, 6 in [0, 1], 8 in Bernoulli, 9 in Multi-Stage, 19 in Binomial, 14 in Hypergeometric.
 - **Why.** The first equality of circuits proved row by row (`cases`): exactly the goal of the world. It brings `cases` and `rw`, used all through the game.
 
 ### Bool 4. Always true, without always true
@@ -96,14 +97,14 @@ Every level of the game, world by world in game order: 118 levels in 8 worlds. F
 
 - **Content.** Lean only. Statement: `(a b : Bool) : (bif true then a else b) = ⟦a⟧ ∧ (bif false then a else b) = ⟦b⟧`. 2 gaps. Proves `Bool.cond_true`, `Bool.cond_false`.
 - **Depends on.** Bool 1 (`rfl`); Bool 2 (`constructor`); Bool 3 (`cases`).
-- **Needed by.** `Bool.cond_true`: 23 levels: 3 in Bool, 9 in Discrete, 3 in Bernoulli, 5 in Multi-Stage, 3 in Hypergeometric; `Bool.cond_false`: 21 levels: 3 in Bool, 8 in Discrete, 2 in Bernoulli, 5 in Multi-Stage, 3 in Hypergeometric.
+- **Needed by.** `Bool.cond_true`: 22 levels: 3 in Bool, 9 in Discrete, 2 in Bernoulli, 5 in Multi-Stage, 3 in Hypergeometric; `Bool.cond_false`: 20 levels: 3 in Bool, 8 in Discrete, 1 in Bernoulli, 5 in Multi-Stage, 3 in Hypergeometric.
 - **Why.** Not about circuits, but the `bif` rules are used in 26 later levels (maps, `bind` with `bif`). It serves the game more than this world.
 
 ### Bool 6. Twice the same
 
 - **Content.** Board + Lean. Statement: `(x : Bool) : (x && x) = x`. Proves `Bool.and_self`. New tactic: `<;>`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`cases`).
-- **Needed by.** `Bool.and_self`: nothing (in the game's simp set); `<;>`: 24 levels: 9 in Bool, 10 in Discrete, 2 in Multi-Stage, 2 in Binomial, 1 in Hypergeometric.
+- **Needed by.** `Bool.and_self`: nothing (in the game's simp set); `<;>`: 25 levels: 9 in Bool, 10 in Discrete, 1 in Bernoulli, 2 in Multi-Stage, 2 in Binomial, 1 in Hypergeometric.
 - **Why.** Brings `<;>`, used in 26 later levels. The lemma `Bool.and_self` is never named later (only in the simp set).
 
 ### Bool 7. Never both
@@ -318,7 +319,7 @@ Every level of the game, world by world in game order: 118 levels in 8 worlds. F
 
 - **Content.** Lean only. Statement: `(b : Bool) : dirac b {true} = (bif b then ⟦1⟧ else ⟦0⟧) ∧ dirac b {false} = (bif b then ⟦0⟧ else ⟦1⟧)`. 4 gaps. Proves `dirac_true`, `dirac_false`. New rule (given): `dirac_apply`.
 - **Depends on.** Bool 1 (`rfl`); Bool 2 (`constructor`); Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Bool 11 (`beq_true`, `beq_false`).
-- **Needed by.** `dirac_true`: Discrete 8, Discrete 14, Discrete 15, Discrete 19, Discrete 20, Discrete 22, Bernoulli 5, Bernoulli 6, Multi-Stage 2, Multi-Stage 3; `dirac_false`: Discrete 8, Discrete 12, Discrete 14, Discrete 22; `dirac_apply`: Discrete 8, Discrete 20, Bernoulli 11.
+- **Needed by.** `dirac_true`: Discrete 8, Discrete 14, Discrete 15, Discrete 19, Discrete 20, Discrete 22, Bernoulli 5, Bernoulli 6, Multi-Stage 2, Multi-Stage 3; `dirac_false`: Discrete 8, Discrete 12, Discrete 14, Discrete 22; `dirac_apply`: Discrete 8, Discrete 20, Bernoulli 9, Bernoulli 11.
 - **Why.** The sure distribution `dirac b`. `dirac_true` is used in 11 later levels.
 
 ### Discrete 8. At its point
@@ -346,14 +347,14 @@ Every level of the game, world by world in game order: 118 levels in 8 worlds. F
 
 - **Content.** Lean only. Statement: `(P : Measure Bool) : P.map (fun x => !(!x)) = ⟦P⟧`. 1 gap. New tactic: `simp_rw`.
 - **Depends on.** Bool 3 (`Bool.not_not`, `rw`); Discrete 10 (`map_id`).
-- **Needed by.** `simp_rw`: 20 levels: 5 in Discrete, 3 in Bernoulli, 1 in Multi-Stage, 7 in Binomial, 4 in Hypergeometric.
+- **Needed by.** `simp_rw`: 19 levels: 5 in Discrete, 2 in Bernoulli, 1 in Multi-Stage, 7 in Binomial, 4 in Hypergeometric.
 - **Why.** Shows that `rw` does not reach under `fun`, and brings `simp_rw` (19 later levels). The level itself proves no lemma.
 
 ### Discrete 12. The simplifier
 
 - **Content.** Lean only. A long expression with `bif`, `==`, `!(!true)`, `* 0`, `* 1` and `dirac true {false}` equals `P {true} + P {false}`. New tactic: `simp`.
 - **Depends on.** Bool 2 (`Bool.not_true`); Bool 3 (`Bool.not_not`, `rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); Bool 11 (`beq_self_eq_true`); ℝ≥0∞ 1 (`mul_zero`, `mul_one`); ℝ≥0∞ 2 (`add_zero`); Discrete 7 (`dirac_false`).
-- **Needed by.** `simp`: 55 levels: 9 in Discrete, 8 in Bernoulli, 9 in Multi-Stage, 18 in Binomial, 11 in Hypergeometric.
+- **Needed by.** `simp`: 56 levels: 9 in Discrete, 9 in Bernoulli, 9 in Multi-Stage, 18 in Binomial, 11 in Hypergeometric.
 - **Why.** Brings `simp` (52 later levels). It is a tactic level, not about distributions.
 
 ### Discrete 13. Where does the mass go?
@@ -512,14 +513,14 @@ Every level of the game, world by world in game order: 118 levels in 8 worlds. F
 
 - **Content.** Board + Lean. Statement: `(p : I) : Ber p {true} = p`. Proves `Ber_true`. New rule (given): `Ber_apply_true`.
 - **Depends on.** ℝ≥0∞ 8 (`exact`).
-- **Needed by.** `Ber_true`: 13 levels: 6 in Bernoulli, 5 in Multi-Stage, 2 in Binomial; `Ber_apply_true`: Bernoulli 3.
+- **Needed by.** `Ber_true`: 14 levels: 7 in Bernoulli, 5 in Multi-Stage, 2 in Binomial; `Ber_apply_true`: Bernoulli 3.
 - **Why.** The first mass of a trial, on the first board with a trial. `Ber_true` is used in 13 later levels, on the way to the boss of Binomial.
 
 ### Bernoulli 2. The mass at false
 
 - **Content.** Lean only. Statement: `(p : I) : Ber p {false} = ⟦σ p⟧`. 1 gap. Proves `Ber_false`. New rule (given): `Ber_apply_false`.
 - **Depends on.** ℝ≥0∞ 8 (`exact`).
-- **Needed by.** `Ber_false`: Bernoulli 3, Bernoulli 7, Bernoulli 10, Multi-Stage 2, Multi-Stage 3, Multi-Stage 4, Multi-Stage 7, Binomial 7, Binomial 10; `Ber_apply_false`: Bernoulli 3.
+- **Needed by.** `Ber_false`: Bernoulli 3, Bernoulli 7, Bernoulli 9, Bernoulli 10, Multi-Stage 2, Multi-Stage 3, Multi-Stage 4, Multi-Stage 7, Binomial 7, Binomial 10; `Ber_apply_false`: Bernoulli 3.
 - **Why.** The other mass. `Ber_false` is used in 9 later levels, on the way to the boss of Binomial.
 
 ### Bernoulli 3. `Ber p` is a distribution
@@ -566,9 +567,9 @@ Every level of the game, world by world in game order: 118 levels in 8 worlds. F
 
 ### Bernoulli 9. From sides to numbers
 
-- **Content.** Board + Lean. Statement: `(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => bif b then 1 else 0)`. New rules (given): `Bool.toNat_true`, `Bool.toNat_false`. Takes away `rfl`.
-- **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); Bool 12 (`Fintype.sum_bool`); Discrete 6 (`ext`); Discrete 9 (`map_apply`, `sum_with`); Discrete 11 (`simp_rw`); Discrete 18 (`bind_apply`); Discrete 20 (`bind_dirac_eq_map`).
-- **Needed by.** `Bool.toNat_true`: Bernoulli 11, Binomial 8, Binomial 10, Binomial 15, Binomial 16; `Bool.toNat_false`: Bernoulli 11, Binomial 8, Binomial 10, Binomial 15, Binomial 16.
+- **Content.** Board + Lean. Statement: `(p : I) : (Ber p).map Bool.toNat = (↑p : ℝ≥0∞) • dirac 1 + (↑(σ p) : ℝ≥0∞) • dirac 0`. New rules (given): `Bool.toNat_true`, `Bool.toNat_false`, `add_apply`, `smul_apply`, `smul_eq_mul`.
+- **Depends on.** Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Bool 12 (`Fintype.sum_bool`); Discrete 6 (`ext`); Discrete 7 (`dirac_apply`); Discrete 9 (`map_apply`, `sum_with`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`); Discrete 20 (`bind_dirac_eq_map`); Bernoulli 1 (`Ber_true`); Bernoulli 2 (`Ber_false`).
+- **Needed by.** `Bool.toNat_true`: Bernoulli 11, Binomial 8, Binomial 10, Binomial 15, Binomial 16; `Bool.toNat_false`: Bernoulli 11, Binomial 8, Binomial 10, Binomial 15, Binomial 16; `add_apply`: nothing; `smul_apply`: nothing; `smul_eq_mul`: nothing.
 - **Why.** From `Bool` to numbers (`Bool.toNat`), on the board; Lean via `bind_dirac_eq_map` backwards. Nothing builds on it.
 
 ### Bernoulli 10. `Ber p` first
