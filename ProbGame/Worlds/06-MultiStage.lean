@@ -213,7 +213,7 @@ simp
 :::
 :::::
 
-:::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bernoulli p") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← (bif x then dirac false else dirac true); (bif y then dirac false else dirac true)) {true} = (↑p : ℝ≥0∞)") (play := "y.T=0; y.F=1; z.T=0; z.F=1") (uses := "bind_true, bind_apply, bind_map, bind_bind, bind_dirac_eq_map, rw, simp")
+:::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bernoulli p") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← (bif x then dirac false else dirac true); (bif y then dirac false else dirac true)) {true} = (↑p : ℝ≥0∞)") (play := "y.T=0; y.F=1; z.T=0; z.F=1") (uses := "bind_true, bind_apply, bind_bind, bind_map, bind_dirac_eq_map, rw, simp")
 :::en
 *A chain: flip, and flip back.* A *Markov chain* goes step by step, and each step depends only on
 where the chain is now: `y` comes after `x`, `z` after `y`. Make each step flip: from `true` to
@@ -261,7 +261,7 @@ simp
 :::
 :::::
 
-::::leanonly (proof := "(p q r : I) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) {true} = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞) ∧ (do_rand let x ← Ber p; bif x then Ber q else Ber r) {false} = (↑p * ↑(σ q) + ↑(σ p) * ↑(σ r) : ℝ≥0∞)") (uses := "bind_true, bind_apply, Fintype.sum_bool, bind_map, bind_bind, bind_dirac_eq_map, bind_dirac, <;>, constructor, rw, simp")
+::::leanonly (proof := "(p q r : I) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) {true} = (↑p * ↑q + ↑(σ p) * ↑r : ℝ≥0∞) ∧ (do_rand let x ← Ber p; bif x then Ber q else Ber r) {false} = (↑p * ↑(σ q) + ↑(σ p) * ↑(σ r) : ℝ≥0∞)") (uses := "bind_true, bind_apply, Fintype.sum_bool, bind_bind, bind_map, bind_dirac_eq_map, bind_dirac, <;>, constructor, rw, simp")
 :::en
 *One step forward.* A chain starts with `Ber p`. From `true` the next step is `Ber q`, from `false` it is `Ber r`. The start distribution is carried one step forward: at `true` arrives $`p q + (1 - p) r`, at `false` $`p (1 - q) + (1 - p)(1 - r)`.
 :::
@@ -293,7 +293,7 @@ constructor <;> simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::leanonly (proof := "(p q r : I) (h : ↑p * ↑q + ↑(σ p) * ↑r = (↑p : ℝ≥0∞)) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (uses := "bool_ext, bind_true, eq_Ber, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, bind_map, bind_bind, bind_dirac_eq_map, bind_dirac, apply, exact, rw, simp")
+::::leanonly (proof := "(p q r : I) (h : ↑p * ↑q + ↑(σ p) * ↑r = (↑p : ℝ≥0∞)) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (uses := "bool_ext, bind_true, eq_Ber, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, bind_bind, bind_map, bind_dirac_eq_map, bind_dirac, apply, exact, rw, simp")
 :::en
 *A distribution that stays.* When does the step carry `Ber p` to itself? When the mass at `true` after the step is $`p` again: $`p = p q + (1 - p) r`. Then `Ber p` is *stationary*: the chain started there stays there, step after step.
 :::
@@ -344,7 +344,7 @@ exact h
 :::
 ::::
 
-::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, add_mul, one_mul, bind_map, bind_bind, bind_dirac_eq_map, bind_dirac, apply, rw, simp")
+::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, add_mul, one_mul, bind_bind, bind_map, bind_dirac_eq_map, bind_dirac, apply, rw, simp")
 :::en
 *A balance that stays.* The same question, the hypothesis now a balance: what flows from `false` to
 `true`, $`(1 - p) r`, is what flows back, $`p (1 - q)`. Then `Ber p` stays.
@@ -383,7 +383,7 @@ rw [h, ← mul_add, add_symm_eq_one, mul_one]
 :::
 ::::
 
-::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli 1-p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber (σ p) else Ber (σ p))) {true} = (↑(σ p) : ℝ≥0∞)") (play := "y.T=1-p; y.F=1-p") (uses := "Bool.cond_self, Ber_unused, Ber_true, bind_true, add_mul, add_symm_eq_one, Bool.cond_true, Bool.cond_false, Ber_total, one_mul, Ber_false, mul_add, mass_total, mul_one, bind_map, bind_bind, bind_dirac_eq_map, bind_dirac, rw, simp, simp_rw")
+::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bernoulli 1-p") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; (bif x then Ber (σ p) else Ber (σ p))) {true} = (↑(σ p) : ℝ≥0∞)") (play := "y.T=1-p; y.F=1-p") (uses := "Bool.cond_self, Ber_unused, Ber_true, bind_true, add_mul, add_symm_eq_one, Bool.cond_true, Bool.cond_false, Ber_total, one_mul, Ber_false, mul_add, mass_total, mul_one, bind_bind, bind_map, bind_dirac_eq_map, bind_dirac, rw, simp, simp_rw")
 :::en
 *A chain that forgets.* The target is `Ber (1 - p)`, whatever `x` shows. Fill both fields of `y`
 with the same trial: then it does not matter where the chain was, and the start is forgotten after
@@ -431,7 +431,7 @@ rw [bind_true, Bool.cond_true, Bool.cond_false, ← add_mul, Ber_total, one_mul,
 :::
 ::::
 
-::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:3p-3p^2+p^3 false:(1-p)^3") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← (bif x then dirac true else Ber p); (bif y then dirac true else Ber p)) {true} = (↑p + ↑(σ p) * (↑p + ↑(σ p) * ↑p) : ℝ≥0∞)") (play := "y.T=1; y.F=p; z.T=1; z.F=p") (uses := "bind_true, bind_map, bind_bind, bind_dirac_eq_map, bind_dirac, rw, simp")
+::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:3p-3p^2+p^3 false:(1-p)^3") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← (bif x then dirac true else Ber p); (bif y then dirac true else Ber p)) {true} = (↑p + ↑(σ p) * (↑p + ↑(σ p) * ↑p) : ℝ≥0∞)") (play := "y.T=1; y.F=p; z.T=1; z.F=p") (uses := "bind_true, bind_bind, bind_map, bind_dirac_eq_map, bind_dirac, rw, simp")
 :::en
 *Boss: three tries.* Try until `true` comes, at most three times. `y` comes after `x`, and `z` after `y`. `false` only when all three tries fail: $`(1 - p)^3`.
 :::

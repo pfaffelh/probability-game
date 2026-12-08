@@ -372,7 +372,7 @@ rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, mul_comm, mul_comm (↑(�
 :::
 :::::
 
-::::circuit (height := "660") (size := "big") (inputs := "x y z") (gates := "and, or, not") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) {true} = (↑p ^ 2 + 2 * ↑p ^ 2 * ↑(σ p) : ℝ≥0∞)") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "bind_true, bind_apply, Ber_unused, Ber_and, bind_map, ring, simp, simp_rw")
+::::circuit (height := "660") (size := "big") (inputs := "x y z") (gates := "and, or, not") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) {true} = (↑p ^ 2 + 2 * ↑p ^ 2 * ↑(σ p) : ℝ≥0∞)") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "bind_true, bind_apply, Ber_unused, Ber_and, bind_bind, ring, simp, simp_rw")
 :::hint (anchor := "none")
 :::
 
@@ -400,7 +400,7 @@ ring
 :::
 ::::
 
-::::circuit (height := "440") (route := "count") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (uses := "bind_dirac_eq_map, bind_apply, Fintype.sum_bool, bind_map, bind_true, Ber_unused, Ber_and, ext, rfl, rw, simp_rw")
+::::circuit (height := "440") (route := "count") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (uses := "bind_dirac_eq_map, bind_apply, Fintype.sum_bool, bind_bind, bind_true, Ber_unused, Ber_and, ext, rfl, rw, simp_rw")
 :::hint (anchor := "none")
 :::
 
@@ -432,7 +432,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_unused, Ber_and, bind_map, bind_dirac_eq_map, rw, simp")
+::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_unused, Ber_and, bind_bind, bind_dirac_eq_map, rw, simp")
 :::en
 *`Ber p` first.* A draw that starts with `Ber p`: the mass at any point `x` comes through `true`
 (mass $`p`) and through `false` (mass $`1 - p`). That is `bind_true` again, now at any point.

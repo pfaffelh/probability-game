@@ -1620,6 +1620,31 @@
       localStorage.setItem('pg:moved:2026-12-07m', '1')
     }
   } catch {}
+  // (since 2026-12-08, after the one above: in Discrete, bind_bind is the boss, at the end; bind_map
+  // and map_bind move up one, the user. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-08a')) {
+      const to = i => i === 22 ? 24 : i === 23 ? 22 : i === 24 ? 23 : i
+      const re = /^pg:(\/(?:[^/]+\/)*?)Discrete\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(+m[2])
+        if (t === +m[2]) continue
+        moved.push([`pg:${m[1]}Discrete/:${t}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = to(+m[1] - 1)
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-08a', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',

@@ -265,7 +265,7 @@ simp_rw [bind_bind, dirac_bind, add_assoc]
 :::
 ::::
 
-:::::leanonly (proof := "(p : I) : iidSequence 1 (Ber p) = (do_rand let y ← Ber p; dirac [y])") (new := "seq_zero, seq_succ") (group := "chance.count") (uses := "seq_succ, seq_zero, dirac_bind, bind_dirac, bind_map, bind_bind, bind_dirac_eq_map, bind_apply, rw, simp, simp_rw")
+:::::leanonly (proof := "(p : I) : iidSequence 1 (Ber p) = (do_rand let y ← Ber p; dirac [y])") (new := "seq_zero, seq_succ") (group := "chance.count") (uses := "seq_succ, seq_zero, dirac_bind, bind_dirac, bind_bind, bind_map, bind_dirac_eq_map, bind_apply, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp_rw")
 :::en
 `dirac_bind` stands under the bound name `y`, where `rw` does not reach; `simp_rw` does.

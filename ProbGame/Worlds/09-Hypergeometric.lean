@@ -115,7 +115,7 @@ rfl
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b 1 {1} = ⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧ ∧ hyper w b 1 {0} = ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧") (lemma := "hyper_one_one, hyper_one_zero") (new := "dirac_one_zero, dirac_zero_succ") (group := "chance.hyper") (uses := "hyper_succ, hyper_zero, dirac_zero_succ, dirac_one_zero, dirac_bind, bind_dirac, bind_map, bind_bind, bind_dirac_eq_map, bind_apply, <;>, constructor, rw, simp")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b 1 {1} = ⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧ ∧ hyper w b 1 {0} = ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧") (lemma := "hyper_one_one, hyper_one_zero") (new := "dirac_one_zero, dirac_zero_succ") (group := "chance.hyper") (uses := "hyper_succ, hyper_zero, dirac_zero_succ, dirac_one_zero, dirac_bind, bind_dirac, bind_bind, bind_map, bind_dirac_eq_map, bind_apply, <;>, constructor, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 One ball drawn: with which chance is it white, with which not?

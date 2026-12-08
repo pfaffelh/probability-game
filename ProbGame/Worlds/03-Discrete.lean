@@ -921,48 +921,7 @@ cases b <;> simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:p-p^2+p^3 false:1-p+p^2-p^3") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f g : Bool → Measure Bool) : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (play := "y.T=p; y.F=1; z.T=p; z.F=0") (lemma := "bind_bind") (uses := "bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, bind_true, dirac_bind, ext, ring, simp, simp_rw")
-:::hint (anchor := "none")
-:::
-
-:::en
-*A `do_rand` block in a `do_rand` block.* A two-stage experiment and then one stage more: that is one
-three-stage experiment.
-:::
-
-:::de
-*Ein `do_rand`-Block in einem `do_rand`-Block.* Ein zweistufiges Experiment und danach noch eine Stufe: Das ist
-ein dreistufiges Experiment.
-:::
-
-:::proofen
-The masses at every `c`, with `bind_apply` everywhere (under the `do_rand`: `simp_rw`). Then both sides are
-sums of products, and `ring` sees that they agree. You prove it on `Bool`; it holds for every type,
-and it is unlocked as `bind_bind` in this general form.
-:::
-
-:::proofde
-Die Massen bei jedem `c`, mit `bind_apply` überall (unter dem `do_rand`: `simp_rw`). Dann sind beide Seiten
-Summen von Produkten, und `ring` sieht, dass sie übereinstimmen. Du beweist es auf `Bool`; es gilt für
-jeden Typ und wird in dieser allgemeinen Form als `bind_bind` freigeschaltet.
-:::
-:::solution
-```
-ext c
-simp_rw [bind_apply, Fintype.sum_bool]
-ring
-```
-:::
-:::solution
-```
-ext c
-simp [bind_apply, Fintype.sum_bool]
-ring
-```
-:::
-::::
-
-:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p-p^2 false:1-p+p^2") (start := "a=not@240,140; x>a.0; a>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Bool) (g : Bool → Measure Bool) : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (play := "y.T=p; y.F=0") (lemma := "bind_map") (uses := "bind_dirac_eq_map, bind_bind, dirac_bind, bind_apply, Fintype.sum_bool, map_bool, bind_dirac, bind_true, map_map, map_const, map_dirac, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p-p^2 false:1-p+p^2") (start := "a=not@240,140; x>a.0; a>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (play := "y.T=p; y.F=0") (lemma := "bind_map") (uses := "bool_ext, bind_true, map_bool, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, dirac_bind, map_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -986,8 +945,9 @@ Erst mit `f` bewegen, dann mit `g` weitermachen: In einem Zug, womit macht `g` w
 
 :::solution
 ```
-rw [← bind_dirac_eq_map, bind_bind]
-simp_rw [dirac_bind]
+apply bool_ext
+rw [bind_true, bind_true, map_bool, map_bool]
+cases f true <;> cases f false <;> simp <;> ring
 ```
 :::
 :::solution
@@ -998,20 +958,9 @@ simp_rw [Fintype.sum_bool, map_bool]
 cases f true <;> cases f false <;> simp <;> ring
 ```
 :::
-:::solution
-```
-simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind]
-```
-:::
-:::solution
-```
-rw [← bind_dirac_eq_map, bind_bind]
-simp
-```
-:::
 :::::
 
-:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-p^2 false:p^2") (start := "a=not@240,310; x>y.0; y>a.0; a>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (g : Bool → Measure Bool) (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (play := "y.T=p; y.F=0") (lemma := "map_bind") (uses := "bind_dirac_eq_map, bind_bind, map_bool, bind_apply, Fintype.sum_bool, bind_dirac, bind_true, map_map, map_const, <;>, cases, ext, ring, rw, simp, simp_rw")
+:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-p^2 false:p^2") (start := "a=not@240,310; x>y.0; y>a.0; a>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (play := "y.T=p; y.F=0") (lemma := "map_bind") (uses := "bool_ext, map_bool, bind_true, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, map_map, bind_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -1026,17 +975,19 @@ Ein Zug nach dem ganzen Ziehen: Wohin kann er hinein?
 ::::
 
 :::en
-*Boss: a move after a draw.*
+*A move after a draw.*
 :::
 
 :::de
-*Endgegner: Ein Zug nach dem Ziehen.*
+*Ein Zug nach dem Ziehen.*
 :::
 
 :::solution
 ```
-rw [← bind_dirac_eq_map, bind_bind]
-simp_rw [bind_dirac_eq_map]
+apply bool_ext
+rw [map_bool, bind_true]
+simp_rw [bind_apply, Fintype.sum_bool, map_bool]
+cases f true <;> cases f false <;> simp <;> ring
 ```
 :::
 :::solution
@@ -1047,9 +998,60 @@ simp_rw [Fintype.sum_bool, bind_apply, map_bool, Fintype.sum_bool]
 cases f true <;> cases f false <;> cases b <;> simp <;> ring
 ```
 :::
+:::::
+::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:p(1-p+p^2) false:(1-p)(1+p^2)") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] [∀ x, IsProbabilityMeasure (g x)] : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (play := "y.T=p; y.F=1; z.T=p; z.F=0") (lemma := "bind_bind") (uses := "bool_ext, bind_apply, Fintype.sum_bool, bind_true, bind_map, bind_dirac_eq_map, bind_dirac, map_bind, apply, ext, ring, rw, simp, simp_rw")
+:::hint (anchor := "none")
+:::
+
+:::en
+*Boss: a `do_rand` block in a `do_rand` block.* A two-stage experiment and then one stage more: that is one
+three-stage experiment.
+:::
+
+:::de
+*Endgegner: Ein `do_rand`-Block in einem `do_rand`-Block.* Ein zweistufiges Experiment und danach noch eine Stufe: Das ist
+ein dreistufiges Experiment.
+:::
+
+:::proofen
+One bar is enough (`bool_ext`): the mass at `true`, with `bind_apply` everywhere (under the
+`do_rand`: `simp_rw`). Then both sides are sums of products, and `ring` sees that they agree. You prove it on `Bool`; it holds for every type,
+and it is unlocked as `bind_bind` in this general form.
+:::
+
+:::proofde
+Eine Säule genügt (`bool_ext`): die Masse bei `true`, mit `bind_apply` überall (unter dem
+`do_rand`: `simp_rw`). Dann sind beide Seiten Summen von Produkten, und `ring` sieht, dass sie übereinstimmen. Du beweist es auf `Bool`; es gilt für
+jeden Typ und wird in dieser allgemeinen Form als `bind_bind` freigeschaltet.
+:::
 :::solution
 ```
-simp_rw [← bind_dirac_eq_map, bind_bind]
+apply bool_ext
+simp_rw [bind_apply, Fintype.sum_bool]
+ring
 ```
 :::
-:::::
+:::solution
+```
+apply bool_ext
+rw [bind_true, bind_true, bind_true]
+simp_rw [bind_apply, Fintype.sum_bool]
+ring
+```
+:::
+:::solution
+```
+ext c
+simp_rw [bind_apply, Fintype.sum_bool]
+ring
+```
+:::
+:::solution
+```
+ext c
+simp [bind_apply, Fintype.sum_bool]
+ring
+```
+:::
+::::
+

@@ -95,7 +95,7 @@ Two moves are one (`map_map`, the boss until 2026-12-07).
 coins come in Bernoulli, but the boards show `Ber p`). `do_rand` is `bind` (a board with a waiting trial, from Multi-Stage since 2026-12-07; `rfl` in Lean); two ways to true (`bind_true`, a
 board where each experiment is connected with its result); `bind_dirac`; a move is a `do_rand`
 block (`bind_dirac_eq_map`); the same product twice (`ring`);
-the laws `dirac_bind`, `bind_bind`, `bind_map`. Boss: `map_bind`, a move after a draw.
+the laws `dirac_bind`, `bind_map`, `map_bind`. Boss: `bind_bind`, a draw after a two-stage draw (probability measures, so that `bool_ext` works).
 
 ## 4. [0, 1] (Unit-Interval, 7 levels; side world, leads to Bernoulli)
 
