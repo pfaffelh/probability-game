@@ -4859,6 +4859,12 @@
       // (simp [rule]: here, since a tapped simp runs right away)
       const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ['simp', x => `simp [${x}]`], ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}`]]
         .filter(([k]) => { const i = INVENTORY.find(x => x.name === k); return i && this.available(i) })
+      // (and backwards, rw [← x] and simp_rw [← x], right after each: without a keyboard, the key ← only
+      // starts a rw, the user)
+      for (const [k, mk] of [['simp_rw', x => `simp_rw [← ${x}]`], ['rw', x => `rw [← ${x}]`]]) {
+        const j = ways.findIndex(([w]) => w === k)
+        if (j >= 0) ways.splice(j + 1, 0, [`${k} ←`, mk])
+      }
       // (rw at an assumption of the goal, `rw [prob_bool] at h`: one way for each named assumption that
       // is a statement, not a thing such as `P : Measure Bool`)
       if (ways.some(([k]) => k === 'rw')) {
