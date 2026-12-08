@@ -49,6 +49,18 @@ def unitInterval.symm : I → I :=
 
 
 :::::leanonly (proof := "(p q : I) : ↑(p ^ 2 * q) + ↑(0 : I) = (↑q * ↑p ^ 2 : ℝ≥0∞) * ↑(1 : I)") (new := "push_cast, mass_mul, mass_zero, mass_one, mass_pow") (uses := "add_zero, mul_one, mul_comm, mass_mul, mass_pow, mass_zero, mass_one, zero_add, one_mul, mass_not, mass_total, zero_mul, add_comm, push_cast, ring, rw")
+::::hint (anchor := "types")
+:::en
+`↑` is a coercion: a number of one type, read in another type. To see which type is meant, turn on
+`↑:` (*Types*): Lean then writes the type at every arrow, `(↑p : ℝ≥0∞)`.
+:::
+
+:::de
+`↑` ist eine Coercion: eine Zahl eines Typs, gelesen in einem anderen Typ. Welcher Typ gemeint ist,
+zeigt der Schalter `↑:` (*Typen*): Lean schreibt dann an jeden Pfeil den Typ, `(↑p : ℝ≥0∞)`.
+:::
+::::
+
 ::::hint (anchor := "item:push_cast")
 :::en
 `push_cast` turns `↑(p * q)` into `↑p * ↑q`: first each number a mass, then compute.

@@ -3635,10 +3635,18 @@
   let TACTIC_RE = null
   const TACTIC_HEAD = () => TACTIC_RE ??= new RegExp(`^(${['simp only', 'norm_num', ...INVENTORY.filter(i => i.kind === 'tactic' && i.name !== '<;>').map(i => i.name)]
     .sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=\\s|\\[|$)`)
-  const leanStatement = s => `example ${s}`
-  // (a mass as the statements write it: `Ber p {true}`, `f true {x}`, not Lean's `(Ber p) {true}`; the
+  // (the switch ↑: of the tool bar: Lean writes the type at every arrow, (↑p : ℝ≥0∞) or (↑p : ℝ); the
+  // statement goes to Lean with the option, and the goals come back with it. From [0, 1] on, where the
+  // numbers of I become masses (back since 2026-12-08, the user))
+  const TYPES_WORLDS = new Set(['ProbGame.Worlds.04-UnitInterval', 'ProbGame.Worlds.05-Bernoulli', 'ProbGame.Worlds.06-MultiStage',
+    'ProbGame.Worlds.08-Binomial', 'ProbGame.Worlds.09-Hypergeometric'])
+  const typesHere = () => TYPES_WORLDS.has(document.querySelector('.pg-level')?.dataset.world)
+  const typesOn = () => { if (!typesHere()) return false; try { return localStorage.getItem('pg:types') === '1' } catch { return false } }
+  const leanStatement = s => `${typesOn() ? 'set_option pp.coercions.types true in\n' : ''}example ${s}`
+  // (with the option, a variable p : I reads p : (↑I : Type); back to ↑I)
+  // (and a mass as the statements write it: `Ber p {true}`, `f true {x}`, not Lean's `(Ber p) {true}`; the
   // brackets stay around a move or a block, `(P.map f) {true}`)
-  const cleanGoal = g => g.replace(/\((Ber (?:\w+|\([^()]*\))|[a-z]\w* (?:true|false|\w+)|binom \w+ (?:\w+|\([^()]*\))|dirac (?:\w+|\([^()]*\)))\) \{/g, '$1 {')
+  const cleanGoal = g => g.replace(/\(↑(\w+) : Type\)/g, '↑$1').replace(/\((Ber (?:\w+|\([^()]*\))|[a-z]\w* (?:true|false|\w+)|binom \w+ (?:\w+|\([^()]*\))|dirac (?:\w+|\([^()]*\)))\) \{/g, '$1 {')
   // (the pictures of the worlds' intros: beside the text on a large screen, above it on a phone)
   const ARROW = '<defs><marker id="pg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a16"/></marker></defs>'
   const WORLD_ART = {
@@ -4444,6 +4452,7 @@
       else if (!show) this.box.hidden = true
       // Lean is asked only for the level shown
       if (show && !this.started && !this.root.hidden) { this.started = true; this.begin() }
+      else if (show && this.session && !this.busy && !this.root.hidden && this.typesAt !== typesOn()) this.begin()
     }
     focus() { this.box.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => this.input?.focus({ preventScroll: true }), 400) }
 
@@ -4459,7 +4468,7 @@
           track('line', this.levelRoot, { tac: `gaps: ${this.fill.join(' | ')}`.slice(0, 120), ok: false, msg: r.error.message.slice(0, 200) })
         }
         else if (r.error) { this.error = r.error.message; this.goals = null }
-        else { this.session = r.session; this.goals = r.state.goals.map(cleanGoal); await this.check(this.lines, true) }
+        else { this.session = r.session; this.typesAt = typesOn(); this.goals = r.state.goals.map(cleanGoal); await this.check(this.lines, true) }
       } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
       this.busy = false; this.render()
     }
@@ -5184,7 +5193,7 @@
     
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
-    'Tips': 'Tipps', 'Picture': 'Bild', 'constructor splits a goal A ∧ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'engraving, c. 1865': 'Stich, um 1865', 'photo, 1886': 'Foto, 1886', 'after François Quesnel': 'nach François Quesnel', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
+    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Types': 'Typen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'engraving, c. 1865': 'Stich, um 1865', 'photo, 1886': 'Foto, 1886', 'after François Quesnel': 'nach François Quesnel', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
     'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
@@ -5512,7 +5521,7 @@
     // (hints in the proof: at an item, `item:rfl`; at the gap to fill, `gap`; at the keys, `keys`; at the statement, `statement`)
     // (`goal`: at the goals; and `lean`: a tip of the proof at nothing, in the middle)
     // (`back`: at the key ←)
-    const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', goal: '.pg-goals', lean: null }
+    const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', goal: '.pg-goals', types: '.pg-types-button', lean: null }
     // (`word:DiscreteMeasure`: at this word of the statement)
     const proofHint = h => h.dataset.at.startsWith('item:') || h.dataset.at.startsWith('word:') || h.dataset.at in PROOF_AT
     const boardHints = k => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint:not([data-at="none"])')].filter(h => !proofHint(h) && !/^(after|old|wrong):/.test(h.dataset.at) && h.dataset.at !== 'solved')
@@ -5595,6 +5604,7 @@
     const undo = barButton('pg-undo', '↶', tr('Undo')), restart = barButton('pg-restart', '⟲', tr('Start over'), tr('Restart'))
     const lean = barButton('pg-lean-button', 'λ', 'Lean'), tips = barButton('pg-tips-button', '💡', tr('Tips'))
     const next = barButton('pg-next-button', '›', tr('Next ›'), tr('Next'))
+    const types = barButton('pg-types-button', '↑:', tr('Types at the arrows'), tr('Types'))
     const nextWorld = document.querySelector('nav.prev-next-buttons a[rel="next"]')
     // On phones the gates of a circuit are behind ＋ (as in the IPM): a popover above the tool bar;
     // a tap takes a gate, a finger held on one drags it onto the board.
@@ -5624,6 +5634,7 @@
     restart.addEventListener('click', () => { const l = levels[current]; if (view() === 'proof') l.proof.restart(); else l.reset() })
     let leanOpen = false
     try { leanOpen = localStorage.getItem('pg:lean') === '1' } catch {}
+    types.addEventListener('click', () => { try { localStorage.setItem('pg:types', typesOn() ? '0' : '1') } catch {}; refresh(); levels[current].proof?.update() })
     lean.addEventListener('click', () => { leanOpen = !leanOpen; try { localStorage.setItem('pg:lean', leanOpen ? '1' : '0') } catch {}; refresh() })
     // (the button Tips: exactly the tips that come by themselves, in a quiet level too (where none
     // come by themselves); greyed out in a level without any)
@@ -5664,7 +5675,7 @@
     qBox.append(qVal, qIn)
     // (the sliders together: on a phone one above the other, so that the buttons keep their room)
     const sliders = el('div', 'pg-sliders'); sliders.append(pBox, qBox)
-    bar.append(undo, restart, sliders, add, tips, next)
+    bar.append(undo, restart, sliders, add, types, tips, next)
     bar.before(pop)
 
     const refresh = () => {
@@ -5699,6 +5710,7 @@
       tips.disabled = !sameTips(current).length
       restart.disabled = v === 'proof' ? !l.proof.canUndo : !(l.canReset ?? l.canUndo)
       lean.hidden = v === 'proof'
+      types.hidden = v !== 'proof' || !typesHere(); types.setAttribute('aria-pressed', String(typesOn()))
       add.hidden = !(l instanceof Circuit) || v === 'proof'
       pBox.hidden = !(l instanceof Circuit && l.random) || v === 'proof'
       pIn.value = String(P); pVal.textContent = `p = ${P.toFixed(2)}`
