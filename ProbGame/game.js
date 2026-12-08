@@ -1670,6 +1670,27 @@
       localStorage.setItem('pg:moved:2026-12-08b', '1')
     }
   } catch {}
+  // (since 2026-12-08, after the one above: Binomial 3 is new (binom_one), the levels from 3 on move
+  // up one, the user. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-08c')) {
+      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || +m[2] < 2) continue
+        moved.push([`pg:${m[1]}Binomial/:${+m[2] + 1}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m || +m[1] < 3) continue
+        l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-08c', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3846,6 +3867,7 @@
     "Ber_unused": "theorem Ber_unused {β : Type} [MeasurableSpace β] (p : I) (Q : Measure β) : (do_rand let __x ← Ber p; Q) = Q",
     "binom_zero": "theorem binom_zero (p : I) : binom p 0 = dirac 0",
     "binom_succ": "theorem binom_succ (p : I) (n : ℕ) : binom p (n + 1) = do_rand let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)",
+    "binom_one": "theorem binom_one (p : I) : binom p 1 = (Ber p).map Bool.toNat",
     "bind_bind": "theorem bind_bind {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (f : α → Measure β) (g : β → Measure γ) : (do_rand let y ←; do_rand let x ← P; f x g y) = do_rand let x ← P; let y ← f x; g y",
     "dirac_bind": "theorem dirac_bind {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] (a : α) (f : α → Measure β) : (do_rand let x ← dirac a; f x) = f a",
     "add_zero": "theorem add_zero {M : Type u_2} [AddZeroClass M] (a : M) : a + 0 = a",
@@ -4053,6 +4075,7 @@
     { name: 'map_bind', kind: 'lemma', sig: '(do_rand let x ← P; g x).map f = (do_rand let x ← P; (g x).map f)', en: 'Proved by you in Discrete, for Bool; it holds for every type: A move after a do_rand block goes into it.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do_rand-Block wandert in ihn hinein.' },
     { name: 'Ber_unused', kind: 'lemma', sig: '(do_rand let _ ← Ber p; Q) = Q', en: 'Proved by you in Bernoulli: A trial whose result is not used changes nothing.', de: 'Von dir bewiesen in „Bernoulli“: Ein Versuch, dessen Ergebnis nicht benutzt wird, ändert nichts.' },
     { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = dirac 0', en: 'Proved by you in Binomial: no throw, surely 0.', de: 'Von dir bewiesen in „Binomial“: kein Wurf, sicher 0.' },
+    { name: 'binom_one', kind: 'lemma', sig: 'binom p 1 = (Ber p).map Bool.toNat', en: 'Proved by you in Binomial: one trial, counted.', de: 'Von dir bewiesen in „Binomial“: ein Versuch, gezählt.' },
     { name: 'binom_succ', kind: 'lemma', sig: 'binom p (n + 1) = do_rand let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)', en: 'Proved by you in Binomial: one throw more.', de: 'Von dir bewiesen in „Binomial“: ein Wurf mehr.' },
     { name: 'bind_bind', kind: 'lemma', sig: '(do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; g y)', en: 'Proved by you in Discrete, for Bool; it holds for every type: a do_rand block in a do_rand block is one do_rand block.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein do_rand-Block in einem do_rand-Block ist ein do_rand-Block.' },
     { name: 'dirac_bind', kind: 'lemma', sig: '(do_rand let x ← dirac a; f x) = f a',

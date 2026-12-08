@@ -468,6 +468,12 @@ theorem binom_succ (p : I) (n : ℕ) :
 
 /-! The lemmas the player proves; the game unlocks each after its level. -/
 
+/-- One trial, counted: `binom p 1` is the move `toNat` of `Ber p` (proved by the player in *Binomial*). -/
+theorem binom_one (p : I) : binom p 1 = (Ber p).map Bool.toNat := by
+  rw [binom_succ, binom_zero]
+  simp_rw [dirac_bind, add_zero]
+  rw [bind_dirac_eq_map]
+
 /-- One Coin, *Where does the mass go?*: flipped, the Ber has the mass `1 - p` at `true`. -/
 theorem Ber_not_true (p : I) : ((Ber p).map not) {true} = σ p := by
   rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Ber_false]

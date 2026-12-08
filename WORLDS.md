@@ -118,7 +118,7 @@ in the code, switched off. The switch "Types at the arrows" is gone.
 back to the mass `↑p` (`try (repeat rw [← mass_eq_ofReal])`, `NORM_WORLDS` in game.js; `-norm` in
 `uses` switches it off). `ENNReal.ofReal` stays only in front of a computation in `ℝ`.
 
-## 5. Bernoulli (11 levels; with the trials of `Ber` and the start of Counting since 2026-12-07)
+## 5. Bernoulli (9 levels; with the trials of `Ber` and the start of Counting since 2026-12-07)
 
 **Goal.** The Bernoulli trial: its two masses, every distribution on `Bool` is one (`eq_Ber`). Then
 independent trials of `Ber`, and the `true` among them counted with `Bool.toNat`.
@@ -145,7 +145,7 @@ Discrete 17 since 2026-12-07); one more try; a `Ber` that remembers;
 flip and flip back; one step forward; a distribution that stays; a balance that stays (`Ber_stays`,
 which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
-## 7. Binomial (21 levels; with Sequences since 2026-12-07; the definition of `binom` opens it, since 2026-12-06)
+## 7. Binomial (22 levels; with Sequences since 2026-12-07; the definition of `binom` opens it, since 2026-12-06)
 
 **Goal.** `binom p n`, the number of `true` among `n` trials, built one trial at a time; counts add
 (`binom_add`); its masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)` (`binom_formula`), from
@@ -153,7 +153,8 @@ which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
 **Tactics.** `induction'` (also `generalizing`), long `rw` chains, `ring`, `constructor`, `push_cast`.
 
-**Path.** `binom_zero`, `binom_succ` (the definition, given in the world text). Two trials
+**Path.** `binom_zero`, `binom_succ` (the definition, given in the world text), `binom_one` (one
+trial counted is the move `toNat`, since 2026-12-08). Two trials
 is `binom p 2` (the binomial distribution in words). (Until 2026-12-07 also: a quiz on which
 blocks are `binom`, three times `Ber p`, and from Counting three coins of their own and the
 majority; and a coin that never shows `true`, `binom_never`; cut by the user, nothing built on
