@@ -120,7 +120,7 @@ simp [add_zero]
 :::
 ::::
 
-::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p p") (target := "nat 0:(1-p)^2 1:2p(1-p) 2:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binom p 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "binom_succ, binom_zero, bind_bind, dirac_bind, add_zero, bind_dirac_eq_map, bind_map, bind_dirac, zero_add, map_bind, add_apply, add_symm_eq_one, binom_one, map_add, rw, simp, simp_rw")
+::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p p") (target := "nat 0:(1-p)^2 1:2p(1-p) 2:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binom p 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "binom_succ, binom_zero, bind_bind, dirac_bind, add_zero, binom_one, bind_map, bind_dirac_eq_map, bind_dirac, zero_add, map_bind, add_apply, add_symm_eq_one, map_add, map_smul, rw, simp, simp_rw")
 :::en
 *The number of `true`.* Draw $`n` trials and count how often `true` comes up: that is the
 *binomial distribution* $`B(n, p)`, with $`P(k) = \binom{n}{k} p^k (1 - p)^{n - k}`. Here $`n = 2`.
@@ -135,13 +135,15 @@ Später in dieser Welt kommt $`B(2, p)` schon gebaut.
 
 :::proofen
 `binom p 2`, written out by its two rules, is a `do_rand` block in a `do_rand` block. Your laws `bind_bind`
-and `dirac_bind` from *Discrete*, and `add_zero`, clean it up (under bound names: `simp_rw`).
+and `dirac_bind` from *Discrete*, and `add_zero`, clean it up (under bound names: `simp_rw`). Or one
+step only, and then `binom_one`: a move inside the block, which `bind_map` takes out.
 :::
 
 :::proofde
 `binom p 2`, mit seinen zwei Regeln ausgeschrieben, ist ein `do_rand`-Block in einem `do_rand`-Block. Deine
 Gesetze `bind_bind` und `dirac_bind` aus *Discrete*, und `add_zero`, räumen ihn auf (unter
-gebundenen Namen: `simp_rw`).
+gebundenen Namen: `simp_rw`). Oder nur ein Schritt, und dann `binom_one`: ein Zug im Block, den
+`bind_map` herausholt.
 :::
 :::solution
 ```
@@ -165,6 +167,12 @@ simp [bind_bind]
 :::solution
 ```
 simp [binom_succ, binom_zero, bind_bind]
+```
+:::
+:::solution
+```
+rw [binom_succ, binom_one]
+simp_rw [bind_map]
 ```
 :::
 :::solution
