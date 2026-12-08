@@ -200,15 +200,19 @@ kommt heraus.
 :::proofen
 `binom_succ` draws the new trial first; here it comes last, for every `n`: that needs induction.
 `induction' n with n ih` splits the goal: first for `0`, then for `n + 1`, with the hypothesis `ih`
-for `n`. Rules can be given their arguments: `binom_succ p n` is the rule for this `n` only. The
-lemma is called `binom_succ'`.
+for `n`. Rules can be given their arguments: `binom_succ p n` is the rule for this `n` only. In the
+step the order counts: first `binom_succ p n` on the left, while `binom p (n + 1)` is there once; then
+`binom_succ p (n + 1)` on the right, and the `binom p (n + 1)` it brings goes with `← ih`. The lemma is
+called `binom_succ'`.
 :::
 
 :::proofde
 `binom_succ` zieht den neuen Versuch zuerst; hier kommt er zuletzt, für jedes `n`: Das braucht
 Induktion. `induction' n with n ih` teilt das Ziel: zuerst für `0`, dann für `n + 1`, mit der Annahme
 `ih` für `n`. Regeln kann man ihre Argumente mitgeben: `binom_succ p n` ist die Regel nur für dieses
-`n`. Das Lemma heißt `binom_succ'`.
+`n`. Im Schritt zählt die Reihenfolge: zuerst `binom_succ p n` links, solange `binom p (n + 1)` nur
+einmal dasteht; dann `binom_succ p (n + 1)` rechts, und das `binom p (n + 1)`, das es mitbringt, geht
+mit `← ih`. Das Lemma heißt `binom_succ'`.
 :::
 :::solution
 ```
