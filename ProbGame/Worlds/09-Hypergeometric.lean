@@ -164,7 +164,7 @@ simp [dirac_one_zero]
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {k + 1} + (do_rand let Y ← P; dirac (1 + Y)) {0} = P {k}") (new := "shift_succ, shift_zero") (group := "chance.hyper") (uses := "shift_succ, shift_zero, add_zero, zero_add, hyper_one_one, hyper_one_zero, hyper_succ, add_symm_eq_one, rw, simp")
+::::leanonly (proof := "(P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {k + 1} + (do_rand let Y ← P; dirac (1 + Y)) {0} = P {k}") (new := "shift_succ, shift_zero") (group := "chance.hyper") (uses := "shift_succ, shift_zero, add_zero, zero_add, hyper_one_one, hyper_one_zero, hyper_succ, add_apply, rw, simp")
 :::en
 *One more.* After a white ball the count goes up by one: `1 + Y`. Its mass at $`k + 1` is the mass
 of `Y` at $`k`, and at $`0` it has none.

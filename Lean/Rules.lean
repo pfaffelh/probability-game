@@ -285,6 +285,17 @@ theorem mass_not (P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} 
     {P Q : Measure α} (h : ∀ a, P {a} = Q {a}) : P = Q :=
   Measure.ext_iff_singleton.mpr h
 
+/-- A Ber is two point masses, `p` at `true` and `σ p` at `false` (proved by the player in *Bernoulli*). -/
+theorem Ber_def (p : I) : Ber p = (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false := by
+  ext b
+  cases b
+  · rw [add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, dirac_false, dirac_false, Bool.cond_true,
+      Bool.cond_false, mul_zero, mul_one, zero_add]
+    exact Ber_apply_false p
+  · rw [add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, dirac_true, dirac_true, Bool.cond_true,
+      Bool.cond_false, mul_one, mul_zero, add_zero]
+    exact Ber_apply_true p
+
 /-- One Coin, *One bar is enough*: two probability measures on `Bool` are the same when they have
 the same mass at `true`. -/
 theorem bool_ext (P Q : Measure Bool) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
