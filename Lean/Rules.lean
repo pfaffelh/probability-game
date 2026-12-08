@@ -303,20 +303,22 @@ attribute [simp] Ber_true Ber_false dirac_true dirac_false
 @[simp] theorem add_symm_eq_one (p : I) : (↑p : ENNReal) + ↑(σ p) = 1 := by
   rw [← Ber_true, ← Ber_false, Ber_total]
 
-/-- The definition of a move on `Bool`, as the game writes it: the mass of `P.map f` at `b` is the
-sum of the masses `P {a}` of the points `a` that `f` sends to `b` (the image measure, `P ∘ f⁻¹`). -/
-theorem map_apply (f : Bool → Bool) (P : Measure Bool) (b : Bool) :
+/-- The definition of a move, as the game writes it (from a finite type, such as `Bool`): the mass of
+`P.map f` at `b` is the sum of the masses `P {a}` of the points `a` that `f` sends to `b` (the image
+measure, `P ∘ f⁻¹`). -/
+theorem map_apply {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (f : α → β) (P : Measure α) (b : β) :
     (P.map f) {b} = ∑ a with f a = b, P {a} := by
   rw [Measure.map_apply .of_discrete (measurableSet_singleton b), sum_measure_singleton]
   congr 1; ext a; simp
 
 /-- A sum over the points with `f a = b`, as a sum over all points with a test. -/
-theorem sum_with {α : Type} [Fintype α] (f : α → Bool) (b : Bool) (g : α → ℝ≥0∞) :
+theorem sum_with {α β : Type} [Fintype α] [DecidableEq β] (f : α → β) (b : β) (g : α → ℝ≥0∞) :
     (∑ a with f a = b, g a) = ∑ a, (bif f a == b then g a else 0) := by
   rw [Finset.sum_filter]
   congr 1
   funext a
-  cases h : f a <;> cases b <;> simp
+  by_cases h : f a = b <;> simp [h]
 
 /-- A move on `Bool`, written out (proved by the player in *Masses*): to `b` comes the mass at
 `true` when `f true` is `b`, and the mass at `false` when `f false` is `b`. -/

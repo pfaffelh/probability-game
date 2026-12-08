@@ -400,7 +400,7 @@ ring
 :::
 ::::
 
-::::circuit (height := "440") (route := "count") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => if b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (uses := "bind_dirac_eq_map, bind_apply, Fintype.sum_bool, bind_bind, bind_true, Ber_unused, Ber_and, ext, rfl, rw, simp_rw")
+::::circuit (height := "440") (route := "count") (new := "Bool.toNat_true, Bool.toNat_false") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (Ber p).map (fun b => bif b then 1 else 0)") (play := "a=toNat; x>a.0; a>out") (uses := "map_apply, sum_with, Fintype.sum_bool, Bool.toNat_true, Bool.toNat_false, Bool.cond_true, Bool.cond_false, bind_dirac_eq_map, bind_apply, bind_bind, bind_true, Ber_unused, Ber_and, ext, rw, simp_rw, -rfl")
 :::hint (anchor := "none")
 :::
 
@@ -416,18 +416,23 @@ und $`0` für `false`, und addiert zählen sie.
 
 :::solution
 ```
-rw [← bind_dirac_eq_map, ← bind_dirac_eq_map]
 ext n
-rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
-rfl
+rw [map_apply, map_apply, sum_with, sum_with, Fintype.sum_bool, Fintype.sum_bool]
+rw [Bool.toNat_true, Bool.toNat_false, Bool.cond_true, Bool.cond_false]
+```
+:::
+:::solution
+```
+ext n
+simp_rw [map_apply, sum_with, Fintype.sum_bool, Bool.toNat_true, Bool.toNat_false, Bool.cond_true, Bool.cond_false]
 ```
 :::
 :::solution
 ```
 rw [← bind_dirac_eq_map, ← bind_dirac_eq_map]
 ext n
-simp_rw [bind_apply, Fintype.sum_bool]
-rfl
+rw [bind_apply, bind_apply, Fintype.sum_bool, Fintype.sum_bool]
+rw [Bool.toNat_true, Bool.toNat_false, Bool.cond_true, Bool.cond_false]
 ```
 :::
 ::::
@@ -471,7 +476,7 @@ simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p q") (target := "nat 0:(1-p)(1-q) 1:p(1-q)+(1-p)q 2:pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) {1} = ↑p * ↑(σ q) + ↑(σ p) * ↑q") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (new := "Bool.toNat_true, Bool.toNat_false") (uses := "Bool.toNat_true, Bool.toNat_false, dirac_apply, Ber_bind_apply, Ber_unused, Ber_and, Ber_false, Ber_true, rw, simp")
+::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p q") (target := "nat 0:(1-p)(1-q) 1:p(1-q)+(1-p)q 2:pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) {1} = ↑p * ↑(σ q) + ↑(σ p) * ↑q") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Bool.toNat_true, Bool.toNat_false, dirac_apply, Ber_bind_apply, Ber_unused, Ber_and, Ber_false, Ber_true, rw, simp")
 :::hint (anchor := "none")
 :::
 
