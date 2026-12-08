@@ -312,7 +312,7 @@ ring
 :::
 ::::
 
-::::circuit (height := "440") (route := "count") (new := "Bool.toNat_true, Bool.toNat_false") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (↑p : ℝ≥0∞) • dirac 1 + (↑(σ p) : ℝ≥0∞) • dirac 0") (play := "a=toNat; x>a.0; a>out") (uses := "bind_dirac_eq_map, bind_apply, Fintype.sum_bool, add_apply, smul_apply, smul_eq_mul, Bool.toNat_true, Bool.toNat_false, Ber_true, Ber_false, map_apply, sum_with, dirac_apply, Ber_unused, bind_bind, bind_true, eq_Ber, <;>, cases, ext, rw, simp, +Bool.cond_true, +Bool.cond_false")
+::::circuit (height := "440") (route := "count") (new := "Bool.toNat_true, Bool.toNat_false, map_add, map_smul") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (↑p : ℝ≥0∞) • dirac 1 + (↑(σ p) : ℝ≥0∞) • dirac 0") (play := "a=toNat; x>a.0; a>out") (uses := "Ber_def, map_add, map_smul, map_dirac, Bool.toNat_true, Bool.toNat_false, bind_dirac_eq_map, bind_apply, Fintype.sum_bool, add_apply, smul_apply, smul_eq_mul, Ber_true, Ber_false, map_apply, sum_with, dirac_apply, Ber_unused, bind_bind, bind_true, eq_Ber, <;>, cases, ext, rw, simp, +Bool.cond_true, +Bool.cond_false")
 :::hint (anchor := "none")
 :::
 
@@ -326,6 +326,16 @@ and $`0` for `false`, and added up they count.
 und $`0` für `false`, und addiert zählen sie.
 :::
 
+:::solution
+```
+rw [Ber_def, map_add, map_smul, map_smul, map_dirac, map_dirac, Bool.toNat_true, Bool.toNat_false]
+```
+:::
+:::solution
+```
+simp [Ber_def, map_add, map_smul, map_dirac, Bool.toNat_true, Bool.toNat_false]
+```
+:::
 :::solution
 ```
 rw [← bind_dirac_eq_map]
@@ -344,7 +354,7 @@ cases 1 == n <;> cases 0 == n <;> simp
 :::
 ::::
 
-::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_unused, bind_bind, bind_dirac_eq_map, bind_true, rw, simp")
+::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_unused, Ber_def, bind_bind, bind_dirac_eq_map, rw, simp")
 :::en
 *`Ber p` first.* A draw that starts with `Ber p`: the mass at any point `x` comes through `true`
 (mass $`p`) and through `false` (mass $`1 - p`). That is `bind_true` again, now at any point.
@@ -383,7 +393,7 @@ simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p q") (target := "nat 0:(1-p)(1-q) 1:p(1-q)+(1-p)q 2:pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) {1} = ↑p * ↑(σ q) + ↑(σ p) * ↑q") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Bool.toNat_true, Bool.toNat_false, dirac_apply, Ber_bind_apply, Ber_unused, Ber_true, Ber_false, Ber_total, rw, simp")
+::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p q") (target := "nat 0:(1-p)(1-q) 1:p(1-q)+(1-p)q 2:pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) = (σ p * σ q : ℝ≥0∞) • dirac 0 + (p * σ q + σ p * q : ℝ≥0∞) • dirac 1 + (p * q : ℝ≥0∞) • dirac 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, add_apply, smul_apply, smul_eq_mul, dirac_apply, Ber_unused, Ber_true, Ber_false, Ber_def, ext, ring, rw, simp")
 :::hint (anchor := "none")
 :::
 
@@ -396,21 +406,33 @@ simp [bind_apply, Fintype.sum_bool]
 :::
 
 :::proofen
-`simp` also computes with numbers: `1 + 1 == 1` becomes `false`.
+Compare the masses at every `n` (`ext n`). Then `ring` takes the point masses `dirac k {n}` as
+unknowns: no cases for `n` are needed.
 :::
-
 :::proofde
-`simp` rechnet auch mit Zahlen: Aus `1 + 1 == 1` wird `false`.
+Vergleiche die Massen an jedem `n` (`ext n`). Dann nimmt `ring` die Punktmassen `dirac k {n}` als
+Unbekannte: Fälle für `n` braucht es nicht.
 :::
 :::solution
 ```
-simp [Bool.toNat_true, Bool.toNat_false, dirac_apply]
-```
-:::
-:::solution
-```
+ext n
 rw [Ber_bind_apply, Ber_bind_apply, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false]
-simp [dirac_apply]
+rw [add_apply, add_apply, smul_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+ring
+```
+:::
+:::solution
+```
+ext n
+simp [add_apply, smul_apply, smul_eq_mul]
+ring
+```
+:::
+:::solution
+```
+ext n
+simp [Bool.toNat_true, Bool.toNat_false, dirac_apply, add_apply, smul_apply, smul_eq_mul]
+ring
 ```
 :::
 ::::

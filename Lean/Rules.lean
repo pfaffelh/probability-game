@@ -425,6 +425,14 @@ theorem map_map [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g
 theorem map_dirac (a : α) (f : α → β) : (dirac a).map f = dirac (f a) :=
   Measure.map_dirac'' a f
 
+/-- A move of a sum is the sum of the moves (given, from Mathlib). -/
+theorem map_add (P Q : Measure α) (f : α → β) : (P + Q).map f = P.map f + Q.map f :=
+  Measure.map_add P Q .of_discrete
+
+/-- A move of a multiple is the multiple of the move (given, from Mathlib). -/
+theorem map_smul (c : ℝ≥0∞) (P : Measure α) (f : α → β) : (c • P).map f = c • P.map f :=
+  Measure.map_smul c (Measurable.of_discrete.aemeasurable)
+
 /-- A move after a draw goes into it. -/
 theorem map_bind [DiscreteMeasurableSpace β] (P : Measure α) (g : α → Measure β) (f : β → γ) :
     (do_rand let x ← P; g x).map f = (do_rand let x ← P; (g x).map f) :=
@@ -978,3 +986,6 @@ set_option linter.unusedSimpArgs false
 -- laws of measures, so that `simp [map_bind]` and `rw [bind_map]` are not ambiguous)
 macro "map_bind" : term => `(ProbGame.map_bind)
 macro "bind_map" : term => `(ProbGame.bind_map)
+-- (and `map_add`, `map_smul`: in Mathlib also the laws of additive and linear maps)
+macro "map_add" : term => `(ProbGame.map_add)
+macro "map_smul" : term => `(ProbGame.map_smul)
