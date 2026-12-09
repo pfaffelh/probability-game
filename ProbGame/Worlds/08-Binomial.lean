@@ -185,16 +185,13 @@ simp_rw [bind_map]
 :::
 ::::
 
-::::circuit (route := "count") (inputs := "x y z") (gates := "toNat, plus") (coins := "p p p") (target := "nat 0:(1-p)^3 1:3p(1-p)^2 2:3p^2(1-p) 3:p^3") (start := "a=toNat@120,160; b=toNat@240,160; c=plus@180,270; x>a.0; y>b.0; a>c.0; b>c.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n : ℕ) : (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)") (lemma := "binom_succ'") (new := "induction'") (play := "d=toNat; e=plus; z>d.0; c>e.0; d>e.1; e>out") (uses := "binom_zero, binom_succ, dirac_bind, zero_add, add_zero, bind_bind, add_assoc, bind_dirac, add_comm, binom_one, add_apply, add_symm_eq_one, bind_map, induction', rw, simp, simp_rw")
+::::leanonly (proof := "(p : I) (n : ℕ) : (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)") (lemma := "binom_succ'") (new := "induction'") (group := "chance.count") (uses := "binom_zero, binom_succ, dirac_bind, zero_add, add_zero, bind_bind, add_assoc, bind_dirac, add_comm, binom_one, add_apply, add_symm_eq_one, bind_map, induction', rw, simp, simp_rw")
 :::en
-*A new building block.* $`B(2, p)` is already built: the two trials on the left, counted and added
-(it stays). Add one more trial `z`: one more chance to count, and $`B(3, p)` comes out.
+*The new trial last.*
 :::
 
 :::de
-*Ein neuer Baustein.* $`B(2, p)` ist schon gebaut: die zwei Versuche links, gezählt und addiert (das
-bleibt). Nimm einen weiteren Versuch `z` dazu: eine Chance mehr zu zählen, und $`B(3, p)`
-kommt heraus.
+*Der neue Versuch zuletzt.*
 :::
 
 :::proofen

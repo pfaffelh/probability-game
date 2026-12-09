@@ -15,7 +15,7 @@ Every level of the game, world by world in game order: 117 levels in 8 worlds. F
 
 ## Levels that nothing later depends on
 
-**A. Levels that bring a lemma or a new item, none of which any later level uses (15).** The first candidates for cutting (bosses among them are the end of their world, not candidates).
+**A. Levels that bring a lemma or a new item, none of which any later level uses (14).** The first candidates for cutting (bosses among them are the end of their world, not candidates).
 
 - Bool 4, *Always true, without always true*: `Bool.or_not_self` (in the game's simp set)
 - Bool 7, *Never both*: `Bool.and_not_self` (in the game's simp set)
@@ -26,7 +26,6 @@ Every level of the game, world by world in game order: 117 levels in 8 worlds. F
 - [0, 1] 4, *What is left to one*: `eq_symm_of_add`
 - [0, 1] 5, *Taken and divided away*: `mass_mul_div`, `mass_ne_zero`, `ENNReal.mul_div_cancel_right`
 - [0, 1] 7, *Boss, part 2: the rest of the rest*: `one_sub_symm`
-- Binomial 3, *One trial, counted*: `binom_one`
 - Binomial 6, *B(2, p) * B(2, p) = B(4, p)*: `binom_add`
 - Binomial 12, *The mass of a list*: `seq_mass`, `List.length_cons`
 - Binomial 13, *binom counts*: `binom_eq_count`
@@ -672,19 +671,19 @@ Every level of the game, world by world in game order: 117 levels in 8 worlds. F
 
 - **Content.** Lean only. Statement: `(p : I) : binom p 1 = (Ber p).map Bool.toNat`. Proves `binom_one`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 2 (`add_zero`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 20 (`bind_dirac_eq_map`); Discrete 22 (`dirac_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`).
-- **Needed by.** Nothing: `binom_one` is never used later.
+- **Needed by.** `binom_one`: Binomial 4.
 - **Why.** `binom p 1` is the move `toNat` of `Ber p`: Bernoulli 7 and `binom` joined. Nothing builds on it.
 
 ### Binomial 4. The number of `true`
 
 - **Content.** Board + Lean. Statement: `(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binom p 2`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 2 (`add_zero`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 20 (`bind_dirac_eq_map`); Discrete 22 (`dirac_bind`); Discrete 23 (`bind_map`); Discrete 25 (`bind_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`).
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 2 (`add_zero`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 20 (`bind_dirac_eq_map`); Discrete 22 (`dirac_bind`); Discrete 23 (`bind_map`); Discrete 25 (`bind_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`); Binomial 3 (`binom_one`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
 - **Why.** `binom p 2` is two counted trials, on the board. Serves the goal; nothing builds on it.
 
-### Binomial 5. A new building block
+### Binomial 5. The new trial last
 
-- **Content.** Board + Lean. Statement: `(p : I) (n : ℕ) : (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)`. Proves `binom_succ'`. New tactic: `induction'`.
+- **Content.** Lean only. Statement: `(p : I) (n : ℕ) : (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)`. Proves `binom_succ'`. New tactic: `induction'`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`); ℝ≥0∞ 2 (`add_zero`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 22 (`dirac_bind`); Discrete 25 (`bind_bind`); Binomial 1 (`binom_zero`); Binomial 2 (`binom_succ`).
 - **Needed by.** `binom_succ'`: Binomial 6; `induction'`: 11 levels: 7 in Binomial, 4 in Hypergeometric.
 - **Why.** The trial at the other end, on the board. Brings `induction'` (11 later levels). `binom_succ'` is needed by Binomial 6 only.
