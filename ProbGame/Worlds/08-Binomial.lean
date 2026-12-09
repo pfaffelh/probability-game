@@ -461,6 +461,18 @@ ring
 *Die Masse einer Liste.*
 :::
 
+:::proofen
+Induction over the list: `induction' l with y l ih` splits the goal, first for the empty list `[]`,
+then for a list `y :: l`, one trial `y` in front of `l`, with the hypothesis `ih` for `l`. In the step,
+`seq_succ_apply` takes the trial in front apart, and `mass_cons` puts its factor in.
+:::
+
+:::proofde
+Induktion über die Liste: `induction' l with y l ih` teilt das Ziel, zuerst für die leere Liste `[]`,
+dann für eine Liste `y :: l`, einen Versuch `y` vor `l`, mit der Annahme `ih` für `l`. Im Schritt
+nimmt `seq_succ_apply` den Versuch vorne heraus, und `mass_cons` setzt seinen Faktor ein.
+:::
+
 :::solution
 ```
 induction' l with y l ih
