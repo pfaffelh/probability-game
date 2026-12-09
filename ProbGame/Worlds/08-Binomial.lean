@@ -62,14 +62,7 @@ rfl
 :::::
 
 :::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) = (do_rand let X ← Ber p; let Y ← binom p n; dirac ⟦X.toNat + Y ‖ X.toNat + Y, Y, X.toNat⟧)") (lemma := "binom_succ") (group := "chance.count") (uses := "binom_zero, rfl")
-::::hint (anchor := "gap")
-:::en
-One trial `X`, the count `Y` of the other $`n`: what is the count of all $`n + 1`?
-:::
-
-:::de
-Ein Versuch `X`, die Anzahl `Y` der anderen $`n`: Was ist die Anzahl aller $`n + 1`?
-:::
+::::hint (anchor := "none")
 ::::
 
 :::en
