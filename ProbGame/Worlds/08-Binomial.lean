@@ -51,7 +51,16 @@ theorem binom_formula (p : I) (k m : ℕ) :
 
 
 :::::leanonly (proof := "(p : I) : binom p 0 = dirac 0") (lemma := "binom_zero") (group := "chance.count") (uses := "rfl")
-::::hint (anchor := "none")
+::::hint (anchor := "statement")
+:::en
+The first two levels only deal with the definition. Note that the binomial distribution is defined
+inductively!
+:::
+
+:::de
+Die ersten beiden Level befassen sich nur mit der Definition. Beachte: Die Binomialverteilung ist
+induktiv definiert!
+:::
 ::::
 
 :::en

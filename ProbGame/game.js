@@ -5589,7 +5589,8 @@
     // the stage, in place of the heading, the text of the world and the levels
     const stg = el('div', 'pg-stage'), top = el('div', 'pg-stage-top'), titles = el('div', 'pg-stage-titles'), dots = el('div', 'pg-dots')
     const h1 = roots[0].parentElement?.querySelector('h1')
-    const worldTitle = el('div', 'pg-stage-title', (h1?.textContent ?? '').replace('🔗', '').trim()), levelTitle = el('div', 'pg-level-title')
+    // (the name of the world only, without Verso's number in front, `2. Binomial`, the user)
+    const worldTitle = el('div', 'pg-stage-title', (h1?.textContent ?? '').replace('🔗', '').trim().replace(/^\d+(\.\d+)*\.?\s+/, '')), levelTitle = el('div', 'pg-level-title')
     titles.append(worldTitle, levelTitle)
     // the two halves of a level, equal in rank: the board and the Lean proof
     const tabs = el('div', 'pg-tabs'), tabBoard = el('button', 'pg-tab'), tabLean = el('button', 'pg-tab')
@@ -5802,13 +5803,16 @@
     bar.append(undo, restart, sliders, add, types, tips, next)
     bar.before(pop)
 
+    // (a boss or a mid-boss, by its text: it begins with *Boss…* or *Mid-boss…*; its dot has a thicker
+    // rim, the user)
+    const isBoss = x => /^(Mid-)?boss\b/i.test(x.root?.querySelector(':scope > .pg-text > .pg-lang-en > p:first-child > strong:first-child')?.textContent?.trim() ?? '')
     const refresh = () => {
       const l = levels[current], v = view()
       const dotAt = [...dots.children].indexOf(document.activeElement)
       dots.replaceChildren(...levels.map((x, k) => {
         // (half: the board solved, the proof not yet; a level in Lean only has no board, so no half)
         const half = !done(x) && x.solved && !(x instanceof LeanOnly)
-        const d = el('button', 'pg-dot' + (done(x) ? ' pg-dot-done' : half ? ' pg-dot-half' : '') + (k === current ? ' pg-dot-current' : ''))
+        const d = el('button', 'pg-dot' + (done(x) ? ' pg-dot-done' : half ? ' pg-dot-half' : '') + (k === current ? ' pg-dot-current' : '') + (isBoss(x) ? ' pg-dot-boss' : ''))
         d.type = 'button'
         d.title = tr('Level {i} of {n}', { i: k + 1, n: levels.length })
         d.setAttribute('aria-label', d.title + (done(x) ? `, ${tr('solved')}` : half ? `, ${tr('board solved')}` : ''))
