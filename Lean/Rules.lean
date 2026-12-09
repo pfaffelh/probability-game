@@ -756,6 +756,115 @@ theorem seq_mass (p : I) (l : List Bool) :
     ring
   | cons y l ih => rw [List.length_cons, seq_succ_apply, ih, mass_cons]
 
+/-! Counting (since 2026-12-09, the user: the binomial formula by counting the lists). -/
+
+/-- The lists of `n` trials with `k` times `true`. -/
+def lists : ℕ → ℕ → Finset (List Bool)
+  | 0, 0 => {[]}
+  | 0, _ + 1 => ∅
+  | n + 1, 0 => (lists n 0).image (false :: ·)
+  | n + 1, k + 1 => (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
+
+/-- A list of `lists n k` has `n` entries, `k` of them `true`. -/
+theorem mem_lists {n k : ℕ} {l : List Bool} (h : l ∈ lists n k) : l.length = n ∧ l.count true = k := by
+  induction n generalizing k l with
+  | zero =>
+    cases k with
+    | zero => simp [lists] at h; simp [h]
+    | succ k => simp [lists] at h
+  | succ n ih =>
+    cases k with
+    | zero =>
+      simp only [lists, Finset.mem_image] at h
+      obtain ⟨l', h', rfl⟩ := h
+      have := ih h'; simp [this.1, this.2]
+    | succ k =>
+      simp only [lists, Finset.mem_union, Finset.mem_image] at h
+      rcases h with ⟨l', h', rfl⟩ | ⟨l', h', rfl⟩
+      · have := ih h'; simp [this.1, this.2]
+      · have := ih h'; simp [this.1, this.2]
+
+theorem lists_disjoint (n k : ℕ) :
+    Disjoint ((lists n k).image (true :: ·)) ((lists n (k + 1)).image (false :: ·)) := by
+  rw [Finset.disjoint_left]
+  intro l h1 h2
+  simp only [Finset.mem_image] at h1 h2
+  obtain ⟨a, -, rfl⟩ := h1; obtain ⟨b, -, hb⟩ := h2
+  simp at hb
+
+/-- No trial: one list, the empty one. -/
+theorem card_lists_zero_zero : (lists 0 0).card = 1 := rfl
+
+/-- No trial: no list with a `true`. -/
+theorem card_lists_zero_succ (k : ℕ) : (lists 0 (k + 1)).card = 0 := rfl
+
+/-- One trial more, no `true`: `false` in front. -/
+theorem card_lists_succ_zero (n : ℕ) : (lists (n + 1) 0).card = (lists n 0).card := by
+  rw [lists, Finset.card_image_of_injective _ List.cons_injective]
+
+/-- One trial more: `true` in front, or `false` in front. -/
+theorem card_lists_succ_succ (n k : ℕ) :
+    (lists (n + 1) (k + 1)).card = (lists n k).card + (lists n (k + 1)).card := by
+  rw [lists, Finset.card_union_of_disjoint (lists_disjoint n k), Finset.card_image_of_injective _ List.cons_injective,
+    Finset.card_image_of_injective _ List.cons_injective]
+
+/-- Counting (proved by the player in *Binomial*): `n choose k` lists of `n` trials have `k` times `true`. -/
+theorem card_lists (n k : ℕ) : (lists n k).card = n.choose k := by
+  induction n generalizing k with
+  | zero =>
+    cases k with
+    | zero => rw [card_lists_zero_zero, Nat.choose_zero_right]
+    | succ k => rw [card_lists_zero_succ, Nat.choose_zero_succ]
+  | succ n ih =>
+    cases k with
+    | zero => rw [card_lists_succ_zero, ih, Nat.choose_zero_right, Nat.choose_zero_right]
+    | succ k => rw [card_lists_succ_succ, ih, ih, Nat.choose_succ_succ']
+
+/-- Each trial is `true` or `false` (proved by the player in *Binomial*). -/
+theorem count_add (l : List Bool) : l.count true + l.count false = l.length := by
+  induction l with
+  | nil => rfl
+  | cons y l ih =>
+    rw [count_true_cons, count_false_cons, List.length_cons, ← ih]
+    cases y
+    · rw [Bool.toNat_false, Bool.not_false, Bool.toNat_true]; ring
+    · rw [Bool.toNat_true, Bool.not_true, Bool.toNat_false]; ring
+
+/-- The `false` are the rest (proved by the player in *Binomial*). -/
+theorem count_false_eq (l : List Bool) : l.count false = l.length - l.count true := by
+  rw [← count_add l, Nat.add_sub_cancel_left]
+
+/-- All lists with `k` times `true` in `k + m` trials have the same mass (proved by the player). -/
+theorem mass_of_count (p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) :
+    iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m := by
+  rw [← h1, seq_mass, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
+
+/-- The mass of `k` times `true`: the sum of the masses of the lists with `k` times `true`. -/
+theorem seq_count_apply (p : I) (n k : ℕ) :
+    (iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l} := by
+  rw [← binom_eq_count]
+  induction n generalizing k with
+  | zero =>
+    cases k with
+    | zero => simp [lists, binom_zero, seq_zero_nil]
+    | succ k => simp [lists, binom_zero, dirac_zero_succ]
+  | succ n ih =>
+    cases k with
+    | zero =>
+      rw [binom_succ_zero, ih, lists, Finset.sum_image (fun a _ b _ h => List.cons_injective h), Finset.mul_sum]
+      simp only [seq_succ_apply, Ber_false]
+    | succ k =>
+      rw [binom_succ_succ, ih, ih, lists, Finset.sum_union (lists_disjoint n k),
+        Finset.sum_image (fun a _ b _ h => List.cons_injective h),
+        Finset.sum_image (fun a _ b _ h => List.cons_injective h), Finset.mul_sum, Finset.mul_sum]
+      simp only [seq_succ_apply, Ber_true, Ber_false]
+
+/-- A sum over the lists with `k` times `true` in `n` trials, of terms all equal to `c`. -/
+theorem sum_lists {n k : ℕ} {f : List Bool → ℝ≥0∞} {c : ℝ≥0∞}
+    (h : ∀ l : List Bool, l.length = n → l.count true = k → f l = c) :
+    ∑ l ∈ lists n k, f l = (lists n k).card * c := by
+  rw [Finset.sum_congr rfl (fun l hl => h l (mem_lists hl).1 (mem_lists hl).2), Finset.sum_const, nsmul_eq_mul]
+
 theorem mass_mul_div (p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a := by
   rw [mul_comm]; exact ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)
 

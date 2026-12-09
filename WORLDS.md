@@ -145,7 +145,7 @@ Discrete 17 since 2026-12-07); one more try; a `Ber` that remembers;
 flip and flip back; one step forward; a distribution that stays; a balance that stays (`Ber_stays`,
 which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
-## 7. Binomial (18 levels; with Sequences since 2026-12-07; the definition of `binom` opens it, since 2026-12-06)
+## 7. Binomial (15 levels; with Sequences since 2026-12-07; the definition of `binom` opens it, since 2026-12-06)
 
 **Goal.** `binom p n`, the number of `true` among `n` trials, built one trial at a time; counts add
 (`binom_add`); its masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)` (`binom_formula`), from
@@ -162,9 +162,7 @@ them.) The first induction, mid-boss 1: counts add (`binom_add`, over `n`; `bino
 cut 2026-12-09; `Ber_zero` is now given in Hypergeometric). Then the four levels of Sequences (until
 2026-12-07 a world of its own): one trial as a list; (the mass of `[true, false]` and counting `true`
 and `false` cut 2026-12-09, their rules come new later; the empty list cut too, its rules and `pow_zero` come in `seq_mass`); one more in front (`mass_cons`); the mass of
-a list (`seq_mass`); mid-boss 2, binom counts (`binom_eq_count`; until 2026-12-07 the boss of Sequences, a mid-boss since 2026-12-09). Then no trial, shift, the two recursions of the masses, the edges (all false, with
-`pow_zero`, `pow_succ`; never more true than trials; all true), Pascal's triangle. Boss: the formula,
-with the closing text.
+a list (`seq_mass`); mid-boss 2, binom counts (`binom_eq_count`; until 2026-12-07 the boss of Sequences, a mid-boss since 2026-12-09). Then the boss by counting (since 2026-12-09, the user; Pascal's triangle for masses, 8 levels, cut): each trial is `true` or `false` (`count_add`), the rest is `false` (`count_false_eq`), which lists are `lists 2 1` (a gap), counting (`card_lists`, an induction with Pascal for `Nat.choose`), all lists with `k` times `true` have the same mass (`mass_of_count`). Boss: the formula, from `binom_eq_count`, `seq_count_apply` and `sum_lists` (given), with the closing text.
 
 ## 8. Hypergeometric (16 levels; back since 2026-12-05; since 2026-12-07 after Multi-Stage Experiments, without Binomial)
 

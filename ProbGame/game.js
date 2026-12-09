@@ -1766,6 +1766,32 @@
       localStorage.setItem('pg:moved:2026-12-09c', '1')
     }
   } catch {}
+  // (since 2026-12-09, after the one above: Binomial 10-17, Pascal's triangle for masses, are gone;
+  // the boss is proved by counting, after five new levels (count_add, count_false_eq, lists,
+  // card_lists, mass_of_count), the user. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-09d')) {
+      const to = i => i < 9 ? i : i < 17 ? null : i - 3
+      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(+m[2])
+        if (t === +m[2]) continue
+        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = to(+m[1] - 1) ?? 9
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-09d', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3992,6 +4018,18 @@
     "mass_cons": "theorem mass_cons (p : I) (y : Bool) (l : List Bool) : (Ber p) {y} * ((↑p : ℝ≥0∞) ^ List.count true l * (↑(σ p) : ℝ≥0∞) ^ List.count false l) = (↑p : ℝ≥0∞) ^ List.count true (y :: l) * (↑(σ p) : ℝ≥0∞) ^ List.count false (y :: l)",
     "seq_mass": "theorem seq_mass (p : I) (l : List Bool) : (iidSequence l.length (Ber p) : Set (List Bool) → ℝ≥0∞) {l} = (↑p : ℝ≥0∞) ^ List.count true l * (↑(σ p) : ℝ≥0∞) ^ List.count false l",
     "binom_eq_count": "theorem binom_eq_count (p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map fun l => List.count true l",
+    "count_add": "theorem count_add (l : List Bool) : List.count true l + List.count false l = l.length",
+    "count_false_eq": "theorem count_false_eq (l : List Bool) : List.count false l = l.length - List.count true l",
+    "card_lists_zero_zero": "theorem card_lists_zero_zero : (lists 0 0).card = 1",
+    "card_lists_zero_succ": "theorem card_lists_zero_succ (k : ℕ) : (lists 0 (k + 1)).card = 0",
+    "card_lists_succ_zero": "theorem card_lists_succ_zero (n : ℕ) : (lists (n + 1) 0).card = (lists n 0).card",
+    "card_lists_succ_succ": "theorem card_lists_succ_succ (n k : ℕ) : (lists (n + 1) (k + 1)).card = (lists n k).card + (lists n (k + 1)).card",
+    "card_lists": "theorem card_lists (n k : ℕ) : (lists n k).card = n.choose k",
+    "mass_of_count": "theorem mass_of_count (p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : List.count true l = k) : (iidSequence (k + m) (Ber p) : Set (List Bool) → ℝ≥0∞) {l} = (↑p : ℝ≥0∞) ^ k * (↑(σ p) : ℝ≥0∞) ^ m",
+    "seq_count_apply": "theorem seq_count_apply (p : I) (n k : ℕ) : ((iidSequence n (Ber p)).map fun l => List.count true l) {k} = ∑ l ∈ lists n k, (iidSequence n (Ber p) : Set (List Bool) → ℝ≥0∞) {l}",
+    "sum_lists": "theorem sum_lists {n k : ℕ} {f : List Bool → ℝ≥0∞} {c : ℝ≥0∞} (h : ∀ (l : List Bool), l.length = n → List.count true l = k → f l = c) : ∑ l ∈ lists n k, f l = ↑(lists n k).card * c",
+    "Nat.choose_zero_succ": "theorem Nat.choose_zero_succ (k : ℕ) : Nat.choose 0 (k + 1) = 0",
+    "Nat.add_sub_cancel_left": "theorem Nat.add_sub_cancel_left {n m : ℕ} : n + m - n = m",
     "Ber_zero": "theorem Ber_zero : Ber 0 = dirac false",
     "Bool.and_not_self": "theorem Bool.and_not_self (x : Bool) : (x && !x) = false",
     "Bool.or_not_self": "theorem Bool.or_not_self (x : Bool) : (x || !x) = true",
@@ -4208,6 +4246,18 @@
     { name: 'mass_cons', kind: 'lemma', sig: 'Ber p {y} * ((↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false', en: 'Proved by you in Binomial: one more in front, one more factor.', de: 'Von dir bewiesen in „Binomial“: einer mehr vorne, ein Faktor mehr.' },
     { name: 'seq_mass', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Binomial: the mass of a list.', de: 'Von dir bewiesen in „Binomial“: die Masse einer Liste.' },
     { name: 'binom_eq_count', kind: 'lemma', sig: 'binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Binomial: binom counts the true in n trials.', de: 'Von dir bewiesen in „Binomial“: binom zählt die true in n Versuchen.' },
+    { name: 'count_add', kind: 'lemma', sig: 'l.count true + l.count false = l.length', en: 'Proved by you in Binomial: each trial is true or false.', de: 'Von dir bewiesen in „Binomial“: Jeder Versuch ist true oder false.' },
+    { name: 'count_false_eq', kind: 'lemma', sig: 'l.count false = l.length - l.count true', en: 'Proved by you in Binomial: the rest is false.', de: 'Von dir bewiesen in „Binomial“: Der Rest ist false.' },
+    { name: 'card_lists_zero_zero', kind: 'rule', sig: '(lists 0 0).card = 1', en: 'No trial: one list, the empty one.', de: 'Kein Versuch: eine Liste, die leere.' },
+    { name: 'card_lists_zero_succ', kind: 'rule', sig: '(lists 0 (k + 1)).card = 0', en: 'No trial: no list with a true.', de: 'Kein Versuch: keine Liste mit einem true.' },
+    { name: 'card_lists_succ_zero', kind: 'rule', sig: '(lists (n + 1) 0).card = (lists n 0).card', en: 'No true: false in front.', de: 'Kein true: false vorne.' },
+    { name: 'card_lists_succ_succ', kind: 'rule', sig: '(lists (n + 1) (k + 1)).card = (lists n k).card + (lists n (k + 1)).card', en: 'One trial more: true in front, or false in front.', de: 'Ein Versuch mehr: true vorne oder false vorne.' },
+    { name: 'card_lists', kind: 'lemma', sig: '(lists n k).card = n.choose k', en: 'Proved by you in Binomial: counting the lists.', de: 'Von dir bewiesen in „Binomial“: die Listen gezählt.' },
+    { name: 'mass_of_count', kind: 'lemma', sig: 'l.length = k + m → l.count true = k → iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m', en: 'Proved by you in Binomial: all lists with k times true have the same mass.', de: 'Von dir bewiesen in „Binomial“: Alle Listen mit k-mal true haben dieselbe Masse.' },
+    { name: 'seq_count_apply', kind: 'rule', sig: '(iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}', en: 'The mass of k times true: the sum over the lists with k times true.', de: 'Die Masse von k-mal true: die Summe über die Listen mit k-mal true.' },
+    { name: 'sum_lists', kind: 'rule', sig: '(∀ l, l.length = n → l.count true = k → f l = c) → ∑ l ∈ lists n k, f l = (lists n k).card * c', en: 'A sum of equal terms: their number times the term.', de: 'Eine Summe gleicher Summanden: ihre Anzahl mal den Summanden.' },
+    { name: 'Nat.choose_zero_succ', kind: 'rule', sig: '(0).choose (k + 1) = 0', en: 'Something out of nothing: no way.', de: 'Etwas aus nichts: keine Möglichkeit.' },
+    { name: 'Nat.add_sub_cancel_left', kind: 'rule', sig: 'n + m - n = m', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
     { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'Ber 0 is surely false.', de: 'Ber 0 ist sicher false.' },
     { name: 'Bool.and_not_self', kind: 'lemma', sig: '(x && !x) = false', en: 'Proved by you in Bool: x and not x is never true.', de: 'Von dir bewiesen in „Bool“: x und nicht x ist nie true.' },
     { name: 'Bool.or_not_self', kind: 'lemma', sig: '(x || !x) = true', en: 'Proved by you in Bool: x or not x is always true.', de: 'Von dir bewiesen in „Bool“: x oder nicht x ist immer true.' },
@@ -4484,7 +4534,8 @@
     get gapChoices() {
       const gs = this.template.match(/⟦[^⟧]*⟧/g) ?? [], g = gs[this.fill.length]
       if (!g || !g.includes('‖')) return null
-      const of = x => x.slice(1, -1).split('‖')[1].split(',').map(c => c.trim()).filter(Boolean)
+      const split = s => { const out = []; let d = 0, cur = ''; for (const ch of s) { if ('([{'.includes(ch)) d++; else if (')]}'.includes(ch)) d--; if (ch === ',' && d === 0) { out.push(cur); cur = '' } else cur += ch } out.push(cur); return out }
+      const of = x => split(x.slice(1, -1).split('‖')[1]).map(c => c.trim()).filter(Boolean)
       return gs.every(x => x.includes('‖')) ? [...new Set(gs.flatMap(of))] : of(g)
     }
     // the statement with the gaps as filled (▢ where not yet)

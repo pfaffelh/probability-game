@@ -15,16 +15,17 @@ htmlSplit := .never
 `binom p n`: the number of `true` in $`n` trials `Ber p`, built one trial after the other. First
 mid-boss: the sum of independent binomials is binomial (`binom_add`). Then the $`n` trials as a list:
 its mass depends only on how many `true` and `false` it has. Second mid-boss: `binom p n` counts the
-`true` in it (`binom_eq_count`). Then the masses of `binom`: Pascal's triangle for masses, and as the
-boss the binomial formula. In Lean:
+`true` in it (`binom_eq_count`). Then the boss, the binomial formula, by counting: all lists with
+$`k` times `true` have the same mass, and there are $`\binom{n}{k}` of them. In Lean:
 :::
 
 :::de
 `binom p n`: die Anzahl der `true` in $`n` Versuchen `Ber p`, Versuch für Versuch gebaut. Erster
 Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binom_add`). Dann die $`n`
 Versuche als Liste: Ihre Masse hängt nur davon ab, wie viele `true` und `false` sie hat. Zweiter
-Zwischenboss: `binom p n` zählt die `true` darin (`binom_eq_count`). Dann die Massen von `binom`: das
-Pascalsche Dreieck für Massen, und als Boss die Binomialformel. In Lean:
+Zwischenboss: `binom p n` zählt die `true` darin (`binom_eq_count`). Dann der Boss, die
+Binomialformel, durch Abzählen: Alle Listen mit $`k`-mal `true` haben dieselbe Masse, und es gibt
+$`\binom{n}{k}` davon. In Lean:
 :::
 
 ```
@@ -489,428 +490,200 @@ simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind, count_true_cons]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (k : ℕ) : binom p 0 {0} = ⟦1 ‖ 1, 0, ↑p⟧ ∧ binom p 0 {k + 1} = ⟦0 ‖ 0, 1, ↑p⟧") (new := "dirac_zero_succ") (group := "chance.count") (uses := "binom_zero, dirac_self, dirac_zero_succ, binom_succ, dirac_bind, binom_eq_count, seq_mass, binom_add, constructor, rfl, rw, simp")
-::::hint (anchor := "gap")
+:::::leanonly (proof := "(l : List Bool) : l.count true + l.count false = l.length") (lemma := "count_add") (group := "chance.count") (uses := "count_true_cons, count_false_cons, List.length_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Bool.not_true, List.length_nil, List.count_nil, mass_cons, binom_eq_count, cases, induction', rfl, ring, rw, simp")
+::::hint (anchor := "lean")
 :::en
-With no trial: how often `true`?
+The next levels prove the binomial formula by counting. The mass of $`k` times `true` is the sum of
+the masses of the lists with $`k` times `true`; each of them has the mass $`p^k (1 - p)^m`, and there
+are $`\binom{k + m}{k}` of them.
 :::
 
 :::de
-Ohne Versuch: wie oft `true`?
+Die nächsten Level beweisen die Binomialformel durch Abzählen. Die Masse von $`k`-mal `true` ist die
+Summe der Massen der Listen mit $`k`-mal `true`; jede davon hat die Masse $`p^k (1 - p)^m`, und es
+gibt $`\binom{k + m}{k}` davon.
 :::
 ::::
 
 :::en
-*No trial.*
+*True or false.* Each trial is `true` or `false`: together they make the whole list.
 :::
 
 :::de
-*Kein Versuch.*
+*Wahr oder falsch.* Jeder Versuch ist `true` oder `false`: Zusammen ergeben sie die ganze Liste.
 :::
 
 :::solution
 ```
-constructor
-rw [binom_zero, dirac_self]
-rw [binom_zero, dirac_zero_succ]
-```
-:::
-:::solution
-```
-rw [binom_zero]
-constructor
-rw [dirac_self]
-rw [dirac_zero_succ]
-```
-:::
-:::solution
-```
-constructor
-simp [binom_zero]
-simp [binom_zero, dirac_zero_succ]
-```
-:::
-:::solution
-```
-rw [binom_zero, dirac_self, dirac_zero_succ]
-constructor
+induction' l with y l ih
 rfl
+rw [count_true_cons, count_false_cons, List.length_cons, ← ih]
+cases y
+rw [Bool.toNat_false, Bool.not_false, Bool.toNat_true]
+ring
+rw [Bool.toNat_true, Bool.not_true, Bool.toNat_false]
+ring
+```
+:::
+:::solution
+```
+induction' l with y l ih
 rfl
+rw [count_true_cons, count_false_cons, List.length_cons, ← ih]
+cases y
+simp
+ring
+simp
+ring
 ```
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {k + 1} + (do_rand let Y ← P; dirac (1 + Y)) {0} = P {k}") (new := "shift_succ, shift_zero") (group := "chance.count") (uses := "shift_succ, shift_zero, add_zero, zero_add, binom_eq_count, seq_mass, add_right_comm, add_apply, rw, simp")
+::::leanonly (proof := "(l : List Bool) : l.count false = l.length - l.count true") (lemma := "count_false_eq") (new := "Nat.add_sub_cancel_left") (group := "chance.count") (uses := "count_add, Nat.add_sub_cancel_left, binom_eq_count, List.length_nil, List.count_nil, List.length_cons, rw")
 :::en
-*One more.*
+*The rest is `false`.*
 :::
 
 :::de
-*Eins mehr.*
-:::
-
-:::solution
-```
-rw [shift_succ, shift_zero, add_zero]
-```
-:::
-:::solution
-```
-rw [shift_succ, shift_zero]
-simp
-```
-:::
-:::solution
-```
-simp [shift_succ, shift_zero]
-```
-:::
-:::solution
-```
-rw [shift_zero, add_zero, shift_succ]
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) {0} = ↑(σ p) * binom p n {0}") (lemma := "binom_succ_zero") (group := "chance.count") (uses := "binom_succ, mul_zero, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac, shift_zero, binom_zero, zero_mul, add_zero, dirac_bind, shift_succ, add_right_comm, add_apply, binom_eq_count, seq_mass, rw, simp, simp_rw")
-:::en
-*No true in one trial more.* No `true` in $`n + 1` trials: the first is `false`, and none in the other $`n`.
-:::
-
-:::de
-*Kein true in einem Versuch mehr.* Kein `true` in $`n + 1` Versuchen: Der erste ist `false`, und in den anderen $`n` keins.
+*Der Rest ist `false`.*
 :::
 
 :::proofen
-`binom_succ` writes the first trial out. The rest is computing, and the rules for it carry the mark
-*simp*.
+`← count_add l` writes `l.length` as `l.count true + l.count false`; then `Nat.add_sub_cancel_left`
+takes away again what was added.
 :::
 
 :::proofde
-`binom_succ` schreibt den ersten Versuch aus. Der Rest ist Rechnen, und die Regeln dafür tragen die
-Marke *simp*.
+`← count_add l` schreibt `l.length` als `l.count true + l.count false`; dann nimmt
+`Nat.add_sub_cancel_left` wieder weg, was dazukam.
 :::
 :::solution
 ```
-rw [binom_succ]
-simp [mul_zero]
-```
-:::
-:::solution
-```
-simp [binom_succ, mul_zero]
+rw [← count_add l, Nat.add_sub_cancel_left]
 ```
 :::
 :::solution
 ```
-rw [binom_succ, Ber_bind_apply]
-simp [mul_zero]
-```
-:::
-:::solution
-```
-rw [binom_succ, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false]
-simp_rw [zero_add]
-rw [bind_dirac, shift_zero, mul_zero, zero_add]
+rw [← count_add, Nat.add_sub_cancel_left]
 ```
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (n k : ℕ) : binom p (n + 1) {k + 1} = ↑p * binom p n {k} + ↑(σ p) * binom p n {k + 1}") (lemma := "binom_succ_succ") (group := "chance.count") (uses := "binom_succ, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, shift_succ, zero_add, bind_dirac, binom_zero, shift_zero, add_zero, dirac_bind, add_right_comm, add_apply, binom_succ_zero, binom_eq_count, rw, simp, simp_rw")
+::::leanonly (proof := ": lists 2 1 = ⟦{[true, false], [false, true]} ‖ {[true, false], [false, true]}, {[true, false]}, {[true, true]}, {[true, false], [false, true], [true, true]}⟧") (group := "chance.count") (uses := "count_false_eq, count_add, Nat.add_sub_cancel_left, binom_eq_count, decide, rfl")
 :::en
-*Pascal for masses.* $`k + 1` times `true` in $`n + 1` trials: the first is `true` and $`k` of the others are, or the first is `false` and $`k + 1` of the others are. Pascal's triangle, with masses.
+*Which lists?* `lists n k` are the lists of $`n` trials with $`k` times `true`. Which are the lists of
+two trials with one `true`?
 :::
 
 :::de
-*Pascal für Massen.* $`k + 1`-mal `true` in $`n + 1` Versuchen: Der erste ist `true` und $`k` der anderen sind es, oder der erste ist `false` und $`k + 1` der anderen sind es. Das Pascalsche Dreieck, mit Massen.
+*Welche Listen?* `lists n k` sind die Listen von $`n` Versuchen mit $`k`-mal `true`. Welche sind die
+Listen von zwei Versuchen mit einem `true`?
+:::
+
+:::solution
+```
+rfl
+```
+:::
+:::solution
+```
+decide
+```
+:::
+::::
+
+::::leanonly (proof := "(n k : ℕ) : (lists n k).card = n.choose k") (lemma := "card_lists") (new := "card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ'") (group := "chance.count") (uses := "card_lists_zero_zero, Nat.choose_zero_right, card_lists_zero_succ, Nat.choose_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_succ_succ', count_false_eq, count_add, Nat.add_sub_cancel_left, binom_eq_count, induction', rw")
+:::en
+*Counting.* $`\binom{n}{k}` lists of $`n` trials have $`k` times `true`: choose the $`k` places of the
+`true`.
+:::
+
+:::de
+*Abzählen.* $`\binom{n}{k}` Listen von $`n` Versuchen haben $`k`-mal `true`: Wähle die $`k` Stellen
+der `true`.
 :::
 
 :::proofen
-As in the level before, now with `shift_succ`, which `simp` also knows. What you prove is unlocked as
-`binom_succ_succ`.
+The lists are built as `binom` is: one trial in front, `true` or `false`. The rules `card_lists_…`
+count them that way, and `Nat.choose_succ_succ'` is Pascal's triangle. Induction over `n`, for all
+`k` at once: `induction' n with n ih generalizing k`. Then for `k` the two cases `0` and `k + 1`:
+`induction' k with k ih2`.
 :::
 
 :::proofde
-Wie im Level davor, jetzt mit `shift_succ`, das `simp` auch kennt. Was du beweist, wird als
-`binom_succ_succ` freigeschaltet.
+Die Listen sind gebaut wie `binom`: ein Versuch vorne, `true` oder `false`. Die Regeln
+`card_lists_…` zählen sie so, und `Nat.choose_succ_succ'` ist das Pascalsche Dreieck. Induktion
+über `n`, für alle `k` zugleich: `induction' n with n ih generalizing k`. Dann für `k` die zwei Fälle
+`0` und `k + 1`: `induction' k with k ih2`.
 :::
-:::solution
-```
-rw [binom_succ]
-simp
-```
-:::
-:::solution
-```
-simp [binom_succ]
-```
-:::
-:::solution
-```
-rw [binom_succ, Ber_bind_apply]
-simp
-```
-:::
-:::solution
-```
-rw [binom_succ, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, shift_succ]
-simp_rw [zero_add]
-rw [bind_dirac]
-```
-:::
-::::
-
-::::circuit (height := "600") (route := "count") (inputs := "x y z") (gates := "and, or, not") (coins := "p p p") (target := "bool true:(1-p)^3 false:1-(1-p)^3") (context := "Lean/Rules.lean") (proof := "(p : I) (n : ℕ) : binom p n {0} = ↑(σ p) ^ n") (lemma := "binom_all_false") (new := "pow_succ, pow_succ', mul_assoc") (play := "a=or; b=or; c=not; x>a.0; y>a.1; a>b.0; z>b.1; b>c.0; c>out") (uses := "binom_zero, dirac_self, pow_zero, binom_succ_zero, pow_succ, mul_comm, pow_succ', binom_succ, binom_succ_succ, mul_assoc, dirac_bind, dirac_zero_succ, binom_add, binom_one, induction', ring, rw, simp")
-:::en
-*All false.* $`n` trials, all `false`: mass $`(1 - p)^n`.
-
-On the board, three trials: build `true` exactly when all three are `false`.
-:::
-
-:::de
-*Alle false.* $`n` Versuche, alle `false`: Masse $`(1 - p)^n`.
-
-Auf dem Spielfeld drei Versuche: Bau `true` genau dann, wenn alle drei `false` sind.
-:::
-
-:::solution
-```
-induction' n with n ih
-rw [binom_zero, dirac_self, pow_zero]
-rw [binom_succ_zero, ih, pow_succ, mul_comm]
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [binom_zero, dirac_self, pow_zero]
-rw [binom_succ_zero, ih, pow_succ']
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [binom_zero, dirac_self, pow_zero]
-rw [binom_succ_zero, ih]
-ring
-```
-:::
-:::solution
-```
-induction' n with n ih
-simp [binom_zero, pow_zero]
-rw [binom_succ_zero, ih, pow_succ']
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [binom_zero, dirac_self, pow_zero]
-rw [binom_succ]
-simp
-rw [ih, pow_succ']
-```
-:::
-::::
-
-:::::leanonly (proof := "(p : I) (n k : ℕ) : binom p n {n + k + 1} = 0") (lemma := "binom_above") (group := "chance.count") (uses := "zero_add, binom_zero, dirac_zero_succ, binom_succ_succ, add_right_comm, add_assoc, mul_zero, add_zero, add_comm, binom_succ, binom_succ_zero, zero_mul, mul_assoc, binom_add, binom_one, dirac_bind, induction', rw, simp")
-::::hint (anchor := "item:add_right_comm")
-:::en
-To use `ih`, first bring the index into its form `n + k + 1`: `add_right_comm n 1 k` turns `n + 1 + k` into it.
-:::
-
-:::de
-Um `ih` zu benutzen, bring den Index zuerst in seine Form `n + k + 1`: `add_right_comm n 1 k` macht sie aus `n + 1 + k`.
-:::
-::::
-
-::::hint (anchor := "after:induction'")
-:::en
-Without `generalizing k`, `ih` holds only for this one `k`, and the step needs it for `k + 1` too.
-:::
-
-:::de
-Ohne `generalizing k` gilt `ih` nur für dieses eine `k`, und der Schritt braucht es auch für `k + 1`.
-:::
-::::
-
-:::en
-*Never more true than trials.*
-:::
-
-:::de
-*Nie mehr true als Versuche.*
-:::
-
 :::solution
 ```
 induction' n with n ih generalizing k
-rw [zero_add, binom_zero, dirac_zero_succ]
-rw [binom_succ_succ, add_right_comm n 1 k, ih, add_assoc n k 1, ih, mul_zero, mul_zero, add_zero]
+induction' k with k ih2
+rw [card_lists_zero_zero, Nat.choose_zero_right]
+rw [card_lists_zero_succ, Nat.choose_zero_succ]
+induction' k with k ih2
+rw [card_lists_succ_zero, ih, Nat.choose_zero_right, Nat.choose_zero_right]
+rw [card_lists_succ_succ, ih, ih, Nat.choose_succ_succ']
 ```
 :::
 :::solution
 ```
 induction' n with n ih generalizing k
-rw [zero_add, binom_zero, dirac_zero_succ]
-rw [binom_succ_succ, add_right_comm n 1 k, ih, add_assoc n k 1, ih]
-simp
+induction' k with k ih2
+rw [card_lists_zero_zero, Nat.choose_zero_right]
+rw [card_lists_zero_succ, Nat.choose_zero_succ]
+induction' k with k ih2
+rw [card_lists_succ_zero, ih 0, Nat.choose_zero_right, Nat.choose_zero_right]
+rw [card_lists_succ_succ, ih k, ih (k + 1), Nat.choose_succ_succ']
 ```
-:::
-:::solution
-```
-induction' n with n ih generalizing k
-simp [binom_zero, dirac_zero_succ]
-rw [binom_succ_succ, add_right_comm n 1 k, ih, add_assoc n k 1, ih]
-simp
-```
-:::
-:::solution
-```
-induction' n with n ih generalizing k
-rw [zero_add, binom_zero, dirac_zero_succ]
-rw [binom_succ_succ, add_assoc n 1 k, add_comm 1 k, ← add_assoc n k 1, ih, add_assoc n k 1, ih]
-simp
-```
-:::
-:::::
-
-:::::leanonly (proof := "(p : I) (n : ℕ) : binom p n {n} = ↑p ^ n") (lemma := "binom_diag") (group := "chance.count") (uses := "binom_zero, dirac_self, pow_zero, binom_succ_succ, binom_above, mul_zero, add_zero, pow_succ, mul_comm, pow_succ', binom_succ, binom_succ_zero, zero_mul, zero_add, mul_assoc, dirac_zero_succ, add_right_comm, binom_add, binom_one, induction', ring, rw, simp")
-::::hint (anchor := "item:binom_above")
-:::en
-`binom_above` needs the index in the form `n + k + 1`; here `n + 1` is `n + 0 + 1`, so write `binom_above p n 0`.
-:::
-
-:::de
-`binom_above` braucht den Index in der Form `n + k + 1`; hier ist `n + 1` gleich `n + 0 + 1`, also schreib `binom_above p n 0`.
 :::
 ::::
 
+::::leanonly (proof := "(p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m") (lemma := "mass_of_count") (group := "chance.count") (uses := "seq_mass, count_false_eq, Nat.add_sub_cancel_left, count_add, binom_eq_count, card_lists, seq_zero_nil, rw")
 :::en
-*All true.*
+*All the same.* Every list with $`k` times `true` and $`m` times `false` has the same mass.
 :::
 
 :::de
-*Alle true.*
+*Alle gleich.* Jede Liste mit $`k`-mal `true` und $`m`-mal `false` hat dieselbe Masse.
 :::
 
-:::solution
-```
-induction' n with n ih
-rw [binom_zero, dirac_self, pow_zero]
-rw [binom_succ_succ, ih, binom_above p n 0, mul_zero, add_zero, pow_succ, mul_comm]
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [binom_zero, dirac_self, pow_zero]
-rw [binom_succ_succ, ih, binom_above p n 0, mul_zero, add_zero, pow_succ']
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [binom_zero, dirac_self, pow_zero]
-rw [binom_succ_succ, ih, binom_above p n 0]
-ring
-```
-:::
-:::solution
-```
-induction' n with n ih
-simp [binom_zero]
-rw [binom_succ_succ, ih, binom_above p n 0]
-simp
-ring
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [binom_zero, dirac_self, pow_zero]
-rw [binom_succ]
-simp
-rw [ih, binom_above p n 0]
-simp
-ring
-```
-:::
-:::::
-
-:::::leanonly (proof := "(n k : ℕ) : (n.choose 0 : ℝ≥0∞) = 1 ∧ (n.choose n : ℝ≥0∞) = 1 ∧ ((n + 1).choose (k + 1) : ℝ≥0∞) = (n.choose ⟦k ‖ k, k + 1, k + 2⟧ : ℝ≥0∞) + (n.choose (k + 1) : ℝ≥0∞)") (new := "Nat.choose_zero_right, Nat.choose_self, Nat.cast_one, Nat.choose_succ_succ', Nat.cast_add") (group := "chance.count") (uses := "Nat.choose_zero_right, Nat.cast_one, Nat.choose_self, Nat.choose_succ_succ', Nat.cast_add, binom_diag, binom_above, pow_succ, pow_succ', constructor, push_cast, rfl, rw")
-::::hint (anchor := "item:push_cast")
-:::en
-`push_cast` moves the arrow `↑` inward, as `Nat.cast_add` does.
+:::proofen
+`← h1` makes the mass the one of `seq_mass`; then `count_false_eq`, and `h1`, `h2` say how many.
 :::
 
-:::de
-`push_cast` schiebt den Pfeil `↑` nach innen, wie `Nat.cast_add`.
+:::proofde
+`← h1` macht die Masse zu der aus `seq_mass`; dann `count_false_eq`, und `h1`, `h2` sagen, wie viele.
+:::
+:::solution
+```
+rw [← h1, seq_mass, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
+```
+:::
+:::solution
+```
+rw [← h1, seq_mass, count_false_eq, h2, h1]
+rw [Nat.add_sub_cancel_left]
+```
 :::
 ::::
 
-::::hint (anchor := "gap")
-:::en
-One of the $`n + 1` is the first. It is chosen, or it is not: how many are then still to choose among the other $`n`?
-:::
 
-:::de
-Eines der $`n + 1` ist das erste. Es wird gewählt oder nicht: Wie viele sind dann noch unter den anderen $`n` zu wählen?
-:::
-::::
-
-:::en
-*Pascal's triangle.* At its edges stands $`1`; inside, each number is the sum of the two above it.
-:::
-
-:::de
-*Das Pascalsche Dreieck.* An seinen Rändern steht $`1`; innen ist jede Zahl die Summe der beiden
-darüber.
-:::
-
-:::solution
-```
-constructor
-rw [Nat.choose_zero_right, Nat.cast_one]
-constructor
-rw [Nat.choose_self, Nat.cast_one]
-rw [Nat.choose_succ_succ', Nat.cast_add]
-```
-:::
-:::solution
-```
-rw [Nat.choose_zero_right, Nat.choose_self, Nat.cast_one, Nat.choose_succ_succ', Nat.cast_add]
-constructor
-rfl
-constructor
-rfl
-rfl
-```
-:::
-:::solution
-```
-constructor
-rw [Nat.choose_zero_right, Nat.cast_one]
-constructor
-rw [Nat.choose_self, Nat.cast_one]
-rw [Nat.choose_succ_succ']
-push_cast
-```
-:::
-:::::
-
-:::::leanonly (proof := "(p : I) (k m : ℕ) : binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binom_formula") (group := "chance.count") (uses := "add_zero, binom_diag, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, zero_add, binom_all_false, one_mul, Nat.choose_zero_right, add_assoc, binom_succ_succ, add_right_comm, Nat.choose_succ_succ', Nat.cast_add, binom_succ_zero, pow_succ, add_comm, binom_above, pow_succ', mul_assoc, binom_add, induction', push_cast, ring, rw, simp")
+:::::leanonly (proof := "(p : I) (k m : ℕ) : binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binom_formula") (new := "seq_count_apply, sum_lists") (group := "chance.count") (uses := "binom_eq_count, seq_count_apply, sum_lists, mass_of_count, card_lists, count_false_eq, count_add, card_lists_zero_zero, card_lists_zero_succ, ring, rw")
 ::::hint (anchor := "solved")
 :::en
 *The end, for now.* You have seen what `binom p n` is: $`n` independent Bernoulli trials, and the
-number of `true` among them. And you computed its masses: Pascal's triangle for masses and the
-binomial formula. Every step was checked by Lean. Thank you for playing!
+number of `true` among them. And you computed its masses by counting: every list with $`k` times
+`true` has the same mass, and there are $`\binom{k + m}{k}` of them. Every step was checked by Lean.
+Thank you for playing!
 :::
 
 :::de
 *Das Ende, fürs Erste.* Du hast gesehen, was `binom p n` ist: $`n` unabhängige Bernoulli-Versuche,
-und die Anzahl der `true` darunter. Und du hast seine Massen berechnet: das Pascalsche Dreieck für
-Massen und die Binomialformel. Jeden Schritt hat Lean geprüft. Danke fürs Spielen!
+und die Anzahl der `true` darunter. Und du hast seine Massen durch Abzählen berechnet: Jede Liste mit
+$`k`-mal `true` hat dieselbe Masse, und es gibt $`\binom{k + m}{k}` davon. Jeden Schritt hat Lean
+geprüft. Danke fürs Spielen!
 :::
 ::::
 :::en
@@ -920,67 +693,30 @@ Massen und die Binomialformel. Jeden Schritt hat Lean geprüft. Danke fürs Spie
 :::de
 *Endgegner: die Binomialformel.* $`k`-mal `true` und $`m`-mal `false` in $`k + m` Versuchen hat die Masse $`p^k (1 - p)^m \binom{k + m}{k}`. (Mit $`k + m` Versuchen geschrieben, gibt es kein $`n - k`.)
 :::
+:::proofen
+By counting. `binom_eq_count` makes `binom` the count of `true` in the sequence; `seq_count_apply`
+makes its mass at $`k` the sum over the lists with $`k` times `true`. All its terms are equal:
+`sum_lists (mass_of_count p k m)` makes the sum their number times $`p^k (1 - p)^m`, and
+`card_lists` counts them.
+:::
+
+:::proofde
+Durch Abzählen. `binom_eq_count` macht `binom` zur Anzahl der `true` in der Folge;
+`seq_count_apply` macht seine Masse bei $`k` zur Summe über die Listen mit $`k`-mal `true`. Alle
+Summanden sind gleich: `sum_lists (mass_of_count p k m)` macht die Summe zu ihrer Anzahl mal
+$`p^k (1 - p)^m`, und `card_lists` zählt sie.
+:::
 :::solution
 ```
-induction' m with m ih generalizing k
-rw [add_zero, binom_diag, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, mul_one]
-induction' k with k ih2
-rw [zero_add, binom_all_false, pow_zero, one_mul, Nat.choose_zero_right, Nat.cast_one, mul_one]
-rw [← add_assoc, binom_succ_succ, ih (k + 1), add_right_comm k 1 m, add_assoc k m 1, ih2]
-rw [Nat.choose_succ_succ', Nat.cast_add]
+rw [binom_eq_count, seq_count_apply, sum_lists (mass_of_count p k m), card_lists]
 ring
 ```
 :::
 :::solution
 ```
-induction' m with m ih generalizing k
-rw [add_zero, binom_diag]
-simp
-induction' k with k ih2
-rw [zero_add, binom_all_false]
-simp
-rw [← add_assoc, binom_succ_succ, ih (k + 1), add_right_comm k 1 m, add_assoc k m 1, ih2]
-rw [Nat.choose_succ_succ', Nat.cast_add]
-ring
-```
-:::
-:::solution
-```
-induction' m with m ih generalizing k
-rw [add_zero, binom_diag]
-simp
-induction' k with k ih2
-rw [zero_add, binom_all_false]
-simp
-rw [← add_assoc, binom_succ_succ, ih (k + 1), add_right_comm k 1 m, add_assoc k m 1, ih2]
-rw [Nat.choose_succ_succ']
-push_cast
-ring
-```
-:::
-:::solution
-```
-induction' k with k ih generalizing m
-rw [zero_add, binom_all_false]
-simp
-induction' m with m ih2
-rw [add_zero, binom_diag]
-simp
-rw [← add_assoc, binom_succ_succ, ih2, add_right_comm k 1 m, add_assoc k m 1, ih (m + 1), Nat.choose_succ_succ', Nat.cast_add]
-ring
-```
-:::
-:::solution
-```
-induction' m with m ih generalizing k
-rw [add_zero, binom_diag]
-simp
-induction' k with k ih2
-rw [← add_assoc, binom_succ_zero, ih 0]
-simp
-ring
-rw [← add_assoc, binom_succ_succ, ih (k + 1), add_right_comm k 1 m, add_assoc k m 1, ih2]
-rw [Nat.choose_succ_succ', Nat.cast_add]
+rw [binom_eq_count, seq_count_apply]
+rw [sum_lists (mass_of_count p k m)]
+rw [card_lists]
 ring
 ```
 :::
