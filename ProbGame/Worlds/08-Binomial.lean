@@ -282,7 +282,7 @@ simp_rw [bind_bind, dirac_bind, add_assoc]
 ::::
 
 :::::leanonly (proof := "(p : I) : iidSequence 1 (Ber p) = (do_rand let y ← Ber p; dirac [y])") (new := "seq_zero, seq_succ") (group := "chance.count") (uses := "seq_succ, seq_zero, dirac_bind, bind_dirac, bind_bind, bind_map, binom_add, binom_one, rw, simp, simp_rw")
-::::hint (anchor := "statement")
+::::hint (anchor := "lean")
 :::en
 In the next few levels, we will show that `binom p n` arises via the number of `true` in a sequence
 of independent `Ber p` trials. The goal reads
@@ -295,15 +295,6 @@ In den nächsten Leveln zeigen wir, dass `binom p n` die Anzahl der `true` in ei
 Versuche `Ber p` ist. Das Ziel lautet
 `binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)`: Die rechte Seite ist die Anzahl
 (`count`) der `true` in dieser Folge.
-:::
-::::
-::::hint (anchor := "item:simp_rw")
-:::en
-`dirac_bind` stands under the bound name `y`, where `rw` does not reach; `simp_rw` does.
-:::
-
-:::de
-`dirac_bind` steht unter dem gebundenen Namen `y`, wo `rw` nicht hinkommt; `simp_rw` schon.
 :::
 ::::
 
