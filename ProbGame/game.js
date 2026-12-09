@@ -4144,8 +4144,8 @@
       en: 'Closes the goal with h, when h says exactly what the goal says.',
       de: 'Schließt das Ziel mit h, wenn h genau das sagt, was das Ziel sagt.' },
     { name: "induction'", kind: 'tactic', insert: "induction' n with n ih", sig: "induction' n with n ih",
-      en: 'Induction on the natural number n: first the goal for 0, then the goal for n + 1, with the hypothesis ih for n.',
-      de: 'Induktion nach der natürlichen Zahl n: zuerst das Ziel für 0, dann das Ziel für n + 1, mit der Annahme ih für n.' },
+      en: 'Induction on the natural number n: first the goal for 0, then the goal for n + 1, with the hypothesis ih for n. On a list l: induction\' l with y l ih, first the goal for [], then for y :: l.',
+      de: 'Induktion nach der natürlichen Zahl n: zuerst das Ziel für 0, dann das Ziel für n + 1, mit der Annahme ih für n. Über eine Liste l: induction\' l with y l ih, zuerst das Ziel für [], dann für y :: l.' },
     { name: 'prob_iff', kind: 'rule', sig: 'prob_iff P : IsProbabilityMeasure P ↔ ∑ a, P {a} = 1', en: 'What IsProbabilityMeasure P says, on a finite space (Bool, Fin n): the masses of P, summed over all points (∑), give one.', de: 'Was IsProbabilityMeasure P sagt, auf einem endlichen Raum (Bool, Fin n): Die Massen von P, über alle Punkte summiert (∑), ergeben eins.' },
     { name: 'prob_Ber', kind: 'lemma', sig: 'prob_Ber p : IsProbabilityMeasure (Ber p)', en: 'Proved by you in Bernoulli: Ber p is a distribution.', de: 'Von dir bewiesen in „Bernoulli“: Ber p ist eine Verteilung.' },
     { name: 'prob_bind', kind: 'lemma', sig: 'prob_bind P f [IsProbabilityMeasure P] [IsProbabilityMeasure (f true)] [IsProbabilityMeasure (f false)] : IsProbabilityMeasure (do_rand let x ← P; f x)', en: 'Proved by you in Bernoulli: two draws of distributions in a row give a distribution.', de: 'Von dir bewiesen in „Bernoulli“: Zwei Züge von Verteilungen nacheinander ergeben eine Verteilung.' },
@@ -4940,8 +4940,10 @@
           return pick.length ? ask(pick, o => o.replace(/^cases /, '')) : this.nothing(tr('No variable in this goal to split with cases.'))
         }
         case "induction'": {
-          const ns = this.vars().filter(x => /^(ℕ|Nat)$/.test(x.type)).map(x => `induction' ${x.name} with ${x.name} ih`)
-          return ns.length ? ask(ns, o => o.split(' ')[1]) : this.nothing(tr('No natural number in this goal for induction.'))
+          // (over a number n: 0 and n + 1; over a list l: [] and y :: l, a new name y for the entry in front)
+          const ns = [...this.vars().filter(x => /^(ℕ|Nat)$/.test(x.type)).map(x => `induction' ${x.name} with ${x.name} ih`),
+            ...this.vars().filter(x => /^List\b/.test(x.type)).map(x => `induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`)]
+          return ns.length ? ask(ns, o => o.split(' ')[1]) : this.nothing(tr('No natural number or list in this goal for induction.'))
         }
         case 'decide': return this.put('decide')
         case 'revert': {
@@ -5433,7 +5435,7 @@
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
     'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Types': 'Typen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'engraving, c. 1865': 'Stich, um 1865', 'photo, 1886': 'Foto, 1886', 'after François Quesnel': 'nach François Quesnel', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
-    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
+    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number or list in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl und keine Liste für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',
