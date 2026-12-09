@@ -4279,7 +4279,7 @@
     { name: 'card_lists', kind: 'lemma', sig: '(lists n k).card = n.choose k', en: 'Proved by you in Binomial: counting the lists.', de: 'Von dir bewiesen in „Binomial“: die Listen gezählt.' },
     { name: 'mass_of_count', kind: 'lemma', sig: 'l.length = k + m → l.count true = k → iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m', en: 'Proved by you in Binomial: all lists with k times true have the same mass.', de: 'Von dir bewiesen in „Binomial“: Alle Listen mit k-mal true haben dieselbe Masse.' },
     { name: 'seq_count_apply', kind: 'rule', sig: '(iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}', en: 'The mass of k times true: the sum over the lists with k times true.', de: 'Die Masse von k-mal true: die Summe über die Listen mit k-mal true.' },
-    { name: 'sum_lists', kind: 'rule', sig: '(∀ l, l.length = n → l.count true = k → f l = c) → ∑ l ∈ lists n k, f l = (lists n k).card * c', en: 'A sum of equal terms: their number times the term.', de: 'Eine Summe gleicher Summanden: ihre Anzahl mal den Summanden.' },
+    { name: 'sum_lists', kind: 'rule', withArg: ['mass_of_count', ['I', 'ℕ', 'ℕ']], sig: '(∀ l, l.length = n → l.count true = k → f l = c) → ∑ l ∈ lists n k, f l = (lists n k).card * c', en: 'A sum of equal terms: their number times the term.', de: 'Eine Summe gleicher Summanden: ihre Anzahl mal den Summanden.' },
     { name: 'Nat.choose_zero_succ', kind: 'rule', sig: '(0).choose (k + 1) = 0', en: 'Something out of nothing: no way.', de: 'Etwas aus nichts: keine Möglichkeit.' },
     { name: 'Nat.add_sub_cancel_left', kind: 'rule', sig: 'n + m - n = m', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
     { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'Ber 0 is surely false.', de: 'Ber 0 ist sicher false.' },
@@ -5009,9 +5009,17 @@
         const at = [...tgt.matchAll(/\bbinom (\w+|\([^()]*\)) (\w+|\([^()]*\))/g)].map(m => [m[1], prev(m[2])]).filter(([, k]) => k !== null).map(([q, k]) => `${n} ${q} ${k}`)
         if (at.length) names = [n, ...new Set(at)]
       }
+      // (a theorem that needs a lemma as its argument, `withArg: [lemma, types]`, sum_lists (mass_of_count
+      // p k m): with the lemma and the names of the goal of those types; the name alone would leave Lean
+      // a hole it cannot fill, the user)
+      if (it.withArg) {
+        const [lem, types] = it.withArg, vs = this.vars(), used = new Set()
+        const args = types.map(ty => { const x = vs.find(v => v.type.replace(/^↑/, '') === ty && !used.has(v.name)); if (x) used.add(x.name); return x?.name })
+        if (this.available(INVENTORY.find(i => i.name === lem)) && args.every(Boolean)) names = [`${n} (${lem} ${args.join(' ')})`]
+      }
       const set = make => {
         if (names.length > 1) { this.choice = { from: n, options: names.map(x => ({ label: x, text: make(x), set: true })) }; return this.render() }
-        this.input.value = this.typed = make(n); this.render()
+        this.input.value = this.typed = make(names[0]); this.render()
       }
       if (/\[[^\]]*$/.test(v)) {
         if (/[\[←]$/.test(t)) return set(x => t + (t.endsWith('←') ? ' ' : '') + x)
@@ -5041,7 +5049,7 @@
         ways.splice(1, 0, ...facts.map(f => [`rw at ${f.name}`, x => `rw [${x}] at ${f.name}`]))
       }
       // (first the tactic, then, for a theorem about a distribution, which one)
-      const opt = ([label, make]) => names.length > 1 ? { label, next: names.map(x => ({ label: x, text: make(x) })) } : { label, text: make(n) }
+      const opt = ([label, make]) => names.length > 1 ? { label, next: names.map(x => ({ label: x, text: make(x) })) } : { label, text: make(names[0]) }
       if (ways.length > 1) { this.choice = { from: n, options: ways.map(opt) }; return this.render() }
       const o = opt(ways[0] ?? ['rw', x => `rw [${x}]`])
       if (o.next) { this.choice = { from: n, options: o.next }; return this.render() }
