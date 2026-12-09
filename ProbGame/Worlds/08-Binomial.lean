@@ -322,11 +322,18 @@ simp_rw [bind_bind, dirac_bind, add_assoc]
 ::::
 
 :::en
-*One trial, as a list.*
+*One trial, as a list.* `iidSequence n P` draws $`n` times from `P`, independently, and gives the
+results as a list: a distribution on lists (iid: *independent and identically distributed*). Two rules
+say what it is: `seq_zero`, no draw is the empty list `[]`; `seq_succ`, one draw `y` in front, then the
+list `l` of the other $`n`, together `y :: l`.
 :::
 
 :::de
-*Ein Versuch, als Liste.*
+*Ein Versuch, als Liste.* `iidSequence n P` zieht $`n`-mal aus `P`, unabhängig, und gibt die
+Ergebnisse als Liste: eine Verteilung auf Listen (iid: *independent and identically distributed*,
+unabhängig und identisch verteilt). Zwei Regeln sagen, was das ist: `seq_zero`, kein Ziehen ist die
+leere Liste `[]`; `seq_succ`, ein Ziehen `y` vorne, dann die Liste `l` der anderen $`n`, zusammen
+`y :: l`.
 :::
 
 :::solution
