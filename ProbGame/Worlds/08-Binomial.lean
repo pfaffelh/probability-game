@@ -69,7 +69,7 @@ rfl
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) = (do_rand let X ← Ber p; let Y ← binom p n; dirac ⟦X.toNat + Y ‖ X.toNat + Y, Y, X.toNat⟧)") (lemma := "binom_succ") (group := "chance.count") (uses := "binom_zero, rfl")
+:::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) = (do_rand let X ← Ber p; let Y ← binom p n; dirac ⟦X.toNat + Y ‖ X.toNat + Y, X + Y.toNat, X + Y⟧)") (lemma := "binom_succ") (group := "chance.count") (uses := "binom_zero, rfl")
 ::::hint (anchor := "none")
 ::::
 
