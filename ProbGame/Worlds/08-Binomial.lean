@@ -338,40 +338,7 @@ simp [seq_succ, seq_zero]
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : iidSequence ([] : List Bool).length (Ber p) {[]} = ↑p ^ ([] : List Bool).count true * ↑(σ p) ^ ([] : List Bool).count false") (new := "seq_zero_nil, List.length_nil, List.count_nil, pow_zero") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, pow_zero, mul_one, one_mul, seq_zero, seq_succ, binom_add, binom_one, ring, rw, simp")
-:::en
-*The empty list.*
-:::
-
-:::de
-*Die leere Liste.*
-:::
-
-:::solution
-```
-rw [List.length_nil, seq_zero_nil, List.count_nil, List.count_nil, pow_zero, pow_zero, mul_one]
-```
-:::
-:::solution
-```
-rw [List.length_nil, seq_zero_nil, List.count_nil, List.count_nil]
-ring
-```
-:::
-:::solution
-```
-rw [List.length_nil, seq_zero_nil, List.count_nil, List.count_nil]
-simp [pow_zero]
-```
-:::
-:::solution
-```
-simp [List.length_nil, seq_zero_nil, List.count_nil, pow_zero]
-```
-:::
-::::
-
-::::leanonly (proof := "(p : I) (y : Bool) (l : List Bool) : Ber p {y} * (↑p ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false") (lemma := "mass_cons") (new := "count_true_cons, count_false_cons") (group := "chance.count") (uses := "count_true_cons, count_false_cons, Ber_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Ber_true, Bool.not_true, List.length_nil, List.count_nil, binom_add, binom_one, <;>, cases, ring, rw, simp")
+::::leanonly (proof := "(p : I) (y : Bool) (l : List Bool) : Ber p {y} * (↑p ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false") (lemma := "mass_cons") (new := "count_true_cons, count_false_cons") (group := "chance.count") (uses := "count_true_cons, count_false_cons, Ber_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Ber_true, Bool.not_true, binom_add, binom_one, Ber_bind_apply, Ber_unused, <;>, cases, ring, rw, simp")
 :::en
 *One more in front.* One more trial `y` in front of the list `l`: its mass `Ber p {y}` is one factor more, $`p` or $`1 - p`.
 :::
@@ -426,7 +393,7 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "seq_succ_apply, List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, seq_zero, one_mul, seq_succ, binom_add, mass_pow, zero_mul, mul_zero, <;>, cases, induction', ring, rw, simp")
+::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "seq_zero_nil, List.length_nil, List.count_nil, pow_zero, seq_succ_apply, List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, seq_zero, one_mul, seq_succ, binom_add, mass_pow, zero_mul, mul_zero, <;>, cases, induction', ring, rw, simp")
 :::en
 *The mass of a list.*
 :::
@@ -454,7 +421,7 @@ rw [List.length_cons, seq_succ_apply, ih, mass_cons]
 ```
 induction' l with y l ih
 rw [List.length_nil, seq_zero_nil, List.count_nil, List.count_nil]
-simp
+simp [pow_zero]
 rw [List.length_cons, seq_succ_apply, ih, mass_cons]
 ```
 :::
@@ -471,13 +438,13 @@ cases y <;> simp <;> ring
 ```
 induction' l with y l ih
 rw [List.length_nil, seq_zero, List.count_nil, List.count_nil]
-simp
+simp [pow_zero]
 rw [List.length_cons, seq_succ_apply, ih, mass_cons]
 ```
 :::
 ::::
 
-:::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (group := "chance.count") (uses := "seq_zero, map_dirac, binom_zero, binom_succ, seq_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, count_false_cons, List.length_nil, bind_dirac, seq_succ_apply, List.length_cons, mass_cons, seq_zero_nil, induction', rfl, rw, simp, simp_rw")
+:::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (group := "chance.count") (uses := "seq_zero, map_dirac, binom_zero, binom_succ, seq_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, count_false_cons, List.length_nil, bind_dirac, seq_zero_nil, seq_succ_apply, List.length_cons, mass_cons, induction', rfl, rw, simp, simp_rw")
 :::en
 *Mid-boss: binom counts.* `binom p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
 :::
