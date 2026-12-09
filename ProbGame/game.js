@@ -4941,9 +4941,12 @@
         }
         case "induction'": {
           // (over a number n: 0 and n + 1; over a list l: [] and y :: l, a new name y for the entry in front)
-          const ns = [...this.vars().filter(x => /^(ℕ|Nat)$/.test(x.type)).map(x => `induction' ${x.name} with ${x.name} ih`),
+          // (and for a number, with the other numbers of the goal let free: generalizing k, so that ih holds
+          // for every k, the user)
+          const nats = this.vars().filter(x => /^(ℕ|Nat)$/.test(x.type)).map(x => x.name)
+          const ns = [...nats.flatMap(x => [`induction' ${x} with ${x} ih`, ...nats.filter(y => y !== x).map(y => `induction' ${x} with ${x} ih generalizing ${y}`)]),
             ...this.vars().filter(x => /^List\b/.test(x.type)).map(x => `induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`)]
-          return ns.length ? ask(ns, o => o.split(' ')[1]) : this.nothing(tr('No natural number or list in this goal for induction.'))
+          return ns.length ? ask(ns, o => o.replace(/^induction' (\S+) with .*?( generalizing (\S+))?$/, (_, x, g, y) => g ? `${x} generalizing ${y}` : x)) : this.nothing(tr('No natural number or list in this goal for induction.'))
         }
         case 'decide': return this.put('decide')
         case 'revert': {
