@@ -97,9 +97,18 @@ rfl
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : binom p 1 = (Ber p).map Bool.toNat") (lemma := "binom_one") (group := "chance.count") (uses := "binom_succ, binom_zero, dirac_bind, add_zero, bind_dirac_eq_map, bind_dirac, zero_add, add_apply, add_symm_eq_one, bind_bind, bind_map, rw, simp, simp_rw")
-:::hint (anchor := "none")
+:::::leanonly (proof := "(p : I) : binom p 1 = (Ber p).map Bool.toNat") (lemma := "binom_one") (group := "chance.count") (uses := "binom_succ, binom_zero, dirac_bind, add_zero, bind_dirac_eq_map, bind_dirac, zero_add, add_apply, add_symm_eq_one, bind_bind, bind_map, rw, simp, simp_rw")
+::::hint (anchor := "statement")
+:::en
+The goal of the next levels is to show the convolution property of the binomial distribution:
+`binom p (n + m) = (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y))`.
 :::
+
+:::de
+Das Ziel der nächsten Level ist die Faltungseigenschaft der Binomialverteilung:
+`binom p (n + m) = (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y))`.
+:::
+::::
 
 :::en
 *One trial, counted.* `binom p 1` counts the `true` of one trial: the move `toNat` from *Bernoulli*.
@@ -128,7 +137,7 @@ rw [binom_succ, binom_zero, ← bind_dirac_eq_map]
 simp [add_zero]
 ```
 :::
-::::
+:::::
 
 ::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p p") (target := "nat 0:(1-p)^2 1:2p(1-p) 2:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binom p 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "binom_succ, binom_zero, bind_bind, dirac_bind, add_zero, binom_one, bind_map, bind_dirac_eq_map, bind_dirac, zero_add, map_bind, add_apply, add_symm_eq_one, map_add, map_smul, rw, simp, simp_rw")
 :::hint (anchor := "old:toNat")
