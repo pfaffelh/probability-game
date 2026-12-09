@@ -163,7 +163,7 @@ cut 2026-12-09; `Ber_zero` is now given in Hypergeometric). Then the four levels
 2026-12-07 a world of its own): one trial as a list; (the mass of `[true, false]` and counting `true`
 and `false` cut 2026-12-09, their rules come new later; the empty list cut too, its rules and `pow_zero` come in `seq_mass`); mid-boss 2, binom counts (`binom_eq_count`; until 2026-12-07 the boss of Sequences, a mid-boss since 2026-12-09). Then the boss by counting (since 2026-12-09, the user; Pascal's triangle for masses, 8 levels, cut): one more in front (`mass_cons`), the mass of a list (`seq_mass`; both after the mid-boss since 2026-12-09), each trial is `true` or `false` (`count_add`), the rest is `false` (`count_false_eq`), which lists are `lists 2 1` (a gap), counting (`card_lists`, an induction with Pascal for `Nat.choose`), all lists with `k` times `true` have the same mass (`mass_of_count`). Boss: the formula, from `binom_eq_count`, `seq_count_apply` and `sum_lists` (given), with the closing text.
 
-## 8. Hypergeometric (16 levels; back since 2026-12-05; since 2026-12-07 after Multi-Stage Experiments, without Binomial)
+## 8. Hypergeometric (21 levels; back since 2026-12-05; after Multi-Stage Experiments and, since 2026-12-10, Binomial: group `chance.count.hyper`, it keeps the counting of *Binomial*)
 
 **Goal.** Drawing without putting back: `hyper w b n`, the number of white balls in `n` draws from
 an urn with `w` white and `b` black balls, ball by ball as a `do_rand` block, each draw a stage whose
@@ -176,7 +176,15 @@ often as the first.
 `dirac_zero_succ`), one more (given `shift_succ`, `shift_zero`; before from Binomial), one of each; no
 white or no black ball (given `Ber_zero`); only black (the first `induction'`), only white, drawing all the balls (`hyper_all`, given `add_right_comm`); the share of black (in
 `ℝ`, `frac_real`, given `Nat.cast_add`, `Nat.cast_one`); put back (`Ber_stays`); two colours put back; from `ℝ` to the masses
-(`balance_of_real`, given `mass_mul_real`, `symm_real`). Boss: the second ball.
+(`balance_of_real`, given `mass_mul_real`, `symm_real`). Mid-boss: when the white ball comes (the boss
+until 2026-12-10). Then the formula by counting (since 2026-12-10, the user): the draws as a list
+(`urnSeq`, a dependent sequence; given `urn_zero`, `urn_succ`); mid-boss, `hyper` counts
+(`hyper_eq_count`, with `bind_bool_congr`); the order does not matter (`urn_mass`, by induction over the
+list, with the given steps `urn_white`, `urn_black`, `urn_white_none`, `urn_black_none` and
+`descFactorial`); all lists the same (`urn_mass_of_count`). Boss: the hypergeometric formula
+`hyper w b (k + m) {k} * (w + b).choose (k + m) = w.choose k * b.choose m` (multiplied out: no
+division, no assumption), from `hyper_choose`, `urn_count_apply`, `Finset.sum_mul` (given) and
+`sum_lists`, `card_lists` from *Binomial*.
 
 **Note.** Ported from the branch `later-worlds` (DiscreteMeasure) to `Measure`; `frac` and `hyper`
 are in `Lean/Rules.lean`. The world `ℝ` it needed is not back: its facts are given rules here.

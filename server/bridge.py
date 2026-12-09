@@ -60,7 +60,7 @@ WARM = Path(os.environ['WARM']) if os.environ.get('WARM') else None
 QUEUE = 8          # requests waiting for one process; beyond that the server is busy
 WAIT = 30          # seconds a request waits for its process; beyond that the server is busy, too
 BUDGET = 2 * TIMEOUT  # seconds for one request with all its lines; then it ends (asked again, it goes on)
-BODY = 64 * 1024   # the largest request
+BODY = 256 * 1024   # the largest request (the context, Lean/Rules.lean, is sent with each start: 64 KB since 2026-12-10)
 EVENTS = Path(os.path.expanduser(os.environ['EVENTS'])) if os.environ.get('EVENTS') else None
 events_lock = threading.Lock()
 # the fields of an event, and what each may be

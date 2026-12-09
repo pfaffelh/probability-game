@@ -32,18 +32,21 @@ def hyper : ℕ → ℕ → ℕ → Measure ℕ
       bif X then (do_rand let Y ← hyper … n; dirac (1 + Y))
       else hyper w (b - 1) n
 -- (… : the urn after a white ball, Level 2 asks for it)
+
+theorem hyper_formula (w b k m : ℕ) :
+    hyper w b (k + m) {k} * (w + b).choose (k + m) = w.choose k * b.choose m
 ```
 ::::
 
 :::en
-An urn with white and black balls; balls are drawn one after the other, without putting them back. The hypergeometric distribution, the number of white balls drawn, as a `do_rand` block that draws ball by ball: each draw is a stage (as in *Multi-Stage Experiments*), its chance depending on what was drawn before. Then a balance (as in *A balance that stays*): the second ball. At the end, one white ball: when it comes. In Lean only.
+An urn with white and black balls; balls are drawn one after the other, without putting them back. The hypergeometric distribution, the number of white balls drawn, as a `do_rand` block that draws ball by ball: each draw is a stage (as in *Multi-Stage Experiments*), its chance depending on what was drawn before. Then a balance (as in *A balance that stays*): the second ball. Then one white ball: when it comes (a mid-boss). At the end, the hypergeometric formula, by counting the lists of draws, as the binomial formula in *Binomial*. In Lean only.
 :::
 
 :::de
-Eine Urne mit weißen und schwarzen Kugeln; Kugeln werden eine nach der anderen gezogen, ohne sie zurückzulegen. Die hypergeometrische Verteilung, die Anzahl der gezogenen weißen Kugeln, als `do_rand`-Block, der Kugel für Kugel zieht: Jeder Zug ist eine Stufe (wie in *Mehrstufige Experimente*), ihre Chance hängt davon ab, was vorher gezogen wurde. Dann ein Gleichgewicht (wie in *Ein Gleichgewicht, das bleibt*): die zweite Kugel. Am Ende eine weiße Kugel: wann sie kommt. Nur in Lean.
+Eine Urne mit weißen und schwarzen Kugeln; Kugeln werden eine nach der anderen gezogen, ohne sie zurückzulegen. Die hypergeometrische Verteilung, die Anzahl der gezogenen weißen Kugeln, als `do_rand`-Block, der Kugel für Kugel zieht: Jeder Zug ist eine Stufe (wie in *Mehrstufige Experimente*), ihre Chance hängt davon ab, was vorher gezogen wurde. Dann ein Gleichgewicht (wie in *Ein Gleichgewicht, das bleibt*): die zweite Kugel. Dann eine weiße Kugel: wann sie kommt (ein Zwischenboss). Am Ende die hypergeometrische Formel, durch Abzählen der Listen von Zügen, wie die Binomialformel in *Binomial*. Nur in Lean.
 :::
 
-::::leanonly (proof := "(w b : ℕ) : hyper w b 0 = dirac 0") (lemma := "hyper_zero") (group := "chance.hyper") (uses := "rfl")
+::::leanonly (proof := "(w b : ℕ) : hyper w b 0 = dirac 0") (lemma := "hyper_zero") (group := "chance.count.hyper") (uses := "rfl")
 :::en
 *No draw.* An urn with $`w` white and $`b` black balls. `hyper w b n` is the number of white balls in $`n` draws, one after the other, without putting a ball back. With no draw: none.
 :::
@@ -92,7 +95,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(w b n : ℕ) : hyper w b (n + 1) = (do_rand let X ← Ber (frac w b); bif X then (do_rand let Y ← hyper ⟦w - 1 ‖ w, w - 1, w + 1⟧ ⟦b ‖ b - 1, b, b + 1⟧ n; dirac (1 + Y)) else hyper w (b - 1) n)") (lemma := "hyper_succ") (group := "chance.hyper") (uses := "hyper_zero, rfl")
+::::leanonly (proof := "(w b n : ℕ) : hyper w b (n + 1) = (do_rand let X ← Ber (frac w b); bif X then (do_rand let Y ← hyper ⟦w - 1 ‖ w, w - 1, w + 1⟧ ⟦b ‖ b - 1, b, b + 1⟧ n; dirac (1 + Y)) else hyper w (b - 1) n)") (lemma := "hyper_succ") (group := "chance.count.hyper") (uses := "hyper_zero, rfl")
 :::en
 *One ball after the other.* The first ball is white with chance $`w / (w + b)`, and then one more is counted. From which urn are the other $`n` balls drawn then: how many white, how many black? (After a black ball: one black less.)
 :::
@@ -115,7 +118,7 @@ rfl
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b 1 {1} = ⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧ ∧ hyper w b 1 {0} = ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧") (lemma := "hyper_one_one, hyper_one_zero") (new := "dirac_one_zero, dirac_zero_succ") (group := "chance.hyper") (uses := "hyper_succ, hyper_zero, dirac_zero_succ, dirac_one_zero, dirac_bind, bind_dirac, bind_bind, bind_map, bind_dirac_eq_map, bind_apply, <;>, constructor, rw, simp")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b 1 {1} = ⟦↑(frac w b) ‖ ↑(σ (frac w b)), ↑(frac w b), ↑(frac b w), 1⟧ ∧ hyper w b 1 {0} = ⟦↑(σ (frac w b)) ‖ ↑(frac w b), 0, ↑(σ (frac w b)), ↑(frac w (b - 1))⟧") (lemma := "hyper_one_one, hyper_one_zero") (new := "dirac_one_zero, dirac_zero_succ") (group := "chance.count.hyper") (uses := "hyper_succ, hyper_zero, dirac_zero_succ, dirac_one_zero, dirac_bind, bind_dirac, bind_bind, bind_map, bind_dirac_eq_map, bind_apply, <;>, constructor, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 One ball drawn: with which chance is it white, with which not?
@@ -164,7 +167,7 @@ simp [dirac_one_zero]
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {k + 1} + (do_rand let Y ← P; dirac (1 + Y)) {0} = P {k}") (new := "shift_succ, shift_zero") (group := "chance.hyper") (uses := "shift_succ, shift_zero, add_zero, zero_add, hyper_one_one, hyper_one_zero, hyper_succ, add_apply, rw, simp")
+::::leanonly (proof := "(P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {k + 1} + (do_rand let Y ← P; dirac (1 + Y)) {0} = P {k}") (new := "shift_succ, shift_zero") (group := "chance.count.hyper") (uses := "shift_succ, shift_zero, add_zero, zero_add, hyper_one_one, hyper_one_zero, hyper_succ, add_right_comm, rw, simp")
 :::en
 *One more.* After a white ball the count goes up by one: `1 + Y`. Its mass at $`k + 1` is the mass
 of `Y` at $`k`, and at $`0` it has none.
@@ -198,7 +201,7 @@ rw [shift_zero, add_zero, shift_succ]
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b 2 {1} = (⟦↑(frac w b) * ↑(σ (frac (w - 1) b)) + ↑(σ (frac w b)) * ↑(frac w (b - 1)) ‖ ↑(frac w b) * ↑(σ (frac w b)) + ↑(σ (frac w b)) * ↑(frac w b), ↑(frac w b) * ↑(σ (frac (w - 1) b)) + ↑(σ (frac w b)) * ↑(frac w (b - 1)), ↑(frac w b) * ↑(σ (frac (w - 1) b))⟧ : ℝ≥0∞)") (group := "chance.hyper") (uses := "hyper_succ, hyper_one_zero, hyper_one_one, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyper_zero, shift_zero, Ber_stays, Ber_unused, Ber_total, Ber_true, rw, simp")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b 2 {1} = (⟦↑(frac w b) * ↑(σ (frac (w - 1) b)) + ↑(σ (frac w b)) * ↑(frac w (b - 1)) ‖ ↑(frac w b) * ↑(σ (frac w b)) + ↑(σ (frac w b)) * ↑(frac w b), ↑(frac w b) * ↑(σ (frac (w - 1) b)) + ↑(σ (frac w b)) * ↑(frac w (b - 1)), ↑(frac w b) * ↑(σ (frac (w - 1) b))⟧ : ℝ≥0∞)") (group := "chance.count.hyper") (uses := "hyper_succ, hyper_one_zero, hyper_one_one, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyper_zero, shift_zero, Ber_stays, Ber_unused, Ber_total, Ber_true, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 White and then black, or black and then white. The second ball comes from another urn than the first.
@@ -244,7 +247,7 @@ rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyp
 :::
 :::::
 
-::::leanonly (proof := "(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true") (new := "frac_zero, frac_white, Ber_zero, Ber_one") (group := "chance.hyper") (uses := "frac_zero, Ber_zero, frac_white, Ber_one, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, constructor, rw, simp")
+::::leanonly (proof := "(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true") (new := "frac_zero, frac_white, Ber_zero, Ber_one") (group := "chance.count.hyper") (uses := "frac_zero, Ber_zero, frac_white, Ber_one, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, constructor, rw, simp")
 :::en
 *No white ball, no black ball.* Without white balls, the ball drawn is surely black; without black balls (and with at least one white one), surely white.
 :::
@@ -276,7 +279,7 @@ simp [frac_white, Ber_one]
 :::
 ::::
 
-:::::leanonly (proof := "(b n : ℕ) : hyper 0 b n = dirac 0") (lemma := "hyper_black") (new := "induction'") (group := "chance.hyper") (uses := "hyper_zero, hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, frac_white, Ber_one, bind_dirac, Bool.cond_true, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, apply, exact, induction', rfl, rw, simp")
+:::::leanonly (proof := "(b n : ℕ) : hyper 0 b n = dirac 0") (lemma := "hyper_black") (new := "induction'") (group := "chance.count.hyper") (uses := "hyper_zero, hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, frac_white, Ber_one, bind_dirac, Bool.cond_true, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, apply, exact, induction', rfl, rw, simp")
 ::::hint (anchor := "after:induction'")
 :::en
 Without `generalizing b`, `ih` holds only for this `b`; the step needs it for `b - 1`.
@@ -344,7 +347,7 @@ apply ih
 :::
 :::::
 
-::::leanonly (proof := "(w : ℕ) : hyper w 0 w = dirac w") (lemma := "hyper_white") (new := "Nat.add_sub_cancel") (group := "chance.hyper") (uses := "hyper_zero, hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, add_comm, frac_zero, Ber_zero, bind_dirac, Bool.cond_false, add_assoc, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, induction', rfl, rw, simp")
+::::leanonly (proof := "(w : ℕ) : hyper w 0 w = dirac w") (lemma := "hyper_white") (new := "Nat.add_sub_cancel") (group := "chance.count.hyper") (uses := "hyper_zero, hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, add_comm, frac_zero, Ber_zero, bind_dirac, Bool.cond_false, add_assoc, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, induction', rfl, rw, simp")
 :::en
 *Only white.* $`w` draws from an urn with $`w` white balls: all of them, surely.
 :::
@@ -385,7 +388,7 @@ rw [hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_can
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b (w + b) = dirac w") (lemma := "hyper_all") (new := "add_right_comm") (group := "chance.hyper") (uses := "zero_add, hyper_black, add_zero, hyper_white, add_assoc, hyper_succ, Nat.add_sub_cancel, add_right_comm, dirac_bind, add_comm, Bool.cond_self, Ber_unused, hyper_zero, bind_dirac, Ber_zero, Ber_one, Ber_stays, Ber_bind_apply, induction', rw, simp, simp_rw")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b (w + b) = dirac w") (lemma := "hyper_all") (new := "add_right_comm") (group := "chance.count.hyper") (uses := "zero_add, hyper_black, add_zero, hyper_white, add_assoc, hyper_succ, Nat.add_sub_cancel, add_right_comm, dirac_bind, add_comm, Bool.cond_self, Ber_unused, hyper_zero, bind_dirac, Ber_zero, Ber_one, Ber_stays, Ber_bind_apply, induction', rw, simp, simp_rw")
 ::::hint (anchor := "item:hyper_succ")
 :::en
 `hyper_succ` needs `hyper w b (n + 1)`: first `← add_assoc` turns `w + 1 + (b + 1)` into `w + 1 + b + 1`.
@@ -464,7 +467,7 @@ simp [Ber_unused, add_comm]
 :::
 :::::
 
-::::leanonly (proof := "(w b : ℕ) : 1 - ((frac (w + 1) b : I) : ℝ) = (b : ℝ) / ((w : ℝ) + 1 + b)") (new := "frac_real, field_simp, Nat.cast_add, Nat.cast_one") (group := "chance.hyper") (uses := "frac_real, Nat.cast_add, Nat.cast_one, hyper_all, hyper_white, frac_zero, frac_white, field_simp, push_cast, ring, rw, simp")
+::::leanonly (proof := "(w b : ℕ) : 1 - ((frac (w + 1) b : I) : ℝ) = (b : ℝ) / ((w : ℝ) + 1 + b)") (new := "frac_real, field_simp, Nat.cast_add, Nat.cast_one") (group := "chance.count.hyper") (uses := "frac_real, Nat.cast_add, Nat.cast_one, hyper_all, hyper_white, frac_zero, frac_white, field_simp, push_cast, ring, rw, simp")
 :::en
 *The share of black.* Chances are compared as real numbers. One minus the share of white is the share of black. ($`w + 1` white balls: an empty urn has no shares.)
 :::
@@ -507,7 +510,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : (do_rand let X ← Ber (frac w b); bif X then Ber (frac w b) else Ber (frac w b)) = Ber (frac w b)") (group := "chance.hyper") (uses := "Ber_stays, mul_comm, Bool.cond_self, Ber_unused, hyper_all, hyper_white, Ber_zero, Ber_one, apply, ring, rw, simp, simp_rw")
+:::::leanonly (proof := "(w b : ℕ) : (do_rand let X ← Ber (frac w b); bif X then Ber (frac w b) else Ber (frac w b)) = Ber (frac w b)") (group := "chance.count.hyper") (uses := "Ber_stays, mul_comm, Bool.cond_self, Ber_unused, hyper_all, hyper_white, Ber_zero, Ber_one, apply, ring, rw, simp, simp_rw")
 ::::hint (anchor := "item:simp_rw")
 :::en
 `rw` does not rewrite under `let X ← Ber …`, where `X` is a bound name; `simp_rw` does.
@@ -559,7 +562,7 @@ simp [Bool.cond_self, Ber_unused]
 :::
 :::::
 
-:::::leanonly (proof := "(x y : ℝ) (h : x + y = 1) : x * y + y * x = ⟦2 * x * (1 - x) ‖ x * (1 - x), 2 * x * (1 - x), 1 - x * x⟧") (group := "chance.hyper") (uses := "hyper_all, hyper_white, Ber_zero, Ber_one, ring, rw")
+:::::leanonly (proof := "(x y : ℝ) (h : x + y = 1) : x * y + y * x = ⟦2 * x * (1 - x) ‖ x * (1 - x), 2 * x * (1 - x), 1 - x * x⟧") (group := "chance.count.hyper") (uses := "hyper_all, hyper_white, Ber_zero, Ber_one, ring, rw")
 ::::hint (anchor := "gap")
 :::en
 White then black, or black then white; and $`y` is $`1 - x`.
@@ -593,7 +596,7 @@ ring
 :::
 :::::
 
-::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)") (group := "chance.hyper") (lemma := "balance_of_real") (new := "mass_mul_real, symm_real") (uses := "mass_mul_real, symm_real, hyper_all, hyper_white, mass_ne_zero, mass_mul_div, rw")
+::::leanonly (proof := "(p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)") (group := "chance.count.hyper") (lemma := "balance_of_real") (new := "mass_mul_real, symm_real") (uses := "mass_mul_real, symm_real, hyper_all, hyper_white, mass_ne_zero, mass_mul_div, rw")
 :::en
 *From `ℝ` to the masses.* Fractions are computed in `ℝ`, so the next level states its balance there.
 `Ber_stays` asks for it as masses: a balance in `ℝ` is one of the masses too.
@@ -632,7 +635,7 @@ rw [h]
 :::
 ::::
 
-::::leanonly (proof := "(w b : ℕ) : (do_rand let X ← Ber (frac (w + 1) (b + 1)); bif X then Ber (frac w (b + 1)) else Ber (frac (w + 1) b)) = Ber (⟦frac (w + 1) (b + 1) ‖ frac w (b + 1), frac (w + 1) b, frac (w + 1) (b + 1), frac w b⟧)") (group := "chance.hyper") (uses := "Ber_stays, balance_of_real, frac_real, Nat.cast_add, Nat.cast_one, hyper_all, frac_zero, frac_white, Ber_zero, apply, field_simp, push_cast, ring, rw, simp, simp_rw")
+::::leanonly (proof := "(w b : ℕ) : (do_rand let X ← Ber (frac (w + 1) (b + 1)); bif X then Ber (frac w (b + 1)) else Ber (frac (w + 1) b)) = Ber (⟦frac (w + 1) (b + 1) ‖ frac w (b + 1), frac (w + 1) b, frac (w + 1) (b + 1), frac w b⟧)") (group := "chance.count.hyper") (uses := "Ber_stays, balance_of_real, frac_real, Nat.cast_add, Nat.cast_one, hyper_all, frac_zero, frac_white, Ber_zero, apply, field_simp, push_cast, ring, rw, simp, simp_rw")
 :::en
 *The second ball.* An urn with $`w + 1` white and $`b + 1` black balls. The first ball is drawn and put aside, unseen. The second ball: white with which chance?
 :::
@@ -681,7 +684,7 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(p q r : I) (h : (p : ℝ) + (1 - p) * q = r) : ↑p + ↑(σ p) * ↑q = (↑r : ℝ≥0∞)") (group := "chance.hyper") (lemma := "mix_of_real") (new := "mass_add_mul_real") (uses := "mass_add_mul_real, symm_real, balance_of_real, hyper_all, mass_mul_real, mass_ne_zero, rfl, rw")
+::::leanonly (proof := "(p q r : I) (h : (p : ℝ) + (1 - p) * q = r) : ↑p + ↑(σ p) * ↑q = (↑r : ℝ≥0∞)") (group := "chance.count.hyper") (lemma := "mix_of_real") (new := "mass_add_mul_real") (uses := "mass_add_mul_real, symm_real, balance_of_real, hyper_all, mass_mul_real, mass_ne_zero, rfl, rw")
 :::en
 *A mixture of masses.* First a coin with chance $`p`; on `true` the event comes surely, on `false` with chance $`q`. Its chance $`p + (1 - p) q` is computed in `ℝ`, so the next level states it there.
 
@@ -717,13 +720,13 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(m n : ℕ) : hyper 1 (m + n) (n + 1) {1} = ↑(⟦frac (n + 1) m ‖ frac 1 (m + n), frac 1 m, frac (n + 1) m, frac (n + 1) (m + n)⟧)") (group := "chance.hyper") (uses := "add_zero, zero_add, hyper_one_one, add_assoc, hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, tsub_self, hyper_black, dirac_self, Nat.add_sub_cancel, mul_one, mix_of_real, frac_real, hyper_one_zero, add_comm, add_right_comm, hyper_zero, shift_zero, tsub_zero, hyper_white, one_mul, hyper_all, balance_of_real, frac_zero, frac_white, apply, field_simp, induction', push_cast, ring, rw, simp, simp_rw")
+::::leanonly (proof := "(m n : ℕ) : hyper 1 (m + n) (n + 1) {1} = ↑(⟦frac (n + 1) m ‖ frac 1 (m + n), frac 1 m, frac (n + 1) m, frac (n + 1) (m + n)⟧)") (group := "chance.count.hyper") (uses := "add_zero, zero_add, hyper_one_one, add_assoc, hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, tsub_self, hyper_black, dirac_self, Nat.add_sub_cancel, mul_one, mix_of_real, frac_real, hyper_one_zero, add_comm, add_right_comm, hyper_zero, shift_zero, tsub_zero, hyper_white, one_mul, hyper_all, balance_of_real, frac_zero, frac_white, apply, field_simp, induction', push_cast, ring, rw, simp, simp_rw")
 :::en
-*Boss: when the white ball comes.* An urn with one white and $`m + n` black balls, drawn one after the other. The white ball is among the first $`n + 1` draws: with which chance?
+*Mid-boss: when the white ball comes.* An urn with one white and $`m + n` black balls, drawn one after the other. The white ball is among the first $`n + 1` draws: with which chance?
 :::
 
 :::de
-*Endgegner: wann die weiße Kugel kommt.* Eine Urne mit einer weißen und $`m + n` schwarzen Kugeln, eine nach der anderen gezogen. Die weiße Kugel ist unter den ersten $`n + 1` Zügen: mit welcher Chance?
+*Zwischenboss: wann die weiße Kugel kommt.* Eine Urne mit einer weißen und $`m + n` schwarzen Kugeln, eine nach der anderen gezogen. Die weiße Kugel ist unter den ersten $`n + 1` Zügen: mit welcher Chance?
 :::
 
 :::proofen
@@ -761,3 +764,209 @@ ring
 ```
 :::
 ::::
+
+
+:::::leanonly (proof := "(w b : ℕ) : urnSeq w b 1 = (do_rand let X ← Ber (frac w b); dirac [X])") (new := "urn_zero, urn_succ") (group := "chance.count.hyper") (uses := "urn_succ, urn_zero, Bool.cond_self, dirac_bind, bind_dirac, dirac_self, Bool.cond_true, Bool.cond_false, mix_of_real, rw, simp_rw")
+::::hint (anchor := "lean")
+:::en
+The next levels prove the hypergeometric formula by counting, as the binomial formula in
+*Binomial*: `hyper w b n` counts the white balls in the draws, every list with $`k` white and $`m`
+black balls has the same mass, and there are $`\binom{k + m}{k}` of them.
+:::
+
+:::de
+Die nächsten Level beweisen die hypergeometrische Formel durch Abzählen, wie die Binomialformel in
+*Binomial*: `hyper w b n` zählt die weißen Kugeln in den Zügen, jede Liste mit $`k` weißen und $`m`
+schwarzen Kugeln hat dieselbe Masse, und es gibt $`\binom{k + m}{k}` davon.
+:::
+::::
+
+:::en
+*The draws as a list.* `urnSeq w b n` draws $`n` balls one after the other, without putting them
+back, and gives their colours as a list (`true` is white). Unlike `iidSequence`, the draws depend on
+each other: after a white ball the urn has one white ball less. Two rules say what it is: `urn_zero`,
+no draw is the empty list; `urn_succ`, one draw `X` in front, then the draws from the urn without it.
+:::
+
+:::de
+*Die Züge als Liste.* `urnSeq w b n` zieht $`n` Kugeln nacheinander, ohne Zurücklegen, und gibt ihre
+Farben als Liste (`true` ist weiß). Anders als bei `iidSequence` hängen die Züge voneinander ab:
+Nach einer weißen Kugel hat die Urne eine weiße Kugel weniger. Zwei Regeln sagen, was das ist:
+`urn_zero`, kein Zug ist die leere Liste; `urn_succ`, ein Zug `X` vorne, dann die Züge aus der Urne
+ohne ihn.
+:::
+
+:::solution
+```
+rw [urn_succ, urn_zero, urn_zero]
+simp_rw [Bool.cond_self, dirac_bind]
+```
+:::
+:::::
+
+::::leanonly (proof := "(w b n : ℕ) : hyper w b n = (urnSeq w b n).map (fun l => l.count true)") (lemma := "hyper_eq_count") (new := "bind_bool_congr") (group := "chance.count.hyper") (uses := "hyper_zero, urn_zero, map_dirac, List.count_nil, hyper_succ, urn_succ, map_bind, bind_bool_congr, Bool.cond_true, bind_map, count_true_cons, Bool.toNat_true, Bool.cond_false, Bool.toNat_false, zero_add, bind_dirac_eq_map, List.length_nil, count_false_cons, add_zero, bind_dirac, Bool.cond_self, mix_of_real, balance_of_real, apply, induction', rw, simp_rw")
+:::en
+*Mid-boss: hyper counts.* `hyper w b n` was defined draw by draw. It is what one thinks: the number
+of white balls in the draws.
+:::
+
+:::de
+*Zwischenboss: hyper zählt.* `hyper w b n` war Zug für Zug definiert. Es ist, was man denkt: die
+Anzahl der weißen Kugeln in den Zügen.
+:::
+
+:::proofen
+Induction over `n`, for all `w` and `b` at once (`generalizing w b`): after the first draw the urn is
+another one. In the step both sides are `do_rand` blocks after the same trial `Ber (frac w b)`:
+`apply bind_bool_congr` splits them into the case `true` and the case `false`.
+:::
+
+:::proofde
+Induktion über `n`, für alle `w` und `b` zugleich (`generalizing w b`): Nach dem ersten Zug ist die
+Urne eine andere. Im Schritt sind beide Seiten `do_rand`-Blöcke nach demselben Versuch
+`Ber (frac w b)`: `apply bind_bool_congr` teilt sie in den Fall `true` und den Fall `false`.
+:::
+:::solution
+```
+induction' n with n ih generalizing w b
+rw [hyper_zero, urn_zero, map_dirac, List.count_nil]
+rw [hyper_succ, urn_succ, map_bind]
+apply bind_bool_congr
+rw [Bool.cond_true, Bool.cond_true, ih, map_bind, bind_map]
+simp_rw [map_dirac, count_true_cons, Bool.toNat_true]
+rw [Bool.cond_false, Bool.cond_false, ih, map_bind]
+simp_rw [map_dirac, count_true_cons, Bool.toNat_false, zero_add, bind_dirac_eq_map]
+```
+:::
+::::
+
+::::leanonly (proof := "(l : List Bool) (w b : ℕ) : urnSeq w b l.length {l} * ((w + b).descFactorial l.length : ℝ≥0∞) = (w.descFactorial (l.count true) : ℝ≥0∞) * (b.descFactorial (l.count false) : ℝ≥0∞)") (lemma := "urn_mass") (new := "urn_zero_nil, urn_white, urn_black, urn_white_none, urn_black_none, Nat.descFactorial_zero, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, Nat.cast_zero") (group := "chance.count.hyper") (uses := "List.length_nil, urn_zero_nil, List.count_nil, Nat.descFactorial_zero, Nat.cast_one, mul_one, List.length_cons, count_true_cons, count_false_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, zero_add, add_comm, add_zero, urn_black_none, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero, urn_black, Nat.succ_descFactorial_succ, Bool.not_true, urn_white_none, zero_mul, urn_white, Nat.cast_add, one_mul, add_assoc, urn_zero, urn_succ, hyper_eq_count, mix_of_real, cases, induction', push_cast, ring, rw")
+:::en
+*The order does not matter.* The mass of a list of draws depends only on how many white and black
+balls it has. Times the number of ways to draw so many balls in order, $`(w + b)(w + b - 1)\cdots`
+(`descFactorial`), it is $`w (w - 1) \cdots` for the white ones times $`b (b - 1) \cdots` for the
+black ones.
+:::
+
+:::de
+*Die Reihenfolge ist egal.* Die Masse einer Liste von Zügen hängt nur davon ab, wie viele weiße und
+schwarze Kugeln sie hat. Mal der Anzahl der Arten, so viele Kugeln der Reihe nach zu ziehen,
+$`(w + b)(w + b - 1)\cdots` (`descFactorial`), ist sie $`w (w - 1) \cdots` für die weißen mal
+$`b (b - 1) \cdots` für die schwarzen.
+:::
+
+:::proofen
+Induction over the list, for all `w` and `b` at once. In the step, `cases y`: a black or a white ball
+first; then the urn has a ball of that colour or none (`induction' b with b ihb` as a case split).
+`urn_black` and `urn_white` take one draw off, with one factor; `urn_black_none` and `urn_white_none`
+say what an urn without that colour gives. `Nat.succ_descFactorial_succ` takes one factor out of
+`descFactorial`; `push_cast` and `ring` finish.
+:::
+
+:::proofde
+Induktion über die Liste, für alle `w` und `b` zugleich. Im Schritt `cases y`: zuerst eine schwarze
+oder eine weiße Kugel; dann hat die Urne eine Kugel dieser Farbe oder keine (`induction' b with b ihb`
+als Fallunterscheidung). `urn_black` und `urn_white` nehmen einen Zug weg, mit einem Faktor;
+`urn_black_none` und `urn_white_none` sagen, was eine Urne ohne diese Farbe ergibt.
+`Nat.succ_descFactorial_succ` nimmt einen Faktor aus `descFactorial`; `push_cast` und `ring` machen
+den Rest.
+:::
+:::solution
+```
+induction' l with y l ih generalizing w b
+rw [List.length_nil, urn_zero_nil, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero, Nat.descFactorial_zero, Nat.cast_one, mul_one]
+rw [List.length_cons, count_true_cons, count_false_cons]
+cases y
+rw [Bool.toNat_false, Bool.not_false, Bool.toNat_true, zero_add, add_comm 1]
+induction' b with b ihb
+rw [add_zero, urn_black_none, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero]
+rw [urn_black, ih, Nat.succ_descFactorial_succ]
+push_cast
+ring
+rw [Bool.toNat_true, Bool.not_true, Bool.toNat_false, zero_add, add_comm 1]
+induction' w with w ihw
+rw [urn_white_none, zero_mul, Nat.zero_descFactorial_succ, Nat.cast_zero, zero_mul]
+rw [urn_white, ih, Nat.succ_descFactorial_succ]
+push_cast
+ring
+```
+:::
+::::
+
+::::leanonly (proof := "(w b k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : urnSeq w b (k + m) {l} * ((w + b).descFactorial (k + m) : ℝ≥0∞) = (w.descFactorial k : ℝ≥0∞) * (b.descFactorial m : ℝ≥0∞)") (lemma := "urn_mass_of_count") (group := "chance.count.hyper") (uses := "urn_mass, count_false_eq, Nat.add_sub_cancel_left, urn_zero_nil, urn_white, urn_black, urn_white_none, rw")
+:::en
+*All the same.* Every list with $`k` white and $`m` black balls has the same mass.
+:::
+
+:::de
+*Alle gleich.* Jede Liste mit $`k` weißen und $`m` schwarzen Kugeln hat dieselbe Masse.
+:::
+
+:::proofen
+As `mass_of_count` in *Binomial*: `← h1`, then `urn_mass`, `count_false_eq`, and `h1`, `h2`.
+:::
+
+:::proofde
+Wie `mass_of_count` in *Binomial*: `← h1`, dann `urn_mass`, `count_false_eq`, und `h1`, `h2`.
+:::
+:::solution
+```
+rw [← h1, urn_mass, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
+```
+:::
+::::
+
+:::::leanonly (proof := "(w b k m : ℕ) : hyper w b (k + m) {k} * ((w + b).choose (k + m) : ℝ≥0∞) = (w.choose k : ℝ≥0∞) * (b.choose m : ℝ≥0∞)") (lemma := "hyper_formula") (new := "urn_count_apply, Finset.sum_mul, hyper_choose") (group := "chance.count.hyper") (uses := "hyper_choose, hyper_eq_count, urn_count_apply, Finset.sum_mul, sum_lists, urn_mass_of_count, card_lists, count_false_eq, urn_mass, hyper_all, hyper_white, apply, rw")
+::::hint (anchor := "solved")
+:::en
+*The end, for now.* You have counted twice: the lists of independent trials in *Binomial*, and the
+lists of draws without putting back here. In both, every list with $`k` times `true` has the same
+mass, and there are $`\binom{k + m}{k}` of them. Every step was checked by Lean. Thank you for playing!
+:::
+
+:::de
+*Das Ende, fürs Erste.* Du hast zweimal abgezählt: die Listen unabhängiger Versuche in *Binomial* und
+hier die Listen von Zügen ohne Zurücklegen. In beiden hat jede Liste mit $`k`-mal `true` dieselbe
+Masse, und es gibt $`\binom{k + m}{k}` davon. Jeden Schritt hat Lean geprüft. Danke fürs Spielen!
+:::
+::::
+:::en
+*Boss: the hypergeometric formula.* $`k` white and $`m` black balls in $`k + m` draws: the mass, times
+$`\binom{w + b}{k + m}`, is $`\binom{w}{k} \binom{b}{m}`. (Multiplied out, it holds without dividing,
+also when more is drawn than the urn holds.)
+:::
+
+:::de
+*Endgegner: die hypergeometrische Formel.* $`k` weiße und $`m` schwarze Kugeln in $`k + m` Zügen: Die
+Masse, mal $`\binom{w + b}{k + m}`, ist $`\binom{w}{k} \binom{b}{m}`. (Ausmultipliziert gilt sie
+ohne Teilen, auch wenn mehr gezogen wird, als in der Urne ist.)
+:::
+
+:::proofen
+`apply hyper_choose` goes from draws in order to choices: it asks for the mass times
+`(w + b).descFactorial (k + m)`. Then as in *Binomial*: `hyper_eq_count`, `urn_count_apply` (the
+mass at $`k` is the sum over the lists with $`k` times `true`), `Finset.sum_mul` takes the factor into
+the sum, `sum_lists (urn_mass_of_count w b k m)` and `card_lists`.
+:::
+
+:::proofde
+`apply hyper_choose` geht von Zügen der Reihe nach zu Auswahlen: Es verlangt die Masse mal
+`(w + b).descFactorial (k + m)`. Dann wie in *Binomial*: `hyper_eq_count`, `urn_count_apply` (die
+Masse bei $`k` ist die Summe über die Listen mit $`k`-mal `true`), `Finset.sum_mul` nimmt den Faktor
+in die Summe, `sum_lists (urn_mass_of_count w b k m)` und `card_lists`.
+:::
+:::solution
+```
+apply hyper_choose
+rw [hyper_eq_count, urn_count_apply, Finset.sum_mul, sum_lists (urn_mass_of_count w b k m), card_lists]
+```
+:::
+:::solution
+```
+apply hyper_choose
+rw [hyper_eq_count, urn_count_apply, Finset.sum_mul]
+rw [sum_lists (urn_mass_of_count w b k m)]
+rw [card_lists]
+```
+:::
+:::::

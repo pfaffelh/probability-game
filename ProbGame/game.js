@@ -4042,6 +4042,25 @@
     "mass_cons": "theorem mass_cons (p : I) (y : Bool) (l : List Bool) : (Ber p) {y} * ((↑p : ℝ≥0∞) ^ List.count true l * (↑(σ p) : ℝ≥0∞) ^ List.count false l) = (↑p : ℝ≥0∞) ^ List.count true (y :: l) * (↑(σ p) : ℝ≥0∞) ^ List.count false (y :: l)",
     "seq_mass": "theorem seq_mass (p : I) (l : List Bool) : (iidSequence l.length (Ber p) : Set (List Bool) → ℝ≥0∞) {l} = (↑p : ℝ≥0∞) ^ List.count true l * (↑(σ p) : ℝ≥0∞) ^ List.count false l",
     "binom_eq_count": "theorem binom_eq_count (p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map fun l => List.count true l",
+    "urn_zero": "theorem urn_zero (w b : ℕ) : urnSeq w b 0 = dirac []",
+    "urn_succ": "theorem urn_succ (w b n : ℕ) : urnSeq w b (n + 1) = do_rand let X ← Ber (frac w b); let l ← bif X then urnSeq (w - 1) b n else urnSeq w (b - 1) n; dirac (X :: l)",
+    "bind_bool_congr": "theorem bind_bool_congr {β : Type} [MeasurableSpace β] (P : Measure Bool) {f g : Bool → Measure β} (ht : f true = g true) (hf : f false = g false) : P.bind f = P.bind g",
+    "hyper_eq_count": "theorem hyper_eq_count (w b n : ℕ) : hyper w b n = (urnSeq w b n).map fun l => List.count true l",
+    "urn_zero_nil": "theorem urn_zero_nil (w b : ℕ) : (urnSeq w b 0 : Set (List Bool) → ℝ≥0∞) {[]} = 1",
+    "urn_white": "theorem urn_white (w b : ℕ) (l : List Bool) : (urnSeq (w + 1) b (l.length + 1) : Set (List Bool) → ℝ≥0∞) {true :: l} * ↑((w + 1 + b).descFactorial (l.length + 1)) = (↑w + 1) * ((urnSeq w b l.length : Set (List Bool) → ℝ≥0∞) {l} * ↑((w + b).descFactorial l.length))",
+    "urn_black": "theorem urn_black (w b : ℕ) (l : List Bool) : (urnSeq w (b + 1) (l.length + 1) : Set (List Bool) → ℝ≥0∞) {false :: l} * ↑((w + (b + 1)).descFactorial (l.length + 1)) = (↑b + 1) * ((urnSeq w b l.length : Set (List Bool) → ℝ≥0∞) {l} * ↑((w + b).descFactorial l.length))",
+    "urn_white_none": "theorem urn_white_none (b : ℕ) (l : List Bool) : (urnSeq 0 b (l.length + 1) : Set (List Bool) → ℝ≥0∞) {true :: l} = 0",
+    "urn_black_none": "theorem urn_black_none (w : ℕ) (l : List Bool) : (urnSeq w 0 (l.length + 1) : Set (List Bool) → ℝ≥0∞) {false :: l} * ↑(w.descFactorial (l.length + 1)) = 0",
+    "urn_mass": "theorem urn_mass (l : List Bool) (w b : ℕ) : (urnSeq w b l.length : Set (List Bool) → ℝ≥0∞) {l} * ↑((w + b).descFactorial l.length) = ↑(w.descFactorial (List.count true l)) * ↑(b.descFactorial (List.count false l))",
+    "urn_mass_of_count": "theorem urn_mass_of_count (w b k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : List.count true l = k) : (urnSeq w b (k + m) : Set (List Bool) → ℝ≥0∞) {l} * ↑((w + b).descFactorial (k + m)) = ↑(w.descFactorial k) * ↑(b.descFactorial m)",
+    "urn_count_apply": "theorem urn_count_apply (w b n k : ℕ) : ((urnSeq w b n).map fun l => List.count true l) {k} = ∑ l ∈ lists n k, (urnSeq w b n : Set (List Bool) → ℝ≥0∞) {l}",
+    "hyper_choose": "theorem hyper_choose (w b k m : ℕ) (h : (hyper w b (k + m) : Set ℕ → ℝ≥0∞) {k} * ↑((w + b).descFactorial (k + m)) = ↑((k + m).choose k) * (↑(w.descFactorial k) * ↑(b.descFactorial m))) : (hyper w b (k + m) : Set ℕ → ℝ≥0∞) {k} * ↑((w + b).choose (k + m)) = ↑(w.choose k) * ↑(b.choose m)",
+    "hyper_formula": "theorem hyper_formula (w b k m : ℕ) : (hyper w b (k + m) : Set ℕ → ℝ≥0∞) {k} * ↑((w + b).choose (k + m)) = ↑(w.choose k) * ↑(b.choose m)",
+    "Finset.sum_mul": "theorem Finset.sum_mul {ι α : Type*} [NonUnitalNonAssocSemiring α] (s : Finset ι) (f : ι → α) (a : α) : (∑ i ∈ s, f i) * a = ∑ i ∈ s, f i * a",
+    "Nat.descFactorial_zero": "theorem Nat.descFactorial_zero (n : ℕ) : n.descFactorial 0 = 1",
+    "Nat.zero_descFactorial_succ": "theorem Nat.zero_descFactorial_succ (k : ℕ) : Nat.descFactorial 0 (k + 1) = 0",
+    "Nat.succ_descFactorial_succ": "theorem Nat.succ_descFactorial_succ (n k : ℕ) : (n + 1).descFactorial (k + 1) = (n + 1) * n.descFactorial k",
+    "Nat.cast_zero": "theorem Nat.cast_zero {R : Type*} [AddMonoidWithOne R] : ((0 : ℕ) : R) = 0",
     "count_add": "theorem count_add (l : List Bool) : List.count true l + List.count false l = l.length",
     "count_false_eq": "theorem count_false_eq (l : List Bool) : List.count false l = l.length - List.count true l",
     "card_lists_zero_zero": "theorem card_lists_zero_zero : (lists 0 0).card = 1",
@@ -4270,6 +4289,25 @@
     { name: 'mass_cons', kind: 'lemma', sig: 'Ber p {y} * ((↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false', en: 'Proved by you in Binomial: one more in front, one more factor.', de: 'Von dir bewiesen in „Binomial“: einer mehr vorne, ein Faktor mehr.' },
     { name: 'seq_mass', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Binomial: the mass of a list.', de: 'Von dir bewiesen in „Binomial“: die Masse einer Liste.' },
     { name: 'binom_eq_count', kind: 'lemma', sig: 'binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Binomial: binom counts the true in n trials.', de: 'Von dir bewiesen in „Binomial“: binom zählt die true in n Versuchen.' },
+    { name: 'urn_zero', kind: 'rule', sig: 'urnSeq w b 0 = dirac []', en: 'No draw: the empty list.', de: 'Kein Zug: die leere Liste.' },
+    { name: 'urn_succ', kind: 'rule', sig: 'urnSeq w b (n + 1) = do_rand let X ← Ber (frac w b); let l ← (bif X then urnSeq (w - 1) b n else urnSeq w (b - 1) n); dirac (X :: l)', en: 'One draw in front, then the draws from the urn without it.', de: 'Ein Zug vorne, dann die Züge aus der Urne ohne ihn.' },
+    { name: 'bind_bool_congr', kind: 'rule', sig: '(f true = g true) → (f false = g false) → (do_rand let X ← P; f X) = (do_rand let X ← P; g X)', en: 'After a trial: the same after true and after false.', de: 'Nach einem Versuch: dasselbe nach true und nach false.' },
+    { name: 'hyper_eq_count', kind: 'lemma', sig: 'hyper w b n = (urnSeq w b n).map (fun l => l.count true)', en: 'Proved by you in Hypergeometric: hyper counts the white balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: hyper zählt die weißen Kugeln.' },
+    { name: 'urn_zero_nil', kind: 'rule', sig: 'urnSeq w b 0 {[]} = 1', en: 'No draw: surely the empty list.', de: 'Kein Zug: sicher die leere Liste.' },
+    { name: 'urn_white', kind: 'rule', sig: 'urnSeq (w + 1) b (l.length + 1) {true :: l} * ↑((w + 1 + b).descFactorial (l.length + 1)) = (↑w + 1) * (urnSeq w b l.length {l} * ↑((w + b).descFactorial l.length))', en: 'A white ball first: one factor w + 1 more.', de: 'Zuerst eine weiße Kugel: ein Faktor w + 1 mehr.' },
+    { name: 'urn_black', kind: 'rule', sig: 'urnSeq w (b + 1) (l.length + 1) {false :: l} * ↑((w + (b + 1)).descFactorial (l.length + 1)) = (↑b + 1) * (urnSeq w b l.length {l} * ↑((w + b).descFactorial l.length))', en: 'A black ball first: one factor b + 1 more.', de: 'Zuerst eine schwarze Kugel: ein Faktor b + 1 mehr.' },
+    { name: 'urn_white_none', kind: 'rule', sig: 'urnSeq 0 b (l.length + 1) {true :: l} = 0', en: 'No white ball in the urn: none is drawn.', de: 'Keine weiße Kugel in der Urne: keine wird gezogen.' },
+    { name: 'urn_black_none', kind: 'rule', sig: 'urnSeq w 0 (l.length + 1) {false :: l} * ↑(w.descFactorial (l.length + 1)) = 0', en: 'No black ball in the urn: none is drawn (or the urn is empty).', de: 'Keine schwarze Kugel in der Urne: keine wird gezogen (oder die Urne ist leer).' },
+    { name: 'urn_mass', kind: 'lemma', sig: 'urnSeq w b l.length {l} * ↑((w + b).descFactorial l.length) = ↑(w.descFactorial (l.count true)) * ↑(b.descFactorial (l.count false))', en: 'Proved by you in Hypergeometric: the order of the draws does not matter.', de: 'Von dir bewiesen in „Hypergeometrisch“: Die Reihenfolge der Züge ist egal.' },
+    { name: 'urn_mass_of_count', kind: 'lemma', sig: 'l.length = k + m → l.count true = k → urnSeq w b (k + m) {l} * ↑((w + b).descFactorial (k + m)) = ↑(w.descFactorial k) * ↑(b.descFactorial m)', en: 'Proved by you in Hypergeometric: all lists with k white balls have the same mass.', de: 'Von dir bewiesen in „Hypergeometrisch“: Alle Listen mit k weißen Kugeln haben dieselbe Masse.' },
+    { name: 'urn_count_apply', kind: 'rule', sig: '(urnSeq w b n).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, urnSeq w b n {l}', en: 'The mass of k white balls: the sum over the lists with k times true.', de: 'Die Masse von k weißen Kugeln: die Summe über die Listen mit k-mal true.' },
+    { name: 'hyper_choose', kind: 'rule', sig: '(hyper w b (k + m) {k} * ↑((w + b).descFactorial (k + m)) = ↑((k + m).choose k) * (↑(w.descFactorial k) * ↑(b.descFactorial m))) → hyper w b (k + m) {k} * ↑((w + b).choose (k + m)) = ↑(w.choose k) * ↑(b.choose m)', en: 'From draws in order to choices.', de: 'Von Zügen der Reihe nach zu Auswahlen.' },
+    { name: 'hyper_formula', kind: 'lemma', sig: 'hyper w b (k + m) {k} * ↑((w + b).choose (k + m)) = ↑(w.choose k) * ↑(b.choose m)', en: 'Proved by you in Hypergeometric: the hypergeometric formula.', de: 'Von dir bewiesen in „Hypergeometrisch“: die hypergeometrische Formel.' },
+    { name: 'Finset.sum_mul', kind: 'rule', sig: '(∑ i ∈ s, f i) * a = ∑ i ∈ s, f i * a', en: 'A factor into the sum.', de: 'Ein Faktor in die Summe.' },
+    { name: 'Nat.descFactorial_zero', kind: 'rule', sig: 'n.descFactorial 0 = 1', en: 'No ball drawn: one way.', de: 'Keine Kugel gezogen: eine Möglichkeit.' },
+    { name: 'Nat.zero_descFactorial_succ', kind: 'rule', sig: '(0).descFactorial (k + 1) = 0', en: 'Drawing from nothing: no way.', de: 'Aus nichts ziehen: keine Möglichkeit.' },
+    { name: 'Nat.succ_descFactorial_succ', kind: 'rule', sig: '(n + 1).descFactorial (k + 1) = (n + 1) * n.descFactorial k', en: 'The first draw out of n + 1, then k more out of n.', de: 'Der erste Zug aus n + 1, dann k weitere aus n.' },
+    { name: 'Nat.cast_zero', kind: 'rule', sig: '↑(0 : ℕ) = 0', en: 'Zero stays zero.', de: 'Null bleibt Null.' },
     { name: 'count_add', kind: 'lemma', sig: 'l.count true + l.count false = l.length', en: 'Proved by you in Binomial: each trial is true or false.', de: 'Von dir bewiesen in „Binomial“: Jeder Versuch ist true oder false.' },
     { name: 'count_false_eq', kind: 'lemma', sig: 'l.count false = l.length - l.count true', en: 'Proved by you in Binomial: the rest is false.', de: 'Von dir bewiesen in „Binomial“: Der Rest ist false.' },
     { name: 'card_lists_zero_zero', kind: 'rule', sig: '(lists 0 0).card = 1', en: 'No trial: one list, the empty one.', de: 'Kein Versuch: eine Liste, die leere.' },
@@ -4279,7 +4317,7 @@
     { name: 'card_lists', kind: 'lemma', sig: '(lists n k).card = n.choose k', en: 'Proved by you in Binomial: counting the lists.', de: 'Von dir bewiesen in „Binomial“: die Listen gezählt.' },
     { name: 'mass_of_count', kind: 'lemma', sig: 'l.length = k + m → l.count true = k → iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m', en: 'Proved by you in Binomial: all lists with k times true have the same mass.', de: 'Von dir bewiesen in „Binomial“: Alle Listen mit k-mal true haben dieselbe Masse.' },
     { name: 'seq_count_apply', kind: 'rule', sig: '(iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}', en: 'The mass of k times true: the sum over the lists with k times true.', de: 'Die Masse von k-mal true: die Summe über die Listen mit k-mal true.' },
-    { name: 'sum_lists', kind: 'rule', withArg: ['mass_of_count', ['I', 'ℕ', 'ℕ']], sig: '(∀ l, l.length = n → l.count true = k → f l = c) → ∑ l ∈ lists n k, f l = (lists n k).card * c', en: 'A sum of equal terms: their number times the term.', de: 'Eine Summe gleicher Summanden: ihre Anzahl mal den Summanden.' },
+    { name: 'sum_lists', kind: 'rule', withArg: [['mass_of_count', ['I', 'ℕ', 'ℕ']], ['urn_mass_of_count', ['ℕ', 'ℕ', 'ℕ', 'ℕ']]], sig: '(∀ l, l.length = n → l.count true = k → f l = c) → ∑ l ∈ lists n k, f l = (lists n k).card * c', en: 'A sum of equal terms: their number times the term.', de: 'Eine Summe gleicher Summanden: ihre Anzahl mal den Summanden.' },
     { name: 'Nat.choose_zero_succ', kind: 'rule', sig: '(0).choose (k + 1) = 0', en: 'Something out of nothing: no way.', de: 'Etwas aus nichts: keine Möglichkeit.' },
     { name: 'Nat.add_sub_cancel_left', kind: 'rule', sig: 'n + m - n = m', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
     { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'Ber 0 is surely false.', de: 'Ber 0 ist sicher false.' },
@@ -5016,9 +5054,13 @@
       // p k m): with the lemma and the names of the goal of those types; the name alone would leave Lean
       // a hole it cannot fill, the user)
       if (it.withArg) {
-        const [lem, types] = it.withArg, vs = this.vars(), used = new Set()
-        const args = types.map(ty => { const x = vs.find(v => v.type.replace(/^↑/, '') === ty && !used.has(v.name)); if (x) used.add(x.name); return x?.name })
-        if (this.available(INVENTORY.find(i => i.name === lem)) && args.every(Boolean)) names = [`${n} (${lem} ${args.join(' ')})`]
+        const vs = this.vars(), withs = []
+        for (const [lem, types] of it.withArg) {
+          const used = new Set()
+          const args = types.map(ty => { const x = vs.find(v => v.type.replace(/^↑/, '') === ty && !used.has(v.name)); if (x) used.add(x.name); return x?.name })
+          if (this.available(INVENTORY.find(i => i.name === lem)) && args.every(Boolean)) withs.push(`${n} (${lem} ${args.join(' ')})`)
+        }
+        if (withs.length) names = withs
       }
       const set = make => {
         if (names.length > 1) { this.choice = { from: n, options: names.map(x => ({ label: x, text: make(x), set: true })) }; return this.render() }
@@ -6095,7 +6137,7 @@
   // drawing without putting back is a multi-stage experiment (each draw depends on the ones before). Since
   // 2026-12-07 (later) Binomial comes first, with Sequences in it; the side way in the middle column under
   // [0, 1], the user)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Bernoulli'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Multi-Stage-Experiments'] }
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Bernoulli'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Multi-Stage-Experiments', 'Binomial'] }
   const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Hypergeometric': 1, 'Multi-Stage-Experiments': 1 }
   const fetched = new Set()
   function worldMap() {
