@@ -4733,10 +4733,14 @@
     // the names in the goal now, with their types (`x y : Bool` gives x and y)
     vars() {
       const out = []
+      // (a long hypothesis goes on over indented lines, `ih :` alone on the first: its type is all of them)
+      let last = []
       for (const l of String(this.goals?.[0] ?? '').split('\n')) {
         if (/^\s*⊢/.test(l)) break
-        const m = /^\s*([^:⊢]+?)\s*:\s*(.+)$/.exec(l)
-        if (m && !/^case\b/.test(l)) for (const n of m[1].split(/\s+/)) if (n) out.push({ name: n, type: m[2].trim() })
+        if (/^\s/.test(l) && last.length) { for (const v of last) v.type = `${v.type} ${l.trim()}`.trim(); continue }
+        const m = /^\s*([^:⊢]+?)\s*:\s*(.*)$/.exec(l)
+        last = []
+        if (m && !/^case\b/.test(l)) for (const n of m[1].split(/\s+/)) if (n) { const v = { name: n, type: m[2].trim() }; out.push(v); last.push(v) }
       }
       return out
     }
