@@ -339,7 +339,65 @@ simp [seq_succ, seq_zero]
 :::
 :::::
 
-::::leanonly (proof := "(p : I) (y : Bool) (l : List Bool) : Ber p {y} * (↑p ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false") (lemma := "mass_cons") (new := "count_true_cons, count_false_cons") (group := "chance.count") (uses := "count_true_cons, count_false_cons, Ber_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Ber_true, Bool.not_true, binom_add, binom_one, Ber_bind_apply, Ber_unused, <;>, cases, ring, rw, simp")
+:::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (new := "count_true_cons, List.count_nil") (group := "chance.count") (uses := "seq_zero, map_dirac, binom_zero, binom_succ, seq_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, bind_dirac, binom_add, binom_one, map_add, map_smul, induction', rfl, rw, simp, simp_rw")
+:::en
+*Mid-boss: binom counts.* `binom p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
+:::
+
+:::de
+*Zwischenboss: binom zählt.* `binom p n` war durch Rekursion definiert, ein Versuch und dann der Rest. Es ist, was man denkt: Zieh $`n` Versuche und zähl die `true`.
+:::
+:::solution
+```
+induction' n with n ih
+rw [seq_zero, map_dirac, binom_zero]
+rfl
+rw [binom_succ, seq_succ, ih]
+simp_rw [map_bind, map_dirac, bind_map, count_true_cons]
+```
+:::
+:::solution
+```
+induction' n with n ih
+rw [seq_zero, map_dirac, binom_zero]
+rfl
+rw [binom_succ, seq_succ, ih]
+simp [map_bind, map_dirac, bind_map, count_true_cons]
+```
+:::
+:::solution
+```
+induction' n with n ih
+rw [seq_zero, map_dirac, binom_zero, List.count_nil]
+rw [binom_succ, seq_succ, ih]
+simp_rw [map_bind, map_dirac, bind_map, count_true_cons]
+```
+:::
+:::solution
+```
+induction' n with n ih
+rw [seq_zero, map_dirac, binom_zero]
+rfl
+rw [binom_succ, seq_succ, ih]
+simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind, count_true_cons]
+```
+:::
+:::::
+
+:::::leanonly (proof := "(p : I) (y : Bool) (l : List Bool) : Ber p {y} * (↑p ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false") (lemma := "mass_cons") (new := "count_false_cons") (group := "chance.count") (uses := "count_true_cons, count_false_cons, Ber_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Ber_true, Bool.not_true, List.count_nil, binom_eq_count, binom_add, Ber_bind_apply, <;>, cases, ring, rw, simp")
+::::hint (anchor := "lean")
+:::en
+The next levels prove the binomial formula by counting. The mass of $`k` times `true` is the sum of
+the masses of the lists with $`k` times `true`; each of them has the mass $`p^k (1 - p)^m`, and there
+are $`\binom{k + m}{k}` of them.
+:::
+
+:::de
+Die nächsten Level beweisen die Binomialformel durch Abzählen. Die Masse von $`k`-mal `true` ist die
+Summe der Massen der Listen mit $`k`-mal `true`; jede davon hat die Masse $`p^k (1 - p)^m`, und es
+gibt $`\binom{k + m}{k}` davon.
+:::
+::::
 :::en
 *One more in front.* One more trial `y` in front of the list `l`: its mass `Ber p {y}` is one factor more, $`p` or $`1 - p`.
 :::
@@ -392,9 +450,9 @@ rw [count_true_cons, count_false_cons, Ber_true, Bool.toNat_true, Bool.not_true,
 ring
 ```
 :::
-::::
+:::::
 
-::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "seq_zero_nil, List.length_nil, List.count_nil, pow_zero, seq_succ_apply, List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, seq_zero, one_mul, seq_succ, binom_add, mass_pow, zero_mul, mul_zero, <;>, cases, induction', ring, rw, simp")
+::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "seq_zero_nil, List.length_nil, pow_zero, seq_succ_apply, List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, seq_zero, one_mul, seq_succ, binom_eq_count, mass_pow, zero_mul, mul_zero, <;>, cases, induction', ring, rw, simp")
 :::en
 *The mass of a list.*
 :::
@@ -445,65 +503,7 @@ rw [List.length_cons, seq_succ_apply, ih, mass_cons]
 :::
 ::::
 
-:::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (group := "chance.count") (uses := "seq_zero, map_dirac, binom_zero, binom_succ, seq_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, count_false_cons, List.length_nil, bind_dirac, seq_zero_nil, seq_succ_apply, List.length_cons, mass_cons, induction', rfl, rw, simp, simp_rw")
-:::en
-*Mid-boss: binom counts.* `binom p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
-:::
-
-:::de
-*Zwischenboss: binom zählt.* `binom p n` war durch Rekursion definiert, ein Versuch und dann der Rest. Es ist, was man denkt: Zieh $`n` Versuche und zähl die `true`.
-:::
-:::solution
-```
-induction' n with n ih
-rw [seq_zero, map_dirac, binom_zero]
-rfl
-rw [binom_succ, seq_succ, ih]
-simp_rw [map_bind, map_dirac, bind_map, count_true_cons]
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [seq_zero, map_dirac, binom_zero]
-rfl
-rw [binom_succ, seq_succ, ih]
-simp [map_bind, map_dirac, bind_map, count_true_cons]
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [seq_zero, map_dirac, binom_zero, List.count_nil]
-rw [binom_succ, seq_succ, ih]
-simp_rw [map_bind, map_dirac, bind_map, count_true_cons]
-```
-:::
-:::solution
-```
-induction' n with n ih
-rw [seq_zero, map_dirac, binom_zero]
-rfl
-rw [binom_succ, seq_succ, ih]
-simp_rw [← bind_dirac_eq_map, bind_bind, dirac_bind, count_true_cons]
-```
-:::
-:::::
-
-:::::leanonly (proof := "(l : List Bool) : l.count true + l.count false = l.length") (lemma := "count_add") (group := "chance.count") (uses := "count_true_cons, count_false_cons, List.length_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Bool.not_true, List.length_nil, List.count_nil, mass_cons, binom_eq_count, cases, induction', rfl, ring, rw, simp")
-::::hint (anchor := "lean")
-:::en
-The next levels prove the binomial formula by counting. The mass of $`k` times `true` is the sum of
-the masses of the lists with $`k` times `true`; each of them has the mass $`p^k (1 - p)^m`, and there
-are $`\binom{k + m}{k}` of them.
-:::
-
-:::de
-Die nächsten Level beweisen die Binomialformel durch Abzählen. Die Masse von $`k`-mal `true` ist die
-Summe der Massen der Listen mit $`k`-mal `true`; jede davon hat die Masse $`p^k (1 - p)^m`, und es
-gibt $`\binom{k + m}{k}` davon.
-:::
-::::
+:::::leanonly (proof := "(l : List Bool) : l.count true + l.count false = l.length") (lemma := "count_add") (group := "chance.count") (uses := "count_true_cons, count_false_cons, List.length_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Bool.not_true, List.length_nil, mass_cons, List.count_nil, binom_eq_count, cases, induction', rfl, ring, rw, simp")
 
 :::en
 *True or false.* Each trial is `true` or `false`: together they make the whole list.
@@ -539,7 +539,7 @@ ring
 :::
 :::::
 
-::::leanonly (proof := "(l : List Bool) : l.count false = l.length - l.count true") (lemma := "count_false_eq") (new := "Nat.add_sub_cancel_left") (group := "chance.count") (uses := "count_add, Nat.add_sub_cancel_left, binom_eq_count, List.length_nil, List.count_nil, List.length_cons, rw")
+::::leanonly (proof := "(l : List Bool) : l.count false = l.length - l.count true") (lemma := "count_false_eq") (new := "Nat.add_sub_cancel_left") (group := "chance.count") (uses := "count_add, Nat.add_sub_cancel_left, List.length_nil, List.length_cons, count_false_cons, mass_cons, rw")
 :::en
 *The rest is `false`.*
 :::
@@ -569,7 +569,7 @@ rw [← count_add, Nat.add_sub_cancel_left]
 :::
 ::::
 
-::::leanonly (proof := ": lists 2 1 = ⟦{[true, false], [false, true]} ‖ {[true, false], [false, true]}, {[true, false]}, {[true, true]}, {[true, false], [false, true], [true, true]}⟧") (group := "chance.count") (uses := "count_false_eq, count_add, Nat.add_sub_cancel_left, binom_eq_count, decide, rfl")
+::::leanonly (proof := ": lists 2 1 = ⟦{[true, false], [false, true]} ‖ {[true, false], [false, true]}, {[true, false]}, {[true, true]}, {[true, false], [false, true], [true, true]}⟧") (group := "chance.count") (uses := "count_false_eq, count_add, Nat.add_sub_cancel_left, List.length_nil, decide, rfl")
 :::en
 *Which lists?* `lists n k` are the lists of $`n` trials with $`k` times `true`. Which are the lists of
 two trials with one `true`?
@@ -592,7 +592,7 @@ decide
 :::
 ::::
 
-::::leanonly (proof := "(n k : ℕ) : (lists n k).card = n.choose k") (lemma := "card_lists") (new := "card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ'") (group := "chance.count") (uses := "card_lists_zero_zero, Nat.choose_zero_right, card_lists_zero_succ, Nat.choose_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_succ_succ', count_false_eq, count_add, Nat.add_sub_cancel_left, binom_eq_count, induction', rw")
+::::leanonly (proof := "(n k : ℕ) : (lists n k).card = n.choose k") (lemma := "card_lists") (new := "card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ'") (group := "chance.count") (uses := "card_lists_zero_zero, Nat.choose_zero_right, card_lists_zero_succ, Nat.choose_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_succ_succ', count_false_eq, count_add, Nat.add_sub_cancel_left, List.length_nil, induction', rw")
 :::en
 *Counting.* $`\binom{n}{k}` lists of $`n` trials have $`k` times `true`: choose the $`k` places of the
 `true`.
@@ -640,7 +640,7 @@ rw [card_lists_succ_succ, ih k, ih (k + 1), Nat.choose_succ_succ']
 :::
 ::::
 
-::::leanonly (proof := "(p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m") (lemma := "mass_of_count") (group := "chance.count") (uses := "seq_mass, count_false_eq, Nat.add_sub_cancel_left, count_add, binom_eq_count, card_lists, seq_zero_nil, rw")
+::::leanonly (proof := "(p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m") (lemma := "mass_of_count") (group := "chance.count") (uses := "seq_mass, count_false_eq, Nat.add_sub_cancel_left, count_add, List.length_nil, card_lists, seq_zero_nil, rw")
 :::en
 *All the same.* Every list with $`k` times `true` and $`m` times `false` has the same mass.
 :::
@@ -670,7 +670,7 @@ rw [Nat.add_sub_cancel_left]
 ::::
 
 
-:::::leanonly (proof := "(p : I) (k m : ℕ) : binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binom_formula") (new := "seq_count_apply, sum_lists") (group := "chance.count") (uses := "binom_eq_count, seq_count_apply, sum_lists, mass_of_count, card_lists, count_false_eq, count_add, card_lists_zero_zero, card_lists_zero_succ, ring, rw")
+:::::leanonly (proof := "(p : I) (k m : ℕ) : binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binom_formula") (new := "seq_count_apply, sum_lists") (group := "chance.count") (uses := "binom_eq_count, seq_count_apply, sum_lists, mass_of_count, card_lists, count_false_eq, count_add, List.length_nil, card_lists_zero_zero, ring, rw")
 ::::hint (anchor := "solved")
 :::en
 *The end, for now.* You have seen what `binom p n` is: $`n` independent Bernoulli trials, and the

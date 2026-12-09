@@ -1792,6 +1792,30 @@
       localStorage.setItem('pg:moved:2026-12-09d', '1')
     }
   } catch {}
+  // (since 2026-12-09, after the one above: binom_eq_count (mid-boss 2) comes before mass_cons and
+  // seq_mass, which lead to the boss now, the user. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-09e')) {
+      const to = i => i === 6 ? 7 : i === 7 ? 8 : i === 8 ? 6 : i
+      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(+m[2])
+        if (t === +m[2]) continue
+        moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        l.href = l.href.replace(/#level-\d+$/, `#level-${to(+m[1] - 1) + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-09e', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
