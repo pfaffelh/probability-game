@@ -145,7 +145,7 @@ Discrete 17 since 2026-12-07); one more try; a `Ber` that remembers;
 flip and flip back; one step forward; a distribution that stays; a balance that stays (`Ber_stays`,
 which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
-## 7. Binomial (22 levels; with Sequences since 2026-12-07; the definition of `binom` opens it, since 2026-12-06)
+## 7. Binomial (21 levels; with Sequences since 2026-12-07; the definition of `binom` opens it, since 2026-12-06)
 
 **Goal.** `binom p n`, the number of `true` among `n` trials, built one trial at a time; counts add
 (`binom_add`); its masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)` (`binom_formula`), from
@@ -158,7 +158,7 @@ trial counted is the move `toNat`, since 2026-12-08). Two trials
 is `binom p 2` (the binomial distribution in words). (Until 2026-12-07 also: a quiz on which
 blocks are `binom`, three times `Ber p`, and from Counting three coins of their own and the
 majority; and a coin that never shows `true`, `binom_never`; cut by the user, nothing built on
-them.) The first induction: the trial at the other end (`binom_succ'`, in Lean only; `Ber_zero` is
+them.) The first induction: the trial at the other end (`binom_add`, over `n`; `binom_succ'` cut 2026-12-09; `Ber_zero` is
 now given in Hypergeometric). Counts add (`binom_add`). Then the seven levels of Sequences (until
 2026-12-07 a world of its own): one trial as a list; the mass of `[true, false]` (a gap); counting
 `true` and `false`; the empty list (given `pow_zero`); one more in front (`mass_cons`); the mass of

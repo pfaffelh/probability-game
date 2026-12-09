@@ -1691,6 +1691,31 @@
       localStorage.setItem('pg:moved:2026-12-08c', '1')
     }
   } catch {}
+  // (since 2026-12-09: Binomial 5, binom_succ', is gone; binom_add after it brings induction' now,
+  // by induction over n, the user. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-09a')) {
+      const to = i => i < 4 ? i : i === 4 ? null : i - 1
+      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const t = to(+m[2])
+        if (t === +m[2]) continue
+        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
+        localStorage.removeItem(k)
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const t = to(+m[1] - 1) ?? 4
+        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-09a', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3960,7 +3985,6 @@
     "binom_above": "theorem binom_above (p : I) (n k : ℕ) : (binom p n) {n + k + 1} = 0",
     "binom_diag": "theorem binom_diag (p : I) (n : ℕ) : (binom p n) {n} = (↑p : ℝ≥0∞) ^ n",
     "binom_formula": "theorem binom_formula (p : I) (k m : ℕ) : (binom p (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑p : ℝ≥0∞) ^ k * (↑(σ p) : ℝ≥0∞) ^ m * (↑((k + m).choose k) : ℝ≥0∞)",
-    "binom_succ'": "theorem binom_succ' (p : I) (n : ℕ) : (do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)",
     "Nat.choose_succ_succ'": "theorem Nat.choose_succ_succ' (n k : ℕ) : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)",
     "Ber_bind_binom'": "theorem Ber_bind_binom' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) : (do_rand let C ← Ber p; let U ← binom q C.toNat; f U) = do_rand let B ← Ber (p * q); f B.toNat",
     "pow_succ'": "theorem pow_succ' {M : Type u_2} [Monoid M] (a : M) (n : ℕ) : a ^ (n + 1) = a * a ^ n"
@@ -4085,7 +4109,6 @@
     { name: 'bind_dirac_eq_map', kind: 'lemma', sig: '(do_rand let x ← P; dirac (f x)) = P.map f',
       en: 'Proved by you in Discrete, for Bool; it holds for every type: a move as a do_rand block.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: ein Zug als do_rand-Block.' },
     { name: 'bind_dirac', kind: 'lemma', sig: '(do_rand let x ← P; dirac x) = P', en: 'Proved by you in Discrete, for Bool; it holds for every type: draw and give back, that is P itself.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: ziehen und zurückgeben, das ist P selbst.' },
-    { name: "binom_succ'", kind: 'lemma', binom: true, sig: "(do_rand let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1)", en: 'Proved by you in Binomial.', de: 'Von dir bewiesen in „Binomial“.' },
     // the first world only
     { name: 'Bool.and_self', kind: 'lemma', sig: '(x && x) = x', en: 'Proved by you in Bool: x and x is x.', de: 'Von dir bewiesen in „Bool“: x und x ist x.' },
     { name: 'Bool.not_not', kind: 'lemma', sig: '(!(!b)) = b', en: 'Proved by you in Bool: flipped twice is not flipped.', de: 'Von dir bewiesen in „Bool“: Zweimal umgedreht ist nicht umgedreht.' },
