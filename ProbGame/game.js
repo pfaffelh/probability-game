@@ -4718,13 +4718,25 @@
       this.busy = true; this.render()
       let ok = false
       let reached = true
+      const before = this.goals?.length ?? 0
       try { ok = await this.check([...this.lines, line]); if (!ok) this.failed = line; this.typed = '' } catch (e) { reached = false; this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
       if (reached) track('line', this.levelRoot, { tac: line.slice(0, 120), ok, ...(ok ? {} : { msg: String(this.error).slice(0, 200) }) })
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true }); this.reveal()
+      // (a goal closed and others still open: said for a moment over the goals, the user; the whole
+      // proof done has its own message)
+      if (ok && !this.done && this.goals && this.goals.length < before) this.toast(tr('✓ goal closed, {n} left', { n: this.goals.length }))
       // (a tip that comes in between, after a line with this tactic: `:::hint (anchor := "after:cases")`)
       if (ok) this.onLine?.(line)
       // (the first line Lean does not take, in the whole game: one tip at its message)
       if (reached && !ok) this.firstRed()
+    }
+    // a short message over the goals (or in the middle of the screen when they are not in view)
+    toast(text) {
+      const t = document.body.appendChild(el('div', 'pg-toast', text))
+      const r = this.box?.querySelector('.pg-goals')?.getBoundingClientRect()
+      if (r && r.width && r.top >= 0 && r.top < window.innerHeight - 40) { t.style.left = `${r.left + r.width / 2}px`; t.style.top = `${r.top + Math.min(r.height / 2, 60)}px` }
+      setTimeout(() => t.classList.add('pg-toast-out'), 1300)
+      setTimeout(() => t.remove(), 1900)
     }
     firstRed() {
       try { if (localStorage.getItem('pg:tips') === 'off' || localStorage.getItem('pg:first-red')) return; localStorage.setItem('pg:first-red', '1') } catch { return }

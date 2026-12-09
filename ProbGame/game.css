@@ -877,3 +877,10 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
   .pg-sliders .pg-bar-slider { font-size: 0.7rem; line-height: 1.1; }
   .pg-sliders:has(.pg-bar-slider + .pg-bar-slider:not([hidden])) .pg-bar-slider input { height: 16px; }
 }
+
+/* a goal closed, others still open: a moment over the goals */
+.pg-toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none;
+  background: #2e8b37; color: white; font-family: var(--verso-structure-font-family, sans-serif); font-weight: 600; font-size: 1.05rem; padding: 10px 18px; border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .25); white-space: nowrap; animation: pg-toast-in .18s ease-out; transition: opacity .5s; }
+.pg-toast.pg-toast-out { opacity: 0; }
+@keyframes pg-toast-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
