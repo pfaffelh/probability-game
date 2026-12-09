@@ -12,17 +12,19 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-`binom p n`: the number of `true` in $`n` trials `Ber p`, built one trial after the other. Then the
-$`n` trials as a list: its mass depends only on how many `true` and `false` it has, and `binom p n`
-counts the `true` in it. Then the masses of `binom`: Pascal's triangle for masses, and at the end the
-binomial formula. In Lean:
+`binom p n`: the number of `true` in $`n` trials `Ber p`, built one trial after the other. First
+mid-boss: the sum of independent binomials is binomial (`binom_add`). Then the $`n` trials as a list:
+its mass depends only on how many `true` and `false` it has. Second mid-boss: `binom p n` counts the
+`true` in it (`binom_eq_count`). Then the masses of `binom`: Pascal's triangle for masses, and as the
+boss the binomial formula. In Lean:
 :::
 
 :::de
-`binom p n`: die Anzahl der `true` in $`n` Versuchen `Ber p`, Versuch für Versuch gebaut. Dann die
-$`n` Versuche als Liste: Ihre Masse hängt nur davon ab, wie viele `true` und `false` sie hat, und
-`binom p n` zählt die `true` darin. Dann die Massen von `binom`: das Pascalsche Dreieck für Massen,
-und am Ende die Binomialformel. In Lean:
+`binom p n`: die Anzahl der `true` in $`n` Versuchen `Ber p`, Versuch für Versuch gebaut. Erster
+Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binom_add`). Dann die $`n`
+Versuche als Liste: Ihre Masse hängt nur davon ab, wie viele `true` und `false` sie hat. Zweiter
+Zwischenboss: `binom p n` zählt die `true` darin (`binom_eq_count`). Dann die Massen von `binom`: das
+Pascalsche Dreieck für Massen, und als Boss die Binomialformel. In Lean:
 :::
 
 ```
@@ -35,6 +37,12 @@ def binom (p : I) : ℕ → Measure ℕ
 
 def iidSequence (n : ℕ) (P : Measure α) : Measure (List α) :=
   sequence (List.replicate n P)
+
+theorem binom_add (p : I) (n m : ℕ) :
+    (do let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)
+
+theorem binom_eq_count (p : I) (n : ℕ) :
+    binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)
 
 theorem binom_formula (p : I) (k m : ℕ) :
     binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k)
@@ -190,12 +198,12 @@ simp_rw [bind_map]
 :::
 
 :::en
-*$`B(2, p) * B(2, p) = B(4, p)`.* Two independent binomials, both already built: add them. The sum
+*Mid-boss: $`B(2, p) * B(2, p) = B(4, p)`.* Two independent binomials, both already built: add them. The sum
 of independent random numbers has the *convolution* $`*` of their distributions as its distribution.
 :::
 
 :::de
-*$`B(2, p) * B(2, p) = B(4, p)`.* Zwei unabhängige Binomialverteilungen, beide schon gebaut: Addiere
+*Zwischenboss: $`B(2, p) * B(2, p) = B(4, p)`.* Zwei unabhängige Binomialverteilungen, beide schon gebaut: Addiere
 sie. Die Summe unabhängiger Zufallszahlen hat die *Faltung* $`*` ihrer Verteilungen als Verteilung.
 :::
 
@@ -447,11 +455,11 @@ rw [List.length_cons, seq_succ_apply, ih, mass_cons]
 
 :::::leanonly (proof := "(p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binom_eq_count") (group := "chance.count") (uses := "seq_zero, map_dirac, binom_zero, binom_succ, seq_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, count_false_cons, List.length_nil, bind_dirac, seq_succ_apply, List.length_cons, mass_cons, seq_zero_nil, induction', rfl, rw, simp, simp_rw")
 :::en
-*binom counts.* `binom p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
+*Mid-boss: binom counts.* `binom p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
 :::
 
 :::de
-*binom zählt.* `binom p n` war durch Rekursion definiert, ein Versuch und dann der Rest. Es ist, was man denkt: Zieh $`n` Versuche und zähl die `true`.
+*Zwischenboss: binom zählt.* `binom p n` war durch Rekursion definiert, ein Versuch und dann der Rest. Es ist, was man denkt: Zieh $`n` Versuche und zähl die `true`.
 :::
 :::solution
 ```

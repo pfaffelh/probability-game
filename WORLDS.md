@@ -158,11 +158,11 @@ trial counted is the move `toNat`, since 2026-12-08). Two trials
 is `binom p 2` (the binomial distribution in words). (Until 2026-12-07 also: a quiz on which
 blocks are `binom`, three times `Ber p`, and from Counting three coins of their own and the
 majority; and a coin that never shows `true`, `binom_never`; cut by the user, nothing built on
-them.) The first induction: counts add (`binom_add`, over `n`; `binom_succ'`, the trial at the other end,
+them.) The first induction, mid-boss 1: counts add (`binom_add`, over `n`; `binom_succ'`, the trial at the other end,
 cut 2026-12-09; `Ber_zero` is now given in Hypergeometric). Then the five levels of Sequences (until
 2026-12-07 a world of its own): one trial as a list; (the mass of `[true, false]` and counting `true`
 and `false` cut 2026-12-09, their rules come new later); the empty list (given `pow_zero`); one more in front (`mass_cons`); the mass of
-a list (`seq_mass`); binom counts (`binom_eq_count`, no longer a boss). Then no trial, shift, the two recursions of the masses, the edges (all false, with
+a list (`seq_mass`); mid-boss 2, binom counts (`binom_eq_count`; until 2026-12-07 the boss of Sequences, a mid-boss since 2026-12-09). Then no trial, shift, the two recursions of the masses, the edges (all false, with
 `pow_zero`, `pow_succ`; never more true than trials; all true), Pascal's triangle. Boss: the formula,
 with the closing text.
 
