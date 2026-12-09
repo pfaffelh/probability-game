@@ -43,7 +43,8 @@ of worlds):
 
 The training worlds keep their rule: ℝ≥0∞ shows exactly its packages and the lemmas proved in it,
 [0, 1] everything the world brought so far (`TRAINING_WORLDS` in game.js), and Discrete and
-Bernoulli always show `bool_ext` (`WORLD_ALWAYS`).
+Bernoulli always show `bool_ext`, Binomial the monad laws (`dirac_bind`, `bind_dirac`, `bind_bind`,
+`map_dirac`, `bind_dirac_eq_map`, `map_bind`, `bind_map`; since 2026-12-09) (`WORLD_ALWAYS`).
 
 The inventory is sorted by name, so a new entry does not move the others.
 

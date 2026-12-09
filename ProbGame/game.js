@@ -3712,7 +3712,10 @@
   const NORM_WORLDS = new Set(['ProbGame.Worlds.06-MultiStage'])
   // (theorems that a world always shows, once earned, whatever its solutions use: in Discrete and Bernoulli,
   // bool_ext, as it is so often about two distributions being equal, the user)
-  const WORLD_ALWAYS = { 'ProbGame.Worlds.03-Discrete': new Set(['bool_ext']), 'ProbGame.Worlds.05-Bernoulli': new Set(['bool_ext']) }
+  // (Binomial: the monad laws in every level, once earned, the user)
+  const MONAD_LAWS = ['dirac_bind', 'bind_dirac', 'bind_bind', 'map_dirac', 'bind_dirac_eq_map', 'map_bind', 'bind_map']
+  const WORLD_ALWAYS = { 'ProbGame.Worlds.03-Discrete': new Set(['bool_ext']), 'ProbGame.Worlds.05-Bernoulli': new Set(['bool_ext']),
+    'ProbGame.Worlds.08-Binomial': new Set(MONAD_LAWS) }
   // (the rules a world keeps out of the game's simp: in Multi-Stage Experiments, Ber_bind_apply (proved in
   // Bernoulli) would do every level by itself, without the split by the first trial with bind_true that the
   // world teaches; as a rule for rw it stays)
