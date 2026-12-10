@@ -367,9 +367,16 @@ apply ne_top_of_le_ne_top ENNReal.one_ne_top h
 :::
 :::::
 
-::::leanonly (proof := "(a b c : ℝ≥0∞) (h : a ≤ 1) : b ≤ (c + (b + a)) * 1 - a + 0 * c") (uses := "mul_one, zero_mul, add_zero, add_assoc, ENNReal.add_sub_cancel_right, ne_top_of_le_one, add_comm, le_self_add, ENNReal.add_sub_cancel_left, one_mul, mul_zero, zero_add, top_add, ne_top_of_le_ne_top, ENNReal.one_ne_top, add_top, apply, exact, rw")
-:::hint (anchor := "none")
+:::::leanonly (proof := "(a b c : ℝ≥0∞) (h : a ≤ 1) : b ≤ (c + (b + a)) * 1 - a + 0 * c") (uses := "mul_one, zero_mul, add_zero, add_assoc, ENNReal.add_sub_cancel_right, ne_top_of_le_one, add_comm, le_self_add, ENNReal.add_sub_cancel_left, one_mul, mul_zero, zero_add, top_add, ne_top_of_le_ne_top, ENNReal.one_ne_top, add_top, apply, exact, rw")
+::::hint (anchor := "item:ENNReal.add_sub_cancel_right")
+:::en
+A rule with a condition also goes into `rw` without its argument: Lean then asks for the condition afterwards, as a goal of its own.
 :::
+
+:::de
+Eine Regel mit Bedingung geht auch ohne ihr Argument in `rw`: Dann fragt Lean die Bedingung danach ab, als eigenes Ziel.
+:::
+::::
 
 :::en
 *Boss.* Compute, take back, at most: the rules of this world together. What may be taken back here?
@@ -418,4 +425,4 @@ rw [mul_one, zero_mul, add_zero, add_comm c, add_comm b, add_assoc, ENNReal.add_
 exact le_self_add
 ```
 :::
-::::
+:::::

@@ -171,9 +171,16 @@ exact add_symm_eq_one p
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = Ber ⟦p ‖ p, σ p⟧") (lemma := "eq_Ber") (uses := "bool_ext, Ber_true, Ber_false, Ber_apply_true, Ber_apply_false, Ber_def, Ber_total, apply, exact, rw, simp")
-:::hint (anchor := "none")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = Ber ⟦p ‖ p, σ p⟧") (lemma := "eq_Ber") (uses := "bool_ext, Ber_true, Ber_false, Ber_apply_true, Ber_apply_false, Ber_def, Ber_total, apply, exact, rw, simp")
+::::hint (anchor := "item:bool_ext")
+:::en
+`apply bool_ext` uses your lemma from its end: what is left to show is its condition, the mass at `true`.
 :::
+
+:::de
+`apply bool_ext` benutzt dein Lemma von seinem Ende her: Zu zeigen bleibt seine Bedingung, die Masse bei `true`.
+:::
+::::
 
 :::en
 *Every distribution is a `Ber`.* A distribution on `Bool` with mass `p` at `true` is `Ber p`.
@@ -220,7 +227,7 @@ apply bool_ext
 simp [h]
 ```
 :::
-::::
+:::::
 
 :::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_rand let _ ← Ber p; Q) = ⟦Q ‖ Q, Ber p, dirac true⟧") (lemma := "Ber_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, Ber_total, one_mul, mass_total, Ber_true, Ber_false, add_symm_eq_one, mul_comm, mul_add, mul_one, Ber_apply_true, Ber_apply_false, Ber_def, eq_Ber, ext, rw, simp")
 ::::hint (anchor := "none")
@@ -393,7 +400,16 @@ simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p q") (target := "nat 0:(1-p)(1-q) 1:p(1-q)+(1-p)q 2:pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) = (σ p * σ q : ℝ≥0∞) • dirac 0 + (p * σ q + σ p * q : ℝ≥0∞) • dirac 1 + (p * q : ℝ≥0∞) • dirac 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, add_apply, smul_apply, smul_eq_mul, dirac_apply, Ber_unused, Ber_true, Ber_false, Ber_def, ext, ring, rw, simp")
+:::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p q") (target := "nat 0:(1-p)(1-q) 1:p(1-q)+(1-p)q 2:pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) = (σ p * σ q : ℝ≥0∞) • dirac 0 + (p * σ q + σ p * q : ℝ≥0∞) • dirac 1 + (p * q : ℝ≥0∞) • dirac 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, add_apply, smul_apply, smul_eq_mul, dirac_apply, Ber_unused, Ber_true, Ber_false, Ber_def, ext, ring, rw, simp")
+::::hint (anchor := "item:ring")
+:::en
+`ring` takes the point masses `dirac k {n}` as unknowns: no cases for `n` are needed.
+:::
+
+:::de
+`ring` nimmt die Punktmassen `dirac k {n}` als Unbekannte: Fälle für `n` braucht es nicht.
+:::
+::::
 :::hint (anchor := "none")
 :::
 
@@ -435,4 +451,4 @@ simp [Bool.toNat_true, Bool.toNat_false, dirac_apply, add_apply, smul_apply, smu
 ring
 ```
 :::
-::::
+:::::

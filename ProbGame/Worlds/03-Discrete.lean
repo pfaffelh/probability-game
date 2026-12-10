@@ -849,9 +849,16 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_zero, mul_one, bind_dirac_eq_map, bind_dirac, dirac_self, dirac_apply, <;>, apply, cases, ext, rw, simp")
-:::hint (anchor := "none")
+:::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_zero, mul_one, bind_dirac_eq_map, bind_dirac, dirac_self, dirac_apply, <;>, apply, cases, ext, rw, simp")
+::::hint (anchor := "word:IsProbabilityMeasure")
+:::en
+`[∀ x, IsProbabilityMeasure (f x)]` says that every `f x` is a distribution: `bool_ext` needs that.
 :::
+
+:::de
+`[∀ x, IsProbabilityMeasure (f x)]` sagt, dass jedes `f x` eine Verteilung ist: `bool_ext` braucht das.
+:::
+::::
 
 :::en
 *A sure draw.* Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
@@ -919,7 +926,7 @@ ext c
 cases b <;> simp [bind_apply, Fintype.sum_bool]
 ```
 :::
-::::
+:::::
 
 :::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p-p^2 false:1-p+p^2") (start := "a=not@240,140; x>a.0; a>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (play := "y.T=p; y.F=0") (lemma := "bind_map") (uses := "bool_ext, bind_true, map_bool, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, dirac_bind, map_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")

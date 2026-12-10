@@ -389,6 +389,15 @@ rw [hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_can
 ::::
 
 :::::leanonly (proof := "(w b : ℕ) : hyper w b (w + b) = dirac w") (lemma := "hyper_all") (new := "add_right_comm") (group := "chance.count.hyper") (uses := "zero_add, hyper_black, add_zero, hyper_white, add_assoc, hyper_succ, Nat.add_sub_cancel, add_right_comm, dirac_bind, add_comm, Bool.cond_self, Ber_unused, hyper_zero, bind_dirac, Ber_zero, Ber_one, Ber_stays, Ber_bind_apply, induction', rw, simp, simp_rw")
+::::hint (anchor := "item:induction'")
+:::en
+Induction on `w`, for every `b`; in its step, another induction, on `b`.
+:::
+
+:::de
+Induktion über `w`, für jedes `b`; in ihrem Schritt noch eine Induktion, über `b`.
+:::
+::::
 ::::hint (anchor := "item:hyper_succ")
 :::en
 `hyper_succ` needs `hyper w b (n + 1)`: first `← add_assoc` turns `w + 1 + (b + 1)` into `w + 1 + b + 1`.
@@ -804,7 +813,16 @@ simp_rw [Bool.cond_self, dirac_bind]
 :::
 :::::
 
-::::leanonly (proof := "(w b n : ℕ) : hyper w b n = (urnSeq w b n).map (fun l => l.count true)") (lemma := "hyper_eq_count") (new := "bind_bool_congr") (group := "chance.count.hyper") (uses := "hyper_zero, urn_zero, map_dirac, List.count_nil, hyper_succ, urn_succ, map_bind, bind_bool_congr, Bool.cond_true, bind_map, count_true_cons, Bool.toNat_true, Bool.cond_false, Bool.toNat_false, zero_add, bind_dirac_eq_map, List.length_nil, count_false_cons, add_zero, bind_dirac, Bool.cond_self, mix_of_real, balance_of_real, apply, induction', rw, simp_rw")
+:::::leanonly (proof := "(w b n : ℕ) : hyper w b n = (urnSeq w b n).map (fun l => l.count true)") (lemma := "hyper_eq_count") (new := "bind_bool_congr") (group := "chance.count.hyper") (uses := "hyper_zero, urn_zero, map_dirac, List.count_nil, hyper_succ, urn_succ, map_bind, bind_bool_congr, Bool.cond_true, bind_map, count_true_cons, Bool.toNat_true, Bool.cond_false, Bool.toNat_false, zero_add, bind_dirac_eq_map, List.length_nil, count_false_cons, add_zero, bind_dirac, Bool.cond_self, mix_of_real, balance_of_real, apply, induction', rw, simp_rw")
+::::hint (anchor := "item:induction'")
+:::en
+Induction over `n`, for all `w` and `b` at once (`generalizing w b`): after the first draw the urn is another one.
+:::
+
+:::de
+Induktion über `n`, für alle `w` und `b` zugleich (`generalizing w b`): Nach dem ersten Zug ist die Urne eine andere.
+:::
+::::
 :::en
 *Mid-boss: hyper counts.* `hyper w b n` was defined draw by draw. It is what one thinks: the number
 of white balls in the draws.
@@ -838,9 +856,18 @@ rw [Bool.cond_false, Bool.cond_false, ih, map_bind]
 simp_rw [map_dirac, count_true_cons, Bool.toNat_false, zero_add, bind_dirac_eq_map]
 ```
 :::
-::::
+:::::
 
-::::leanonly (proof := "(l : List Bool) (w b : ℕ) : urnSeq w b l.length {l} * ((w + b).descFactorial l.length : ℝ≥0∞) = (w.descFactorial (l.count true) : ℝ≥0∞) * (b.descFactorial (l.count false) : ℝ≥0∞)") (lemma := "urn_mass") (new := "urn_zero_nil, urn_white, urn_black, urn_white_none, urn_black_none, Nat.descFactorial_zero, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, Nat.cast_zero") (group := "chance.count.hyper") (uses := "List.length_nil, urn_zero_nil, List.count_nil, Nat.descFactorial_zero, Nat.cast_one, mul_one, List.length_cons, count_true_cons, count_false_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, zero_add, add_comm, add_zero, urn_black_none, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero, urn_black, Nat.succ_descFactorial_succ, Bool.not_true, urn_white_none, zero_mul, urn_white, Nat.cast_add, one_mul, add_assoc, urn_zero, urn_succ, hyper_eq_count, mix_of_real, cases, induction', push_cast, ring, rw")
+:::::leanonly (proof := "(l : List Bool) (w b : ℕ) : urnSeq w b l.length {l} * ((w + b).descFactorial l.length : ℝ≥0∞) = (w.descFactorial (l.count true) : ℝ≥0∞) * (b.descFactorial (l.count false) : ℝ≥0∞)") (lemma := "urn_mass") (new := "urn_zero_nil, urn_white, urn_black, urn_white_none, urn_black_none, Nat.descFactorial_zero, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, Nat.cast_zero") (group := "chance.count.hyper") (uses := "List.length_nil, urn_zero_nil, List.count_nil, Nat.descFactorial_zero, Nat.cast_one, mul_one, List.length_cons, count_true_cons, count_false_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, zero_add, add_comm, add_zero, urn_black_none, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero, urn_black, Nat.succ_descFactorial_succ, Bool.not_true, urn_white_none, zero_mul, urn_white, Nat.cast_add, one_mul, add_assoc, urn_zero, urn_succ, hyper_eq_count, mix_of_real, cases, induction', push_cast, ring, rw")
+::::hint (anchor := "item:induction'")
+:::en
+Induction over the list, for all `w` and `b` at once (`generalizing w b`): after a draw the urn is another one.
+:::
+
+:::de
+Induktion über die Liste, für alle `w` und `b` zugleich (`generalizing w b`): Nach einem Zug ist die Urne eine andere.
+:::
+::::
 :::en
 *The order does not matter.* The mass of a list of draws depends only on how many white and black
 balls it has. Times the number of ways to draw so many balls in order, $`(w + b)(w + b - 1)\cdots`
@@ -891,7 +918,7 @@ push_cast
 ring
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(w b k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : urnSeq w b (k + m) {l} * ((w + b).descFactorial (k + m) : ℝ≥0∞) = (w.descFactorial k : ℝ≥0∞) * (b.descFactorial m : ℝ≥0∞)") (lemma := "urn_mass_of_count") (group := "chance.count.hyper") (uses := "urn_mass, count_false_eq, Nat.add_sub_cancel_left, urn_zero_nil, urn_white, urn_black, urn_white_none, rw")
 :::en

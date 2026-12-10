@@ -212,7 +212,25 @@ simp_rw [bind_map]
 :::
 ::::
 
-::::circuit (height := "540") (route := "count") (inputs := "x y z w") (gates := "plus") (coins := "p p p p") (target := "nat 0:(1-p)^4 1:4p(1-p)^3 2:6p^2(1-p)^2 3:4p^3(1-p) 4:p^4") (start := "a=toNat@62,150; b=toNat@176,150; c=plus@119,255; d=toNat@304,150; e=toNat@418,150; f=plus@361,255; x>a.0; y>b.0; a>c.0; b>c.1; z>d.0; w>e.0; d>f.0; e>f.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n m : ℕ) : (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)") (lemma := "binom_add") (new := "induction', add_right_comm") (play := "g=plus; c>g.0; f>g.1; g>out") (uses := "binom_zero, dirac_bind, zero_add, bind_dirac, add_right_comm, binom_succ, bind_bind, add_assoc, add_comm, add_zero, binom_one, add_apply, add_symm_eq_one, bind_map, induction', rw, simp, simp_rw")
+:::::circuit (height := "540") (route := "count") (inputs := "x y z w") (gates := "plus") (coins := "p p p p") (target := "nat 0:(1-p)^4 1:4p(1-p)^3 2:6p^2(1-p)^2 3:4p^3(1-p) 4:p^4") (start := "a=toNat@62,150; b=toNat@176,150; c=plus@119,255; d=toNat@304,150; e=toNat@418,150; f=plus@361,255; x>a.0; y>b.0; a>c.0; b>c.1; z>d.0; w>e.0; d>f.0; e>f.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n m : ℕ) : (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)") (lemma := "binom_add") (new := "induction', add_right_comm") (play := "g=plus; c>g.0; f>g.1; g>out") (uses := "binom_zero, dirac_bind, zero_add, bind_dirac, add_right_comm, binom_succ, bind_bind, add_assoc, add_comm, add_zero, binom_one, add_apply, add_symm_eq_one, bind_map, induction', rw, simp, simp_rw")
+::::hint (anchor := "item:induction'")
+:::en
+`induction' n with n ih` splits the goal: first for `0`, then for `n + 1`, with the hypothesis `ih` for `n`.
+:::
+
+:::de
+`induction' n with n ih` teilt das Ziel: zuerst für `0`, dann für `n + 1`, mit der Annahme `ih` für `n`.
+:::
+::::
+::::hint (anchor := "item:binom_succ")
+:::en
+Rules can be given their arguments: `binom_succ p n` is the rule for this `n` only.
+:::
+
+:::de
+Regeln kann man ihre Argumente mitgeben: `binom_succ p n` ist die Regel nur für dieses `n`.
+:::
+::::
 :::hint (anchor := "none")
 :::
 
@@ -280,7 +298,7 @@ rw [add_assoc n 1 m, add_comm 1 m, ← add_assoc, binom_succ, binom_succ, ← ih
 simp_rw [bind_bind, dirac_bind, add_assoc]
 ```
 :::
-::::
+:::::
 
 :::::leanonly (proof := "(p : I) : iidSequence 1 (Ber p) = (do_rand let y ← Ber p; dirac [y])") (new := "seq_zero, seq_succ") (group := "chance.count") (uses := "seq_succ, seq_zero, dirac_bind, bind_dirac, bind_bind, bind_map, binom_add, binom_one, rw, simp, simp_rw")
 ::::hint (anchor := "lean")
@@ -452,7 +470,16 @@ ring
 :::
 :::::
 
-::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "seq_zero_nil, List.length_nil, pow_zero, seq_succ_apply, List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, seq_zero, one_mul, seq_succ, binom_eq_count, mass_pow, zero_mul, mul_zero, <;>, cases, induction', ring, rw, simp")
+:::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "seq_mass") (new := "seq_zero_nil, List.length_nil, pow_zero, seq_succ_apply, List.length_cons") (group := "chance.count") (uses := "List.length_nil, seq_zero_nil, List.count_nil, List.length_cons, seq_succ_apply, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, seq_zero, one_mul, seq_succ, binom_eq_count, mass_pow, zero_mul, mul_zero, <;>, cases, induction', ring, rw, simp")
+::::hint (anchor := "item:induction'")
+:::en
+Induction over the list: `induction' l with y l ih` splits the goal, first for the empty list `[]`, then for `y :: l`, one trial `y` in front of `l`, with the hypothesis `ih` for `l`.
+:::
+
+:::de
+Induktion über die Liste: `induction' l with y l ih` teilt das Ziel, zuerst für die leere Liste `[]`, dann für `y :: l`, einen Versuch `y` vor `l`, mit der Annahme `ih` für `l`.
+:::
+::::
 :::en
 *The mass of a list.*
 :::
@@ -513,7 +540,7 @@ simp [pow_zero]
 rw [List.length_cons, seq_succ_apply, ih, mass_cons]
 ```
 :::
-::::
+:::::
 
 :::::leanonly (proof := "(l : List Bool) : l.count true + l.count false = l.length") (lemma := "count_add") (group := "chance.count") (uses := "count_true_cons, count_false_cons, List.length_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Bool.not_true, List.length_nil, mass_cons, List.count_nil, binom_eq_count, cases, induction', rfl, ring, rw, simp")
 
