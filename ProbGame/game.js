@@ -6360,7 +6360,91 @@
       box.append(resetControl())
     }
     h1.after(box)
+    h1.before(galtonBoard())
     document.documentElement.classList.add('pg-front')
+  }
+
+  // The logo of the front page (the user): a Galton board. Balls fall through 8 rows of pegs, at each
+  // peg left or right with probability ½, and pile up in the bins as the binomial distribution, the
+  // goal of the game; the dashed line is the expected pile. When a bin is full, the board empties and
+  // starts again. A tap drops some balls more. Without motion (reduced motion): the piles, at rest.
+  Object.assign(DE, { 'A Galton board: balls fall through rows of pegs and pile up as a binomial distribution':
+    'Ein Galtonbrett: Kugeln fallen durch Reihen von Nägeln und häufen sich zur Binomialverteilung' })
+  function galtonBoard() {
+    const N = 8, W = 240, HT = 272, dx = 24, cx = W / 2, top = 30, dy = 18
+    const binsTop = top + (N - 1) * dy + 14, floor = HT - 4, br = 4.4, step = 9
+    const fits = Math.floor((floor - binsTop) / step), full = fits - 2
+    const pmf = [...Array(N + 1)].map((_, k) => { let c = 1; for (let i = 0; i < k; i++) c = c * (N - i) / (i + 1); return c / 2 ** N })
+    const cv = el('canvas', 'pg-galton'), dpr = Math.min(window.devicePixelRatio || 1, 3)
+    cv.width = W * dpr; cv.height = HT * dpr
+    cv.setAttribute('role', 'img')
+    cv.setAttribute('aria-label', tr('A Galton board: balls fall through rows of pegs and pile up as a binomial distribution'))
+    const g = cv.getContext('2d'); g.scale(dpr, dpr)
+    const node = (r, k) => [cx + (k - r / 2) * dx, top + r * dy - 7.5]
+    const binX = k => cx + (k - N / 2) * dx
+    const ball = (x, y) => { g.beginPath(); g.arc(x, y, br, 0, 2 * Math.PI); g.fill() }
+    let balls = [], landed = Array(N + 1).fill(0), taken = Array(N + 1).fill(0), phase = 'run', wait = 0, next = 0, fade = 1
+    const draw = () => {
+      g.clearRect(0, 0, W, HT)
+      g.lineCap = 'round'
+      // the funnel, the bins and the pegs
+      g.strokeStyle = '#2b3a55'; g.lineWidth = 2
+      g.beginPath(); g.moveTo(cx - 24, 1); g.lineTo(cx - 6, 14); g.moveTo(cx + 24, 1); g.lineTo(cx + 6, 14); g.stroke()
+      g.strokeStyle = '#c9b48a'; g.lineWidth = 1.5; g.beginPath()
+      for (let k = 0; k <= N + 1; k++) { const x = binX(k) - dx / 2; g.moveTo(x, binsTop); g.lineTo(x, floor) }
+      g.moveTo(binX(0) - dx / 2, floor); g.lineTo(binX(N) + dx / 2, floor); g.stroke()
+      g.fillStyle = '#2b3a55'
+      for (let r = 0; r < N; r++) for (let k = 0; k <= r; k++) { g.beginPath(); g.arc(cx + (k - r / 2) * dx, top + r * dy, 2.6, 0, 2 * Math.PI); g.fill() }
+      // the expected piles, for as many balls as have landed
+      const total = landed.reduce((a, b) => a + b, 0)
+      if (total) {
+        g.save(); g.globalAlpha = 0.45 * fade; g.setLineDash([3, 3]); g.strokeStyle = '#2b3a55'; g.lineWidth = 1.2; g.beginPath()
+        pmf.forEach((p, k) => { const y = Math.max(binsTop - 4, floor - total * p * step); k ? g.lineTo(binX(k), y) : g.moveTo(binX(k), y) })
+        g.stroke(); g.restore()
+      }
+      g.fillStyle = '#b0782a'
+      g.globalAlpha = fade
+      landed.forEach((c, k) => { for (let h = 0; h < Math.min(c, fits); h++) ball(binX(k), floor - br - h * step) })
+      g.globalAlpha = 1
+      for (const b of balls) {
+        const s = b.s, x = b.x0 + (b.x1 - b.x0) * s
+        const y = b.fall ? b.y0 + (b.y1 - b.y0) * s * s : b.y0 + (b.y1 - b.y0) * s - (b.r > 0 ? 5 * Math.sin(Math.PI * s) : 0)
+        ball(x, y)
+      }
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      landed = pmf.map(p => Math.round(p / pmf[N / 2] * full)); draw(); return cv
+    }
+    const hop = (b, r, k, from) => { const [x1, y1] = node(r, k); Object.assign(b, { r, k, x0: from[0], y0: from[1], x1, y1, s: 0, dur: r ? 170 : 240, fall: false }) }
+    const spawn = () => { const b = {}; hop(b, 0, 0, [cx, 3]); balls.push(b) }
+    const arrive = b => {
+      if (b.fall) { landed[b.k]++; b.done = true }
+      else if (b.r < N) hop(b, b.r + 1, b.k + (Math.random() < 0.5 ? 0 : 1), [b.x1, b.y1])
+      else {
+        const h = taken[b.k]++
+        if (h >= fits) { b.done = true; return }
+        if (h + 1 >= full) phase = 'full'
+        const y = floor - br - h * step
+        Object.assign(b, { x0: b.x1, y0: b.y1, y1: y, s: 0, dur: 110 + (y - b.y1) * 2.4, fall: true })
+      }
+    }
+    cv.addEventListener('click', () => { if (phase === 'run') for (let i = 0; i < 6; i++) setTimeout(spawn, i * 80) })
+    let last = 0
+    const frame = t => {
+      if (!cv.isConnected) return
+      const dt = Math.min(50, last ? t - last : 16); last = t
+      for (const b of balls) { b.s = Math.min(1, b.s + dt / b.dur); if (b.s >= 1) arrive(b) }
+      balls = balls.filter(b => !b.done)
+      if (phase === 'run' && (next -= dt) <= 0) { spawn(); next = 220 + Math.random() * 140 }
+      if (phase === 'full' && !balls.length && (wait += dt) > 1600) phase = 'fade'
+      if (phase === 'fade' && (fade -= dt / 700) <= 0) {
+        landed.fill(0); taken.fill(0); fade = 1; wait = 0; phase = 'run'
+      }
+      draw()
+      requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+    return cv
   }
 
   // ---------------------------------------------------------------- the lexicon

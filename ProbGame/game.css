@@ -335,6 +335,8 @@ html.pg-playing .prev-next-buttons { display: none !important; }
 @keyframes pg-start-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .pg-start-button { animation: none; } }
 .pg-start-where { color: #555; font-size: 0.95em; }
+/* the logo over the title: a Galton board with falling balls (game.js, galtonBoard) */
+.pg-galton { display: block; width: min(200px, 52vw); height: auto; margin: 0.4em auto -0.6em; cursor: pointer; }
 /* the whole game from scratch, under Continue: small, asked on the page */
 .pg-start-reset { font-size: 0.85em; text-align: center; margin-top: 0.4em; }
 .pg-start-reset button { font: inherit; cursor: pointer; border-radius: 6px; padding: 0.15em 0.6em; }
