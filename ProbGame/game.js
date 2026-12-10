@@ -5640,8 +5640,12 @@
       const near = has && !!a.closest('.pg-proof')
       // (the strip: where the bubble goes when it is one)
       if (stage && (!has || (!WIDE.matches && !near))) {
+        // (on a large screen: on top of the left column, the proof or the board, so that the right one, the
+        // keys and the inventory, stays where it is, the user; elsewhere below the title and the dots)
+        const left = WIDE.matches ? [...stage.querySelectorAll('.pg-level:not([hidden]) .pg-proof-main, .pg-level:not([hidden]) .pg-main')].find(shown) : null
         const at = WIDE.matches ? stage.querySelector(':scope > .pg-stage-top') : stage.querySelector(':scope > .pg-status')
-        if (at && (WIDE.matches ? at.nextElementSibling !== strip : at.previousElementSibling !== strip)) WIDE.matches ? at.after(strip) : at.before(strip)
+        if (left) { if (left.firstElementChild !== strip) left.prepend(strip) }
+        else if (at && (WIDE.matches ? at.nextElementSibling !== strip : at.previousElementSibling !== strip)) WIDE.matches ? at.after(strip) : at.before(strip)
         if (card.parentNode !== strip) strip.append(card)
         card.classList.add('pg-tip-in-strip'); card.style.left = card.style.top = card.style.maxHeight = card.style.maxWidth = ''
         tail.hidden = true
@@ -5715,7 +5719,7 @@
       place(); requestAnimationFrame(() => place()); setTimeout(place, 250)
     }
     const close = () => {
-      tour = null; overlay.remove(); strip.remove()
+      tour = null; overlay.remove(); back.disconnect(); strip.remove()
       document.removeEventListener('keydown', esc); document.removeEventListener('pointerdown', beside, true)
       removeEventListener('resize', place); document.removeEventListener('scroll', place, true)
       dones.forEach(f => f())
@@ -5725,6 +5729,9 @@
     x.addEventListener('click', close)
     ok.addEventListener('click', () => (i < steps.length - 1 ? show(i + 1) : close()))
     document.addEventListener('keydown', esc); addEventListener('resize', place); document.addEventListener('scroll', place, true)
+    // (a new render of the level replaces its columns, and the strip with them: put it back)
+    const back = new MutationObserver(() => { if (!strip.isConnected && card.parentNode === strip) place() })
+    if (stage) back.observe(stage, { childList: true, subtree: true })
     top.append(title, x)
     foot.append(count, ok)
     card.append(top, body, foot)
