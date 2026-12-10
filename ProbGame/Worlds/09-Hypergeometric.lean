@@ -168,7 +168,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (false :: l)).map (fun l => l.count true) = P.map (fun l => l.count true)") (lemma := "count_cons_false") (group := "chance.count.hyper") (uses := "map_bind, map_dirac, count_true_cons, Bool.toNat_false, zero_add, bind_dirac_eq_map, bind_map, count_false_cons, Bool.toNat_true, add_zero, hyper_succ, hyper_zero, seq_count_apply, mass_of_count, rw, simp_rw")
+::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (false :: l)).map (fun l => l.count true) = P.map (fun l => l.count true)") (lemma := "count_cons_false") (group := "chance.count.hyper") (uses := "map_bind, map_dirac, count_true_cons, Bool.toNat_false, zero_add, bind_dirac_eq_map, map_map, bind_map, count_false_cons, Bool.toNat_true, add_zero, hyper_succ, hyper_zero, seq_count_apply, mass_of_count, rw, simp_rw")
 :::en
 *A `false` in front.* Put `false` in front of each list of `P`, and count the `true`: the same count as without it.
 :::
@@ -178,11 +178,11 @@ rfl
 :::
 
 :::proofen
-`map_bind` takes the count into the `do_rand` block, to the `dirac`; under it, `simp_rw`.
+`map_bind` takes the count into the `do_rand` block, to the `dirac`; under it, `simp_rw`. Or first `bind_dirac_eq_map`: then two `map`s, one after the other.
 :::
 
 :::proofde
-`map_bind` bringt das Zählen in den `do_rand`-Block, bis zum `dirac`; darunter `simp_rw`.
+`map_bind` bringt das Zählen in den `do_rand`-Block, bis zum `dirac`; darunter `simp_rw`. Oder erst `bind_dirac_eq_map`: dann zwei `map` nacheinander.
 :::
 :::solution
 ```
@@ -191,9 +191,15 @@ simp_rw [map_dirac, count_true_cons, Bool.toNat_false, zero_add]
 rw [bind_dirac_eq_map]
 ```
 :::
+:::solution
+```
+rw [bind_dirac_eq_map, map_map]
+simp_rw [count_true_cons, Bool.toNat_false, zero_add]
+```
+:::
 ::::
 
-::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (true :: l)).map (fun l => l.count true) = (do_rand let Y ← P.map (fun l => l.count true); dirac (1 + Y))") (lemma := "count_cons_true") (group := "chance.count.hyper") (uses := "map_bind, bind_map, map_dirac, count_true_cons, Bool.toNat_true, count_false_cons, Bool.toNat_false, seq_count_apply, mass_of_count, bind_dirac_eq_map, count_cons_false, rw, simp_rw")
+::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (true :: l)).map (fun l => l.count true) = (do_rand let Y ← P.map (fun l => l.count true); dirac (1 + Y))") (lemma := "count_cons_true") (group := "chance.count.hyper") (uses := "map_bind, bind_map, map_dirac, count_true_cons, Bool.toNat_true, bind_dirac_eq_map, map_map, count_false_cons, Bool.toNat_false, seq_count_apply, mass_of_count, count_cons_false, hyper_succ, rw, simp_rw")
 :::en
 *A `true` in front.* Put `true` in front: the count is one more.
 :::
@@ -213,6 +219,12 @@ rw [bind_dirac_eq_map]
 ```
 rw [map_bind, bind_map]
 simp_rw [map_dirac, count_true_cons, Bool.toNat_true]
+```
+:::
+:::solution
+```
+rw [bind_dirac_eq_map, bind_dirac_eq_map, map_map, map_map]
+simp_rw [count_true_cons, Bool.toNat_true]
 ```
 :::
 ::::
