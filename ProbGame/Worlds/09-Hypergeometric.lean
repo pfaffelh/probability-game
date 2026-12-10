@@ -167,41 +167,7 @@ simp [dirac_one_zero]
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure ℕ) (k : ℕ) : (do_rand let Y ← P; dirac (1 + Y)) {k + 1} + (do_rand let Y ← P; dirac (1 + Y)) {0} = P {k}") (new := "shift_succ, shift_zero") (group := "chance.count.hyper") (uses := "shift_succ, shift_zero, add_zero, zero_add, hyper_one_one, hyper_one_zero, hyper_succ, add_right_comm, rw, simp")
-:::en
-*One more.* After a `true` ball the count goes up by one: `1 + Y`. Its mass at $`k + 1` is the mass
-of `Y` at $`k`, and at $`0` it has none.
-:::
-
-:::de
-*Eins mehr.* Nach einer `true`-Kugel steigt die Anzahl um eins: `1 + Y`. Ihre Masse bei $`k + 1`
-ist die Masse von `Y` bei $`k`, und bei $`0` hat sie keine.
-:::
-
-:::solution
-```
-rw [shift_succ, shift_zero, add_zero]
-```
-:::
-:::solution
-```
-rw [shift_succ, shift_zero]
-simp
-```
-:::
-:::solution
-```
-simp [shift_succ, shift_zero]
-```
-:::
-:::solution
-```
-rw [shift_zero, add_zero, shift_succ]
-```
-:::
-::::
-
-:::::leanonly (proof := "(t f : ℕ) : hyper t f 2 {1} = (⟦↑(frac t f) * ↑(σ (frac (t - 1) f)) + ↑(σ (frac t f)) * ↑(frac t (f - 1)) ‖ ↑(frac t f) * ↑(σ (frac t f)) + ↑(σ (frac t f)) * ↑(frac t f), ↑(frac t f) * ↑(σ (frac (t - 1) f)) + ↑(σ (frac t f)) * ↑(frac t (f - 1)), ↑(frac t f) * ↑(σ (frac (t - 1) f))⟧ : ℝ≥0∞)") (group := "chance.count.hyper") (uses := "hyper_succ, hyper_one_zero, hyper_one_one, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyper_zero, shift_zero, Ber_stays, Ber_unused, Ber_total, Ber_true, rw, simp")
+:::::leanonly (proof := "(t f : ℕ) : hyper t f 2 {1} = (⟦↑(frac t f) * ↑(σ (frac (t - 1) f)) + ↑(σ (frac t f)) * ↑(frac t (f - 1)) ‖ ↑(frac t f) * ↑(σ (frac t f)) + ↑(σ (frac t f)) * ↑(frac t f), ↑(frac t f) * ↑(σ (frac (t - 1) f)) + ↑(σ (frac t f)) * ↑(frac t (f - 1)), ↑(frac t f) * ↑(σ (frac (t - 1) f))⟧ : ℝ≥0∞)") (new := "shift_succ, shift_zero") (group := "chance.count.hyper") (uses := "hyper_succ, hyper_one_zero, hyper_one_one, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyper_zero, shift_zero, Ber_stays, Ber_unused, Ber_total, Ber_true, rw, simp")
 ::::hint (anchor := "gap")
 :::en
 `true` and then `false`, or `false` and then `true`. The second ball comes from another urn than the first.
@@ -221,22 +187,22 @@ rw [shift_zero, add_zero, shift_succ]
 :::
 
 :::proofen
-The first draw as before. The second draws are your two lemmas, for the smaller urns.
+The first draw as before. After a `true` ball the count is one more, `1 + Y`: its mass at $`k + 1` is the mass of `Y` at $`k` (`shift_succ`), and at $`0` it has none (`shift_zero`); to `simp` by hand. The second draws are your two lemmas, for the smaller urns.
 :::
 
 :::proofde
-Der erste Zug wie eben. Die zweiten Züge sind deine zwei Lemmas, für die kleineren Urnen.
+Der erste Zug wie eben. Nach einer `true`-Kugel ist die Anzahl eins mehr, `1 + Y`: Ihre Masse bei $`k + 1` ist die Masse von `Y` bei $`k` (`shift_succ`), und bei $`0` hat sie keine (`shift_zero`); `simp` von Hand mitgegeben. Die zweiten Züge sind deine zwei Lemmas, für die kleineren Urnen.
 :::
 :::solution
 ```
 rw [hyper_succ]
-simp [hyper_one_zero, hyper_one_one]
+simp [shift_succ, hyper_one_zero, hyper_one_one]
 ```
 :::
 :::solution
 ```
 rw [hyper_succ]
-simp
+simp [shift_succ]
 rw [hyper_one_zero, hyper_one_one]
 ```
 :::

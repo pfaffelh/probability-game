@@ -1869,6 +1869,29 @@
       localStorage.setItem('pg:moved:2026-12-10b', '1')
     }
   } catch {}
+  // (since 2026-12-10, after the ones above: Hypergeometric 3, *One more*, is gone (the user: no point with
+  // shift_succ and shift_zero given; they come in *One of each* now); the levels after it go one back.
+  // Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-10c')) {
+      const re = /^pg:(\/(?:[^/]+\/)*?)Hypergeometric\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage).sort((a, b) => +(re.exec(a)?.[2] ?? 0) - +(re.exec(b)?.[2] ?? 0))) {
+        const m = re.exec(k)
+        if (!m || +m[2] < 3) continue
+        const v = localStorage.getItem(k)
+        localStorage.removeItem(k)
+        if (+m[2] > 3) moved.push([`pg:${m[1]}Hypergeometric/:${+m[2] - 1}${m[3]}`, v])
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Hypergeometric\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m || +m[1] <= 4) continue
+        l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] - 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-10c', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -6236,7 +6259,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels43:${path}`
+  const levelsKey = path => `pg:levels44:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
