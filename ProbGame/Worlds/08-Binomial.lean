@@ -627,7 +627,20 @@ decide
 :::
 :::::
 
-::::leanonly (proof := "(n k : ℕ) : (lists n k).card = n.choose k") (lemma := "card_lists") (new := "card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ'") (group := "chance.count") (uses := "card_lists_zero_zero, Nat.choose_zero_right, card_lists_zero_succ, Nat.choose_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_succ_succ', count_false_eq, count_add, Nat.add_sub_cancel_left, List.length_nil, induction', rw")
+:::::leanonly (proof := "(n k : ℕ) : (lists n k).card = n.choose k") (lemma := "card_lists") (new := "card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ'") (group := "chance.count") (uses := "card_lists_zero_zero, Nat.choose_zero_right, card_lists_zero_succ, Nat.choose_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_succ_succ', count_false_eq, count_add, Nat.add_sub_cancel_left, List.length_nil, induction', rw")
+::::hint (anchor := "item:induction'")
+:::en
+When proving a statement `P n k` by `induction' n with n ih generalizing k`, this means that we are
+using induction on the statement `∀ k, P n k`, i.e. we assume that the statement holds for all `k` in
+the induction hypothesis, but also have to show it for all `k` simultaneously in the proof.
+:::
+
+:::de
+Beweist man eine Aussage `P n k` mit `induction' n with n ih generalizing k`, dann macht man Induktion
+über die Aussage `∀ k, P n k`: Man nimmt in der Induktionsannahme an, dass die Aussage für alle `k`
+gilt, muss sie im Beweis aber auch für alle `k` zugleich zeigen.
+:::
+::::
 :::en
 *Counting.* $`\binom{n}{k}` lists of $`n` trials have $`k` times `true`: choose the $`k` places of the
 `true`.
@@ -673,7 +686,7 @@ rw [card_lists_succ_zero, ih 0, Nat.choose_zero_right, Nat.choose_zero_right]
 rw [card_lists_succ_succ, ih k, ih (k + 1), Nat.choose_succ_succ']
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m") (lemma := "mass_of_count") (group := "chance.count") (uses := "seq_mass, count_false_eq, Nat.add_sub_cancel_left, count_add, List.length_nil, card_lists, seq_zero_nil, rw")
 :::en
