@@ -22,6 +22,9 @@ js = (root / 'ProbGame/game.js').read_text()
 tactics = set(re.findall(r"\{ name: '([^']+)', kind: 'tactic'", js)) | set(re.findall(r'\{ name: "([^"]+)", kind: \'tactic\'', js))
 theorems = set(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)'", js)) | set(re.findall(r'\{ name: "([^"]+)", kind: \'(?:rule|lemma)\'', js))
 EXTRA = 4
+# Not shown as extras in a world (the user, 2026-12-11: the theorems on iidSequence are no help in Hypergeometric)
+sigs = dict(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)', sig: '((?:[^'\\]|\\.)*)'", js))
+NOT_EXTRA = {'09-Hypergeometric': {t for t, g in sigs.items() if 'iidSequence' in g}}
 # The natural partners of a theorem: shown with it (when earned)
 PAIRS = [('Ber_true', 'Ber_false'), ('Ber_apply_true', 'Ber_apply_false'), ('dirac_true', 'dirac_false'),
          ('Bool.cond_true', 'Bool.cond_false'), ('Bool.not_true', 'Bool.not_false'), ('beq_true', 'beq_false'),
@@ -109,7 +112,7 @@ for n, L in enumerate(levels):
         taken = [x[1:] for x in L['old'] if x.startswith('-') and x != '-']
         hand = [x[1:] for x in L['old'] if x.startswith('+')]
         fams = {family(t) for t in shown} - {None}
-        cand = [t for t in earned if t in theorems and t not in shown and t not in taken and t not in hand]
+        cand = [t for t in earned if t in theorems and t not in shown and t not in taken and t not in hand and t not in NOT_EXTRA.get(w, set())]
         before = prev_shown.get(w, set())
         lemmas2 = recent_lemmas.get(w, [])[-2:]
         lemmas2 = [x for l in lemmas2 for x in l]

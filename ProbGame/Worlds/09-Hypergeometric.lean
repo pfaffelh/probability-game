@@ -168,7 +168,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (false :: l)).map (fun l => l.count true) = P.map (fun l => l.count true)") (lemma := "count_cons_false") (group := "chance.count.hyper") (uses := "map_bind, map_dirac, count_true_cons, Bool.toNat_false, zero_add, bind_dirac_eq_map, map_map, bind_map, count_false_cons, Bool.toNat_true, add_zero, hyper_succ, hyper_zero, seq_count_apply, mass_of_count, rw, simp_rw")
+::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (false :: l)).map (fun l => l.count true) = P.map (fun l => l.count true)") (lemma := "count_cons_false") (group := "chance.count.hyper") (uses := "map_bind, map_dirac, count_true_cons, Bool.toNat_false, zero_add, bind_dirac_eq_map, map_map, bind_map, count_false_cons, Bool.toNat_true, add_zero, hyper_succ, hyper_zero, count_false_eq, count_add, rw, simp_rw")
 :::en
 *A `false` in front.* Put `false` in front of each list of `P`, and count the `true`: the same count as without it.
 :::
@@ -199,7 +199,7 @@ simp_rw [count_true_cons, Bool.toNat_false, zero_add]
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (true :: l)).map (fun l => l.count true) = (do_rand let Y ← P.map (fun l => l.count true); dirac (1 + Y))") (lemma := "count_cons_true") (group := "chance.count.hyper") (uses := "map_bind, bind_map, map_dirac, count_true_cons, Bool.toNat_true, bind_dirac_eq_map, map_map, count_false_cons, Bool.toNat_false, seq_count_apply, mass_of_count, count_cons_false, hyper_succ, rw, simp_rw")
+::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (true :: l)).map (fun l => l.count true) = (do_rand let Y ← P.map (fun l => l.count true); dirac (1 + Y))") (lemma := "count_cons_true") (group := "chance.count.hyper") (uses := "map_bind, bind_map, map_dirac, count_true_cons, Bool.toNat_true, bind_dirac_eq_map, map_map, count_false_cons, Bool.toNat_false, count_false_eq, count_add, count_cons_false, hyper_succ, rw, simp_rw")
 :::en
 *A `true` in front.* Put `true` in front: the count is one more.
 :::
@@ -229,7 +229,7 @@ simp_rw [count_true_cons, Bool.toNat_true]
 :::
 ::::
 
-::::leanonly (proof := "(t f n : ℕ) : hyper t f n = (urnSeq t f n).map (fun l => l.count true)") (lemma := "hyper_eq_count") (new := "bind_bool_congr") (group := "chance.count.hyper") (uses := "hyper_zero, urn_zero, map_dirac, List.count_nil, hyper_succ, urn_succ, map_bind, bind_bool_congr, Bool.cond_true, count_cons_true, Bool.cond_false, count_cons_false, List.length_nil, bind_map, seq_count_apply, mass_of_count, count_false_cons, count_true_cons, apply, induction', rw")
+::::leanonly (proof := "(t f n : ℕ) : hyper t f n = (urnSeq t f n).map (fun l => l.count true)") (lemma := "hyper_eq_count") (new := "bind_bool_congr") (group := "chance.count.hyper") (uses := "hyper_zero, urn_zero, map_dirac, List.count_nil, hyper_succ, urn_succ, map_bind, bind_bool_congr, Bool.cond_true, count_cons_true, Bool.cond_false, count_cons_false, List.length_nil, bind_map, count_false_eq, count_add, count_false_cons, count_true_cons, apply, induction', rw")
 :::en
 *Mid-boss: hyper counts.* `hyper t f n` was built draw by draw. It is what one thinks: draw the $`n` balls as a list, and count the `true` in it.
 :::
