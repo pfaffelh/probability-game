@@ -6247,7 +6247,8 @@
   // 2026-12-07 (later) Binomial comes first, with Sequences in it; the side way in the middle column under
   // [0, 1], the user)
   const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Binomial'] }
-  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Hypergeometric': 1 }
+  // (Hypergeometric straight under Binomial since 2026-12-10, the user)
+  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
@@ -6306,13 +6307,8 @@
       // (the worlds of chance: a sign of their own too; a two-stage tree for the stages, a ring for the coin)
       const SIGNS = { 'Bernoulli': '€', 'Binomial': 'B', 'Hypergeometric': 'H', 'Sequences': '[ ]' }
       const ws = slug(w)
-      if (ws === 'Multi-Stage-Experiments') {
-        const d = [[0, -9, -7, 0], [0, -9, 7, 0], [-7, 0, -11, 9], [-7, 0, -3, 9], [7, 0, 3, 9], [7, 0, 11, 9]].map(([a, b, c, e]) => `M${x + a},${y + b}L${x + c},${y + e}`).join('')
-        g.append(svg('path', { d, class: 'pg-map-tree' }))
-      } else {
-        if (ws === 'Bernoulli') g.append(svg('circle', { cx: x, cy: y, r: r - 4, class: 'pg-map-coin' }))
-        g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' + (/^Discrete$/.test(ws) ? ' pg-map-bf' : '') }, SIGNS[ws] ?? (/^Discrete$/.test(ws) ? 'P' : w.num || sign)))
-      }
+      if (ws === 'Bernoulli') g.append(svg('circle', { cx: x, cy: y, r: r - 4, class: 'pg-map-coin' }))
+      g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' + (/^Discrete$/.test(ws) ? ' pg-map-bf' : '') }, SIGNS[ws] ?? (/^Discrete$/.test(ws) ? 'P' : w.num || sign)))
       // (a long name in two lines: *Mehrstufige Experimente* does not fit beside the tree)
       const two = name.length > 18 && name.includes(' ') ? [name.slice(0, name.indexOf(' ')), name.slice(name.indexOf(' ') + 1)] : null
       if (two) two.forEach((t, j) => g.append(svg('text', { x: lx, y: y - 8 + 13 * j, class: 'pg-map-name' }, t)))
