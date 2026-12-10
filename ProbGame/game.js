@@ -1892,6 +1892,19 @@
       localStorage.setItem('pg:moved:2026-12-10c', '1')
     }
   } catch {}
+  // (since 2026-12-10, after the ones above: Hypergeometric rebuilt straight to the formula, the user; its
+  // levels are others, so its progress goes, and its last place is level 1)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-10d')) {
+      for (const k of Object.keys(localStorage)) if (/^pg:\/(?:[^/]+\/)*?Hypergeometric\/:\d+/.test(k)) localStorage.removeItem(k)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null')
+        if (!/\/Hypergeometric\/#level-\d+$/.test(l?.href ?? '')) continue
+        l.href = l.href.replace(/#level-\d+$/, '#level-1'); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-10d', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -4148,12 +4161,27 @@
     "bind_bool_congr": "theorem bind_bool_congr {β : Type} [MeasurableSpace β] (P : Measure Bool) {f g : Bool → Measure β} (ht : f true = g true) (hf : f false = g false) : P.bind f = P.bind g",
     "hyper_eq_count": "theorem hyper_eq_count (t f n : ℕ) : hyper t f n = (urnSeq t f n).map fun l => List.count true l",
     "urn_zero_nil": "theorem urn_zero_nil (t f : ℕ) : (urnSeq t f 0 : Set (List Bool) → ℝ≥0∞) {[]} = 1",
-    "urn_true": "theorem urn_true (t f : ℕ) (l : List Bool) : (urnSeq (t + 1) f (l.length + 1) : Set (List Bool) → ℝ≥0∞) {true :: l} * ↑((t + 1 + f).descFactorial (l.length + 1)) = (↑t + 1) * ((urnSeq t f l.length : Set (List Bool) → ℝ≥0∞) {l} * ↑((t + f).descFactorial l.length))",
-    "urn_false": "theorem urn_false (t f : ℕ) (l : List Bool) : (urnSeq t (f + 1) (l.length + 1) : Set (List Bool) → ℝ≥0∞) {false :: l} * ↑((t + (f + 1)).descFactorial (l.length + 1)) = (↑f + 1) * ((urnSeq t f l.length : Set (List Bool) → ℝ≥0∞) {l} * ↑((t + f).descFactorial l.length))",
-    "urn_true_none": "theorem urn_true_none (f : ℕ) (l : List Bool) : (urnSeq 0 f (l.length + 1) : Set (List Bool) → ℝ≥0∞) {true :: l} = 0",
-    "urn_false_none": "theorem urn_false_none (t : ℕ) (l : List Bool) : (urnSeq t 0 (l.length + 1) : Set (List Bool) → ℝ≥0∞) {false :: l} * ↑(t.descFactorial (l.length + 1)) = 0",
-    "urn_mass": "theorem urn_mass (l : List Bool) (t f : ℕ) : (urnSeq t f l.length : Set (List Bool) → ℝ≥0∞) {l} * ↑((t + f).descFactorial l.length) = ↑(t.descFactorial (List.count true l)) * ↑(f.descFactorial (List.count false l))",
-    "urn_mass_of_count": "theorem urn_mass_of_count (t f k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : List.count true l = k) : (urnSeq t f (k + m) : Set (List Bool) → ℝ≥0∞) {l} * ↑((t + f).descFactorial (k + m)) = ↑(t.descFactorial k) * ↑(f.descFactorial m)",
+    "urn_succ_apply": "theorem urn_succ_apply (t f n : ℕ) (y : Bool) (l : List Bool) : (urnSeq t f (n + 1) : Set (List Bool) → ℝ≥0∞) {y :: l} = (Ber (frac t f) : Set Bool → ℝ≥0∞) {y} * (bif y then urnSeq (t - 1) f n else urnSeq t (f - 1) n : Set (List Bool) → ℝ≥0∞) {l}",
+    "urn_cons_true": "theorem urn_cons_true (t f n : ℕ) (l : List Bool) : (urnSeq t f (n + 1) : Set (List Bool) → ℝ≥0∞) {true :: l} = ↑(frac t f) * (urnSeq (t - 1) f n : Set (List Bool) → ℝ≥0∞) {l}",
+    "urn_cons_false": "theorem urn_cons_false (t f n : ℕ) (l : List Bool) : (urnSeq t f (n + 1) : Set (List Bool) → ℝ≥0∞) {false :: l} = ↑(σ (frac t f)) * (urnSeq t (f - 1) n : Set (List Bool) → ℝ≥0∞) {l}",
+    "count_cons_false": "theorem count_cons_false (P : Measure (List Bool)) : (do_rand let l ← P; dirac (false :: l)).map (fun l => List.count true l) = P.map fun l => List.count true l",
+    "count_cons_true": "theorem count_cons_true (P : Measure (List Bool)) : (do_rand let l ← P; dirac (true :: l)).map (fun l => List.count true l) = do_rand let Y ← P.map fun l => List.count true l; dirac (1 + Y)",
+    "ways_def": "theorem ways_def (t f : ℕ) (l : List Bool) : ways t f l = (urnSeq t f l.length : Set (List Bool) → ℝ≥0∞) {l} * ↑((t + f).descFactorial l.length)",
+    "ways_nil": "theorem ways_nil (t f : ℕ) : ways t f [] = 1",
+    "ways_true_none": "theorem ways_true_none (f : ℕ) (l : List Bool) : ways 0 f (true :: l) = 0",
+    "ways_false_none": "theorem ways_false_none (t : ℕ) (l : List Bool) : ways t 0 (false :: l) = 0",
+    "frac_mul": "theorem frac_mul (t f : ℕ) : ↑(frac (t + 1) f) * ↑(t + f + 1) = ↑(t + 1)",
+    "symm_frac_mul": "theorem symm_frac_mul (t f : ℕ) : ↑(σ (frac t (f + 1))) * ↑(t + f + 1) = ↑(f + 1)",
+    "ways_true": "theorem ways_true (t f : ℕ) (l : List Bool) : ways (t + 1) f (true :: l) = ↑(t + 1) * ways t f l",
+    "ways_false": "theorem ways_false (t f : ℕ) (l : List Bool) : ways t (f + 1) (false :: l) = ↑(f + 1) * ways t f l",
+    "ways_cons_true": "theorem ways_cons_true (l : List Bool) (ih : ∀ (t f : ℕ), ways t f l = ↑(t.descFactorial (List.count true l)) * ↑(f.descFactorial (List.count false l))) (t f : ℕ) : ways t f (true :: l) = ↑(t.descFactorial (List.count true l + 1)) * ↑(f.descFactorial (List.count false l))",
+    "ways_cons_false": "theorem ways_cons_false (l : List Bool) (ih : ∀ (t f : ℕ), ways t f l = ↑(t.descFactorial (List.count true l)) * ↑(f.descFactorial (List.count false l))) (t f : ℕ) : ways t f (false :: l) = ↑(t.descFactorial (List.count true l)) * ↑(f.descFactorial (List.count false l + 1))",
+    "ways_count": "theorem ways_count (l : List Bool) (t f : ℕ) : ways t f l = ↑(t.descFactorial (List.count true l)) * ↑(f.descFactorial (List.count false l))",
+    "ways_of_count": "theorem ways_of_count (t f k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : List.count true l = k) : (urnSeq t f (k + m) : Set (List Bool) → ℝ≥0∞) {l} * ↑((t + f).descFactorial (k + m)) = ↑(t.descFactorial k) * ↑(f.descFactorial m)",
+    "symm_one": "theorem symm_one : σ 1 = 0",
+    "Nat.cast_mul": "theorem Nat.cast_mul (m n : ℕ) : ↑(m * n) = ↑m * ↑n",
+    "mul_mul_mul_comm": "theorem mul_mul_mul_comm (a b c d : ℝ≥0∞) : a * b * (c * d) = a * c * (b * d)",
+    "mul_left_comm": "theorem mul_left_comm (a b c : ℝ≥0∞) : a * (b * c) = b * (a * c)",
     "urn_count_apply": "theorem urn_count_apply (t f n k : ℕ) : ((urnSeq t f n).map fun l => List.count true l) {k} = ∑ l ∈ lists n k, (urnSeq t f n : Set (List Bool) → ℝ≥0∞) {l}",
     "hyper_choose": "theorem hyper_choose (t f k m : ℕ) (h : (hyper t f (k + m) : Set ℕ → ℝ≥0∞) {k} * ↑((t + f).descFactorial (k + m)) = ↑((k + m).choose k) * (↑(t.descFactorial k) * ↑(f.descFactorial m))) : (hyper t f (k + m) : Set ℕ → ℝ≥0∞) {k} * ↑((t + f).choose (k + m)) = ↑(t.choose k) * ↑(f.choose m)",
     "hyper_formula": "theorem hyper_formula (t f k m : ℕ) : (hyper t f (k + m) : Set ℕ → ℝ≥0∞) {k} * ↑((t + f).choose (k + m)) = ↑(t.choose k) * ↑(f.choose m)",
@@ -4202,18 +4230,6 @@
     "Nat.add_sub_cancel": "theorem Nat.add_sub_cancel (n m : ℕ) : n + m - m = n",
     "hyper_zero": "theorem hyper_zero (t f : ℕ) : hyper t f 0 = dirac 0",
     "hyper_succ": "theorem hyper_succ (t f n : ℕ) : hyper t f (n + 1) = do_rand let X ← Ber (frac t f); bif X then do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y) else hyper t (f - 1) n",
-    "hyper_one_one": "theorem hyper_one_one (t f : ℕ) : (hyper t f 1) {1} = (↑(frac t f) : ℝ≥0∞)",
-    "dirac_one_zero": "theorem dirac_one_zero : (dirac 1) {0} = 0",
-    "hyper_one_zero": "theorem hyper_one_zero (t f : ℕ) : (hyper t f 1) {0} = (↑(σ (frac t f)) : ℝ≥0∞)",
-    "hyper_false": "theorem hyper_false (f n : ℕ) : hyper 0 f n = dirac 0",
-    "hyper_true": "theorem hyper_true (t : ℕ) : hyper t 0 t = dirac t",
-    "hyper_all": "theorem hyper_all (t f : ℕ) : hyper t f (t + f) = dirac t",
-    "frac_real": "theorem frac_real (t f : ℕ) : (↑(frac t f) : ℝ) = (↑t : ℝ) / ((↑t : ℝ) + (↑f : ℝ))",
-    "mass_mul_real": "theorem mass_mul_real (p q : I) : (↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))",
-    "symm_real": "theorem symm_real (p : I) : (↑(σ p) : ℝ) = 1 - (↑p : ℝ)",
-    "balance_of_real": "theorem balance_of_real (p q r : I) (h : (1 - (↑p : ℝ)) * (↑r : ℝ) = (↑p : ℝ) * (1 - (↑q : ℝ))) : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)",
-    "mass_add_mul_real": "theorem mass_add_mul_real (p q r : I) : (↑p : ℝ≥0∞) + (↑q : ℝ≥0∞) * (↑r : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) + (↑q : ℝ) * (↑r : ℝ))",
-    "mix_of_real": "theorem mix_of_real (p q r : I) (h : (↑p : ℝ) + (1 - (↑p : ℝ)) * (↑q : ℝ) = (↑r : ℝ)) : (↑p : ℝ≥0∞) + (↑(σ p) : ℝ≥0∞) * (↑q : ℝ≥0∞) = (↑r : ℝ≥0∞)",
     "binom_succ_zero": "theorem binom_succ_zero (p : I) (n : ℕ) : (binom p (n + 1) : Set ℕ → ℝ≥0∞) {0} = (↑(σ p) : ℝ≥0∞) * (binom p n) {0}",
     "binom_succ_succ": "theorem binom_succ_succ (p : I) (n k : ℕ) : (binom p (n + 1) : Set ℕ → ℝ≥0∞) {k + 1} = (↑p : ℝ≥0∞) * (binom p n) {k} + (↑(σ p) : ℝ≥0∞) * (binom p n) {k + 1}",
     "binom_all_false": "theorem binom_all_false (p : I) (n : ℕ) : (binom p n) {0} = (↑(σ p) : ℝ≥0∞) ^ n",
@@ -4395,12 +4411,27 @@
     { name: 'bind_bool_congr', kind: 'rule', sig: '(f true = g true) → (f false = g false) → (do_rand let X ← P; f X) = (do_rand let X ← P; g X)', en: 'After a trial: the same after true and after false.', de: 'Nach einem Versuch: dasselbe nach true und nach false.' },
     { name: 'hyper_eq_count', kind: 'lemma', sig: 'hyper t f n = (urnSeq t f n).map (fun l => l.count true)', en: 'Proved by you in Hypergeometric: hyper counts the `true` balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: hyper zählt die `true`-Kugeln.' },
     { name: 'urn_zero_nil', kind: 'rule', sig: 'urnSeq t f 0 {[]} = 1', en: 'No draw: surely the empty list.', de: 'Kein Zug: sicher die leere Liste.' },
-    { name: 'urn_true', kind: 'rule', sig: 'urnSeq (t + 1) f (l.length + 1) {true :: l} * ↑((t + 1 + f).descFactorial (l.length + 1)) = (↑t + 1) * (urnSeq t f l.length {l} * ↑((t + f).descFactorial l.length))', en: 'A `true` ball first: one factor t + 1 more.', de: 'Zuerst eine `true`-Kugel: ein Faktor t + 1 mehr.' },
-    { name: 'urn_false', kind: 'rule', sig: 'urnSeq t (f + 1) (l.length + 1) {false :: l} * ↑((t + (f + 1)).descFactorial (l.length + 1)) = (↑f + 1) * (urnSeq t f l.length {l} * ↑((t + f).descFactorial l.length))', en: 'A `false` ball first: one factor f + 1 more.', de: 'Zuerst eine `false`-Kugel: ein Faktor f + 1 mehr.' },
-    { name: 'urn_true_none', kind: 'rule', sig: 'urnSeq 0 f (l.length + 1) {true :: l} = 0', en: 'No `true` ball in the urn: none is drawn.', de: 'Keine `true`-Kugel in der Urne: keine wird gezogen.' },
-    { name: 'urn_false_none', kind: 'rule', sig: 'urnSeq t 0 (l.length + 1) {false :: l} * ↑(t.descFactorial (l.length + 1)) = 0', en: 'No `false` ball in the urn: none is drawn (or the urn is empty).', de: 'Keine `false`-Kugel in der Urne: keine wird gezogen (oder die Urne ist leer).' },
-    { name: 'urn_mass', kind: 'lemma', sig: 'urnSeq t f l.length {l} * ↑((t + f).descFactorial l.length) = ↑(t.descFactorial (l.count true)) * ↑(f.descFactorial (l.count false))', en: 'Proved by you in Hypergeometric: the order of the draws does not matter.', de: 'Von dir bewiesen in „Hypergeometrisch“: Die Reihenfolge der Züge ist egal.' },
-    { name: 'urn_mass_of_count', kind: 'lemma', sig: 'l.length = k + m → l.count true = k → urnSeq t f (k + m) {l} * ↑((t + f).descFactorial (k + m)) = ↑(t.descFactorial k) * ↑(f.descFactorial m)', en: 'Proved by you in Hypergeometric: all lists with k `true` balls have the same mass.', de: 'Von dir bewiesen in „Hypergeometrisch“: Alle Listen mit k `true`-Kugeln haben dieselbe Masse.' },
+    { name: 'urn_succ_apply', kind: 'rule', sig: 'urnSeq t f (n + 1) {y :: l} = Ber (frac t f) {y} * (bif y then urnSeq (t - 1) f n else urnSeq t (f - 1) n) {l}', en: 'The first draw split off: its chance, times the rest from the smaller urn.', de: 'Der erste Zug abgespalten: seine Chance, mal der Rest aus der kleineren Urne.' },
+    { name: 'urn_cons_true', kind: 'lemma', sig: 'urnSeq t f (n + 1) {true :: l} = ↑(frac t f) * urnSeq (t - 1) f n {l}', en: 'Proved by you in Hypergeometric: a `true` ball first.', de: 'Von dir bewiesen in „Hypergeometrisch“: zuerst eine `true`-Kugel.' },
+    { name: 'urn_cons_false', kind: 'lemma', sig: 'urnSeq t f (n + 1) {false :: l} = ↑(σ (frac t f)) * urnSeq t (f - 1) n {l}', en: 'Proved by you in Hypergeometric: a `false` ball first.', de: 'Von dir bewiesen in „Hypergeometrisch“: zuerst eine `false`-Kugel.' },
+    { name: 'count_cons_false', kind: 'lemma', sig: '(do_rand let l ← P; dirac (false :: l)).map (fun l => l.count true) = P.map (fun l => l.count true)', en: 'Proved by you in Hypergeometric: a `false` in front is not counted.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein `false` vorne wird nicht gezählt.' },
+    { name: 'count_cons_true', kind: 'lemma', sig: '(do_rand let l ← P; dirac (true :: l)).map (fun l => l.count true) = (do_rand let Y ← P.map (fun l => l.count true); dirac (1 + Y))', en: 'Proved by you in Hypergeometric: a `true` in front counts one more.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein `true` vorne zählt eins mehr.' },
+    { name: 'ways_def', kind: 'rule', sig: 'ways t f l = urnSeq t f l.length {l} * ↑((t + f).descFactorial l.length)', en: 'The ways to draw l: its mass times all ordered draws.', de: 'Die Arten, l zu ziehen: seine Masse mal alle geordneten Züge.' },
+    { name: 'ways_nil', kind: 'lemma', sig: 'ways t f [] = 1', en: 'Proved by you in Hypergeometric: one way to draw nothing.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Art, nichts zu ziehen.' },
+    { name: 'ways_true_none', kind: 'lemma', sig: 'ways 0 f (true :: l) = 0', en: 'Proved by you in Hypergeometric: no `true` ball left: no way.', de: 'Von dir bewiesen in „Hypergeometrisch“: keine `true`-Kugel mehr: keine Art.' },
+    { name: 'ways_false_none', kind: 'lemma', sig: 'ways t 0 (false :: l) = 0', en: 'Proved by you in Hypergeometric: no `false` ball left: no way.', de: 'Von dir bewiesen in „Hypergeometrisch“: keine `false`-Kugel mehr: keine Art.' },
+    { name: 'frac_mul', kind: 'rule', sig: '↑(frac (t + 1) f) * ↑(t + f + 1) = ↑(t + 1)', en: 'The chance of `true`, times all balls: the `true` balls.', de: 'Die Chance auf `true`, mal alle Kugeln: die `true`-Kugeln.' },
+    { name: 'symm_frac_mul', kind: 'rule', sig: '↑(σ (frac t (f + 1))) * ↑(t + f + 1) = ↑(f + 1)', en: 'The chance of `false`, times all balls: the `false` balls.', de: 'Die Chance auf `false`, mal alle Kugeln: die `false`-Kugeln.' },
+    { name: 'ways_true', kind: 'lemma', sig: 'ways (t + 1) f (true :: l) = ↑(t + 1) * ways t f l', en: 'Proved by you in Hypergeometric: one `true` ball more, one factor more.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine `true`-Kugel mehr, ein Faktor mehr.' },
+    { name: 'ways_false', kind: 'lemma', sig: 'ways t (f + 1) (false :: l) = ↑(f + 1) * ways t f l', en: 'Proved by you in Hypergeometric: one `false` ball more, one factor more.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine `false`-Kugel mehr, ein Faktor mehr.' },
+    { name: 'ways_cons_true', kind: 'lemma', sig: '(∀ t f, ways t f l = ↑(t.descFactorial (l.count true)) * ↑(f.descFactorial (l.count false))) → ways t f (true :: l) = ↑(t.descFactorial (l.count true + 1)) * ↑(f.descFactorial (l.count false))', en: 'Proved by you in Hypergeometric: a `true` ball in front.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine `true`-Kugel vorne.' },
+    { name: 'ways_cons_false', kind: 'lemma', sig: '(∀ t f, ways t f l = ↑(t.descFactorial (l.count true)) * ↑(f.descFactorial (l.count false))) → ways t f (false :: l) = ↑(t.descFactorial (l.count true)) * ↑(f.descFactorial (l.count false + 1))', en: 'Proved by you in Hypergeometric: a `false` ball in front.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine `false`-Kugel vorne.' },
+    { name: 'ways_count', kind: 'lemma', sig: 'ways t f l = ↑(t.descFactorial (l.count true)) * ↑(f.descFactorial (l.count false))', en: 'Proved by you in Hypergeometric: the order does not matter.', de: 'Von dir bewiesen in „Hypergeometrisch“: Die Reihenfolge ist egal.' },
+    { name: 'ways_of_count', kind: 'lemma', sig: 'l.length = k + m → l.count true = k → urnSeq t f (k + m) {l} * ↑((t + f).descFactorial (k + m)) = ↑(t.descFactorial k) * ↑(f.descFactorial m)', en: 'Proved by you in Hypergeometric: all lists with k `true` and m `false` the same.', de: 'Von dir bewiesen in „Hypergeometrisch“: alle Listen mit k `true` und m `false` gleich.' },
+    { name: 'symm_one', kind: 'rule', sig: 'σ 1 = 0', en: 'The rest of 1 is 0.', de: 'Der Rest von 1 ist 0.' },
+    { name: 'Nat.cast_mul', kind: 'rule', sig: '↑(m * n) = ↑m * ↑n', en: 'A product of natural numbers, as a number of ℝ≥0∞.', de: 'Ein Produkt natürlicher Zahlen, als Zahl in ℝ≥0∞.' },
+    { name: 'mul_mul_mul_comm', kind: 'rule', sig: 'a * b * (c * d) = a * c * (b * d)', en: 'Two factors swap places.', de: 'Zwei Faktoren tauschen die Plätze.' },
+    { name: 'mul_left_comm', kind: 'rule', sig: 'a * (b * c) = b * (a * c)', en: 'The first two factors swap.', de: 'Die ersten zwei Faktoren tauschen.' },
     { name: 'urn_count_apply', kind: 'rule', sig: '(urnSeq t f n).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, urnSeq t f n {l}', en: 'The mass of k `true` balls: the sum over the lists with k times true.', de: 'Die Masse von k `true`-Kugeln: die Summe über die Listen mit k-mal true.' },
     { name: 'hyper_choose', kind: 'rule', sig: '(hyper t f (k + m) {k} * ↑((t + f).descFactorial (k + m)) = ↑((k + m).choose k) * (↑(t.descFactorial k) * ↑(f.descFactorial m))) → hyper t f (k + m) {k} * ↑((t + f).choose (k + m)) = ↑(t.choose k) * ↑(f.choose m)', en: 'From draws in order to choices.', de: 'Von Zügen der Reihe nach zu Auswahlen.' },
     { name: 'hyper_formula', kind: 'lemma', sig: 'hyper t f (k + m) {k} * ↑((t + f).choose (k + m)) = ↑(t.choose k) * ↑(f.choose m)', en: 'Proved by you in Hypergeometric: the hypergeometric formula.', de: 'Von dir bewiesen in „Hypergeometrisch“: die hypergeometrische Formel.' },
@@ -4452,19 +4483,7 @@
     { name: 'Nat.add_sub_cancel', kind: 'rule', sig: 'n + m - m = n', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
     { name: 'hyper_zero', kind: 'lemma', sig: 'hyper t f 0 = dirac 0', en: 'Proved by you in Hypergeometric: no draw.', de: 'Von dir bewiesen in „Hypergeometrisch“: kein Zug.' },
     { name: 'hyper_succ', kind: 'lemma', sig: 'hyper t f (n + 1) = (do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y)) else hyper t (f - 1) n)', en: 'Proved by you in Hypergeometric: one ball after the other.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel nach der anderen.' },
-    { name: 'hyper_one_one', kind: 'lemma', sig: 'hyper t f 1 {1} = (↑(frac t f) : ℝ≥0∞)', en: 'Proved by you in Hypergeometric: one draw, `true`.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Zug, `true`.' },
-    { name: 'dirac_one_zero', kind: 'rule', sig: '(dirac 1 : Measure ℕ) {0} = 0', en: 'Surely 1: no mass at 0.', de: 'Sicher 1: keine Masse bei 0.' },
-    { name: 'hyper_one_zero', kind: 'lemma', sig: 'hyper t f 1 {0} = (↑(σ (frac t f)) : ℝ≥0∞)', en: 'Proved by you in Hypergeometric: one draw, `false`.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Zug, `false`.' },
-    { name: 'hyper_false', kind: 'lemma', sig: 'hyper 0 f n = dirac 0', en: 'Proved by you in Hypergeometric: only `false` balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: nur `false`-Kugeln.' },
-    { name: 'hyper_true', kind: 'lemma', sig: 'hyper t 0 t = dirac t', en: 'Proved by you in Hypergeometric: only `true` balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: nur `true`-Kugeln.' },
-    { name: 'hyper_all', kind: 'lemma', sig: 'hyper t f (t + f) = dirac t', en: 'Proved by you in Hypergeometric: drawing all the balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: alle Kugeln ziehen.' },
-    { name: 'frac_real', kind: 'rule', sig: '(↑(frac t f) : ℝ) = ↑t / (↑t + ↑f)', en: 'The share of `true` balls, as a real number.', de: 'Der Anteil der `true`-Kugeln, als reelle Zahl.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
-    { name: 'mass_mul_real', kind: 'rule', sig: '(↑p : ℝ≥0∞) * (↑q : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) * (↑q : ℝ))', en: 'Given. Left: two masses, multiplied in ℝ≥0∞. Right: the two real numbers, multiplied in ℝ, and the product made a mass by ENNReal.ofReal. Both are the same.', de: 'Gegeben. Links: zwei Massen, multipliziert in ℝ≥0∞. Rechts: die zwei reellen Zahlen, multipliziert in ℝ, und das Produkt mit ENNReal.ofReal zur Masse gemacht. Beides ist dasselbe.' },
-    { name: 'symm_real', kind: 'rule', sig: '(↑(σ p) : ℝ) = 1 - ↑p', en: 'Given: σ p is 1 - p, as real numbers, by definition.', de: 'Gegeben: σ p ist 1 - p, als reelle Zahlen, nach Definition.' },
-    { name: 'balance_of_real', kind: 'lemma', sig: '(1 - p) * r = p * (1 - q) → ↑(σ p) * ↑r = ↑p * ↑(σ q)', en: 'Proved by you in Hypergeometric: a balance in ℝ is a balance of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Ein Gleichgewicht in ℝ ist eines der Massen.' },
-    { name: 'mass_add_mul_real', kind: 'rule', sig: '(↑p : ℝ≥0∞) + ↑q * ↑r = ENNReal.ofReal ((↑p : ℝ) + ↑q * ↑r)', en: 'Given. A mass plus a product of masses, computed in ℝ and made a mass by ENNReal.ofReal: the same.', de: 'Gegeben. Eine Masse plus ein Produkt von Massen, in ℝ gerechnet und mit ENNReal.ofReal zur Masse gemacht: dasselbe.' },
-    { name: 'mix_of_real', kind: 'lemma', sig: 'p + (1 - p) * q = r → ↑p + ↑(σ p) * ↑q = ↑r', en: 'Proved by you in Hypergeometric: a mixture computed in ℝ is one of the masses.', de: 'Von dir bewiesen in „Hypergeometrisch“: Eine Mischung, in ℝ gerechnet, ist eine der Massen.' },
     { name: 'binom_succ_zero', kind: 'lemma', binom: true, sig: 'binom p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binom p n {0}', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
     { name: 'binom_succ_succ', kind: 'lemma', binom: true, sig: 'binom p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binom p n {k} + ↑(σ p) * binom p n {k + 1}', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
     { name: 'binom_all_false', kind: 'lemma', sig: 'binom p n {0} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all false.', de: 'Von dir bewiesen in „Binomial“: alle false.' },
@@ -6259,7 +6278,7 @@
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
   // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels44:${path}`
+  const levelsKey = path => `pg:levels45:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
