@@ -39,11 +39,11 @@ theorem hyper_formula (w b k m : ℕ) :
 ::::
 
 :::en
-An urn with white and black balls; balls are drawn one after the other, without putting them back. The hypergeometric distribution, the number of white balls drawn, as a `do_rand` block that draws ball by ball: each draw is a stage (as in *Multi-Stage Experiments*), its chance depending on what was drawn before. Then a balance (as in *A balance that stays*): the second ball. Then one white ball: when it comes (a mid-boss). At the end, the hypergeometric formula, by counting the lists of draws, as the binomial formula in *Binomial*. In Lean only.
+An urn with white and black balls; balls are drawn one after the other, without putting them back. The hypergeometric distribution, the number of white balls drawn, as a `do_rand` block that draws ball by ball: each draw is a stage, its chance depending on what was drawn before (as the waiting trials in *Discrete*). Then a balance (`Ber_stays` from *Bernoulli*): the second ball. Then one white ball: when it comes (a mid-boss). At the end, the hypergeometric formula, by counting the lists of draws, as the binomial formula in *Binomial*. In Lean only.
 :::
 
 :::de
-Eine Urne mit weißen und schwarzen Kugeln; Kugeln werden eine nach der anderen gezogen, ohne sie zurückzulegen. Die hypergeometrische Verteilung, die Anzahl der gezogenen weißen Kugeln, als `do_rand`-Block, der Kugel für Kugel zieht: Jeder Zug ist eine Stufe (wie in *Mehrstufige Experimente*), ihre Chance hängt davon ab, was vorher gezogen wurde. Dann ein Gleichgewicht (wie in *Ein Gleichgewicht, das bleibt*): die zweite Kugel. Dann eine weiße Kugel: wann sie kommt (ein Zwischenboss). Am Ende die hypergeometrische Formel, durch Abzählen der Listen von Zügen, wie die Binomialformel in *Binomial*. Nur in Lean.
+Eine Urne mit weißen und schwarzen Kugeln; Kugeln werden eine nach der anderen gezogen, ohne sie zurückzulegen. Die hypergeometrische Verteilung, die Anzahl der gezogenen weißen Kugeln, als `do_rand`-Block, der Kugel für Kugel zieht: Jeder Zug ist eine Stufe, ihre Chance hängt davon ab, was vorher gezogen wurde (wie die wartenden Versuche in *Discrete*). Dann ein Gleichgewicht (`Ber_stays` aus *Bernoulli*): die zweite Kugel. Dann eine weiße Kugel: wann sie kommt (ein Zwischenboss). Am Ende die hypergeometrische Formel, durch Abzählen der Listen von Zügen, wie die Binomialformel in *Binomial*. Nur in Lean.
 :::
 
 ::::leanonly (proof := "(w b : ℕ) : hyper w b 0 = dirac 0") (lemma := "hyper_zero") (group := "chance.count.hyper") (uses := "rfl")
@@ -247,7 +247,7 @@ rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyp
 :::
 :::::
 
-::::leanonly (proof := "(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true") (new := "frac_zero, frac_white, Ber_zero, Ber_one") (group := "chance.count.hyper") (uses := "frac_zero, Ber_zero, frac_white, Ber_one, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, constructor, rw, simp")
+::::leanonly (proof := "(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true") (new := "frac_zero, frac_white, Ber_zero, Ber_one") (group := "chance.count.hyper") (uses := "frac_zero, Ber_zero, frac_white, Ber_one, Ber_bind_apply, Ber_stays, Ber_unused, Ber_total, constructor, rw, simp")
 :::en
 *No white ball, no black ball.* Without white balls, the ball drawn is surely black; without black balls (and with at least one white one), surely white.
 :::
@@ -279,7 +279,7 @@ simp [frac_white, Ber_one]
 :::
 ::::
 
-:::::leanonly (proof := "(b n : ℕ) : hyper 0 b n = dirac 0") (lemma := "hyper_black") (new := "induction'") (group := "chance.count.hyper") (uses := "hyper_zero, hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, frac_white, Ber_one, bind_dirac, Bool.cond_true, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, apply, exact, induction', rfl, rw, simp")
+:::::leanonly (proof := "(b n : ℕ) : hyper 0 b n = dirac 0") (lemma := "hyper_black") (new := "induction'") (group := "chance.count.hyper") (uses := "hyper_zero, hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, frac_white, Ber_one, bind_dirac, Bool.cond_true, Ber_bind_apply, Ber_stays, Ber_unused, Ber_total, apply, exact, induction', rfl, rw, simp")
 ::::hint (anchor := "after:induction'")
 :::en
 Without `generalizing b`, `ih` holds only for this `b`; the step needs it for `b - 1`.
@@ -347,7 +347,7 @@ apply ih
 :::
 :::::
 
-::::leanonly (proof := "(w : ℕ) : hyper w 0 w = dirac w") (lemma := "hyper_white") (new := "Nat.add_sub_cancel") (group := "chance.count.hyper") (uses := "hyper_zero, hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, add_comm, frac_zero, Ber_zero, bind_dirac, Bool.cond_false, add_assoc, Ber_stays, Ber_bind_apply, Ber_unused, Ber_total, induction', rfl, rw, simp")
+::::leanonly (proof := "(w : ℕ) : hyper w 0 w = dirac w") (lemma := "hyper_white") (new := "Nat.add_sub_cancel") (group := "chance.count.hyper") (uses := "hyper_zero, hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, add_comm, frac_zero, Ber_zero, bind_dirac, Bool.cond_false, add_assoc, Ber_bind_apply, Ber_stays, Ber_unused, Ber_total, induction', rfl, rw, simp")
 :::en
 *Only white.* $`w` draws from an urn with $`w` white balls: all of them, surely.
 :::
@@ -388,7 +388,7 @@ rw [hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_can
 :::
 ::::
 
-:::::leanonly (proof := "(w b : ℕ) : hyper w b (w + b) = dirac w") (lemma := "hyper_all") (new := "add_right_comm") (group := "chance.count.hyper") (uses := "zero_add, hyper_black, add_zero, hyper_white, add_assoc, hyper_succ, Nat.add_sub_cancel, add_right_comm, dirac_bind, add_comm, Bool.cond_self, Ber_unused, hyper_zero, bind_dirac, Ber_zero, Ber_one, Ber_stays, Ber_bind_apply, induction', rw, simp, simp_rw")
+:::::leanonly (proof := "(w b : ℕ) : hyper w b (w + b) = dirac w") (lemma := "hyper_all") (new := "add_right_comm") (group := "chance.count.hyper") (uses := "zero_add, hyper_black, add_zero, hyper_white, add_assoc, hyper_succ, Nat.add_sub_cancel, add_right_comm, dirac_bind, add_comm, Bool.cond_self, Ber_unused, hyper_zero, bind_dirac, Ber_zero, Ber_one, Ber_bind_apply, Ber_stays, induction', rw, simp, simp_rw")
 ::::hint (anchor := "item:induction'")
 :::en
 Induction on `w`, for every `b`; in its step, another induction, on `b`.
@@ -539,11 +539,11 @@ ring
 :::
 
 :::proofen
-A `Ber` that stays: your lemma `Ber_stays` from *Multi-Stage Experiments*. What it asks for is the balance of the masses.
+A `Ber` that stays: your lemma `Ber_stays` from *Bernoulli*. What it asks for is the balance of the masses.
 :::
 
 :::proofde
-Ein `Ber`, das bleibt: dein Lemma `Ber_stays` aus *Mehrstufige Experimente*. Was es verlangt, ist das
+Ein `Ber`, das bleibt: dein Lemma `Ber_stays` aus *Bernoulli*. Was es verlangt, ist das
 Gleichgewicht der Massen.
 :::
 :::solution

@@ -134,7 +134,7 @@ quiz, one `Ber p` too many, surely zero, and the boss exactly one `true` without
 the user, nothing built on them. Cut 2026-12-08: `Ber_one`, given in Hypergeometric 6 now beside
 `Ber_zero`, and `Ber_and`, used nowhere.)
 
-## 6. Multi-Stage Experiments (10 levels; a side world since 2026-12-05, after Bernoulli since 2026-12-07)
+## 6. Multi-Stage Experiments (gone since 2026-12-10, the user: its balance that stays, `Ber_stays`, is Bernoulli 6; the map is Bernoulli → Binomial → Hypergeometric)
 
 **Goal.** A second stage that depends on the first: which trial comes second depends on what the
 first showed. Total probability; chains that keep a distribution or forget their start. *Binomial*

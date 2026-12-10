@@ -291,7 +291,47 @@ rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, mul_comm, mul_comm (↑(�
 :::
 :::::
 
-::::circuit (height := "660") (size := "big") (inputs := "x y z") (gates := "and, or, not") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) {true} = (↑p ^ 2 + 2 * ↑p ^ 2 * ↑(σ p) : ℝ≥0∞)") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "bind_true, bind_apply, Ber_unused, eq_Ber, bind_bind, ring, simp, simp_rw")
+::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, add_mul, one_mul, bind_apply, mul_comm, Ber_unused, add_apply, apply, rw, simp")
+:::en
+*A `Ber` that stays.* First `Ber p`; after `true` a second trial `Ber q`, after `false` `Ber r`. When
+is the result `Ber p` again? When what flows from `false` to `true`, $`(1 - p) r`, is what flows back,
+$`p (1 - q)`: a balance.
+:::
+
+:::de
+*Ein `Ber`, das bleibt.* Zuerst `Ber p`; nach `true` ein zweiter Versuch `Ber q`, nach `false` `Ber r`.
+Wann ist das Ergebnis wieder `Ber p`? Wenn das, was von `false` nach `true` fließt, $`(1 - p) r`, gleich
+dem ist, was zurückfließt, $`p (1 - q)`: ein Gleichgewicht.
+:::
+
+:::proofen
+The same mass at `true` is enough (`bool_ext`). Then `h`, `p` taken out of the sum (`mul_add`
+backwards), and `q` with its rest is `1`.
+:::
+
+:::proofde
+Dieselbe Masse bei `true` genügt (`bool_ext`). Dann `h`, `p` aus der Summe herausgezogen (`mul_add`
+rückwärts), und `q` mit seinem Rest ist `1`.
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true]
+simp
+rw [h, ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
+:::solution
+```
+apply eq_Ber
+rw [bind_true]
+simp
+rw [h, ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
+::::
+
+::::circuit (height := "660") (size := "big") (inputs := "x y z") (gates := "and, or, not") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) {true} = (↑p ^ 2 + 2 * ↑p ^ 2 * ↑(σ p) : ℝ≥0∞)") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "bind_true, bind_apply, Ber_stays, Ber_unused, bind_bind, ring, simp, simp_rw")
 :::hint (anchor := "none")
 :::
 
@@ -319,7 +359,7 @@ ring
 :::
 ::::
 
-::::circuit (height := "440") (route := "count") (new := "Bool.toNat_true, Bool.toNat_false, map_add, map_smul") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (↑p : ℝ≥0∞) • dirac 1 + (↑(σ p) : ℝ≥0∞) • dirac 0") (play := "a=toNat; x>a.0; a>out") (uses := "Ber_def, map_add, map_smul, map_dirac, Bool.toNat_true, Bool.toNat_false, bind_dirac_eq_map, bind_apply, Fintype.sum_bool, add_apply, smul_apply, smul_eq_mul, Ber_true, Ber_false, map_apply, sum_with, dirac_apply, Ber_unused, bind_bind, bind_true, eq_Ber, <;>, cases, ext, rw, simp, +Bool.cond_true, +Bool.cond_false")
+::::circuit (height := "440") (route := "count") (new := "Bool.toNat_true, Bool.toNat_false, map_add, map_smul") (inputs := "x") (gates := "not, toNat") (coins := "p") (target := "nat 0:1-p 1:p") (context := "Lean/Rules.lean") (proof := "(p : I) : (Ber p).map Bool.toNat = (↑p : ℝ≥0∞) • dirac 1 + (↑(σ p) : ℝ≥0∞) • dirac 0") (play := "a=toNat; x>a.0; a>out") (uses := "Ber_def, map_add, map_smul, map_dirac, Bool.toNat_true, Bool.toNat_false, bind_dirac_eq_map, bind_apply, Fintype.sum_bool, add_apply, smul_apply, smul_eq_mul, Ber_true, Ber_false, map_apply, sum_with, dirac_apply, Ber_stays, Ber_unused, bind_bind, bind_true, <;>, cases, ext, rw, simp, +Bool.cond_true, +Bool.cond_false")
 :::hint (anchor := "none")
 :::
 
@@ -361,7 +401,7 @@ cases 1 == n <;> cases 0 == n <;> simp
 :::
 ::::
 
-::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_unused, Ber_def, bind_bind, bind_dirac_eq_map, rw, simp")
+::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_rand let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_stays, Ber_unused, Ber_def, bind_bind, rw, simp")
 :::en
 *`Ber p` first.* A draw that starts with `Ber p`: the mass at any point `x` comes through `true`
 (mass $`p`) and through `false` (mass $`1 - p`). That is `bind_true` again, now at any point.
@@ -400,7 +440,7 @@ simp [bind_apply, Fintype.sum_bool]
 :::
 ::::
 
-:::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p q") (target := "nat 0:(1-p)(1-q) 1:p(1-q)+(1-p)q 2:pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) = (σ p * σ q : ℝ≥0∞) • dirac 0 + (p * σ q + σ p * q : ℝ≥0∞) • dirac 1 + (p * q : ℝ≥0∞) • dirac 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, add_apply, smul_apply, smul_eq_mul, dirac_apply, Ber_unused, Ber_true, Ber_false, Ber_def, ext, ring, rw, simp")
+:::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p q") (target := "nat 0:(1-p)(1-q) 1:p(1-q)+(1-p)q 2:pq") (context := "Lean/Rules.lean") (proof := "(p q : I) : (do_rand let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) = (σ p * σ q : ℝ≥0∞) • dirac 0 + (p * σ q + σ p * q : ℝ≥0∞) • dirac 1 + (p * q : ℝ≥0∞) • dirac 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "Ber_bind_apply, Bool.toNat_true, Bool.toNat_false, add_apply, smul_apply, smul_eq_mul, dirac_apply, Ber_stays, Ber_unused, Ber_true, Ber_false, ext, ring, rw, simp")
 ::::hint (anchor := "item:ring")
 :::en
 `ring` takes the point masses `dirac k {n}` as unknowns: no cases for `n` are needed.

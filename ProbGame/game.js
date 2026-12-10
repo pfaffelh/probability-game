@@ -1841,6 +1841,34 @@
       localStorage.setItem('pg:moved:2026-12-10a', '1')
     }
   } catch {}
+  // (since 2026-12-10, after the one above: Multi-Stage Experiments is gone, the user; its balance that
+  // stays (Ber_stays, 9) is Bernoulli 5, after Ber_unused, and Bernoulli 5 and on go one further; the
+  // rest of its progress goes. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-10b')) {
+      const re = /^pg:(\/(?:[^/]+\/)*?)(Bernoulli|Multi-Stage-Experiments)\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m) continue
+        const i = +m[3]
+        if (m[2] === 'Bernoulli' && i < 5) continue
+        const v = localStorage.getItem(k)
+        localStorage.removeItem(k)
+        if (m[2] === 'Bernoulli') moved.push([`pg:${m[1]}Bernoulli/:${i + 1}${m[4]}`, v])
+        else if (i === 9) moved.push([`pg:${m[1]}Bernoulli/:5${m[4]}`, v])
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Bernoulli|Multi-Stage-Experiments)\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m) continue
+        const i = +m[2] - 1
+        const to = m[1] === 'Bernoulli' ? ['Bernoulli', i < 5 ? i : i + 1] : i === 9 ? ['Bernoulli', 5] : ['Hypergeometric', 0]
+        l.href = l.href.replace(/[^/]+\/#level-\d+$/, `${to[0]}/#level-${to[1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-10b', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -4145,10 +4173,6 @@
     "add_tsub_cancel_of_le": "theorem add_tsub_cancel_of_le {α : Type u_1} [AddCommSemigroup α] [PartialOrder α] [ExistsAddOfLE α] [AddLeftMono α] [Sub α] [OrderedSub α] {a b : α} (h : a ≤ b) : a + (b - a) = b",
     "ENNReal.sub_sub_cancel": "theorem ENNReal.sub_sub_cancel {a b : ℝ≥0∞} (h : a ≠ ∞) (h2 : b ≤ a) : a - (a - b) = b",
     "Ber_stays": "theorem Ber_stays (p q r : I) (h : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p",
-    "not_dirac": "theorem not_dirac (x : Bool) : (bif x then dirac false else dirac true) = dirac !x",
-    "chain_zero": "theorem chain_zero (P : Measure Bool) (K : Bool → Measure Bool) : chain P K 0 = P",
-    "chain_succ": "theorem chain_succ (P : Measure Bool) (K : Bool → Measure Bool) (n : ℕ) : chain P K (n + 1) = do_rand let x ← chain P K n; K x",
-    "chain_stays": "theorem chain_stays (P : Measure Bool) (K : Bool → Measure Bool) (h : (do_rand let x ← P; K x) = P) (n : ℕ) : chain P K n = P",
     "majority_count": "theorem majority_count (x y z : Bool) : decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)",
     "frac_zero": "theorem frac_zero (b : ℕ) : frac 0 b = 0",
     "frac_white": "theorem frac_white (w : ℕ) : frac (w + 1) 0 = 1",
@@ -4398,11 +4422,7 @@
     { name: 'le_one_I', kind: 'rule', sig: 'le_one_I p : p ≤ 1', en: 'A number of [0, 1] is at most one.', de: 'Eine Zahl aus [0, 1] ist höchstens eins.' },
     { name: 'add_tsub_cancel_of_le', kind: 'rule', sig: 'add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b', en: 'Taking away and adding back: when a ≤ b, since taking away stops at 0.', de: 'Abziehen und wieder dazu: wenn a ≤ b, weil Abziehen bei 0 aufhört.' },
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
-    { name: 'Ber_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p', en: 'Proved by you in Multi-Stage Experiments: a trial that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: ein Versuch, der bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
-    { name: 'not_dirac', kind: 'lemma', sig: '(bif x then dirac false else dirac true) = dirac (!x)', en: 'Proved by you in Multi-Stage Experiments: a step that surely flips is a point mass.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Ein Schritt, der sicher umdreht, ist eine Punktmasse.' },
-    { name: 'chain_zero', kind: 'rule', sig: 'chain P K 0 = P', en: 'The definition of a chain: at the start, the start distribution P.', de: 'Die Definition einer Kette: am Start die Startverteilung P.' },
-    { name: 'chain_succ', kind: 'lemma', sig: 'chain P K (n + 1) = do_rand let x ← chain P K n; K x', en: 'Proved by you in Multi-Stage Experiments: the chain one step further.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: die Kette einen Schritt weiter.' },
-    { name: 'chain_stays', kind: 'lemma', sig: '(do_rand let x ← P; K x) = P → chain P K n = P', en: 'Proved by you in Multi-Stage Experiments: what one step keeps, the chain keeps for ever.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Was ein Schritt hält, hält die Kette für immer.' },
+    { name: 'Ber_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p', en: 'Proved by you in Bernoulli: a trial that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Bernoulli“: ein Versuch, der bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
     // (Hypergeometric, back on 2026-12-05)
     { name: 'frac_zero', kind: 'rule', sig: 'frac 0 b = 0', en: 'No white ball: chance 0.', de: 'Keine weiße Kugel: Chance 0.' },
     { name: 'frac_white', kind: 'rule', sig: 'frac (w + 1) 0 = 1', en: 'Only white balls: chance 1.', de: 'Nur weiße Kugeln: Chance 1.' },
@@ -6226,8 +6246,8 @@
   // drawing without putting back is a multi-stage experiment (each draw depends on the ones before). Since
   // 2026-12-07 (later) Binomial comes first, with Sequences in it; the side way in the middle column under
   // [0, 1], the user)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Binomial'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Multi-Stage-Experiments'] }
-  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Hypergeometric': 1, 'Multi-Stage-Experiments': 1 }
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Binomial'] }
+  const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Hypergeometric': 1 }
   const fetched = new Set()
   function worldMap() {
     const toc = document.querySelector('#toc'), worlds = worldLinks()
@@ -6494,7 +6514,7 @@
     const parts = []
     const group = (title, cards) => { if (cards.length) parts.push(el('h2', '', title), ...cards.map(moveCard)) }
     // the gates of the circuits (all worlds of coins and circuits are played as circuits)
-    group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'xor', 'alwaysT', 'alwaysF', 'toNat', 'plus', 'bind', 'f']
+    group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'xor', 'alwaysT', 'alwaysF', 'toNat', 'plus', 'f']
       .filter(g => GATES[g]).map(g => ['circuit:' + g, tr(GATES[g].label), gateIcon(g)]))
     {
       parts.push(el('h2', '', tr('Tactics and rules')))

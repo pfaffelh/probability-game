@@ -718,37 +718,13 @@ theorem mass_I_le_one (p : I) : (↑p : ENNReal) ≤ 1 := by
   rw [mass_eq_ofReal, ← ENNReal.ofReal_one]
   exact ENNReal.ofReal_le_ofReal p.2.2
 
-/-- Multi-Stage Experiments: a Ber that stays, from the balance of what flows (as masses). -/
+/-- Bernoulli: a Ber that stays, from the balance of what flows (as masses). -/
 theorem Ber_stays (p q r : I) (h : (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q)) :
     (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p := by
   apply bool_ext
   rw [bind_true, Bool.cond_true, Bool.cond_false]
   rw [Ber_true, Ber_true, Ber_true, Ber_false]
   rw [h, ← mul_add, add_symm_eq_one, mul_one]
-
-/-- Multi-Stage Experiments: a step that is sure, from `true` to `false` and back, is a point mass. -/
-theorem not_dirac (x : Bool) : (bif x then dirac false else dirac true) = dirac (!x) := by
-  cases x <;> rfl
-
-/-- Multi-Stage Experiments: a Markov chain on `Bool`, started with `P`, each step drawn by `K` from
-where the chain is. -/
-noncomputable def chain (P : Measure Bool) (K : Bool → Measure Bool) : ℕ → Measure Bool
-  | 0 => P
-  | n + 1 => do_rand let x ← chain P K n; K x
-
-/-- Multi-Stage Experiments: the chain at the start. -/
-theorem chain_zero (P : Measure Bool) (K : Bool → Measure Bool) : chain P K 0 = P := rfl
-
-/-- Multi-Stage Experiments: the chain one step further. -/
-theorem chain_succ (P : Measure Bool) (K : Bool → Measure Bool) (n : ℕ) :
-    chain P K (n + 1) = (do_rand let x ← chain P K n; K x) := rfl
-
-/-- Multi-Stage Experiments: a distribution that one step keeps is kept for ever. -/
-theorem chain_stays (P : Measure Bool) (K : Bool → Measure Bool) (h : (do_rand let x ← P; K x) = P)
-    (n : ℕ) : chain P K n = P := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [chain_succ, ih, h]
 
 /-- Counting: the majority of three, counted, is the majority with `&&` and `||`. -/
 theorem majority_count (x y z : Bool) :
@@ -901,7 +877,7 @@ theorem mass_pow (p : I) (n : ℕ) : (↑(p ^ n) : ℝ≥0∞) = ↑p ^ n := by
 -- (`push_cast` moves the arrows of masses inward, and knows `σ (σ p) = p`)
 attribute [push_cast] mass_mul mass_zero mass_one symm_twice mass_pow
 
-/-! Hypergeometric, drawn ball by ball (back on 2026-12-05, after Multi-Stage Experiments). -/
+/-! Hypergeometric, drawn ball by ball (back on 2026-12-05; after Binomial since 2026-12-10). -/
 
 /-- The chance to draw a white ball from an urn with `w` white and `b` black balls (`0` for an empty urn). -/
 noncomputable def frac (w b : ℕ) : I :=
