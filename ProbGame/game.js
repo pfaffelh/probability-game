@@ -2366,6 +2366,8 @@
         const r = await fetch(BACKEND.replace(/\/$/, '') + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal })
         let j = null
         try { j = JSON.parse(await r.text()) } catch {}
+        // (a context the server no longer knows: the page is older than the game on the server)
+        if (j?.error?.kind === 'context') j.error.message = tr('The game was updated on the server: please reload the page (↻ Reload on the map).')
         if (j && j.error?.kind !== 'busy') return j
         last = j ? j.error.message : `HTTP ${r.status}`
         if (!j && r.status >= 400 && r.status < 500 && r.status !== 429) break
@@ -2375,6 +2377,29 @@
       } finally { clearTimeout(timer) }
     }
     throw new Error(last)
+  }
+  // The left sides of the sums (op '+') or products (op '*') of a goal, as arguments of add_comm or
+  // mul_comm: from each ` + ` to the left, over brackets, up to a sign that binds weaker (for +: also
+  // over * and /), an open bracket or the start; with brackets around it where it has a space or ↑.
+  function lefts(t, op) {
+    // (+ and * go to the left: a + b + c is (a + b) + c, so the left side of the second + is a + b)
+    const stops = ['=', '≠', '≤', '<', '≥', '>', '↔', '∧', '∨', '→', '=>', ',', ':', '⊢', ...(op === '*' ? ['+', '-'] : [])]
+    const out = []
+    for (let k = t.indexOf(` ${op} `); k >= 0; k = t.indexOf(` ${op} `, k + 1)) {
+      let j = k, depth = 0
+      while (j > 0) {
+        const c = t[j - 1]
+        if (')]}'.includes(c)) depth++
+        else if ('([{'.includes(c)) { if (!depth) break; depth-- }
+        else if (!depth && (c === '\n' || c === ',' || stops.some(w => t.slice(0, j).endsWith(` ${w} `)))) break
+        j--
+      }
+      const a = t.slice(j, k).trim()
+      // (not a cast ↑n: Lean does not know into which type, and add_comm ↑n finds nothing)
+      if (!a || /^[∑∏∀∃λ↑]|^fun\b/.test(a)) continue
+      out.push(/\s/.test(a) && !/^\(.*\)$/.test(a) ? `(${a})` : a)
+    }
+    return out
   }
   class LeanOnly {
     constructor(root, index) { this.root = root; this.index = index; this.board = root.querySelector('.pg-board'); this.picture = null; this.key = `pg:${location.pathname}:${index}` }
@@ -4381,6 +4406,7 @@
     'Remove the last line': 'Letzte Zeile entfernen',
     'The proof needs Lean: open the game with ?backend=… (the address of a bridge).': 'Der Beweis braucht Lean: Öffne das Spiel mit ?backend=… (der Adresse einer Bridge).',
     'Lean cannot be reached: {e}': 'Lean ist nicht erreichbar: {e}',
+    'The game was updated on the server: please reload the page (↻ Reload on the map).': 'Das Spiel wurde auf dem Server erneuert: Bitte die Seite neu laden (↻ Neu laden auf der Karte).',
     '{x} is not unlocked yet.': '{x} ist noch nicht freigeschaltet.',
     '{x} is not in your inventory.': '{x} ist nicht in deinem Inventar.',
     'This tactic is not in your inventory: {x}': 'Diese Taktik ist nicht in deinem Inventar: {x}',
@@ -4952,7 +4978,7 @@
     // (`base`: the line before the tap, `cases f true <;> `, kept over a choice in two steps)
     put(text, base) {
       const v = (this.input?.value ?? '')
-      this.choice = null
+      this.choice = null; this.caret = null
       this.input.value = this.typed = (base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')) + text
       this.render(); this.input?.focus({ preventScroll: true })
       // (a tactic that needs nothing more, rfl, decide, ring, simp, push_cast: it runs right away)
@@ -4963,7 +4989,7 @@
     // a tapped tactic into the input: whole when it needs nothing more, with a choice when it needs a
     // name (cases x or cases y), else its start (rw [, apply …) for the rules to come
     tapTactic(it) {
-      const v = this.input?.value ?? ''
+      const v = this.input?.value ?? ''; this.caret = null
       // (several: a bubble at the chip with what to choose, `x` `y`; one: no question)
       const ask = (options, label = o => o) => { if (options.length === 1) return this.put(options[0]); this.choice = { from: it.name, options: options.map(o => ({ text: o, label: label(o) })) }; this.render() }
       switch (it.name) {
@@ -4981,10 +5007,14 @@
           // (over a number n: 0 and n + 1; over a list l: [] and y :: l, a new name y for the entry in front)
           // (and for a number, with the other numbers of the goal let free: generalizing k, so that ih holds
           // for every k, the user)
+          // (generalizing: each other number alone, and all of them at once, generalizing w b; for a list
+          // too, induction' l with y l ih generalizing w b, the agent who played it through)
           const nats = this.vars().filter(x => /^(ℕ|Nat)$/.test(x.type)).map(x => x.name)
-          const ns = [...nats.flatMap(x => [`induction' ${x} with ${x} ih`, ...nats.filter(y => y !== x).map(y => `induction' ${x} with ${x} ih generalizing ${y}`)]),
-            ...this.vars().filter(x => /^List\b/.test(x.type)).map(x => `induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`)]
-          return ns.length ? ask(ns, o => o.replace(/^induction' (\S+) with .*?( generalizing (\S+))?$/, (_, x, g, y) => g ? `${x} generalizing ${y}` : x)) : this.nothing(tr('No natural number or list in this goal for induction.'))
+          const gens = others => [...others.map(y => [y]), ...(others.length > 1 ? [others] : [])]
+          const with_ = base => [base, ...gens(nats.filter(y => !base.startsWith(`induction' ${y} `))).map(g => `${base} generalizing ${g.join(' ')}`)]
+          const ns = [...nats.flatMap(x => with_(`induction' ${x} with ${x} ih`)),
+            ...this.vars().filter(x => /^List\b/.test(x.type)).flatMap(x => with_(`induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`))]
+          return ns.length ? ask(ns, o => o.replace(/^induction' (\S+) with .*?( generalizing (.+))?$/, (_, x, g, y) => g ? `${x} generalizing ${y}` : x)) : this.nothing(tr('No natural number or list in this goal for induction.'))
         }
         case 'decide': return this.put('decide')
         case 'revert': {
@@ -5025,7 +5055,7 @@
     }
     tapRule(it) {
       const v = this.input?.value ?? '', n = it.name, t = v.replace(/\s+$/, '')
-      this.choice = null
+      this.choice = null; this.caret = null
       // (a theorem about a distribution, `measure: true`: the name alone, or with one of them)
       const ms = it.measure ? this.measures() : []
       let names = [n, ...ms.map(m => `${n} ${m}`)]
@@ -5049,6 +5079,13 @@
         }
         const at = [...tgt.matchAll(/\bbinom (\w+|\([^()]*\)) (\w+|\([^()]*\))/g)].map(m => [m[1], prev(m[2])]).filter(([, k]) => k !== null).map(([q, k]) => `${n} ${q} ${k}`)
         if (at.length) names = [n, ...new Set(at)]
+      }
+      // (add_comm, mul_comm: which sum or product of the goal turns; plain rw [add_comm] turns the first,
+      // add_comm a turns the one with a on the left, the agent who played it through)
+      if (/^(add_comm|mul_comm)$/.test(n)) {
+        const goal = String(this.goals?.[0] ?? ''), i = goal.indexOf('⊢'), tgt = i < 0 ? goal : goal.slice(i + 1)
+        const at = [...new Set(lefts(tgt, n === 'add_comm' ? '+' : '*'))].slice(0, 5).map(a => `${n} ${a}`)
+        if (at.length) names = [n, ...at]
       }
       // (a theorem that needs a lemma as its argument, `withArg: [lemma, types]`, sum_lists (mass_of_count
       // p k m): with the lemma and the names of the goal of those types; the name alone would leave Lean
@@ -5128,10 +5165,19 @@
     }
 
     // A name into the input: after a word with a space (rw [mass_not P false]), after [ or ← right away.
+    // (at the caret: the chips and ⌫ work on what is before it and keep what is after it, so that a word
+    // can go into the middle of a line, `induction' l with y l ih generalizing w b`, the agent who played
+    // it through; no caret set, or at the end: at the end)
+    atCaret() { const v = this.input?.value ?? '', c = this.caret; return c == null || c >= v.length ? [v, ''] : [v.slice(0, c), v.slice(c)] }
+    around(head, tail) {
+      const glue = tail && head && !/\s$/.test(head) && !/^[\s\]),]/.test(tail) ? ' ' : ''
+      this.input.value = this.typed = head + glue + tail; this.caret = tail ? head.length : null
+      this.render(); if (tail) this.input?.focus({ preventScroll: true })
+    }
     putTerm(t) {
-      const v = this.input?.value ?? '', r = v.replace(/\s+$/, '')
+      const [v, tail] = this.atCaret(), r = v.replace(/\s+$/, '')
       this.choice = null
-      const set = x => { this.input.value = this.typed = x; this.render() }
+      const set = x => this.around(x, tail)
       // ← (backwards, in rw): before the next rule
       if (t === '←') {
         if (!r) return set('rw [← ')
@@ -5144,10 +5190,9 @@
     }
     // the last word (or sign) of the input away
     erase() {
-      const v = (this.input?.value ?? '').replace(/\s+$/, '')
+      const [h, tail] = this.atCaret(), rest = h.replace(/\s+$/, '').replace(/(<;>|[\w.'₀-₉!?]+|.)$/u, '').replace(/\s+$/, '')
       this.choice = null
-      this.input.value = this.typed = v.replace(/(<;>|[\w.'₀-₉!?]+|.)$/u, '').replace(/\s+$/, v.endsWith(' ') ? ' ' : '')
-      this.render()
+      this.around(rest, !tail ? '' : rest ? tail.replace(/^\s*/, ' ') : tail.replace(/^\s+/, ''))
     }
     // The keys of a phone, under the input: the names of the goal (its variables and hypotheses),
     // true and false (where the goal is about Bool), ←, and ⌫, clear, ⌨ (the keyboard after all).
@@ -5330,6 +5375,9 @@
       this.input = el('textarea'); this.input.rows = 1; this.input.spellcheck = false; this.input.autocapitalize = 'off'; this.input.autocomplete = 'off'; this.input.enterKeyHint = 'go'; this.input.setAttribute('autocorrect', 'off')
       this.input.placeholder = this.gapsOpen ? (this.gapChoices ? tr('what goes into ▢: choose it above') : tr('what goes into ▢, e.g. p')) : this.worldB ? tr('a tactic, e.g. rfl') : tr('a tactic, e.g. rw [Ber_true]')
       this.input.value = this.typed ?? ''
+      // (the caret where it was: the chips put their word there)
+      if (this.caret != null && this.caret < this.input.value.length) { const c = this.caret, i = this.input; i.setSelectionRange(c, c); requestAnimationFrame(() => { if (i === this.input) i.setSelectionRange(c, c) }) } else this.caret = null
+      for (const ev of ['click', 'keyup', 'select', 'input']) this.input.addEventListener(ev, () => { const i = this.input; this.caret = i.selectionStart != null && i.selectionStart < i.value.length ? i.selectionStart : null })
       // (on a phone in one line: without the example)
       if (PHONE()) this.input.placeholder = this.input.placeholder.replace(/, (e\.g\.|z\. ?B\.) .*$/, '')
       // (on a phone: no keyboard, unless asked for with ⌨)
