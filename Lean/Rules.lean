@@ -726,6 +726,30 @@ theorem Ber_stays (p q r : I) (h : (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ 
   rw [Ber_true, Ber_true, Ber_true, Ber_false]
   rw [h, ← mul_add, add_symm_eq_one, mul_one]
 
+/-- Multi-Stage Experiments: a step that is sure, from `true` to `false` and back, is a point mass. -/
+theorem not_dirac (x : Bool) : (bif x then dirac false else dirac true) = dirac (!x) := by
+  cases x <;> rfl
+
+/-- Multi-Stage Experiments: a Markov chain on `Bool`, started with `P`, each step drawn by `K` from
+where the chain is. -/
+noncomputable def chain (P : Measure Bool) (K : Bool → Measure Bool) : ℕ → Measure Bool
+  | 0 => P
+  | n + 1 => do_rand let x ← chain P K n; K x
+
+/-- Multi-Stage Experiments: the chain at the start. -/
+theorem chain_zero (P : Measure Bool) (K : Bool → Measure Bool) : chain P K 0 = P := rfl
+
+/-- Multi-Stage Experiments: the chain one step further. -/
+theorem chain_succ (P : Measure Bool) (K : Bool → Measure Bool) (n : ℕ) :
+    chain P K (n + 1) = (do_rand let x ← chain P K n; K x) := rfl
+
+/-- Multi-Stage Experiments: a distribution that one step keeps is kept for ever. -/
+theorem chain_stays (P : Measure Bool) (K : Bool → Measure Bool) (h : (do_rand let x ← P; K x) = P)
+    (n : ℕ) : chain P K n = P := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [chain_succ, ih, h]
+
 /-- Counting: the majority of three, counted, is the majority with `&&` and `||`. -/
 theorem majority_count (x y z : Bool) :
     decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z) := by

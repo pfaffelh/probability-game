@@ -1816,6 +1816,31 @@
       localStorage.setItem('pg:moved:2026-12-09e', '1')
     }
   } catch {}
+  // (since 2026-12-10: Multi-Stage Experiments after Binomial, with new Lean levels, the user: a sure
+  // step (not_dirac) is 5, the chain that forgets 7, chain_succ 11, chain_stays 12, three tries 13 (a
+  // chain), n tries the boss 14. Old 3, 5 and 10 prove something else now: their proofs go. Numbers from 0)
+  try {
+    if (!localStorage.getItem('pg:moved:2026-12-10a')) {
+      const TO = [0, 1, 2, 3, 5, 7, 8, 9, 6, 12], NEW = new Set([2, 4, 9])
+      const re = /^pg:(\/(?:[^/]+\/)*?)Multi-Stage-Experiments\/:(\d+)((?::.*)?)$/
+      const moved = []
+      for (const k of Object.keys(localStorage)) {
+        const m = re.exec(k)
+        if (!m || TO[+m[2]] === undefined) continue
+        const v = localStorage.getItem(k)
+        localStorage.removeItem(k)
+        if (NEW.has(+m[2]) && m[3].startsWith(':proof')) continue
+        moved.push([`pg:${m[1]}Multi-Stage-Experiments/:${TO[+m[2]]}${m[3]}`, v])
+      }
+      for (const [k, v] of moved) localStorage.setItem(k, v)
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Multi-Stage-Experiments\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (!m || TO[+m[1] - 1] === undefined) continue
+        l.href = l.href.replace(/#level-\d+$/, `#level-${TO[+m[1] - 1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
+      }
+      localStorage.setItem('pg:moved:2026-12-10a', '1')
+    }
+  } catch {}
   const DE = {
     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
@@ -3975,8 +4000,8 @@
     "Ber_apply_true": "theorem Ber_apply_true (p : I) : (Ber p) {true} = ENNReal.ofReal (↑p : ℝ)",
     "Ber_apply_false": "theorem Ber_apply_false (p : I) : (Ber p) {false} = ENNReal.ofReal (↑(σ p) : ℝ)",
     "Ber_true": "theorem Ber_true (p : I) : (Ber p) {true} = (↑p : ℝ≥0∞)",
-    "Ber_false": "theorem Ber_false (p : I) : (Ber p) {false} = (↑(σ p) : ℝ≥0∞)",
     "Ber_def": "theorem Ber_def (p : I) : Ber p = (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false",
+    "Ber_false": "theorem Ber_false (p : I) : (Ber p) {false} = (↑(σ p) : ℝ≥0∞)",
     "map_not_true": "theorem map_not_true (P : Measure Bool) : (P.map not) {true} = P {false}",
     "map_apply": "theorem map_apply {α β : Type} [Fintype α] (f : α → β) (P : Measure α) (b : β) : (P.map f) {b} = ∑ a with f a = b, P {a}",
     "sum_with": "theorem sum_with {α β : Type} [Fintype α] (f : α → β) (b : β) g : ∑ a with f a = b, g a = ∑ a, bif f a == b then g a else 0",
@@ -4019,8 +4044,8 @@
     "map_bind": "theorem map_bind {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (g : α → Measure β) (f : β → γ) : (do_rand let x ← P; g x).map f = do_rand let x ← P; (g x).map f",
     "Ber_unused": "theorem Ber_unused {β : Type} [MeasurableSpace β] (p : I) (Q : Measure β) : (do_rand let __x ← Ber p; Q) = Q",
     "binom_zero": "theorem binom_zero (p : I) : binom p 0 = dirac 0",
-    "binom_succ": "theorem binom_succ (p : I) (n : ℕ) : binom p (n + 1) = do_rand let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)",
     "binom_one": "theorem binom_one (p : I) : binom p 1 = (Ber p).map Bool.toNat",
+    "binom_succ": "theorem binom_succ (p : I) (n : ℕ) : binom p (n + 1) = do_rand let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)",
     "bind_bind": "theorem bind_bind {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (f : α → Measure β) (g : β → Measure γ) : (do_rand let y ←; do_rand let x ← P; f x g y) = do_rand let x ← P; let y ← f x; g y",
     "dirac_bind": "theorem dirac_bind {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] (a : α) (f : α → Measure β) : (do_rand let x ← dirac a; f x) = f a",
     "add_zero": "theorem add_zero {M : Type u_2} [AddZeroClass M] (a : M) : a + 0 = a",
@@ -4042,9 +4067,9 @@
     "Bool.toNat_false": "theorem Bool.toNat_false : false.toNat = 0",
     "add_apply": "theorem add_apply (P Q : Measure α) (s : Set α) : (P + Q) s = P s + Q s",
     "smul_apply": "theorem smul_apply (P : Measure α) (c : ℝ≥0∞) (s : Set α) : (c • P) s = c • P s",
-    "smul_eq_mul": "theorem smul_eq_mul (a b : ℝ≥0∞) : a • b = a * b",
     "map_add": "theorem map_add (P Q : Measure α) (f : α → β) : (P + Q).map f = P.map f + Q.map f",
     "map_smul": "theorem map_smul (c : ℝ≥0∞) (P : Measure α) (f : α → β) : (c • P).map f = c • P.map f",
+    "smul_eq_mul": "theorem smul_eq_mul (a b : ℝ≥0∞) : a • b = a * b",
     "pow_zero": "theorem pow_zero {M : Type u_2} [Monoid M] (a : M) : a ^ 0 = 1",
     "pow_succ": "theorem pow_succ {M : Type u_2} [Monoid M] (a : M) (n : ℕ) : a ^ (n + 1) = a ^ n * a",
     "mul_comm": "theorem mul_comm {G : Type u_1} [CommMagma G] (a b : G) : a * b = b * a",
@@ -4120,6 +4145,11 @@
     "add_tsub_cancel_of_le": "theorem add_tsub_cancel_of_le {α : Type u_1} [AddCommSemigroup α] [PartialOrder α] [ExistsAddOfLE α] [AddLeftMono α] [Sub α] [OrderedSub α] {a b : α} (h : a ≤ b) : a + (b - a) = b",
     "ENNReal.sub_sub_cancel": "theorem ENNReal.sub_sub_cancel {a b : ℝ≥0∞} (h : a ≠ ∞) (h2 : b ≤ a) : a - (a - b) = b",
     "Ber_stays": "theorem Ber_stays (p q r : I) (h : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)) : (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p",
+    "not_dirac": "theorem not_dirac (x : Bool) : (bif x then dirac false else dirac true) = dirac !x",
+    "chain_zero": "theorem chain_zero (P : Measure Bool) (K : Bool → Measure Bool) : chain P K 0 = P",
+    "chain_succ": "theorem chain_succ (P : Measure Bool) (K : Bool → Measure Bool) (n : ℕ) : chain P K (n + 1) = do_rand let x ← chain P K n; K x",
+    "chain_stays": "theorem chain_stays (P : Measure Bool) (K : Bool → Measure Bool) (h : (do_rand let x ← P; K x) = P) (n : ℕ) : chain P K n = P",
+    "majority_count": "theorem majority_count (x y z : Bool) : decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)",
     "frac_zero": "theorem frac_zero (b : ℕ) : frac 0 b = 0",
     "frac_white": "theorem frac_white (w : ℕ) : frac (w + 1) 0 = 1",
     "Nat.add_sub_cancel": "theorem Nat.add_sub_cancel (n m : ℕ) : n + m - m = n",
@@ -4137,7 +4167,6 @@
     "balance_of_real": "theorem balance_of_real (p q r : I) (h : (1 - (↑p : ℝ)) * (↑r : ℝ) = (↑p : ℝ) * (1 - (↑q : ℝ))) : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)",
     "mass_add_mul_real": "theorem mass_add_mul_real (p q r : I) : (↑p : ℝ≥0∞) + (↑q : ℝ≥0∞) * (↑r : ℝ≥0∞) = ENNReal.ofReal ((↑p : ℝ) + (↑q : ℝ) * (↑r : ℝ))",
     "mix_of_real": "theorem mix_of_real (p q r : I) (h : (↑p : ℝ) + (1 - (↑p : ℝ)) * (↑q : ℝ) = (↑r : ℝ)) : (↑p : ℝ≥0∞) + (↑(σ p) : ℝ≥0∞) * (↑q : ℝ≥0∞) = (↑r : ℝ≥0∞)",
-    "majority_count": "theorem majority_count (x y z : Bool) : decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z)",
     "binom_succ_zero": "theorem binom_succ_zero (p : I) (n : ℕ) : (binom p (n + 1) : Set ℕ → ℝ≥0∞) {0} = (↑(σ p) : ℝ≥0∞) * (binom p n) {0}",
     "binom_succ_succ": "theorem binom_succ_succ (p : I) (n k : ℕ) : (binom p (n + 1) : Set ℕ → ℝ≥0∞) {k + 1} = (↑p : ℝ≥0∞) * (binom p n) {k} + (↑(σ p) : ℝ≥0∞) * (binom p n) {k + 1}",
     "binom_all_false": "theorem binom_all_false (p : I) (n : ℕ) : (binom p n) {0} = (↑(σ p) : ℝ≥0∞) ^ n",
@@ -4370,6 +4399,10 @@
     { name: 'add_tsub_cancel_of_le', kind: 'rule', sig: 'add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b', en: 'Taking away and adding back: when a ≤ b, since taking away stops at 0.', de: 'Abziehen und wieder dazu: wenn a ≤ b, weil Abziehen bei 0 aufhört.' },
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
     { name: 'Ber_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (do_rand let x ← Ber p; bif x then Ber q else Ber r) = Ber p', en: 'Proved by you in Multi-Stage Experiments: a trial that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: ein Versuch, der bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
+    { name: 'not_dirac', kind: 'lemma', sig: '(bif x then dirac false else dirac true) = dirac (!x)', en: 'Proved by you in Multi-Stage Experiments: a step that surely flips is a point mass.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Ein Schritt, der sicher umdreht, ist eine Punktmasse.' },
+    { name: 'chain_zero', kind: 'rule', sig: 'chain P K 0 = P', en: 'The definition of a chain: at the start, the start distribution P.', de: 'Die Definition einer Kette: am Start die Startverteilung P.' },
+    { name: 'chain_succ', kind: 'lemma', sig: 'chain P K (n + 1) = do_rand let x ← chain P K n; K x', en: 'Proved by you in Multi-Stage Experiments: the chain one step further.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: die Kette einen Schritt weiter.' },
+    { name: 'chain_stays', kind: 'lemma', sig: '(do_rand let x ← P; K x) = P → chain P K n = P', en: 'Proved by you in Multi-Stage Experiments: what one step keeps, the chain keeps for ever.', de: 'Von dir bewiesen in „Mehrstufige Experimente“: Was ein Schritt hält, hält die Kette für immer.' },
     // (Hypergeometric, back on 2026-12-05)
     { name: 'frac_zero', kind: 'rule', sig: 'frac 0 b = 0', en: 'No white ball: chance 0.', de: 'Keine weiße Kugel: Chance 0.' },
     { name: 'frac_white', kind: 'rule', sig: 'frac (w + 1) 0 = 1', en: 'Only white balls: chance 1.', de: 'Nur weiße Kugeln: Chance 1.' },
@@ -6193,7 +6226,7 @@
   // drawing without putting back is a multi-stage experiment (each draw depends on the ones before). Since
   // 2026-12-07 (later) Binomial comes first, with Sequences in it; the side way in the middle column under
   // [0, 1], the user)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Bernoulli'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Multi-Stage-Experiments', 'Binomial'] }
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Multi-Stage-Experiments': ['Binomial'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Multi-Stage-Experiments'] }
   const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1, 'Hypergeometric': 1, 'Multi-Stage-Experiments': 1 }
   const fetched = new Set()
   function worldMap() {
