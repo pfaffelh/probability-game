@@ -4712,9 +4712,9 @@
     // where an item comes in: world 0 has an inventory of its own (`w0`), the other worlds share one (`at`)
     get worldB() { return this.group === 'bool' }
 
-    // shown once the board is solved
+    // shown once the board is solved, or when the player opens it before (tab ∀ Lean, the user)
     update() {
-      const show = this.level.solved
+      const show = this.level.solved || this.root.classList.contains('pg-view-proof')
       if (show && this.box.hidden) { this.box.hidden = false; this.render() }
       else if (!show) this.box.hidden = true
       // Lean is asked only for the level shown
@@ -5996,7 +5996,8 @@
       : [...(levels[k] instanceof LeanOnly ? autoBoard(k) : []), ...autoProof(k), ...afterTipsNow(k)]).filter(s => s.nodes.length)
     tips.addEventListener('click', () => { const t = sameTips(current); if (t.length) { tipBox(tr('Tips'), t); track('tips', roots[current], { view: view() }) } })
     tabBoard.addEventListener('click', () => setView('board'))
-    tabLean.addEventListener('click', () => { if (levels[current].solved) setView('proof') })
+    // (the Lean proof of a board: open also before the board is solved, as every level is, the user)
+    tabLean.addEventListener('click', () => setView('proof'))
     // Next: from the board to the Lean proof of the same level, from there to the next level
     const toLean = () => { const l = levels[current]; return !!l.proof && view() === 'board' && l.solved }
     const goNext = () => {
@@ -6078,8 +6079,8 @@
       tabLean.textContent = `∀ Lean${l.proof?.proved ? ' ✓' : ''}`
       tabBoard.classList.toggle('pg-tab-on', v === 'board'); tabLean.classList.toggle('pg-tab-on', v === 'proof')
       tabBoard.classList.toggle('pg-tab-done', !!l.solved); tabLean.classList.toggle('pg-tab-done', !!l.proof?.proved)
-      tabLean.disabled = !l.solved
-      tabLean.title = l.solved ? '' : tr('Solve the board first.')
+      tabLean.disabled = false
+      tabLean.title = ''
       const last = current === levels.length - 1, lean2 = toLean()
       next.disabled = last && !nextWorld && !lean2
       // (Next names where it goes: to the proof of the board just solved, else on; and it is green only
