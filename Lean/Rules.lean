@@ -879,28 +879,28 @@ attribute [push_cast] mass_mul mass_zero mass_one symm_twice mass_pow
 
 /-! Hypergeometric, drawn ball by ball (back on 2026-12-05; after Binomial since 2026-12-10). -/
 
-/-- The chance to draw a white ball from an urn with `w` white and `b` black balls (`0` for an empty urn). -/
-noncomputable def frac (w b : ℕ) : I :=
-  ⟨(w : ℝ) / (w + b), div_nonneg (Nat.cast_nonneg _) (by positivity),
-    div_le_one_of_le₀ (by linarith [(Nat.cast_nonneg b : (0:ℝ) ≤ b)]) (by positivity)⟩
+/-- The chance to draw a `true` ball from an urn with `t` `true` and `f` `false` balls (`0` for an empty urn). -/
+noncomputable def frac (t f : ℕ) : I :=
+  ⟨(t : ℝ) / (t + f), div_nonneg (Nat.cast_nonneg _) (by positivity),
+    div_le_one_of_le₀ (by linarith [(Nat.cast_nonneg f : (0:ℝ) ≤ f)]) (by positivity)⟩
 
-/-- The hypergeometric distribution, drawn ball by ball: the number of white balls in `n` draws
-without replacement from an urn with `w` white and `b` black balls. -/
+/-- The hypergeometric distribution, drawn ball by ball: the number of `true` balls in `n` draws
+without replacement from an urn with `t` `true` and `f` `false` balls. -/
 noncomputable def hyper : ℕ → ℕ → ℕ → Measure ℕ
   | _, _, 0 => dirac 0
-  | w, b, n + 1 => do_rand let X ← Ber (frac w b); bif X then (do_rand let Y ← hyper (w - 1) b n; dirac (1 + Y)) else hyper w (b - 1) n
+  | t, f, n + 1 => do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y)) else hyper t (f - 1) n
 
-theorem hyper_zero (w b : ℕ) : hyper w b 0 = dirac 0 := rfl
+theorem hyper_zero (t f : ℕ) : hyper t f 0 = dirac 0 := rfl
 
-theorem hyper_succ (w b n : ℕ) : hyper w b (n + 1) =
-    (do_rand let X ← Ber (frac w b); bif X then (do_rand let Y ← hyper (w - 1) b n; dirac (1 + Y)) else hyper w (b - 1) n) := rfl
+theorem hyper_succ (t f n : ℕ) : hyper t f (n + 1) =
+    (do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y)) else hyper t (f - 1) n) := rfl
 
-theorem frac_zero (b : ℕ) : frac 0 b = 0 := by
+theorem frac_zero (f : ℕ) : frac 0 f = 0 := by
   apply Subtype.ext; simp [frac]
 
-theorem frac_white (w : ℕ) : frac (w + 1) 0 = 1 := by
+theorem frac_true (t : ℕ) : frac (t + 1) 0 = 1 := by
   apply Subtype.ext
-  show ((↑(w + 1) : ℝ) / (↑(w + 1) + ↑(0 : ℕ))) = 1
+  show ((↑(t + 1) : ℝ) / (↑(t + 1) + ↑(0 : ℕ))) = 1
   rw [Nat.cast_zero, add_zero]
   exact div_self (by positivity)
 
@@ -908,33 +908,33 @@ theorem frac_white (w : ℕ) : frac (w + 1) 0 = 1 := by
 theorem dirac_one_zero : (dirac 1 : Measure ℕ) {0} = 0 := by
   rw [dirac_apply]; rfl
 
-theorem hyper_one_one (w b : ℕ) : hyper w b 1 {1} = ↑(frac w b) := by
+theorem hyper_one_one (t f : ℕ) : hyper t f 1 {1} = ↑(frac t f) := by
   rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, hyper_zero, hyper_zero,
     dirac_self, dirac_zero_succ, mul_one, mul_zero, add_zero]
 
-theorem hyper_one_zero (w b : ℕ) : hyper w b 1 {0} = ↑(σ (frac w b)) := by
+theorem hyper_one_zero (t f : ℕ) : hyper t f 1 {0} = ↑(σ (frac t f)) := by
   rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_zero, hyper_zero, dirac_self,
     mul_zero, zero_add, mul_one]
 
-theorem hyper_black (b n : ℕ) : hyper 0 b n = dirac 0 := by
-  induction' n with n ih generalizing b
+theorem hyper_false (f n : ℕ) : hyper 0 f n = dirac 0 := by
+  induction' n with n ih generalizing f
   rw [hyper_zero]
   rw [hyper_succ, frac_zero, Ber_zero, dirac_bind, Bool.cond_false, ih]
 
-theorem hyper_white (w : ℕ) : hyper w 0 w = dirac w := by
-  induction' w with w ih
+theorem hyper_true (t : ℕ) : hyper t 0 t = dirac t := by
+  induction' t with t ih
   rw [hyper_zero]
-  rw [hyper_succ, frac_white, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, ih, dirac_bind,
+  rw [hyper_succ, frac_true, Ber_one, dirac_bind, Bool.cond_true, Nat.add_sub_cancel, ih, dirac_bind,
     add_comm]
 
-/-- Hypergeometric: drawing all the balls, one has all the white ones. -/
-theorem hyper_all (w b : ℕ) : hyper w b (w + b) = dirac w := by
-  induction' w with w ih generalizing b
-  rw [zero_add, hyper_black]
-  induction' b with b ih2
-  rw [add_zero, hyper_white]
+/-- Hypergeometric: drawing all the balls, one has all the `true` ones. -/
+theorem hyper_all (t f : ℕ) : hyper t f (t + f) = dirac t := by
+  induction' t with t ih generalizing f
+  rw [zero_add, hyper_false]
+  induction' f with f ih2
+  rw [add_zero, hyper_true]
   rw [← add_assoc, hyper_succ, Nat.add_sub_cancel, Nat.add_sub_cancel, ih2, add_right_comm, add_assoc,
-    ih, dirac_bind, add_comm 1 w]
+    ih, dirac_bind, add_comm 1 t]
   simp_rw [Bool.cond_self]
   rw [Ber_unused]
 
@@ -943,17 +943,17 @@ theorem mass_mul_real (p q : I) : (↑p : ENNReal) * ↑q = ENNReal.ofReal ((p :
 
 theorem symm_real (p : I) : ((σ p : I) : ℝ) = 1 - p := unitInterval.coe_symm_eq p
 
-theorem frac_real (w b : ℕ) : ((frac w b : I) : ℝ) = (w : ℝ) / ((w : ℝ) + b) := rfl
+theorem frac_real (t f : ℕ) : ((frac t f : I) : ℝ) = (t : ℝ) / ((t : ℝ) + f) := rfl
 
 /-- Hypergeometric: a balance in `ℝ` is a balance of the masses. -/
 theorem balance_of_real (p q r : I) (h : (1 - (p : ℝ)) * r = p * (1 - q)) :
     (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q) := by
   rw [mass_mul_real, mass_mul_real, symm_real, symm_real, h]
 
-/-- Hypergeometric, the boss: the second ball is white as often as the first. -/
-theorem second_ball (w b : ℕ) :
-    (do_rand let X ← Ber (frac (w + 1) (b + 1)); bif X then Ber (frac w (b + 1)) else Ber (frac (w + 1) b)) =
-      Ber (frac (w + 1) (b + 1)) := by
+/-- Hypergeometric, the boss: the second ball is `true` as often as the first. -/
+theorem second_ball (t f : ℕ) :
+    (do_rand let X ← Ber (frac (t + 1) (f + 1)); bif X then Ber (frac t (f + 1)) else Ber (frac (t + 1) f)) =
+      Ber (frac (t + 1) (f + 1)) := by
   apply Ber_stays
   apply balance_of_real
   rw [frac_real, frac_real, frac_real]
@@ -972,13 +972,13 @@ theorem mix_of_real (p q r : I) (h : (p : ℝ) + (1 - p) * q = r) :
   rw [mass_add_mul_real, symm_real, h]
   rfl
 
-/-- Hypergeometric, the boss: one white ball among `m + n + 1`; it is among the first `n + 1` draws
+/-- Hypergeometric, the boss: one `true` ball among `m + n + 1`; it is among the first `n + 1` draws
 with chance `(n + 1) / (m + n + 1)`, so its place is uniform. -/
-theorem white_ball_place (m n : ℕ) : hyper 1 (m + n) (n + 1) {1} = ↑(frac (n + 1) m) := by
+theorem true_ball_place (m n : ℕ) : hyper 1 (m + n) (n + 1) {1} = ↑(frac (n + 1) m) := by
   induction' n with n ih
   · rw [add_zero, zero_add, hyper_one_one]
   · rw [← add_assoc, hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ, tsub_self,
-      hyper_black, dirac_self, Nat.add_sub_cancel, ih, mul_one]
+      hyper_false, dirac_self, Nat.add_sub_cancel, ih, mul_one]
     apply mix_of_real
     rw [frac_real, frac_real, frac_real]
     push_cast
@@ -987,9 +987,9 @@ theorem white_ball_place (m n : ℕ) : hyper 1 (m + n) (n + 1) {1} = ↑(frac (n
 
 /-! The hypergeometric probabilities: what `hyper`, drawn ball by ball, gives (not a level yet). -/
 
-/-- Hypergeometric: never more white balls than draws. -/
-theorem hyper_above (w b n k : ℕ) (h : n < k) : hyper w b n {k} = 0 := by
-  induction n generalizing w b k with
+/-- Hypergeometric: never more `true` balls than draws. -/
+theorem hyper_above (t f n k : ℕ) (h : n < k) : hyper t f n {k} = 0 := by
+  induction n generalizing t f k with
   | zero =>
     obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
     rw [hyper_zero, dirac_zero_succ]
@@ -1002,113 +1002,113 @@ theorem hyper_above (w b n k : ℕ) (h : n < k) : hyper w b n {k} = 0 := by
 theorem mass_mul_ofReal (p : I) (x : ℝ) : (↑p : ENNReal) * ENNReal.ofReal x = ENNReal.ofReal (p * x) := by
   rw [mass_eq_ofReal, ← ENNReal.ofReal_mul p.2.1]
 
-/-- The first ball white: its part of the mass at `k`. -/
-theorem hyper_part_white (w b k m n : ℕ) (hkm : k + m = n + 1) (hn : n + 1 ≤ w + b) :
-    (w : ℝ) / (w + b) * (if k = 0 then 0 else ((w - 1).choose (k - 1) * b.choose m : ℝ) / (w - 1 + b).choose n) =
-      k / (n + 1) * ((w.choose k * b.choose m : ℝ) / (w + b).choose (n + 1)) := by
+/-- The first ball `true`: its part of the mass at `k`. -/
+theorem hyper_part_true (t f k m n : ℕ) (hkm : k + m = n + 1) (hn : n + 1 ≤ t + f) :
+    (t : ℝ) / (t + f) * (if k = 0 then 0 else ((t - 1).choose (k - 1) * f.choose m : ℝ) / (t - 1 + f).choose n) =
+      k / (n + 1) * ((t.choose k * f.choose m : ℝ) / (t + f).choose (n + 1)) := by
   rcases k with _ | k
   · simp
-  rcases w with _ | w
+  rcases t with _ | t
   · simp
   simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
-  have h1 := Nat.add_one_mul_choose_eq w k
-  have h2 := Nat.add_one_mul_choose_eq (w + b) n
-  have c1 : ((w + b).choose n : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
-  have c2 : ((w + b + 1).choose (n + 1) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
-  have h1' : ((w : ℝ) + 1) * w.choose k = (w + 1).choose (k + 1) * (k + 1) := by exact_mod_cast h1
-  have h2' : ((w : ℝ) + b + 1) * (w + b).choose n = (w + b + 1).choose (n + 1) * (n + 1) := by exact_mod_cast h2
-  rw [show w + 1 + b = w + b + 1 by omega]
+  have h1 := Nat.add_one_mul_choose_eq t k
+  have h2 := Nat.add_one_mul_choose_eq (t + f) n
+  have c1 : ((t + f).choose n : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
+  have c2 : ((t + f + 1).choose (n + 1) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
+  have h1' : ((t : ℝ) + 1) * t.choose k = (t + 1).choose (k + 1) * (k + 1) := by exact_mod_cast h1
+  have h2' : ((t : ℝ) + f + 1) * (t + f).choose n = (t + f + 1).choose (n + 1) * (n + 1) := by exact_mod_cast h2
+  rw [show t + 1 + f = t + f + 1 by omega]
   push_cast
   field_simp
-  linear_combination (b.choose m * (n + 1) * (w + b + 1).choose (n + 1) : ℝ) * h1' -
-    ((k + 1) * (w + 1).choose (k + 1) * b.choose m : ℝ) * h2'
+  linear_combination (f.choose m * (n + 1) * (t + f + 1).choose (n + 1) : ℝ) * h1' -
+    ((k + 1) * (t + 1).choose (k + 1) * f.choose m : ℝ) * h2'
 
-/-- The first ball black: its part of the mass at `k`. -/
-theorem hyper_part_black (w b k m n : ℕ) (hkm : k + m = n + 1) (hn : n + 1 ≤ w + b) :
-    (b : ℝ) / (w + b) * (if m = 0 then 0 else (w.choose k * (b - 1).choose (m - 1) : ℝ) / (w + (b - 1)).choose n) =
-      m / (n + 1) * ((w.choose k * b.choose m : ℝ) / (w + b).choose (n + 1)) := by
+/-- The first ball `false`: its part of the mass at `k`. -/
+theorem hyper_part_false (t f k m n : ℕ) (hkm : k + m = n + 1) (hn : n + 1 ≤ t + f) :
+    (f : ℝ) / (t + f) * (if m = 0 then 0 else (t.choose k * (f - 1).choose (m - 1) : ℝ) / (t + (f - 1)).choose n) =
+      m / (n + 1) * ((t.choose k * f.choose m : ℝ) / (t + f).choose (n + 1)) := by
   rcases m with _ | m
   · simp
-  rcases b with _ | b
+  rcases f with _ | f
   · simp
   simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
-  have h1 := Nat.add_one_mul_choose_eq b m
-  have h2 := Nat.add_one_mul_choose_eq (w + b) n
-  have c1 : ((w + b).choose n : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
-  have c2 : ((w + b + 1).choose (n + 1) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
-  have h1' : ((b : ℝ) + 1) * b.choose m = (b + 1).choose (m + 1) * (m + 1) := by exact_mod_cast h1
-  have h2' : ((w : ℝ) + b + 1) * (w + b).choose n = (w + b + 1).choose (n + 1) * (n + 1) := by exact_mod_cast h2
-  rw [show w + (b + 1) = w + b + 1 by omega]
+  have h1 := Nat.add_one_mul_choose_eq f m
+  have h2 := Nat.add_one_mul_choose_eq (t + f) n
+  have c1 : ((t + f).choose n : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
+  have c2 : ((t + f + 1).choose (n + 1) : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos (by omega)).ne'
+  have h1' : ((f : ℝ) + 1) * f.choose m = (f + 1).choose (m + 1) * (m + 1) := by exact_mod_cast h1
+  have h2' : ((t : ℝ) + f + 1) * (t + f).choose n = (t + f + 1).choose (n + 1) * (n + 1) := by exact_mod_cast h2
+  rw [show t + (f + 1) = t + f + 1 by omega]
   push_cast
   field_simp
-  linear_combination (w.choose k * (n + 1) * (w + b + 1).choose (n + 1) : ℝ) * h1' -
-    ((m + 1) * (b + 1).choose (m + 1) * w.choose k : ℝ) * h2'
+  linear_combination (t.choose k * (n + 1) * (t + f + 1).choose (n + 1) : ℝ) * h1' -
+    ((m + 1) * (f + 1).choose (m + 1) * t.choose k : ℝ) * h2'
 
 /-- `hyper_apply`, by induction on the number of draws. -/
-theorem hyper_apply_aux (n : ℕ) : ∀ w b k m, k + m = n → n ≤ w + b →
-    hyper w b n {k} = ENNReal.ofReal ((w.choose k * b.choose m : ℝ) / (w + b).choose n) := by
+theorem hyper_apply_aux (n : ℕ) : ∀ t f k m, k + m = n → n ≤ t + f →
+    hyper t f n {k} = ENNReal.ofReal ((t.choose k * f.choose m : ℝ) / (t + f).choose n) := by
   induction n with
   | zero =>
-    intro w b k m hkm _
+    intro t f k m hkm _
     obtain ⟨rfl, rfl⟩ : k = 0 ∧ m = 0 := by omega
     simp [hyper_zero]
   | succ n ih =>
-    intro w b k m hkm hn
+    intro t f k m hkm hn
     rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false]
-    -- the first ball: white with `frac w b`, then `k - 1` white among `n`; black, then `k` white
-    have T1 : (↑(frac w b) : ENNReal) * (do_rand let Y ← hyper (w - 1) b n; dirac (1 + Y)) {k} =
-        ENNReal.ofReal (frac w b * (if k = 0 then 0 else
-          ((w - 1).choose (k - 1) * b.choose m : ℝ) / (w - 1 + b).choose n)) := by
+    -- the first ball: `true` with `frac t f`, then `k - 1` `true` among `n`; `false`, then `k` `true`
+    have T1 : (↑(frac t f) : ENNReal) * (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y)) {k} =
+        ENNReal.ofReal (frac t f * (if k = 0 then 0 else
+          ((t - 1).choose (k - 1) * f.choose m : ℝ) / (t - 1 + f).choose n)) := by
       rcases k with _ | k
       · simp only [shift_zero, mul_zero, ↓reduceIte, ENNReal.ofReal_zero]
-      rcases w with _ | w
+      rcases t with _ | t
       · rw [frac_zero, mass_zero, zero_mul]; simp
       simp only [shift_succ, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
-      rw [ih w b k m (by omega) (by omega), mass_mul_ofReal]
-    have T2 : (↑(σ (frac w b)) : ENNReal) * hyper w (b - 1) n {k} =
-        ENNReal.ofReal (σ (frac w b) * (if m = 0 then 0 else
-          (w.choose k * (b - 1).choose (m - 1) : ℝ) / (w + (b - 1)).choose n)) := by
+      rw [ih t f k m (by omega) (by omega), mass_mul_ofReal]
+    have T2 : (↑(σ (frac t f)) : ENNReal) * hyper t (f - 1) n {k} =
+        ENNReal.ofReal (σ (frac t f) * (if m = 0 then 0 else
+          (t.choose k * (f - 1).choose (m - 1) : ℝ) / (t + (f - 1)).choose n)) := by
       rcases m with _ | m
       · rw [hyper_above _ _ _ _ (by omega)]; simp only [mul_zero, ↓reduceIte, ENNReal.ofReal_zero]
-      rcases b with _ | b
-      · obtain ⟨w, rfl⟩ : ∃ v, w = v + 1 := ⟨w - 1, by omega⟩
-        rw [frac_white, symm_one, mass_zero, zero_mul]; simp
+      rcases f with _ | f
+      · obtain ⟨t, rfl⟩ : ∃ v, t = v + 1 := ⟨t - 1, by omega⟩
+        rw [frac_true, symm_one, mass_zero, zero_mul]; simp
       simp only [Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
-      rw [ih w b k m (by omega) (by omega), mass_mul_ofReal]
-    rw [T1, T2, ← ENNReal.ofReal_add (mul_nonneg (frac w b).2.1 (by split_ifs <;> positivity))
-      (mul_nonneg (σ (frac w b)).2.1 (by split_ifs <;> positivity))]
+      rw [ih t f k m (by omega) (by omega), mass_mul_ofReal]
+    rw [T1, T2, ← ENNReal.ofReal_add (mul_nonneg (frac t f).2.1 (by split_ifs <;> positivity))
+      (mul_nonneg (σ (frac t f)).2.1 (by split_ifs <;> positivity))]
     congr 1
-    have hN : (w : ℝ) + b ≠ 0 := by exact_mod_cast (show w + b ≠ 0 by omega)
-    rw [symm_real, frac_real, show (1 : ℝ) - w / (w + b) = b / (w + b) by field_simp; ring,
-      hyper_part_white w b k m n hkm hn, hyper_part_black w b k m n hkm hn, ← add_mul, ← add_div]
+    have hN : (t : ℝ) + f ≠ 0 := by exact_mod_cast (show t + f ≠ 0 by omega)
+    rw [symm_real, frac_real, show (1 : ℝ) - t / (t + f) = f / (t + f) by field_simp; ring,
+      hyper_part_true t f k m n hkm hn, hyper_part_false t f k m n hkm hn, ← add_mul, ← add_div]
     rw [show (k : ℝ) + m = n + 1 by exact_mod_cast hkm, div_self (by positivity), one_mul]
 
 /-- The hypergeometric distribution: drawing `k + m` balls one by one without putting them back,
-from `w` white and `b` black, gives `k` white (and `m` black) with the probability
-`(w choose k) (b choose m) / ((w + b) choose (k + m))`, as for `k + m` balls taken at once. -/
-theorem hyper_apply (w b k m : ℕ) (h : k + m ≤ w + b) :
-    hyper w b (k + m) {k} = ENNReal.ofReal ((w.choose k * b.choose m : ℝ) / (w + b).choose (k + m)) :=
-  hyper_apply_aux _ w b k m rfl h
+from `t` `true` and `f` `false`, gives `k` `true` (and `m` `false`) with the probability
+`(t choose k) (f choose m) / ((t + f) choose (k + m))`, as for `k + m` balls taken at once. -/
+theorem hyper_apply (t f k m : ℕ) (h : k + m ≤ t + f) :
+    hyper t f (k + m) {k} = ENNReal.ofReal ((t.choose k * f.choose m : ℝ) / (t + f).choose (k + m)) :=
+  hyper_apply_aux _ t f k m rfl h
 
 
 /-! Drawing as a list (since 2026-12-10, the user): the hypergeometric formula by counting. -/
 
-/-- The draws without replacement from `w` white and `b` black balls, as a list (`true` is white):
-after a white ball the urn has one white ball less, after a black one one black ball less. -/
+/-- The draws without replacement from `t` `true` and `f` `false` balls, as a list (`true` is `true`):
+after a `true` ball the urn has one `true` ball less, after a `false` one one `false` ball less. -/
 noncomputable def urnSeq : ℕ → ℕ → ℕ → Measure (List Bool)
   | _, _, 0 => dirac []
-  | w, b, n + 1 => do_rand let X ← Ber (frac w b); let l ← (bif X then urnSeq (w - 1) b n else urnSeq w (b - 1) n); dirac (X :: l)
+  | t, f, n + 1 => do_rand let X ← Ber (frac t f); let l ← (bif X then urnSeq (t - 1) f n else urnSeq t (f - 1) n); dirac (X :: l)
 
-theorem urn_zero (w b : ℕ) : urnSeq w b 0 = dirac [] := rfl
+theorem urn_zero (t f : ℕ) : urnSeq t f 0 = dirac [] := rfl
 
-theorem urn_succ (w b n : ℕ) : urnSeq w b (n + 1) =
-    (do_rand let X ← Ber (frac w b); let l ← (bif X then urnSeq (w - 1) b n else urnSeq w (b - 1) n); dirac (X :: l)) := rfl
+theorem urn_succ (t f n : ℕ) : urnSeq t f (n + 1) =
+    (do_rand let X ← Ber (frac t f); let l ← (bif X then urnSeq (t - 1) f n else urnSeq t (f - 1) n); dirac (X :: l)) := rfl
 
-theorem urn_zero_nil (w b : ℕ) : urnSeq w b 0 {[]} = 1 := by
+theorem urn_zero_nil (t f : ℕ) : urnSeq t f 0 {[]} = 1 := by
   rw [urn_zero]; exact dirac_self _
 
-theorem urn_succ_apply (w b n : ℕ) (y : Bool) (l : List Bool) :
-    urnSeq w b (n + 1) {y :: l} = Ber (frac w b) {y} * (bif y then urnSeq (w - 1) b n else urnSeq w (b - 1) n) {l} := by
+theorem urn_succ_apply (t f n : ℕ) (y : Bool) (l : List Bool) :
+    urnSeq t f (n + 1) {y :: l} = Ber (frac t f) {y} * (bif y then urnSeq (t - 1) f n else urnSeq t (f - 1) n) {l} := by
   rw [urn_succ, Measure.bind_apply_singleton, tsum_eq_single y]
   · rw [Measure.bind_apply_singleton, tsum_eq_single l]
     · simp
@@ -1123,16 +1123,16 @@ theorem bind_bool_congr {β : Type} [MeasurableSpace β] (P : Measure Bool) {f g
   · exact hf
   · exact ht
 
-theorem hyper_succ_succ (w b n k : ℕ) :
-    hyper w b (n + 1) {k + 1} = ↑(frac w b) * hyper (w - 1) b n {k} + ↑(σ (frac w b)) * hyper w (b - 1) n {k + 1} := by
+theorem hyper_succ_succ (t f n k : ℕ) :
+    hyper t f (n + 1) {k + 1} = ↑(frac t f) * hyper (t - 1) f n {k} + ↑(σ (frac t f)) * hyper t (f - 1) n {k + 1} := by
   rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ]
 
-theorem hyper_succ_zero (w b n : ℕ) : hyper w b (n + 1) {0} = ↑(σ (frac w b)) * hyper w (b - 1) n {0} := by
+theorem hyper_succ_zero (t f n : ℕ) : hyper t f (n + 1) {0} = ↑(σ (frac t f)) * hyper t (f - 1) n {0} := by
   rw [hyper_succ, Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_zero, mul_zero, zero_add]
 
-/-- `hyper` counts the white balls in the draws (proved by the player in *Hypergeometric*). -/
-theorem hyper_eq_count (w b n : ℕ) : hyper w b n = (urnSeq w b n).map (fun l => l.count true) := by
-  induction n generalizing w b with
+/-- `hyper` counts the `true` balls in the draws (proved by the player in *Hypergeometric*). -/
+theorem hyper_eq_count (t f n : ℕ) : hyper t f n = (urnSeq t f n).map (fun l => l.count true) := by
+  induction n generalizing t f with
   | zero => rw [urn_zero, map_dirac, hyper_zero]; rfl
   | succ n ih =>
     rw [hyper_succ, urn_succ, map_bind]
@@ -1141,81 +1141,81 @@ theorem hyper_eq_count (w b n : ℕ) : hyper w b n = (urnSeq w b n).map (fun l =
     · simp only [Bool.cond_false, ih, map_bind, map_dirac, count_true_cons, Bool.toNat_false, zero_add]
       rw [bind_dirac_eq_map]
 
-theorem frac_mul (w b : ℕ) : (↑(frac (w + 1) b) : ℝ≥0∞) * ((w + 1 + b : ℕ) : ℝ≥0∞) = ((w + 1 : ℕ) : ℝ≥0∞) := by
-  show ENNReal.ofReal ((↑(w + 1) : ℝ) / (↑(w + 1) + ↑b)) * _ = _
-  rw [← ENNReal.ofReal_natCast (w + 1 + b), ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_natCast (w + 1)]
+theorem frac_mul (t f : ℕ) : (↑(frac (t + 1) f) : ℝ≥0∞) * ((t + 1 + f : ℕ) : ℝ≥0∞) = ((t + 1 : ℕ) : ℝ≥0∞) := by
+  show ENNReal.ofReal ((↑(t + 1) : ℝ) / (↑(t + 1) + ↑f)) * _ = _
+  rw [← ENNReal.ofReal_natCast (t + 1 + f), ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_natCast (t + 1)]
   congr 1
   push_cast
   field_simp
 
-theorem symm_frac_mul (w b : ℕ) : (↑(σ (frac w (b + 1))) : ℝ≥0∞) * ((w + (b + 1) : ℕ) : ℝ≥0∞) = ((b + 1 : ℕ) : ℝ≥0∞) := by
-  show ENNReal.ofReal (1 - (↑w : ℝ) / (↑w + ↑(b + 1))) * _ = _
-  rw [← ENNReal.ofReal_natCast (w + (b + 1)), ← ENNReal.ofReal_mul (by
-      rw [sub_nonneg]; exact div_le_one_of_le₀ (by push_cast; linarith [(Nat.cast_nonneg b : (0:ℝ) ≤ b)]) (by positivity)),
-    ← ENNReal.ofReal_natCast (b + 1)]
+theorem symm_frac_mul (t f : ℕ) : (↑(σ (frac t (f + 1))) : ℝ≥0∞) * ((t + (f + 1) : ℕ) : ℝ≥0∞) = ((f + 1 : ℕ) : ℝ≥0∞) := by
+  show ENNReal.ofReal (1 - (↑t : ℝ) / (↑t + ↑(f + 1))) * _ = _
+  rw [← ENNReal.ofReal_natCast (t + (f + 1)), ← ENNReal.ofReal_mul (by
+      rw [sub_nonneg]; exact div_le_one_of_le₀ (by push_cast; linarith [(Nat.cast_nonneg f : (0:ℝ) ≤ f)]) (by positivity)),
+    ← ENNReal.ofReal_natCast (f + 1)]
   congr 1
   push_cast
   field_simp
   ring
 
-/-- A white ball first, out of `w + 1` white and `b` black: one factor `w + 1` more. -/
-theorem urn_white (w b : ℕ) (l : List Bool) :
-    urnSeq (w + 1) b (l.length + 1) {true :: l} * ((w + 1 + b).descFactorial (l.length + 1) : ℝ≥0∞) =
-      (w + 1 : ℝ≥0∞) * (urnSeq w b l.length {l} * ((w + b).descFactorial l.length : ℝ≥0∞)) := by
-  rw [urn_succ_apply, Ber_true, Bool.cond_true, Nat.add_sub_cancel, show w + 1 + b = (w + b) + 1 by ring,
+/-- A `true` ball first, out of `t + 1` `true` and `f` `false`: one factor `t + 1` more. -/
+theorem urn_true (t f : ℕ) (l : List Bool) :
+    urnSeq (t + 1) f (l.length + 1) {true :: l} * ((t + 1 + f).descFactorial (l.length + 1) : ℝ≥0∞) =
+      (t + 1 : ℝ≥0∞) * (urnSeq t f l.length {l} * ((t + f).descFactorial l.length : ℝ≥0∞)) := by
+  rw [urn_succ_apply, Ber_true, Bool.cond_true, Nat.add_sub_cancel, show t + 1 + f = (t + f) + 1 by ring,
     Nat.succ_descFactorial_succ]
-  have h := frac_mul w b
+  have h := frac_mul t f
   push_cast at h ⊢
-  calc (↑(frac (w + 1) b) : ℝ≥0∞) * urnSeq w b l.length {l} * ((↑w + ↑b + 1) * ↑((w + b).descFactorial l.length))
-      = ((↑(frac (w + 1) b) : ℝ≥0∞) * (↑w + 1 + ↑b)) * (urnSeq w b l.length {l} * ↑((w + b).descFactorial l.length)) := by ring
+  calc (↑(frac (t + 1) f) : ℝ≥0∞) * urnSeq t f l.length {l} * ((↑t + ↑f + 1) * ↑((t + f).descFactorial l.length))
+      = ((↑(frac (t + 1) f) : ℝ≥0∞) * (↑t + 1 + ↑f)) * (urnSeq t f l.length {l} * ↑((t + f).descFactorial l.length)) := by ring
     _ = _ := by rw [h]
 
-/-- A black ball first, out of `w` white and `b + 1` black: one factor `b + 1` more. -/
-theorem urn_black (w b : ℕ) (l : List Bool) :
-    urnSeq w (b + 1) (l.length + 1) {false :: l} * ((w + (b + 1)).descFactorial (l.length + 1) : ℝ≥0∞) =
-      (b + 1 : ℝ≥0∞) * (urnSeq w b l.length {l} * ((w + b).descFactorial l.length : ℝ≥0∞)) := by
-  rw [urn_succ_apply, Ber_false, Bool.cond_false, Nat.add_sub_cancel, show w + (b + 1) = (w + b) + 1 by ring,
+/-- A `false` ball first, out of `t` `true` and `f + 1` `false`: one factor `f + 1` more. -/
+theorem urn_false (t f : ℕ) (l : List Bool) :
+    urnSeq t (f + 1) (l.length + 1) {false :: l} * ((t + (f + 1)).descFactorial (l.length + 1) : ℝ≥0∞) =
+      (f + 1 : ℝ≥0∞) * (urnSeq t f l.length {l} * ((t + f).descFactorial l.length : ℝ≥0∞)) := by
+  rw [urn_succ_apply, Ber_false, Bool.cond_false, Nat.add_sub_cancel, show t + (f + 1) = (t + f) + 1 by ring,
     Nat.succ_descFactorial_succ]
-  have h := symm_frac_mul w b
+  have h := symm_frac_mul t f
   push_cast at h ⊢
-  calc (↑(σ (frac w (b + 1))) : ℝ≥0∞) * urnSeq w b l.length {l} * ((↑w + ↑b + 1) * ↑((w + b).descFactorial l.length))
-      = ((↑(σ (frac w (b + 1))) : ℝ≥0∞) * (↑w + (↑b + 1))) * (urnSeq w b l.length {l} * ↑((w + b).descFactorial l.length)) := by ring
+  calc (↑(σ (frac t (f + 1))) : ℝ≥0∞) * urnSeq t f l.length {l} * ((↑t + ↑f + 1) * ↑((t + f).descFactorial l.length))
+      = ((↑(σ (frac t (f + 1))) : ℝ≥0∞) * (↑t + (↑f + 1))) * (urnSeq t f l.length {l} * ↑((t + f).descFactorial l.length)) := by ring
     _ = _ := by rw [h]
 
-/-- No white ball in the urn: none is drawn. -/
-theorem urn_white_none (b : ℕ) (l : List Bool) : urnSeq 0 b (l.length + 1) {true :: l} = 0 := by
+/-- No `true` ball in the urn: none is drawn. -/
+theorem urn_true_none (f : ℕ) (l : List Bool) : urnSeq 0 f (l.length + 1) {true :: l} = 0 := by
   rw [urn_succ_apply, frac_zero, Ber_zero, dirac_true, Bool.cond_false, zero_mul]
 
-/-- No black ball in the urn: none is drawn (or the urn is empty). -/
-theorem urn_black_none (w : ℕ) (l : List Bool) :
-    urnSeq w 0 (l.length + 1) {false :: l} * (w.descFactorial (l.length + 1) : ℝ≥0∞) = 0 := by
-  cases w with
+/-- No `false` ball in the urn: none is drawn (or the urn is empty). -/
+theorem urn_false_none (t : ℕ) (l : List Bool) :
+    urnSeq t 0 (l.length + 1) {false :: l} * (t.descFactorial (l.length + 1) : ℝ≥0∞) = 0 := by
+  cases t with
   | zero => rw [Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero]
-  | succ w => rw [urn_succ_apply, frac_white, Ber_one, dirac_false, Bool.cond_true, zero_mul, zero_mul]
+  | succ t => rw [urn_succ_apply, frac_true, Ber_one, dirac_false, Bool.cond_true, zero_mul, zero_mul]
 
 /-- The mass of a list of draws, times the ways to draw so many balls in order (proved by the player). -/
-theorem urn_mass (l : List Bool) (w b : ℕ) :
-    urnSeq w b l.length {l} * ((w + b).descFactorial l.length : ℝ≥0∞) =
-      (w.descFactorial (l.count true) : ℝ≥0∞) * (b.descFactorial (l.count false) : ℝ≥0∞) := by
-  induction l generalizing w b with
+theorem urn_mass (l : List Bool) (t f : ℕ) :
+    urnSeq t f l.length {l} * ((t + f).descFactorial l.length : ℝ≥0∞) =
+      (t.descFactorial (l.count true) : ℝ≥0∞) * (f.descFactorial (l.count false) : ℝ≥0∞) := by
+  induction l generalizing t f with
   | nil => simp [urn_zero_nil]
   | cons y l ih =>
     rw [List.length_cons, count_true_cons, count_false_cons]
     cases y
     · rw [Bool.toNat_false, Bool.not_false, Bool.toNat_true, zero_add, add_comm 1]
-      cases b with
-      | zero => rw [add_zero, urn_black_none, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero]
-      | succ b => rw [urn_black, ih, Nat.succ_descFactorial_succ]; push_cast; ring
+      cases f with
+      | zero => rw [add_zero, urn_false_none, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero]
+      | succ f => rw [urn_false, ih, Nat.succ_descFactorial_succ]; push_cast; ring
     · rw [Bool.toNat_true, Bool.not_true, Bool.toNat_false, zero_add, add_comm 1]
-      cases w with
-      | zero => rw [urn_white_none, zero_mul, Nat.zero_descFactorial_succ, Nat.cast_zero, zero_mul]
-      | succ w => rw [urn_white, ih, Nat.succ_descFactorial_succ]; push_cast; ring
+      cases t with
+      | zero => rw [urn_true_none, zero_mul, Nat.zero_descFactorial_succ, Nat.cast_zero, zero_mul]
+      | succ t => rw [urn_true, ih, Nat.succ_descFactorial_succ]; push_cast; ring
 
-/-- The mass of `k` white: the sum over the lists with `k` times `true`. -/
-theorem urn_count_apply (w b n k : ℕ) :
-    (urnSeq w b n).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, urnSeq w b n {l} := by
+/-- The mass of `k` `true`: the sum over the lists with `k` times `true`. -/
+theorem urn_count_apply (t f n k : ℕ) :
+    (urnSeq t f n).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, urnSeq t f n {l} := by
   rw [← hyper_eq_count]
-  induction n generalizing w b k with
+  induction n generalizing t f k with
   | zero =>
     cases k with
     | zero => simp [lists, hyper_zero, urn_zero_nil]
@@ -1223,26 +1223,26 @@ theorem urn_count_apply (w b n k : ℕ) :
   | succ n ih =>
     cases k with
     | zero =>
-      rw [hyper_succ_zero, ih, lists, Finset.sum_image (fun a _ b _ h => List.cons_injective h), Finset.mul_sum]
+      rw [hyper_succ_zero, ih, lists, Finset.sum_image (fun a _ f _ h => List.cons_injective h), Finset.mul_sum]
       simp only [urn_succ_apply, Ber_false, Bool.cond_false]
     | succ k =>
       rw [hyper_succ_succ, ih, ih, lists, Finset.sum_union (lists_disjoint n k),
-        Finset.sum_image (fun a _ b _ h => List.cons_injective h),
-        Finset.sum_image (fun a _ b _ h => List.cons_injective h), Finset.mul_sum, Finset.mul_sum]
+        Finset.sum_image (fun a _ f _ h => List.cons_injective h),
+        Finset.sum_image (fun a _ f _ h => List.cons_injective h), Finset.mul_sum, Finset.mul_sum]
       simp only [urn_succ_apply, Ber_true, Ber_false, Bool.cond_true, Bool.cond_false]
 
-/-- All lists with `k` white and `m` black have the same mass (proved by the player). -/
-theorem urn_mass_of_count (w b k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) :
-    urnSeq w b (k + m) {l} * ((w + b).descFactorial (k + m) : ℝ≥0∞) =
-      (w.descFactorial k : ℝ≥0∞) * (b.descFactorial m : ℝ≥0∞) := by
+/-- All lists with `k` `true` and `m` `false` have the same mass (proved by the player). -/
+theorem urn_mass_of_count (t f k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) :
+    urnSeq t f (k + m) {l} * ((t + f).descFactorial (k + m) : ℝ≥0∞) =
+      (t.descFactorial k : ℝ≥0∞) * (f.descFactorial m : ℝ≥0∞) := by
   rw [← h1, urn_mass, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
 
 /-- From ordered draws to choices: the numbers of ways in order are `k!`, `m!` and `(k + m)!` times the
 numbers of choices. -/
-theorem hyper_choose (w b k m : ℕ)
-    (h : hyper w b (k + m) {k} * ((w + b).descFactorial (k + m) : ℝ≥0∞) =
-      ((k + m).choose k : ℝ≥0∞) * ((w.descFactorial k : ℝ≥0∞) * (b.descFactorial m : ℝ≥0∞))) :
-    hyper w b (k + m) {k} * ((w + b).choose (k + m) : ℝ≥0∞) = (w.choose k : ℝ≥0∞) * (b.choose m : ℝ≥0∞) := by
+theorem hyper_choose (t f k m : ℕ)
+    (h : hyper t f (k + m) {k} * ((t + f).descFactorial (k + m) : ℝ≥0∞) =
+      ((k + m).choose k : ℝ≥0∞) * ((t.descFactorial k : ℝ≥0∞) * (f.descFactorial m : ℝ≥0∞))) :
+    hyper t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
   have hf : ((k + m).factorial : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   have ht : ((k + m).factorial : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
   rw [← ENNReal.mul_left_inj hf ht]
@@ -1254,15 +1254,15 @@ theorem hyper_choose (w b k m : ℕ)
     exact_mod_cast this.symm
   push_cast at h
   rw [hfac] at h ⊢
-  calc hyper w b (k + m) {k} * ↑((w + b).choose (k + m)) * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial)
-      = hyper w b (k + m) {k} * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial * ↑((w + b).choose (k + m))) := by ring
+  calc hyper t f (k + m) {k} * ↑((t + f).choose (k + m)) * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial)
+      = hyper t f (k + m) {k} * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial * ↑((t + f).choose (k + m))) := by ring
     _ = _ := by rw [h]; ring
 
 /-- Hypergeometric, the boss: the formula, by counting (proved by the player). -/
-theorem hyper_formula (w b k m : ℕ) :
-    hyper w b (k + m) {k} * ((w + b).choose (k + m) : ℝ≥0∞) = (w.choose k : ℝ≥0∞) * (b.choose m : ℝ≥0∞) := by
+theorem hyper_formula (t f k m : ℕ) :
+    hyper t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
   apply hyper_choose
-  rw [hyper_eq_count, urn_count_apply, Finset.sum_mul, sum_lists (urn_mass_of_count w b k m), card_lists]
+  rw [hyper_eq_count, urn_count_apply, Finset.sum_mul, sum_lists (urn_mass_of_count t f k m), card_lists]
 
 end ProbGame
 

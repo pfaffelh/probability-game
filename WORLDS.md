@@ -180,7 +180,7 @@ white or no black ball (given `Ber_zero`); only black (the first `induction'`), 
 until 2026-12-10). Then the formula by counting (since 2026-12-10, the user): the draws as a list
 (`urnSeq`, a dependent sequence; given `urn_zero`, `urn_succ`); mid-boss, `hyper` counts
 (`hyper_eq_count`, with `bind_bool_congr`); the order does not matter (`urn_mass`, by induction over the
-list, with the given steps `urn_white`, `urn_black`, `urn_white_none`, `urn_black_none` and
+list, with the given steps `urn_true`, `urn_false`, `urn_true_none`, `urn_false_none` and
 `descFactorial`); all lists the same (`urn_mass_of_count`). Boss: the hypergeometric formula
 `hyper w b (k + m) {k} * (w + b).choose (k + m) = w.choose k * b.choose m` (multiplied out: no
 division, no assumption), from `hyper_choose`, `urn_count_apply`, `Finset.sum_mul` (given) and

@@ -59,7 +59,7 @@ Every level of the game, world by world in game order: 115 levels in 8 worlds. F
 - Hypergeometric 13: `mass_mul_real`
 - Hypergeometric 15: `mass_add_mul_real`
 - Hypergeometric 18: `bind_bool_congr`
-- Hypergeometric 19: `urn_zero_nil`, `urn_white`, `urn_black`, `urn_white_none`, `urn_black_none`, `Nat.descFactorial_zero`, `Nat.zero_descFactorial_succ`, `Nat.succ_descFactorial_succ`, `Nat.cast_zero`
+- Hypergeometric 19: `urn_zero_nil`, `urn_true`, `urn_false`, `urn_true_none`, `urn_false_none`, `Nat.descFactorial_zero`, `Nat.zero_descFactorial_succ`, `Nat.succ_descFactorial_succ`, `Nat.cast_zero`
 
 ## 1. Bool (17 levels)
 
@@ -804,29 +804,29 @@ Every level of the game, world by world in game order: 115 levels in 8 worlds. F
 
 ### Hypergeometric 6. No white ball, no black ball
 
-- **Content.** Lean only. Statement: `(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true`. New rules (given): `frac_zero`, `frac_white`, `Ber_zero`, `Ber_one`.
+- **Content.** Lean only. Statement: `(w b : ℕ) : Ber (frac 0 b) = dirac false ∧ Ber (frac (w + 1) 0) = dirac true`. New rules (given): `frac_zero`, `frac_true`, `Ber_zero`, `Ber_one`.
 - **Depends on.** Bool 2 (`constructor`); Bool 3 (`rw`); Discrete 12 (`simp`).
-- **Needed by.** `frac_zero`: Hypergeometric 7; `frac_white`: Hypergeometric 8; `Ber_zero`: Hypergeometric 7; `Ber_one`: Hypergeometric 8.
+- **Needed by.** `frac_zero`: Hypergeometric 7; `frac_true`: Hypergeometric 8; `Ber_zero`: Hypergeometric 7; `Ber_one`: Hypergeometric 8.
 - **Why.** Brings `Ber_zero` (given; also used in Hypergeometric 7). Needed by Hypergeometric 7 and 8.
 
 ### Hypergeometric 7. Only black
 
-- **Content.** Lean only. Statement: `(b n : ℕ) : hyper 0 b n = dirac 0`. Proves `hyper_black`. New tactic: `induction'`.
+- **Content.** Lean only. Statement: `(b n : ℕ) : hyper 0 b n = dirac 0`. Proves `hyper_false`. New tactic: `induction'`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Bool 5 (`Bool.cond_false`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`); Discrete 12 (`simp`); Discrete 22 (`dirac_bind`); Binomial 5 (`induction'`); Hypergeometric 1 (`hyper_zero`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 6 (`frac_zero`, `Ber_zero`).
-- **Needed by.** `hyper_black`: Hypergeometric 9, Hypergeometric 16.
-- **Why.** Brings `induction'` (since 2026-12-07; it was in Binomial). `hyper_black` is used in Hypergeometric 9 and the boss.
+- **Needed by.** `hyper_false`: Hypergeometric 9, Hypergeometric 16.
+- **Why.** Brings `induction'` (since 2026-12-07; it was in Binomial). `hyper_false` is used in Hypergeometric 9 and the boss.
 
 ### Hypergeometric 8. Only white
 
-- **Content.** Lean only. Statement: `(w : ℕ) : hyper w 0 w = dirac w`. Proves `hyper_white`. New rule (given): `Nat.add_sub_cancel`.
-- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Bool 5 (`Bool.cond_true`); ℝ≥0∞ 1 (`add_comm`); Discrete 12 (`simp`); Discrete 22 (`dirac_bind`); Binomial 5 (`induction'`); Hypergeometric 1 (`hyper_zero`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 6 (`frac_white`, `Ber_one`).
-- **Needed by.** `hyper_white`: Hypergeometric 9; `Nat.add_sub_cancel`: Hypergeometric 9, Hypergeometric 16.
-- **Why.** `hyper_white` is used in Hypergeometric 9; `Nat.add_sub_cancel` also in the boss.
+- **Content.** Lean only. Statement: `(w : ℕ) : hyper w 0 w = dirac w`. Proves `hyper_true`. New rule (given): `Nat.add_sub_cancel`.
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Bool 5 (`Bool.cond_true`); ℝ≥0∞ 1 (`add_comm`); Discrete 12 (`simp`); Discrete 22 (`dirac_bind`); Binomial 5 (`induction'`); Hypergeometric 1 (`hyper_zero`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 6 (`frac_true`, `Ber_one`).
+- **Needed by.** `hyper_true`: Hypergeometric 9; `Nat.add_sub_cancel`: Hypergeometric 9, Hypergeometric 16.
+- **Why.** `hyper_true` is used in Hypergeometric 9; `Nat.add_sub_cancel` also in the boss.
 
 ### Hypergeometric 9. Drawing all the balls
 
 - **Content.** Lean only. Statement: `(w b : ℕ) : hyper w b (w + b) = dirac w`. Proves `hyper_all`. New rule (given): `add_right_comm`.
-- **Depends on.** Bool 3 (`rw`); Bool 9 (`Bool.cond_self`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `add_comm`); ℝ≥0∞ 2 (`add_zero`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 22 (`dirac_bind`); Bernoulli 5 (`Ber_unused`); Binomial 5 (`add_right_comm`, `induction'`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 7 (`hyper_black`); Hypergeometric 8 (`hyper_white`, `Nat.add_sub_cancel`).
+- **Depends on.** Bool 3 (`rw`); Bool 9 (`Bool.cond_self`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `add_comm`); ℝ≥0∞ 2 (`add_zero`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 22 (`dirac_bind`); Bernoulli 5 (`Ber_unused`); Binomial 5 (`add_right_comm`, `induction'`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 7 (`hyper_false`); Hypergeometric 8 (`hyper_true`, `Nat.add_sub_cancel`).
 - **Needed by.** Nothing: `hyper_all` is never used later.
 - **Why.** Induction practice: `hyper_all` is never used. Brings `add_right_comm` (given).
 
@@ -875,7 +875,7 @@ Every level of the game, world by world in game order: 115 levels in 8 worlds. F
 ### Hypergeometric 16. Mid-boss: when the white ball comes
 
 - **Content.** Lean only. One white and `m + n` black balls: the white ball is among the first `n + 1` draws with chance `frac (n + 1) m`, so its place is uniform. 1 gap.
-- **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `mul_one`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 7 (`tsub_self`); ℝ≥0∞ 10 (`apply`); Discrete 8 (`dirac_self`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 21 (`ring`); [0, 1] 1 (`push_cast`); Bernoulli 8 (`Ber_bind_apply`); Binomial 5 (`induction'`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 3 (`hyper_one_one`); Hypergeometric 4 (`shift_succ`); Hypergeometric 7 (`hyper_black`); Hypergeometric 8 (`Nat.add_sub_cancel`); Hypergeometric 10 (`frac_real`, `field_simp`); Hypergeometric 15 (`mix_of_real`).
+- **Depends on.** Bool 3 (`rw`); Bool 5 (`Bool.cond_true`, `Bool.cond_false`); ℝ≥0∞ 1 (`zero_add`, `add_assoc`, `mul_one`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 7 (`tsub_self`); ℝ≥0∞ 10 (`apply`); Discrete 8 (`dirac_self`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 21 (`ring`); [0, 1] 1 (`push_cast`); Bernoulli 8 (`Ber_bind_apply`); Binomial 5 (`induction'`); Hypergeometric 2 (`hyper_succ`); Hypergeometric 3 (`hyper_one_one`); Hypergeometric 4 (`shift_succ`); Hypergeometric 7 (`hyper_false`); Hypergeometric 8 (`Nat.add_sub_cancel`); Hypergeometric 10 (`frac_real`, `field_simp`); Hypergeometric 15 (`mix_of_real`).
 - **Needed by.** Nothing (it brings no lemma and nothing new).
 - **Why.** The boss of the world: an induction on `hyper` itself, with an answer one sees at once (the uniform distribution, as the case of one white ball).
 
@@ -895,9 +895,9 @@ Every level of the game, world by world in game order: 115 levels in 8 worlds. F
 
 ### Hypergeometric 19. The order does not matter
 
-- **Content.** Lean only. Statement: `urnSeq w b l.length {l} * ((w + b).descFactorial l.length : ℝ≥0∞) = (w.descFactorial (l.count true) : ℝ≥0∞) * (b.descFactorial (l.count false) : ℝ≥0∞)`. Proves `urn_mass`. New rules (given): `urn_zero_nil`, `urn_white`, `urn_black`, `urn_white_none`, `urn_black_none`, `Nat.descFactorial_zero`, `Nat.zero_descFactorial_succ`, `Nat.succ_descFactorial_succ`, `Nat.cast_zero`.
+- **Content.** Lean only. Statement: `urnSeq w b l.length {l} * ((w + b).descFactorial l.length : ℝ≥0∞) = (w.descFactorial (l.count true) : ℝ≥0∞) * (b.descFactorial (l.count false) : ℝ≥0∞)`. Proves `urn_mass`. New rules (given): `urn_zero_nil`, `urn_true`, `urn_false`, `urn_true_none`, `urn_false_none`, `Nat.descFactorial_zero`, `Nat.zero_descFactorial_succ`, `Nat.succ_descFactorial_succ`, `Nat.cast_zero`.
 - **Depends on.** Bool 2 (`Bool.not_false`, `Bool.not_true`); Bool 3 (`cases`, `rw`); ℝ≥0∞ 1 (`mul_one`, `zero_add`, `add_comm`, `mul_zero`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 5 (`zero_mul`); Discrete 21 (`ring`); [0, 1] 1 (`push_cast`); Bernoulli 7 (`Bool.toNat_false`, `Bool.toNat_true`); Binomial 5 (`induction'`); Binomial 7 (`List.count_nil`, `count_true_cons`); Binomial 8 (`count_false_cons`); Binomial 9 (`List.length_nil`, `List.length_cons`); Hypergeometric 10 (`Nat.cast_one`).
-- **Needed by.** `urn_mass`: Hypergeometric 20; `urn_zero_nil`: nothing; `urn_white`: nothing; `urn_black`: nothing; `urn_white_none`: nothing; `urn_black_none`: nothing; `Nat.descFactorial_zero`: nothing; `Nat.zero_descFactorial_succ`: nothing; `Nat.succ_descFactorial_succ`: nothing; `Nat.cast_zero`: nothing.
+- **Needed by.** `urn_mass`: Hypergeometric 20; `urn_zero_nil`: nothing; `urn_true`: nothing; `urn_false`: nothing; `urn_true_none`: nothing; `urn_false_none`: nothing; `Nat.descFactorial_zero`: nothing; `Nat.zero_descFactorial_succ`: nothing; `Nat.succ_descFactorial_succ`: nothing; `Nat.cast_zero`: nothing.
 - **Why.** The order does not matter: the core of the formula. Needed by Hypergeometric 20.
 
 ### Hypergeometric 20. All the same

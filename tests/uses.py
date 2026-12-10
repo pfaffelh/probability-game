@@ -34,8 +34,8 @@ PAIRS = [('Ber_true', 'Ber_false'), ('Ber_apply_true', 'Ber_apply_false'), ('dir
          ('pow_zero', 'pow_succ'), ('shift_succ', 'shift_zero'), ('binom_zero', 'binom_succ'),
          ('binom_succ_zero', 'binom_succ_succ'), ('binom_all_false', 'binom_diag'), ('seq_zero', 'seq_succ'),
          ('count_true_cons', 'count_false_cons'), ('List.length_nil', 'List.count_nil'),
-         ('hyper_zero', 'hyper_succ'), ('hyper_black', 'hyper_white'), ('hyper_one_one', 'hyper_one_zero'),
-         ('frac_zero', 'frac_white'), ('Ber_zero', 'Ber_one'), ('mass_total', 'Ber_total'),
+         ('hyper_zero', 'hyper_succ'), ('hyper_false', 'hyper_true'), ('hyper_one_one', 'hyper_one_zero'),
+         ('frac_zero', 'frac_true'), ('Ber_zero', 'Ber_one'), ('mass_total', 'Ber_total'),
          ('Nat.choose_self', 'Nat.choose_zero_right'), ('Nat.cast_add', 'Nat.cast_one')]
 partners = {}
 for a, b in PAIRS: partners.setdefault(a, []).append(b); partners.setdefault(b, []).append(a)
