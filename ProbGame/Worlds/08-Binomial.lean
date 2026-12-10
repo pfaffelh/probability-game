@@ -581,7 +581,30 @@ rw [← count_add, Nat.add_sub_cancel_left]
 :::
 ::::
 
-::::leanonly (proof := ": lists 2 1 = ⟦{[true, false], [false, true]} ‖ {[true, false], [false, true]}, {[true, false]}, {[true, true]}, {[true, false], [false, true], [true, true]}⟧") (group := "chance.count") (uses := "count_false_eq, count_add, Nat.add_sub_cancel_left, List.length_nil, decide, rfl")
+:::::leanonly (proof := ": lists 2 1 = ⟦{[true, false], [false, true]} ‖ {[true, false], [false, true]}, {[true, false]}, {[true, true]}, {[true, false], [false, true], [true, true]}⟧") (group := "chance.count") (uses := "count_false_eq, count_add, Nat.add_sub_cancel_left, List.length_nil, decide, rfl")
+::::hint (anchor := "lean")
+:::en
+The definition, by the first trial: `true` in front of a list with one `true` less, or `false` in front of one with as many.
+```
+def lists : ℕ → ℕ → Finset (List Bool)
+  | 0, 0 => {[]}
+  | 0, _ + 1 => ∅
+  | n + 1, 0 => (lists n 0).image (false :: ·)
+  | n + 1, k + 1 => (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
+```
+:::
+
+:::de
+Die Definition, nach dem ersten Versuch: `true` vor einer Liste mit einem `true` weniger, oder `false` vor einer mit gleich vielen.
+```
+def lists : ℕ → ℕ → Finset (List Bool)
+  | 0, 0 => {[]}
+  | 0, _ + 1 => ∅
+  | n + 1, 0 => (lists n 0).image (false :: ·)
+  | n + 1, k + 1 => (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
+```
+:::
+::::
 :::en
 *Which lists?* `lists n k` are the lists of $`n` trials with $`k` times `true`. Which are the lists of
 two trials with one `true`?
@@ -602,7 +625,7 @@ rfl
 decide
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(n k : ℕ) : (lists n k).card = n.choose k") (lemma := "card_lists") (new := "card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ'") (group := "chance.count") (uses := "card_lists_zero_zero, Nat.choose_zero_right, card_lists_zero_succ, Nat.choose_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_succ_succ', count_false_eq, count_add, Nat.add_sub_cancel_left, List.length_nil, induction', rw")
 :::en
