@@ -3132,6 +3132,14 @@
     cycleSlot(id, i) {
       this.change(() => { const g = this.block(id); this.setMap(id, i, this.allowed[(this.allowed.indexOf(g.maps?.[i] ?? null) + 1) % this.allowed.length]) })
     }
+    // the boxes of the gates a wire from `from` to `to` must go round (all others; a gate being dragged by
+    // `d`: where it is now)
+    obstacles(from, to, moving = null, d = null) {
+      return this.gatesOn.filter(g => g.id !== from && g.id !== to).map(g => {
+        const x = g.x + (g.id === moving ? d.x : 0), y = g.y + (g.id === moving ? d.y : 0), h = gateH(g.kind) / 2
+        return { l: x - GW / 2, r: x + GW / 2, t: y - h, b: y + h }
+      })
+    }
     clamp(a, kind) { const H = kind ? gateH(kind) : GH2; return { x: Math.max(GW / 2 + 6, Math.min(this.CW - GW / 2 - 6, a.x)), y: Math.max(90 + H / 2, Math.min(this.outBox().top - H / 2 - 30, a.y)) } }
     connect(from, to, i) {
       const kc = this.names.indexOf(to)
@@ -3443,7 +3451,7 @@
           for (const p of this.svg.querySelectorAll(`.pg-cwire[data-from="${gate.id}"], .pg-cwire[data-to="${gate.id}"]`)) {
             const w = this.wires[Number(p.dataset.k)], a = this.port(w.from, 'out'), b = this.port(w.to, 'in', w.i)
             const a2 = w.from === gate.id ? { x: a.x + d.x, y: a.y + d.y } : a, b2 = w.to === gate.id ? { ...b, x: b.x + d.x, y: b.y + d.y } : b
-            p.setAttribute('d', wirePath(a2, b2))
+            p.setAttribute('d', wirePath(a2, b2, this.CW, this.obstacles(w.from, w.to, gate.id, d), (Number(p.dataset.k) % 4) * 10))
           }
         }
         const up = e => {
@@ -3473,7 +3481,7 @@
           if (!line && Math.hypot(e.clientX - start.x, e.clientY - start.y) < still) return
           if (!line) { line = svg('path', { class: 'pg-cwire pg-cwire-new' }); this.svg.append(line) }
           const b = this.toSvg(e)
-          line.setAttribute('d', kind === 'out' ? wirePath(a, b) : wirePath(b, a))
+          line.setAttribute('d', kind === 'out' ? wirePath(a, b, this.CW) : wirePath(b, a, this.CW))
         }
         const up = e => {
           c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up)
@@ -3508,7 +3516,7 @@
       const nameOf = id => id === 'out' ? tr('Output') : this.names.includes(id) ? id : `${tr(GATES[this.block(id).kind].label)} ${id}`
       // the wires, with the coin each carries in the row shown
       this.wires.forEach((w, k) => {
-        const a = this.port(w.from, 'out'), b = this.port(w.to, 'in', w.i), d = wirePath(a, b)
+        const a = this.port(w.from, 'out'), b = this.port(w.to, 'in', w.i), d = wirePath(a, b, this.CW, this.obstacles(w.from, w.to), (k % 4) * 10)
         const g = svg('g', { class: 'pg-cwire-g' + (this.selWire === k ? ' pg-cwire-sel' : '') })
         const hit = svg('path', { class: 'pg-cwire-hit', d }), path = svg('path', { class: 'pg-cwire' + (this.typeOut(w.from) === 'nat' ? ' pg-cwire-nat' : ''), d, 'data-from': w.from, 'data-to': w.to, 'data-k': k })
         g.append(hit, path)
@@ -3870,12 +3878,53 @@
     }
   }
   // a wire, from an output (above) to an input (below)
-  const wirePath = (a, b) => {
+  const wirePath = (a, b, W = CW, obs = [], off = 0) => {
     const dy = Math.max(30, Math.abs(b.y - a.y) / 2)
     // (into an input at the left side of a gate: from the left)
     if (b.side === 'left') { const dx = Math.max(40, Math.abs(b.x - a.x) / 2); return `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x - dx},${b.y} ${b.x},${b.y}` }
     if (b.side === 'right') { const dx = Math.max(40, Math.abs(b.x - a.x) / 2); return `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x + dx},${b.y} ${b.x},${b.y}` }
-    return `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x},${b.y - dy} ${b.x},${b.y}`
+    // (a review of 2026-12-11 found wires "running upwards, or behind other gates, hard to read" (XOR,
+    // x && !x, B(2,p)·B(2,p)); the gates stay where they are, the wire goes round: out of the output a
+    // little down, beside the gates in its way (`obs`, the other gates' boxes), and from above into the input)
+    const lane = (y1, y2, xs) => {
+      const lo = Math.min(y1, y2), hi = Math.max(y1, y2), inBand = o => o.b > lo && o.t < hi
+      const clear = x => !obs.some(o => inBand(o) && x > o.l - 14 && x < o.r + 14)
+      let r = Math.max(...xs), l = Math.min(...xs)
+      for (let k = 0; k < 12 && !clear(r); k++) r = Math.max(...obs.filter(o => inBand(o) && r > o.l - 14 && r < o.r + 14).map(o => o.r + 18 + off))
+      for (let k = 0; k < 12 && !clear(l); k++) l = Math.min(...obs.filter(o => inBand(o) && l > o.l - 14 && l < o.r + 14).map(o => o.l - 18 - off))
+      const okR = r <= W - 8, okL = l >= 8, cost = x => Math.abs(x - a.x) + Math.abs(x - b.x)
+      return okR && (!okL || cost(r) <= cost(l)) ? r : okL ? l : Math.min(r, W - 8)
+    }
+    if (b.y < a.y + 24) {
+      const out = GW / 2 + 40 + off, y1 = a.y + 22 + off / 2, y2 = b.y - 22 - off / 2
+      const x = lane(y2, y1, [Math.max(a.x, b.x) + out]) , xl = lane(y2, y1, [Math.min(a.x, b.x) - out])
+      const cost = v => Math.abs(v - a.x) + Math.abs(v - b.x)
+      const via = x <= W - 8 && (xl < 8 || cost(x) <= cost(xl)) ? x : xl
+      return rounded([a, { x: a.x, y: y1 }, { x: via, y: y1 }, { x: via, y: y2 }, { x: b.x, y: y2 }, b], 14)
+    }
+    const d = `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x},${b.y - dy} ${b.x},${b.y}`
+    // (the curve through a gate in its way: round it)
+    const at = t => { const u = 1 - t; return { x: u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x, y: u * u * u * a.y + 3 * u * u * t * (a.y + dy) + 3 * u * t * t * (b.y - dy) + t * t * t * b.y } }
+    const hit = obs.filter(o => Array.from({ length: 24 }, (_, k) => at((k + 0.5) / 24)).some(q => q.x > o.l - 6 && q.x < o.r + 6 && q.y > o.t - 4 && q.y < o.b + 4))
+    if (!hit.length) return d
+    // (`off`: wires that go round side by side, each in a lane of its own)
+    const y1 = Math.min(a.y + 18, (a.y + Math.min(...hit.map(o => o.t))) / 2) + off / 2, y2 = Math.max(b.y - 22, (b.y + Math.max(...hit.map(o => o.b))) / 2) - off / 2
+    const xr = lane(y1, y2, [Math.max(...hit.map(o => o.r)) + 18 + off]), xl = lane(y1, y2, [Math.min(...hit.map(o => o.l)) - 18 - off])
+    const cost = v => Math.abs(v - a.x) + Math.abs(v - b.x)
+    const via = xr <= W - 8 && (xl < 8 || cost(xr) <= cost(xl)) ? xr : xl
+    return rounded([a, { x: a.x, y: y1 }, { x: via, y: y1 }, { x: via, y: y2 }, { x: b.x, y: y2 }, b], 14)
+  }
+  // a line through points, its corners rounded
+  const rounded = (ps, r) => {
+    let d = `M${ps[0].x},${ps[0].y}`
+    for (let k = 1; k < ps.length - 1; k++) {
+      const p = ps[k], q = ps[k - 1], n = ps[k + 1]
+      const l1 = Math.hypot(p.x - q.x, p.y - q.y), l2 = Math.hypot(n.x - p.x, n.y - p.y), t = Math.min(r, l1 / 2, l2 / 2)
+      if (!t) { d += ` L${p.x},${p.y}`; continue }
+      d += ` L${p.x + (q.x - p.x) * t / l1},${p.y + (q.y - p.y) * t / l1} Q${p.x},${p.y} ${p.x + (n.x - p.x) * t / l2},${p.y + (n.y - p.y) * t / l2}`
+    }
+    const z = ps[ps.length - 1]
+    return d + ` L${z.x},${z.y}`
   }
 
   // ---------------------------------------------------------------- the proof
@@ -5775,7 +5824,7 @@
       overlay.classList.toggle('pg-tip-overlay-full', !!steps[i].full)
       if (steps[i].full) {
         strip.remove(); if (card.parentNode !== overlay) overlay.append(card)
-        card.classList.remove('pg-tip-in-strip'); card.style.maxHeight = card.style.maxWidth = ''
+        card.classList.remove('pg-tip-in-strip', 'pg-tip-float'); card.style.maxHeight = card.style.maxWidth = card.style.width = ''
         // (it covers the stage below its title and dots: the header, the map of the worlds and the dots of
         // the levels stay visible, to go elsewhere)
         const st = stage?.getBoundingClientRect(), head = stage?.querySelector(':scope > .pg-stage-top')?.getBoundingClientRect()
@@ -5802,15 +5851,38 @@
         // keys and the inventory, stays where it is, the user; elsewhere below the title and the dots)
         const left = WIDE.matches ? [...stage.querySelectorAll('.pg-level:not([hidden]) .pg-proof-main, .pg-level:not([hidden]) .pg-main')].find(shown) : null
         const at = WIDE.matches ? stage.querySelector(':scope > .pg-stage-top') : stage.querySelector(':scope > .pg-status')
-        if (left) { if (left.firstElementChild !== strip) left.prepend(strip) }
-        else if (at && (WIDE.matches ? at.nextElementSibling !== strip : at.previousElementSibling !== strip)) WIDE.matches ? at.after(strip) : at.before(strip)
+        // (the user, 2026-12-11, after a review "the layout jumps when a tip closes": the strip no longer
+        // pushes the column down, it lies over it, right below the statement, so that one sees both: in the
+        // proof below "To prove" (and above the input line, where there is room), or, scrolled away, above
+        // the current goal; on a board below its goal block, else above it)
+        if (left) {
+          strip.remove()
+          if (card.parentNode !== overlay) overlay.append(card)
+          card.classList.add('pg-tip-in-strip', 'pg-tip-float')
+          const col = left.getBoundingClientRect(), H = innerHeight
+          const ctop = Math.max(col.top, 0) + 8, bottom = Math.min(col.bottom, H) - 8
+          const rect = q => { const e = left.querySelector(q); const r = e && shown(e) ? e.getBoundingClientRect() : null; return r && r.bottom > ctop && r.top < bottom ? r : null }
+          const stmt = rect('.pg-proof-statement'), foot = rect('.pg-proof-foot'), goal = rect('.pg-goals'), out = rect('.pg-coutput')
+          let top = ctop, max = (bottom - ctop) * 0.45, above = null
+          // (the statement with what belongs to it: the choices for its gap right below it)
+          const pop = rect('.pg-gap-pop')
+          if (stmt) { top = Math.max(stmt.bottom, pop?.bottom ?? 0) + 8; max = (foot && foot.top - 8 - top >= 140 ? foot.top - 8 : bottom) - top }
+          else if (goal) { above = goal.top - 8 }
+          else if (out) { if (bottom - out.bottom - 8 >= 110) { top = out.bottom + 8; max = bottom - top } else above = out.top - 8 }
+          Object.assign(card.style, { left: `${col.left + 8}px`, top: `${top}px`, maxWidth: `${col.width - 16}px`, width: `${col.width - 16}px`, maxHeight: `${Math.max(120, above ? above - ctop : max)}px` })
+          if (above) card.style.top = `${Math.max(ctop, above - card.offsetHeight)}px`
+          tail.hidden = true
+          return
+        }
+        card.classList.remove('pg-tip-float'); card.style.width = ''
+        if (at && (WIDE.matches ? at.nextElementSibling !== strip : at.previousElementSibling !== strip)) WIDE.matches ? at.after(strip) : at.before(strip)
         if (card.parentNode !== strip) strip.append(card)
         card.classList.add('pg-tip-in-strip'); card.style.left = card.style.top = card.style.maxHeight = card.style.maxWidth = ''
         tail.hidden = true
       } else {
         strip.remove()
         if (card.parentNode !== overlay) overlay.append(card)
-        card.classList.remove('pg-tip-in-strip')
+        card.classList.remove('pg-tip-in-strip', 'pg-tip-float'); card.style.width = ''
       }
       const r = has ? a.getBoundingClientRect() : null
       const W = document.documentElement.clientWidth, H = innerHeight
