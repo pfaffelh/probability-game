@@ -58,11 +58,11 @@ den Eingang `x` so mit dem Spielstein, dass *Ziel* und *Ausgang* übereinstimmen
 
 ::::hint (anchor := "statement")
 :::en
-Now in Lean, but we need to explain a few basics. In general, read `a : b` as `a` is a term of type `b`, e.g. read `x : Bool` as `x` is a Boolean variable. The type can also be a proposition, in the target this is `x = x`. For the name of such a statement, there is `example`, which comes without an explicit name, and `theorem`, which has a name.
+Now in Lean, but we need to explain a few basics. In general, read `a : b` as `a` is a term of type `b`, e.g. read `x : Bool` as `x` is a Boolean variable. The type can also be a proposition, in the target this is `x = x`. Here, `(x : Bool)` is called the context (i.e. the assumptions of the statement). For the name of such a statement, there is `example`, which comes without an explicit name, and `theorem`, which has a name.
 :::
 
 :::de
-Jetzt in Lean, dafür brauchen wir ein paar Grundlagen. Allgemein liest man `a : b` als: `a` ist ein Term vom Typ `b`; `x : Bool` etwa heißt: `x` ist eine boolesche Variable. Der Typ kann auch eine Aussage sein, im Ziel ist das `x = x`. Für den Namen einer solchen Aussage gibt es `example`, das ohne ausdrücklichen Namen auskommt, und `theorem`, das einen Namen hat.
+Jetzt in Lean, dafür brauchen wir ein paar Grundlagen. Allgemein liest man `a : b` als: `a` ist ein Term vom Typ `b`; `x : Bool` etwa heißt: `x` ist eine boolesche Variable. Der Typ kann auch eine Aussage sein, im Ziel ist das `x = x`. Hier heißt `(x : Bool)` der Kontext (also die Annahmen der Aussage). Für den Namen einer solchen Aussage gibt es `example`, das ohne ausdrücklichen Namen auskommt, und `theorem`, das einen Namen hat.
 :::
 ::::
 
