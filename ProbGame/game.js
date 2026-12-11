@@ -3915,7 +3915,9 @@
     'Nat.cast_one', 'Ber_bind_apply', 'dirac_self', 'dirac_zero_succ', 'shift_succ', 'shift_zero',
     'zero_add', 'add_zero', 'mul_one', 'one_mul', 'mul_zero', 'zero_mul', 'Bool.true_and', 'Bool.false_and', 'Bool.true_or', 'Bool.false_or',
     'tsub_zero', 'mass_zero']
-  const SIMP_ALWAYS = ['Function.comp_apply', 'id_eq', 'Nat.bodd_succ']
+  // (and_self, and_true, true_and: a review of 2026-12-11 had `True ∧ True` left over after simp, with
+  // neither constructor nor trivial at hand; Lean's simp closes it)
+  const SIMP_ALWAYS = ['Function.comp_apply', 'id_eq', 'Nat.bodd_succ', 'and_self', 'and_true', 'true_and']
   const SIMP = new Set([...SIMP_ITEMS, ...SIMP_ALWAYS])
   // the head of a level's lemma: `@[simp] theorem` for a lemma that later goes into the game's simp
   // the tactic a part of a line starts with: one of the inventory's (`simp only` and `norm_num` are
@@ -4241,6 +4243,51 @@
     "pow_succ'": "theorem pow_succ' {M : Type u_2} [Monoid M] (a : M) (n : ℕ) : a ^ (n + 1) = a * a ^ n"
     }
   // LEAN_SIGS end
+  // (a theorem as it is written in a proof, the same way for every one, from a review of 2026-12-11:
+  // "mass_le_one P b takes P explicitly, mass_ne_top has P and b implicit; one sees it only in the error"):
+  // its name and its explicit arguments in front, `binom_succ p n : binom p (n + 1) = …`, the hypotheses
+  // as `(h : …)`; the implicit ones ({…}) and the instances ([…]) left out, Lean finds them. The arguments
+  // from Lean's own signature (LEAN_SIGS); only where their names are those of the shown statement.)
+  const explicitArgs = name => {
+    const full = LEAN_SIGS[name]
+    if (!full) return null
+    const s = full.replace(/^theorem\s+\S+\s*/, ''), out = []
+    let i = 0
+    while (i < s.length) {
+      if (s[i] === ' ') { i++; continue }
+      const close = { '(': ')', '{': '}', '[': ']', '⦃': '⦄' }[s[i]]
+      if (!close) break
+      let d = 0, j = i
+      for (; j < s.length; j++) { if ('({[⦃'.includes(s[j])) d++; if (')}]⦄'.includes(s[j])) d--; if (d === 0) break }
+      const b = s.slice(i + 1, j), open = s[i]; i = j + 1
+      if (open !== '(') continue
+      const k = b.indexOf(' : '), type = b.slice(k + 3)
+      for (const n of b.slice(0, k).split(' ')) out.push({ name: n, prop: /[=≠≤<↔∧∨¬]|IsProbabilityMeasure/.test(type) })
+    }
+    return out
+  }
+  // (the statement of an item without a name and arguments in front: `(h : a ≤ 1) : a ≠ ∞` stays so)
+  const topColon = t => { let d = 0; for (let i = 0; i < t.length; i++) { const c = t[i]; if ('({[⦃'.includes(c)) d++; else if (')}]⦄'.includes(c)) d--; else if (d === 0 && t.startsWith(' : ', i)) return i } return -1 }
+  const shownSig = it => {
+    if (!it || it.kind === 'tactic' || !it.sig) return it?.sig ?? it?.name ?? ''
+    let sig = it.sig, hyps = ''
+    if (sig.startsWith(it.name + ' ') || sig.startsWith(it.name + ' :')) {
+      const k = topColon(sig)
+      if (k < 0) return sig
+      // (the hypotheses written in front, `(h : a ≤ 1)`, stay; names and instances go)
+      hyps = (sig.slice(it.name.length, k).match(/\((?:[^()]|\([^()]*\))*\)/g) ?? []).filter(b => / : /.test(b)).join(' ')
+      sig = sig.slice(k + 3)
+    } else if (sig.startsWith('(')) {
+      const k = topColon(sig)
+      if (k > 0) { hyps = sig.slice(0, k); sig = sig.slice(k + 3) }
+    }
+    const args = explicitArgs(it.name)
+    const word = n => new RegExp(`(?<![\\w'.₀-₉])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w'₀-₉])`)
+    const data = (args ?? []).filter(a => !a.prop).map(a => a.name)
+    // (an argument named otherwise in the shown statement, Mathlib's `b` where the game says `x`: none shown)
+    const ok = data.every(n => word(n).test(sig + ' ' + hyps))
+    return [it.name, ...(ok ? data : []), hyps].filter(Boolean).join(' ') + ' : ' + sig
+  }
   // the tactics kept in every world, once earned (the others only in the worlds that use them)
   const TACTICS_KEPT = new Set(['rfl', 'exact', 'apply', 'rw', 'cases', 'ring'])
   const INVENTORY = [
@@ -4503,6 +4550,8 @@
     'Lean cannot be reached: {e}': 'Lean ist nicht erreichbar: {e}',
     'The game was updated on the server: please reload the page (↻ Reload on the map).': 'Das Spiel wurde auf dem Server erneuert: Bitte die Seite neu laden (↻ Neu laden auf der Karte).',
     '{x} is not unlocked yet.': '{x} ist noch nicht freigeschaltet.',
+    '{x} is taken away in this level: it would give the answer away.': '{x} ist in diesem Level weggenommen: Es würde die Antwort verraten.',
+    '{x} you have, but this level does not offer it: its inventory shows only what fits here.': '{x} hast du schon, aber dieses Level bietet es nicht an: Sein Inventar zeigt nur, was hier passt.',
     '{x} is not in your inventory.': '{x} ist nicht in deinem Inventar.',
     'This tactic is not in your inventory: {x}': 'Diese Taktik ist nicht in deinem Inventar: {x}',
     'Statement': 'Aussage', 'a tactic, e.g. rw [Ber_true]': 'eine Taktik, z. B. rw [Ber_true]', 'a tactic, e.g. rfl': 'eine Taktik, z. B. rfl', 
@@ -4637,7 +4686,15 @@
     [/[Nn]o goals/, 'There is no goal left.', 'Es ist kein Ziel mehr übrig.'],
     [/Unknown (identifier|constant)/, 'Lean does not know this name.', 'Diesen Namen kennt Lean nicht.'],
     [/^(Lean cannot be reached|Lean ist nicht erreichbar)/, 'Lean cannot be reached just now (perhaps it is restarting). Send the line again in a moment.', 'Lean ist gerade nicht erreichbar (vielleicht startet es neu). Schick die Zeile gleich noch einmal.'],
-    [/unexpected token|expected/, 'Lean cannot read this line: a typo?', 'Lean kann diese Zeile nicht lesen: ein Tippfehler?'],
+    // (a review of 2026-12-11: `exact ne_top_of_le_one h` was "a typo?", while the argument a was missing:
+    // only Lean's parse errors are typos; a rule with an argument too few or too many is said so)
+    [/^Function expected/, 'The rule takes fewer arguments here: only those written in front of the colon in its statement (Show statements); Lean finds the others itself.',
+      'Die Regel nimmt hier weniger Argumente: nur die, die in ihrer Aussage vor dem Doppelpunkt stehen (Aussagen zeigen); die anderen findet Lean selbst.'],
+    [/Type mismatch[\s\S]*has type[\s\S]*→[\s\S]*but is expected to have type/, 'The rule still waits for an argument: its statement (Show statements) says which ones come in front, in which order.',
+      'Die Regel wartet noch auf ein Argument: Ihre Aussage (Aussagen zeigen) sagt, welche vorne stehen, in welcher Reihenfolge.'],
+    [/Application type mismatch|Type mismatch/, 'An argument does not fit where it stands: its statement (Show statements) says which arguments come in front, in which order.',
+      'Ein Argument passt nicht an seine Stelle: Die Aussage der Regel (Aussagen zeigen) sagt, welche Argumente vorne stehen, in welcher Reihenfolge.'],
+    [/unexpected token|unexpected end of input|^expected /, 'Lean cannot read this line: a typo?', 'Lean kann diese Zeile nicht lesen: ein Tippfehler?'],
   ]
   const advice = m => { const a = ADVICE.find(([r]) => r.test(m)); return a ? (LANG === 'de' ? a[2] : a[1]) : '' }
   Object.assign(DE, { 'What Lean says': 'Was Lean sagt', 'Rows and masses': 'Zeilen und Massen' })
@@ -4912,7 +4969,10 @@
           const ids = arg.match(/[A-Za-z_][\w.']*/g) ?? []
           for (const [k, id] of ids.entries()) {
             const it = INVENTORY.find(i => i.name === id)
-            if (it && it.kind !== 'tactic' && !this.available(it)) return tr('{x} is not unlocked yet.', { x: id })
+            // (a review of 2026-12-11: "Ber_apply_true is in the inventory, but locked; Fintype.sum_bool
+            // locked later, though one had it before": each level shows only what fits it, said so)
+            if (it && it.kind !== 'tactic' && !this.available(it)) return tr(this.without.has(id) ? '{x} is taken away in this level: it would give the answer away.'
+              : this.inventory.has(id) ? '{x} you have, but this level does not offer it: its inventory shows only what fits here.' : '{x} is not unlocked yet.', { x: id })
             // (`x.toNat` with a local x is the player's own: the name before the first dot counts)
             if (!it && !local.has(id) && !local.has(id.split('.')[0]) && id !== '_' && (k === 0 || /[._]/.test(id))) return tr('{x} is not in your inventory.', { x: id })
           }
@@ -5513,13 +5573,16 @@
       st.addEventListener('click', () => { try { localStorage.setItem('pg:sigs', sigs ? 'off' : 'on') } catch {}; this.render() })
       ihead.append(' ', st)
       inv.append(ihead)
-      const sigOf = item => item.sig || ''
+      const sigOf = item => shownSig(item)
       // (a theorem: its whole statement in Lean, as Lean prints it; a tactic: how it is written)
       // (but where Lean states a monad law for every monad m, as the core of Lean does, the game's own form)
       const fullOf = item => (LEAN_SIGS[item.name] && !/>>=|<\$>|Monad m/.test(LEAN_SIGS[item.name]) && LEAN_SIGS[item.name]) || sigOf(item)
-      const simpOn = this.available(INVENTORY.find(i => i.name === 'simp')), isSimp = item => simpOn && SIMP.has(item.name)
+      const simpOn = this.available(INVENTORY.find(i => i.name === 'simp')), simpNow = new Set(this.simpRules()), isSimp = item => simpOn && simpNow.has(item.name)
+      // (a rule of the game's simp that is new here: not yet in it, given by hand; a review of 2026-12-11:
+      // "simp did not know Nat.choose_zero_right")
+      const simpLater = item => simpOn && SIMP.has(item.name) && !simpNow.has(item.name) && this.newHere.has(item.name)
       const textOf0 = item => this.worldB && item.enb ? (LANG === 'de' ? item.deb : item.enb) : (LANG === 'de' ? item.de : item.en)
-      const textOf = item => (textOf0(item) ?? '') + (isSimp(item) ? ' ' + tr('simp: the simplifier uses it by itself.') : '')
+      const textOf = item => (textOf0(item) ?? '') + (isSimp(item) ? ' ' + tr('simp: the simplifier uses it by itself.') : simpLater(item) ? ' ' + tr('simp: new here, so not yet by itself; give it: simp [{x}].', { x: item.name }) : '')
       for (const [kind, title] of [['tactic', tr('Tactics')], ['rule', tr('Theorems')]]) {
         const group = el('div', 'pg-inv-group')
         group.append(el('span', 'pg-inv-title', title + ':'))
@@ -5631,7 +5694,7 @@
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
     'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Types': 'Typen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'engraving, c. 1865': 'Stich, um 1865', 'photo, 1886': 'Foto, 1886', 'after François Quesnel': 'nach François Quesnel', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
-    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number or list in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl und keine Liste für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
+    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'simp: new here, so not yet by itself; give it: simp [{x}].': 'simp: neu hier, daher noch nicht von selbst; gib es mit: simp [{x}].', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number or list in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl und keine Liste für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',
@@ -5680,7 +5743,7 @@
   const itemCard = it => {
     const card = el('div', 'pg-tip-item')
     // (a rule or lemma with its name: `zero_add : 0 + a = a`; a tactic as it is written)
-    card.append(el('code', 'pg-inv-sig', it.kind !== 'tactic' && it.sig && !it.sig.startsWith(it.name) ? `${it.name} : ${it.sig}` : it.sig ?? it.name), el('div', '', LANG === 'de' ? it.de ?? '' : it.en ?? ''))
+    card.append(el('code', 'pg-inv-sig', shownSig(it)), el('div', '', LANG === 'de' ? it.de ?? '' : it.en ?? ''))
     return card
   }
   // A tip as speech bubbles, one after the other. Nothing is dimmed and the board stays playable: a
@@ -5836,7 +5899,16 @@
     show(0)
     // (the tap that opened the tip is over; from now on a tap beside it closes it)
     setTimeout(() => document.addEventListener('pointerdown', beside, true), 0)
-    ok.focus({ preventScroll: true })
+    // (a review of 2026-12-11: "tips steal the focus: what one types after a new tactic lands nowhere
+    // until one closes the tip and clicks the field again": while one types in the proof, the focus
+    // stays there (Escape or a tap beside closes the tip); else on the tip's button, and back after it)
+    const typing = () => document.activeElement?.matches?.('textarea, input:not([type=button])')
+    if (!typing()) ok.focus({ preventScroll: true })
+    dones.push(() => {
+      if (typing() || document.activeElement && document.activeElement !== document.body && !card.contains(document.activeElement)) return
+      const box = document.querySelector('.pg-proof-input textarea')
+      if (box && box.offsetParent && !box.disabled) box.focus({ preventScroll: true })
+    })
   }
   // a button of the tool bar: a word on large screens, a symbol over a short word on phones
   // A part of a board from the keyboard: Tab reaches it, Enter or Space taps it, Delete removes it, the

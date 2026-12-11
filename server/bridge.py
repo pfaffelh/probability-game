@@ -313,6 +313,19 @@ class Session:
                 return e['error']['message']
         return None
 
+    def why_aborted_whole(self, lines):
+        """Lean's own message for a line the REPL answers only with `internal exception abortTactic`
+        (also without `<;>`: a rule given to rw with an argument too many, `rw [f (mass_ne_top P b)]`,
+        the error logged in the elaboration of the term and dropped by the REPL): the proof up to it
+        as a command, whose messages Lean keeps."""
+        key = ('whole', tuple(lines))
+        if key not in self.cache:
+            w = self.worker
+            r = w.ask({'cmd': self.statement + ' := by\n' + '\n'.join('  ' + l for l in lines), 'env': w.context(self.context)})
+            bad = [e for e in errors_of(r) if not e.startswith('unsolved goals') and 'abortTactic' not in e]
+            self.cache[key] = bad[0] if bad else None
+        return self.cache[key]
+
     def hovers(self, state, tactic='game_hovers'):
         """The goals of a state with what hovering over their parts shows (the tactic `game_hovers` of
         the context; None where the context has none). With another tactic of the context that writes
@@ -346,6 +359,8 @@ class Session:
             if deadline and time.time() > deadline and (state['id'], tactic) not in self.cache:
                 raise TimeoutError('Lean took too long (more than %d s)' % BUDGET)
             r = self.step(state['id'], tactic)
+            if 'error' in r and r['error']['message'].strip() == 'internal exception abortTactic':
+                r = {'error': {'kind': 'lean', 'message': self.why_aborted_whole(proof.split('\n')[:i + 1]) or r['error']['message']}}
             if 'error' in r:
                 steps.append({'line': i + 1, 'goals': goals(state['goals']), 'diags': [{
                     'severity': 1, 'range': {'start': {'line': i, 'character': 0}, 'end': {'line': i, 'character': len(line)}},
