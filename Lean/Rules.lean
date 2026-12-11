@@ -1136,7 +1136,13 @@ theorem map_apply_filter {α β : Type} [Fintype α] [MeasurableSpace α] [Discr
   rw [Measure.map_apply .of_discrete (measurableSet_singleton b)]
   congr 1; ext a; simp
 
-/-- Uniform 2: all of a set (proved by the player). -/
+/-- Uniform 1: a point of `S` (proved by the player). -/
+theorem uniform_singleton {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+    (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn (S : Set α) {b} = 1 / #S := by
+  rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton,
+    Nat.cast_one]
+
+/-- Uniform 3: all of a set (proved by the player). -/
 theorem uniform_self {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
     (S : Finset α) (h : S.Nonempty) : uniformOn (S : Set α) (S : Set α) = 1 := by
   rw [uniformOn_apply_finset, Finset.inter_self, ENNReal.div_self]
@@ -1144,7 +1150,7 @@ theorem uniform_self {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace �
     exact h
   · exact ENNReal.natCast_ne_top _
 
-/-- Uniform 3: the points of `S` with a property (proved by the player). -/
+/-- Uniform 4: the points of `S` with a property (proved by the player). -/
 theorem inter_filter_univ {α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] :
     S ∩ Finset.univ.filter p = S.filter p := by
   rw [Finset.inter_filter, Finset.inter_univ]

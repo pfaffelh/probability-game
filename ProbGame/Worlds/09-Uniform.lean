@@ -54,62 +54,54 @@ theorem uniformOn_apply_finset (S T : Finset α) :
 ::::
 
 :::en
-The uniform distribution on a finite set: first a die, then the rule of Laplace, *favourable by
+The uniform distribution on a finite set: first a point, a die, then the rule of Laplace, *favourable by
 possible*, for a map. In Lean only.
 :::
 
 :::de
-Die Gleichverteilung auf einer endlichen Menge: zuerst ein Würfel, dann die Regel von Laplace,
+Die Gleichverteilung auf einer endlichen Menge: zuerst ein Punkt, ein Würfel, dann die Regel von Laplace,
 *günstige durch mögliche*, für eine Abbildung. Nur in Lean.
 :::
 
-::::leanonly (proof := ": uniformOn ((univ : Finset (Fin 6)) : Set (Fin 6)) (({2} : Finset (Fin 6)) : Set (Fin 6)) = 1 / 6") (new := "uniformOn_apply_finset, Finset.univ_inter, Finset.card_singleton, Finset.card_univ, Fintype.card_fin, Nat.cast_one") (group := "chance.count.hyper") (uses := "uniformOn_apply_finset, Finset.univ_inter, Finset.card_singleton, Finset.card_univ, Fintype.card_fin, Nat.cast_one, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ', rfl, rw")
+::::leanonly (proof := "{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn (S : Set α) {b} = 1 / #S") (lemma := "uniform_singleton") (new := "uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ', rw")
 :::en
-*A fair die.* Its faces are `Fin 6`, the numbers `0, 1, …, 5`; `univ` are all of them. Each face has
-the chance $`1/6`.
+*A point.* Each point `b` of `S` has the chance $`1 / \#S`.
 :::
 
 :::de
-*Ein fairer Würfel.* Seine Seiten sind `Fin 6`, die Zahlen `0, 1, …, 5`; `univ` sind sie alle. Jede
-Seite hat die Chance $`1/6`.
+*Ein Punkt.* Jeder Punkt `b` von `S` hat die Chance $`1 / \#S`.
 :::
 
 :::proofen
-`uniformOn_apply_finset`, then count: `univ ∩ T` is `T`, `{2}` has one point, `univ` has `Fintype.card (Fin 6)`, which is `6`.
+`{b}` is a `Set` here; `uniformOn_apply_finset` wants `↑{b}`, a `Finset` made a set: `Finset.coe_singleton : ↑{a} = {a}`, backwards. Then `Finset.inter_singleton_of_mem : a ∈ s → s ∩ {a} = {a}`.
 :::
 
 :::proofde
-`uniformOn_apply_finset`, dann zählen: `univ ∩ T` ist `T`, `{2}` hat einen Punkt, `univ` hat `Fintype.card (Fin 6)`, also `6`.
+`{b}` ist hier eine `Set`; `uniformOn_apply_finset` will `↑{b}`, ein `Finset` als Menge: `Finset.coe_singleton : ↑{a} = {a}`, rückwärts. Dann `Finset.inter_singleton_of_mem : a ∈ s → s ∩ {a} = {a}`.
 :::
 :::solution
 ```
-rw [uniformOn_apply_finset, Finset.univ_inter, Finset.card_singleton, Finset.card_univ, Fintype.card_fin, Nat.cast_one]
-rfl
-```
-:::
-:::solution
-```
-rw [uniformOn_apply_finset]
-rfl
+rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton, Nat.cast_one]
 ```
 :::
 ::::
-
-::::leanonly (proof := ": uniformOn ((univ : Finset (Fin 6)) : Set (Fin 6)) (({0, 2, 4} : Finset (Fin 6)) : Set (Fin 6)) = 3 / 6") (group := "chance.count.hyper") (uses := "uniformOn_apply_finset, Finset.univ_inter, Finset.card_univ, Fintype.card_fin, Finset.card_singleton, Nat.cast_one, Nat.choose_zero_right, Nat.choose_zero_succ, rfl, rw")
+::::leanonly (proof := ": uniformOn ((univ : Finset (Fin 6)) : Set (Fin 6)) (({0, 2, 4} : Finset (Fin 6)) : Set (Fin 6)) = 3 / 6") (new := "Finset.univ_inter, Finset.card_univ, Fintype.card_fin") (group := "chance.count.hyper") (uses := "uniformOn_apply_finset, Finset.univ_inter, Finset.card_univ, Fintype.card_fin, uniform_singleton, Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, rfl, rw")
 :::en
-*An even number.* Three faces of six.
+*A die, an even number.* The faces of a fair die are `Fin 6`, the numbers `0, 1, …, 5`; `univ` are
+all of them. Three faces of six are even.
 :::
 
 :::de
-*Eine gerade Zahl.* Drei Seiten von sechs.
+*Ein Würfel, eine gerade Zahl.* Die Seiten eines fairen Würfels sind `Fin 6`, die Zahlen `0, 1, …, 5`;
+`univ` sind sie alle. Drei Seiten von sechs sind gerade.
 :::
 
 :::proofen
-As before; the points of `{0, 2, 4}` `rfl` counts itself.
+`uniformOn_apply_finset`; `univ ∩ T` is `T` (`Finset.univ_inter`), `univ` has `Fintype.card (Fin 6)` points, which is `6`. The points of `{0, 2, 4}` `rfl` counts itself.
 :::
 
 :::proofde
-Wie eben; die Punkte von `{0, 2, 4}` zählt `rfl` selbst.
+`uniformOn_apply_finset`; `univ ∩ T` ist `T` (`Finset.univ_inter`), `univ` hat `Fintype.card (Fin 6)` Punkte, also `6`. Die Punkte von `{0, 2, 4}` zählt `rfl` selbst.
 :::
 :::solution
 ```
@@ -119,7 +111,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (h : S.Nonempty) : uniformOn (S : Set α) (S : Set α) = 1") (lemma := "uniform_self") (new := "Finset.inter_self, ENNReal.div_self, Nat.cast_ne_zero, Finset.card_ne_zero, ENNReal.natCast_ne_top") (group := "chance.count.hyper") (uses := "uniformOn_apply_finset, Finset.inter_self, ENNReal.div_self, Nat.cast_ne_zero, Finset.card_ne_zero, ENNReal.natCast_ne_top, Nat.cast_one, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ', exact, rw")
+::::leanonly (proof := "{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (h : S.Nonempty) : uniformOn (S : Set α) (S : Set α) = 1") (lemma := "uniform_self") (new := "Finset.inter_self, ENNReal.div_self, Nat.cast_ne_zero, Finset.card_ne_zero, ENNReal.natCast_ne_top") (group := "chance.count.hyper") (uses := "uniformOn_apply_finset, Finset.inter_self, ENNReal.div_self, Nat.cast_ne_zero, Finset.card_ne_zero, ENNReal.natCast_ne_top, uniform_singleton, Nat.cast_one, Nat.choose_zero_right, Nat.choose_zero_succ, exact, rw")
 :::en
 *All of it.* For a set `S` with a point (`S.Nonempty`), `uniformOn S` is a distribution: all of `S` has
 the chance one.
@@ -147,7 +139,7 @@ exact ENNReal.natCast_ne_top _
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniform_self, Finset.inter_self, ENNReal.div_self, Nat.cast_ne_zero, rw")
+::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniform_self, uniform_singleton, Finset.inter_self, ENNReal.div_self, rw")
 :::en
 *With a property.* `{a | p a}` are all points with the property `p`, `{a ∈ S | p a}` those in `S`,
 both as a `Finset`. The points of `S` that lie in `{a | p a}`: the same. (Lean calls this
