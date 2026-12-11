@@ -24,7 +24,8 @@ theorems = set(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)'", js)) | 
 EXTRA = 4
 # Not shown as extras in a world (the user, 2026-12-11: the theorems on iidSequence are no help in Hypergeometric)
 sigs = dict(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)', sig: '((?:[^'\\]|\\.)*)'", js))
-NOT_EXTRA = {'09-Hypergeometric': {t for t, g in sigs.items() if 'iidSequence' in g}}
+_seq = {t for t, g in sigs.items() if 'iidSequence' in g}
+NOT_EXTRA = {'09-Uniform': _seq, '10-Hypergeometric': _seq, '11-Drawing': _seq}
 # The natural partners of a theorem: shown with it (when earned)
 PAIRS = [('Ber_true', 'Ber_false'), ('Ber_apply_true', 'Ber_apply_false'), ('dirac_true', 'dirac_false'),
          ('Bool.cond_true', 'Bool.cond_false'), ('Bool.not_true', 'Bool.not_false'), ('beq_true', 'beq_false'),

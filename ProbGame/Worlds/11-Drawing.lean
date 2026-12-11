@@ -4,7 +4,7 @@ import ProbGame.Level
 open Verso.Genre Manual
 open ProbGame
 
-#doc (Manual) "Hypergeometric" =>
+#doc (Manual) "Drawing One by One" =>
 
 %%%
 htmlSplit := .never
@@ -12,13 +12,15 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-An urn with $`t` `true` and $`f` `false` balls, drawn one after the other without putting them back.
-`urnSeq t f n` is the list of $`n` draws; `hyper t f n` the number of `true` among them, counted draw by draw. In Lean:
+The same urn as in *Hypergeometric*, $`t` `true` and $`f` `false` balls, but now the balls are drawn one
+after the other, without putting them back. `urnSeq t f n` is the list of $`n` draws. Does counting the
+`true` in it give `hyper`, the choice at once? In Lean:
 :::
 
 :::de
-Eine Urne mit $`t` `true`- und $`f` `false`-Kugeln, eine nach der anderen gezogen, ohne Zurücklegen.
-`urnSeq t f n` ist die Liste der $`n` Züge; `hyper t f n` die Anzahl der `true` darunter, Zug für Zug gezählt. In Lean:
+Dieselbe Urne wie in *Hypergeometrisch*, $`t` `true`- und $`f` `false`-Kugeln, aber jetzt werden die
+Kugeln eine nach der anderen gezogen, ohne Zurücklegen. `urnSeq t f n` ist die Liste der $`n` Züge. Gibt
+das Zählen der `true` darin `hyper`, die Auswahl auf einmal? In Lean:
 :::
 
 ```
@@ -31,27 +33,17 @@ def urnSeq : ℕ → ℕ → ℕ → Measure (List Bool)
       let l ← bif X then urnSeq (t - 1) f n else urnSeq t (f - 1) n
       dirac (X :: l)
 
-def hyper : ℕ → ℕ → ℕ → Measure ℕ
-  | _, _, 0 => dirac 0
-  | t, f, n + 1 => do_rand
-      let X ← Ber (frac t f)
-      bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y))
-        else hyper t (f - 1) n
-
-theorem hyper_eq_count (t f n : ℕ) :
-    hyper t f n = (urnSeq t f n).map (fun l => l.count true)
-
-theorem hyper_formula (t f k m : ℕ) :
-    hyper t f (k + m) {k} * (t + f).choose (k + m) = t.choose k * f.choose m
+theorem urn_eq_hyper (t f k m : ℕ) (h : k + m ≤ t + f) :
+    (urnSeq t f (k + m)).map (fun l => l.count true) {k} = hyper t f (k + m) {k}
 ```
 ::::
 
 :::en
-An urn with `true` and `false` balls; balls are drawn one after the other, without putting them back, as a list (`urnSeq`). The hypergeometric distribution `hyper`, built draw by draw, counts the `true` in it (first mid-boss). The way to its formula: number the balls; the mass of a list, times the number of all ordered draws, is the number of ways to draw it (`ways`). This depends only on how many `true` and `false` the list has (second mid-boss). Then, as in *Binomial*, a sum over the lists. In Lean only.
+An urn with `true` and `false` balls; balls are drawn one after the other, without putting them back, as a list (`urnSeq`). The way to the formula of the count: number the balls; the mass of a list, times the number of all ordered draws, is the number of ways to draw it (`ways`). This depends only on how many `true` and `false` the list has. Then, as in *Binomial*, a sum over the lists: the same formula as for a choice at once. In Lean only.
 :::
 
 :::de
-Eine Urne mit `true`- und `false`-Kugeln; Kugeln werden eine nach der anderen gezogen, ohne sie zurückzulegen, als Liste (`urnSeq`). Die hypergeometrische Verteilung `hyper`, Zug für Zug gebaut, zählt die `true` darin (erster Zwischenboss). Der Weg zu ihrer Formel: Nummeriere die Kugeln; die Masse einer Liste, mal die Anzahl aller geordneten Züge, ist die Anzahl der Arten, sie zu ziehen (`ways`). Die hängt nur davon ab, wie viele `true` und `false` die Liste hat (zweiter Zwischenboss). Dann, wie in *Binomial*, eine Summe über die Listen. Nur in Lean.
+Eine Urne mit `true`- und `false`-Kugeln; Kugeln werden eine nach der anderen gezogen, ohne sie zurückzulegen, als Liste (`urnSeq`). Der Weg zur Formel der Anzahl: Nummeriere die Kugeln; die Masse einer Liste, mal die Anzahl aller geordneten Züge, ist die Anzahl der Arten, sie zu ziehen (`ways`). Die hängt nur davon ab, wie viele `true` und `false` die Liste hat. Dann, wie in *Binomial*, eine Summe über die Listen: dieselbe Formel wie für eine Auswahl auf einmal. Nur in Lean.
 :::
 
 ::::leanonly (proof := "(t f : ℕ) : urnSeq t f 0 = dirac []") (lemma := "urn_zero") (group := "chance.count.hyper") (uses := "rfl")
@@ -100,164 +92,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) : hyper t f 0 = dirac 0") (lemma := "hyper_zero") (group := "chance.count.hyper") (uses := "urn_succ, urn_zero, rfl")
-:::en
-*Count the `true`.* `hyper t f n`, the *hypergeometric distribution*, is the number of `true` balls in $`n` draws. As `binom` in *Binomial*, it is built one draw after the other, counting on the way:
-
-```
-def hyper : ℕ → ℕ → ℕ → Measure ℕ
-  | _, _, 0 => dirac 0
-  | t, f, n + 1 => do_rand
-      let X ← Ber (frac t f)
-      bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y))
-        else hyper t (f - 1) n
-```
-
-With no draw: none.
-:::
-
-:::de
-*Zähl die `true`.* `hyper t f n`, die *hypergeometrische Verteilung*, ist die Anzahl der `true`-Kugeln in $`n` Zügen. Wie `binom` in *Binomial* ist sie Zug für Zug gebaut und zählt unterwegs:
-
-```
-def hyper : ℕ → ℕ → ℕ → Measure ℕ
-  | _, _, 0 => dirac 0
-  | t, f, n + 1 => do_rand
-      let X ← Ber (frac t f)
-      bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y))
-        else hyper t (f - 1) n
-```
-
-Ohne Zug: keine.
-:::
-
-:::proofen
-The first case of the definition.
-:::
-
-:::proofde
-Der erste Fall der Definition.
-:::
-:::solution
-```
-rfl
-```
-:::
-::::
-
-::::leanonly (proof := "(t f n : ℕ) : hyper t f (n + 1) = (do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (⟦1 + Y ‖ Y, 1 + Y, 1⟧)) else hyper t (f - 1) n)") (lemma := "hyper_succ") (group := "chance.count.hyper") (uses := "hyper_zero, urn_succ, urn_zero, rfl")
-:::en
-*Counted on the way.* After a `true` ball, what is counted?
-:::
-
-:::de
-*Unterwegs gezählt.* Was wird nach einer `true`-Kugel gezählt?
-:::
-
-:::proofen
-The second case of the definition.
-:::
-
-:::proofde
-Der zweite Fall der Definition.
-:::
-:::solution
-```
-rfl
-```
-:::
-::::
-
-::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (false :: l)).map (fun l => l.count true) = P.map (fun l => l.count true)") (lemma := "count_cons_false") (group := "chance.count.hyper") (uses := "map_bind, map_dirac, count_true_cons, Bool.toNat_false, zero_add, bind_dirac_eq_map, map_map, bind_map, count_false_cons, Bool.toNat_true, add_zero, hyper_succ, hyper_zero, count_false_eq, count_add, rw, simp_rw")
-:::en
-*A `false` in front.* Put `false` in front of each list of `P`, and count the `true`: the same count as without it.
-:::
-
-:::de
-*Ein `false` vorne.* Setz `false` vor jede Liste von `P` und zähl die `true`: dieselbe Anzahl wie ohne.
-:::
-
-:::proofen
-`map_bind` takes the count into the `do_rand` block, to the `dirac`; under it, `simp_rw`. Or first `bind_dirac_eq_map`: then two `map`s, one after the other.
-:::
-
-:::proofde
-`map_bind` bringt das Zählen in den `do_rand`-Block, bis zum `dirac`; darunter `simp_rw`. Oder erst `bind_dirac_eq_map`: dann zwei `map` nacheinander.
-:::
-:::solution
-```
-rw [map_bind]
-simp_rw [map_dirac, count_true_cons, Bool.toNat_false, zero_add]
-rw [bind_dirac_eq_map]
-```
-:::
-:::solution
-```
-rw [bind_dirac_eq_map, map_map]
-simp_rw [count_true_cons, Bool.toNat_false, zero_add]
-```
-:::
-::::
-
-::::leanonly (proof := "(P : Measure (List Bool)) : (do_rand let l ← P; dirac (true :: l)).map (fun l => l.count true) = (do_rand let Y ← P.map (fun l => l.count true); dirac (1 + Y))") (lemma := "count_cons_true") (group := "chance.count.hyper") (uses := "map_bind, bind_map, map_dirac, count_true_cons, Bool.toNat_true, bind_dirac_eq_map, map_map, count_false_cons, Bool.toNat_false, count_false_eq, count_add, count_cons_false, hyper_succ, rw, simp_rw")
-:::en
-*A `true` in front.* Put `true` in front: the count is one more.
-:::
-
-:::de
-*Ein `true` vorne.* Setz `true` davor: Die Anzahl ist eins mehr.
-:::
-
-:::proofen
-`map_bind` on the left, `bind_map` on the right; then under the `do_rand`, `simp_rw`.
-:::
-
-:::proofde
-`map_bind` links, `bind_map` rechts; dann unter dem `do_rand` `simp_rw`.
-:::
-:::solution
-```
-rw [map_bind, bind_map]
-simp_rw [map_dirac, count_true_cons, Bool.toNat_true]
-```
-:::
-:::solution
-```
-rw [bind_dirac_eq_map, bind_dirac_eq_map, map_map, map_map]
-simp_rw [count_true_cons, Bool.toNat_true]
-```
-:::
-::::
-
-::::leanonly (proof := "(t f n : ℕ) : hyper t f n = (urnSeq t f n).map (fun l => l.count true)") (lemma := "hyper_eq_count") (new := "bind_bool_congr") (group := "chance.count.hyper") (uses := "hyper_zero, urn_zero, map_dirac, List.count_nil, hyper_succ, urn_succ, map_bind, bind_bool_congr, Bool.cond_true, count_cons_true, Bool.cond_false, count_cons_false, List.length_nil, bind_map, count_false_eq, count_add, count_false_cons, count_true_cons, apply, induction', rw")
-:::en
-*Mid-boss: hyper counts.* `hyper t f n` was built draw by draw. It is what one thinks: draw the $`n` balls as a list, and count the `true` in it.
-:::
-
-:::de
-*Zwischenboss: hyper zählt.* `hyper t f n` war Zug für Zug gebaut. Es ist, was man denkt: Zieh die $`n` Kugeln als Liste und zähl die `true` darin.
-:::
-
-:::proofen
-Induction over `n`, for all `t` and `f` (`generalizing t f`): after the first draw the urn is another one. In the step both sides are `do_rand` blocks after the same trial (after `map_bind` on the right): `apply bind_bool_congr` splits them into the case `true` and the case `false`. Then `ih` and your last two lemmas.
-:::
-
-:::proofde
-Induktion über `n`, für alle `t` und `f` (`generalizing t f`): Nach dem ersten Zug ist die Urne eine andere. Im Schritt sind beide Seiten `do_rand`-Blöcke nach demselben Versuch (nach `map_bind` rechts): `apply bind_bool_congr` teilt sie in den Fall `true` und den Fall `false`. Dann `ih` und deine letzten zwei Lemmas.
-:::
-:::solution
-```
-induction' n with n ih generalizing t f
-rw [hyper_zero, urn_zero, map_dirac, List.count_nil]
-rw [hyper_succ, urn_succ, map_bind]
-apply bind_bool_congr
-rw [Bool.cond_true, Bool.cond_true, ih, count_cons_true]
-rw [Bool.cond_false, Bool.cond_false, ih, count_cons_false]
-```
-:::
-::::
-
-::::leanonly (proof := "(t f n : ℕ) (l : List Bool) : urnSeq t f (n + 1) {true :: l} = ⟦↑(frac t f) ‖ ↑(frac t f), ↑(σ (frac t f)), ↑(frac (t - 1) f)⟧ * urnSeq (t - 1) f n {l} ∧ urnSeq t f (n + 1) {false :: l} = ↑(σ (frac t f)) * urnSeq t (f - 1) n {l}") (lemma := "urn_cons_true, urn_cons_false") (new := "urn_succ_apply") (group := "chance.count.hyper") (uses := "urn_succ_apply, Ber_true, Bool.cond_true, Ber_false, Bool.cond_false, urn_succ, urn_zero, hyper_eq_count, count_cons_true, <;>, constructor, rw, simp")
+::::leanonly (proof := "(t f n : ℕ) (l : List Bool) : urnSeq t f (n + 1) {true :: l} = ⟦↑(frac t f) ‖ ↑(frac t f), ↑(σ (frac t f)), ↑(frac (t - 1) f)⟧ * urnSeq (t - 1) f n {l} ∧ urnSeq t f (n + 1) {false :: l} = ↑(σ (frac t f)) * urnSeq t (f - 1) n {l}") (lemma := "urn_cons_true, urn_cons_false") (new := "urn_succ_apply") (group := "chance.count.hyper") (uses := "urn_succ_apply, Ber_true, Bool.cond_true, Ber_false, Bool.cond_false, urn_zero, urn_succ, Ber_bind_apply, Ber_stays, <;>, constructor, rw, simp")
 :::en
 *The first ball, and the rest.* The mass of a list of draws: the chance of its first ball, times the mass of the rest, drawn from the smaller urn.
 :::
@@ -287,7 +122,7 @@ constructor <;> simp [urn_succ_apply]
 :::
 ::::
 
-::::leanonly (proof := ": (5 : ℕ).descFactorial 3 = ⟦60 ‖ 60, 125, 10, 120⟧") (group := "chance.count.hyper") (uses := "urn_cons_true, urn_cons_false, hyper_eq_count, urn_succ_apply, rfl")
+::::leanonly (proof := ": (5 : ℕ).descFactorial 3 = ⟦60 ‖ 60, 125, 10, 120⟧") (group := "chance.count.hyper") (uses := "urn_cons_true, urn_cons_false, urn_succ, urn_succ_apply, rfl")
 :::en
 *Drawing in order.* Number the balls. In how many ways can you draw $`3` of $`5` balls one after the other, in order? `n.descFactorial k` is $`n (n - 1) \cdots (n - k + 1)`, $`k` factors.
 :::
@@ -310,7 +145,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) : ways t f [] = 1") (lemma := "ways_nil") (new := "ways_def, Nat.descFactorial_zero, Nat.cast_one") (group := "chance.count.hyper") (uses := "ways_def, List.length_nil, urn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, mul_one, List.count_nil, one_mul, urn_succ_apply, urn_cons_true, urn_cons_false, hyper_eq_count, rw, simp")
+::::leanonly (proof := "(t f : ℕ) : ways t f [] = 1") (lemma := "ways_nil") (new := "ways_def, Nat.descFactorial_zero") (group := "chance.count.hyper") (uses := "ways_def, List.length_nil, urn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, mul_one, List.count_nil, one_mul, urn_succ_apply, urn_cons_true, urn_cons_false, urn_succ, rw, simp")
 :::en
 *Ways to draw a list.* All ordered draws of $`n` balls are equally likely, and there are `(t + f).descFactorial n` of them. So the mass of a list `l`, times this number, counts the ordered draws that give `l`: the ways to draw `l`.
 
@@ -353,7 +188,7 @@ simp [List.length_nil, urn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_on
 :::
 ::::
 
-::::leanonly (proof := "(f : ℕ) (l : List Bool) : ways 0 f (true :: l) = 0") (lemma := "ways_true_none") (new := "frac_zero") (group := "chance.count.hyper") (uses := "ways_def, List.length_cons, urn_cons_true, frac_zero, mass_zero, zero_mul, mul_zero, urn_succ_apply, urn_cons_false, hyper_eq_count, urn_zero, rw, simp")
+::::leanonly (proof := "(f : ℕ) (l : List Bool) : ways 0 f (true :: l) = 0") (lemma := "ways_true_none") (new := "frac_zero") (group := "chance.count.hyper") (uses := "ways_def, List.length_cons, urn_cons_true, frac_zero, mass_zero, zero_mul, mul_zero, urn_succ_apply, urn_cons_false, urn_succ, urn_zero, rw, simp")
 :::en
 *No `true` ball left.* Without `true` balls in the urn, there is no way to draw one first.
 :::
@@ -382,7 +217,7 @@ simp [mass_zero]
 :::
 ::::
 
-::::leanonly (proof := "(t : ℕ) (l : List Bool) : ways t 0 (false :: l) = 0") (lemma := "ways_false_none") (new := "frac_true, symm_one, Nat.zero_descFactorial_succ, Nat.cast_zero") (group := "chance.count.hyper") (uses := "ways_def, add_zero, List.length_cons, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero, urn_cons_false, frac_true, symm_one, mass_zero, zero_mul, zero_add, frac_zero, urn_succ_apply, urn_cons_true, hyper_eq_count, urn_zero, cases, rw")
+::::leanonly (proof := "(t : ℕ) (l : List Bool) : ways t 0 (false :: l) = 0") (lemma := "ways_false_none") (new := "frac_true, symm_one, Nat.zero_descFactorial_succ, Nat.cast_zero") (group := "chance.count.hyper") (uses := "ways_def, add_zero, List.length_cons, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero, urn_cons_false, frac_true, symm_one, mass_zero, zero_mul, zero_add, frac_zero, urn_succ_apply, urn_cons_true, urn_succ, urn_zero, cases, rw")
 :::en
 *No `false` ball left.* Without `false` balls, no way to draw one first. Even in the empty urn: there `frac 0 0 = 0` makes the draw `false`, but there are no ordered draws at all.
 :::
@@ -407,7 +242,7 @@ rw [ways_def, List.length_cons, urn_cons_false, frac_true, symm_one, mass_zero, 
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) (l : List Bool) : ways (t + 1) f (true :: l) = ⟦((t + 1 : ℕ) : ℝ≥0∞) ‖ ((t + 1 : ℕ) : ℝ≥0∞), ((t + f + 1 : ℕ) : ℝ≥0∞), ((f + 1 : ℕ) : ℝ≥0∞)⟧ * ways t f l") (lemma := "ways_true") (new := "Nat.add_sub_cancel, Nat.succ_descFactorial_succ, Nat.cast_mul, mul_mul_mul_comm, frac_mul") (group := "chance.count.hyper") (uses := "ways_def, List.length_cons, urn_cons_true, Nat.add_sub_cancel, add_right_comm, Nat.succ_descFactorial_succ, Nat.cast_mul, mul_mul_mul_comm, frac_mul, add_assoc, frac_true, Nat.zero_descFactorial_succ, Nat.cast_zero, frac_zero, rw")
+::::leanonly (proof := "(t f : ℕ) (l : List Bool) : ways (t + 1) f (true :: l) = ⟦((t + 1 : ℕ) : ℝ≥0∞) ‖ ((t + 1 : ℕ) : ℝ≥0∞), ((t + f + 1 : ℕ) : ℝ≥0∞), ((f + 1 : ℕ) : ℝ≥0∞)⟧ * ways t f l") (lemma := "ways_true") (new := "Nat.add_sub_cancel, Nat.succ_descFactorial_succ, mul_mul_mul_comm, frac_mul") (group := "chance.count.hyper") (uses := "ways_def, List.length_cons, urn_cons_true, Nat.add_sub_cancel, add_right_comm, Nat.succ_descFactorial_succ, Nat.cast_mul, mul_mul_mul_comm, frac_mul, add_assoc, frac_true, Nat.zero_descFactorial_succ, Nat.cast_zero, frac_zero, rw")
 :::en
 *One `true` ball more.* A `true` ball first, out of $`t + 1` `true` balls: which factor more?
 :::
@@ -570,7 +405,7 @@ rw [← h1, ← ways_def, ways_count, count_false_eq, h2, h1, Nat.add_sub_cancel
 :::
 ::::
 
-::::leanonly (proof := "(t f n k : ℕ) (c : ℝ≥0∞) : (urnSeq t f n).map (fun l => l.count true) {k} * c = ∑ l ∈ lists n k, urnSeq t f n {l} * c") (new := "urn_count_apply, Finset.sum_mul") (group := "chance.count.hyper") (uses := "urn_count_apply, Finset.sum_mul, ways_count, count_false_eq, ways_of_count, hyper_eq_count, rw")
+::::leanonly (proof := "(t f n k : ℕ) (c : ℝ≥0∞) : (urnSeq t f n).map (fun l => l.count true) {k} * c = ∑ l ∈ lists n k, urnSeq t f n {l} * c") (new := "urn_count_apply, Finset.sum_mul") (group := "chance.count.hyper") (uses := "urn_count_apply, Finset.sum_mul, ways_count, count_false_eq, ways_of_count, count_add, rw")
 :::en
 *A sum over the lists.* The count at $`k`: the sum of the masses of the lists of $`n` draws with $`k` times `true` (`lists n k`, as in *Binomial*). Times a number `c`: each term.
 :::
@@ -593,26 +428,59 @@ rw [urn_count_apply, Finset.sum_mul]
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞)") (lemma := "hyper_formula") (new := "hyper_choose") (group := "chance.count.hyper") (uses := "hyper_choose, hyper_eq_count, urn_count_apply, Finset.sum_mul, sum_lists, ways_of_count, card_lists, ways_count, count_false_eq, count_cons_true, count_cons_false, apply, rw")
+::::leanonly (proof := "(t f k m : ℕ) : (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞)") (lemma := "urn_formula") (new := "urn_choose") (group := "chance.count.hyper") (uses := "urn_choose, urn_count_apply, Finset.sum_mul, sum_lists, ways_of_count, card_lists, ways_count, count_false_eq, count_add, urn_succ_apply, apply, rw")
 :::en
-*Boss: the hypergeometric formula.* $`k` `true` and $`m` `false` balls in $`k + m` draws: the mass, times $`\binom{t + f}{k + m}`, is $`\binom{t}{k} \binom{f}{m}`. (Multiplied out, it holds without dividing, even for an empty urn.)
+*Mid-boss: the formula, drawn in order.* $`k` `true` and $`m` `false` balls in $`k + m` draws one after
+the other: the mass, times $`\binom{t + f}{k + m}`, is $`\binom{t}{k} \binom{f}{m}`, as for a choice at once
+in *Hypergeometric*. (Multiplied out, it holds without dividing, even for an empty urn.)
 :::
 
 :::de
-*Endgegner: die hypergeometrische Formel.* $`k` `true`- und $`m` `false`-Kugeln in $`k + m` Zügen: Die Masse, mal $`\binom{t + f}{k + m}`, ist $`\binom{t}{k} \binom{f}{m}`. (Ausmultipliziert gilt sie ohne Teilen, auch für eine leere Urne.)
+*Zwischenboss: die Formel, der Reihe nach gezogen.* $`k` `true`- und $`m` `false`-Kugeln in $`k + m` Zügen
+nacheinander: Die Masse, mal $`\binom{t + f}{k + m}`, ist $`\binom{t}{k} \binom{f}{m}`, wie für eine Auswahl auf
+einmal in *Hypergeometrisch*. (Ausmultipliziert gilt sie ohne Teilen, auch für eine leere Urne.)
 :::
 
 :::proofen
-`hyper_choose` goes from choices to ordered draws. Then, as in *Binomial*: `hyper` counts, and the sum over the lists, each with the same mass.
+`urn_choose` goes from choices to ordered draws. Then, as in *Binomial*: the sum over the lists, each with the same mass.
 :::
 
 :::proofde
-`hyper_choose` geht von Auswahlen zu geordneten Zügen. Dann wie in *Binomial*: `hyper` zählt, und die Summe über die Listen, jede mit derselben Masse.
+`urn_choose` geht von Auswahlen zu geordneten Zügen. Dann wie in *Binomial*: die Summe über die Listen, jede mit derselben Masse.
 :::
 :::solution
 ```
-apply hyper_choose
-rw [hyper_eq_count, urn_count_apply, Finset.sum_mul, sum_lists (ways_of_count t f k m), card_lists]
+apply urn_choose
+rw [urn_count_apply, Finset.sum_mul, sum_lists (ways_of_count t f k m), card_lists]
+```
+:::
+::::
+
+::::leanonly (proof := "(t f k m : ℕ) (h : k + m ≤ t + f) : (urnSeq t f (k + m)).map (fun l => l.count true) {k} = hyper t f (k + m) {k}") (lemma := "urn_eq_hyper") (new := "cancel_right, Nat.choose_ne_zero") (group := "chance.count.hyper") (uses := "cancel_right, Nat.cast_ne_zero, Nat.choose_ne_zero, ENNReal.natCast_ne_top, urn_formula, hyper_formula, urn_choose, urn_succ_apply, ways_of_count, Nat.succ_descFactorial_succ, apply, exact, rw")
+:::en
+*Boss: one by one is all at once.* Drawing $`k + m` balls one after the other and counting the `true`
+ones gives the same as choosing them at once, `hyper`.
+:::
+
+:::de
+*Endgegner: einzeln ist auf einmal.* $`k + m` Kugeln nacheinander ziehen und die `true`-Kugeln zählen
+gibt dasselbe wie sie auf einmal wählen, `hyper`.
+:::
+
+:::proofen
+Both, times $`\binom{t + f}{k + m}`, give the same; this factor is neither `0` (`Nat.choose_ne_zero : k ≤ n → n.choose k ≠ 0`) nor `∞`, so it can be cancelled: `apply cancel_right c` leaves `c ≠ 0`, `c ≠ ∞` and `a * c = b * c`.
+:::
+
+:::proofde
+Beide, mal $`\binom{t + f}{k + m}`, geben dasselbe; dieser Faktor ist weder `0` (`Nat.choose_ne_zero : k ≤ n → n.choose k ≠ 0`) noch `∞`, also lässt er sich kürzen: `apply cancel_right c` lässt `c ≠ 0`, `c ≠ ∞` und `a * c = b * c`.
+:::
+:::solution
+```
+apply cancel_right ((t + f).choose (k + m))
+rw [Nat.cast_ne_zero]
+exact Nat.choose_ne_zero h
+exact ENNReal.natCast_ne_top _
+rw [urn_formula, hyper_formula t f k m h]
 ```
 :::
 ::::

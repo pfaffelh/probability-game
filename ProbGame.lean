@@ -6,7 +6,9 @@ import ProbGame.Worlds.«03-Discrete»
 import ProbGame.Worlds.«04-UnitInterval»
 import ProbGame.Worlds.«05-Bernoulli»
 import ProbGame.Worlds.«08-Binomial»
-import ProbGame.Worlds.«09-Hypergeometric»
+import ProbGame.Worlds.«09-Uniform»
+import ProbGame.Worlds.«10-Hypergeometric»
+import ProbGame.Worlds.«11-Drawing»
 import ProbGame.Lexicon
 
 open Verso.Genre Manual
@@ -97,6 +99,10 @@ dein Spielstand bleibt in deinem Browser.
 
 {include 1 ProbGame.Worlds.«08-Binomial»}
 
-{include 1 ProbGame.Worlds.«09-Hypergeometric»}
+{include 1 ProbGame.Worlds.«09-Uniform»}
+
+{include 1 ProbGame.Worlds.«10-Hypergeometric»}
+
+{include 1 ProbGame.Worlds.«11-Drawing»}
 
 {include 1 ProbGame.Lexicon}

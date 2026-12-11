@@ -17,7 +17,7 @@ one after another.
 open MeasureTheory ProbabilityTheory
 open MeasureTheory.Measure (dirac binom iidSequence)
 open unitInterval
-open scoped ENNReal NNReal DiscreteFallback
+open scoped ENNReal NNReal DiscreteFallback Finset
 
 open Lean Elab Term Meta in
 /-- `do_rand` as the game writes it: a `Measure` also where nothing else says so (`(do_rand …) {b}`),
@@ -896,14 +896,14 @@ theorem frac_true (t : ℕ) : frac (t + 1) 0 = 1 := by
 
 /-- The hypergeometric distribution, drawn ball by ball: the number of `true` balls in `n` draws
 without putting back from an urn with `t` `true` and `f` `false` balls. -/
-noncomputable def hyper : ℕ → ℕ → ℕ → Measure ℕ
+noncomputable def hyperSeq : ℕ → ℕ → ℕ → Measure ℕ
   | _, _, 0 => dirac 0
-  | t, f, n + 1 => do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y)) else hyper t (f - 1) n
+  | t, f, n + 1 => do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyperSeq (t - 1) f n; dirac (1 + Y)) else hyperSeq t (f - 1) n
 
-theorem hyper_zero (t f : ℕ) : hyper t f 0 = dirac 0 := rfl
+theorem hyperSeq_zero (t f : ℕ) : hyperSeq t f 0 = dirac 0 := rfl
 
-theorem hyper_succ (t f n : ℕ) : hyper t f (n + 1) =
-    (do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y)) else hyper t (f - 1) n) := rfl
+theorem hyperSeq_succ (t f n : ℕ) : hyperSeq t f (n + 1) =
+    (do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyperSeq (t - 1) f n; dirac (1 + Y)) else hyperSeq t (f - 1) n) := rfl
 
 /-- The draws without putting back from `t` `true` and `f` `false` balls, as a list: after a `true`
 ball the urn has one `true` ball less, after a `false` one one `false` ball less. -/
@@ -1025,13 +1025,13 @@ theorem bind_bool_congr {β : Type} [MeasurableSpace β] (P : Measure Bool) {f g
   · exact hf
   · exact ht
 
-theorem hyper_succ_succ (t f n k : ℕ) :
-    hyper t f (n + 1) {k + 1} = ↑(frac t f) * hyper (t - 1) f n {k} + ↑(σ (frac t f)) * hyper t (f - 1) n {k + 1} := by
-  show (do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y)) else hyper t (f - 1) n) {k + 1} = _
+theorem hyperSeq_succ_succ (t f n k : ℕ) :
+    hyperSeq t f (n + 1) {k + 1} = ↑(frac t f) * hyperSeq (t - 1) f n {k} + ↑(σ (frac t f)) * hyperSeq t (f - 1) n {k + 1} := by
+  show (do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyperSeq (t - 1) f n; dirac (1 + Y)) else hyperSeq t (f - 1) n) {k + 1} = _
   rw [Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ]
 
-theorem hyper_succ_zero (t f n : ℕ) : hyper t f (n + 1) {0} = ↑(σ (frac t f)) * hyper t (f - 1) n {0} := by
-  show (do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyper (t - 1) f n; dirac (1 + Y)) else hyper t (f - 1) n) {0} = _
+theorem hyperSeq_succ_zero (t f n : ℕ) : hyperSeq t f (n + 1) {0} = ↑(σ (frac t f)) * hyperSeq t (f - 1) n {0} := by
+  show (do_rand let X ← Ber (frac t f); bif X then (do_rand let Y ← hyperSeq (t - 1) f n; dirac (1 + Y)) else hyperSeq t (f - 1) n) {0} = _
   rw [Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_zero, mul_zero, zero_add]
 
 /-- A `false` in front is not counted. -/
@@ -1049,11 +1049,11 @@ theorem count_cons_true (P : Measure (List Bool)) :
   simp_rw [map_dirac, count_true_cons, Bool.toNat_true]
 
 /-- `hyper` counts the `true` balls in the draws (proved by the player). -/
-theorem hyper_eq_count (t f n : ℕ) : hyper t f n = (urnSeq t f n).map (fun l => l.count true) := by
+theorem hyperSeq_eq_count (t f n : ℕ) : hyperSeq t f n = (urnSeq t f n).map (fun l => l.count true) := by
   induction n generalizing t f with
-  | zero => rw [hyper_zero, urn_zero, map_dirac, List.count_nil]
+  | zero => rw [hyperSeq_zero, urn_zero, map_dirac, List.count_nil]
   | succ n ih =>
-    rw [hyper_succ, urn_succ, map_bind]
+    rw [hyperSeq_succ, urn_succ, map_bind]
     apply bind_bool_congr
     · rw [Bool.cond_true, Bool.cond_true, ih, count_cons_true]
     · rw [Bool.cond_false, Bool.cond_false, ih, count_cons_false]
@@ -1061,29 +1061,29 @@ theorem hyper_eq_count (t f n : ℕ) : hyper t f n = (urnSeq t f n).map (fun l =
 /-- The mass of `k` `true`: the sum over the lists with `k` times `true`. -/
 theorem urn_count_apply (t f n k : ℕ) :
     (urnSeq t f n).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, urnSeq t f n {l} := by
-  rw [← hyper_eq_count]
+  rw [← hyperSeq_eq_count]
   induction n generalizing t f k with
   | zero =>
     cases k with
-    | zero => simp [lists, hyper, urn_zero_nil]
-    | succ k => simp [lists, hyper]
+    | zero => simp [lists, hyperSeq, urn_zero_nil]
+    | succ k => simp [lists, hyperSeq]
   | succ n ih =>
     cases k with
     | zero =>
-      rw [hyper_succ_zero, ih, lists, Finset.sum_image (fun a _ f _ h => List.cons_injective h), Finset.mul_sum]
+      rw [hyperSeq_succ_zero, ih, lists, Finset.sum_image (fun a _ f _ h => List.cons_injective h), Finset.mul_sum]
       simp only [urn_succ_apply, Ber_false, Bool.cond_false]
     | succ k =>
-      rw [hyper_succ_succ, ih, ih, lists, Finset.sum_union (lists_disjoint n k),
+      rw [hyperSeq_succ_succ, ih, ih, lists, Finset.sum_union (lists_disjoint n k),
         Finset.sum_image (fun a _ f _ h => List.cons_injective h),
         Finset.sum_image (fun a _ f _ h => List.cons_injective h), Finset.mul_sum, Finset.mul_sum]
       simp only [urn_succ_apply, Ber_true, Ber_false, Bool.cond_true, Bool.cond_false]
 
 /-- From ordered draws to choices: the numbers of ways in order are `k!`, `m!` and `(k + m)!` times the
 numbers of choices. -/
-theorem hyper_choose (t f k m : ℕ)
-    (h : hyper t f (k + m) {k} * ((t + f).descFactorial (k + m) : ℝ≥0∞) =
+theorem hyperSeq_choose (t f k m : ℕ)
+    (h : hyperSeq t f (k + m) {k} * ((t + f).descFactorial (k + m) : ℝ≥0∞) =
       ((k + m).choose k : ℝ≥0∞) * ((t.descFactorial k : ℝ≥0∞) * (f.descFactorial m : ℝ≥0∞))) :
-    hyper t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
+    hyperSeq t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
   have hf : ((k + m).factorial : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
   have ht : ((k + m).factorial : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
   rw [← ENNReal.mul_left_inj hf ht]
@@ -1095,19 +1095,170 @@ theorem hyper_choose (t f k m : ℕ)
     exact_mod_cast this.symm
   push_cast at h
   rw [hfac] at h ⊢
-  calc hyper t f (k + m) {k} * ↑((t + f).choose (k + m)) * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial)
-      = hyper t f (k + m) {k} * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial * ↑((t + f).choose (k + m))) := by ring
+  calc hyperSeq t f (k + m) {k} * ↑((t + f).choose (k + m)) * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial)
+      = hyperSeq t f (k + m) {k} * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial * ↑((t + f).choose (k + m))) := by ring
     _ = _ := by rw [h]; ring
 
 /-- Hypergeometric, the boss: the formula, by counting (proved by the player). -/
-theorem hyper_formula (t f k m : ℕ) :
+theorem hyperSeq_formula (t f k m : ℕ) :
+    hyperSeq t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
+  apply hyperSeq_choose
+  rw [hyperSeq_eq_count, urn_count_apply, Finset.sum_mul, sum_lists (ways_of_count t f k m), card_lists]
+
+/-- Drawing one by one, the boss of its first part (proved by the player): the formula for the count of
+the draws, as `hyperSeq_formula`. -/
+theorem urn_choose (t f k m : ℕ)
+    (h : (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ((t + f).descFactorial (k + m) : ℝ≥0∞) =
+      ((k + m).choose k : ℝ≥0∞) * ((t.descFactorial k : ℝ≥0∞) * (f.descFactorial m : ℝ≥0∞))) :
+    (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ((t + f).choose (k + m) : ℝ≥0∞) =
+      (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
+  rw [← hyperSeq_eq_count] at h ⊢
+  exact hyperSeq_choose t f k m h
+
+theorem urn_formula (t f k m : ℕ) :
+    (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ((t + f).choose (k + m) : ℝ≥0∞) =
+      (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
+  apply urn_choose
+  rw [urn_count_apply, Finset.sum_mul, sum_lists (ways_of_count t f k m), card_lists]
+
+/-! Uniform and Hypergeometric over it (branch uniform_hyper, 2026-12-11, the user: closer to Mathlib,
+`hyper` defined over `uniformOn`). Mathlib has `uniformOn s`, the counting measure on `s` made a
+probability measure, and `uniformOn_apply_finset : uniformOn ↑s ↑t = #(s ∩ t) / #s`. -/
+
+/-- Finite sets of balls are the outcomes of a choice: every set of them can be measured. -/
+instance {α : Type} : MeasurableSpace (Finset α) := ⊤
+instance {α : Type} : DiscreteMeasurableSpace (Finset α) := ⟨fun _ => trivial⟩
+
+/-- Given: where a map sends the mass, on a finite space, as a `Finset`: the points that `g` sends to `b`. -/
+theorem map_apply_filter {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (P : Measure α) (g : α → β) (b : β) :
+    P.map g {b} = P ↑(Finset.univ.filter (fun a => g a = b)) := by
+  rw [Measure.map_apply .of_discrete (measurableSet_singleton b)]
+  congr 1; ext a; simp
+
+/-- Uniform 2: all of a set (proved by the player). -/
+theorem uniform_self {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+    (S : Finset α) (h : S.Nonempty) : uniformOn (S : Set α) (S : Set α) = 1 := by
+  rw [uniformOn_apply_finset, Finset.inter_self, ENNReal.div_self]
+  · rw [Nat.cast_ne_zero, Finset.card_ne_zero]
+    exact h
+  · exact ENNReal.natCast_ne_top _
+
+/-- Uniform 3: Laplace without dividing (proved by the player). -/
+theorem uniform_mul_card {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+    (S T : Finset α) (h : S.Nonempty) : uniformOn (S : Set α) (T : Set α) * (#S : ℝ≥0∞) = (#(S ∩ T) : ℝ≥0∞) := by
+  rw [uniformOn_apply_finset, ENNReal.div_mul_cancel]
+  · rw [Nat.cast_ne_zero, Finset.card_ne_zero]
+    exact h
+  · exact ENNReal.natCast_ne_top _
+
+/-- Uniform 4: the points of `S` with a property (proved by the player). -/
+theorem inter_filter_univ {α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] :
+    S ∩ Finset.univ.filter p = S.filter p := by
+  rw [Finset.inter_filter, Finset.inter_univ]
+
+/-- Uniform, the boss: Laplace for a map (proved by the player). -/
+theorem uniform_map_mul {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+    [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β]
+    (S : Finset α) (h : S.Nonempty) (g : α → β) (b : β) :
+    (uniformOn (S : Set α)).map g {b} * (#S : ℝ≥0∞) = (#(S.filter (fun a => g a = b)) : ℝ≥0∞) := by
+  rw [map_apply_filter, uniform_mul_card S _ h, inter_filter_univ]
+
+/-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
+balls (`Fin f`), `n` balls chosen at once, each choice with the same chance; the number of `true`
+balls among them. -/
+noncomputable def hyper (t f n : ℕ) : Measure ℕ :=
+  (uniformOn (((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n : Finset (Finset (Fin t ⊕ Fin f))) : Set (Finset (Fin t ⊕ Fin f)))).map
+    (fun s => #s.toLeft)
+
+/-- Hypergeometric 1 (proved by the player). -/
+theorem hyper_def (t f n : ℕ) : hyper t f n =
+    (uniformOn (((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n : Finset (Finset (Fin t ⊕ Fin f))) : Set (Finset (Fin t ⊕ Fin f)))).map
+      (fun s => #s.toLeft) := rfl
+
+/-- Hypergeometric 2: the choices of `k` balls of one colour (proved by the player). -/
+theorem card_choose_fin (t k : ℕ) : #((Finset.univ : Finset (Fin t)).powersetCard k) = t.choose k := by
+  rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
+
+/-- Hypergeometric 3: all choices of `n` balls (proved by the player). -/
+theorem card_choices (t f n : ℕ) : #((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n) = (t + f).choose n := by
+  rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+
+/-- Hypergeometric 4: there is a choice (proved by the player). -/
+theorem choices_nonempty (t f n : ℕ) (h : n ≤ t + f) : ((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n).Nonempty := by
+  rw [Finset.powersetCard_nonempty, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+  exact h
+
+/-- Hypergeometric 5: the `false` part of a choice (proved by the player). -/
+theorem card_toRight (t f k m : ℕ) (s : Finset (Fin t ⊕ Fin f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m := by
+  rw [← Finset.card_toLeft_add_card_toRight, hk] at h
+  exact Nat.add_left_cancel h
+
+/-- Hypergeometric 6: a choice, split by colour (proved by the player). -/
+theorem split_maps (t f k m : ℕ) :
+    Set.MapsTo (fun s : Finset (Fin t ⊕ Fin f) => (s.toLeft, s.toRight))
+      (({s ∈ (Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard (k + m) | #s.toLeft = k} : Finset _) : Set (Finset (Fin t ⊕ Fin f)))
+      (((Finset.univ : Finset (Fin t)).powersetCard k ×ˢ (Finset.univ : Finset (Fin f)).powersetCard m : Finset _) : Set (Finset (Fin t) × Finset (Fin f))) := by
+  intro s hs
+  rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hs
+  rw [Finset.mem_coe, Finset.mem_product, Finset.mem_powersetCard, Finset.mem_powersetCard]
+  constructor
+  · constructor
+    · exact Finset.subset_univ _
+    · exact hs.2
+  · constructor
+    · exact Finset.subset_univ _
+    · exact card_toRight t f k m s hs.1.2 hs.2
+
+/-- Hypergeometric 7: two parts joined (proved by the player). -/
+theorem join_maps (t f k m : ℕ) :
+    Set.MapsTo (fun p : Finset (Fin t) × Finset (Fin f) => p.1.disjSum p.2)
+      (((Finset.univ : Finset (Fin t)).powersetCard k ×ˢ (Finset.univ : Finset (Fin f)).powersetCard m : Finset _) : Set (Finset (Fin t) × Finset (Fin f)))
+      (({s ∈ (Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard (k + m) | #s.toLeft = k} : Finset _) : Set (Finset (Fin t ⊕ Fin f))) := by
+  intro p hp
+  rw [Finset.mem_coe, Finset.mem_product, Finset.mem_powersetCard, Finset.mem_powersetCard] at hp
+  rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.card_disjSum, Finset.toLeft_disjSum]
+  constructor
+  · constructor
+    · exact Finset.subset_univ _
+    · rw [hp.1.2, hp.2.2]
+  · exact hp.1.2
+
+/-- Hypergeometric, the mid-boss: the favourable choices (proved by the player). -/
+theorem card_fav (t f k m : ℕ) :
+    #({s ∈ (Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard (k + m) | #s.toLeft = k}) = t.choose k * f.choose m := by
+  rw [← card_choose_fin t k, ← card_choose_fin f m, ← Finset.card_product]
+  apply Finset.card_nbij' (fun s => (s.toLeft, s.toRight)) (fun p => p.1.disjSum p.2)
+  · exact split_maps t f k m
+  · exact join_maps t f k m
+  · intro s hs
+    exact Finset.toLeft_disjSum_toRight
+  · intro p hp
+    simp only [Finset.toLeft_disjSum, Finset.toRight_disjSum]
+
+/-- Hypergeometric, the boss (proved by the player). -/
+theorem hyper_formula (t f k m : ℕ) (h : k + m ≤ t + f) :
     hyper t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
-  apply hyper_choose
-  rw [hyper_eq_count, urn_count_apply, Finset.sum_mul, sum_lists (ways_of_count t f k m), card_lists]
+  rw [← card_choices, hyper_def, uniform_map_mul _ (choices_nonempty t f (k + m) h), card_fav, Nat.cast_mul]
+
+/-- Given: a factor that is neither `0` nor `∞` can be cancelled. -/
+theorem cancel_right {a b : ℝ≥0∞} (c : ℝ≥0∞) (h0 : c ≠ 0) (hi : c ≠ ⊤) (h : a * c = b * c) : a = b :=
+  (ENNReal.mul_left_inj h0 hi).mp h
+
+/-- Drawing one by one, the boss: drawing one after the other is choosing at once (proved by the player). -/
+theorem urn_eq_hyper (t f k m : ℕ) (h : k + m ≤ t + f) :
+    (urnSeq t f (k + m)).map (fun l => l.count true) {k} = hyper t f (k + m) {k} := by
+  apply cancel_right ((t + f).choose (k + m))
+  · rw [Nat.cast_ne_zero]
+    exact Nat.choose_ne_zero h
+  · exact ENNReal.natCast_ne_top _
+  · rw [urn_formula, hyper_formula t f k m h]
 
 end ProbGame
 
 open ProbGame
+-- (Uniform, Hypergeometric: `univ` and `powersetCard` of Finset without its namespace, as Mathlib writes them under `open Finset`)
+open Finset (univ powersetCard)
 
 -- (the game's simp is simp only with a fixed list of rules: some of them are unused in a goal)
 set_option linter.unusedSimpArgs false

@@ -11,8 +11,10 @@ What each world is for and how its levels go: [WORLDS.md](WORLDS.md). The plan o
 - **Ehrenfest's urn** (after Binomial): `N` balls in two urns, a ball chosen at random changes urn.
   Boss: `B(N, 1/2)` is invariant under one step (with `k/N · C(N, k) = C(N − 1, k − 1)`).
 
-- **hyper over the uniform distribution** (plan of 2026-12-11, the user: closer to Mathlib). Not yet
-  built. Mathlib has no hypergeometric distribution; this is how one would define it there:
+- **hyper over the uniform distribution** (plan of 2026-12-11, the user: closer to Mathlib). Built
+  on 2026-12-11 in the branch `uniform_hyper` (at /hyper/): *Uniform* 7 levels, *Hypergeometric* 9,
+  *Drawing One by One* 16 (the old world without its draw-by-draw `hyper`; boss `urn_eq_hyper`, at a
+  point, not yet as measures). `hyper` is defined over `powersetCard n univ`, not `{s | #s = n}`. Mathlib has no hypergeometric distribution; this is how one would define it there:
   ```
   def hyper (t f n : ℕ) : Measure ℕ :=
     (uniformOn {s : Finset (Fin t ⊕ Fin f) | s.card = n}).map (fun s => s.toLeft.card)
