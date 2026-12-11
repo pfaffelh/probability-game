@@ -163,7 +163,7 @@ cut 2026-12-09; `Ber_zero` is now given in Hypergeometric). Then the four levels
 2026-12-07 a world of its own): one trial as a list; (the mass of `[true, false]` and counting `true`
 and `false` cut 2026-12-09, their rules come new later; the empty list cut too, its rules and `pow_zero` come in `seq_mass`); mid-boss 2, binom counts (`binom_eq_count`; until 2026-12-07 the boss of Sequences, a mid-boss since 2026-12-09). Then the boss by counting (since 2026-12-09, the user; Pascal's triangle for masses, 8 levels, cut): one more in front (`mass_cons`), the mass of a list (`seq_mass`; both after the mid-boss since 2026-12-09), each trial is `true` or `false` (`count_add`), the rest is `false` (`count_false_eq`), which lists are `lists 2 1` (a gap), counting (`card_lists`, an induction with Pascal for `Nat.choose`), all lists with `k` times `true` have the same mass (`mass_of_count`). Boss: the formula, from `binom_eq_count`, `seq_count_apply` and `sum_lists` (given), with the closing text.
 
-## 8. Hypergeometric (21 levels; back since 2026-12-05; after Multi-Stage Experiments and, since 2026-12-10, Binomial: group `chance.count.hyper`, it keeps the counting of *Binomial*)
+## 8. Hypergeometric (since 2026-12-11 not in main: in the branch `uniform_hyper`, at /hyper/, to be rebuilt on the uniform distribution; 21 levels; back since 2026-12-05; after Multi-Stage Experiments and, since 2026-12-10, Binomial: group `chance.count.hyper`, it keeps the counting of *Binomial*)
 
 **Goal.** Drawing without putting back: `hyper w b n`, the number of white balls in `n` draws from
 an urn with `w` white and `b` black balls, ball by ball as a `do_rand` block, each draw a stage whose
