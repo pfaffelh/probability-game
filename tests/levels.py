@@ -17,7 +17,7 @@ CONTEXT = {'circuit': ('context', 'Lean/WorldBool.lean'), 'leanonly': ('context'
 
 def attr(line, k):
     m = re.search(r'\(' + k + r' := "((?:[^"\\]|\\.)*)"\)', line)
-    return m.group(1).replace('\\"', '"') if m else None
+    return re.sub(r'\\(.)', r'\1', m.group(1)) if m else None
 
 
 def levels_of(path):

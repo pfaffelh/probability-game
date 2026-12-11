@@ -31,7 +31,11 @@ What each world is for and how its levels go: [WORLDS.md](WORLDS.md). The plan o
   Fintype α: the next ball uniform among those not yet drawn (a list, last first); `drawn_mass`, the drawn
   set is uniform on `powersetCard n univ` (`set_uniform`, with given `orders s`, the n! orders of s);
   `hyper t f n := do_rand let s ← (drawn (Urn t f) n).map List.toFinset; dirac #s.toLeft`; boss
-  `hyper_formula`. Drawing One by One and The i-th Draw are gone from the branch (in git history). Mathlib has no hypergeometric distribution; this is how one would define it there:
+  `hyper_formula`. Drawing One by One and The i-th Draw are gone from the branch (in git history).
+  Then (the user: by induction, without powersetCard): Hypergeometric 9 levels: `hyper t f n :=
+  (drawn (Urn t f) n).map (fun l => (l.map Sum.isLeft).count true)`; next_mass, drawn_mass, the numbered
+  lists with the colours c counted by induction (`withColours`, `card_withColours = t.descFactorial k *
+  f.descFactorial m`), then as in Binomial (`lists n k`, `card_lists`), factorials, boss `hyper_formula`. Mathlib has no hypergeometric distribution; this is how one would define it there:
   ```
   def hyper (t f n : ℕ) : Measure ℕ :=
     (uniformOn {s : Finset (Fin t ⊕ Fin f) | s.card = n}).map (fun s => s.toLeft.card)
