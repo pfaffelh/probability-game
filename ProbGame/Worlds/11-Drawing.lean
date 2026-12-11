@@ -405,7 +405,7 @@ rw [← h1, ← ways_def, ways_count, count_false_eq, h2, h1, Nat.add_sub_cancel
 :::
 ::::
 
-::::leanonly (proof := "(t f n k : ℕ) (c : ℝ≥0∞) : (urnSeq t f n).map (fun l => l.count true) {k} * c = ∑ l ∈ lists n k, urnSeq t f n {l} * c") (new := "urn_count_apply, Finset.sum_mul") (group := "chance.count.hyper") (uses := "urn_count_apply, Finset.sum_mul, ways_count, count_false_eq, ways_of_count, count_add, rw")
+::::leanonly (proof := "(t f n k : ℕ) (c : ℝ≥0∞) : (urnSeq t f n).map (fun l => l.count true) {k} * c = ∑ l ∈ lists n k, urnSeq t f n {l} * c") (new := "urn_count_apply, Finset.sum_mul") (group := "chance.count.hyper") (uses := "urn_count_apply, Finset.sum_mul, ways_count, count_false_eq, ways_of_count, Measure.count_apply_finset, rw")
 :::en
 *A sum over the lists.* The count at $`k`: the sum of the masses of the lists of $`n` draws with $`k` times `true` (`lists n k`, as in *Binomial*). Times a number `c`: each term.
 :::
@@ -428,7 +428,7 @@ rw [urn_count_apply, Finset.sum_mul]
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞)") (lemma := "urn_formula") (new := "urn_choose") (group := "chance.count.hyper") (uses := "urn_choose, urn_count_apply, Finset.sum_mul, sum_lists, ways_of_count, card_lists, ways_count, count_false_eq, count_add, urn_succ_apply, apply, rw")
+::::leanonly (proof := "(t f k m : ℕ) : (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞)") (lemma := "urn_formula") (new := "urn_choose") (group := "chance.count.hyper") (uses := "urn_choose, urn_count_apply, Finset.sum_mul, sum_lists, ways_of_count, card_lists, ways_count, Measure.count_apply_finset, count_false_eq, urn_succ_apply, apply, rw")
 :::en
 *Mid-boss: the formula, drawn in order.* $`k` `true` and $`m` `false` balls in $`k + m` draws one after
 the other: the mass, times $`\binom{t + f}{k + m}`, is $`\binom{t}{k} \binom{f}{m}`, as for a choice at once

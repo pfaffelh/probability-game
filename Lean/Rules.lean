@@ -1141,13 +1141,49 @@ theorem map_apply_filter {α β : Type} [Fintype α] [MeasurableSpace α] [Discr
 instance isDiscreteMeasure_uniformOn {α : Type} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
     (S : Set α) : Measure.IsDiscreteMeasure (uniformOn S) := inferInstance
 
-/-- Uniform 1: a point of `S` (proved by the player). -/
+/-- Given, from Mathlib: the definition of `uniformOn`, `count[|s]`, unfolded. -/
+theorem uniformOn_def {α : Type} [MeasurableSpace α] (s : Set α) :
+    uniformOn s = (Measure.count s)⁻¹ • Measure.count.restrict s := rfl
+
+/-- Given: the counting measure on a finite set is a sum of diracs. -/
+theorem count_restrict_finset {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+    (S : Finset α) : Measure.count.restrict (S : Set α) = ∑ a ∈ S, dirac a := by
+  classical
+  ext t ht
+  have h : t ∩ (S : Set α) = ((S.filter (· ∈ t) : Finset α) : Set α) := by ext x; simp [and_comm]
+  rw [Measure.restrict_apply ht, h, Measure.count_apply_finset, sum_apply]
+  simp [Measure.dirac_apply, Set.indicator_apply, Finset.sum_boole]
+
+/-- Uniform 1: a sum of diracs (proved by the player). -/
+theorem uniformOn_eq_sum {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+    (S : Finset α) : uniformOn (S : Set α) = (#S : ℝ≥0∞)⁻¹ • ∑ a ∈ S, dirac a := by
+  rw [uniformOn_def, Measure.count_apply_finset, count_restrict_finset]
+
+/-- Uniform 2: a dirac at a finite set (proved by the player). -/
+theorem dirac_apply_finset {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+    (a : α) (T : Finset α) : dirac a (T : Set α) = if a ∈ T then 1 else 0 := by
+  rw [Measure.dirac_apply, Set.indicator_apply]
+  simp_rw [Finset.mem_coe, Pi.one_apply]
+
+/-- Uniform 3: diracs count (proved by the player). -/
+theorem sum_dirac_apply {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+    (S T : Finset α) : (∑ a ∈ S, dirac a) (T : Set α) = #(S ∩ T) := by
+  rw [sum_apply]
+  simp_rw [dirac_apply_finset]
+  rw [Finset.sum_boole, Finset.filter_mem_eq_inter]
+
+/-- Uniform 4 is Mathlib's `uniformOn_apply_finset` (proved by the player). -/
+example {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S T : Finset α) :
+    uniformOn (S : Set α) (T : Set α) = #(S ∩ T) / #S := by
+  rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul]
+
+/-- Uniform 5: a point of `S` (proved by the player). -/
 theorem uniform_singleton {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
     (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn (S : Set α) {b} = 1 / #S := by
   rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton,
     Nat.cast_one]
 
-/-- Uniform 3: all of a set (proved by the player). -/
+/-- Uniform 7: all of a set (proved by the player). -/
 theorem uniform_self {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
     (S : Finset α) (h : S.Nonempty) : uniformOn (S : Set α) (S : Set α) = 1 := by
   rw [uniformOn_apply_finset, Finset.inter_self, ENNReal.div_self]
@@ -1155,7 +1191,7 @@ theorem uniform_self {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace �
     exact h
   · exact ENNReal.natCast_ne_top _
 
-/-- Uniform 4: the points of `S` with a property (proved by the player). -/
+/-- Uniform 8: the points of `S` with a property (proved by the player). -/
 theorem inter_filter_univ {α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] :
     S ∩ Finset.univ.filter p = S.filter p := by
   rw [Finset.inter_filter, Finset.inter_univ]

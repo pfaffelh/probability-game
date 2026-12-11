@@ -18,7 +18,10 @@ What each world is for and how its levels go: [WORLDS.md](WORLDS.md). The plan o
   Same day, the user: the definition of `uniformOn` printed in the intro; the bosses divide
   (`uniform_map : (do_rand let a ← uniformOn ↑S; dirac (g a)) {b} = #{a ∈ S | g a = b} / #S`,
   `hyper_formula` as `… / (t + f).choose (k + m)`, no `k + m ≤ t + f`), written with `do_rand`;
-  `uniform_mul_card`, `choices_nonempty`, `cancel_right` gone; texts say `{a ∈ S | p a}`, not filter. Mathlib has no hypergeometric distribution; this is how one would define it there:
+  `uniform_mul_card`, `choices_nonempty`, `cancel_right` gone; texts say `{a ∈ S | p a}`, not filter.
+  Then (the user): Uniform starts with `uniformOn_eq_sum : uniformOn ↑S = (#S)⁻¹ • ∑ a ∈ S, dirac a`
+  (given `uniformOn_def`, `count_restrict_finset`), `dirac_apply_finset`, `sum_dirac_apply`, and the player
+  proves Mathlib's `uniformOn_apply_finset`; then a point (`uniform_singleton`), the die, … (10 levels). Mathlib has no hypergeometric distribution; this is how one would define it there:
   ```
   def hyper (t f n : ℕ) : Measure ℕ :=
     (uniformOn {s : Finset (Fin t ⊕ Fin f) | s.card = n}).map (fun s => s.toLeft.card)
