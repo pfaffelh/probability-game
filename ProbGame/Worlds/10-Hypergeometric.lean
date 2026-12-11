@@ -14,7 +14,7 @@ htmlSplit := .never
 :::en
 An urn with $`t` `true` and $`f` `false` balls; $`n` of them are taken out at once, each choice of $`n`
 balls with the same chance. The balls are numbered: the `true` ones are `Fin t`, the `false` ones `Fin f`,
-all together `Fin t ⊕ Fin f` (`⊕`: one or the other). A choice is a set `s` of balls with `#s = n`, all of
+all together `Urn t f`, short for `Fin t ⊕ Fin f` (`⊕`: one or the other). A choice is a set `s` of balls with `#s = n`, all of
 them are `powersetCard n univ`. `s.toLeft` are the `true` balls in `s`, `s.toRight` the `false` ones.
 `hyper t f n`, the *hypergeometric distribution*, is the number of `true` balls in a uniform choice:
 :::
@@ -22,15 +22,17 @@ them are `powersetCard n univ`. `s.toLeft` are the `true` balls in `s`, `s.toRig
 :::de
 Eine Urne mit $`t` `true`- und $`f` `false`-Kugeln; $`n` davon werden auf einmal herausgenommen, jede
 Auswahl von $`n` Kugeln mit derselben Chance. Die Kugeln sind nummeriert: Die `true`-Kugeln sind `Fin t`,
-die `false`-Kugeln `Fin f`, alle zusammen `Fin t ⊕ Fin f` (`⊕`: das eine oder das andere). Eine Auswahl ist
+die `false`-Kugeln `Fin f`, alle zusammen `Urn t f`, kurz für `Fin t ⊕ Fin f` (`⊕`: das eine oder das andere). Eine Auswahl ist
 eine Menge `s` von Kugeln mit `#s = n`, alle zusammen sind `powersetCard n univ`. `s.toLeft` sind die
 `true`-Kugeln in `s`, `s.toRight` die `false`-Kugeln. `hyper t f n`, die *hypergeometrische Verteilung*,
 ist die Anzahl der `true`-Kugeln in einer gleichverteilten Auswahl:
 :::
 
 ```
+abbrev Urn (t f : ℕ) := Fin t ⊕ Fin f
+
 def hyper (t f n : ℕ) : Measure ℕ :=
-  do_rand let s ← uniformOn ↑(powersetCard n (univ : Finset (Fin t ⊕ Fin f))); dirac #s.toLeft
+  do_rand let s ← uniformOn ↑(powersetCard n (univ : Finset (Urn t f))); dirac #s.toLeft
 
 theorem hyper_formula (t f k m : ℕ) :
     hyper t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)
@@ -48,7 +50,7 @@ die günstigen, indem eine Auswahl in ihre `true`- und ihre `false`-Kugeln getei
 in Lean.
 :::
 
-::::leanonly (proof := "(t f n : ℕ) : hyper t f n = do_rand let s ← uniformOn ((powersetCard n (univ : Finset (Fin t ⊕ Fin f)) : Finset _) : Set (Finset (Fin t ⊕ Fin f))); return #s.toLeft") (lemma := "hyper_def") (group := "chance.count.hyper") (uses := "rfl")
+::::leanonly (proof := "(t f n : ℕ) : hyper t f n = do_rand let s ← uniformOn ((powersetCard n (univ : Finset (Urn t f)) : Finset _) : Set (Finset (Urn t f))); return #s.toLeft") (lemma := "hyper_def") (group := "chance.count.hyper") (uses := "rfl")
 :::en
 *Choosing at once.* The definition: a uniform choice of $`n` balls, and the number of `true` balls in it.
 :::
@@ -95,7 +97,7 @@ rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
 :::
 ::::
 
-::::leanonly (proof := "(t f n : ℕ) : #(powersetCard n (univ : Finset (Fin t ⊕ Fin f))) = (t + f).choose n") (lemma := "card_choices") (new := "Fintype.card_sum") (group := "chance.count.hyper") (uses := "Finset.card_powersetCard, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, card_choose_fin, hyper_def, rw")
+::::leanonly (proof := "(t f n : ℕ) : #(powersetCard n (univ : Finset (Urn t f))) = (t + f).choose n") (lemma := "card_choices") (new := "Fintype.card_sum") (group := "chance.count.hyper") (uses := "Finset.card_powersetCard, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, card_choose_fin, hyper_def, rw")
 :::en
 *All choices.* $`n` of all $`t + f` balls.
 :::
@@ -118,7 +120,7 @@ rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_sum, Fintype.card_f
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) (s : Finset (Fin t ⊕ Fin f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m") (lemma := "card_toRight") (new := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel") (group := "chance.count.hyper") (uses := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel, card_choices, card_choose_fin, Nat.choose_zero_right, Nat.choose_zero_succ, exact, rw")
+::::leanonly (proof := "(t f k m : ℕ) (s : Finset (Urn t f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m") (lemma := "card_toRight") (new := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel") (group := "chance.count.hyper") (uses := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel, card_choices, card_choose_fin, Nat.choose_zero_right, Nat.choose_zero_succ, exact, rw")
 :::en
 *The `false` part.* $`k + m` balls, $`k` of them `true`: the other $`m` are `false`.
 :::
@@ -142,7 +144,7 @@ exact Nat.add_left_cancel h
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : Set.MapsTo (fun s : Finset (Fin t ⊕ Fin f) => (s.toLeft, s.toRight)) ↑{s ∈ powersetCard (k + m) (univ : Finset (Fin t ⊕ Fin f)) | #s.toLeft = k} ↑(powersetCard k (univ : Finset (Fin t)) ×ˢ powersetCard m (univ : Finset (Fin f)))") (lemma := "split_maps") (new := "intro, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ") (group := "chance.count.hyper") (uses := "Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ, card_toRight, card_choices, card_choose_fin, card_lists_zero_zero, card_lists_zero_succ, constructor, exact, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : Set.MapsTo (fun s : Finset (Urn t f) => (s.toLeft, s.toRight)) ↑{s ∈ powersetCard (k + m) (univ : Finset (Urn t f)) | #s.toLeft = k} ↑(powersetCard k (univ : Finset (Fin t)) ×ˢ powersetCard m (univ : Finset (Fin f)))") (lemma := "split_maps") (new := "intro, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ") (group := "chance.count.hyper") (uses := "Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ, card_toRight, card_choices, card_choose_fin, card_lists_zero_zero, card_lists_zero_succ, constructor, exact, intro, rw")
 :::en
 *Split by colour.* A favourable choice, $`k + m` balls with $`k` `true`, split into its `true` and its
 `false` balls: a pair of a choice of $`k` `true` and one of $`m` `false` balls (`×ˢ`: all pairs).
@@ -178,7 +180,7 @@ exact card_toRight t f k m s hs.1.2 hs.2
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : Set.MapsTo (fun p : Finset (Fin t) × Finset (Fin f) => p.1.disjSum p.2) ↑(powersetCard k (univ : Finset (Fin t)) ×ˢ powersetCard m (univ : Finset (Fin f))) ↑{s ∈ powersetCard (k + m) (univ : Finset (Fin t ⊕ Fin f)) | #s.toLeft = k}") (lemma := "join_maps") (new := "Finset.card_disjSum, Finset.toLeft_disjSum") (group := "chance.count.hyper") (uses := "Finset.mem_coe, Finset.mem_product, Finset.mem_powersetCard, Finset.mem_filter, Finset.card_disjSum, Finset.toLeft_disjSum, Finset.subset_univ, split_maps, card_toRight, Nat.add_sub_cancel_left, one_sub_symm, constructor, exact, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : Set.MapsTo (fun p : Finset (Fin t) × Finset (Fin f) => p.1.disjSum p.2) ↑(powersetCard k (univ : Finset (Fin t)) ×ˢ powersetCard m (univ : Finset (Fin f))) ↑{s ∈ powersetCard (k + m) (univ : Finset (Urn t f)) | #s.toLeft = k}") (lemma := "join_maps") (new := "Finset.card_disjSum, Finset.toLeft_disjSum") (group := "chance.count.hyper") (uses := "Finset.mem_coe, Finset.mem_product, Finset.mem_powersetCard, Finset.mem_filter, Finset.card_disjSum, Finset.toLeft_disjSum, Finset.subset_univ, split_maps, card_toRight, Nat.add_sub_cancel_left, one_sub_symm, constructor, exact, intro, rw")
 :::en
 *Joined again.* A choice of $`k` `true` and one of $`m` `false` balls, put together (`a.disjSum b`): a
 favourable choice.
@@ -210,7 +212,7 @@ exact hp.1.2
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : #{s ∈ powersetCard (k + m) (univ : Finset (Fin t ⊕ Fin f)) | #s.toLeft = k} = t.choose k * f.choose m") (lemma := "card_fav") (new := "Finset.card_product, Finset.card_nbij', Finset.toLeft_disjSum_toRight, Finset.toRight_disjSum") (group := "chance.count.hyper") (uses := "card_choose_fin, Finset.card_product, Finset.card_nbij', split_maps, join_maps, Finset.toLeft_disjSum_toRight, Finset.toLeft_disjSum, Finset.toRight_disjSum, card_toRight, card_choices, card_lists_zero_zero, card_lists_zero_succ, apply, exact, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : #{s ∈ powersetCard (k + m) (univ : Finset (Urn t f)) | #s.toLeft = k} = t.choose k * f.choose m") (lemma := "card_fav") (new := "Finset.card_product, Finset.card_nbij', Finset.toLeft_disjSum_toRight, Finset.toRight_disjSum") (group := "chance.count.hyper") (uses := "card_choose_fin, Finset.card_product, Finset.card_nbij', split_maps, join_maps, Finset.toLeft_disjSum_toRight, Finset.toLeft_disjSum, Finset.toRight_disjSum, card_toRight, card_choices, card_lists_zero_zero, card_lists_zero_succ, apply, exact, intro, rw")
 :::en
 *Mid-boss: the favourable choices.* $`k + m` balls with $`k` `true`: $`\binom{t}{k} \binom{f}{m}` of them.
 :::

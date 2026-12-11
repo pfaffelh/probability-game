@@ -1189,33 +1189,36 @@ theorem uniform_map {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMe
     (do_rand let a ← uniformOn (S : Set α); return g a) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
   rw [bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ]
 
+/-- The balls of an urn with `t` `true` balls (`Fin t`) and `f` `false` balls (`Fin f`). -/
+abbrev Urn (t f : ℕ) : Type := Fin t ⊕ Fin f
+
 /-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
 balls (`Fin f`), `n` balls chosen at once, each choice with the same chance; the number of `true`
 balls among them. -/
 noncomputable def hyper (t f n : ℕ) : Measure ℕ :=
-  do_rand let s ← (uniformOn (((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n : Finset (Finset (Fin t ⊕ Fin f))) : Set (Finset (Fin t ⊕ Fin f)))); return #s.toLeft
+  do_rand let s ← (uniformOn (((Finset.univ : Finset (Urn t f)).powersetCard n : Finset (Finset (Urn t f))) : Set (Finset (Urn t f)))); return #s.toLeft
 
 /-- Hypergeometric 1 (proved by the player). -/
 theorem hyper_def (t f n : ℕ) : hyper t f n =
-    do_rand let s ← (uniformOn (((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n : Finset (Finset (Fin t ⊕ Fin f))) : Set (Finset (Fin t ⊕ Fin f)))); return #s.toLeft := rfl
+    do_rand let s ← (uniformOn (((Finset.univ : Finset (Urn t f)).powersetCard n : Finset (Finset (Urn t f))) : Set (Finset (Urn t f)))); return #s.toLeft := rfl
 
 /-- Hypergeometric 2: the choices of `k` balls of one colour (proved by the player). -/
 theorem card_choose_fin (t k : ℕ) : #((Finset.univ : Finset (Fin t)).powersetCard k) = t.choose k := by
   rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
 
 /-- Hypergeometric 3: all choices of `n` balls (proved by the player). -/
-theorem card_choices (t f n : ℕ) : #((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n) = (t + f).choose n := by
+theorem card_choices (t f n : ℕ) : #((Finset.univ : Finset (Urn t f)).powersetCard n) = (t + f).choose n := by
   rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
 
 /-- Hypergeometric 4: the `false` part of a choice (proved by the player). -/
-theorem card_toRight (t f k m : ℕ) (s : Finset (Fin t ⊕ Fin f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m := by
+theorem card_toRight (t f k m : ℕ) (s : Finset (Urn t f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m := by
   rw [← Finset.card_toLeft_add_card_toRight, hk] at h
   exact Nat.add_left_cancel h
 
 /-- Hypergeometric 5: a choice, split by colour (proved by the player). -/
 theorem split_maps (t f k m : ℕ) :
-    Set.MapsTo (fun s : Finset (Fin t ⊕ Fin f) => (s.toLeft, s.toRight))
-      (({s ∈ (Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard (k + m) | #s.toLeft = k} : Finset _) : Set (Finset (Fin t ⊕ Fin f)))
+    Set.MapsTo (fun s : Finset (Urn t f) => (s.toLeft, s.toRight))
+      (({s ∈ (Finset.univ : Finset (Urn t f)).powersetCard (k + m) | #s.toLeft = k} : Finset _) : Set (Finset (Urn t f)))
       (((Finset.univ : Finset (Fin t)).powersetCard k ×ˢ (Finset.univ : Finset (Fin f)).powersetCard m : Finset _) : Set (Finset (Fin t) × Finset (Fin f))) := by
   intro s hs
   rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hs
@@ -1232,7 +1235,7 @@ theorem split_maps (t f k m : ℕ) :
 theorem join_maps (t f k m : ℕ) :
     Set.MapsTo (fun p : Finset (Fin t) × Finset (Fin f) => p.1.disjSum p.2)
       (((Finset.univ : Finset (Fin t)).powersetCard k ×ˢ (Finset.univ : Finset (Fin f)).powersetCard m : Finset _) : Set (Finset (Fin t) × Finset (Fin f)))
-      (({s ∈ (Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard (k + m) | #s.toLeft = k} : Finset _) : Set (Finset (Fin t ⊕ Fin f))) := by
+      (({s ∈ (Finset.univ : Finset (Urn t f)).powersetCard (k + m) | #s.toLeft = k} : Finset _) : Set (Finset (Urn t f))) := by
   intro p hp
   rw [Finset.mem_coe, Finset.mem_product, Finset.mem_powersetCard, Finset.mem_powersetCard] at hp
   rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.card_disjSum, Finset.toLeft_disjSum]
@@ -1244,7 +1247,7 @@ theorem join_maps (t f k m : ℕ) :
 
 /-- Hypergeometric, the mid-boss: the favourable choices (proved by the player). -/
 theorem card_fav (t f k m : ℕ) :
-    #({s ∈ (Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard (k + m) | #s.toLeft = k}) = t.choose k * f.choose m := by
+    #({s ∈ (Finset.univ : Finset (Urn t f)).powersetCard (k + m) | #s.toLeft = k}) = t.choose k * f.choose m := by
   rw [← card_choose_fin t k, ← card_choose_fin f m, ← Finset.card_product]
   apply Finset.card_nbij' (fun s => (s.toLeft, s.toRight)) (fun p => p.1.disjSum p.2)
   · exact split_maps t f k m
