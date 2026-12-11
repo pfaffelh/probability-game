@@ -1144,37 +1144,27 @@ theorem uniform_self {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace �
     exact h
   · exact ENNReal.natCast_ne_top _
 
-/-- Uniform 3: Laplace without dividing (proved by the player). -/
-theorem uniform_mul_card {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
-    (S T : Finset α) (h : S.Nonempty) : uniformOn (S : Set α) (T : Set α) * (#S : ℝ≥0∞) = (#(S ∩ T) : ℝ≥0∞) := by
-  rw [uniformOn_apply_finset, ENNReal.div_mul_cancel]
-  · rw [Nat.cast_ne_zero, Finset.card_ne_zero]
-    exact h
-  · exact ENNReal.natCast_ne_top _
-
-/-- Uniform 4: the points of `S` with a property (proved by the player). -/
+/-- Uniform 3: the points of `S` with a property (proved by the player). -/
 theorem inter_filter_univ {α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] :
     S ∩ Finset.univ.filter p = S.filter p := by
   rw [Finset.inter_filter, Finset.inter_univ]
 
 /-- Uniform, the boss: Laplace for a map (proved by the player). -/
-theorem uniform_map_mul {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+theorem uniform_map {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
     [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β]
-    (S : Finset α) (h : S.Nonempty) (g : α → β) (b : β) :
-    (uniformOn (S : Set α)).map g {b} * (#S : ℝ≥0∞) = (#(S.filter (fun a => g a = b)) : ℝ≥0∞) := by
-  rw [map_apply_filter, uniform_mul_card S _ h, inter_filter_univ]
+    (S : Finset α) (g : α → β) (b : β) :
+    (do_rand let a ← uniformOn (S : Set α); return g a) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
+  rw [bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ]
 
 /-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
 balls (`Fin f`), `n` balls chosen at once, each choice with the same chance; the number of `true`
 balls among them. -/
 noncomputable def hyper (t f n : ℕ) : Measure ℕ :=
-  (uniformOn (((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n : Finset (Finset (Fin t ⊕ Fin f))) : Set (Finset (Fin t ⊕ Fin f)))).map
-    (fun s => #s.toLeft)
+  do_rand let s ← (uniformOn (((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n : Finset (Finset (Fin t ⊕ Fin f))) : Set (Finset (Fin t ⊕ Fin f)))); return #s.toLeft
 
 /-- Hypergeometric 1 (proved by the player). -/
 theorem hyper_def (t f n : ℕ) : hyper t f n =
-    (uniformOn (((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n : Finset (Finset (Fin t ⊕ Fin f))) : Set (Finset (Fin t ⊕ Fin f)))).map
-      (fun s => #s.toLeft) := rfl
+    do_rand let s ← (uniformOn (((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n : Finset (Finset (Fin t ⊕ Fin f))) : Set (Finset (Fin t ⊕ Fin f)))); return #s.toLeft := rfl
 
 /-- Hypergeometric 2: the choices of `k` balls of one colour (proved by the player). -/
 theorem card_choose_fin (t k : ℕ) : #((Finset.univ : Finset (Fin t)).powersetCard k) = t.choose k := by
@@ -1184,17 +1174,12 @@ theorem card_choose_fin (t k : ℕ) : #((Finset.univ : Finset (Fin t)).powersetC
 theorem card_choices (t f n : ℕ) : #((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n) = (t + f).choose n := by
   rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
 
-/-- Hypergeometric 4: there is a choice (proved by the player). -/
-theorem choices_nonempty (t f n : ℕ) (h : n ≤ t + f) : ((Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard n).Nonempty := by
-  rw [Finset.powersetCard_nonempty, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
-  exact h
-
-/-- Hypergeometric 5: the `false` part of a choice (proved by the player). -/
+/-- Hypergeometric 4: the `false` part of a choice (proved by the player). -/
 theorem card_toRight (t f k m : ℕ) (s : Finset (Fin t ⊕ Fin f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m := by
   rw [← Finset.card_toLeft_add_card_toRight, hk] at h
   exact Nat.add_left_cancel h
 
-/-- Hypergeometric 6: a choice, split by colour (proved by the player). -/
+/-- Hypergeometric 5: a choice, split by colour (proved by the player). -/
 theorem split_maps (t f k m : ℕ) :
     Set.MapsTo (fun s : Finset (Fin t ⊕ Fin f) => (s.toLeft, s.toRight))
       (({s ∈ (Finset.univ : Finset (Fin t ⊕ Fin f)).powersetCard (k + m) | #s.toLeft = k} : Finset _) : Set (Finset (Fin t ⊕ Fin f)))
@@ -1210,7 +1195,7 @@ theorem split_maps (t f k m : ℕ) :
     · exact Finset.subset_univ _
     · exact card_toRight t f k m s hs.1.2 hs.2
 
-/-- Hypergeometric 7: two parts joined (proved by the player). -/
+/-- Hypergeometric 6: two parts joined (proved by the player). -/
 theorem join_maps (t f k m : ℕ) :
     Set.MapsTo (fun p : Finset (Fin t) × Finset (Fin f) => p.1.disjSum p.2)
       (((Finset.univ : Finset (Fin t)).powersetCard k ×ˢ (Finset.univ : Finset (Fin f)).powersetCard m : Finset _) : Set (Finset (Fin t) × Finset (Fin f)))
@@ -1237,22 +1222,17 @@ theorem card_fav (t f k m : ℕ) :
     simp only [Finset.toLeft_disjSum, Finset.toRight_disjSum]
 
 /-- Hypergeometric, the boss (proved by the player). -/
-theorem hyper_formula (t f k m : ℕ) (h : k + m ≤ t + f) :
-    hyper t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
-  rw [← card_choices, hyper_def, uniform_map_mul _ (choices_nonempty t f (k + m) h), card_fav, Nat.cast_mul]
-
-/-- Given: a factor that is neither `0` nor `∞` can be cancelled. -/
-theorem cancel_right {a b : ℝ≥0∞} (c : ℝ≥0∞) (h0 : c ≠ 0) (hi : c ≠ ⊤) (h : a * c = b * c) : a = b :=
-  (ENNReal.mul_left_inj h0 hi).mp h
+theorem hyper_formula (t f k m : ℕ) :
+    hyper t f (k + m) {k} = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) / ((t + f).choose (k + m) : ℝ≥0∞) := by
+  rw [hyper_def, uniform_map, card_fav, card_choices, Nat.cast_mul]
 
 /-- Drawing one by one, the boss: drawing one after the other is choosing at once (proved by the player). -/
 theorem urn_eq_hyper (t f k m : ℕ) (h : k + m ≤ t + f) :
     (urnSeq t f (k + m)).map (fun l => l.count true) {k} = hyper t f (k + m) {k} := by
-  apply cancel_right ((t + f).choose (k + m))
+  rw [hyper_formula, ENNReal.eq_div_iff, mul_comm, urn_formula]
   · rw [Nat.cast_ne_zero]
     exact Nat.choose_ne_zero h
   · exact ENNReal.natCast_ne_top _
-  · rw [urn_formula, hyper_formula t f k m h]
 
 end ProbGame
 

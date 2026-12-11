@@ -456,7 +456,7 @@ rw [urn_count_apply, Finset.sum_mul, sum_lists (ways_of_count t f k m), card_lis
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) (h : k + m ≤ t + f) : (urnSeq t f (k + m)).map (fun l => l.count true) {k} = hyper t f (k + m) {k}") (lemma := "urn_eq_hyper") (new := "cancel_right, Nat.choose_ne_zero") (group := "chance.count.hyper") (uses := "cancel_right, Nat.cast_ne_zero, Nat.choose_ne_zero, ENNReal.natCast_ne_top, urn_formula, hyper_formula, urn_choose, urn_succ_apply, ways_of_count, Nat.succ_descFactorial_succ, apply, exact, rw")
+::::leanonly (proof := "(t f k m : ℕ) (h : k + m ≤ t + f) : (urnSeq t f (k + m)).map (fun l => l.count true) {k} = hyper t f (k + m) {k}") (lemma := "urn_eq_hyper") (new := "ENNReal.eq_div_iff, Nat.choose_ne_zero") (group := "chance.count.hyper") (uses := "hyper_formula, ENNReal.eq_div_iff, mul_comm, urn_formula, Nat.cast_ne_zero, Nat.choose_ne_zero, ENNReal.natCast_ne_top, mul_assoc, urn_choose, urn_succ_apply, ways_of_count, mul_left_comm, exact, rw")
 :::en
 *Boss: one by one is all at once.* Drawing $`k + m` balls one after the other and counting the `true`
 ones gives the same as choosing them at once, `hyper`.
@@ -468,19 +468,18 @@ gibt dasselbe wie sie auf einmal wählen, `hyper`.
 :::
 
 :::proofen
-Both, times $`\binom{t + f}{k + m}`, give the same; this factor is neither `0` (`Nat.choose_ne_zero : k ≤ n → n.choose k ≠ 0`) nor `∞`, so it can be cancelled: `apply cancel_right c` leaves `c ≠ 0`, `c ≠ ∞` and `a * c = b * c`.
+`hyper_formula` divides by $`c = \binom{t + f}{k + m}`; `ENNReal.eq_div_iff : c ≠ 0 → c ≠ ∞ → (b = a / c ↔ c * b = a)` multiplies it out, and leaves `c ≠ 0` (`Nat.choose_ne_zero : k ≤ n → n.choose k ≠ 0`) and `c ≠ ∞`.
 :::
 
 :::proofde
-Beide, mal $`\binom{t + f}{k + m}`, geben dasselbe; dieser Faktor ist weder `0` (`Nat.choose_ne_zero : k ≤ n → n.choose k ≠ 0`) noch `∞`, also lässt er sich kürzen: `apply cancel_right c` lässt `c ≠ 0`, `c ≠ ∞` und `a * c = b * c`.
+`hyper_formula` teilt durch $`c = \binom{t + f}{k + m}`; `ENNReal.eq_div_iff : c ≠ 0 → c ≠ ∞ → (b = a / c ↔ c * b = a)` multipliziert es aus und lässt `c ≠ 0` (`Nat.choose_ne_zero : k ≤ n → n.choose k ≠ 0`) und `c ≠ ∞`.
 :::
 :::solution
 ```
-apply cancel_right ((t + f).choose (k + m))
+rw [hyper_formula, ENNReal.eq_div_iff, mul_comm, urn_formula]
 rw [Nat.cast_ne_zero]
 exact Nat.choose_ne_zero h
 exact ENNReal.natCast_ne_top _
-rw [urn_formula, hyper_formula t f k m h]
 ```
 :::
 ::::

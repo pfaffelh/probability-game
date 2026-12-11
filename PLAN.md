@@ -12,9 +12,13 @@ What each world is for and how its levels go: [WORLDS.md](WORLDS.md). The plan o
   Boss: `B(N, 1/2)` is invariant under one step (with `k/N · C(N, k) = C(N − 1, k − 1)`).
 
 - **hyper over the uniform distribution** (plan of 2026-12-11, the user: closer to Mathlib). Built
-  on 2026-12-11 in the branch `uniform_hyper` (at /hyper/): *Uniform* 7 levels, *Hypergeometric* 9,
+  on 2026-12-11 in the branch `uniform_hyper` (at /hyper/): *Uniform* 6 levels, *Hypergeometric* 8,
   *Drawing One by One* 16 (the old world without its draw-by-draw `hyper`; boss `urn_eq_hyper`, at a
-  point, not yet as measures). `hyper` is defined over `powersetCard n univ`, not `{s | #s = n}`. Mathlib has no hypergeometric distribution; this is how one would define it there:
+  point, not yet as measures). `hyper` is defined over `powersetCard n univ`, not `{s | #s = n}`.
+  Same day, the user: the definition of `uniformOn` printed in the intro; the bosses divide
+  (`uniform_map : (do_rand let a ← uniformOn ↑S; dirac (g a)) {b} = #{a ∈ S | g a = b} / #S`,
+  `hyper_formula` as `… / (t + f).choose (k + m)`, no `k + m ≤ t + f`), written with `do_rand`;
+  `uniform_mul_card`, `choices_nonempty`, `cancel_right` gone; texts say `{a ∈ S | p a}`, not filter. Mathlib has no hypergeometric distribution; this is how one would define it there:
   ```
   def hyper (t f n : ℕ) : Measure ℕ :=
     (uniformOn {s : Finset (Fin t ⊕ Fin f) | s.card = n}).map (fun s => s.toLeft.card)

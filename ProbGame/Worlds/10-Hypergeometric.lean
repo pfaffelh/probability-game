@@ -30,10 +30,10 @@ ist die Anzahl der `true`-Kugeln in einer gleichverteilten Auswahl:
 
 ```
 def hyper (t f n : ℕ) : Measure ℕ :=
-  (uniformOn ↑(powersetCard n (univ : Finset (Fin t ⊕ Fin f)))).map (fun s => #s.toLeft)
+  do_rand let s ← uniformOn ↑(powersetCard n (univ : Finset (Fin t ⊕ Fin f))); dirac #s.toLeft
 
-theorem hyper_formula (t f k m : ℕ) (h : k + m ≤ t + f) :
-    hyper t f (k + m) {k} * (t + f).choose (k + m) = t.choose k * f.choose m
+theorem hyper_formula (t f k m : ℕ) :
+    hyper t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)
 ```
 ::::
 
@@ -48,7 +48,7 @@ die günstigen, indem eine Auswahl in ihre `true`- und ihre `false`-Kugeln getei
 in Lean.
 :::
 
-::::leanonly (proof := "(t f n : ℕ) : hyper t f n = (uniformOn ((powersetCard n (univ : Finset (Fin t ⊕ Fin f)) : Finset _) : Set (Finset (Fin t ⊕ Fin f)))).map (fun s => #s.toLeft)") (lemma := "hyper_def") (group := "chance.count.hyper") (uses := "rfl")
+::::leanonly (proof := "(t f n : ℕ) : hyper t f n = do_rand let s ← uniformOn ((powersetCard n (univ : Finset (Fin t ⊕ Fin f)) : Finset _) : Set (Finset (Fin t ⊕ Fin f))); return #s.toLeft") (lemma := "hyper_def") (group := "chance.count.hyper") (uses := "rfl")
 :::en
 *Choosing at once.* The definition: a uniform choice of $`n` balls, and the number of `true` balls in it.
 :::
@@ -118,31 +118,7 @@ rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_sum, Fintype.card_f
 :::
 ::::
 
-::::leanonly (proof := "(t f n : ℕ) (h : n ≤ t + f) : (powersetCard n (univ : Finset (Fin t ⊕ Fin f))).Nonempty") (lemma := "choices_nonempty") (new := "Finset.powersetCard_nonempty") (group := "chance.count.hyper") (uses := "Finset.powersetCard_nonempty, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, card_choices, card_choose_fin, Finset.card_powersetCard, hyper_def, exact, rw")
-:::en
-*There is a choice.* When there are enough balls.
-:::
-
-:::de
-*Es gibt eine Auswahl.* Wenn es genug Kugeln gibt.
-:::
-
-:::proofen
-`Finset.powersetCard_nonempty : (powersetCard n s).Nonempty ↔ n ≤ #s`.
-:::
-
-:::proofde
-`Finset.powersetCard_nonempty : (powersetCard n s).Nonempty ↔ n ≤ #s`.
-:::
-:::solution
-```
-rw [Finset.powersetCard_nonempty, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
-exact h
-```
-:::
-::::
-
-::::leanonly (proof := "(t f k m : ℕ) (s : Finset (Fin t ⊕ Fin f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m") (lemma := "card_toRight") (new := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel") (group := "chance.count.hyper") (uses := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel, choices_nonempty, card_choices, Nat.cast_ne_zero, Nat.cast_one, exact, rw")
+::::leanonly (proof := "(t f k m : ℕ) (s : Finset (Fin t ⊕ Fin f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m") (lemma := "card_toRight") (new := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel") (group := "chance.count.hyper") (uses := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel, card_choices, card_choose_fin, Nat.cast_ne_zero, Nat.cast_one, exact, rw")
 :::en
 *The `false` part.* $`k + m` balls, $`k` of them `true`: the other $`m` are `false`.
 :::
@@ -166,7 +142,7 @@ exact Nat.add_left_cancel h
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : Set.MapsTo (fun s : Finset (Fin t ⊕ Fin f) => (s.toLeft, s.toRight)) ↑{s ∈ powersetCard (k + m) (univ : Finset (Fin t ⊕ Fin f)) | #s.toLeft = k} ↑(powersetCard k (univ : Finset (Fin t)) ×ˢ powersetCard m (univ : Finset (Fin f)))") (lemma := "split_maps") (new := "intro, Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ") (group := "chance.count.hyper") (uses := "Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ, card_toRight, card_choices, choices_nonempty, card_choose_fin, card_lists_zero_zero, constructor, exact, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : Set.MapsTo (fun s : Finset (Fin t ⊕ Fin f) => (s.toLeft, s.toRight)) ↑{s ∈ powersetCard (k + m) (univ : Finset (Fin t ⊕ Fin f)) | #s.toLeft = k} ↑(powersetCard k (univ : Finset (Fin t)) ×ˢ powersetCard m (univ : Finset (Fin f)))") (lemma := "split_maps") (new := "intro, Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ") (group := "chance.count.hyper") (uses := "Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ, card_toRight, card_choices, card_choose_fin, card_lists_zero_zero, card_lists_zero_succ, constructor, exact, intro, rw")
 :::en
 *Split by colour.* A favourable choice, $`k + m` balls with $`k` `true`, split into its `true` and its
 `false` balls: a pair of a choice of $`k` `true` and one of $`m` `false` balls (`×ˢ`: all pairs).
@@ -265,27 +241,27 @@ rw [Finset.toLeft_disjSum, Finset.toRight_disjSum]
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) (h : k + m ≤ t + f) : hyper t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞)") (lemma := "hyper_formula") (new := "Nat.cast_mul") (group := "chance.count.hyper") (uses := "card_choices, hyper_def, uniform_map_mul, choices_nonempty, card_fav, Nat.cast_mul, card_toRight, card_choose_fin, card_lists_zero_zero, card_lists_zero_succ, rw")
+::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) / ((t + f).choose (k + m) : ℝ≥0∞)") (lemma := "hyper_formula") (new := "Nat.cast_mul") (group := "chance.count.hyper") (uses := "hyper_def, uniform_map, card_fav, card_choices, Nat.cast_mul, card_toRight, card_choose_fin, card_lists_zero_zero, card_lists_zero_succ, rw")
 :::en
 *Boss: the hypergeometric formula.* $`k` `true` and $`m` `false` balls in a choice of $`k + m`: the
-chance, times $`\binom{t + f}{k + m}`, is $`\binom{t}{k} \binom{f}{m}`.
+chance is $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
 :::
 
 :::de
 *Endgegner: die hypergeometrische Formel.* $`k` `true`- und $`m` `false`-Kugeln in einer Auswahl von
-$`k + m`: Die Chance, mal $`\binom{t + f}{k + m}`, ist $`\binom{t}{k} \binom{f}{m}`.
+$`k + m`: Die Chance ist $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
 :::
 
 :::proofen
-All choices as a number of points (`card_choices` backwards), then Laplace for a map (*Uniform*), and the favourable ones.
+Laplace for a map (*Uniform*), then count the favourable and all choices.
 :::
 
 :::proofde
-Alle Auswahlen als Anzahl von Punkten (`card_choices` rückwärts), dann Laplace für eine Abbildung (*Gleichverteilung*), und die günstigen.
+Laplace für eine Abbildung (*Gleichverteilung*), dann die günstigen und alle Auswahlen zählen.
 :::
 :::solution
 ```
-rw [← card_choices, hyper_def, uniform_map_mul _ (choices_nonempty t f (k + m) h), card_fav, Nat.cast_mul]
+rw [hyper_def, uniform_map, card_fav, card_choices, Nat.cast_mul]
 ```
 :::
 ::::
