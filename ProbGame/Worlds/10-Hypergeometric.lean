@@ -72,7 +72,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(t k : ℕ) : #(powersetCard k (univ : Finset (Fin t))) = t.choose k") (lemma := "card_choose_fin") (new := "Finset.card_powersetCard") (group := "chance.count.hyper") (uses := "Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin, hyper_def, rw")
+::::leanonly (proof := "(t k : ℕ) : #(powersetCard k (univ : Finset (Fin t))) = t.choose k") (lemma := "card_choose_fin") (new := "Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin") (group := "chance.count.hyper") (uses := "Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin, hyper_def, rw")
 :::en
 *Choices of one colour.* $`k` of $`t` balls: $`\binom{t}{k}` choices.
 :::
@@ -118,7 +118,7 @@ rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_sum, Fintype.card_f
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) (s : Finset (Fin t ⊕ Fin f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m") (lemma := "card_toRight") (new := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel") (group := "chance.count.hyper") (uses := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel, card_choices, card_choose_fin, Nat.cast_ne_zero, Nat.cast_one, exact, rw")
+::::leanonly (proof := "(t f k m : ℕ) (s : Finset (Fin t ⊕ Fin f)) (h : #s = k + m) (hk : #s.toLeft = k) : #s.toRight = m") (lemma := "card_toRight") (new := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel") (group := "chance.count.hyper") (uses := "Finset.card_toLeft_add_card_toRight, Nat.add_left_cancel, card_choices, card_choose_fin, Nat.choose_zero_right, Nat.choose_zero_succ, exact, rw")
 :::en
 *The `false` part.* $`k + m` balls, $`k` of them `true`: the other $`m` are `false`.
 :::
@@ -142,7 +142,7 @@ exact Nat.add_left_cancel h
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : Set.MapsTo (fun s : Finset (Fin t ⊕ Fin f) => (s.toLeft, s.toRight)) ↑{s ∈ powersetCard (k + m) (univ : Finset (Fin t ⊕ Fin f)) | #s.toLeft = k} ↑(powersetCard k (univ : Finset (Fin t)) ×ˢ powersetCard m (univ : Finset (Fin f)))") (lemma := "split_maps") (new := "intro, Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ") (group := "chance.count.hyper") (uses := "Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ, card_toRight, card_choices, card_choose_fin, card_lists_zero_zero, card_lists_zero_succ, constructor, exact, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : Set.MapsTo (fun s : Finset (Fin t ⊕ Fin f) => (s.toLeft, s.toRight)) ↑{s ∈ powersetCard (k + m) (univ : Finset (Fin t ⊕ Fin f)) | #s.toLeft = k} ↑(powersetCard k (univ : Finset (Fin t)) ×ˢ powersetCard m (univ : Finset (Fin f)))") (lemma := "split_maps") (new := "intro, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ") (group := "chance.count.hyper") (uses := "Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.mem_product, Finset.subset_univ, card_toRight, card_choices, card_choose_fin, card_lists_zero_zero, card_lists_zero_succ, constructor, exact, intro, rw")
 :::en
 *Split by colour.* A favourable choice, $`k + m` balls with $`k` `true`, split into its `true` and its
 `false` balls: a pair of a choice of $`k` `true` and one of $`m` `false` balls (`×ˢ`: all pairs).

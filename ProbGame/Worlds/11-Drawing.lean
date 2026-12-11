@@ -145,7 +145,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) : ways t f [] = 1") (lemma := "ways_nil") (new := "ways_def, Nat.descFactorial_zero") (group := "chance.count.hyper") (uses := "ways_def, List.length_nil, urn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, mul_one, List.count_nil, one_mul, urn_succ_apply, urn_cons_true, urn_cons_false, urn_succ, rw, simp")
+::::leanonly (proof := "(t f : ℕ) : ways t f [] = 1") (lemma := "ways_nil") (new := "ways_def, Nat.descFactorial_zero, Nat.cast_one") (group := "chance.count.hyper") (uses := "ways_def, List.length_nil, urn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, mul_one, List.count_nil, one_mul, urn_succ_apply, urn_cons_true, urn_cons_false, urn_succ, rw, simp")
 :::en
 *Ways to draw a list.* All ordered draws of $`n` balls are equally likely, and there are `(t + f).descFactorial n` of them. So the mass of a list `l`, times this number, counts the ordered draws that give `l`: the ways to draw `l`.
 
@@ -456,7 +456,7 @@ rw [urn_count_apply, Finset.sum_mul, sum_lists (ways_of_count t f k m), card_lis
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) (h : k + m ≤ t + f) : (urnSeq t f (k + m)).map (fun l => l.count true) {k} = hyper t f (k + m) {k}") (lemma := "urn_eq_hyper") (new := "ENNReal.eq_div_iff, Nat.choose_ne_zero") (group := "chance.count.hyper") (uses := "hyper_formula, ENNReal.eq_div_iff, mul_comm, urn_formula, Nat.cast_ne_zero, Nat.choose_ne_zero, ENNReal.natCast_ne_top, mul_assoc, urn_choose, urn_succ_apply, ways_of_count, mul_left_comm, exact, rw")
+::::leanonly (proof := "(t f k m : ℕ) (h : k + m ≤ t + f) : (urnSeq t f (k + m)).map (fun l => l.count true) {k} = hyper t f (k + m) {k}") (lemma := "urn_eq_hyper") (new := "ENNReal.eq_div_iff, Nat.choose_ne_zero, Nat.cast_ne_zero, ENNReal.natCast_ne_top") (group := "chance.count.hyper") (uses := "hyper_formula, ENNReal.eq_div_iff, mul_comm, urn_formula, Nat.cast_ne_zero, Nat.choose_ne_zero, ENNReal.natCast_ne_top, mul_assoc, urn_choose, urn_succ_apply, ways_of_count, mul_left_comm, exact, rw")
 :::en
 *Boss: one by one is all at once.* Drawing $`k + m` balls one after the other and counting the `true`
 ones gives the same as choosing them at once, `hyper`.

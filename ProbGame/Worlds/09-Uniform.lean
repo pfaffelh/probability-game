@@ -57,14 +57,12 @@ theorem uniformOn_apply_finset (S T : Finset α) :
 
 :::en
 The uniform distribution on a finite set: first as a sum of diracs, from it the share of `S` in `T`,
-then a point, a die, then the rule of Laplace, *favourable by
-possible*, for a map. In Lean only.
+then the rule of Laplace, *favourable by possible*, for a map. In Lean only.
 :::
 
 :::de
 Die Gleichverteilung auf einer endlichen Menge: zuerst als Summe von Diracs, daraus der Anteil von `S`
-in `T`, dann ein Punkt, ein Würfel, dann die Regel von Laplace,
-*günstige durch mögliche*, für eine Abbildung. Nur in Lean.
+in `T`, dann die Regel von Laplace, *günstige durch mögliche*, für eine Abbildung. Nur in Lean.
 :::
 
 ::::leanonly (proof := "{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) : uniformOn (S : Set α) = (#S : ℝ≥0∞)⁻¹ • ∑ a ∈ S, dirac a") (lemma := "uniformOn_eq_sum") (new := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset") (group := "chance.count.hyper") (uses := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset, count_false_eq, count_add, List.length_nil, List.length_cons, rw")
@@ -167,83 +165,7 @@ rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_i
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn (S : Set α) {b} = 1 / #S") (lemma := "uniform_singleton") (new := "Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one, uniformOn_eq_sum, sum_dirac_apply, uniformOn_def, Nat.choose_zero_right, rw")
-:::en
-*A point.* Each point `b` of `S` has the chance $`1 / \#S`.
-:::
-
-:::de
-*Ein Punkt.* Jeder Punkt `b` von `S` hat die Chance $`1 / \#S`.
-:::
-
-:::proofen
-`{b}` is a `Set` here; `uniformOn_apply_finset` wants `↑{b}`, a `Finset` made a set: `Finset.coe_singleton : ↑{a} = {a}`, backwards. Then `Finset.inter_singleton_of_mem : a ∈ s → s ∩ {a} = {a}`.
-:::
-
-:::proofde
-`{b}` ist hier eine `Set`; `uniformOn_apply_finset` will `↑{b}`, ein `Finset` als Menge: `Finset.coe_singleton : ↑{a} = {a}`, rückwärts. Dann `Finset.inter_singleton_of_mem : a ∈ s → s ∩ {a} = {a}`.
-:::
-:::solution
-```
-rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton, Nat.cast_one]
-```
-:::
-::::
-::::leanonly (proof := ": uniformOn ((univ : Finset (Fin 6)) : Set (Fin 6)) (({0, 2, 4} : Finset (Fin 6)) : Set (Fin 6)) = 3 / 6") (new := "Finset.univ_inter, Finset.card_univ, Fintype.card_fin") (group := "chance.count.hyper") (uses := "uniformOn_apply_finset, Finset.univ_inter, Finset.card_univ, Fintype.card_fin, uniformOn_def, uniformOn_eq_sum, uniform_singleton, Finset.coe_singleton, rfl, rw")
-:::en
-*A die, an even number.* The faces of a fair die are `Fin 6`, the numbers `0, 1, …, 5`; `univ` are
-all of them. Three faces of six are even.
-:::
-
-:::de
-*Ein Würfel, eine gerade Zahl.* Die Seiten eines fairen Würfels sind `Fin 6`, die Zahlen `0, 1, …, 5`;
-`univ` sind sie alle. Drei Seiten von sechs sind gerade.
-:::
-
-:::proofen
-`uniformOn_apply_finset`; `univ ∩ T` is `T` (`Finset.univ_inter`), `univ` has `Fintype.card (Fin 6)` points, which is `6`. The points of `{0, 2, 4}` `rfl` counts itself.
-:::
-
-:::proofde
-`uniformOn_apply_finset`; `univ ∩ T` ist `T` (`Finset.univ_inter`), `univ` hat `Fintype.card (Fin 6)` Punkte, also `6`. Die Punkte von `{0, 2, 4}` zählt `rfl` selbst.
-:::
-:::solution
-```
-rw [uniformOn_apply_finset, Finset.univ_inter, Finset.card_univ, Fintype.card_fin]
-rfl
-```
-:::
-::::
-
-::::leanonly (proof := "{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (h : S.Nonempty) : uniformOn (S : Set α) (S : Set α) = 1") (lemma := "uniform_self") (new := "Finset.inter_self, ENNReal.div_self, Nat.cast_ne_zero, Finset.card_ne_zero, ENNReal.natCast_ne_top") (group := "chance.count.hyper") (uses := "uniformOn_apply_finset, Finset.inter_self, ENNReal.div_self, Nat.cast_ne_zero, Finset.card_ne_zero, ENNReal.natCast_ne_top, uniformOn_def, uniformOn_eq_sum, uniform_singleton, Nat.cast_one, exact, rw")
-:::en
-*All of it.* For a set `S` with a point (`S.Nonempty`), `uniformOn S` is a distribution: all of `S` has
-the chance one.
-:::
-
-:::de
-*Alles.* Für eine Menge `S` mit einem Punkt (`S.Nonempty`) ist `uniformOn S` eine Verteilung: Ganz `S`
-hat die Chance eins.
-:::
-
-:::proofen
-`#S / #S = 1` only when `#S` is neither `0` nor `∞`: `rw [ENNReal.div_self]` leaves these two as goals.
-:::
-
-:::proofde
-`#S / #S = 1` nur, wenn `#S` weder `0` noch `∞` ist: `rw [ENNReal.div_self]` lässt diese beiden als Ziele.
-:::
-:::solution
-```
-rw [uniformOn_apply_finset, Finset.inter_self, ENNReal.div_self]
-rw [Nat.cast_ne_zero, Finset.card_ne_zero]
-exact h
-exact ENNReal.natCast_ne_top _
-```
-:::
-::::
-
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniform_self, uniform_singleton, Finset.inter_self, ENNReal.div_self, rw")
+::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniformOn_apply_finset, sum_dirac_apply, ENNReal.div_eq_inv_mul, sum_apply, rw")
 :::en
 *With a property.* `{a | p a}` are all points with the property `p`, `{a ∈ S | p a}` those in `S`,
 both as a `Finset`. The points of `S` that lie in `{a | p a}`: the same. (Lean calls this
@@ -270,53 +192,28 @@ rw [Finset.inter_filter, Finset.inter_univ]
 :::
 ::::
 
-::::leanonly (proof := ": (do_rand let x ← uniformOn ((univ : Finset (Fin 6)) : Set (Fin 6)); return (x : ℕ) % 2) {0} = 3 / 6") (new := "map_apply_filter") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, Finset.univ_inter, Finset.card_univ, Fintype.card_fin, inter_filter_univ, uniform_self, uniformOn_def, uniformOn_eq_sum, rfl, rw")
+::::leanonly (proof := "{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_rand let a ← uniformOn (S : Set α); return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (new := "map_apply_filter") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ, uniformOn_def, uniformOn_eq_sum, map_add, map_smul, rw")
 :::en
-*Even, through a map.* `x % 2` is the rest of `x` divided by two: `0` for an even face. Where a map
-`g` sends the mass, on a finite space: to `b` come the points that `g` sends to `b`, `{a | g a = b}`,
-that is $`g^{-1}(\{b\})` as a `Finset` (`map_apply_filter`).
-:::
-
-:::de
-*Gerade, über eine Abbildung.* `x % 2` ist der Rest von `x` geteilt durch zwei: `0` für eine gerade
-Seite. Wohin eine Abbildung `g` die Masse bringt, auf einem endlichen Raum: zu `b` kommen die Punkte,
-die `g` nach `b` schickt, `{a | g a = b}`, also $`g^{-1}(\{b\})` als `Finset` (`map_apply_filter`).
-:::
-
-:::proofen
-First as a map (`bind_dirac_eq_map`), then `map_apply_filter`, then as with the die.
-:::
-
-:::proofde
-Erst als Abbildung (`bind_dirac_eq_map`), dann `map_apply_filter`, dann wie beim Würfel.
-:::
-:::solution
-```
-rw [bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, Finset.univ_inter, Finset.card_univ, Fintype.card_fin]
-rfl
-```
-:::
-::::
-
-::::leanonly (proof := "{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_rand let a ← uniformOn (S : Set α); return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ, uniformOn_def, uniformOn_eq_sum, uniform_self, map_add, rw")
-:::en
-*Boss: Laplace for a map.* Draw a point `a` of `S` uniformly and look at `g a`: the chance of `b` is
+*Boss: Laplace for a map.* Draw a point `a` of `S` uniformly and look at `g a`. Where a map `g` sends
+the mass, on a finite space: to `b` come the points that `g` sends to `b`, `{a | g a = b}`, that is
+$`g^{-1}(\{b\})` as a `Finset` (`map_apply_filter`). So the chance of `b` is
 the number of points of `S` that `g` sends to `b`, $`\#(S \cap g^{-1}(\{b\}))`, divided by the number
 of points of `S`.
 :::
 
 :::de
 *Endgegner: Laplace für eine Abbildung.* Zieh einen Punkt `a` von `S` gleichverteilt und schau auf
-`g a`: Die Chance von `b` ist die Anzahl der Punkte von `S`, die `g` nach `b` schickt,
+`g a`. Wohin eine Abbildung `g` die Masse bringt, auf einem endlichen Raum: zu `b` kommen die Punkte, die
+`g` nach `b` schickt, `{a | g a = b}`, also $`g^{-1}(\{b\})` als `Finset` (`map_apply_filter`). Also: Die Chance von `b` ist die Anzahl der Punkte von `S`, die `g` nach `b` schickt,
 $`\#(S \cap g^{-1}(\{b\}))`, geteilt durch die Anzahl der Punkte von `S`.
 :::
 
 :::proofen
-Four of your rules, one after the other.
+First as a map (`bind_dirac_eq_map`), then `map_apply_filter`, then two of your rules.
 :::
 
 :::proofde
-Vier deiner Regeln, eine nach der anderen.
+Erst als Abbildung (`bind_dirac_eq_map`), dann `map_apply_filter`, dann zwei deiner Regeln.
 :::
 :::solution
 ```
