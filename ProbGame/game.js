@@ -1931,7 +1931,7 @@
   // Headings of the site, which come from Verso.
   const DE_TITLES = {
     'The Probability Game': 'Das Wahrscheinlichkeits\u00ADspiel',  // (a soft hyphen, for phones)
-    'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Counting': 'Zählen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Several Trials': 'Mehrere Versuche', 'Hypergeometric': 'Hypergeometrisch', 'Uniform': 'Gleichverteilung', 'Drawing One by One': 'Ziehen nacheinander', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
+    'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Counting': 'Zählen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Several Trials': 'Mehrere Versuche', 'Hypergeometric': 'Hypergeometrisch', 'The i-th Draw': 'Der i-te Zug', 'Uniform': 'Gleichverteilung', 'Drawing One by One': 'Ziehen nacheinander', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
   }
   function translatePage() {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -3900,7 +3900,7 @@
   // the worlds where a proof is normalised after each line (Proof.toLean)
   // (in Hypergeometric, after `intro`, Lean's `(fun s => (s.toLeft, s.toRight)) s` reads `(s.toLeft, s.toRight)`,
   // and its `.1` `s.toLeft`: `dsimp only` reduces them)
-  const NORM_WORLDS = new Map([['ProbGame.Worlds.06-MultiStage', 'try (repeat rw [← mass_eq_ofReal])'], ['ProbGame.Worlds.10-Hypergeometric', 'try dsimp only']])
+  const NORM_WORLDS = new Map([['ProbGame.Worlds.06-MultiStage', 'try (repeat rw [← mass_eq_ofReal])'], ['ProbGame.Worlds.10-Hypergeometric', 'try dsimp only'], ['ProbGame.Worlds.12-IthDraw', 'try dsimp only']])
   // (theorems that a world always shows, once earned, whatever its solutions use: in Discrete and Bernoulli,
   // bool_ext, as it is so often about two distributions being equal, the user)
   // (Binomial: the monad laws in every level, once earned, the user)
@@ -4184,6 +4184,33 @@
     "Nat.cast_mul": "theorem Nat.cast_mul {α : Type u_1} [NonAssocSemiring α] (m n : ℕ) : (↑(m * n) : α) = (↑m : α) * (↑n : α)",
     "mul_mul_mul_comm": "theorem mul_mul_mul_comm {G : Type u_3} [CommSemigroup G] (a b c d : G) : a * b * (c * d) = a * c * (b * d)",
     "mul_left_comm": "theorem mul_left_comm {G : Type u_3} [CommSemigroup G] (a b c : G) : a * (b * c) = b * (a * c)",
+    "Finset.mem_univ": "theorem Finset.mem_univ {α : Type u_1} [Fintype α] (x : α) : x ∈ Finset.univ",
+    "Finset.sum_const": "theorem Finset.sum_const {ι : Type u_1} {M : Type u_4} {s : Finset ι} [AddCommMonoid M] (b : M) : ∑ _x ∈ s, b = #s • b",
+    "Fintype.card_embedding_eq": "theorem Fintype.card_embedding_eq {α : Type u_1} {β : Type u_2} [Fintype α] [Fintype β] [emb : Fintype (α ↪ β)] : Fintype.card (α ↪ β) = (Fintype.card β).descFactorial (Fintype.card α)",
+    "Function.Embedding.trans_apply": "theorem Function.Embedding.trans_apply {α : Sort u_1} {β : Sort u_2} {γ : Sort u_3} (f : α ↪ β) (g : β ↪ γ) (a✝ : α) : (f.trans g : α → γ) a✝ = (g : β → γ) ((f : α → β) a✝)",
+    "Equiv.toEmbedding_apply": "theorem Equiv.toEmbedding_apply {α : Sort u} {β : Sort v} (f : α ≃ β) (a : α) : (f.toEmbedding : α → β) a = (f : α → β) a",
+    "Equiv.swap": "theorem Equiv.swap {α : Sort u_1} [DecidableEq α] (a b : α) : Equiv.Perm α",
+    "Equiv.swap_apply_self": "theorem Equiv.swap_apply_self {α : Sort u_1} [DecidableEq α] (i j a : α) : (Equiv.swap i j : α → α) ((Equiv.swap i j : α → α) a) = a",
+    "Equiv.swap_apply_left": "theorem Equiv.swap_apply_left {α : Sort u_1} [DecidableEq α] (a b : α) : (Equiv.swap a b : α → α) a = b",
+    "Equiv.swap_comm": "theorem Equiv.swap_comm {α : Sort u_1} [DecidableEq α] (a b : α) : Equiv.swap a b = Equiv.swap b a",
+    "left_ne_zero_of_mul": "theorem left_ne_zero_of_mul {M₀ : Type u_1} [MulZeroClass M₀] {a b : M₀} : a * b ≠ 0 → a ≠ 0",
+    "Ne": "theorem Ne {α : Sort u} (a b : α) : Prop",
+    "Nat.descFactorial_eq_zero_iff_lt": "theorem Nat.descFactorial_eq_zero_iff_lt {n k : ℕ} : n.descFactorial k = 0 ↔ n < k",
+    "not_lt": "theorem not_lt {α : Type u_1} [LinearOrder α] {a b : α} : ¬a < b ↔ b ≤ a",
+    "Measure.ext_iff_singleton": "theorem Measure.ext_iff_singleton {α : Type u_1} [MeasurableSpace α] [Countable α] {μ ν : Measure α} : μ = ν ↔ ∀ (a : α), μ {a} = ν {a}",
+    "Finset.univ_inter": "theorem Finset.univ_inter {α : Type u_1} [Fintype α] [DecidableEq α] (s : Finset α) : Finset.univ ∩ s = s",
+    "Finset.coe_singleton": "theorem Finset.coe_singleton {α : Type u_1} (a : α) : (↑{a} : Set α) = {a}",
+    "self_div_mul": "theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ∞) : a / (a * b) = 1 / b",
+    "card_fiberwise": "theorem card_fiberwise {α β : Type} [Fintype α] [Fintype β] [DecidableEq β] (g : α → β) : #Finset.univ = ∑ b, #{a | g a = b}",
+    "draw_def": "theorem draw_def (t f n : ℕ) : draw t f n = uniformOn (↑Finset.univ : Set (Fin n ↪ Urn t f))",
+    "card_draws": "theorem card_draws (t f n : ℕ) : #Finset.univ = (t + f).descFactorial n",
+    "swap_twice": "theorem swap_twice (t f n : ℕ) (b c : Urn t f) (e : Fin n ↪ Urn t f) : (e.trans (Equiv.toEmbedding (Equiv.swap b c))).trans (Equiv.toEmbedding (Equiv.swap b c)) = e",
+    "swap_maps": "theorem swap_maps (t f n : ℕ) (i : Fin n) (b c : Urn t f) : Set.MapsTo (fun e => e.trans (Equiv.toEmbedding (Equiv.swap b c))) (↑{e | (e : Fin n → Urn t f) i = b} : Set (Fin n ↪ Urn t f)) (↑{e | (e : Fin n → Urn t f) i = c} : Set (Fin n ↪ Urn t f))",
+    "card_at": "theorem card_at (t f n : ℕ) (i : Fin n) (b c : Urn t f) : #{e | (e : Fin n → Urn t f) i = b} = #{e | (e : Fin n → Urn t f) i = c}",
+    "card_at_mul": "theorem card_at_mul (t f n : ℕ) (i : Fin n) (b : Urn t f) : #{e | (e : Fin n → Urn t f) i = b} * (t + f) = (t + f).descFactorial n",
+    "card_at_ne_zero": "theorem card_at_ne_zero (t f n : ℕ) (h : n ≤ t + f) (i : Fin n) (b : Urn t f) : #{e | (e : Fin n → Urn t f) i = b} ≠ 0",
+    "draw_at": "theorem draw_at (t f n : ℕ) (h : n ≤ t + f) (i : Fin n) (b : Urn t f) : (do_rand let e ← draw t f n; dirac ((e : Fin n → Urn t f) i) : Set (Urn t f) → ℝ≥0∞) {b} = 1 / ((↑t : ℝ≥0∞) + (↑f : ℝ≥0∞))",
+    "draw_uniform": "theorem draw_uniform (t f n : ℕ) (h : n ≤ t + f) (i : Fin n) : (do_rand let e ← draw t f n; dirac ((e : Fin n → Urn t f) i)) = uniformOn (↑Finset.univ : Set (Urn t f))",
     "uniformOn_def": "theorem uniformOn_def {α : Type} [MeasurableSpace α] (s : Set α) : uniformOn s = (Measure.count s)⁻¹ • Measure.count.restrict s",
     "Measure.count_apply_finset": "theorem Measure.count_apply_finset {α : Type u_1} [MeasurableSpace α] [MeasurableSingletonClass α] (s : Finset α) : Measure.count (↑s : Set α) = (↑(#s) : ℝ≥0∞)",
     "count_restrict_finset": "theorem count_restrict_finset {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) : Measure.count.restrict (↑S : Set α) = ∑ a ∈ S, dirac a",
@@ -4525,6 +4552,33 @@
     { name: 'Nat.cast_mul', kind: 'rule', sig: '↑(m * n) = ↑m * ↑n', en: 'A product of natural numbers, as a number of ℝ≥0∞.', de: 'Ein Produkt natürlicher Zahlen, als Zahl in ℝ≥0∞.' },
     { name: 'mul_mul_mul_comm', kind: 'rule', sig: 'a * b * (c * d) = a * c * (b * d)', en: 'Two factors swap places.', de: 'Zwei Faktoren tauschen die Plätze.' },
     { name: 'mul_left_comm', kind: 'rule', sig: 'a * (b * c) = b * (a * c)', en: 'The first two factors swap.', de: 'Die ersten zwei Faktoren tauschen.' },
+    { name: 'Finset.mem_univ', kind: 'rule', sig: 'a ∈ univ', en: 'Every point lies in univ.', de: 'Jeder Punkt liegt in univ.' },
+    { name: 'Finset.sum_const', kind: 'rule', sig: '∑ x ∈ s, c = #s • c', en: 'A sum of the same: the number of terms times it.', de: 'Eine Summe aus Gleichem: die Anzahl der Summanden mal es.' },
+    { name: 'Fintype.card_embedding_eq', kind: 'rule', sig: '‖α ↪ β‖ = ‖β‖.descFactorial ‖α‖', en: 'From Mathlib: the injective maps from α to β, counted.', de: 'Aus Mathlib: die injektiven Abbildungen von α nach β, gezählt.' },
+    { name: 'Function.Embedding.trans_apply', kind: 'rule', sig: '(e.trans g) j = g (e j)', en: 'First e, then g.', de: 'Erst e, dann g.' },
+    { name: 'Equiv.toEmbedding_apply', kind: 'rule', sig: 's.toEmbedding x = s x', en: 'A bijection as an embedding: the same map.', de: 'Eine Bijektion als Einbettung: dieselbe Abbildung.' },
+    { name: 'Equiv.swap', kind: 'rule', sig: 'Equiv.swap b c : α ≃ α', en: 'From Mathlib: swaps b and c, leaves the other points.', de: 'Aus Mathlib: vertauscht b und c, lässt die anderen Punkte.' },
+    { name: 'Equiv.swap_apply_self', kind: 'rule', sig: 'swap b c (swap b c x) = x', en: 'Swapped twice: back.', de: 'Zweimal vertauscht: zurück.' },
+    { name: 'Equiv.swap_apply_left', kind: 'rule', sig: 'swap b c b = c', en: 'Swapping b and c sends b to c.', de: 'Vertauschen von b und c bringt b nach c.' },
+    { name: 'Equiv.swap_comm', kind: 'rule', sig: 'swap b c = swap c b', en: 'Swapping b and c is swapping c and b.', de: 'b und c vertauschen ist c und b vertauschen.' },
+    { name: 'left_ne_zero_of_mul', kind: 'rule', sig: 'a * b ≠ 0 → a ≠ 0', en: 'A product that is not zero: its factors are not zero.', de: 'Ein Produkt, das nicht null ist: Seine Faktoren sind nicht null.' },
+    { name: 'Ne', kind: 'rule', sig: '(a ≠ b) = ¬ a = b', en: '≠ written out.', de: '≠ ausgeschrieben.' },
+    { name: 'Nat.descFactorial_eq_zero_iff_lt', kind: 'rule', sig: 'n.descFactorial k = 0 ↔ n < k', en: 'No way to draw k of n in order: k is more than n.', de: 'Keine Art, k von n der Reihe nach zu ziehen: k ist mehr als n.' },
+    { name: 'not_lt', kind: 'rule', sig: '¬ a < b ↔ b ≤ a', en: 'Not less: at least.', de: 'Nicht kleiner: mindestens.' },
+    { name: 'Measure.ext_iff_singleton', kind: 'rule', sig: 'P = Q ↔ ∀ a, P {a} = Q {a}', en: 'From Mathlib: on a countable space, two measures are equal when they agree at each point.', de: 'Aus Mathlib: Auf einem abzählbaren Raum sind zwei Maße gleich, wenn sie in jedem Punkt übereinstimmen.' },
+    { name: 'Finset.univ_inter', kind: 'rule', sig: 'univ ∩ s = s', en: 'All points, in s: s.', de: 'Alle Punkte, in s: s.' },
+    { name: 'Finset.coe_singleton', kind: 'rule', sig: '↑{a} = {a}', en: 'One point: as a Finset made a set, or as a set.', de: 'Ein Punkt: als Finset zur Menge gemacht, oder als Menge.' },
+    { name: 'self_div_mul', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → a / (a * b) = 1 / b', en: 'Given: a cancelled.', de: 'Gegeben: a gekürzt.' },
+    { name: 'card_fiberwise', kind: 'rule', sig: '#univ = ∑ b, #{a | g a = b}', en: 'Given: all points, sorted by the value of g.', de: 'Gegeben: alle Punkte, sortiert nach dem Wert von g.' },
+    { name: 'draw_def', kind: 'lemma', sig: 'draw t f n = uniformOn ↑(univ : Finset (Fin n ↪ Urn t f))', en: 'Proved by you in The i-th Draw: the definition.', de: 'Von dir bewiesen in „Der i-te Zug“: die Definition.' },
+    { name: 'card_draws', kind: 'lemma', sig: '#(univ : Finset (Fin n ↪ Urn t f)) = (t + f).descFactorial n', en: 'Proved by you in The i-th Draw: all draws.', de: 'Von dir bewiesen in „Der i-te Zug“: alle Züge.' },
+    { name: 'swap_twice', kind: 'lemma', sig: '(e.trans (swap b c).toEmbedding).trans (swap b c).toEmbedding = e', en: 'Proved by you in The i-th Draw: swapped twice.', de: 'Von dir bewiesen in „Der i-te Zug“: zweimal vertauscht.' },
+    { name: 'swap_maps', kind: 'lemma', sig: 'Set.MapsTo (fun e => e.trans (swap b c).toEmbedding) ↑{e | e i = b} ↑{e | e i = c}', en: 'Proved by you in The i-th Draw: b becomes c.', de: 'Von dir bewiesen in „Der i-te Zug“: aus b wird c.' },
+    { name: 'card_at', kind: 'lemma', sig: '#{e | e i = b} = #{e | e i = c}', en: 'Proved by you in The i-th Draw: as often b as c.', de: 'Von dir bewiesen in „Der i-te Zug“: so oft b wie c.' },
+    { name: 'card_at_mul', kind: 'lemma', sig: '#{e | e i = b} * (t + f) = (t + f).descFactorial n', en: 'Proved by you in The i-th Draw: t + f times as many.', de: 'Von dir bewiesen in „Der i-te Zug“: t + f-mal so viele.' },
+    { name: 'card_at_ne_zero', kind: 'lemma', sig: 'n ≤ t + f → #{e | e i = b} ≠ 0', en: 'Proved by you in The i-th Draw: there is such a draw.', de: 'Von dir bewiesen in „Der i-te Zug“: Es gibt so einen Zug.' },
+    { name: 'draw_at', kind: 'lemma', sig: 'n ≤ t + f → (do_rand let e ← draw t f n; dirac (e i)) {b} = 1 / (↑t + ↑f)', en: 'Proved by you in The i-th Draw: the ball of the i-th draw.', de: 'Von dir bewiesen in „Der i-te Zug“: die Kugel des i-ten Zuges.' },
+    { name: 'draw_uniform', kind: 'lemma', sig: 'n ≤ t + f → (do_rand let e ← draw t f n; dirac (e i)) = uniformOn ↑(univ : Finset (Urn t f))', en: 'Proved by you in The i-th Draw: the i-th draw is uniform.', de: 'Von dir bewiesen in „Der i-te Zug“: Der i-te Zug ist gleichverteilt.' },
     { name: 'uniformOn_def', kind: 'rule', sig: 'uniformOn s = (count s)⁻¹ • count.restrict s', en: 'Given, from Mathlib: the definition of the uniform distribution, the counting measure conditioned on s.', de: 'Gegeben, aus Mathlib: die Definition der Gleichverteilung, das Zählmaß bedingt auf s.' },
     { name: 'Measure.count_apply_finset', kind: 'rule', sig: 'count ↑S = ↑#S', en: 'From Mathlib: the counting measure counts the points of a Finset.', de: 'Aus Mathlib: Das Zählmaß zählt die Punkte eines Finset.' },
     { name: 'count_restrict_finset', kind: 'rule', sig: 'count.restrict ↑S = ∑ a ∈ S, dirac a', en: 'Given: the counting measure on a finite set S is a dirac at each point of S.', de: 'Gegeben: Das Zählmaß auf einer endlichen Menge S ist ein dirac in jedem Punkt von S.' },
@@ -6563,7 +6617,7 @@
       // (the worlds before chance have no number: a sign of their own)
       const sign = /Circuits\/$/.test(w.path) ? '∧' : /Discrete\/$/.test(w.path) ? 'P' : /ENNReal\/$/.test(w.path) ? '∞' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
       // (the worlds of chance: a sign of their own too; a two-stage tree for the stages, a ring for the coin)
-      const SIGNS = { 'Bernoulli': '€', 'Binomial': 'B', 'Hypergeometric': 'H', 'Uniform': 'U', 'Drawing-One-by-One': '⋯', 'Sequences': '[ ]' }
+      const SIGNS = { 'Bernoulli': '€', 'Binomial': 'B', 'Hypergeometric': 'H', 'Uniform': 'U', 'Drawing-One-by-One': '⋯', 'The-i-th-Draw': 'i', 'Sequences': '[ ]' }
       const ws = slug(w)
       if (ws === 'Bernoulli') g.append(svg('circle', { cx: x, cy: y, r: r - 4, class: 'pg-map-coin' }))
       g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' + (/^Discrete$/.test(ws) ? ' pg-map-bf' : '') }, SIGNS[ws] ?? (/^Discrete$/.test(ws) ? 'P' : w.num || sign)))

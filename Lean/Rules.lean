@@ -1270,6 +1270,101 @@ theorem urn_eq_hyper (t f k m : ℕ) (h : k + m ≤ t + f) :
     exact Nat.choose_ne_zero h
   · exact ENNReal.natCast_ne_top _
 
+/-! The i-th draw: drawing in order, without putting back, as a uniform embedding `Fin n ↪ Urn t f`. -/
+
+instance {α β : Type} : MeasurableSpace (α ↪ β) := ⊤
+instance {α β : Type} : DiscreteMeasurableSpace (α ↪ β) := ⟨fun _ => trivial⟩
+instance {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α]
+    [DiscreteMeasurableSpace β] : DiscreteMeasurableSpace (α ⊕ β) :=
+  ⟨fun _ => measurableSet_sum_iff.2 ⟨MeasurableSet.of_discrete, MeasurableSet.of_discrete⟩⟩
+
+/-- Given: a number that is neither `0` nor `∞`, divided by itself times `b`. -/
+theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ⊤) : a / (a * b) = 1 / b := by
+  rw [← ENNReal.mul_div_mul_left 1 b h0 hi, mul_one]
+
+/-- Given: count the points by the value of `g`. -/
+theorem card_fiberwise {α β : Type} [Fintype α] [Fintype β] [DecidableEq β] (g : α → β) :
+    #(Finset.univ : Finset α) = ∑ b, #({a | g a = b} : Finset α) :=
+  Finset.card_eq_sum_card_fiberwise (fun a _ => Finset.mem_univ (g a))
+
+/-- Drawing `n` balls in order, without putting back: each draw `e : Fin n ↪ Urn t f` alike. -/
+noncomputable def draw (t f n : ℕ) : Measure (Fin n ↪ Urn t f) :=
+  uniformOn ((Finset.univ : Finset (Fin n ↪ Urn t f)) : Set (Fin n ↪ Urn t f))
+
+/-- The i-th draw 1 (proved by the player). -/
+theorem draw_def (t f n : ℕ) :
+    draw t f n = uniformOn ((Finset.univ : Finset (Fin n ↪ Urn t f)) : Set (Fin n ↪ Urn t f)) := rfl
+
+/-- The i-th draw 2: all draws (proved by the player). -/
+theorem card_draws (t f n : ℕ) : #(Finset.univ : Finset (Fin n ↪ Urn t f)) = (t + f).descFactorial n := by
+  rw [Finset.card_univ, Fintype.card_embedding_eq, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin,
+    Fintype.card_fin]
+
+/-- The i-th draw 3: swapped twice (proved by the player). -/
+theorem swap_twice (t f n : ℕ) (b c : Urn t f) (e : Fin n ↪ Urn t f) :
+    (e.trans (Equiv.swap b c).toEmbedding).trans (Equiv.swap b c).toEmbedding = e := by
+  ext j
+  rw [Function.Embedding.trans_apply, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
+    Equiv.toEmbedding_apply, Equiv.swap_apply_self]
+
+/-- The i-th draw 4: `b` becomes `c` (proved by the player). -/
+theorem swap_maps (t f n : ℕ) (i : Fin n) (b c : Urn t f) :
+    Set.MapsTo (fun e : Fin n ↪ Urn t f => e.trans (Equiv.swap b c).toEmbedding)
+      (({e | e i = b} : Finset (Fin n ↪ Urn t f)) : Set (Fin n ↪ Urn t f))
+      (({e | e i = c} : Finset (Fin n ↪ Urn t f)) : Set (Fin n ↪ Urn t f)) := by
+  intro e he
+  rw [Finset.mem_coe, Finset.mem_filter] at he
+  rw [Finset.mem_coe, Finset.mem_filter, Function.Embedding.trans_apply, Equiv.toEmbedding_apply, he.2,
+    Equiv.swap_apply_left]
+  constructor
+  · exact Finset.mem_univ _
+  · rfl
+
+/-- The i-th draw 5: as often `b` as `c` (proved by the player). -/
+theorem card_at (t f n : ℕ) (i : Fin n) (b c : Urn t f) :
+    #({e | e i = b} : Finset (Fin n ↪ Urn t f)) = #({e | e i = c} : Finset (Fin n ↪ Urn t f)) := by
+  apply Finset.card_nbij' (fun e => e.trans (Equiv.swap b c).toEmbedding)
+    (fun e => e.trans (Equiv.swap b c).toEmbedding)
+  · exact swap_maps t f n i b c
+  · rw [Equiv.swap_comm]
+    exact swap_maps t f n i c b
+  · intro e _
+    exact swap_twice t f n b c e
+  · intro e _
+    exact swap_twice t f n b c e
+
+/-- The i-th draw 6 (proved by the player). -/
+theorem card_at_mul (t f n : ℕ) (i : Fin n) (b : Urn t f) :
+    #({e | e i = b} : Finset (Fin n ↪ Urn t f)) * (t + f) = (t + f).descFactorial n := by
+  rw [← card_draws, card_fiberwise (fun e : Fin n ↪ Urn t f => e i)]
+  simp_rw [← card_at t f n i b]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, smul_eq_mul,
+    mul_comm]
+
+/-- The i-th draw 7 (proved by the player). -/
+theorem card_at_ne_zero (t f n : ℕ) (h : n ≤ t + f) (i : Fin n) (b : Urn t f) :
+    #({e | e i = b} : Finset (Fin n ↪ Urn t f)) ≠ 0 := by
+  apply left_ne_zero_of_mul
+  rw [card_at_mul, Ne, Nat.descFactorial_eq_zero_iff_lt, not_lt]
+  exact h
+
+/-- The i-th draw, the mid-boss (proved by the player). -/
+theorem draw_at (t f n : ℕ) (h : n ≤ t + f) (i : Fin n) (b : Urn t f) :
+    (do_rand let e ← draw t f n; dirac (e i)) {b} = 1 / (t + f) := by
+  rw [draw_def, uniform_map, card_draws, ← card_at_mul t f n i b, Nat.cast_mul, Nat.cast_add, self_div_mul]
+  · rw [Nat.cast_ne_zero]
+    exact card_at_ne_zero t f n h i b
+  · exact ENNReal.natCast_ne_top _
+
+/-- The i-th draw, the boss: the i-th draw is a uniform ball (proved by the player). -/
+theorem draw_uniform (t f n : ℕ) (h : n ≤ t + f) (i : Fin n) :
+    (do_rand let e ← draw t f n; dirac (e i)) = uniformOn ((Finset.univ : Finset (Urn t f)) : Set (Urn t f)) := by
+  rw [Measure.ext_iff_singleton]
+  intro b
+  rw [draw_at t f n h i b, ← Finset.coe_singleton, uniformOn_apply_finset, Finset.univ_inter,
+    Finset.card_singleton, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, Nat.cast_one,
+    Nat.cast_add]
+
 end ProbGame
 
 open ProbGame
