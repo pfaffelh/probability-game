@@ -3940,7 +3940,10 @@
   // brackets stay around a move or a block, `(P.map f) {true}`)
   // (since 2026-12-11 also `hyper t f (k + m) {k}`, `urnSeq t f n {l}`, `uniformOn ↑S ↑T`: a name with words,
   // arrows and bracketed terms as its arguments)
-  const cleanGoal = g => g.replace(/\(↑(\w+) : Type\)/g, '↑$1').replace(/\(([a-zA-Z]\w*(?: (?:↑?\w+|↑?\([^()]*\)))+)\) (\{|↑)/g, '$1 $2')
+  // (the instances of a type, as [Fintype α] or inst✝ : DecidableEq α, are not shown: only Lean needs
+  // them, the user, 2026-12-12; the statement keeps them for Lean)
+  const HIDDEN_INST = /\s*\[(?:Fintype|DecidableEq|MeasurableSpace|DiscreteMeasurableSpace|MeasurableSingletonClass|DecidablePred) [^\[\]]*\]/g
+  const cleanGoal = g => g.replace(/^inst✝\S* : .*\n/gm, '').replace(/\(↑(\w+) : Type\)/g, '↑$1').replace(/\(([a-zA-Z]\w*(?: (?:↑?\w+|↑?\([^()]*\)))+)\) (\{|↑)/g, '$1 $2')
   // (the pictures of the worlds' intros: beside the text on a large screen, above it on a phone)
   const ARROW = '<defs><marker id="pg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a16"/></marker></defs>'
   const WORLD_ART = {
@@ -5591,6 +5594,7 @@
       // (the words of the statement that a tip points at, `:::hint (anchor := "word:DiscreteMeasure")`)
       const words = [...(this.levelRoot?.querySelectorAll(':scope > .pg-text > .pg-hint') ?? [])].map(h => h.dataset.at).filter(a => a?.startsWith('word:')).map(a => a.slice(5))
       const plain = part => {
+        part = part.replace(HIDDEN_INST, '')
         if (!words.length) { stmt.append(part); return }
         const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')')
         for (const t of part.split(re)) {
