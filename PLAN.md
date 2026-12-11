@@ -11,6 +11,44 @@ What each world is for and how its levels go: [WORLDS.md](WORLDS.md). The plan o
 - **Ehrenfest's urn** (after Binomial): `N` balls in two urns, a ball chosen at random changes urn.
   Boss: `B(N, 1/2)` is invariant under one step (with `k/N · C(N, k) = C(N − 1, k − 1)`).
 
+- **hyper over the uniform distribution** (plan of 2026-12-11, the user: closer to Mathlib). Not yet
+  built. Mathlib has no hypergeometric distribution; this is how one would define it there:
+  ```
+  def hyper (t f n : ℕ) : Measure ℕ :=
+    (uniformOn {s : Finset (Fin t ⊕ Fin f) | s.card = n}).map (fun s => s.toLeft.card)
+  ```
+  `n` of the `t + f` balls chosen at once (each choice the same chance), `hyper` counts the `true`
+  balls (`Fin t`) among them. Checked in Lean on 2026-12-11: the definition and the whole formula
+  proof go through ([plans/HyperUniform.lean](plans/HyperUniform.lean), plain Mathlib). Needed in
+  Rules: `instance : MeasurableSpace (Finset α) := ⊤` and `DiscreteMeasurableSpace` (Mathlib has
+  neither).
+  1. **New world *Uniform*** (before Hypergeometric, ℝ≥0∞), about 6 levels: `uniformOn` on a
+     `Finset` with `uniformOn_apply_finset` (Mathlib: `#(s ∩ t) / #s`) on small examples (a die,
+     `{a, b, c}`); its Laplace form without division, `uniformOn ↑S ↑T * #S = #(S ∩ T)` (S not
+     empty); boss: Laplace for a map, `(uniformOn ↑S).map g {b} * #S = #(S.filter (g · = b))`.
+     The old draft (branch `later-worlds`, `15-Uniform.lean`, old DiscreteMeasure API) is not
+     ported; at most its rejection-with-`cond` idea later as an encore.
+  2. **Hypergeometric, new first part**, about 9 levels: the definition (`rfl`); the chosen sets as a
+     Finset, `{s | s.card = n} = ↑(powersetCard n univ)`; all choices, `#(powersetCard n univ) =
+     (t + f).choose n` (`card_powersetCard`, `Fintype.card_sum`, `Fintype.card_fin`); `toLeft`,
+     `toRight`, `disjSum` on small examples, and `card_toLeft_add_card_toRight`; the favourable
+     choices split into the `true` and the `false` part, as two levels (there and back), then the
+     mid-boss `#{s ∈ powersetCard (k + m) univ | #s.toLeft = k} = t.choose k * f.choose m`
+     (`card_nbij'` with `s ↦ (s.toLeft, s.toRight)` and `disjSum`); boss `hyper_formula`
+     `(h : k + m ≤ t + f) : hyper t f (k + m) {k} * (t + f).choose (k + m) = t.choose k * f.choose m`
+     (with `h` no case `choose = 0`). Counting needs `omega` or a given `Nat` rule for
+     `#s.toLeft = k → #s = k + m → #s.toRight = m`; players have no `omega` so far.
+  3. **Hypergeometric, second part: drawing one after the other** (the current world, from `urnSeq`
+     on; the dependent bind stays there, in `urnSeq`). Out: `hyper_zero`, `hyper_succ`,
+     `count_cons_false/true`, the mid-boss `hyper_eq_count` (5 levels). Stays: `urnSeq`,
+     `urn_cons_*`, the `ways` levels, the sum (15 levels). New boss, about 3 levels with what it needs
+     (`count ≤ length`, both sides 0 above `n`): `(h : n ≤ t + f) : (urnSeq t f n).map (·.count
+     true) = hyper t f n`, by equal masses (`ext_points`): drawing one by one is choosing at once.
+     Maybe its own world *Drawing one by one* after Hypergeometric.
+
+  Count: Uniform +6, Hypergeometric +9, second part −5 +3: from 20 to about 33 levels, **about 13
+  more**. Without the second part (only Uniform and the new Hypergeometric): 15 instead of 20.
+
 ## Levels, when wanted
 
 - **Bool, in Lean only:** `x = true ∨ x = false` (`left`, `right`); boss: every `f : Bool → Bool` is
