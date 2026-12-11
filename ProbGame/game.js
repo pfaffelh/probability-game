@@ -3132,14 +3132,6 @@
     cycleSlot(id, i) {
       this.change(() => { const g = this.block(id); this.setMap(id, i, this.allowed[(this.allowed.indexOf(g.maps?.[i] ?? null) + 1) % this.allowed.length]) })
     }
-    // the boxes of the gates a wire from `from` to `to` must go round (all others; a gate being dragged by
-    // `d`: where it is now)
-    obstacles(from, to, moving = null, d = null) {
-      return this.gatesOn.filter(g => g.id !== from && g.id !== to).map(g => {
-        const x = g.x + (g.id === moving ? d.x : 0), y = g.y + (g.id === moving ? d.y : 0), h = gateH(g.kind) / 2
-        return { l: x - GW / 2, r: x + GW / 2, t: y - h, b: y + h }
-      })
-    }
     clamp(a, kind) { const H = kind ? gateH(kind) : GH2; return { x: Math.max(GW / 2 + 6, Math.min(this.CW - GW / 2 - 6, a.x)), y: Math.max(90 + H / 2, Math.min(this.outBox().top - H / 2 - 30, a.y)) } }
     connect(from, to, i) {
       const kc = this.names.indexOf(to)
@@ -3451,7 +3443,7 @@
           for (const p of this.svg.querySelectorAll(`.pg-cwire[data-from="${gate.id}"], .pg-cwire[data-to="${gate.id}"]`)) {
             const w = this.wires[Number(p.dataset.k)], a = this.port(w.from, 'out'), b = this.port(w.to, 'in', w.i)
             const a2 = w.from === gate.id ? { x: a.x + d.x, y: a.y + d.y } : a, b2 = w.to === gate.id ? { ...b, x: b.x + d.x, y: b.y + d.y } : b
-            p.setAttribute('d', wirePath(a2, b2, this.CW, this.obstacles(w.from, w.to, gate.id, d), (Number(p.dataset.k) % 4) * 10))
+            p.setAttribute('d', wirePath(a2, b2))
           }
         }
         const up = e => {
@@ -3481,7 +3473,7 @@
           if (!line && Math.hypot(e.clientX - start.x, e.clientY - start.y) < still) return
           if (!line) { line = svg('path', { class: 'pg-cwire pg-cwire-new' }); this.svg.append(line) }
           const b = this.toSvg(e)
-          line.setAttribute('d', kind === 'out' ? wirePath(a, b, this.CW) : wirePath(b, a, this.CW))
+          line.setAttribute('d', kind === 'out' ? wirePath(a, b) : wirePath(b, a))
         }
         const up = e => {
           c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up)
@@ -3516,7 +3508,7 @@
       const nameOf = id => id === 'out' ? tr('Output') : this.names.includes(id) ? id : `${tr(GATES[this.block(id).kind].label)} ${id}`
       // the wires, with the coin each carries in the row shown
       this.wires.forEach((w, k) => {
-        const a = this.port(w.from, 'out'), b = this.port(w.to, 'in', w.i), d = wirePath(a, b, this.CW, this.obstacles(w.from, w.to), (k % 4) * 10)
+        const a = this.port(w.from, 'out'), b = this.port(w.to, 'in', w.i), d = wirePath(a, b)
         const g = svg('g', { class: 'pg-cwire-g' + (this.selWire === k ? ' pg-cwire-sel' : '') })
         const hit = svg('path', { class: 'pg-cwire-hit', d }), path = svg('path', { class: 'pg-cwire' + (this.typeOut(w.from) === 'nat' ? ' pg-cwire-nat' : ''), d, 'data-from': w.from, 'data-to': w.to, 'data-k': k })
         g.append(hit, path)
@@ -3878,53 +3870,12 @@
     }
   }
   // a wire, from an output (above) to an input (below)
-  const wirePath = (a, b, W = CW, obs = [], off = 0) => {
+  const wirePath = (a, b) => {
     const dy = Math.max(30, Math.abs(b.y - a.y) / 2)
     // (into an input at the left side of a gate: from the left)
     if (b.side === 'left') { const dx = Math.max(40, Math.abs(b.x - a.x) / 2); return `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x - dx},${b.y} ${b.x},${b.y}` }
     if (b.side === 'right') { const dx = Math.max(40, Math.abs(b.x - a.x) / 2); return `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x + dx},${b.y} ${b.x},${b.y}` }
-    // (a review of 2026-12-11 found wires "running upwards, or behind other gates, hard to read" (XOR,
-    // x && !x, B(2,p)·B(2,p)); the gates stay where they are, the wire goes round: out of the output a
-    // little down, beside the gates in its way (`obs`, the other gates' boxes), and from above into the input)
-    const lane = (y1, y2, xs) => {
-      const lo = Math.min(y1, y2), hi = Math.max(y1, y2), inBand = o => o.b > lo && o.t < hi
-      const clear = x => !obs.some(o => inBand(o) && x > o.l - 14 && x < o.r + 14)
-      let r = Math.max(...xs), l = Math.min(...xs)
-      for (let k = 0; k < 12 && !clear(r); k++) r = Math.max(...obs.filter(o => inBand(o) && r > o.l - 14 && r < o.r + 14).map(o => o.r + 18 + off))
-      for (let k = 0; k < 12 && !clear(l); k++) l = Math.min(...obs.filter(o => inBand(o) && l > o.l - 14 && l < o.r + 14).map(o => o.l - 18 - off))
-      const okR = r <= W - 8, okL = l >= 8, cost = x => Math.abs(x - a.x) + Math.abs(x - b.x)
-      return okR && (!okL || cost(r) <= cost(l)) ? r : okL ? l : Math.min(r, W - 8)
-    }
-    if (b.y < a.y + 24) {
-      const out = GW / 2 + 40 + off, y1 = a.y + 22 + off / 2, y2 = b.y - 22 - off / 2
-      const x = lane(y2, y1, [Math.max(a.x, b.x) + out]) , xl = lane(y2, y1, [Math.min(a.x, b.x) - out])
-      const cost = v => Math.abs(v - a.x) + Math.abs(v - b.x)
-      const via = x <= W - 8 && (xl < 8 || cost(x) <= cost(xl)) ? x : xl
-      return rounded([a, { x: a.x, y: y1 }, { x: via, y: y1 }, { x: via, y: y2 }, { x: b.x, y: y2 }, b], 14)
-    }
-    const d = `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x},${b.y - dy} ${b.x},${b.y}`
-    // (the curve through a gate in its way: round it)
-    const at = t => { const u = 1 - t; return { x: u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x, y: u * u * u * a.y + 3 * u * u * t * (a.y + dy) + 3 * u * t * t * (b.y - dy) + t * t * t * b.y } }
-    const hit = obs.filter(o => Array.from({ length: 24 }, (_, k) => at((k + 0.5) / 24)).some(q => q.x > o.l - 6 && q.x < o.r + 6 && q.y > o.t - 4 && q.y < o.b + 4))
-    if (!hit.length) return d
-    // (`off`: wires that go round side by side, each in a lane of its own)
-    const y1 = Math.min(a.y + 18, (a.y + Math.min(...hit.map(o => o.t))) / 2) + off / 2, y2 = Math.max(b.y - 22, (b.y + Math.max(...hit.map(o => o.b))) / 2) - off / 2
-    const xr = lane(y1, y2, [Math.max(...hit.map(o => o.r)) + 18 + off]), xl = lane(y1, y2, [Math.min(...hit.map(o => o.l)) - 18 - off])
-    const cost = v => Math.abs(v - a.x) + Math.abs(v - b.x)
-    const via = xr <= W - 8 && (xl < 8 || cost(xr) <= cost(xl)) ? xr : xl
-    return rounded([a, { x: a.x, y: y1 }, { x: via, y: y1 }, { x: via, y: y2 }, { x: b.x, y: y2 }, b], 14)
-  }
-  // a line through points, its corners rounded
-  const rounded = (ps, r) => {
-    let d = `M${ps[0].x},${ps[0].y}`
-    for (let k = 1; k < ps.length - 1; k++) {
-      const p = ps[k], q = ps[k - 1], n = ps[k + 1]
-      const l1 = Math.hypot(p.x - q.x, p.y - q.y), l2 = Math.hypot(n.x - p.x, n.y - p.y), t = Math.min(r, l1 / 2, l2 / 2)
-      if (!t) { d += ` L${p.x},${p.y}`; continue }
-      d += ` L${p.x + (q.x - p.x) * t / l1},${p.y + (q.y - p.y) * t / l1} Q${p.x},${p.y} ${p.x + (n.x - p.x) * t / l2},${p.y + (n.y - p.y) * t / l2}`
-    }
-    const z = ps[ps.length - 1]
-    return d + ` L${z.x},${z.y}`
+    return `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x},${b.y - dy} ${b.x},${b.y}`
   }
 
   // ---------------------------------------------------------------- the proof
@@ -5866,10 +5817,11 @@
           let top = ctop, max = (bottom - ctop) * 0.45, above = null
           // (the statement with what belongs to it: the choices for its gap right below it)
           const pop = rect('.pg-gap-pop')
-          if (stmt) { top = Math.max(stmt.bottom, pop?.bottom ?? 0) + 8; max = (foot && foot.top - 8 - top >= 140 ? foot.top - 8 : bottom) - top }
+          // (never over the input line: the tip scrolls in the room above it, the second review of 2026-12-11)
+          if (stmt) { top = Math.max(stmt.bottom, pop?.bottom ?? 0) + 8; max = (foot ? foot.top - 8 : bottom) - top }
           else if (goal) { above = goal.top - 8 }
           else if (out) { if (bottom - out.bottom - 8 >= 110) { top = out.bottom + 8; max = bottom - top } else above = out.top - 8 }
-          Object.assign(card.style, { left: `${col.left + 8}px`, top: `${top}px`, maxWidth: `${col.width - 16}px`, width: `${col.width - 16}px`, maxHeight: `${Math.max(120, above ? above - ctop : max)}px` })
+          Object.assign(card.style, { left: `${col.left + 8}px`, top: `${top}px`, maxWidth: `${col.width - 16}px`, width: `${col.width - 16}px`, maxHeight: `${Math.max(foot ? 80 : 120, above ? above - ctop : max)}px` })
           if (above) card.style.top = `${Math.max(ctop, above - card.offsetHeight)}px`
           tail.hidden = true
           return
@@ -5976,10 +5928,21 @@
     // stays there (Escape or a tap beside closes the tip); else on the tip's button, and back after it)
     const typing = () => document.activeElement?.matches?.('textarea, input:not([type=button])')
     if (!typing()) ok.focus({ preventScroll: true })
+    const inputLine = () => [...document.querySelectorAll('.pg-proof-input textarea')].find(b => b.offsetParent && !b.disabled)
+    // (a second review of 2026-12-11: "typing while a tip is open swallows the first characters: rw
+    // [add_comm] came in as [add_comm]": the space pressed the focused button. A character typed while
+    // the focus is on the tip, or nowhere, goes to the proof's input line; Enter and Escape stay the tip's)
+    const redirect = ev => {
+      if (ev.key.length !== 1 || ev.ctrlKey || ev.metaKey || ev.altKey || typing()) return
+      const f = document.activeElement
+      if (f && f !== document.body && !card.contains(f)) return
+      inputLine()?.focus({ preventScroll: true })
+    }
+    document.addEventListener('keydown', redirect, true)
+    dones.push(() => document.removeEventListener('keydown', redirect, true))
     dones.push(() => {
       if (typing() || document.activeElement && document.activeElement !== document.body && !card.contains(document.activeElement)) return
-      const box = document.querySelector('.pg-proof-input textarea')
-      if (box && box.offsetParent && !box.disabled) box.focus({ preventScroll: true })
+      inputLine()?.focus({ preventScroll: true })
     })
   }
   // a button of the tool bar: a word on large screens, a symbol over a short word on phones
@@ -6080,7 +6043,9 @@
       roots.forEach(r => r.classList.remove('pg-view-proof'))
       if (v === 'proof' && l.proof) { roots[current].classList.add('pg-view-proof'); l.proof.update(); showProofTip(current) }
       refresh()
-      if (v === 'proof' && !document.querySelector('.pg-tip-overlay')) setTimeout(() => l.proof?.input?.focus({ preventScroll: true }), 50)
+      // (at once, not after a pause: what one types right after "To the proof ›" lands in the line)
+      const toLine = () => { if (view() === 'proof' && !document.querySelector('.pg-tip-overlay') && !document.activeElement?.matches?.('textarea, input:not([type=button])')) l.proof?.input?.focus({ preventScroll: true }) }
+      if (v === 'proof') { toLine(); setTimeout(toLine, 50) }
     }
     // the name of a level: the words in italics at the start of its text
     const levelName = k => {
@@ -6377,6 +6342,16 @@
         if (steps.length && levels[current] === l) once(`${l.key}:after:${t}`, mark => tipBox(tr('Tip'), steps, mark))
       }
     })
+    // (in the proof, a character typed while the focus is on a button or nowhere goes to the input line,
+    // not lost: after "To the proof ›" or a tap on a key; Enter and Space on a button stay the button's
+    // only where there is no line to type in)
+    document.addEventListener('keydown', ev => {
+      if (ev.key.length !== 1 || ev.ctrlKey || ev.metaKey || ev.altKey || view() !== 'proof' || document.querySelector('.pg-tip-overlay')) return
+      const f = document.activeElement
+      if (f && f !== document.body && !f.matches('button, a')) return
+      const box = levels[current].proof?.input
+      if (box && box.offsetParent && !box.disabled) box.focus({ preventScroll: true })
+    }, true)
     // ← and → go to the previous and next level (not while typing)
     document.addEventListener('keydown', ev => {
       if (ev.target.closest?.('input, textarea') || ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('.pg-tip-overlay')) return
