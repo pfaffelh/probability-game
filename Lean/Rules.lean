@@ -1136,6 +1136,11 @@ theorem map_apply_filter {α β : Type} [Fintype α] [MeasurableSpace α] [Discr
   rw [Measure.map_apply .of_discrete (measurableSet_singleton b)]
   congr 1; ext a; simp
 
+/-- Given: the uniform distribution on a finite type is discrete, a sum of weighted diracs
+(`IsDiscreteMeasure.exists_eq : ∃ p, μ = discreteMeasure p id`, from the journal). -/
+instance isDiscreteMeasure_uniformOn {α : Type} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    (S : Set α) : Measure.IsDiscreteMeasure (uniformOn S) := inferInstance
+
 /-- Uniform 1: a point of `S` (proved by the player). -/
 theorem uniform_singleton {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
     (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn (S : Set α) {b} = 1 / #S := by
