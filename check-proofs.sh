@@ -34,7 +34,7 @@ def to_lean(line, new):
     rules = [n for n in simp_all if n not in new]
     # (and the game's push_cast, which closes a goal that became x = x)
     return '<;>'.join(re.sub(r'^(\s*)push_cast\s*$', r'\1push_cast [eq_self_iff_true] ', re.sub(r'^(\s*)simp(?:\s*\[(.*)\])?\s*$', lambda m: m.group(1) + 'simp only [' + ', '.join(rules + ([m.group(2)] if m.group(2) else [])) + '] ', p)) for p in line.split('<;>'))
-NORM = {'06-MultiStage': 'try (repeat rw [← mass_eq_ofReal])', '10-Hypergeometric': 'try dsimp only', '12-IthDraw': 'try dsimp only'}
+NORM = {'06-MultiStage': 'try (repeat rw [← mass_eq_ofReal])', '10-Hypergeometric': 'try dsimp only'}
 for world, levels in json.loads((tmp / 'levels.json').read_text()).items():
     for l in levels:
         if l['kind'] == 'quiz':

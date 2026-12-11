@@ -26,7 +26,12 @@ What each world is for and how its levels go: [WORLDS.md](WORLDS.md). The plan o
   levels): `draw t f n := uniformOn ↑(univ : Finset (Fin n ↪ Urn t f))`, ordered draws without putting
   back; boss `draw_uniform`: the i-th draw is a uniform ball (swap two balls: `card_at` by `card_nbij'`,
   `card_fiberwise`). Next: the count of `true` balls of a draw is `hyper` (each choice comes from `n!`
-  draws), and then Drawing One by One could go. Mathlib has no hypergeometric distribution; this is how one would define it there:
+  draws), and then Drawing One by One could go.
+  Then (the user: slimmer, as in Binomial): Uniform (6) and Hypergeometric (14) only. `drawn α n` for a
+  Fintype α: the next ball uniform among those not yet drawn (a list, last first); `drawn_mass`, the drawn
+  set is uniform on `powersetCard n univ` (`set_uniform`, with given `orders s`, the n! orders of s);
+  `hyper t f n := do_rand let s ← (drawn (Urn t f) n).map List.toFinset; dirac #s.toLeft`; boss
+  `hyper_formula`. Drawing One by One and The i-th Draw are gone from the branch (in git history). Mathlib has no hypergeometric distribution; this is how one would define it there:
   ```
   def hyper (t f n : ℕ) : Measure ℕ :=
     (uniformOn {s : Finset (Fin t ⊕ Fin f) | s.card = n}).map (fun s => s.toLeft.card)

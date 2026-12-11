@@ -1192,15 +1192,187 @@ theorem uniform_map {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMe
 /-- The balls of an urn with `t` `true` balls (`Fin t`) and `f` `false` balls (`Fin f`). -/
 abbrev Urn (t f : ℕ) : Type := Fin t ⊕ Fin f
 
+instance {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α]
+    [DiscreteMeasurableSpace β] : DiscreteMeasurableSpace (α ⊕ β) :=
+  ⟨fun _ => measurableSet_sum_iff.2 ⟨MeasurableSet.of_discrete, MeasurableSet.of_discrete⟩⟩
+
+/-- Given: a number that is neither `0` nor `∞`, divided by itself times `b`. -/
+theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ⊤) : a / (a * b) = 1 / b := by
+  rw [← ENNReal.mul_div_mul_left 1 b h0 hi, mul_one]
+
+/-- Given: one over a number, times one over a number. -/
+theorem one_div_mul_one_div_nat (a b : ℕ) : 1 / (a : ℝ≥0∞) * (1 / (b : ℝ≥0∞)) = 1 / ((a * b : ℕ) : ℝ≥0∞) := by
+  rw [Nat.cast_mul, one_div, one_div, one_div, ENNReal.mul_inv (by simp) (by simp)]
+
+section drawn
+variable {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
+
+/-- Drawing `n` balls from the urn `α` (a `Fintype`: its points are the balls), one after the other,
+without putting back: the next ball is uniform among those not yet drawn. The list holds the last
+ball first. -/
+noncomputable def drawn (α : Type) [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] :
+    ℕ → Measure (List α)
+  | 0 => dirac []
+  | n + 1 => do_rand let l ← drawn α n; let a ← uniformOn ((Finset.univ \ l.toFinset : Finset α) : Set α); dirac (a :: l)
+
+/-- Given: nothing drawn. -/
+theorem drawn_zero : drawn α 0 = dirac [] := rfl
+
+/-- Given: the mass of a list of `n + 1` draws: the first `n`, then the next ball. -/
+theorem drawn_succ_apply (n : ℕ) (a : α) (l : List α) :
+    drawn α (n + 1) {a :: l} = drawn α n {l} * uniformOn ((Finset.univ \ l.toFinset : Finset α) : Set α) {a} := by
+  rw [drawn, Measure.bind_apply_singleton, tsum_eq_single l]
+  · rw [Measure.bind_apply_singleton, tsum_eq_single a]
+    · simp
+    · intro a' ha'; simp [ha'.symm]
+  · intro l' hl'
+    simp [Measure.bind_apply_singleton, hl'.symm]
+
+theorem drawn_succ_nil (n : ℕ) : drawn α (n + 1) {[]} = 0 := by
+  rw [drawn, Measure.bind_apply_singleton]
+  simp [Measure.bind_apply_singleton]
+
+/-- Given: only lists of length `n` are drawn. -/
+theorem drawn_of_length_ne (n : ℕ) (l : List α) (h : l.length ≠ n) : drawn α n {l} = 0 := by
+  induction n generalizing l with
+  | zero =>
+    rw [drawn_zero, Measure.dirac_apply, Set.indicator_of_notMem]
+    intro hl; exact h (by rw [← Set.mem_singleton_iff.1 hl]; rfl)
+  | succ n ih =>
+    cases l with
+    | nil => exact drawn_succ_nil n
+    | cons a l =>
+      rw [drawn_succ_apply, ih l (fun h' => h (by rw [List.length_cons, h'])), zero_mul]
+
+/-- Given: only lists without repetition are drawn. -/
+theorem drawn_of_not_nodup (n : ℕ) (l : List α) (h : ¬ l.Nodup) : drawn α n {l} = 0 := by
+  induction n generalizing l with
+  | zero =>
+    rw [drawn_zero, Measure.dirac_apply, Set.indicator_of_notMem]
+    intro hl; rw [← Set.mem_singleton_iff.1 hl] at h; exact h List.nodup_nil
+  | succ n ih =>
+    cases l with
+    | nil => exact drawn_succ_nil n
+    | cons a l =>
+      rw [drawn_succ_apply]
+      rw [List.nodup_cons, not_and_or, not_not] at h
+      rcases h with h | h
+      · rw [show ({a} : Set α) = ↑({a} : Finset α) from (Finset.coe_singleton a).symm, uniformOn_apply_finset]
+        have : (Finset.univ \ l.toFinset) ∩ {a} = ∅ := by
+          ext x; simp only [Finset.mem_inter, Finset.mem_sdiff, Finset.mem_singleton, Finset.notMem_empty, iff_false]
+          rintro ⟨⟨-, hx⟩, rfl⟩; exact hx (List.mem_toFinset.2 h)
+        rw [this, Finset.card_empty, Nat.cast_zero, ENNReal.zero_div, mul_zero]
+      · rw [ih l h, zero_mul]
+
+/-- Hypergeometric 1: the next ball (proved by the player). -/
+theorem next_mass (a : α) (l : List α) (h : l.Nodup) (ha : a ∉ l) :
+    uniformOn ((Finset.univ \ l.toFinset : Finset α) : Set α) {a} = 1 / (Fintype.card α - l.length : ℕ) := by
+  rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton,
+    Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, List.toFinset_card_of_nodup h, Nat.cast_one]
+  rw [Finset.mem_sdiff, List.mem_toFinset]
+  exact ⟨Finset.mem_univ a, ha⟩
+
+/-- Hypergeometric 2: the mass of a list (proved by the player). -/
+theorem drawn_mass (l : List α) (h : l.Nodup) :
+    drawn α l.length {l} = 1 / ((Fintype.card α).descFactorial l.length : ℕ) := by
+  induction l with
+  | nil => rw [List.length_nil, drawn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one]
+  | cons a l ih =>
+    rw [List.nodup_cons] at h
+    rw [List.length_cons, drawn_succ_apply, ih h.2, next_mass a l h.2 h.1, one_div_mul_one_div_nat,
+      Nat.descFactorial_succ, mul_comm]
+
+/-- Given: the orders of the points of `s`, as lists. -/
+noncomputable def orders (s : Finset α) : Finset (List α) := s.toList.permutations.toFinset
+
+/-- Given: an order of `s` has no repetition, and `#s` entries. -/
+theorem mem_orders {s : Finset α} {l : List α} (h : l ∈ orders s) : l.Nodup ∧ l.length = #s := by
+  rw [orders, List.mem_toFinset, List.mem_permutations] at h
+  exact ⟨h.nodup_iff.2 s.nodup_toList, by rw [h.length_eq, Finset.length_toList]⟩
+
+/-- Given: `#s !` orders. -/
+theorem card_orders (s : Finset α) : #(orders s) = (#s).factorial := by
+  rw [orders, List.toFinset_card_of_nodup (List.nodup_permutations _ s.nodup_toList), List.length_permutations,
+    Finset.length_toList]
+
+/-- Given: a sum over the orders of `s`, of terms all equal to `c`. -/
+theorem sum_orders {s : Finset α} {g : List α → ℝ≥0∞} {c : ℝ≥0∞} (h : ∀ l ∈ orders s, g l = c) :
+    ∑ l ∈ orders s, g l = #(orders s) * c := by
+  rw [Finset.sum_congr rfl h, Finset.sum_const, nsmul_eq_mul]
+
+/-- Given: the drawn balls are the set `s` when the list is an order of `s`. -/
+theorem map_toFinset_apply (n : ℕ) (s : Finset α) :
+    (drawn α n).map List.toFinset {s} = ∑ l ∈ orders s, drawn α n {l} := by
+  rw [Measure.map_apply .of_discrete (measurableSet_singleton s)]
+  rw [← Measure.tsum_indicator_apply_singleton _ _ (MeasurableSet.of_discrete)]
+  rw [tsum_eq_sum (s := orders s)]
+  · apply Finset.sum_congr rfl
+    intro l hl
+    rw [Set.indicator_of_mem]
+    rw [orders, List.mem_toFinset, List.mem_permutations] at hl
+    show l.toFinset = s
+    rw [List.toFinset_eq_of_perm _ _ hl, Finset.toList_toFinset]
+  · intro l hl
+    by_cases h1 : l.toFinset = s
+    · rw [Set.indicator_of_mem (show l ∈ List.toFinset ⁻¹' {s} from h1)]
+      apply drawn_of_not_nodup
+      intro hn; apply hl
+      rw [orders, List.mem_toFinset, List.mem_permutations, ← h1]
+      exact (List.toFinset_toList hn).symm
+    · exact Set.indicator_of_notMem (show l ∉ List.toFinset ⁻¹' {s} from h1) _
+
+/-- Hypergeometric 3: the drawn balls are a set `s` of `n` (proved by the player). -/
+theorem set_mass (n : ℕ) (s : Finset α) (h : #s = n) :
+    (drawn α n).map List.toFinset {s} = (n.factorial : ℕ) / ((Fintype.card α).descFactorial n : ℕ) := by
+  rw [map_toFinset_apply, sum_orders (c := 1 / ((Fintype.card α).descFactorial n : ℕ)), card_orders, h, mul_one_div]
+  intro l hl
+  rw [← h, ← (mem_orders hl).2, drawn_mass l (mem_orders hl).1]
+
+/-- Hypergeometric 4: never a set of another size (proved by the player). -/
+theorem set_zero (n : ℕ) (s : Finset α) (h : #s ≠ n) : (drawn α n).map List.toFinset {s} = 0 := by
+  rw [map_toFinset_apply]
+  apply Finset.sum_eq_zero
+  intro l hl
+  apply drawn_of_length_ne
+  rw [(mem_orders hl).2]
+  exact h
+
+/-- Hypergeometric 5: a point of `S` (proved by the player). -/
+theorem uniform_singleton (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn (S : Set α) {b} = 1 / #S := by
+  rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton,
+    Nat.cast_one]
+
+/-- Hypergeometric, the mid-boss: the drawn balls are a uniform choice (proved by the player). -/
+theorem set_uniform (n : ℕ) :
+    (drawn α n).map List.toFinset = uniformOn ((Finset.powersetCard n Finset.univ : Finset (Finset α)) : Set (Finset α)) := by
+  rw [Measure.ext_iff_singleton]
+  intro s
+  by_cases h : #s = n
+  · rw [set_mass n s h, uniform_singleton, Finset.card_powersetCard, Finset.card_univ,
+      Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul, self_div_mul]
+    · rw [Nat.cast_ne_zero]
+      exact Nat.factorial_ne_zero n
+    · exact ENNReal.natCast_ne_top _
+    · rw [Finset.mem_powersetCard]
+      exact ⟨Finset.subset_univ s, h⟩
+  · rw [set_zero n s h, ← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_notMem,
+      Finset.card_empty, Nat.cast_zero, ENNReal.zero_div]
+    rw [Finset.mem_powersetCard]
+    intro hs
+    exact h hs.2
+
+end drawn
+
 /-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
-balls (`Fin f`), `n` balls chosen at once, each choice with the same chance; the number of `true`
+balls (`Fin f`), `n` balls drawn one after the other, without putting back; the number of `true`
 balls among them. -/
 noncomputable def hyper (t f n : ℕ) : Measure ℕ :=
-  do_rand let s ← (uniformOn (((Finset.univ : Finset (Urn t f)).powersetCard n : Finset (Finset (Urn t f))) : Set (Finset (Urn t f)))); return #s.toLeft
+  do_rand let s ← (drawn (Urn t f) n).map List.toFinset; dirac #s.toLeft
 
-/-- Hypergeometric 1 (proved by the player). -/
+/-- Hypergeometric 6 (proved by the player). -/
 theorem hyper_def (t f n : ℕ) : hyper t f n =
-    do_rand let s ← (uniformOn (((Finset.univ : Finset (Urn t f)).powersetCard n : Finset (Finset (Urn t f))) : Set (Finset (Urn t f)))); return #s.toLeft := rfl
+    (do_rand let s ← uniformOn (((Finset.univ : Finset (Urn t f)).powersetCard n : Finset (Finset (Urn t f))) : Set (Finset (Urn t f))); dirac #s.toLeft) := by
+  rw [hyper, set_uniform]
 
 /-- Hypergeometric 2: the choices of `k` balls of one colour (proved by the player). -/
 theorem card_choose_fin (t k : ℕ) : #((Finset.univ : Finset (Fin t)).powersetCard k) = t.choose k := by
@@ -1261,109 +1433,6 @@ theorem card_fav (t f k m : ℕ) :
 theorem hyper_formula (t f k m : ℕ) :
     hyper t f (k + m) {k} = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) / ((t + f).choose (k + m) : ℝ≥0∞) := by
   rw [hyper_def, uniform_map, card_fav, card_choices, Nat.cast_mul]
-
-/-- Drawing one by one, the boss: drawing one after the other is choosing at once (proved by the player). -/
-theorem urn_eq_hyper (t f k m : ℕ) (h : k + m ≤ t + f) :
-    (urnSeq t f (k + m)).map (fun l => l.count true) {k} = hyper t f (k + m) {k} := by
-  rw [hyper_formula, ENNReal.eq_div_iff, mul_comm, urn_formula]
-  · rw [Nat.cast_ne_zero]
-    exact Nat.choose_ne_zero h
-  · exact ENNReal.natCast_ne_top _
-
-/-! The i-th draw: drawing in order, without putting back, as a uniform embedding `Fin n ↪ Urn t f`. -/
-
-instance {α β : Type} : MeasurableSpace (α ↪ β) := ⊤
-instance {α β : Type} : DiscreteMeasurableSpace (α ↪ β) := ⟨fun _ => trivial⟩
-instance {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α]
-    [DiscreteMeasurableSpace β] : DiscreteMeasurableSpace (α ⊕ β) :=
-  ⟨fun _ => measurableSet_sum_iff.2 ⟨MeasurableSet.of_discrete, MeasurableSet.of_discrete⟩⟩
-
-/-- Given: a number that is neither `0` nor `∞`, divided by itself times `b`. -/
-theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ⊤) : a / (a * b) = 1 / b := by
-  rw [← ENNReal.mul_div_mul_left 1 b h0 hi, mul_one]
-
-/-- Given: count the points by the value of `g`. -/
-theorem card_fiberwise {α β : Type} [Fintype α] [Fintype β] [DecidableEq β] (g : α → β) :
-    #(Finset.univ : Finset α) = ∑ b, #({a | g a = b} : Finset α) :=
-  Finset.card_eq_sum_card_fiberwise (fun a _ => Finset.mem_univ (g a))
-
-/-- Drawing `n` balls in order, without putting back: each draw `e : Fin n ↪ Urn t f` alike. -/
-noncomputable def draw (t f n : ℕ) : Measure (Fin n ↪ Urn t f) :=
-  uniformOn ((Finset.univ : Finset (Fin n ↪ Urn t f)) : Set (Fin n ↪ Urn t f))
-
-/-- The i-th draw 1 (proved by the player). -/
-theorem draw_def (t f n : ℕ) :
-    draw t f n = uniformOn ((Finset.univ : Finset (Fin n ↪ Urn t f)) : Set (Fin n ↪ Urn t f)) := rfl
-
-/-- The i-th draw 2: all draws (proved by the player). -/
-theorem card_draws (t f n : ℕ) : #(Finset.univ : Finset (Fin n ↪ Urn t f)) = (t + f).descFactorial n := by
-  rw [Finset.card_univ, Fintype.card_embedding_eq, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin,
-    Fintype.card_fin]
-
-/-- The i-th draw 3: swapped twice (proved by the player). -/
-theorem swap_twice (t f n : ℕ) (b c : Urn t f) (e : Fin n ↪ Urn t f) :
-    (e.trans (Equiv.swap b c).toEmbedding).trans (Equiv.swap b c).toEmbedding = e := by
-  ext j
-  rw [Function.Embedding.trans_apply, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
-    Equiv.toEmbedding_apply, Equiv.swap_apply_self]
-
-/-- The i-th draw 4: `b` becomes `c` (proved by the player). -/
-theorem swap_maps (t f n : ℕ) (i : Fin n) (b c : Urn t f) :
-    Set.MapsTo (fun e : Fin n ↪ Urn t f => e.trans (Equiv.swap b c).toEmbedding)
-      (({e | e i = b} : Finset (Fin n ↪ Urn t f)) : Set (Fin n ↪ Urn t f))
-      (({e | e i = c} : Finset (Fin n ↪ Urn t f)) : Set (Fin n ↪ Urn t f)) := by
-  intro e he
-  rw [Finset.mem_coe, Finset.mem_filter] at he
-  rw [Finset.mem_coe, Finset.mem_filter, Function.Embedding.trans_apply, Equiv.toEmbedding_apply, he.2,
-    Equiv.swap_apply_left]
-  constructor
-  · exact Finset.mem_univ _
-  · rfl
-
-/-- The i-th draw 5: as often `b` as `c` (proved by the player). -/
-theorem card_at (t f n : ℕ) (i : Fin n) (b c : Urn t f) :
-    #({e | e i = b} : Finset (Fin n ↪ Urn t f)) = #({e | e i = c} : Finset (Fin n ↪ Urn t f)) := by
-  apply Finset.card_nbij' (fun e => e.trans (Equiv.swap b c).toEmbedding)
-    (fun e => e.trans (Equiv.swap b c).toEmbedding)
-  · exact swap_maps t f n i b c
-  · rw [Equiv.swap_comm]
-    exact swap_maps t f n i c b
-  · intro e _
-    exact swap_twice t f n b c e
-  · intro e _
-    exact swap_twice t f n b c e
-
-/-- The i-th draw 6 (proved by the player). -/
-theorem card_at_mul (t f n : ℕ) (i : Fin n) (b : Urn t f) :
-    #({e | e i = b} : Finset (Fin n ↪ Urn t f)) * (t + f) = (t + f).descFactorial n := by
-  rw [← card_draws, card_fiberwise (fun e : Fin n ↪ Urn t f => e i)]
-  simp_rw [← card_at t f n i b]
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, smul_eq_mul,
-    mul_comm]
-
-/-- The i-th draw 7 (proved by the player). -/
-theorem card_at_ne_zero (t f n : ℕ) (h : n ≤ t + f) (i : Fin n) (b : Urn t f) :
-    #({e | e i = b} : Finset (Fin n ↪ Urn t f)) ≠ 0 := by
-  apply left_ne_zero_of_mul
-  rw [card_at_mul, Ne, Nat.descFactorial_eq_zero_iff_lt, not_lt]
-  exact h
-
-/-- The i-th draw, the mid-boss (proved by the player). -/
-theorem draw_at (t f n : ℕ) (h : n ≤ t + f) (i : Fin n) (b : Urn t f) :
-    (do_rand let e ← draw t f n; dirac (e i)) {b} = 1 / (t + f) := by
-  rw [draw_def, uniform_map, card_draws, ← card_at_mul t f n i b, Nat.cast_mul, Nat.cast_add, self_div_mul]
-  · rw [Nat.cast_ne_zero]
-    exact card_at_ne_zero t f n h i b
-  · exact ENNReal.natCast_ne_top _
-
-/-- The i-th draw, the boss: the i-th draw is a uniform ball (proved by the player). -/
-theorem draw_uniform (t f n : ℕ) (h : n ≤ t + f) (i : Fin n) :
-    (do_rand let e ← draw t f n; dirac (e i)) = uniformOn ((Finset.univ : Finset (Urn t f)) : Set (Urn t f)) := by
-  rw [Measure.ext_iff_singleton]
-  intro b
-  rw [draw_at t f n h i b, ← Finset.coe_singleton, uniformOn_apply_finset, Finset.univ_inter,
-    Finset.card_singleton, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, Nat.cast_one,
-    Nat.cast_add]
 
 end ProbGame
 
