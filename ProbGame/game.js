@@ -4889,7 +4889,8 @@
     const heads = c => {
       if (c == null || c.text !== undefined) return
       if (c.append) return c.append.forEach(heads)
-      if (c.tag) { const m = /^\(?([A-Za-z_][\w'.]*)\s/.exec(textOf(c.tag[1])); if (m && !tagOf.has(m[1])) tagOf.set(m[1], c.tag[0]); heads(c.tag[1]) }
+      // (the inner parts first: the smallest part with that head wins, hyper t f n, not the whole equation)
+      if (c.tag) { heads(c.tag[1]); const m = /^\(?([A-Za-z_][\w'.]*)\s/.exec(textOf(c.tag[1])); if (m && !tagOf.has(m[1])) tagOf.set(m[1], c.tag[0]) }
     }
     for (const h of goal.hyps) heads(h.type)
     heads(goal.type)
