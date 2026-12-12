@@ -5390,9 +5390,12 @@
           const nats = this.vars().filter(x => /^(ℕ|Nat)$/.test(x.type)).map(x => x.name)
           const free = this.vars().filter(x => /^(ℕ|Nat)$|^(Finset|Set|List)\b/.test(x.type)).map(x => x.name)
           const gens = others => [...others.map(y => [y]), ...(others.length > 1 ? [others] : [])]
-          const with_ = base => [base, ...gens(free.filter(y => !base.startsWith(`induction' ${y} `))).map(g => `${base} generalizing ${g.join(' ')}`)]
-          const ns = [...nats.flatMap(x => with_(`induction' ${x} with ${x} ih`)),
-            ...this.vars().filter(x => /^List\b/.test(x.type)).flatMap(x => with_(`induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`))]
+          // (not the variable itself, nor what its type depends on: l : List (Urn t f) cannot be let free of
+          // t and f, "target depends on it", the user)
+          const typeOf = x => this.vars().find(v => v.name === x)?.type ?? ''
+          const with_ = (base, x) => [base, ...gens(free.filter(y => y !== x && !new RegExp(`(?<![\\w.'])${y}(?![\\w'])`).test(typeOf(x)))).map(g => `${base} generalizing ${g.join(' ')}`)]
+          const ns = [...nats.flatMap(x => with_(`induction' ${x} with ${x} ih`, x)),
+            ...this.vars().filter(x => /^List\b/.test(x.type)).flatMap(x => with_(`induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`, x.name))]
           return ns.length ? ask(ns, o => o.replace(/^induction' (\S+) with .*?( generalizing (.+))?$/, (_, x, g, y) => g ? `${x} generalizing ${y}` : x)) : this.nothing(tr('No natural number or list in this goal for induction.'))
         }
         case 'decide': return this.put('decide')
