@@ -4884,7 +4884,15 @@
     }
     for (const h of goal.hyps) walk(h.type, [])
     walk(goal.type, [])
-    // (the names of the hypotheses, h : …: their type, as Lean gives it)
+    // (a name that is no part of its own, only the head of one, hyper of hyper t f n: that part's hover)
+    const textOf = c => c == null ? '' : c.text !== undefined ? c.text : c.append ? c.append.map(textOf).join('') : c.tag ? textOf(c.tag[1]) : ''
+    const heads = c => {
+      if (c == null || c.text !== undefined) return
+      if (c.append) return c.append.forEach(heads)
+      if (c.tag) { const m = /^\(?([A-Za-z_][\w'.]*)\s/.exec(textOf(c.tag[1])); if (m && !tagOf.has(m[1])) tagOf.set(m[1], c.tag[0]); heads(c.tag[1]) }
+    }
+    for (const h of goal.hyps) heads(h.type)
+    heads(goal.type)
     if (!tagOf.size) return
     const texts = [], tw = document.createTreeWalker(stmt, NodeFilter.SHOW_TEXT)
     for (let n; (n = tw.nextNode());) if (!n.parentElement.closest('.pg-gap, .pg-word')) texts.push(n)
