@@ -1222,100 +1222,74 @@ theorem _root_.List.ne_of_mem_of_not_mem {α : Type} {x a : α} {l : List α} (h
   rw [h] at hx
   exact ha hx
 
-section noRepSequence
-variable {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
+section noRepLists
+variable {α : Type} [DecidableEq α]
 
-/-- Drawing `n` balls from the urn `S`, one after the other, without putting back: the first ball
-uniform in `S`, then `n` more from the urn without it. As `iidSequence`, the first draw in front. -/
-noncomputable def noRepSequence (S : Finset α) : ℕ → Measure (List α)
-  | 0 => dirac []
-  | n + 1 => draw let a ← uniformOn (S : Set α); let l ← noRepSequence (S.erase a) n; dirac (a :: l)
+/-- The lists of `n` balls drawn from the urn `S`, one after the other, without putting back: a ball
+`a` of `S` in front, then a list of `n` balls from the urn without it, `S.erase a`. -/
+def noRepLists (S : Finset α) : ℕ → Finset (List α)
+  | 0 => {[]}
+  | n + 1 => S.biUnion (fun a => (noRepLists (S.erase a) n).image (a :: ·))
 
-/-- Given: nothing drawn. -/
-theorem noRepSequence_zero (S : Finset α) : noRepSequence S 0 = dirac [] := rfl
+/-- Given: no draw, one list, the empty one. -/
+theorem noRepLists_zero (S : Finset α) : noRepLists S 0 = {[]} := rfl
 
-/-- Given: the mass of a list of `n + 1` draws: the first ball, then `n` from the urn without it. -/
-theorem noRepSequence_succ_apply (S : Finset α) (n : ℕ) (a : α) (l : List α) :
-    noRepSequence S (n + 1) {a :: l} = uniformOn (S : Set α) {a} * noRepSequence (S.erase a) n {l} := by
-  rw [noRepSequence, Measure.bind_apply_singleton, tsum_eq_single a]
-  · rw [Measure.bind_apply_singleton, tsum_eq_single l]
-    · simp
-    · intro l' hl'; simp [hl'.symm]
-  · intro a' ha'
-    simp [Measure.bind_apply_singleton, ha'.symm]
+/-- Given: one draw more: for each ball `a` of the urn in front, the lists from the urn without it. -/
+theorem card_noRepLists_succ (S : Finset α) (n : ℕ) :
+    #(noRepLists S (n + 1)) = ∑ a ∈ S, #(noRepLists (S.erase a) n) := by
+  rw [noRepLists, Finset.card_biUnion]
+  · apply Finset.sum_congr rfl
+    intro a _
+    rw [Finset.card_image_of_injective _ List.cons_injective]
+  · intro a _ a' _ hne
+    rw [Function.onFun, Finset.disjoint_left]
+    intro l hl hl'
+    simp only [Finset.mem_image] at hl hl'
+    obtain ⟨x, -, rfl⟩ := hl; obtain ⟨y, -, h⟩ := hl'
+    exact hne (List.cons.inj h).1.symm
 
-theorem noRepSequence_succ_nil (S : Finset α) (n : ℕ) : noRepSequence S (n + 1) {[]} = 0 := by
-  rw [noRepSequence, Measure.bind_apply_singleton]
-  simp [Measure.bind_apply_singleton]
-
-/-- Given: only lists of length `n` are drawn. -/
-theorem noRepSequence_of_length_ne (S : Finset α) (n : ℕ) (l : List α) (h : l.length ≠ n) :
-    noRepSequence S n {l} = 0 := by
+/-- Given: what the lists of `noRepLists S n` are: no ball twice, all from `S`, `n` of them. -/
+theorem mem_noRepLists (S : Finset α) (n : ℕ) (l : List α) :
+    l ∈ noRepLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n := by
   induction n generalizing S l with
-  | zero =>
-    rw [noRepSequence_zero, Measure.dirac_apply, Set.indicator_of_notMem]
-    intro hl; exact h (by rw [← Set.mem_singleton_iff.1 hl]; rfl)
+  | zero => cases l <;> simp [noRepLists]
   | succ n ih =>
     cases l with
-    | nil => exact noRepSequence_succ_nil S n
+    | nil => simp [noRepLists]
     | cons a l =>
-      rw [noRepSequence_succ_apply, ih _ l (fun h' => h (by rw [List.length_cons, h'])), mul_zero]
+      simp only [noRepLists, Finset.mem_biUnion, Finset.mem_image, List.cons.injEq, ih, Finset.mem_erase,
+        List.nodup_cons, List.mem_cons, forall_eq_or_imp, List.length_cons, Nat.add_right_cancel_iff]
+      constructor
+      · rintro ⟨a', ha', l', ⟨hn, hS, hlen⟩, rfl, rfl⟩
+        exact ⟨⟨fun h => (hS a' h).1 rfl, hn⟩, ⟨ha', fun x hx => (hS x hx).2⟩, hlen⟩
+      · rintro ⟨⟨ha, hn⟩, ⟨haS, hS⟩, hlen⟩
+        exact ⟨a, haS, l, ⟨hn, fun x hx => ⟨fun h => ha (h ▸ hx), hS x hx⟩, hlen⟩, rfl, rfl⟩
 
-theorem uniformOn_singleton_of_notMem (S : Finset α) (a : α) (h : a ∉ S) : uniformOn (S : Set α) {a} = 0 := by
-  rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_notMem h, Finset.card_empty,
-    Nat.cast_zero, ENNReal.zero_div]
-
-/-- What is drawn: no ball twice, and all from the urn. -/
-theorem noRepSequence_support (S : Finset α) (n : ℕ) (l : List α) (h : noRepSequence S n {l} ≠ 0) :
-    l.Nodup ∧ ∀ x ∈ l, x ∈ S := by
-  induction n generalizing S l with
-  | zero =>
-    rw [noRepSequence_zero, Measure.dirac_apply] at h
-    by_cases hl : l = []
-    · subst hl; simp
-    · rw [Set.indicator_of_notMem (by simpa using hl)] at h; exact absurd rfl h
-  | succ n ih =>
-    cases l with
-    | nil => exact absurd (noRepSequence_succ_nil S n) h
-    | cons a l =>
-      rw [noRepSequence_succ_apply] at h
-      have ha : a ∈ S := by
-        by_contra ha; exact h (by rw [uniformOn_singleton_of_notMem S a ha, zero_mul])
-      obtain ⟨h1, h2⟩ := ih (S.erase a) l (fun h' => h (by rw [h', mul_zero]))
-      refine ⟨List.nodup_cons.2 ⟨fun hal => by simpa using h2 a hal, h1⟩, ?_⟩
-      intro x hx
-      rcases List.mem_cons.1 hx with rfl | hx
-      · exact ha
-      · exact Finset.mem_of_mem_erase (h2 x hx)
-
-/-- Given: only lists without repetition are drawn. -/
-theorem noRepSequence_of_not_nodup (S : Finset α) (n : ℕ) (l : List α) (h : ¬ l.Nodup) :
-    noRepSequence S n {l} = 0 := by
-  by_contra h'; exact h (noRepSequence_support S n l h').1
-
-/-- Given: the first factor of `n (n - 1) ⋯ (n - k)`. -/
+/-- Given: `[n]_(k + 1) = n * [n - 1]_k`, the first factor of the falling factorial. -/
 theorem first_factor (n k : ℕ) : n.descFactorial (k + 1) = n * (n - 1).descFactorial k := by
   cases n with
-  | zero => rw [Nat.zero_descFactorial_succ, zero_mul]
+  | zero => simp
   | succ n => rw [Nat.succ_descFactorial_succ, Nat.add_sub_cancel]
 
-/-- Hypergeometric 1: the mass of a list (proved by the player). -/
-theorem noRepSequence_mass (S : Finset α) (l : List α) (h : l.Nodup) (hS : ∀ x ∈ l, x ∈ S) :
-    noRepSequence S l.length {l} = 1 / (#S).descFactorial l.length := by
-  induction' l with a l ih generalizing S
-  · rw [List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one]
-  · rw [List.nodup_cons] at h
-    rw [List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton S a (hS a List.mem_cons_self),
-      ih (S.erase a) h.2, Finset.card_erase_of_mem (hS a List.mem_cons_self), one_div_mul_one_div_nat, first_factor]
-    intro x hx
-    rw [Finset.mem_erase]
-    constructor
-    · intro hxa
-      rw [hxa] at hx
-      exact h.1 hx
-    · exact hS x (List.mem_cons_of_mem a hx)
+/-- Hypergeometric 1: the number of lists (proved by the player). -/
+theorem card_noRepLists (S : Finset α) (n : ℕ) : #(noRepLists S n) = (#S).descFactorial n := by
+  induction' n with n ih generalizing S
+  · rw [noRepLists_zero, Finset.card_singleton, Nat.descFactorial_zero]
+  · rw [card_noRepLists_succ, first_factor]
+    apply Finset.sum_const_nat
+    intro a ha
+    rw [ih, Finset.card_erase_of_mem ha]
 
-end noRepSequence
+/-- Given: as `uniform_map` in Uniform, for any type: the mass of a map of a uniform distribution at
+`b`, the number of points that `g` sends to `b`, divided by the number of all. -/
+theorem map_uniformOn_apply {β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) :
+    (uniformOn (S : Set α)).map g {b} = #{a ∈ S | g a = b} / #S := by
+  rw [Measure.map_apply .of_discrete (measurableSet_singleton b), ← ProbabilityTheory.uniformOn_inter_self S.finite_toSet]
+  have h : (S : Set α) ∩ g ⁻¹' {b} = ((({a ∈ S | g a = b}) : Finset α) : Set α) := by ext a; simp
+  rw [h, uniformOn_apply_finset, Finset.inter_filter, Finset.inter_self]
+
+end noRepLists
 
 theorem mem_lists_of {n k : ℕ} {l : List Bool} (h1 : l.length = n) (h2 : l.count true = k) : l ∈ lists n k := by
   induction l generalizing n k with
@@ -1336,36 +1310,85 @@ theorem mem_lists_of {n k : ℕ} {l : List Bool} (h1 : l.length = n) (h2 : l.cou
       | zero => simp only [lists, List.length_cons, Finset.mem_image]; exact ⟨l, ih rfl hk, rfl⟩
       | succ j => simp only [lists, List.length_cons, Finset.mem_union, Finset.mem_image]; right; exact ⟨l, ih rfl hk, rfl⟩
 
-/-- Given: the numbered lists without repetition with the colours `c`. -/
-def withColours (t f : ℕ) : List Bool → Finset (List (Urn t f))
-  | [] => {[]}
-  | b :: c => (withColours t f c).biUnion (fun l => ({a | a.isLeft = b ∧ a ∉ l} : Finset (Urn t f)).image (· :: l))
+/-- Given, as `sum_lists` in Binomial, for numbers: a sum over the lists with `k` times `true` of
+`n`, of terms all equal to `x`. -/
+theorem sum_lists_nat {n k : ℕ} {g : List Bool → ℕ} {x : ℕ}
+    (h : ∀ l : List Bool, l.length = n → l.count true = k → g l = x) :
+    ∑ l ∈ lists n k, g l = #(lists n k) * x := by
+  rw [Finset.sum_congr rfl (fun l hl => h l (mem_lists hl).1 (mem_lists hl).2), Finset.sum_const, smul_eq_mul]
 
-/-- Given: no colours, one list, the empty one. -/
-theorem withColours_nil (t f : ℕ) : withColours t f [] = {[]} := rfl
+/-- The balls of the urn: all, `t` of colour `true` and `f` of colour `false`. -/
+def balls (t f : ℕ) : Finset (Urn t f) := Finset.univ
 
-/-- Given. -/
+/-- Given: the urn has `t + f` balls. -/
+theorem card_balls (t f : ℕ) : #(balls t f) = t + f := by
+  rw [balls, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+
+/-- Given: each ball is in the urn. -/
+theorem mem_balls {t f : ℕ} (a : Urn t f) : a ∈ balls t f := Finset.mem_univ a
+
+/-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
+balls (`Fin f`), `n` balls drawn without putting back, all lists alike; the number of `true` balls
+among them. -/
+noncomputable def hyper (t f n : ℕ) : Measure ℕ :=
+  (uniformOn (noRepLists (balls t f) n : Set (List (Urn t f)))).map
+    (fun l => (l.map Sum.isLeft).count true)
+
+/-- Given: the definition of `hyper`, unfolded. -/
+theorem hyper_def (t f n : ℕ) : hyper t f n =
+    (uniformOn (noRepLists (balls t f) n : Set (List (Urn t f)))).map (fun l => (l.map Sum.isLeft).count true) := rfl
+
+/-- Hypergeometric 2: counting (proved by the player). -/
+theorem hyper_count (t f n k : ℕ) :
+    hyper t f n {k} = #{l ∈ noRepLists (balls t f) n | (l.map Sum.isLeft).count true = k} /
+      (t + f).descFactorial n := by
+  rw [hyper_def, map_uniformOn_apply, card_noRepLists, card_balls]
+
+/-- The lists of balls with the colours `c`, without a ball twice: those of `noRepLists` whose colours
+are `c`. -/
+def withColours (t f : ℕ) (c : List Bool) : Finset (List (Urn t f)) :=
+  {l ∈ noRepLists (balls t f) c.length | l.map Sum.isLeft = c}
+
+/-- Given: the definition of `withColours`, unfolded. -/
+theorem withColours_def (t f : ℕ) (c : List Bool) :
+    withColours t f c = {l ∈ noRepLists (balls t f) c.length | l.map Sum.isLeft = c} := rfl
+
+/-- Hypergeometric 3 (proved by the player). -/
 theorem mem_withColours {t f : ℕ} (c : List Bool) (l : List (Urn t f)) :
     l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c := by
-  induction c generalizing l with
-  | nil => cases l <;> simp [withColours]
-  | cons b c ih =>
-    cases l with
-    | nil => simp [withColours]
-    | cons a l =>
-      simp only [withColours, Finset.mem_biUnion, Finset.mem_image, Finset.mem_filter,
-        Finset.mem_univ, true_and, List.mem_toFinset, List.cons.injEq, List.nodup_cons, List.map_cons]
-      constructor
-      · rintro ⟨l', hl', a', ⟨ha1, ha2⟩, rfl, rfl⟩
-        rw [ih] at hl'
-        exact ⟨⟨ha2, hl'.1⟩, ha1, hl'.2⟩
-      · rintro ⟨⟨ha, hl⟩, rfl, hc⟩
-        exact ⟨l, (ih l).2 ⟨hl, hc⟩, a, ⟨rfl, ha⟩, rfl, rfl⟩
+  rw [withColours_def, Finset.mem_filter, mem_noRepLists]
+  constructor
+  · intro h
+    exact ⟨h.1.1, h.2⟩
+  · intro h
+    refine ⟨⟨h.1, fun x _ => mem_balls x, ?_⟩, h.2⟩
+    rw [← h.2, List.length_map]
+
+/-- Given: no colours, one list, the empty one. -/
+theorem withColours_nil (t f : ℕ) : withColours t f [] = {[]} := by
+  ext l; rw [mem_withColours, Finset.mem_singleton]
+  constructor
+  · rintro ⟨-, h⟩; exact List.map_eq_nil_iff.1 h
+  · rintro rfl; simp
 
 /-- Given: one colour more in front: a ball of that colour, not yet in the list. -/
 theorem card_withColours_cons {t f : ℕ} (b : Bool) (c : List Bool) :
     #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #{a : Urn t f | a.isLeft = b ∧ a ∉ l} := by
-  rw [withColours, Finset.card_biUnion]
+  have e : withColours t f (b :: c) =
+      (withColours t f c).biUnion (fun l => ({a | a.isLeft = b ∧ a ∉ l} : Finset (Urn t f)).image (· :: l)) := by
+    ext l
+    rw [Finset.mem_biUnion]
+    cases l with
+    | nil => simp [mem_withColours]
+    | cons a l =>
+      simp only [mem_withColours, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
+        List.nodup_cons, List.map_cons, List.cons.injEq]
+      constructor
+      · rintro ⟨⟨ha, hn⟩, hb, hc⟩
+        exact ⟨l, ⟨hn, hc⟩, a, ⟨hb, ha⟩, rfl, rfl⟩
+      · rintro ⟨l', ⟨hn, hc⟩, a', ⟨hb, ha⟩, rfl, rfl⟩
+        exact ⟨⟨ha, hn⟩, hb, hc⟩
+  rw [e, Finset.card_biUnion]
   · apply Finset.sum_congr rfl
     intro l _
     rw [Finset.card_image_of_injective _ (fun x y h => (List.cons.inj h).1)]
@@ -1375,6 +1398,25 @@ theorem card_withColours_cons {t f : ℕ} (b : Bool) (c : List Bool) :
     simp only [Finset.mem_image] at hx hx'
     obtain ⟨a, -, rfl⟩ := hx; obtain ⟨a', -, h⟩ := hx'
     exact hne (List.cons.inj h).2.symm
+
+/-- Given: the lists with `k` times `true`, by their colours `c`. -/
+theorem card_count_colours (t f n k : ℕ) :
+    #{l ∈ noRepLists (balls t f) n | (l.map Sum.isLeft).count true = k} =
+      ∑ c ∈ lists n k, #(withColours t f c) := by
+  rw [← Finset.card_biUnion]
+  · congr 1
+    ext l
+    simp only [Finset.mem_filter, Finset.mem_biUnion, mem_withColours, mem_noRepLists]
+    constructor
+    · rintro ⟨⟨hn, -, hlen⟩, hk⟩
+      exact ⟨l.map Sum.isLeft, mem_lists_of (by rw [List.length_map, hlen]) hk, hn, rfl⟩
+    · rintro ⟨c, hc, hn, rfl⟩
+      exact ⟨⟨hn, fun x _ => mem_balls x, by rw [← (mem_lists hc).1, List.length_map]⟩, (mem_lists hc).2⟩
+  · intro c _ c' _ hne
+    rw [Function.onFun, Finset.disjoint_left]
+    intro l h h'
+    rw [mem_withColours] at h h'
+    exact hne (h.2.symm.trans h'.2)
 
 /-- Given: `t` balls are `true`. -/
 theorem card_isLeft_true (t f : ℕ) : #{a : Urn t f | a.isLeft = true} = t := by
@@ -1407,17 +1449,11 @@ theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l
     · rw [Finset.insert_inter_of_notMem (by simp [ha]), ih hn.2]
       simp [List.count_cons, ha]
 
-
 /-- Given: the balls of colour `b` not in `l`: those of colour `b`, but those in `l`. -/
 theorem card_isLeft_notMem {t f : ℕ} (l : List (Urn t f)) (b : Bool) :
     #{a : Urn t f | a.isLeft = b ∧ a ∉ l} = #{a : Urn t f | a.isLeft = b} - #{a : Urn t f | a.isLeft = b ∧ a ∈ l} := by
   rw [← Finset.card_sdiff_of_subset (fun a ha => by simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢; exact ha.1)]
   congr 1; ext a; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff]; tauto
-
-/-- Given: a sum over `withColours t f c`, of terms all equal to `x`. -/
-theorem sum_withColours {t f : ℕ} {c : List Bool} {g : List (Urn t f) → ℝ≥0∞} {x : ℝ≥0∞}
-    (h : ∀ l ∈ withColours t f c, g l = x) : ∑ l ∈ withColours t f c, g l = #(withColours t f c) * x := by
-  rw [Finset.sum_congr rfl h, Finset.sum_const, nsmul_eq_mul]
 
 /-- Hypergeometric 3: the balls of colour `b` left (proved by the player). -/
 theorem card_free {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) :
@@ -1433,66 +1469,27 @@ theorem card_withColours_succ {t f : ℕ} (b : Bool) (c : List Bool) :
 theorem card_withColours (t f : ℕ) (c : List Bool) :
     #(withColours t f c) = t.descFactorial (c.count true) * f.descFactorial (c.count false) := by
   induction' c with b c ih
-  · rw [withColours, Finset.card_singleton, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero]
+  · rw [withColours_nil, Finset.card_singleton, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero]
   · cases b
     · rw [card_withColours_succ, ih, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false,
         Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_left_comm]
     · rw [card_withColours_succ, ih, card_isLeft_true, count_true_cons, count_false_cons, Bool.not_true,
         Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_assoc]
 
-/-- Hypergeometric 6: the mass of the colours `c` (proved by the player). -/
-theorem sum_mass (t f : ℕ) (c : List Bool) :
-    ∑ l ∈ withColours t f c, noRepSequence (Finset.univ : Finset (Urn t f)) c.length {l} =
-      (#(withColours t f c) : ℝ≥0∞) / ((t + f).descFactorial c.length : ℕ) := by
-  rw [sum_withColours (x := 1 / ((t + f).descFactorial c.length : ℕ)), mul_one_div]
-  intro l hl
-  rw [mem_withColours] at hl
-  rw [← hl.2, List.length_map, noRepSequence_mass Finset.univ l hl.1, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
-  intro x hx
-  exact Finset.mem_univ x
-
-/-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
-balls (`Fin f`), `n` balls drawn one after the other, without putting back; the number of `true`
-balls among them. -/
-noncomputable def hyper (t f n : ℕ) : Measure ℕ :=
-  (noRepSequence (Finset.univ : Finset (Urn t f)) n).map (fun l => (l.map Sum.isLeft).count true)
-
-/-- Given. -/
-theorem hyper_apply (t f n k : ℕ) :
-    hyper t f n {k} = ∑ c ∈ lists n k, ∑ l ∈ withColours t f c, noRepSequence (Finset.univ : Finset (Urn t f)) n {l} := by
-  rw [hyper, Measure.map_apply .of_discrete (measurableSet_singleton k)]
-  rw [← Measure.tsum_indicator_apply_singleton _ _ (MeasurableSet.of_discrete)]
-  rw [← Finset.sum_biUnion]
-  · rw [tsum_eq_sum]
-    · apply Finset.sum_congr rfl
-      intro l hl
-      rw [Set.indicator_of_mem]
-      simp only [Finset.mem_biUnion, mem_withColours] at hl
-      obtain ⟨c, hc, -, rfl⟩ := hl
-      exact (mem_lists hc).2
-    · intro l hl
-      by_cases h1 : (l.map Sum.isLeft).count true = k
-      · rw [Set.indicator_of_mem (show l ∈ ((fun l : List (Urn t f) => (l.map Sum.isLeft).count true) ⁻¹' {k}) from h1)]
-        by_cases h2 : l.length = n
-        · apply noRepSequence_of_not_nodup
-          intro hn; apply hl
-          rw [Finset.mem_biUnion]
-          exact ⟨l.map Sum.isLeft, mem_lists_of (by rw [List.length_map, h2]) h1, (mem_withColours _ _).2 ⟨hn, rfl⟩⟩
-        · exact noRepSequence_of_length_ne _ n l h2
-      · exact Set.indicator_of_notMem (show l ∉ ((fun l : List (Urn t f) => (l.map Sum.isLeft).count true) ⁻¹' {k}) from h1) _
-  · intro c _ c' _ hne
-    rw [Function.onFun, Finset.disjoint_left]
-    intro l h h'
-    rw [mem_withColours] at h h'
-    exact hne (h.2.symm.trans h'.2)
+/-- Hypergeometric 7: the lists with `k` times `true` (proved by the player). -/
+theorem card_count (t f k m : ℕ) :
+    #{l ∈ noRepLists (balls t f) (k + m) | (l.map Sum.isLeft).count true = k} =
+      (k + m).choose k * (t.descFactorial k * f.descFactorial m) := by
+  rw [card_count_colours, ← card_lists]
+  apply sum_lists_nat
+  intro c h1 h2
+  rw [card_withColours, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
 
 /-- Hypergeometric 7: the formula with descFactorial (proved by the player). -/
 theorem hyper_desc (t f k m : ℕ) :
     hyper t f (k + m) {k} =
       ((k + m).choose k : ℝ≥0∞) * ((t.descFactorial k * f.descFactorial m : ℕ) / ((t + f).descFactorial (k + m) : ℕ)) := by
-  rw [hyper_apply, sum_lists (c := ((t.descFactorial k * f.descFactorial m : ℕ) / ((t + f).descFactorial (k + m) : ℕ))), card_lists]
-  intro c h1 h2
-  rw [← h1, sum_mass, card_withColours, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
+  rw [hyper_count, card_count, Nat.cast_mul, mul_div_assoc]
 
 /-- Hypergeometric 8 (proved by the player). -/
 theorem factorials (k m a b : ℕ) :

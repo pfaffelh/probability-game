@@ -12,33 +12,32 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-An urn `S`: a finite set of balls. $`n` balls are drawn, one after the other, without putting them
-back: the first ball uniform in `S`, then $`n - 1` more from the urn without it, `S.erase a`.
-`noRepSequence S n` is the list of the drawn balls, the first one first: as `iidSequence` in
-*Binomial*, but with no repetition. The urn of the *hypergeometric distribution* has $`t` `true`
-and $`f` `false` balls, `Urn t f`, short for `Fin t ⊕ Fin f` (`⊕`: one or the other); the colour of a
-ball `a` is `a.isLeft`. `hyper t f n` is the number of `true` balls among $`n` drawn from all of them:
+An urn with $`t` `true` and $`f` `false` balls: `Urn t f`, short for `Fin t ⊕ Fin f` (`⊕`: one or the
+other); the colour of a ball `a` is `a.isLeft`, and `balls t f` are all of them. $`n` balls are drawn,
+one after the other, without putting them back. The lists that can come, from an urn `S`:
+`noRepLists S n`, a ball `a` of `S` in front, then a list of $`n - 1` balls from the urn without it,
+`S.erase a`. All these lists are alike: uniform. `hyper t f n` is the number of `true` balls among the
+$`n` drawn:
 :::
 
 :::de
-Eine Urne `S`: eine endliche Menge von Kugeln. $`n` Kugeln werden gezogen, eine nach der anderen,
-ohne sie zurückzulegen: die erste Kugel gleichverteilt in `S`, dann $`n - 1` weitere aus der Urne ohne
-sie, `S.erase a`. `noRepSequence S n` ist die Liste der gezogenen Kugeln, die erste zuerst: wie
-`iidSequence` in *Binomial*, aber ohne Wiederholung. Die Urne der
-*hypergeometrischen Verteilung* hat $`t` `true`- und $`f` `false`-Kugeln, `Urn t f`, kurz für
-`Fin t ⊕ Fin f` (`⊕`: das eine oder das andere); die Farbe einer Kugel `a` ist `a.isLeft`.
-`hyper t f n` ist die Anzahl der `true`-Kugeln unter $`n` aus allen gezogenen:
+Eine Urne mit $`t` `true`- und $`f` `false`-Kugeln: `Urn t f`, kurz für `Fin t ⊕ Fin f` (`⊕`: das eine
+oder das andere); die Farbe einer Kugel `a` ist `a.isLeft`, und `balls t f` sind alle Kugeln. $`n`
+Kugeln werden gezogen, eine nach der anderen, ohne sie zurückzulegen. Die Listen, die kommen können,
+aus einer Urne `S`: `noRepLists S n`, vorne eine Kugel `a` aus `S`, dann eine Liste von $`n - 1` Kugeln
+aus der Urne ohne sie, `S.erase a`. Alle diese Listen sind gleich wahrscheinlich: gleichverteilt.
+`hyper t f n` ist die Anzahl der `true`-Kugeln unter den $`n` gezogenen:
 :::
 
 ```
-def noRepSequence (S : Finset α) : ℕ → Measure (List α)
-  | 0 => dirac []
-  | n + 1 => draw let a ← uniformOn ↑S; let l ← noRepSequence (S.erase a) n; dirac (a :: l)
-
 abbrev Urn (t f : ℕ) : Type := Fin t ⊕ Fin f
 
+def noRepLists (S : Finset α) : ℕ → Finset (List α)
+  | 0 => {[]}
+  | n + 1 => S.biUnion (fun a => (noRepLists (S.erase a) n).image (a :: ·))
+
 def hyper (t f n : ℕ) : Measure ℕ :=
-  (noRepSequence (univ : Finset (Urn t f)) n).map (fun l => (l.map Sum.isLeft).count true)
+  (uniformOn (noRepLists (balls t f) n)).map (fun l => (l.map Sum.isLeft).count true)
 
 theorem hyper_formula (t f k m : ℕ) :
     hyper t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)
@@ -46,169 +45,88 @@ theorem hyper_formula (t f k m : ℕ) :
 ::::
 
 :::en
-First the mass of each list of draws: all lists without a ball twice alike; so all lists with given
-colours together have their number times it. Then count these lists, by induction; then as in
-*Binomial*: a sum over the colour lists. In Lean only.
+First the number of all lists. Since they are alike, `hyper` is then a matter of counting: the lists
+with $`k` times `true`. These by their colours `c`, counted by induction; then as in *Binomial*: a sum
+over the colour lists. In Lean only.
 :::
 
 :::de
-Zuerst die Masse jeder Liste von Zügen: alle Listen ohne eine Kugel zweimal gleich; also haben alle
-Listen mit gegebenen Farben zusammen ihre Anzahl mal diese Masse. Dann diese Listen zählen, per
-Induktion; dann wie in *Binomial*: eine Summe über die Farblisten. Nur in Lean.
+Zuerst die Anzahl aller Listen. Da sie gleich wahrscheinlich sind, ist `hyper` dann eine Sache des
+Zählens: die Listen mit $`k`-mal `true`. Diese nach ihren Farben `c`, per Induktion gezählt; dann wie
+in *Binomial*: eine Summe über die Farblisten. Nur in Lean.
 :::
 
-::::leanonly (proof := "{α : Type} {x a : α} {l : List α} (hx : x ∈ l) (ha : a ∉ l) : x ≠ a") (lemma := "List.ne_of_mem_of_not_mem") (new := "intro") (group := "chance.count.hyper") (uses := "apply, exact, intro, rw")
+::::leanonly (proof := "{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(noRepLists S n) = [#S]_n") (lemma := "card_noRepLists") (new := "intro, noRepLists_zero, card_noRepLists_succ, Finset.card_singleton, Nat.descFactorial_zero, first_factor, Finset.sum_const_nat, Finset.card_erase_of_mem") (group := "chance.count.hyper") (uses := "noRepLists_zero, Finset.card_singleton, Nat.descFactorial_zero, card_noRepLists_succ, first_factor, Finset.sum_const_nat, Finset.card_erase_of_mem, Nat.cast_one, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, apply, induction', intro, rw")
 :::en
-*Not the same ball.* `x ≠ a` means `x = a → False`, and `a ∉ l` means `a ∈ l → False`. So `intro h`
-takes `x = a` as an assumption and leaves `False` to show; and `ha` turns a proof of `a ∈ l` into
-`False`.
+*The number of lists.* The lists of $`n` draws from the urn `S`, without putting back: `[#S]_n` of
+them. `[n]_k` is the falling factorial, the product $`n (n - 1) \cdots (n - k + 1)` of $`k` factors (in
+Mathlib `n.descFactorial k`).
 :::
 
 :::de
-*Nicht dieselbe Kugel.* `x ≠ a` heißt `x = a → False`, und `a ∉ l` heißt `a ∈ l → False`. Also nimmt
-`intro h` die Annahme `x = a` und lässt `False` zu zeigen; und `ha` macht aus einem Beweis von `a ∈ l`
-ein `False`.
+*Die Anzahl der Listen.* Die Listen von $`n` Zügen aus der Urne `S`, ohne Zurücklegen: `[#S]_n` Stück.
+`[n]_k` ist die fallende Fakultät, das Produkt $`n (n - 1) \cdots (n - k + 1)` aus $`k` Faktoren (in
+Mathlib `n.descFactorial k`).
 :::
 
 :::proofen
-`intro h`, then `rw [h] at hx`: now `hx : a ∈ l`. Then `exact ha hx`, or `apply ha`.
+Induction on `n`, for every urn (`generalizing S`). `card_noRepLists_succ : #(noRepLists S (n + 1)) = ∑ a ∈ S, #(noRepLists (S.erase a) n)`; `first_factor : [n]_(k + 1) = n * [n - 1]_k`; a sum of equal terms, `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`, with `apply`; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`.
 :::
 
 :::proofde
-`intro h`, dann `rw [h] at hx`: jetzt `hx : a ∈ l`. Dann `exact ha hx`, oder `apply ha`.
+Induktion über `n`, für jede Urne (`generalizing S`). `card_noRepLists_succ : #(noRepLists S (n + 1)) = ∑ a ∈ S, #(noRepLists (S.erase a) n)`; `first_factor : [n]_(k + 1) = n * [n - 1]_k`; eine Summe gleicher Summanden, `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`, mit `apply`; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`.
 :::
 :::solution
 ```
-intro h
-rw [h] at hx
-exact ha hx
-```
-:::
-:::solution
-```
-intro h
-rw [h] at hx
-apply ha
-exact hx
+induction' n with n ih generalizing S
+rw [noRepLists_zero, Finset.card_singleton, Nat.descFactorial_zero]
+rw [card_noRepLists_succ, first_factor]
+apply Finset.sum_const_nat
+intro a ha
+rw [ih, Finset.card_erase_of_mem ha]
 ```
 :::
 :::solution
 ```
-intro h
-rw [← h] at ha
-exact ha hx
+induction' n with n ih generalizing S
+rw [noRepLists_zero, Finset.card_singleton, Nat.descFactorial_zero]
+rw [card_noRepLists_succ, first_factor]
+apply Finset.sum_const_nat
+intro a ha
+rw [ih]
+rw [Finset.card_erase_of_mem ha]
 ```
 :::
 ::::
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) (l : List α) (h : l.Nodup) (hS : ∀ x ∈ l, x ∈ S) : noRepSequence S l.length {l} = 1 / [#S]_l.length") (lemma := "noRepSequence_mass") (new := "noRepSequence_zero, noRepSequence_succ_apply, List.nodup_cons, List.length_nil, List.length_cons, Nat.descFactorial_zero, first_factor, div_one, one_div_mul_one_div_nat, Finset.card_erase_of_mem, Finset.mem_erase, List.mem_cons_self, List.mem_cons_of_mem") (group := "chance.count.hyper") (uses := "List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one, List.nodup_cons, List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton, List.mem_cons_self, Finset.card_erase_of_mem, one_div_mul_one_div_nat, first_factor, Finset.mem_erase, List.mem_cons_of_mem, List.ne_of_mem_of_not_mem, List.count_nil, uniformOn_apply_finset, dirac_apply_finset, uniformOn_def, Measure.count_apply_finset, apply, constructor, exact, induction', intro, rw")
+::::leanonly (proof := "(t f n k : ℕ) : hyper t f n {k} = #{l ∈ noRepLists (balls t f) n | (l.map Sum.isLeft).count true = k} / [t + f]_n") (lemma := "hyper_count") (new := "hyper_def, map_uniformOn_apply, card_balls") (group := "chance.count.hyper") (uses := "hyper_def, map_uniformOn_apply, card_noRepLists, card_balls, card_noRepLists_succ, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, rw")
 :::en
-*The mass of a list.* Each list of draws from the urn `S`, without a ball twice, has the same mass:
-one over `[#S]_l.length`, the number of ordered draws. `[n]_k` is the falling factorial, the product
-$`n (n - 1) \cdots (n - k + 1)` of $`k` factors (in Mathlib `n.descFactorial k`).
+*Counting.* All lists alike: the mass of $`k` is the number of lists with $`k` times `true`, divided
+by the number of all lists.
 :::
 
 :::de
-*Die Masse einer Liste.* Jede Liste von Zügen aus der Urne `S`, ohne eine Kugel zweimal, hat dieselbe
-Masse: eins durch `[#S]_l.length`, die Anzahl der geordneten Züge. `[n]_k` ist die
-fallende Fakultät, das Produkt $`n (n - 1) \cdots (n - k + 1)` aus $`k` Faktoren (in Mathlib `n.descFactorial k`).
+*Zählen.* Alle Listen gleich wahrscheinlich: Die Masse von $`k` ist die Anzahl der Listen mit $`k`-mal
+`true`, geteilt durch die Anzahl aller Listen.
 :::
 
 :::proofen
-Induction on `l`, for every urn (`generalizing S`), as `seq_mass` in *Binomial*. `noRepSequence_succ_apply : noRepSequence S (n + 1) {a :: l} = uniformOn ↑S {a} * noRepSequence (S.erase a) n {l}`; then `uniformOn_apply_singleton` from *Uniform*; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`; `first_factor : [n]_(k + 1) = n * [n - 1]_k`. The rest of `l` is in `S.erase a`: `Finset.mem_erase : a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s`.
+`hyper_def`, then `map_uniformOn_apply : (uniformOn S).map g {b} = #{a ∈ S | g a = b} / #S`, as `uniform_map` in *Uniform*; the number of all lists from the level before; `card_balls : #(balls t f) = t + f`.
 :::
 
 :::proofde
-Induktion über `l`, für jede Urne (`generalizing S`), wie `seq_mass` in *Binomial*. `noRepSequence_succ_apply : noRepSequence S (n + 1) {a :: l} = uniformOn ↑S {a} * noRepSequence (S.erase a) n {l}`; dann `uniformOn_apply_singleton` aus *Uniform*; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`; `first_factor : [n]_(k + 1) = n * [n - 1]_k`. Der Rest von `l` ist in `S.erase a`: `Finset.mem_erase : a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s`.
+`hyper_def`, dann `map_uniformOn_apply : (uniformOn S).map g {b} = #{a ∈ S | g a = b} / #S`, wie `uniform_map` in *Uniform*; die Anzahl aller Listen aus dem Level davor; `card_balls : #(balls t f) = t + f`.
 :::
 :::solution
 ```
-induction' l with a l ih generalizing S
-rw [List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one]
-rw [List.nodup_cons] at h
-rw [List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton S a (hS a List.mem_cons_self), ih (S.erase a) h.2, Finset.card_erase_of_mem (hS a List.mem_cons_self), one_div_mul_one_div_nat, first_factor]
-intro x hx
-rw [Finset.mem_erase]
-constructor
-intro hxa
-rw [hxa] at hx
-exact h.1 hx
-exact hS x (List.mem_cons_of_mem a hx)
-```
-:::
-:::solution
-```
-induction' l with a l ih generalizing S
-rw [List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one]
-rw [List.nodup_cons] at h
-rw [List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton, ih, Finset.card_erase_of_mem, one_div_mul_one_div_nat, first_factor]
-apply hS
-exact List.mem_cons_self
-exact h.2
-intro x hx
-rw [Finset.mem_erase]
-constructor
-intro hxa
-rw [hxa] at hx
-apply h.1
-exact hx
-apply hS
-apply List.mem_cons_of_mem
-exact hx
-apply hS
-exact List.mem_cons_self
-```
-:::
-:::solution
-```
-induction' l with a l ih generalizing S
-rw [List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one]
-rw [List.nodup_cons] at h
-rw [List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton, ih, Finset.card_erase_of_mem, one_div_mul_one_div_nat, first_factor]
-apply hS
-exact List.mem_cons_self
-exact h.2
-intro x hx
-rw [Finset.mem_erase]
-constructor
-exact List.ne_of_mem_of_not_mem hx h.1
-apply hS
-apply List.mem_cons_of_mem
-exact hx
-apply hS
-exact List.mem_cons_self
-```
-:::
-:::solution
-```
-induction' l with a l ih generalizing S
-rw [List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one]
-rw [List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton, ih, Finset.card_erase_of_mem, one_div_mul_one_div_nat, first_factor]
-apply hS
-exact List.mem_cons_self
-rw [List.nodup_cons] at h
-exact h.2
-intro x hx
-rw [Finset.mem_erase]
-constructor
-apply List.ne_of_mem_of_not_mem
-exact hx
-rw [List.nodup_cons] at h
-exact h.1
-apply hS
-apply List.mem_cons_of_mem
-exact hx
-apply hS
-exact List.mem_cons_self
+rw [hyper_def, map_uniformOn_apply, card_noRepLists, card_balls]
 ```
 :::
 ::::
-
-:::::leanonly (proof := "(t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, noRepSequence univ c.length {l} = #(withColours t f c) / [t + f]_c.length") (lemma := "sum_mass") (new := "sum_withColours, mul_one_div, mem_withColours, List.length_map, Finset.card_univ, Finset.mem_univ, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "mul_one_div, sum_withColours, mem_withColours, List.length_map, noRepSequence_mass, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Finset.mem_univ, List.length_nil, List.length_cons, noRepSequence_zero, noRepSequence_succ_apply, apply, exact, intro, rw")
+:::::leanonly (proof := "{t f : ℕ} (c : List Bool) (l : List (Urn t f)) : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c") (lemma := "mem_withColours") (new := "withColours_def, Finset.mem_filter, mem_noRepLists, mem_balls, List.length_map") (group := "chance.count.hyper") (uses := "withColours_def, Finset.mem_filter, mem_noRepLists, mem_balls, List.length_map, hyper_count, card_noRepLists, Measure.count_apply_finset, count_restrict_finset, constructor, exact, intro, rw")
 ::::hint (anchor := "statement")
 :::en
-`withColours t f c`: the lists of balls with the colours `c`, without a ball twice,
-`mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`. The colour of a ball is
-`a.isLeft`, as in `hyper`.
+`withColours t f c`: the lists that can come whose colours are `c`,
+`withColours_def : withColours t f c = {l ∈ noRepLists (balls t f) c.length | l.map Sum.isLeft = c}`.
 
 For example `t = 2`, `f = 1`: the balls are `inl 0`, `inl 1` (colour `true`, the left of `⊕`) and
 `inr 0` (colour `false`, the right). Then `withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
@@ -216,9 +134,8 @@ and `withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
 :::
 
 :::de
-`withColours t f c`: die Listen von Kugeln mit den Farben `c`, ohne eine Kugel zweimal,
-`mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`. Die Farbe einer Kugel ist
-`a.isLeft`, wie in `hyper`.
+`withColours t f c`: die Listen, die kommen können, mit den Farben `c`,
+`withColours_def : withColours t f c = {l ∈ noRepLists (balls t f) c.length | l.map Sum.isLeft = c}`.
 
 Zum Beispiel `t = 2`, `f = 1`: Die Kugeln sind `inl 0`, `inl 1` (Farbe `true`, links von `⊕`) und
 `inr 0` (Farbe `false`, rechts). Dann ist `withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
@@ -227,58 +144,52 @@ und `withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
 ::::
 
 :::en
-*The colours `c`.* All lists with the colours `c` together: each has the mass of *the mass of a list*.
+*The colours `c`.* A list is in `withColours t f c` when it has no ball twice and its colours are `c`.
 :::
 
 :::de
-*Die Farben `c`.* Alle Listen mit den Farben `c` zusammen: Jede hat die Masse aus *die Masse einer
-Liste*.
+*Die Farben `c`.* Eine Liste ist in `withColours t f c`, wenn sie keine Kugel zweimal hat und ihre
+Farben `c` sind.
 :::
 
 :::proofen
-`sum_withColours` with `(x := …)`, the mass of each list, as `sum_lists` in *Binomial*; it leaves the goal that each term is `x`. `mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`.
+`withColours_def`, `Finset.mem_filter : a ∈ {x ∈ s | p x} ↔ a ∈ s ∧ p a`, `mem_noRepLists : l ∈ noRepLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n`. Then both directions, `constructor`, and the parts of an assumption `h : A ∧ B`: `h.1`, `h.2`, and further `h.1.1`. `mem_balls : a ∈ balls t f`; `List.length_map : (l.map g).length = l.length`.
 :::
 
 :::proofde
-`sum_withColours` mit `(x := …)`, der Masse jeder Liste, wie `sum_lists` in *Binomial*; es lässt das Ziel, dass jeder Summand `x` ist. `mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`.
+`withColours_def`, `Finset.mem_filter : a ∈ {x ∈ s | p x} ↔ a ∈ s ∧ p a`, `mem_noRepLists : l ∈ noRepLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n`. Dann beide Richtungen, `constructor`, und die Teile einer Annahme `h : A ∧ B`: `h.1`, `h.2`, und weiter `h.1.1`. `mem_balls : a ∈ balls t f`; `List.length_map : (l.map g).length = l.length`.
 :::
 :::solution
 ```
-rw [← mul_one_div]
-apply sum_withColours
-intro l hl
-rw [mem_withColours] at hl
-rw [← hl.2, List.length_map, noRepSequence_mass, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
-exact hl.1
+rw [withColours_def, Finset.mem_filter, mem_noRepLists]
+constructor
+intro h
+constructor
+exact h.1.1
+exact h.2
+intro h
+constructor
+constructor
+exact h.1
+constructor
 intro x hx
-exact Finset.mem_univ x
-```
-:::
-:::solution
-```
-rw [sum_withColours (x := 1 / [t + f]_c.length), mul_one_div]
-intro l hl
-rw [mem_withColours] at hl
-rw [← hl.2, List.length_map, noRepSequence_mass univ l hl.1, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
-intro x hx
-exact Finset.mem_univ x
+exact mem_balls x
+rw [← h.2, List.length_map]
+exact h.2
 ```
 :::
 :::::
-
-:::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #{a : Urn t f | a.isLeft = b ∧ a ∉ l} = #{a : Urn t f | a.isLeft = b} - c.count b") (lemma := "card_free") (new := "card_isLeft_notMem, card_isLeft_mem") (group := "chance.count.hyper") (uses := "card_isLeft_notMem, card_isLeft_mem, sum_mass, noRepSequence_mass, card_lists_zero_zero, card_lists_zero_succ, rw")
+:::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #{a : Urn t f | a.isLeft = b ∧ a ∉ l} = #{a : Urn t f | a.isLeft = b} - c.count b") (lemma := "card_free") (new := "card_isLeft_notMem, card_isLeft_mem") (group := "chance.count.hyper") (uses := "card_isLeft_notMem, card_isLeft_mem, card_noRepLists, mem_withColours, hyper_count, card_balls, rw")
 ::::hint (anchor := "statement")
 :::en
-For counting, `withColours t f c` is built from the back. With no colours, only the empty list,
-`withColours t f [] = {[]}`; for the colours `b :: c`, in front of each list `l` of `withColours t f c`
-one ball of `{a | a.isLeft = b ∧ a ∉ l}`: of colour `b`, not yet in `l`. The balls of colour `b` are
+A list with the colours `b :: c`: a list `l` with the colours `c`, and in front a ball of
+`{a | a.isLeft = b ∧ a ∉ l}`, of colour `b` and not yet in `l`. The balls of colour `b` are
 `{a : Urn t f | a.isLeft = b}`; for example `{a : Urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`.
 :::
 
 :::de
-Zum Zählen wird `withColours t f c` von hinten gebaut. Ohne Farben nur die leere Liste,
-`withColours t f [] = {[]}`; für die Farben `b :: c` vor jede Liste `l` aus `withColours t f c` eine
-Kugel aus `{a | a.isLeft = b ∧ a ∉ l}`: der Farbe `b`, noch nicht in `l`. Die Kugeln der Farbe `b` sind
+Eine Liste mit den Farben `b :: c`: eine Liste `l` mit den Farben `c`, und vorne eine Kugel aus
+`{a | a.isLeft = b ∧ a ∉ l}`, der Farbe `b` und noch nicht in `l`. Die Kugeln der Farbe `b` sind
 `{a : Urn t f | a.isLeft = b}`; zum Beispiel `{a : Urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`.
 :::
 ::::
@@ -311,8 +222,7 @@ rw [card_isLeft_notMem, card_isLeft_mem hl]
 ```
 :::
 :::::
-
-::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#{a : Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_const_nat, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, mul_comm, Finset.sum_const_nat, card_free, Finset.sum_congr, Finset.sum_const, smul_eq_mul, card_isLeft_notMem, card_isLeft_mem, card_lists_zero_zero, card_lists_zero_succ, apply, exact, intro, rfl, rw")
+::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#{a : Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, mul_comm, Finset.sum_const_nat, card_free, Finset.sum_congr, Finset.sum_const, smul_eq_mul, card_isLeft_notMem, card_isLeft_mem, card_balls, hyper_count, apply, exact, intro, rfl, rw")
 :::en
 *One ball more.* A list with the colours `b :: c`: a list with the colours `c`, and in front a ball of
 colour `b` not yet in it. For each list, the same number of balls.
@@ -352,7 +262,6 @@ rw [card_withColours_cons, Finset.sum_congr rfl (fun l hl => card_free hl b), Fi
 ```
 :::
 ::::
-
 ::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #(withColours t f c) = [t]_(c.count true) * [f]_(c.count false)") (lemma := "card_withColours") (new := "withColours_nil, card_isLeft_true, card_isLeft_false, Nat.descFactorial_succ, mul_assoc, mul_left_comm") (group := "chance.count.hyper") (uses := "withColours_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_withColours_succ, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_isLeft_true, Bool.not_true, mul_assoc, List.length_nil, add_zero, add_assoc, mul_comm, card_withColours_cons, card_isLeft_notMem, card_isLeft_mem, card_free, cases, induction', rw")
 :::en
 *Mid-boss: count the numbered lists.* With the colours `c`, $`k` times `true` and $`m` times `false`:
@@ -382,36 +291,57 @@ rw [card_withColours_succ, ih, card_isLeft_true, count_true_cons, count_false_co
 ```
 :::
 ::::
-
-
-::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))") (lemma := "hyper_desc") (new := "hyper_apply") (group := "chance.count.hyper") (uses := "hyper_apply, sum_lists, card_lists, sum_mass, card_withColours, count_false_eq, Nat.add_sub_cancel_left, card_isLeft_true, card_isLeft_false, card_withColours_cons, card_withColours_succ, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : #{l ∈ noRepLists (balls t f) (k + m) | (l.map Sum.isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)") (lemma := "card_count") (new := "card_count_colours, sum_lists_nat") (group := "chance.count.hyper") (uses := "card_count_colours, card_lists, sum_lists_nat, card_withColours, count_false_eq, Nat.add_sub_cancel_left, card_isLeft_true, card_isLeft_false, card_withColours_cons, card_withColours_succ, apply, intro, rw")
 :::en
-*As in Binomial.* `hyper_apply` sorts the drawn lists by their colours: a sum over the colour lists
-`lists n k` of *Binomial*. Each colour list gives the same.
+*$`k` times `true`.* The lists with $`k` times `true`, by their colours `c`: for each `c` with $`k`
+times `true` of $`k + m`, `[t]_k * [f]_m` lists; and `(k + m).choose k` such `c`, as in *Binomial*.
 :::
 
 :::de
-*Wie in Binomial.* `hyper_apply` sortiert die gezogenen Listen nach ihren Farben: eine Summe über die
-Farblisten `lists n k` aus *Binomial*. Jede Farbliste gibt dasselbe.
+*$`k`-mal `true`.* Die Listen mit $`k`-mal `true`, nach ihren Farben `c`: für jedes `c` mit $`k`-mal
+`true` von $`k + m` sind es `[t]_k * [f]_m` Listen; und es gibt `(k + m).choose k` solche `c`, wie in
+*Binomial*.
 :::
 
 :::proofen
-`hyper_apply : hyper t f n {k} = ∑ c ∈ lists n k, ∑ l ∈ withColours t f c, noRepSequence univ n {l}`; then `sum_lists` with `(c := …)` and `card_lists`, as in `binom_formula`.
+`card_count_colours : #{l ∈ noRepLists (balls t f) n | … = k} = ∑ c ∈ lists n k, #(withColours t f c)`; `card_lists : #(lists n k) = n.choose k` backwards; `sum_lists_nat`, as `sum_lists` in *Binomial*, with `apply`; then `card_withColours` and `count_false_eq`.
 :::
 
 :::proofde
-`hyper_apply : hyper t f n {k} = ∑ c ∈ lists n k, ∑ l ∈ withColours t f c, noRepSequence univ n {l}`; dann `sum_lists` mit `(c := …)` und `card_lists`, wie in `binom_formula`.
+`card_count_colours : #{l ∈ noRepLists (balls t f) n | … = k} = ∑ c ∈ lists n k, #(withColours t f c)`; `card_lists : #(lists n k) = n.choose k` rückwärts; `sum_lists_nat`, wie `sum_lists` in *Binomial*, mit `apply`; dann `card_withColours` und `count_false_eq`.
 :::
 :::solution
 ```
-rw [hyper_apply, sum_lists (c := ((t.descFactorial k * f.descFactorial m : ℕ) / ((t + f).descFactorial (k + m) : ℕ))), card_lists]
+rw [card_count_colours, ← card_lists]
+apply sum_lists_nat
 intro c h1 h2
-rw [← h1, sum_mass, card_withColours, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
+rw [card_withColours, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
 ```
 :::
 ::::
+::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))") (lemma := "hyper_desc") (new := "") (group := "chance.count.hyper") (uses := "hyper_count, card_count, Nat.cast_mul, mul_div_assoc, card_count_colours, card_withColours_cons, count_false_eq, card_withColours, rw")
+:::en
+*As in Binomial.* Counting, and the lists with $`k` times `true`.
+:::
 
-::::leanonly (proof := "(k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)") (lemma := "factorials") (new := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, ring") (group := "chance.count.hyper") (uses := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.add_sub_cancel_left, hyper_desc, card_withColours, Nat.descFactorial_succ, Nat.descFactorial_zero, ring, rw")
+:::de
+*Wie in Binomial.* Zählen, und die Listen mit $`k`-mal `true`.
+:::
+
+:::proofen
+`hyper_count`, `card_count`; then `Nat.cast_mul` and `mul_div_assoc`.
+:::
+
+:::proofde
+`hyper_count`, `card_count`; dann `Nat.cast_mul` und `mul_div_assoc`.
+:::
+:::solution
+```
+rw [hyper_count, card_count, Nat.cast_mul, mul_div_assoc]
+```
+:::
+::::
+::::leanonly (proof := "(k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)") (lemma := "factorials") (new := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, ring") (group := "chance.count.hyper") (uses := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.add_sub_cancel_left, hyper_desc, card_count, Nat.descFactorial_succ, Nat.descFactorial_zero, ring, rw")
 :::en
 *Factorials.* $`\binom{k + m}{k} k! \, m! = (k + m)!`.
 :::
@@ -434,7 +364,6 @@ ring
 ```
 :::
 ::::
-
 ::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)") (lemma := "hyper_formula") (new := "Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, Nat.cast_ne_zero, ENNReal.natCast_ne_top, push_cast, ENNReal.mul_div_mul_left, Nat.factorial_ne_zero") (group := "chance.count.hyper") (uses := "hyper_desc, Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, factorials, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_succ, Nat.descFactorial_zero, exact, push_cast, rw")
 :::en
 *Boss: the hypergeometric formula.* $`k` `true` and $`m` `false` balls among $`k + m` drawn: the chance
