@@ -650,12 +650,12 @@ cases f true <;> cases f false <;> cases g true <;> cases g false <;> cases b <;
 :::
 :::::
 
-::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) = P.bind f") (play := "y.T=p; y.F=0") (uses := "map_map, map_const, map_not_true, map_id, rfl")
+::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (draw let x ← P; f x) = P.bind f") (play := "y.T=p; y.F=0") (uses := "map_map, map_const, map_not_true, map_id, rfl")
 :::en
 *Two steps: `bind`.* For probability measures `P`, `f true` and `f false`, this describes a two-step
 experiment: first, draw a random variable from `P`. If it shows `true`, draw a second random
 variable from `f true`; if it shows `false`, draw it from `f false`. The result is a random
-variable, and its distribution is called `P.bind f`, or `do_rand let x ← P; f x`. On the board, `P`
+variable, and its distribution is called `P.bind f`, or `draw let x ← P; f x`. On the board, `P`
 has mass $`p` at `true`, and the second trial waits for the first: at `T` the trial for `true`, at
 `F` the one for `false`.
 :::
@@ -664,18 +664,18 @@ has mass $`p` at `true`, and the second trial waits for the first: at `T` the tr
 *Zwei Schritte: `bind`.* Für Wahrscheinlichkeitsmaße `P`, `f true` und `f false` beschreibt das ein
 zweistufiges Experiment: Zuerst ziehst du eine Zufallsvariable aus `P`. Zeigt sie `true`, ziehst du
 eine zweite Zufallsvariable aus `f true`; zeigt sie `false`, aus `f false`. Das Ergebnis ist eine
-Zufallsvariable, und ihre Verteilung heißt `P.bind f`, oder `do_rand let x ← P; f x`. Auf dem
+Zufallsvariable, und ihre Verteilung heißt `P.bind f`, oder `draw let x ← P; f x`. Auf dem
 Spielfeld hat `P` die Masse $`p` bei `true`, und der zweite Versuch wartet auf den ersten: bei `T`
 der Versuch für `true`, bei `F` der für `false`.
 :::
 
 :::proofen
-`do_rand let x ← P; f x` and `P.bind f` are the same, only written differently: `do_rand` is easier
+`draw let x ← P; f x` and `P.bind f` are the same, only written differently: `draw` is easier
 to read when several draws follow each other.
 :::
 
 :::proofde
-`do_rand let x ← P; f x` und `P.bind f` sind dasselbe, nur anders geschrieben: `do_rand` ist leichter
+`draw let x ← P; f x` und `P.bind f` sind dasselbe, nur anders geschrieben: `draw` ist leichter
 zu lesen, wenn mehrere Züge aufeinander folgen.
 :::
 :::solution
@@ -685,7 +685,7 @@ rfl
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_rand let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, map_map, map_const, map_not_true, map_id, exact, rw, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (draw let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, map_map, map_const, map_not_true, map_id, exact, rw, simp_rw")
 :::en
 *Two ways to true.* A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
 shows `true`,
@@ -700,12 +700,12 @@ die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
 :::
 
 :::proofen
-The same in Lean: the mass of `do_rand let x ← P; f x` at `true` comes two ways, the first draw is
+The same in Lean: the mass of `draw let x ← P; f x` at `true` comes two ways, the first draw is
 `true` or it is `false`. `bind_apply` writes it as a sum over both.
 :::
 
 :::proofde
-Dasselbe in Lean: Die Masse von `do_rand let x ← P; f x` bei `true` kommt auf zwei Wegen, der erste
+Dasselbe in Lean: Die Masse von `draw let x ← P; f x` bei `true` kommt auf zwei Wegen, der erste
 Zug ist `true` oder `false`. `bind_apply` schreibt sie als Summe über beide.
 :::
 
@@ -727,7 +727,7 @@ exact Fintype.sum_bool _
 :::
 ::::
 
-::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (do_rand let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, bind_apply, Fintype.sum_bool, dirac_false, one_mul, zero_mul, zero_add, map_map, dirac_self, dirac_apply, add_comm, <;>, apply, cases, ext, rw, simp, +Fintype.sum_bool")
+::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] : (draw let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, bind_apply, Fintype.sum_bool, dirac_false, one_mul, zero_mul, zero_add, map_map, dirac_self, dirac_apply, add_comm, <;>, apply, cases, ext, rw, simp, +Fintype.sum_bool")
 :::hint (anchor := "none")
 :::
 
@@ -769,26 +769,26 @@ cases c <;> simp
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_rand let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_bool, beq_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, bind_apply, Fintype.sum_bool, dirac_apply, beq_false, dirac_false, zero_mul, one_mul, map_map, dirac_self, add_comm, bind_dirac, <;>, apply, cases, ext, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (draw let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_bool, beq_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, bind_apply, Fintype.sum_bool, dirac_apply, beq_false, dirac_false, zero_mul, one_mul, map_map, dirac_self, add_comm, bind_dirac, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
 ::::hint (anchor := "statement")
 :::en
-A move `P.map f` is a `do_rand` block: draw `x` from `P`, then `f x` for sure.
+A move `P.map f` is a `draw` block: draw `x` from `P`, then `f x` for sure.
 :::
 
 :::de
-Ein Zug `P.map f` ist ein `do_rand`-Block: `x` aus `P` ziehen, dann sicher `f x`.
+Ein Zug `P.map f` ist ein `draw`-Block: `x` aus `P` ziehen, dann sicher `f x`.
 :::
 ::::
 
 :::en
-*A move is a `do_rand` block.*
+*A move is a `draw` block.*
 :::
 
 :::de
-*Ein Zug ist ein `do_rand`-Block.*
+*Ein Zug ist ein `draw`-Block.*
 :::
 
 :::solution
@@ -849,7 +849,7 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_rand let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_zero, mul_one, bind_dirac_eq_map, bind_dirac, dirac_self, dirac_apply, <;>, apply, cases, ext, rw, simp")
+:::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (draw let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_zero, mul_one, bind_dirac_eq_map, bind_dirac, dirac_self, dirac_apply, <;>, apply, cases, ext, rw, simp")
 ::::hint (anchor := "word:IsProbabilityMeasure")
 :::en
 `[∀ x, IsProbabilityMeasure (f x)]` says that every `f x` is a distribution: `bool_ext` needs that.
@@ -928,7 +928,7 @@ cases b <;> simp [bind_apply, Fintype.sum_bool]
 :::
 :::::
 
-:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p-p^2 false:1-p+p^2") (start := "a=not@240,140; x>a.0; a>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] : (do_rand let x ← P.map f; g x) = (do_rand let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (play := "y.T=p; y.F=0") (lemma := "bind_map") (uses := "bool_ext, bind_true, map_bool, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, dirac_bind, map_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
+:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p-p^2 false:1-p+p^2") (start := "a=not@240,140; x>a.0; a>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] : (draw let x ← P.map f; g x) = (draw let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (play := "y.T=p; y.F=0") (lemma := "bind_map") (uses := "bool_ext, bind_true, map_bool, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, dirac_bind, map_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -967,7 +967,7 @@ cases f true <;> cases f false <;> simp <;> ring
 :::
 :::::
 
-:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-p^2 false:p^2") (start := "a=not@240,310; x>y.0; y>a.0; a>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] (f : Bool → Bool) : (do_rand let x ← P; g x).map f = (do_rand let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (play := "y.T=p; y.F=0") (lemma := "map_bind") (uses := "bool_ext, map_bool, bind_true, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, map_map, bind_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
+:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-p^2 false:p^2") (start := "a=not@240,310; x>y.0; y>a.0; a>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] (f : Bool → Bool) : (draw let x ← P; g x).map f = (draw let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (play := "y.T=p; y.F=0") (lemma := "map_bind") (uses := "bool_ext, map_bool, bind_true, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, map_map, bind_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -1006,29 +1006,29 @@ cases f true <;> cases f false <;> cases b <;> simp <;> ring
 ```
 :::
 :::::
-::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:p(1-p+p^2) false:(1-p)(1+p^2)") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] [∀ x, IsProbabilityMeasure (g x)] : (do_rand let y ← (do_rand let x ← P; f x); g y) = (do_rand let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (play := "y.T=p; y.F=1; z.T=p; z.F=0") (lemma := "bind_bind") (uses := "bool_ext, bind_apply, Fintype.sum_bool, bind_true, bind_map, bind_dirac_eq_map, bind_dirac, map_bind, apply, ext, ring, rw, simp, simp_rw")
+::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:p(1-p+p^2) false:(1-p)(1+p^2)") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] [∀ x, IsProbabilityMeasure (g x)] : (draw let y ← (draw let x ← P; f x); g y) = (draw let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (play := "y.T=p; y.F=1; z.T=p; z.F=0") (lemma := "bind_bind") (uses := "bool_ext, bind_apply, Fintype.sum_bool, bind_true, bind_map, bind_dirac_eq_map, bind_dirac, map_bind, apply, ext, ring, rw, simp, simp_rw")
 :::hint (anchor := "none")
 :::
 
 :::en
-*Boss: a `do_rand` block in a `do_rand` block.* A two-stage experiment and then one stage more: that is one
+*Boss: a `draw` block in a `draw` block.* A two-stage experiment and then one stage more: that is one
 three-stage experiment.
 :::
 
 :::de
-*Endgegner: Ein `do_rand`-Block in einem `do_rand`-Block.* Ein zweistufiges Experiment und danach noch eine Stufe: Das ist
+*Endgegner: Ein `draw`-Block in einem `draw`-Block.* Ein zweistufiges Experiment und danach noch eine Stufe: Das ist
 ein dreistufiges Experiment.
 :::
 
 :::proofen
 One bar is enough (`bool_ext`): the mass at `true`, with `bind_apply` everywhere (under the
-`do_rand`: `simp_rw`). Then both sides are sums of products, and `ring` sees that they agree. You prove it on `Bool`; it holds for every type,
+`draw`: `simp_rw`). Then both sides are sums of products, and `ring` sees that they agree. You prove it on `Bool`; it holds for every type,
 and it is unlocked as `bind_bind` in this general form.
 :::
 
 :::proofde
 Eine Säule genügt (`bool_ext`): die Masse bei `true`, mit `bind_apply` überall (unter dem
-`do_rand`: `simp_rw`). Dann sind beide Seiten Summen von Produkten, und `ring` sieht, dass sie übereinstimmen. Du beweist es auf `Bool`; es gilt für
+`draw`: `simp_rw`). Dann sind beide Seiten Summen von Produkten, und `ring` sieht, dass sie übereinstimmen. Du beweist es auf `Bool`; es gilt für
 jeden Typ und wird in dieser allgemeinen Form als `bind_bind` freigeschaltet.
 :::
 :::solution

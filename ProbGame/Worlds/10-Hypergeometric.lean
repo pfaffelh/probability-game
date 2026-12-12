@@ -33,7 +33,7 @@ sie, `S.erase a`. `noRepSequence S n` ist die Liste der gezogenen Kugeln, die er
 ```
 def noRepSequence (S : Finset α) : ℕ → Measure (List α)
   | 0 => dirac []
-  | n + 1 => do_rand let a ← uniformOn ↑S; let l ← noRepSequence (S.erase a) n; dirac (a :: l)
+  | n + 1 => draw let a ← uniformOn ↑S; let l ← noRepSequence (S.erase a) n; dirac (a :: l)
 
 def hyper (t f n : ℕ) : Measure ℕ :=
   (noRepSequence (univ : Finset (Urn t f)) n).map (fun l => (l.map Sum.isLeft).count true)

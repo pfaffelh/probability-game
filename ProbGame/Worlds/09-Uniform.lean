@@ -217,7 +217,7 @@ rw [Finset.inter_filter, Finset.inter_univ]
 :::
 ::::
 
-::::leanonly (proof := "{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_rand let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (new := "map_apply_filter") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
+::::leanonly (proof := "{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (new := "map_apply_filter") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
 :::en
 *Boss: Laplace for a map.* Draw a point `a` of `S` uniformly and look at `g a`. Where a map `g` sends
 the mass, on a finite space: to `b` come the points that `g` sends to `b`, `{a | g a = b}`, that is

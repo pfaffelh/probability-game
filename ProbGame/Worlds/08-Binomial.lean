@@ -79,7 +79,7 @@ rfl
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) = (do_rand let X ← Ber p; let Y ← binom p n; dirac ⟦X.toNat + Y ‖ X.toNat + Y, X + Y.toNat, X + Y⟧)") (lemma := "binom_succ") (group := "chance.count") (uses := "binom_zero, rfl")
+:::::leanonly (proof := "(p : I) (n : ℕ) : binom p (n + 1) = (draw let X ← Ber p; let Y ← binom p n; dirac ⟦X.toNat + Y ‖ X.toNat + Y, X + Y.toNat, X + Y⟧)") (lemma := "binom_succ") (group := "chance.count") (uses := "binom_zero, rfl")
 ::::hint (anchor := "none")
 ::::
 
@@ -102,12 +102,12 @@ rfl
 ::::hint (anchor := "statement")
 :::en
 The goal of the next levels is to show the convolution property of the binomial distribution:
-`binom p (n + m) = (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y))`.
+`binom p (n + m) = (draw let X ← binom p n; let Y ← binom p m; dirac (X + Y))`.
 :::
 
 :::de
 Das Ziel der nächsten Level ist die Faltungseigenschaft der Binomialverteilung:
-`binom p (n + m) = (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y))`.
+`binom p (n + m) = (draw let X ← binom p n; let Y ← binom p m; dirac (X + Y))`.
 :::
 ::::
 
@@ -140,7 +140,7 @@ simp [add_zero]
 :::
 :::::
 
-::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p p") (target := "nat 0:(1-p)^2 1:2p(1-p) 2:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_rand let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binom p 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "binom_succ, binom_zero, bind_bind, dirac_bind, add_zero, binom_one, bind_map, bind_dirac_eq_map, bind_dirac, zero_add, map_bind, add_apply, add_symm_eq_one, map_add, map_smul, rw, simp, simp_rw")
+::::circuit (route := "count") (inputs := "x y") (gates := "toNat, plus, and, or, not") (coins := "p p") (target := "nat 0:(1-p)^2 1:2p(1-p) 2:p^2") (context := "Lean/Rules.lean") (proof := "(p : I) : (draw let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binom p 2") (play := "a=toNat; b=toNat; c=plus; x>a.0; y>b.0; a>c.0; b>c.1; c>out") (uses := "binom_succ, binom_zero, bind_bind, dirac_bind, add_zero, binom_one, bind_map, bind_dirac_eq_map, bind_dirac, zero_add, map_bind, add_apply, add_symm_eq_one, map_add, map_smul, rw, simp, simp_rw")
 :::hint (anchor := "old:toNat")
 :::
 :::hint (anchor := "old:plus")
@@ -161,13 +161,13 @@ Später in dieser Welt kommt $`B(2, p)` schon gebaut.
 :::
 
 :::proofen
-`binom p 2`, written out by its two rules, is a `do_rand` block in a `do_rand` block. Your laws `bind_bind`
+`binom p 2`, written out by its two rules, is a `draw` block in a `draw` block. Your laws `bind_bind`
 and `dirac_bind` from *Discrete*, and `add_zero`, clean it up (under bound names: `simp_rw`). Or one
 step only, and then `binom_one`: a move inside the block, which `bind_map` takes out.
 :::
 
 :::proofde
-`binom p 2`, mit seinen zwei Regeln ausgeschrieben, ist ein `do_rand`-Block in einem `do_rand`-Block. Deine
+`binom p 2`, mit seinen zwei Regeln ausgeschrieben, ist ein `draw`-Block in einem `draw`-Block. Deine
 Gesetze `bind_bind` und `dirac_bind` aus *Discrete*, und `add_zero`, räumen ihn auf (unter
 gebundenen Namen: `simp_rw`). Oder nur ein Schritt, und dann `binom_one`: ein Zug im Block, den
 `bind_map` herausholt.
@@ -212,7 +212,7 @@ simp_rw [bind_map]
 :::
 ::::
 
-:::::circuit (height := "540") (route := "count") (inputs := "x y z w") (gates := "plus") (coins := "p p p p") (target := "nat 0:(1-p)^4 1:4p(1-p)^3 2:6p^2(1-p)^2 3:4p^3(1-p) 4:p^4") (start := "a=toNat@62,150; b=toNat@176,150; c=plus@119,255; d=toNat@304,150; e=toNat@418,150; f=plus@361,255; x>a.0; y>b.0; a>c.0; b>c.1; z>d.0; w>e.0; d>f.0; e>f.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n m : ℕ) : (do_rand let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)") (lemma := "binom_add") (new := "induction', add_right_comm") (play := "g=plus; c>g.0; f>g.1; g>out") (uses := "binom_zero, dirac_bind, zero_add, bind_dirac, add_right_comm, binom_succ, bind_bind, add_assoc, add_comm, add_zero, binom_one, add_apply, add_symm_eq_one, bind_map, induction', rw, simp, simp_rw")
+:::::circuit (height := "540") (route := "count") (inputs := "x y z w") (gates := "plus") (coins := "p p p p") (target := "nat 0:(1-p)^4 1:4p(1-p)^3 2:6p^2(1-p)^2 3:4p^3(1-p) 4:p^4") (start := "a=toNat@62,150; b=toNat@176,150; c=plus@119,255; d=toNat@304,150; e=toNat@418,150; f=plus@361,255; x>a.0; y>b.0; a>c.0; b>c.1; z>d.0; w>e.0; d>f.0; e>f.1") (context := "Lean/Rules.lean") (proof := "(p : I) (n m : ℕ) : (draw let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)") (lemma := "binom_add") (new := "induction', add_right_comm") (play := "g=plus; c>g.0; f>g.1; g>out") (uses := "binom_zero, dirac_bind, zero_add, bind_dirac, add_right_comm, binom_succ, bind_bind, add_assoc, add_comm, add_zero, binom_one, add_apply, add_symm_eq_one, bind_map, induction', rw, simp, simp_rw")
 ::::hint (anchor := "item:induction'")
 :::en
 `induction' n with n ih` splits the goal: first for `0`, then for `n + 1`, with the hypothesis `ih` for `n`.
@@ -300,7 +300,7 @@ simp_rw [bind_bind, dirac_bind, add_assoc]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) : iidSequence 1 (Ber p) = (do_rand let y ← Ber p; dirac [y])") (new := "seq_zero, seq_succ") (group := "chance.count") (uses := "seq_succ, seq_zero, dirac_bind, bind_dirac, bind_bind, bind_map, binom_add, binom_one, rw, simp, simp_rw")
+:::::leanonly (proof := "(p : I) : iidSequence 1 (Ber p) = (draw let y ← Ber p; dirac [y])") (new := "seq_zero, seq_succ") (group := "chance.count") (uses := "seq_succ, seq_zero, dirac_bind, bind_dirac, bind_bind, bind_map, binom_add, binom_one, rw, simp, simp_rw")
 ::::hint (anchor := "lean")
 :::en
 In the next few levels, we will show that `binom p n` arises via the number of `true` in a sequence

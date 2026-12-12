@@ -54,7 +54,7 @@ die sie bringen.
   show) or *did not find pattern* (`rw` found nothing to rewrite).
 - `A ∧ B` (*and*): `constructor` makes two goals. `A ↔ B` (*exactly when*): `rw` rewrites with it.
   `∀ x, P x` (*for all*): `revert x` makes it out of `x` and `P x`.
-- `do_rand let x ← P; f x`: draw `x` from `P`, then go on with `f x`; `x` is the name of one draw.
+- `draw let x ← P; f x`: draw `x` from `P`, then go on with `f x`; `x` is the name of one draw.
 :::
 
 :::de
@@ -91,7 +91,7 @@ die sie bringen.
   etwas zu zeigen) oder *did not find pattern* (`rw` fand nichts zum Umschreiben).
 - `A ∧ B` (*und*): `constructor` macht zwei Ziele. `A ↔ B` (*genau dann, wenn*): `rw` schreibt
   damit um. `∀ x, P x` (*für alle*): `revert x` macht es aus `x` und `P x`.
-- `do_rand let x ← P; f x`: Ziehe `x` aus `P`, dann geht es mit `f x` weiter; `x` ist der Name
+- `draw let x ← P; f x`: Ziehe `x` aus `P`, dann geht es mit `f x` weiter; `x` ist der Name
   einer Ziehung.
 :::
 
