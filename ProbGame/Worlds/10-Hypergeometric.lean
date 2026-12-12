@@ -53,7 +53,7 @@ Induktion, die nummerierten Listen mit gegebenen Farben zählen; dann wie in *Bi
 die Farblisten. Nur in Lean.
 :::
 
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (a : α) (l : List α) (h : l.Nodup) (ha : a ∉ l) : uniformOn ↑(univ \\ l.toFinset) {a} = 1 / ↑(#α - l.length)") (lemma := "next_mass") (new := "Fintype.card, Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Finset.card_sdiff_of_subset, Finset.subset_univ, Finset.card_univ, List.toFinset_card_of_nodup, Nat.cast_one, Finset.mem_sdiff, List.mem_toFinset, Finset.mem_univ") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Finset.card_sdiff_of_subset, Finset.subset_univ, Finset.card_univ, List.toFinset_card_of_nodup, Nat.cast_one, Finset.mem_sdiff, List.mem_toFinset, Finset.mem_univ, uniformOn_def, Measure.count_apply_finset, count_restrict_finset, uniformOn_eq_sum, constructor, exact, rw")
+::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (a : α) (l : List α) (h : l.Nodup) (ha : a ∉ l) : uniformOn ↑(univ \\ l.toFinset) {a} = 1 / ↑(#α - l.length)") (lemma := "next_mass") (new := "Fintype.card, Finset.card_sdiff_of_subset, Finset.subset_univ, Finset.card_univ, List.toFinset_card_of_nodup, Finset.mem_sdiff, List.mem_toFinset, Finset.mem_univ") (group := "chance.count.hyper") (uses := "uniformOn_apply_singleton, Finset.card_sdiff_of_subset, Finset.subset_univ, Finset.card_univ, List.toFinset_card_of_nodup, Finset.mem_sdiff, List.mem_toFinset, Finset.mem_univ, uniformOn_apply_finset, uniformOn_def, Measure.count_apply_finset, count_restrict_finset, constructor, exact, rw")
 :::en
 *The next ball.* After the draws `l` (no ball twice, `l.Nodup`), a ball `a` not yet drawn comes next
 with the chance one over the number of balls left. `#α` is the number of balls of the urn.
@@ -66,15 +66,15 @@ Anzahl der Kugeln der Urne.
 :::
 
 :::proofen
-`uniformOn_apply_finset`, after `{a}` is made a `Finset` (`Finset.coe_singleton` backwards). `Finset.card_sdiff_of_subset : s ⊆ t → #(t \ s) = #t - #s`; `List.toFinset_card_of_nodup : l.Nodup → #l.toFinset = l.length`. Last, that `a` is one of the balls left: `Finset.mem_sdiff`, `List.mem_toFinset`.
+`uniformOn_apply_singleton : b ∈ S → uniformOn S {b} = 1 / #S` from *Uniform*; it leaves the goal that `a` is one of the balls left. `Finset.card_sdiff_of_subset : s ⊆ t → #(t \ s) = #t - #s`; `List.toFinset_card_of_nodup : l.Nodup → #l.toFinset = l.length`. For that: `Finset.mem_sdiff`, `List.mem_toFinset`.
 :::
 
 :::proofde
-`uniformOn_apply_finset`, nachdem `{a}` zum `Finset` gemacht ist (`Finset.coe_singleton` rückwärts). `Finset.card_sdiff_of_subset : s ⊆ t → #(t \ s) = #t - #s`; `List.toFinset_card_of_nodup : l.Nodup → #l.toFinset = l.length`. Zuletzt, dass `a` eine der übrigen Kugeln ist: `Finset.mem_sdiff`, `List.mem_toFinset`.
+`uniformOn_apply_singleton : b ∈ S → uniformOn S {b} = 1 / #S` aus *Uniform*; es lässt das Ziel, dass `a` eine der übrigen Kugeln ist. `Finset.card_sdiff_of_subset : s ⊆ t → #(t \ s) = #t - #s`; `List.toFinset_card_of_nodup : l.Nodup → #l.toFinset = l.length`. Dafür: `Finset.mem_sdiff`, `List.mem_toFinset`.
 :::
 :::solution
 ```
-rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, List.toFinset_card_of_nodup h, Nat.cast_one]
+rw [uniformOn_apply_singleton, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, List.toFinset_card_of_nodup h]
 rw [Finset.mem_sdiff, List.mem_toFinset]
 constructor
 exact Finset.mem_univ a

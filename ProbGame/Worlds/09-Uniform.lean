@@ -165,7 +165,32 @@ rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_i
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniformOn_apply_finset, sum_dirac_apply, ENNReal.div_eq_inv_mul, sum_apply, rw")
+::::leanonly (proof := "{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn S {b} = 1 / #S") (lemma := "uniformOn_apply_singleton") (new := "Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one, uniformOn_eq_sum, sum_dirac_apply, uniformOn_def, Nat.choose_zero_right, rw")
+:::en
+*One point.* A point `b` of `S` has the chance one over the number of points of `S`. Here `{b}` is a
+set, not a `Finset`: first make it one.
+:::
+
+:::de
+*Ein Punkt.* Ein Punkt `b` von `S` hat die Chance eins durch die Anzahl der Punkte von `S`. Hier ist
+`{b}` eine Menge, kein `Finset`: zuerst eines daraus machen.
+:::
+
+:::proofen
+`Finset.coe_singleton : ↑{a} = {a}`, backwards; then `uniformOn_apply_finset`, and `Finset.inter_singleton_of_mem : a ∈ s → s ∩ {a} = {a}`.
+:::
+
+:::proofde
+`Finset.coe_singleton : ↑{a} = {a}`, rückwärts; dann `uniformOn_apply_finset`, und `Finset.inter_singleton_of_mem : a ∈ s → s ∩ {a} = {a}`.
+:::
+:::solution
+```
+rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton, Nat.cast_one]
+```
+:::
+::::
+
+::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
 :::en
 *With a property.* `{a | p a}` are all points with the property `p`, `{a ∈ S | p a}` those in `S`,
 both as a `Finset`. The points of `S` that lie in `{a | p a}`: the same. (Lean calls this
@@ -192,7 +217,7 @@ rw [Finset.inter_filter, Finset.inter_univ]
 :::
 ::::
 
-::::leanonly (proof := "{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_rand let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (new := "map_apply_filter") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ, uniformOn_def, uniformOn_eq_sum, map_add, map_smul, rw")
+::::leanonly (proof := "{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_rand let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (new := "map_apply_filter") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
 :::en
 *Boss: Laplace for a map.* Draw a point `a` of `S` uniformly and look at `g a`. Where a map `g` sends
 the mass, on a finite space: to `b` come the points that `g` sends to `b`, `{a | g a = b}`, that is

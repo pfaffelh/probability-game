@@ -4612,6 +4612,7 @@
     { name: 'Finset.filter_mem_eq_inter', kind: 'rule', sig: '{i ∈ s | i ∈ t} = s ∩ t', en: 'The points of s that lie in t: s ∩ t.', de: 'Die Punkte von s, die in t liegen: s ∩ t.' },
     { name: 'sum_dirac_apply', kind: 'lemma', sig: '(∑ a ∈ S, dirac a) ↑T = ↑#(S ∩ T)', en: 'Proved by you in Uniform: diracs count.', de: 'Von dir bewiesen in „Gleichverteilung“: Diracs zählen.' },
     { name: 'ENNReal.div_eq_inv_mul', kind: 'rule', sig: 'a / b = b⁻¹ * a', en: 'Dividing is multiplying by the inverse.', de: 'Teilen ist mit dem Kehrwert malnehmen.' },
+    { name: 'uniformOn_apply_singleton', kind: 'lemma', sig: 'b ∈ S → uniformOn ↑S {b} = 1 / ↑#S', en: 'Proved by you in Uniform: one point of S.', de: 'Von dir bewiesen in „Gleichverteilung“: ein Punkt von S.' },
     { name: 'uniformOn_apply_finset', kind: 'lemma', sig: 'uniformOn ↑S ↑T = ↑#(S ∩ T) / ↑#S', en: 'Proved by you in Uniform (Mathlib has it under this name): the uniform distribution on a finite set S, at T: the share of S in T.', de: 'Von dir bewiesen in „Gleichverteilung“ (Mathlib hat es unter diesem Namen): die Gleichverteilung auf einer endlichen Menge S, bei T: der Anteil von S in T.' },
     { name: 'Finset.inter_univ', kind: 'rule', sig: 's ∩ univ = s', en: 'The points of s, and all: those of s.', de: 'Die Punkte von s, und alle: die von s.' },
     { name: 'Finset.inter_self', kind: 'rule', sig: 's ∩ s = s', en: 'The points of s and of s: those of s.', de: 'Die Punkte von s und von s: die von s.' },

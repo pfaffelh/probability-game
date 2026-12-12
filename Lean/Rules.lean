@@ -1177,7 +1177,12 @@ example {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [Decidable
     uniformOn (S : Set α) (T : Set α) = #(S ∩ T) / #S := by
   rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul]
 
-/-- Uniform 5: the points of `S` with a property (proved by the player). -/
+/-- Uniform 5: one point of `S` (proved by the player). -/
+theorem uniformOn_apply_singleton {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+    (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn (S : Set α) {b} = 1 / #S := by
+  rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton, Nat.cast_one]
+
+/-- Uniform 6: the points of `S` with a property (proved by the player). -/
 theorem inter_filter_univ {α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] :
     S ∩ Finset.univ.filter p = S.filter p := by
   rw [Finset.inter_filter, Finset.inter_univ]
@@ -1267,8 +1272,8 @@ theorem drawn_of_not_nodup (n : ℕ) (l : List α) (h : ¬ l.Nodup) : drawn α n
 /-- Hypergeometric 1: the next ball (proved by the player). -/
 theorem next_mass (a : α) (l : List α) (h : l.Nodup) (ha : a ∉ l) :
     uniformOn ((Finset.univ \ l.toFinset : Finset α) : Set α) {a} = 1 / (Fintype.card α - l.length : ℕ) := by
-  rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton,
-    Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, List.toFinset_card_of_nodup h, Nat.cast_one]
+  rw [uniformOn_apply_singleton, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
+    List.toFinset_card_of_nodup h]
   rw [Finset.mem_sdiff, List.mem_toFinset]
   exact ⟨Finset.mem_univ a, ha⟩
 
