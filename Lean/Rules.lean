@@ -1476,6 +1476,35 @@ end ProbGame
 open ProbGame
 -- (Uniform, Hypergeometric: `univ` and `powersetCard` of Finset without its namespace, as Mathlib writes them under `open Finset`)
 open Finset (univ powersetCard)
+-- (`#α`: the number of points of a finite type `α`, as `#s` for a finite set `s`; `n ⋯ (n - k + 1)`:
+-- the product `n (n - 1) ⋯ (n - k + 1)`, Mathlib's `n.descFactorial k`)
+namespace ProbGame
+syntax:max (name := typeCard) "#" term:max : term
+
+open Lean Elab Term Meta in
+/-- `#α` for a type `α` is `Fintype.card α`; for anything else (a `Finset`) Mathlib's `#s`. -/
+@[term_elab typeCard] def elabTypeCard : TermElab := fun stx _ => do
+  let x ← elabTerm stx[1] none
+  unless (← whnf (← inferType x)).isSort do throwError "not a type"
+  let a : Term := ⟨stx[1]⟩
+  elabTerm (← `(Fintype.card $a)) none
+
+open Lean in
+@[app_unexpander Fintype.card] def unexpandTypeCard : PrettyPrinter.Unexpander
+  | `($_ $a) => pure (TSyntax.mk (ks := `term) (Syntax.node .none ``typeCard #[Syntax.atom .none "#", a]))
+  | _ => throw ()
+
+syntax:100 (name := fallingFac) term:arg " ⋯ " "(" term ")" : term
+open Lean in
+@[macro fallingFac] def expandFallingFac : Macro := fun stx =>
+  match (⟨stx[3]⟩ : Term) with
+  | `($_ - $k + 1) => `(Nat.descFactorial $(⟨stx[0]⟩) $k)
+  | _ => Macro.throwError "n ⋯ (n - k + 1)"
+
+@[app_unexpander Nat.descFactorial] def unexpandDesc : Lean.PrettyPrinter.Unexpander
+  | `($_ $n $k) => `($n ⋯ ($n - $k + 1))
+  | _ => throw ()
+end ProbGame
 
 -- (the game's simp is simp only with a fixed list of rules: some of them are unused in a goal)
 set_option linter.unusedSimpArgs false

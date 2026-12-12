@@ -2214,7 +2214,7 @@
     text.textContent = face
     text.setAttribute('font-size', Math.round(Number(g.dataset.r) * (face.length === 1 ? 0.95 : face.length === 2 ? 0.7 : 0.5)))
   }
-  // an animation: its parts one after the other, each { T: ms, f: t => … } with t from 0 to 1
+  // an animation: its parts one after the other, each { T: ms, f: t => ⋯ } with t from 0 to 1
   function run(parts, done) {
     const T = matchMedia?.('(prefers-reduced-motion: reduce)').matches ? () => 1 : p => p.T
     let i = 0, t0 = performance.now()
@@ -2859,7 +2859,7 @@
       }
       this.fitFill = fitFill; requestAnimationFrame(fitFill)
       if (!this.fitObs && 'ResizeObserver' in window) { this.fitObs = new ResizeObserver(() => this.fitFill?.()); this.fitObs.observe(this.board) }
-      // the choice at the field tapped: p, 1 − p, 1, 0, as the choice of rw, apply, … at a theorem
+      // the choice at the field tapped: p, 1 − p, 1, 0, as the choice of rw, apply, ⋯ at a theorem
       if (this.open) {
         const [k, j] = this.open, pop = el('span', 'pg-chip-pop pg-fill-pop')
         for (const v of this.spec.values ?? FILL_VALUES) {
@@ -3273,7 +3273,7 @@
       const w = this.wireTo(this.names[k], 0), set = a => (a === '*' ? '{F, T}' : a === '1' ? '{T}' : '{F}')
       return `if ${w ? this.leanExpr(w.from) : '?'} then ${set(this.ctl[k][0])} else ${set(this.ctl[k][1])}`
     }
-    // the coin of input k in Lean: with a wire into it, `if c then … else …`
+    // the coin of input k in Lean: with a wire into it, `if c then ⋯ else …`
     leanCoinOf(k) {
       if (!this.ctl[k]) return this.leanCoin(this.coins[k])
       const w = this.wireTo(this.names[k], 0)
@@ -3285,7 +3285,7 @@
       return `do_rand ${this.names.map((x, k) => `let ${x} ← ${this.leanCoinOf(k)}`).join('; ')}; dirac (${e})`
     }
     // the target table as a decision by cases, input after input: `bif x then (bif y then true else
-    // false) else …` (null with a row that does not count). (Not `fun | … => …`: its auxiliary
+    // false) else …` (null with a row that does not count). (Not `fun | ⋯ => …`: its auxiliary
     // definition is unknown to the proof states of the REPL.)
     tableFn() {
       const ws = this.rows.map((r, k) => this.want(k))
@@ -3295,7 +3295,7 @@
         : `(bif ${this.names[k]} then ${tree(k + 1, [...row, true])} else ${tree(k + 1, [...row, false])})`
       return tree(0, [])
     }
-    // the statement of a circuit: it is the target table, `(x && y) = (bif x then … else …)`
+    // the statement of a circuit: it is the target table, `(x && y) = (bif x then ⋯ else …)`
     // (the level's own statement, `(x : Bool) : (x || !x) = true`, with the circuit built on the side
     // that is not the goal: the goal may stand left, `(x || y) = !(!x && !y)`; else circuit = goal, or table)
     statement() {
@@ -4616,9 +4616,9 @@
     { name: 'Finset.inter_univ', kind: 'rule', sig: 's ∩ univ = s', en: 'The points of s, and all: those of s.', de: 'Die Punkte von s, und alle: die von s.' },
     { name: 'Finset.inter_self', kind: 'rule', sig: 's ∩ s = s', en: 'The points of s and of s: those of s.', de: 'Die Punkte von s und von s: die von s.' },
     { name: 'Finset.card_singleton', kind: 'rule', sig: '#{a} = 1', en: 'A set of one point.', de: 'Eine Menge mit einem Punkt.' },
-    { name: 'Finset.card_univ', kind: 'rule', sig: '#(univ : Finset α) = Fintype.card α', en: 'All points of a finite type: as many as the type has.', de: 'Alle Punkte eines endlichen Typs: so viele, wie der Typ hat.' },
-    { name: 'Fintype.card_fin', kind: 'rule', sig: 'Fintype.card (Fin n) = n', en: 'Fin n has n points, 0, 1, …, n - 1.', de: 'Fin n hat n Punkte, 0, 1, …, n - 1.' },
-    { name: 'Fintype.card_sum', kind: 'rule', sig: 'Fintype.card (α ⊕ β) = Fintype.card α + Fintype.card β', en: 'The points of α ⊕ β: those of α and those of β.', de: 'Die Punkte von α ⊕ β: die von α und die von β.' },
+    { name: 'Finset.card_univ', kind: 'rule', sig: '#(univ : Finset α) = #α', en: 'All points of a finite type: as many as the type has.', de: 'Alle Punkte eines endlichen Typs: so viele, wie der Typ hat.' },
+    { name: 'Fintype.card_fin', kind: 'rule', sig: 'card (Fin n) = n', en: 'Fin n has n points, 0, 1, …, n - 1.', de: 'Fin n hat n Punkte, 0, 1, …, n - 1.' },
+    { name: 'Fintype.card_sum', kind: 'rule', sig: 'card (α ⊕ β) = #α + card β', en: 'The points of α ⊕ β: those of α and those of β.', de: 'Die Punkte von α ⊕ β: die von α und die von β.' },
     { name: 'Nat.cast_ne_zero', kind: 'rule', sig: '(↑n : ℝ≥0∞) ≠ 0 ↔ n ≠ 0', en: 'A natural number, as a number of ℝ≥0∞, is not 0 when it is not 0 in ℕ.', de: 'Eine natürliche Zahl ist als Zahl in ℝ≥0∞ nicht 0, wenn sie in ℕ nicht 0 ist.' },
     { name: 'ENNReal.natCast_ne_top', kind: 'rule', sig: '(↑n : ℝ≥0∞) ≠ ∞', en: 'A natural number is not ∞.', de: 'Eine natürliche Zahl ist nicht ∞.' },
     { name: 'Finset.inter_filter', kind: 'rule', sig: 's ∩ t.filter p = (s ∩ t).filter p', en: 'The property after ∩, or before it: the same.', de: 'Die Eigenschaft nach ∩ oder davor: dasselbe.' },
@@ -4626,7 +4626,7 @@
     { name: 'inter_filter_univ', kind: 'lemma', sig: 'S ∩ {a | p a} = {a ∈ S | p a}', en: 'Proved by you in Uniform: the points of S with the property p.', de: 'Von dir bewiesen in „Gleichverteilung“: die Punkte von S mit der Eigenschaft p.' },
     { name: 'uniform_map', kind: 'lemma', sig: '(do_rand let a ← uniformOn ↑S; dirac (g a)) {b} = ↑#{a ∈ S | g a = b} / ↑#S', en: 'Proved by you in Uniform: Laplace for a map.', de: 'Von dir bewiesen in „Gleichverteilung“: Laplace für eine Abbildung.' },
     { name: 'ENNReal.eq_div_iff', kind: 'rule', sig: 'c ≠ 0 → c ≠ ∞ → (b = a / c ↔ c * b = a)', en: 'A division multiplied out, when c is neither 0 nor ∞.', de: 'Eine Division ausmultipliziert, wenn c weder 0 noch ∞ ist.' },
-    { name: 'Fintype.card', kind: 'rule', sig: 'Fintype.card α', en: 'The number of points of a finite type α.', de: 'Die Anzahl der Punkte eines endlichen Typs α.' },
+    { name: 'Fintype.card', kind: 'rule', sig: '#α', en: 'The number of points of a finite type α.', de: 'Die Anzahl der Punkte eines endlichen Typs α.' },
     { name: 'Finset.inter_singleton_of_mem', kind: 'rule', sig: 'a ∈ s → s ∩ {a} = {a}', en: 'A point of s: in s, it stays.', de: 'Ein Punkt von s: in s bleibt er.' },
     { name: 'Finset.inter_singleton_of_notMem', kind: 'rule', sig: 'a ∉ s → s ∩ {a} = ∅', en: 'A point not in s: nothing stays.', de: 'Ein Punkt nicht in s: nichts bleibt.' },
     { name: 'Finset.card_sdiff_of_subset', kind: 'rule', sig: 's ⊆ t → #(t \ s) = #t - #s', en: 'The points of t without those of s, counted.', de: 'Die Punkte von t ohne die von s, gezählt.' },
@@ -4636,18 +4636,18 @@
     { name: 'drawn_zero', kind: 'rule', sig: 'drawn α 0 = dirac []', en: 'Given: nothing drawn.', de: 'Gegeben: nichts gezogen.' },
     { name: 'drawn_succ_apply', kind: 'rule', sig: 'drawn α (n + 1) {a :: l} = drawn α n {l} * uniformOn ↑(univ \ l.toFinset) {a}', en: 'Given: the first n draws, then the next ball, uniform among those left.', de: 'Gegeben: die ersten n Züge, dann die nächste Kugel, gleichverteilt unter den übrigen.' },
     { name: 'List.nodup_cons', kind: 'rule', sig: '(a :: l).Nodup ↔ a ∉ l ∧ l.Nodup', en: 'No repetition in a :: l: a is not in l, and no repetition in l.', de: 'Keine Wiederholung in a :: l: a ist nicht in l, und keine Wiederholung in l.' },
-    { name: 'Nat.descFactorial_succ', kind: 'rule', sig: 'n.descFactorial (k + 1) = (n - k) * n.descFactorial k', en: 'One draw more: one factor more.', de: 'Ein Zug mehr: ein Faktor mehr.' },
+    { name: 'Nat.descFactorial_succ', kind: 'rule', sig: 'n ⋯ (n - (k + 1) + 1) = (n - k) * n ⋯ (n - k + 1)', en: 'One draw more: one factor more.', de: 'Ein Zug mehr: ein Faktor mehr.' },
     { name: 'div_one', kind: 'rule', sig: 'a / 1 = a', en: 'Divided by one.', de: 'Durch eins geteilt.' },
     { name: 'one_div_mul_one_div_nat', kind: 'rule', sig: '1 / ↑a * (1 / ↑b) = 1 / ↑(a * b)', en: 'Given: one over a, times one over b.', de: 'Gegeben: eins durch a, mal eins durch b.' },
     { name: 'mul_one_div', kind: 'rule', sig: 'a * (1 / b) = a / b', en: 'Times one over b: divided by b.', de: 'Mal eins durch b: durch b geteilt.' },
     { name: 'Finset.sum_eq_zero', kind: 'rule', sig: '(∀ i ∈ s, f i = 0) → ∑ i ∈ s, f i = 0', en: 'A sum of zeros.', de: 'Eine Summe aus Nullen.' },
     { name: 'drawn_of_length_ne', kind: 'rule', sig: 'l.length ≠ n → drawn α n {l} = 0', en: 'Given: only lists of length n are drawn.', de: 'Gegeben: Nur Listen der Länge n werden gezogen.' },
-    { name: 'Nat.descFactorial_eq_factorial_mul_choose', kind: 'rule', sig: 'n.descFactorial k = k ! * n.choose k', en: 'Ordered: k! orders of each choice.', de: 'Geordnet: k! Reihenfolgen jeder Auswahl.' },
+    { name: 'Nat.descFactorial_eq_factorial_mul_choose', kind: 'rule', sig: 'n ⋯ (n - k + 1) = k ! * n.choose k', en: 'Ordered: k! orders of each choice.', de: 'Geordnet: k! Reihenfolgen jeder Auswahl.' },
     { name: 'Nat.factorial_ne_zero', kind: 'rule', sig: 'n ! ≠ 0', en: 'A factorial is not zero.', de: 'Eine Fakultät ist nicht null.' },
     { name: 'Finset.card_empty', kind: 'rule', sig: '#∅ = 0', en: 'Nothing: no points.', de: 'Nichts: keine Punkte.' },
     { name: 'ENNReal.zero_div', kind: 'rule', sig: '0 / a = 0', en: 'Zero divided.', de: 'Null geteilt.' },
-    { name: 'next_mass', kind: 'lemma', sig: 'l.Nodup → a ∉ l → uniformOn ↑(univ \ l.toFinset) {a} = 1 / ↑(Fintype.card α - l.length)', en: 'Proved by you in Hypergeometric: the next ball.', de: 'Von dir bewiesen in „Hypergeometrisch“: die nächste Kugel.' },
-    { name: 'drawn_mass', kind: 'lemma', sig: 'l.Nodup → drawn α l.length {l} = 1 / ↑((Fintype.card α).descFactorial l.length)', en: 'Proved by you in Hypergeometric: the mass of a list.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Masse einer Liste.' },
+    { name: 'next_mass', kind: 'lemma', sig: 'l.Nodup → a ∉ l → uniformOn ↑(univ \ l.toFinset) {a} = 1 / ↑(#α - l.length)', en: 'Proved by you in Hypergeometric: the next ball.', de: 'Von dir bewiesen in „Hypergeometrisch“: die nächste Kugel.' },
+    { name: 'drawn_mass', kind: 'lemma', sig: 'l.Nodup → drawn α l.length {l} = 1 / ↑(#α ⋯ (#α - l.length + 1))', en: 'Proved by you in Hypergeometric: the mass of a list.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Masse einer Liste.' },
     { name: 'Finset.card_powersetCard', kind: 'rule', sig: '#(powersetCard n s) = (#s).choose n', en: 'The choices of n points of s: (#s choose n).', de: 'Die Auswahlen von n Punkten aus s: (#s über n).' },
     { name: 'Finset.card_toLeft_add_card_toRight', kind: 'rule', sig: '#s.toLeft + #s.toRight = #s', en: 'The `true` and the `false` balls of s: all of them.', de: 'Die `true`- und die `false`-Kugeln von s: alle.' },
     { name: 'Nat.add_left_cancel', kind: 'rule', sig: 'n + a = n + b → a = b', en: 'The same added on the left: away with it.', de: 'Dasselbe links dazu: weg damit.' },
@@ -4679,9 +4679,9 @@
     { name: 'ENNReal.mul_div_mul_left', kind: 'rule', sig: 'c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b', en: 'A factor cancelled, when it is neither 0 nor ∞.', de: 'Ein Faktor gekürzt, wenn er weder 0 noch ∞ ist.' },
     { name: 'card_free', kind: 'lemma', sig: 'l ∈ withColours t f c → #(ofColour t f b \ l.toFinset) = #(ofColour t f b) - c.count b', en: 'Proved by you in Hypergeometric: the balls left of a colour.', de: 'Von dir bewiesen in „Hypergeometrisch“: die übrigen Kugeln einer Farbe.' },
     { name: 'card_withColours_succ', kind: 'lemma', sig: '#(withColours t f (b :: c)) = (#(ofColour t f b) - c.count b) * #(withColours t f c)', en: 'Proved by you in Hypergeometric: one ball more.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel mehr.' },
-    { name: 'card_withColours', kind: 'lemma', sig: '#(withColours t f c) = t.descFactorial (c.count true) * f.descFactorial (c.count false)', en: 'Proved by you in Hypergeometric: the numbered lists with the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die nummerierten Listen mit den Farben c.' },
-    { name: 'sum_mass', kind: 'lemma', sig: '∑ l ∈ withColours t f c, drawn (Urn t f) c.length {l} = ↑#(withColours t f c) / ↑((t + f).descFactorial c.length)', en: 'Proved by you in Hypergeometric: the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Farben c.' },
-    { name: 'hyper_desc', kind: 'lemma', sig: 'hyper t f (k + m) {k} = ↑((k + m).choose k) * (↑(t.descFactorial k * f.descFactorial m) / ↑((t + f).descFactorial (k + m)))', en: 'Proved by you in Hypergeometric: as in Binomial.', de: 'Von dir bewiesen in „Hypergeometrisch“: wie in Binomial.' },
+    { name: 'card_withColours', kind: 'lemma', sig: '#(withColours t f c) = t ⋯ (t - c.count true + 1) * f ⋯ (f - c.count false + 1)', en: 'Proved by you in Hypergeometric: the numbered lists with the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die nummerierten Listen mit den Farben c.' },
+    { name: 'sum_mass', kind: 'lemma', sig: '∑ l ∈ withColours t f c, drawn (Urn t f) c.length {l} = #(withColours t f c) / (t + f) ⋯ (t + f - c.length + 1)', en: 'Proved by you in Hypergeometric: the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Farben c.' },
+    { name: 'hyper_desc', kind: 'lemma', sig: 'hyper t f (k + m) {k} = (k + m).choose k * (↑(t ⋯ (t - k + 1) * f ⋯ (f - m + 1)) / (t + f) ⋯ (t + f - (k + m) + 1))', en: 'Proved by you in Hypergeometric: as in Binomial.', de: 'Von dir bewiesen in „Hypergeometrisch“: wie in Binomial.' },
     { name: 'factorials', kind: 'lemma', sig: '(k + m).choose k * (k ! * a * (m ! * b)) = (k + m)! * (a * b)', en: 'Proved by you in Hypergeometric: factorials.', de: 'Von dir bewiesen in „Hypergeometrisch“: Fakultäten.' },
     { name: 'hyper_formula', kind: 'lemma', sig: 'hyper t f (k + m) {k} = ↑(t.choose k) * ↑(f.choose m) / ↑((t + f).choose (k + m))', en: 'Proved by you in Hypergeometric: the hypergeometric formula.', de: 'Von dir bewiesen in „Hypergeometrisch“: die hypergeometrische Formel.' },
     { name: 'urn_choose', kind: 'rule', sig: '(urnSeq t f (k + m)).map (fun l => l.count true) {k} * ↑((t + f).descFactorial (k + m)) = ↑((k + m).choose k) * (↑(t.descFactorial k) * ↑(f.descFactorial m)) → (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ↑((t + f).choose (k + m)) = ↑(t.choose k) * ↑(f.choose m)', en: 'From ordered draws to choices: (k + m)!, k! and m! cancelled.', de: 'Von geordneten Zügen zu Auswahlen: (k + m)!, k! und m! gekürzt.' },

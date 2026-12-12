@@ -53,15 +53,16 @@ Induktion, die nummerierten Listen mit gegebenen Farben zählen; dann wie in *Bi
 die Farblisten. Nur in Lean.
 :::
 
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (a : α) (l : List α) (h : l.Nodup) (ha : a ∉ l) : uniformOn ((univ \\ l.toFinset : Finset α) : Set α) {a} = 1 / (Fintype.card α - l.length : ℕ)") (lemma := "next_mass") (new := "Fintype.card, Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Finset.card_sdiff_of_subset, Finset.subset_univ, Finset.card_univ, List.toFinset_card_of_nodup, Nat.cast_one, Finset.mem_sdiff, List.mem_toFinset, Finset.mem_univ") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Finset.card_sdiff_of_subset, Finset.subset_univ, Finset.card_univ, List.toFinset_card_of_nodup, Nat.cast_one, Finset.mem_sdiff, List.mem_toFinset, Finset.mem_univ, uniformOn_def, Measure.count_apply_finset, count_restrict_finset, uniformOn_eq_sum, constructor, exact, rw")
+::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (a : α) (l : List α) (h : l.Nodup) (ha : a ∉ l) : uniformOn ↑(univ \\ l.toFinset) {a} = 1 / ↑(#α - l.length)") (lemma := "next_mass") (new := "Fintype.card, Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Finset.card_sdiff_of_subset, Finset.subset_univ, Finset.card_univ, List.toFinset_card_of_nodup, Nat.cast_one, Finset.mem_sdiff, List.mem_toFinset, Finset.mem_univ") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Finset.card_sdiff_of_subset, Finset.subset_univ, Finset.card_univ, List.toFinset_card_of_nodup, Nat.cast_one, Finset.mem_sdiff, List.mem_toFinset, Finset.mem_univ, uniformOn_def, Measure.count_apply_finset, count_restrict_finset, uniformOn_eq_sum, constructor, exact, rw")
 :::en
 *The next ball.* After the draws `l` (no ball twice, `l.Nodup`), a ball `a` not yet drawn comes next
-with the chance one over the number of balls left.
+with the chance one over the number of balls left. `#α` is the number of balls of the urn.
 :::
 
 :::de
 *Die nächste Kugel.* Nach den Zügen `l` (keine Kugel zweimal, `l.Nodup`) kommt eine noch nicht
-gezogene Kugel `a` als nächste mit der Chance eins durch die Anzahl der übrigen Kugeln.
+gezogene Kugel `a` als nächste mit der Chance eins durch die Anzahl der übrigen Kugeln. `#α` ist die
+Anzahl der Kugeln der Urne.
 :::
 
 :::proofen
@@ -82,15 +83,17 @@ exact ha
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (l : List α) (h : l.Nodup) : drawn α l.length {l} = 1 / ((Fintype.card α).descFactorial l.length : ℕ)") (lemma := "drawn_mass") (new := "drawn_zero, drawn_succ_apply, List.nodup_cons, List.length_nil, List.length_cons, Nat.descFactorial_zero, Nat.descFactorial_succ, div_one, one_div_mul_one_div_nat") (group := "chance.count.hyper") (uses := "List.length_nil, drawn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one, List.nodup_cons, List.length_cons, drawn_succ_apply, next_mass, one_div_mul_one_div_nat, Nat.descFactorial_succ, mul_comm, List.count_nil, List.toFinset_card_of_nodup, List.mem_toFinset, Measure.count_apply_finset, count_restrict_finset, induction', rw")
+::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (l : List α) (h : l.Nodup) : drawn α l.length {l} = 1 / #α ⋯ (#α - l.length + 1)") (lemma := "drawn_mass") (new := "drawn_zero, drawn_succ_apply, List.nodup_cons, List.length_nil, List.length_cons, Nat.descFactorial_zero, Nat.descFactorial_succ, div_one, one_div_mul_one_div_nat") (group := "chance.count.hyper") (uses := "List.length_nil, drawn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one, List.nodup_cons, List.length_cons, drawn_succ_apply, next_mass, one_div_mul_one_div_nat, Nat.descFactorial_succ, mul_comm, List.count_nil, List.toFinset_card_of_nodup, List.mem_toFinset, Measure.count_apply_finset, count_restrict_finset, induction', rw")
 :::en
 *The mass of a list.* Each list of draws without a ball twice has the same mass: one over
-`(Fintype.card α).descFactorial l.length`, the number of ordered draws.
+`#α ⋯ (#α - l.length + 1)`, the number of ordered draws. `n ⋯ (n - k + 1)` is the product
+$`n (n - 1) \cdots (n - k + 1)` of $`k` factors (in Mathlib `n.descFactorial k`).
 :::
 
 :::de
 *Die Masse einer Liste.* Jede Liste von Zügen ohne eine Kugel zweimal hat dieselbe Masse: eins durch
-`(Fintype.card α).descFactorial l.length`, die Anzahl der geordneten Züge.
+`#α ⋯ (#α - l.length + 1)`, die Anzahl der geordneten Züge. `n ⋯ (n - k + 1)` ist das Produkt
+$`n (n - 1) \cdots (n - k + 1)` aus $`k` Faktoren (in Mathlib `n.descFactorial k`).
 :::
 
 :::proofen
@@ -162,7 +165,7 @@ rw [card_withColours_cons, Finset.sum_congr rfl (fun l hl => card_free hl b), Fi
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #(withColours t f c) = t.descFactorial (c.count true) * f.descFactorial (c.count false)") (lemma := "card_withColours") (new := "withColours_nil, card_ofColour_true, card_ofColour_false, mul_assoc, mul_left_comm") (group := "chance.count.hyper") (uses := "withColours_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_withColours_succ, card_ofColour_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_ofColour_true, Bool.not_true, mul_assoc, List.length_nil, add_zero, add_assoc, mul_comm, card_withColours_cons, card_inter_ofColour, card_free, card_lists_zero_zero, cases, induction', rw")
+::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #(withColours t f c) = t ⋯ (t - c.count true + 1) * f ⋯ (f - c.count false + 1)") (lemma := "card_withColours") (new := "withColours_nil, card_ofColour_true, card_ofColour_false, mul_assoc, mul_left_comm") (group := "chance.count.hyper") (uses := "withColours_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_withColours_succ, card_ofColour_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_ofColour_true, Bool.not_true, mul_assoc, List.length_nil, add_zero, add_assoc, mul_comm, card_withColours_cons, card_inter_ofColour, card_free, card_lists_zero_zero, cases, induction', rw")
 :::en
 *Mid-boss: count the numbered lists.* With the colours `c`, $`k` times `true` and $`m` times `false`:
 $`t (t - 1) \cdots` for the `true` balls, $`k` factors, times $`f (f - 1) \cdots`, $`m` factors.
@@ -192,7 +195,7 @@ rw [card_withColours_succ, ih, card_ofColour_true, count_true_cons, count_false_
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, drawn (Urn t f) c.length {l} = (#(withColours t f c) : ℝ≥0∞) / ((t + f).descFactorial c.length : ℕ)") (lemma := "sum_mass") (new := "intro, sum_withColours, mul_one_div, mem_withColours, List.length_map, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "sum_withColours, mul_one_div, mem_withColours, List.length_map, drawn_mass, Fintype.card_sum, Fintype.card_fin, mul_assoc, mul_left_comm, card_withColours_cons, List.length_nil, intro, rw")
+::::leanonly (proof := "(t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, drawn (Urn t f) c.length {l} = #(withColours t f c) / (t + f) ⋯ (t + f - c.length + 1)") (lemma := "sum_mass") (new := "intro, sum_withColours, mul_one_div, mem_withColours, List.length_map, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "sum_withColours, mul_one_div, mem_withColours, List.length_map, drawn_mass, Fintype.card_sum, Fintype.card_fin, mul_assoc, mul_left_comm, card_withColours_cons, List.length_nil, intro, rw")
 :::en
 *The colours `c`.* All lists with the colours `c` together: each has the mass of *the mass of a list*.
 :::
@@ -219,7 +222,7 @@ rw [← hl.2, List.length_map, drawn_mass l hl.1, Fintype.card_sum, Fintype.card
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = ((k + m).choose k : ℝ≥0∞) * ((t.descFactorial k * f.descFactorial m : ℕ) / ((t + f).descFactorial (k + m) : ℕ))") (lemma := "hyper_desc") (new := "hyper_apply") (group := "chance.count.hyper") (uses := "hyper_apply, sum_lists, card_lists, sum_mass, card_withColours, count_false_eq, Nat.add_sub_cancel_left, sum_withColours, List.length_map, card_withColours_cons, List.length_nil, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑(t ⋯ (t - k + 1) * f ⋯ (f - m + 1)) / (t + f) ⋯ (t + f - (k + m) + 1))") (lemma := "hyper_desc") (new := "hyper_apply") (group := "chance.count.hyper") (uses := "hyper_apply, sum_lists, card_lists, sum_mass, card_withColours, count_false_eq, Nat.add_sub_cancel_left, sum_withColours, List.length_map, card_withColours_cons, List.length_nil, intro, rw")
 :::en
 *As in Binomial.* `hyper_apply` sorts the drawn lists by their colours: a sum over the colour lists
 `lists n k` of *Binomial*. Each colour list gives the same.
@@ -270,7 +273,7 @@ ring
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) / ((t + f).choose (k + m) : ℝ≥0∞)") (lemma := "hyper_formula") (new := "Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, Nat.cast_ne_zero, ENNReal.natCast_ne_top, push_cast, ENNReal.mul_div_mul_left, Nat.factorial_ne_zero") (group := "chance.count.hyper") (uses := "hyper_desc, Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, factorials, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_zero, Nat.descFactorial_succ, exact, push_cast, rw")
+::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)") (lemma := "hyper_formula") (new := "Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, Nat.cast_ne_zero, ENNReal.natCast_ne_top, push_cast, ENNReal.mul_div_mul_left, Nat.factorial_ne_zero") (group := "chance.count.hyper") (uses := "hyper_desc, Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, factorials, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_zero, Nat.descFactorial_succ, exact, push_cast, rw")
 :::en
 *Boss: the hypergeometric formula.* $`k` `true` and $`m` `false` balls among $`k + m` drawn: the chance
 is $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
@@ -282,11 +285,11 @@ gezogenen: Die Chance ist $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
 :::
 
 :::proofen
-`Nat.descFactorial_eq_factorial_mul_choose : n.descFactorial k = k ! * n.choose k`, three times; the factorials (level before) after `← mul_div_assoc` and `← Nat.cast_mul`; `push_cast`; and `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
+`Nat.descFactorial_eq_factorial_mul_choose : n ⋯ (n - k + 1) = k ! * n.choose k`, three times; the factorials (level before) after `← mul_div_assoc` and `← Nat.cast_mul`; `push_cast`; and `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
 :::
 
 :::proofde
-`Nat.descFactorial_eq_factorial_mul_choose : n.descFactorial k = k ! * n.choose k`, dreimal; die Fakultäten (Level davor) nach `← mul_div_assoc` und `← Nat.cast_mul`; `push_cast`; und `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
+`Nat.descFactorial_eq_factorial_mul_choose : n ⋯ (n - k + 1) = k ! * n.choose k`, dreimal; die Fakultäten (Level davor) nach `← mul_div_assoc` und `← Nat.cast_mul`; `push_cast`; und `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
 :::
 :::solution
 ```
