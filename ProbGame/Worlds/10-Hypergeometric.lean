@@ -203,35 +203,41 @@ exact List.mem_cons_self
 :::
 ::::
 
-::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #(ofColour t f b \\ l.toFinset) = #(ofColour t f b) - c.count b") (lemma := "card_free") (new := "Finset.card_sdiff, card_inter_ofColour") (group := "chance.count.hyper") (uses := "Finset.card_sdiff, card_inter_ofColour, noRepSequence_mass, List.ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, rw")
+:::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #(ofColour t f b \\ l.toFinset) = #(ofColour t f b) - c.count b") (lemma := "card_free") (new := "Finset.card_sdiff, card_inter_ofColour") (group := "chance.count.hyper") (uses := "Finset.card_sdiff, card_inter_ofColour, noRepSequence_mass, List.ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, rw")
+::::hint (anchor := "statement")
 :::en
-*The balls left of a colour.* Two sets of the urn `Urn t f`. The balls of colour `b`:
-`ofColour t f b = {a | a.isLeft = b}`. The lists of balls with the colours `c`, without a ball twice:
-`withColours t f c`, built from the back. With no colours, only the empty list,
-`withColours t f [] = {[]}`; for the colours `b :: c`, in front of each list `l` of `withColours t f c`
-one ball of colour `b` that is not in `l` yet.
+Two sets of the urn `Urn t f`. The balls of colour `b`: `ofColour t f b = {a | a.isLeft = b}`. The
+lists of balls with the colours `c`, without a ball twice: `withColours t f c`, built from the back.
+With no colours, only the empty list, `withColours t f [] = {[]}`; for the colours `b :: c`, in front
+of each list `l` of `withColours t f c` one ball of colour `b` that is not in `l` yet.
 
 For example `t = 2`, `f = 1`: the balls are `inl 0`, `inl 1` (colour `true`, the left of `⊕`) and
-`inr 0` (colour `false`, the right). Then `ofColour 2 1 true = {inl 0, inl 1}`, `withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
-and `withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
-
-After a list `l` of `withColours t f c`, the balls of colour `b` left: all of them, but as many as `b`
-in `c`.
+`inr 0` (colour `false`, the right). Then `ofColour 2 1 true = {inl 0, inl 1}`,
+`withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}` and
+`withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
 :::
 
 :::de
-*Die übrigen Kugeln einer Farbe.* Zwei Mengen der Urne `Urn t f`. Die Kugeln der Farbe `b`:
-`ofColour t f b = {a | a.isLeft = b}`. Die Listen von Kugeln mit den Farben `c`, ohne eine Kugel
-zweimal: `withColours t f c`, von hinten gebaut. Ohne Farben nur die leere Liste,
-`withColours t f [] = {[]}`; für die Farben `b :: c` vor jede Liste `l` aus `withColours t f c` eine
-Kugel der Farbe `b`, die noch nicht in `l` ist.
+Zwei Mengen der Urne `Urn t f`. Die Kugeln der Farbe `b`: `ofColour t f b = {a | a.isLeft = b}`. Die
+Listen von Kugeln mit den Farben `c`, ohne eine Kugel zweimal: `withColours t f c`, von hinten gebaut.
+Ohne Farben nur die leere Liste, `withColours t f [] = {[]}`; für die Farben `b :: c` vor jede Liste `l`
+aus `withColours t f c` eine Kugel der Farbe `b`, die noch nicht in `l` ist.
 
 Zum Beispiel `t = 2`, `f = 1`: Die Kugeln sind `inl 0`, `inl 1` (Farbe `true`, links von `⊕`) und
-`inr 0` (Farbe `false`, rechts). Dann ist `ofColour 2 1 true = {inl 0, inl 1}`, `withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
-und `withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
+`inr 0` (Farbe `false`, rechts). Dann ist `ofColour 2 1 true = {inl 0, inl 1}`,
+`withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}` und
+`withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
+:::
+::::
 
-Nach einer Liste `l` aus `withColours t f c` die übrigen Kugeln der Farbe `b`: alle, bis auf so viele
-wie `b` in `c`.
+:::en
+*The balls left of a colour.* After a list `l` of `withColours t f c`, the balls of colour `b` left:
+all of them, but as many as `b` in `c`.
+:::
+
+:::de
+*Die übrigen Kugeln einer Farbe.* Nach einer Liste `l` aus `withColours t f c` die übrigen Kugeln der
+Farbe `b`: alle, bis auf so viele wie `b` in `c`.
 :::
 
 :::proofen
@@ -246,7 +252,7 @@ wie `b` in `c`.
 rw [Finset.card_sdiff, card_inter_ofColour hl b]
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#(ofColour t f b) - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, Finset.sum_congr, card_free, Finset.sum_const, smul_eq_mul, mul_comm, card_inter_ofColour, List.ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, rfl, rw")
 :::en
