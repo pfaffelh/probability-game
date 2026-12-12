@@ -254,7 +254,7 @@ rw [Finset.card_sdiff, card_inter_ofColour hl b]
 :::
 :::::
 
-::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#(ofColour t f b) - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, Finset.sum_congr, card_free, Finset.sum_const, smul_eq_mul, mul_comm, card_inter_ofColour, List.ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, rfl, rw")
+::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#(ofColour t f b) - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_const_nat, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, mul_comm, Finset.sum_const_nat, card_free, Finset.sum_congr, Finset.sum_const, smul_eq_mul, card_inter_ofColour, List.ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, apply, exact, intro, rfl, rw")
 :::en
 *One ball more.* A list with the colours `b :: c`: a list with the colours `c`, and in front a ball of
 colour `b` not yet in it. For each list, the same number of balls.
@@ -266,11 +266,27 @@ Kugel der Farbe `b`, die noch nicht darin ist. Für jede Liste dieselbe Anzahl K
 :::
 
 :::proofen
-`card_withColours_cons : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \ l.toFinset)`. Under the sum, the level before: `Finset.sum_congr rfl (fun l hl => card_free hl b)`; then `Finset.sum_const`.
+`card_withColours_cons : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \ l.toFinset)`. A sum of equal terms: `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`; with `apply`, what is left is that each term is the same, the level before.
 :::
 
 :::proofde
-`card_withColours_cons : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \ l.toFinset)`. Unter der Summe das Level davor: `Finset.sum_congr rfl (fun l hl => card_free hl b)`; dann `Finset.sum_const`.
+`card_withColours_cons : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \ l.toFinset)`. Eine Summe gleicher Summanden: `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`; mit `apply` bleibt, dass jeder Summand derselbe ist, das Level davor.
+:::
+:::solution
+```
+rw [card_withColours_cons, mul_comm]
+apply Finset.sum_const_nat
+intro x hx
+exact card_free hx b
+```
+:::
+:::solution
+```
+rw [card_withColours_cons, mul_comm]
+apply Finset.sum_const_nat
+intro x hx
+rw [card_free hx]
+```
 :::
 :::solution
 ```
