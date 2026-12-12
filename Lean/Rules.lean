@@ -1215,6 +1215,13 @@ theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ⊤) : a / (a
 theorem one_div_mul_one_div_nat (a b : ℕ) : 1 / (a : ℝ≥0∞) * (1 / (b : ℝ≥0∞)) = 1 / ((a * b : ℕ) : ℝ≥0∞) := by
   rw [Nat.cast_mul, one_div, one_div, one_div, ENNReal.mul_inv (by simp) (by simp)]
 
+/-- Hypergeometric: a ball in `l` and a ball not in `l` are not the same (proved by the player; for
+lists, so that `apply` knows where `x` lies, unlike Mathlib's `ne_of_mem_of_not_mem` for any `∈`). -/
+theorem _root_.List.ne_of_mem_of_not_mem {α : Type} {x a : α} {l : List α} (hx : x ∈ l) (ha : a ∉ l) : x ≠ a := by
+  intro h
+  rw [h] at hx
+  exact ha hx
+
 section noRepSequence
 variable {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
 

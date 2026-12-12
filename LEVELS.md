@@ -597,14 +597,14 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 1. Not the same ball
 
-- **Content.** Lean only. Statement: `{α : Type} {x a : α} {l : List α} (hx : x ∈ l) (ha : a ∉ l) : x ≠ a`. Proves `ne_of_mem_of_not_mem`. New: `intro`.
+- **Content.** Lean only. Statement: `{α : Type} {x a : α} {l : List α} (hx : x ∈ l) (ha : a ∉ l) : x ≠ a`. Proves `List.ne_of_mem_of_not_mem`. New: `intro`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`).
-- **Needed by.** `ne_of_mem_of_not_mem`: Hypergeometric 2; `intro`: Hypergeometric 2, Hypergeometric 6, Hypergeometric 7.
+- **Needed by.** `List.ne_of_mem_of_not_mem`: Hypergeometric 2; `intro`: Hypergeometric 2, Hypergeometric 6, Hypergeometric 7.
 
 ### Hypergeometric 2. The mass of a list
 
 - **Content.** Lean only. Statement: `{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) (l : List α) (h : l.Nodup) (hS : ∀ x ∈ l, x ∈ S) : noRepSequence S l.length {l} = 1 / [#S]_l.length`. Proves `noRepSequence_mass`. New: `noRepSequence_zero`, `noRepSequence_succ_apply`, `List.nodup_cons`, `Nat.descFactorial_zero`, `first_factor`, `div_one`, `one_div_mul_one_div_nat`, `Finset.card_erase_of_mem`, `Finset.mem_erase`, `List.mem_cons_self`, `List.mem_cons_of_mem`.
-- **Depends on.** Bool 2 (`constructor`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`); Discrete 8 (`dirac_self`); Binomial 5 (`induction'`); Binomial 9 (`List.length_cons`, `List.length_nil`); Uniform 5 (`Nat.cast_one`, `uniformOn_apply_singleton`); Hypergeometric 1 (`intro`, `ne_of_mem_of_not_mem`).
+- **Depends on.** Bool 2 (`constructor`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`); Discrete 8 (`dirac_self`); Binomial 5 (`induction'`); Binomial 9 (`List.length_cons`, `List.length_nil`); Uniform 5 (`Nat.cast_one`, `uniformOn_apply_singleton`); Hypergeometric 1 (`List.ne_of_mem_of_not_mem`, `intro`).
 - **Needed by.** `noRepSequence_mass`: Hypergeometric 6; `noRepSequence_zero`: nothing; `noRepSequence_succ_apply`: nothing; `List.nodup_cons`: nothing; `Nat.descFactorial_zero`: Hypergeometric 5; `first_factor`: nothing; `div_one`: nothing; `one_div_mul_one_div_nat`: nothing; `Finset.card_erase_of_mem`: nothing; `Finset.mem_erase`: nothing; `List.mem_cons_self`: nothing; `List.mem_cons_of_mem`: nothing.
 
 ### Hypergeometric 3. The balls left of a colour
