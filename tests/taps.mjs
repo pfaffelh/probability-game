@@ -4,12 +4,13 @@
 //   actions: chip:NAME (an item of the inventory), key:LABEL (a key under the input),
 //            opt:LABEL (an option of the open choice), run (the button Run), type:TEXT (typed: a line
 //            not to be tested)
-//   BASE, BACKEND as in shot.mjs; QUIET=1 prints only the state after the last action and after each run.
+//   BASE, BACKEND as in shot.mjs; W, H the window (below 700 a phone); SHOT=out.png a picture at the end; QUIET=1 prints only the state after the last action and after each run.
 import { chromium } from 'playwright-core'
 const [world, level, ...acts] = process.argv.slice(2)
 const base = (process.env.BASE ?? 'http://127.0.0.1:8004/main/').replace(/\/?$/, '/')
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true })
-const page = await (await browser.newContext({ viewport: { width: 1400, height: 1000 } })).newPage()
+const W = +(process.env.W ?? 1400), H = +(process.env.H ?? 1000)
+const page = await (await browser.newContext({ viewport: { width: W, height: H }, hasTouch: W < 700, isMobile: W < 700 })).newPage()
 page.on('pageerror', e => console.log('PAGEERROR', e.message))
 await page.goto(base)
 await page.evaluate(([b]) => { localStorage.clear(); localStorage.setItem('pg:lang', 'en'); localStorage.setItem('pg:backend', b) }, [process.env.BACKEND ?? 'http://127.0.0.1:8091'])
@@ -54,4 +55,5 @@ for (const [i, a] of acts.entries()) {
   await page.waitForTimeout(250)
   if (!process.env.QUIET || kind === 'run' || i === acts.length - 1) show(a, await state())
 }
+if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT })
 await browser.close()
