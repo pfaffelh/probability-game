@@ -34,15 +34,16 @@ const state = async () => page.evaluate(() => {
   const q = s => [...document.querySelectorAll(s)]
   const vis = e => e.offsetParent !== null
   return {
-    input: document.querySelector('.pg-proof-foot input, .pg-proof-foot textarea')?.value,
+    input: q('.pg-proof-foot textarea').find(vis)?.value,
     choice: q('.pg-chip-choice').filter(vis).map(b => b.textContent),
     keys: q('.pg-key').filter(vis).map(b => b.textContent).join(' '),
-    goal: (document.querySelector('.pg-goal')?.innerText ?? document.querySelector('.pg-goals')?.innerText ?? '').slice(0, 600),
+    goal: (q('.pg-goal').find(vis)?.innerText ?? q('.pg-goals').find(vis)?.innerText ?? '').slice(0, 600),
     error: q('[class*="pg-error"], .pg-proof-error, .pg-coutput').filter(vis).map(e => e.innerText).join(' | ').slice(0, 400),
     lines: q('.pg-step').length,
+    note: q('.pg-offpath').find(vis)?.innerText,
   }
 })
-const show = (a, s) => console.log(`\n### ${a}\ninput: ${JSON.stringify(s.input)}\nchoice: ${JSON.stringify(s.choice)}\nkeys: ${s.keys}\n${s.error ? 'ERROR: ' + s.error + '\n' : ''}goal:\n${s.goal}`)
+const show = (a, s) => console.log(`\n### ${a}\ninput: ${JSON.stringify(s.input)}\nchoice: ${JSON.stringify(s.choice)}\nkeys: ${s.keys}\n${s.error ? 'ERROR: ' + s.error + '\n' : ''}${s.note ? 'NOTE: ' + s.note + '\n' : ''}goal:\n${s.goal}`)
 for (const [i, a] of acts.entries()) {
   const [kind, ...r] = a.split(':'), arg = r.join(':')
   try {

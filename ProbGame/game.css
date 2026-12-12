@@ -899,3 +899,6 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-keys:has(> .pg-chip-pop), .pg-stage .pg-keys:has(> .pg-chip-pop) { flex-wrap: wrap; overflow-x: visible; }
 .pg-keys > .pg-chip-pop { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0.3rem; box-sizing: border-box; max-width: 100%; border-radius: 0.9rem; margin-left: 0; padding: 0.3rem 0.45rem; }
 .pg-chip-pop .pg-chip-choice { white-space: nowrap; }
+/* (a tactic no solution of the level uses: a note under the goal, with Undo) */
+.pg-offpath { background: #fff6e0; border: 1px solid #e3c98a; border-radius: 6px; padding: 0.35em 0.6em; margin-top: 0.3rem; color: #6b4a10; }
+.pg-offpath-undo { margin-left: 0.4em; font: inherit; font-size: 0.9em; border: 1px solid #c9a65a; background: white; border-radius: 999px; padding: 0.1em 0.7em; cursor: pointer; }

@@ -1906,7 +1906,7 @@
     }
   } catch {}
   const DE = {
-    Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
+    'No solution of this level uses {t}. ': 'Keine Lösung dieses Levels braucht {t}. ',     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
     
     
@@ -5300,6 +5300,18 @@
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true }); this.reveal()
     }
     atStart() { return !this.lines.length && !this.error && !this.failed && !this.done }
+    // the tactic a line starts with (the longest name: simp only before simp)
+    tacticOf(line) {
+      const l = String(line).trim()
+      return INVENTORY.filter(i => i.kind === 'tactic' && (l === i.name || l.startsWith(i.name + ' ') || l.startsWith(i.name + '['))).map(i => i.name).sort((a, b) => b.length - a.length)[0]
+    }
+    // the first tactic of the proof so far that no solution of this level uses (only where the level
+    // lists the tactics of its solutions, the levels in Lean)
+    offPath() {
+      if (!this.uses || ![...this.uses].some(x => INVENTORY.some(i => i.kind === 'tactic' && i.name === x))) return null
+      for (const l of this.lines ?? []) { const t = this.tacticOf(l); if (t && !this.uses.has(t)) return t }
+      return null
+    }
     // (the goals now and the input in view, below the steps that grow)
     reveal() {
       if (STAGE) { const m = this.box.querySelector('.pg-proof-scroll'); if (m) m.scrollTop = this.atStart() ? 0 : m.scrollHeight; return }
@@ -5759,6 +5771,15 @@
         ;(i && STAGE ? later : goals).append(box)
       })
       if (this.busy) goals.append(el('div', 'pg-info', tr('Lean is thinking …')))
+      // (a line with a tactic that no solution of this level uses, induction' where rw does it: said under
+      // the goal, with Undo at hand, as long as the line is in the proof; it may still be right, the user)
+      const off = !this.busy && !this.done && this.offPath()
+      if (off) {
+        const n = el('div', 'pg-info pg-offpath', tr('No solution of this level uses {t}. ', { t: off }))
+        const u = el('button', 'pg-offpath-undo', '↶ ' + tr('Undo')); u.type = 'button'
+        u.addEventListener('click', () => { const k = this.lines.findIndex(l => this.tacticOf(l) === off); if (k >= 0) this.cut(k + 1) })
+        n.append(u); goals.append(n)
+      }
       // an error: our sentence, and Lean's message (folded when there is a sentence)
       const err = el('div', 'pg-proof-error')
       err.hidden = !this.error
