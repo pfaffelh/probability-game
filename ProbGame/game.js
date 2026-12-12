@@ -5384,9 +5384,11 @@
           // for every k, the user)
           // (generalizing: each other number alone, and all of them at once, generalizing w b; for a list
           // too, induction' l with y l ih generalizing w b, the agent who played it through)
+          // (and what else can be let free: a Finset S, as the urn in noRepSequence_mass, Hypergeometric)
           const nats = this.vars().filter(x => /^(ℕ|Nat)$/.test(x.type)).map(x => x.name)
+          const free = this.vars().filter(x => /^(ℕ|Nat)$|^(Finset|Set|List)\b/.test(x.type)).map(x => x.name)
           const gens = others => [...others.map(y => [y]), ...(others.length > 1 ? [others] : [])]
-          const with_ = base => [base, ...gens(nats.filter(y => !base.startsWith(`induction' ${y} `))).map(g => `${base} generalizing ${g.join(' ')}`)]
+          const with_ = base => [base, ...gens(free.filter(y => !base.startsWith(`induction' ${y} `))).map(g => `${base} generalizing ${g.join(' ')}`)]
           const ns = [...nats.flatMap(x => with_(`induction' ${x} with ${x} ih`)),
             ...this.vars().filter(x => /^List\b/.test(x.type)).flatMap(x => with_(`induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`))]
           return ns.length ? ask(ns, o => o.replace(/^induction' (\S+) with .*?( generalizing (.+))?$/, (_, x, g, y) => g ? `${x} generalizing ${y}` : x)) : this.nothing(tr('No natural number or list in this goal for induction.'))
@@ -5400,7 +5402,16 @@
         case 'funext': return this.put(`funext ${this.fresh('x', 'y', 'z', 'b')}`)
         case 'ext': return this.put(`ext ${this.fresh('x', 'b', 'y')}`)
         case 'exact': return this.put('exact ')
-        case 'intro': return this.put(`intro ${this.fresh('h', 'h2', 'h3')}`)
+        case 'intro': {
+          // (named after the goal: ∀ x ∈ l, … takes x and hx; ∀ x, … takes x; else a fact h)
+          const goal = String(this.goals?.[0] ?? ''), tgt = goal.slice(goal.indexOf('⊢') + 1).trim()
+          const m = /^∀\s*\(?([^\s,:()∈]+)\s*(∈|:|,)/.exec(tgt)
+          if (m) {
+            const x = this.fresh(m[1], m[1] + "'", 'y', 'z')
+            return this.put(m[2] === '∈' ? `intro ${x} ${this.fresh('h' + x, 'h' + x + "'")}` : `intro ${x}`)
+          }
+          return this.put(`intro ${this.fresh('h', 'h2', 'h3')}`)
+        }
         case 'have': return this.put(`have ${this.fresh('h2', 'h3', 'h4')} := `)
         case 'rw': return this.put('rw [')
         case 'simp only': return this.put('simp only [')
@@ -5434,6 +5445,9 @@
       // (a theorem about a distribution, `measure: true`: the name alone, or with one of them)
       const ms = it.measure ? this.measures() : []
       let names = [n, ...ms.map(m => `${n} ${m}`)]
+      // (an assumption h : A ∧ B or A ↔ B: also its parts, h.1 and h.2, as in exact h.2, Hypergeometric)
+      const hv = this.vars().find(x => x.name === n)
+      if (hv && /∧|↔/.test(hv.type)) names = [n, `${n}.1`, `${n}.2`]
       // (a theorem at a point too, `point: true`, mass_not P b: the places P {b} of the goal, so that the
       // player says where it goes; plain rw [mass_not] takes the first it finds)
       if (it.point) {
@@ -5561,6 +5575,8 @@
         return
       }
       if (t === ' ') return set(r + ' ')
+      // (after rw [x] or simp_rw [x], put together by taps: an argument of x, inside the brackets)
+      if (!tail && /^(rw|simp_rw|simp only|simp|norm_num|nth_rewrite \d+) \[[^\]]*\S\]$/.test(r)) return set(r.replace(/\]$/, ` ${t}]`))
       set(/(^|[\[(]|←)$/.test(r) ? r + (r.endsWith('←') ? ' ' : '') + t : /,$/.test(r) ? r + ' ' + t : r + ' ' + t)
     }
     // the last word (or sign) of the input away
