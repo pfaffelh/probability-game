@@ -56,7 +56,7 @@ Zählens: die Listen mit $`k`-mal `true`. Diese nach ihren Farben `c`, per Induk
 in *Binomial*: eine Summe über die Farblisten. Nur in Lean.
 :::
 
-::::leanonly (proof := "{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(noRepLists S n) = [#S]_n") (lemma := "card_noRepLists") (new := "intro, noRepLists_zero, card_noRepLists_succ, Finset.card_singleton, Nat.descFactorial_zero, first_factor, Finset.sum_const_nat, Finset.card_erase_of_mem") (group := "chance.count.hyper") (uses := "noRepLists_zero, Finset.card_singleton, Nat.descFactorial_zero, card_noRepLists_succ, first_factor, Finset.sum_const_nat, Finset.card_erase_of_mem, Nat.cast_one, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, apply, induction', intro, rfl, rw")
+::::leanonly (proof := "{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(noRepLists S n) = [#S]_n") (lemma := "card_noRepLists") (new := "intro, noRepLists_zero, card_noRepLists_succ, Finset.card_singleton, Nat.descFactorial_zero, first_factor, Finset.sum_const_nat, Finset.card_erase_of_mem") (group := "chance.count.hyper") (uses := "noRepLists_zero, Finset.card_singleton, Nat.descFactorial_zero, card_noRepLists_succ, first_factor, Finset.sum_const_nat, Finset.card_erase_of_mem, Nat.cast_one, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, apply, induction', intro, rfl, rw, simp_rw")
 :::en
 *The number of lists.* The lists of $`n` draws from the urn `S`, without putting back: `[#S]_n` of
 them. `[n]_k` is the falling factorial, the product $`n (n - 1) \cdots (n - k + 1)` of $`k` factors (in
@@ -94,6 +94,18 @@ rw [card_noRepLists_succ, first_factor]
 apply Finset.sum_const_nat
 intro a ha
 rw [ih]
+rw [Finset.card_erase_of_mem ha]
+```
+:::
+:::solution
+```
+induction' n with n ih generalizing S
+rw [noRepLists_zero, Nat.descFactorial_zero]
+rfl
+rw [card_noRepLists_succ, first_factor]
+simp_rw [ih]
+apply Finset.sum_const_nat
+intro a ha
 rw [Finset.card_erase_of_mem ha]
 ```
 :::
