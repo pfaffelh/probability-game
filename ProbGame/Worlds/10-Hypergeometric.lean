@@ -193,7 +193,7 @@ Liste*.
 :::
 :::solution
 ```
-rw [sum_withColours (x := 1 / ((t + f).descFactorial c.length : ℕ)), mul_one_div]
+rw [sum_withColours (x := 1 / [t + f]_c.length), mul_one_div]
 intro l hl
 rw [mem_withColours] at hl
 rw [← hl.2, List.length_map, noRepSequence_mass univ l hl.1, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
@@ -279,6 +279,15 @@ push_cast
 rw [ENNReal.mul_div_mul_left]
 rw [Nat.cast_ne_zero]
 exact Nat.factorial_ne_zero _
+exact ENNReal.natCast_ne_top _
+```
+:::
+:::solution
+```
+rw [hyper_desc, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose, ← mul_div_assoc, ← Nat.cast_mul, factorials]
+push_cast
+rw [ENNReal.mul_div_mul_left]
+exact Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
 exact ENNReal.natCast_ne_top _
 ```
 :::

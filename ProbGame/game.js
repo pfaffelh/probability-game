@@ -4171,7 +4171,7 @@
     "urn_succ_apply": "theorem urn_succ_apply (t f n : ℕ) (y : Bool) (l : List Bool) : (urnSeq t f (n + 1) : Set (List Bool) → ℝ≥0∞) {y :: l} = (Ber (frac t f) : Set Bool → ℝ≥0∞) {y} * (bif y then urnSeq (t - 1) f n else urnSeq t (f - 1) n : Set (List Bool) → ℝ≥0∞) {l}",
     "urn_cons_true": "theorem urn_cons_true (t f n : ℕ) (l : List Bool) : (urnSeq t f (n + 1) : Set (List Bool) → ℝ≥0∞) {true :: l} = (↑(frac t f) : ℝ≥0∞) * (urnSeq (t - 1) f n : Set (List Bool) → ℝ≥0∞) {l}",
     "urn_cons_false": "theorem urn_cons_false (t f n : ℕ) (l : List Bool) : (urnSeq t f (n + 1) : Set (List Bool) → ℝ≥0∞) {false :: l} = (↑(σ (frac t f)) : ℝ≥0∞) * (urnSeq t (f - 1) n : Set (List Bool) → ℝ≥0∞) {l}",
-    "ways_def": "theorem ways_def (t f : ℕ) (l : List Bool) : ways t f l = (urnSeq t f l.length : Set (List Bool) → ℝ≥0∞) {l} * (↑((t + f).descFactorial l.length) : ℝ≥0∞)",
+    "ways_def": "theorem ways_def (t f : ℕ) (l : List Bool) : ways t f l = (urnSeq t f l.length : Set (List Bool) → ℝ≥0∞) {l} * (↑[t + f]_l.length : ℝ≥0∞)",
     "ways_nil": "theorem ways_nil (t f : ℕ) : ways t f [] = 1",
     "ways_true_none": "theorem ways_true_none (f : ℕ) (l : List Bool) : ways 0 f (true :: l) = 0",
     "ways_false_none": "theorem ways_false_none (t : ℕ) (l : List Bool) : ways t 0 (false :: l) = 0",
@@ -4179,17 +4179,17 @@
     "symm_frac_mul": "theorem symm_frac_mul (t f : ℕ) : (↑(σ (frac t (f + 1))) : ℝ≥0∞) * (↑(t + f + 1) : ℝ≥0∞) = (↑(f + 1) : ℝ≥0∞)",
     "ways_true": "theorem ways_true (t f : ℕ) (l : List Bool) : ways (t + 1) f (true :: l) = (↑(t + 1) : ℝ≥0∞) * ways t f l",
     "ways_false": "theorem ways_false (t f : ℕ) (l : List Bool) : ways t (f + 1) (false :: l) = (↑(f + 1) : ℝ≥0∞) * ways t f l",
-    "ways_cons_true": "theorem ways_cons_true (l : List Bool) (ih : ∀ (t f : ℕ), ways t f l = (↑(t.descFactorial (List.count true l)) : ℝ≥0∞) * (↑(f.descFactorial (List.count false l)) : ℝ≥0∞)) (t f : ℕ) : ways t f (true :: l) = (↑(t.descFactorial (List.count true l + 1)) : ℝ≥0∞) * (↑(f.descFactorial (List.count false l)) : ℝ≥0∞)",
-    "ways_cons_false": "theorem ways_cons_false (l : List Bool) (ih : ∀ (t f : ℕ), ways t f l = (↑(t.descFactorial (List.count true l)) : ℝ≥0∞) * (↑(f.descFactorial (List.count false l)) : ℝ≥0∞)) (t f : ℕ) : ways t f (false :: l) = (↑(t.descFactorial (List.count true l)) : ℝ≥0∞) * (↑(f.descFactorial (List.count false l + 1)) : ℝ≥0∞)",
-    "ways_count": "theorem ways_count (l : List Bool) (t f : ℕ) : ways t f l = (↑(t.descFactorial (List.count true l)) : ℝ≥0∞) * (↑(f.descFactorial (List.count false l)) : ℝ≥0∞)",
-    "ways_of_count": "theorem ways_of_count (t f k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : List.count true l = k) : (urnSeq t f (k + m) : Set (List Bool) → ℝ≥0∞) {l} * (↑((t + f).descFactorial (k + m)) : ℝ≥0∞) = (↑(t.descFactorial k) : ℝ≥0∞) * (↑(f.descFactorial m) : ℝ≥0∞)",
+    "ways_cons_true": "theorem ways_cons_true (l : List Bool) (ih : ∀ (t f : ℕ), ways t f l = (↑[t]_(List.count true l) : ℝ≥0∞) * (↑[f]_(List.count false l) : ℝ≥0∞)) (t f : ℕ) : ways t f (true :: l) = (↑[t]_(List.count true l + 1) : ℝ≥0∞) * (↑[f]_(List.count false l) : ℝ≥0∞)",
+    "ways_cons_false": "theorem ways_cons_false (l : List Bool) (ih : ∀ (t f : ℕ), ways t f l = (↑[t]_(List.count true l) : ℝ≥0∞) * (↑[f]_(List.count false l) : ℝ≥0∞)) (t f : ℕ) : ways t f (false :: l) = (↑[t]_(List.count true l) : ℝ≥0∞) * (↑[f]_(List.count false l + 1) : ℝ≥0∞)",
+    "ways_count": "theorem ways_count (l : List Bool) (t f : ℕ) : ways t f l = (↑[t]_(List.count true l) : ℝ≥0∞) * (↑[f]_(List.count false l) : ℝ≥0∞)",
+    "ways_of_count": "theorem ways_of_count (t f k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : List.count true l = k) : (urnSeq t f (k + m) : Set (List Bool) → ℝ≥0∞) {l} * (↑[t + f]_(k + m) : ℝ≥0∞) = (↑[t]_k : ℝ≥0∞) * (↑[f]_m : ℝ≥0∞)",
     "symm_one": "theorem symm_one : σ 1 = 0",
     "Nat.cast_mul": "theorem Nat.cast_mul {α : Type u_1} [NonAssocSemiring α] (m n : ℕ) : (↑(m * n) : α) = (↑m : α) * (↑n : α)",
     "mul_mul_mul_comm": "theorem mul_mul_mul_comm {G : Type u_3} [CommSemigroup G] (a b c d : G) : a * b * (c * d) = a * c * (b * d)",
     "mul_left_comm": "theorem mul_left_comm {G : Type u_3} [CommSemigroup G] (a b c : G) : a * (b * c) = b * (a * c)",
-    "Finset.mem_univ": "theorem Finset.mem_univ {α : Type u_1} [Fintype α] (x : α) : x ∈ Finset.univ",
+    "Finset.mem_univ": "theorem Finset.mem_univ {α : Type u_1} [Fintype α] (x : α) : x ∈ univ",
     "Finset.sum_const": "theorem Finset.sum_const {ι : Type u_1} {M : Type u_4} {s : Finset ι} [AddCommMonoid M] (b : M) : ∑ _x ∈ s, b = #s • b",
-    "Fintype.card_embedding_eq": "theorem Fintype.card_embedding_eq {α : Type u_1} {β : Type u_2} [Fintype α] [Fintype β] [emb : Fintype (α ↪ β)] : Fintype.card (α ↪ β) = (Fintype.card β).descFactorial (Fintype.card α)",
+    "Fintype.card_embedding_eq": "theorem Fintype.card_embedding_eq {α : Type u_1} {β : Type u_2} [Fintype α] [Fintype β] [emb : Fintype (α ↪ β)] : #(α ↪ β) = [#β]_#α",
     "Function.Embedding.trans_apply": "theorem Function.Embedding.trans_apply {α : Sort u_1} {β : Sort u_2} {γ : Sort u_3} (f : α ↪ β) (g : β ↪ γ) (a✝ : α) : (f.trans g : α → γ) a✝ = (g : β → γ) ((f : α → β) a✝)",
     "Equiv.toEmbedding_apply": "theorem Equiv.toEmbedding_apply {α : Sort u} {β : Sort v} (f : α ≃ β) (a : α) : (f.toEmbedding : α → β) a = (f : α → β) a",
     "Equiv.swap": "theorem Equiv.swap {α : Sort u_1} [DecidableEq α] (a b : α) : Equiv.Perm α",
@@ -4198,10 +4198,10 @@
     "Equiv.swap_comm": "theorem Equiv.swap_comm {α : Sort u_1} [DecidableEq α] (a b : α) : Equiv.swap a b = Equiv.swap b a",
     "left_ne_zero_of_mul": "theorem left_ne_zero_of_mul {M₀ : Type u_1} [MulZeroClass M₀] {a b : M₀} : a * b ≠ 0 → a ≠ 0",
     "Ne": "theorem Ne {α : Sort u} (a b : α) : Prop",
-    "Nat.descFactorial_eq_zero_iff_lt": "theorem Nat.descFactorial_eq_zero_iff_lt {n k : ℕ} : n.descFactorial k = 0 ↔ n < k",
+    "Nat.descFactorial_eq_zero_iff_lt": "theorem Nat.descFactorial_eq_zero_iff_lt {n k : ℕ} : [n]_k = 0 ↔ n < k",
     "not_lt": "theorem not_lt {α : Type u_1} [LinearOrder α] {a b : α} : ¬a < b ↔ b ≤ a",
     "Measure.ext_iff_singleton": "theorem Measure.ext_iff_singleton {α : Type u_1} [MeasurableSpace α] [Countable α] {μ ν : Measure α} : μ = ν ↔ ∀ (a : α), μ {a} = ν {a}",
-    "Finset.univ_inter": "theorem Finset.univ_inter {α : Type u_1} [Fintype α] [DecidableEq α] (s : Finset α) : Finset.univ ∩ s = s",
+    "Finset.univ_inter": "theorem Finset.univ_inter {α : Type u_1} [Fintype α] [DecidableEq α] (s : Finset α) : univ ∩ s = s",
     "Finset.coe_singleton": "theorem Finset.coe_singleton {α : Type u_1} (a : α) : (↑{a} : Set α) = {a}",
     "self_div_mul": "theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ∞) : a / (a * b) = 1 / b",
     "uniformOn_def": "theorem uniformOn_def {α : Type} [MeasurableSpace α] (s : Set α) : uniformOn s = (Measure.count s)⁻¹ • Measure.count.restrict s",
@@ -4217,18 +4217,19 @@
     "Finset.filter_mem_eq_inter": "theorem Finset.filter_mem_eq_inter {α : Type u_1} [DecidableEq α] {s t : Finset α} [(i : α) → Decidable (i ∈ t)] : {i ∈ s | i ∈ t} = s ∩ t",
     "sum_dirac_apply": "theorem sum_dirac_apply {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) (↑T : Set α) = (↑(#(S ∩ T)) : ℝ≥0∞)",
     "ENNReal.div_eq_inv_mul": "theorem ENNReal.div_eq_inv_mul {a b : ℝ≥0∞} : a / b = b⁻¹ * a",
+    "uniformOn_apply_singleton": "theorem uniformOn_apply_singleton {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : (uniformOn (↑S : Set α) : Set α → ℝ≥0∞) {b} = 1 / (↑(#S) : ℝ≥0∞)",
     "uniformOn_apply_finset": "theorem uniformOn_apply_finset {Ω : Type u_1} [MeasurableSpace Ω] [MeasurableSingletonClass Ω] [DecidableEq Ω] {s t : Finset Ω} : (uniformOn (↑s : Set Ω) : Set Ω → ℝ≥0∞) (↑t : Set Ω) = (↑(#(s ∩ t)) : ℝ≥0∞) / (↑(#s) : ℝ≥0∞)",
-    "Finset.inter_univ": "theorem Finset.inter_univ {α : Type u_1} [Fintype α] [DecidableEq α] (s : Finset α) : s ∩ Finset.univ = s",
+    "Finset.inter_univ": "theorem Finset.inter_univ {α : Type u_1} [Fintype α] [DecidableEq α] (s : Finset α) : s ∩ univ = s",
     "Finset.inter_self": "theorem Finset.inter_self {α : Type u_1} [DecidableEq α] (s : Finset α) : s ∩ s = s",
     "Finset.card_singleton": "theorem Finset.card_singleton {α : Type u_1} (a : α) : #{a} = 1",
-    "Finset.card_univ": "theorem Finset.card_univ {α : Type u_1} [Fintype α] : #Finset.univ = Fintype.card α",
-    "Fintype.card_fin": "theorem Fintype.card_fin (n : ℕ) : Fintype.card (Fin n) = n",
-    "Fintype.card_sum": "theorem Fintype.card_sum {α : Type u_1} {β : Type u_2} [Fintype α] [Fintype β] : Fintype.card (α ⊕ β) = Fintype.card α + Fintype.card β",
+    "Finset.card_univ": "theorem Finset.card_univ {α : Type u_1} [Fintype α] : #univ = #α",
+    "Fintype.card_fin": "theorem Fintype.card_fin (n : ℕ) : #(Fin n) = n",
+    "Fintype.card_sum": "theorem Fintype.card_sum {α : Type u_1} {β : Type u_2} [Fintype α] [Fintype β] : #(α ⊕ β) = #α + #β",
     "Nat.cast_ne_zero": "theorem Nat.cast_ne_zero {R : Type u_1} [AddMonoidWithOne R] [CharZero R] {n : ℕ} : (↑n : R) ≠ 0 ↔ n ≠ 0",
     "ENNReal.natCast_ne_top": "theorem ENNReal.natCast_ne_top (n : ℕ) : (↑n : ℝ≥0∞) ≠ ∞",
     "Finset.inter_filter": "theorem Finset.inter_filter {α : Type u_1} (p : α → Prop) [DecidablePred p] [DecidableEq α] (s t : Finset α) : s ∩ Finset.filter p t = Finset.filter p (s ∩ t)",
     "map_apply_filter": "theorem map_apply_filter {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (P : Measure α) (g : α → β) (b : β) : (P.map g) {b} = P (↑{a | g a = b} : Set α)",
-    "inter_filter_univ": "theorem inter_filter_univ {α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ Finset.filter p Finset.univ = Finset.filter p S",
+    "inter_filter_univ": "theorem inter_filter_univ {α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ Finset.filter p univ = Finset.filter p S",
     "uniform_map": "theorem uniform_map {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn (↑S : Set α); dirac (g a) : Set β → ℝ≥0∞) {b} = (↑(#({a ∈ S | g a = b})) : ℝ≥0∞) / (↑(#S) : ℝ≥0∞)",
     "ENNReal.eq_div_iff": "theorem ENNReal.eq_div_iff {a b c : ℝ≥0∞} (ha : a ≠ 0) (ha' : a ≠ ∞) : b = c / a ↔ a * b = c",
     "Fintype.card": "theorem Fintype.card (α : Type u_3) [Fintype α] : ℕ",
@@ -4238,29 +4239,33 @@
     "List.toFinset_card_of_nodup": "theorem List.toFinset_card_of_nodup {α : Type u_1} [DecidableEq α] {l : List α} (h : l.Nodup) : #l.toFinset = l.length",
     "Finset.mem_sdiff": "theorem Finset.mem_sdiff {α : Type u_1} [DecidableEq α] {s t : Finset α} {a : α} : a ∈ s \\ t ↔ a ∈ s ∧ a ∉ t",
     "List.mem_toFinset": "theorem List.mem_toFinset {α : Type u_1} [DecidableEq α] {l : List α} {a : α} : a ∈ l.toFinset ↔ a ∈ l",
-    "noRepSequence_zero": "theorem noRepSequence_zero {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] : noRepSequence α 0 = dirac []",
-    "noRepSequence_succ_apply": "theorem noRepSequence_succ_apply {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (n : ℕ) (a : α) (l : List α) : (noRepSequence α (n + 1) : Set (List α) → ℝ≥0∞) {a :: l} = (noRepSequence α n : Set (List α) → ℝ≥0∞) {l} * (uniformOn (↑(Finset.univ \\ l.toFinset) : Set α) : Set α → ℝ≥0∞) {a}",
+    "noRepSequence_zero": "theorem noRepSequence_zero {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) : noRepSequence S 0 = dirac []",
+    "noRepSequence_succ_apply": "theorem noRepSequence_succ_apply {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) (n : ℕ) (a : α) (l : List α) : (noRepSequence S (n + 1) : Set (List α) → ℝ≥0∞) {a :: l} = (uniformOn (↑S : Set α) : Set α → ℝ≥0∞) {a} * (noRepSequence (S.erase a) n : Set (List α) → ℝ≥0∞) {l}",
     "List.nodup_cons": "theorem List.nodup_cons {α : Type u_1} {a : α} {l : List α} : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup",
-    "Nat.descFactorial_succ": "theorem Nat.descFactorial_succ (n k : ℕ) : n.descFactorial (k + 1) = (n - k) * n.descFactorial k",
+    "Nat.descFactorial_succ": "theorem Nat.descFactorial_succ (n k : ℕ) : [n]_(k + 1) = (n - k) * [n]_k",
     "div_one": "theorem div_one {G : Type u_3} [DivInvOneMonoid G] (a : G) : a / 1 = a",
     "one_div_mul_one_div_nat": "theorem one_div_mul_one_div_nat (a b : ℕ) : 1 / (↑a : ℝ≥0∞) * (1 / (↑b : ℝ≥0∞)) = 1 / (↑(a * b) : ℝ≥0∞)",
     "mul_one_div": "theorem mul_one_div {G : Type u_3} [DivInvMonoid G] (x y : G) : x * (1 / y) = x / y",
     "Finset.sum_eq_zero": "theorem Finset.sum_eq_zero {ι : Type u_1} {M : Type u_4} {s : Finset ι} [AddCommMonoid M] {f : ι → M} (h : ∀ x ∈ s, f x = 0) : ∑ x ∈ s, f x = 0",
-    "noRepSequence_of_length_ne": "theorem noRepSequence_of_length_ne {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (n : ℕ) (l : List α) (h : l.length ≠ n) : (noRepSequence α n : Set (List α) → ℝ≥0∞) {l} = 0",
-    "Nat.descFactorial_eq_factorial_mul_choose": "theorem Nat.descFactorial_eq_factorial_mul_choose (n k : ℕ) : n.descFactorial k = k.factorial * n.choose k",
+    "noRepSequence_of_length_ne": "theorem noRepSequence_of_length_ne {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) (n : ℕ) (l : List α) (h : l.length ≠ n) : (noRepSequence S n : Set (List α) → ℝ≥0∞) {l} = 0",
+    "Nat.descFactorial_eq_factorial_mul_choose": "theorem Nat.descFactorial_eq_factorial_mul_choose (n k : ℕ) : [n]_k = k.factorial * n.choose k",
     "Nat.factorial_ne_zero": "theorem Nat.factorial_ne_zero (n : ℕ) : n.factorial ≠ 0",
     "Finset.card_empty": "theorem Finset.card_empty {α : Type u_1} : #∅ = 0",
     "ENNReal.zero_div": "theorem ENNReal.zero_div {a : ℝ≥0∞} : 0 / a = 0",
-    "next_mass": "theorem next_mass {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (a : α) (l : List α) (h : l.Nodup) (ha : a ∉ l) : (uniformOn (↑(Finset.univ \\ l.toFinset) : Set α) : Set α → ℝ≥0∞) {a} = 1 / (↑(Fintype.card α - l.length) : ℝ≥0∞)",
-    "noRepSequence_mass": "theorem noRepSequence_mass {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (l : List α) (h : l.Nodup) : (noRepSequence α l.length : Set (List α) → ℝ≥0∞) {l} = 1 / (↑((Fintype.card α).descFactorial l.length) : ℝ≥0∞)",
-    "Finset.card_powersetCard": "theorem Finset.card_powersetCard {α : Type u_1} (n : ℕ) (s : Finset α) : #(Finset.powersetCard n s) = (#s).choose n",
+    "first_factor": "theorem first_factor (n k : ℕ) : [n]_(k + 1) = n * [n - 1]_k",
+    "Finset.card_erase_of_mem": "theorem Finset.card_erase_of_mem {α : Type u_1} {s : Finset α} {a : α} [DecidableEq α] : a ∈ s → #(s.erase a) = #s - 1",
+    "Finset.mem_erase": "theorem Finset.mem_erase {α : Type u_1} [DecidableEq α] {a b : α} {s : Finset α} : a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s",
+    "List.mem_cons_self": "theorem List.mem_cons_self {α : Type u_1} {a : α} {l : List α} : a ∈ a :: l",
+    "List.mem_cons_of_mem": "theorem List.mem_cons_of_mem {α : Type u_1} (y : α) {a : α} {l : List α} : a ∈ l → a ∈ y :: l",
+    "noRepSequence_mass": "theorem noRepSequence_mass {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) (l : List α) (h : l.Nodup) (hS : ∀ x ∈ l, x ∈ S) : (noRepSequence S l.length : Set (List α) → ℝ≥0∞) {l} = 1 / (↑[#S]_l.length : ℝ≥0∞)",
+    "Finset.card_powersetCard": "theorem Finset.card_powersetCard {α : Type u_1} (n : ℕ) (s : Finset α) : #(powersetCard n s) = (#s).choose n",
     "Finset.card_toLeft_add_card_toRight": "theorem Finset.card_toLeft_add_card_toRight {α : Type u_1} {β : Type u_2} {u : Finset (α ⊕ β)} : #u.toLeft + #u.toRight = #u",
     "Nat.add_left_cancel": "theorem Nat.add_left_cancel {n m k : ℕ} : n + m = n + k → m = k",
     "Finset.mem_coe": "theorem Finset.mem_coe {α : Type u_1} {a : α} {s : Finset α} : a ∈ (↑s : Set α) ↔ a ∈ s",
     "Finset.mem_filter": "theorem Finset.mem_filter {α : Type u_1} {p : α → Prop} [DecidablePred p] {s : Finset α} {a : α} : a ∈ Finset.filter p s ↔ a ∈ s ∧ p a",
-    "Finset.mem_powersetCard": "theorem Finset.mem_powersetCard {α : Type u_1} {n : ℕ} {s t : Finset α} : s ∈ Finset.powersetCard n t ↔ s ⊆ t ∧ #s = n",
+    "Finset.mem_powersetCard": "theorem Finset.mem_powersetCard {α : Type u_1} {n : ℕ} {s t : Finset α} : s ∈ powersetCard n t ↔ s ⊆ t ∧ #s = n",
     "Finset.mem_product": "theorem Finset.mem_product {α : Type u_1} {β : Type u_2} {s : Finset α} {t : Finset β} {p : α × β} : p ∈ s ×ˢ t ↔ p.1 ∈ s ∧ p.2 ∈ t",
-    "Finset.subset_univ": "theorem Finset.subset_univ {α : Type u_1} [Fintype α] (s : Finset α) : s ⊆ Finset.univ",
+    "Finset.subset_univ": "theorem Finset.subset_univ {α : Type u_1} [Fintype α] (s : Finset α) : s ⊆ univ",
     "Finset.card_disjSum": "theorem Finset.card_disjSum {α : Type u_1} {β : Type u_2} (s : Finset α) (t : Finset β) : #(s.disjSum t) = #s + #t",
     "Finset.toLeft_disjSum": "theorem Finset.toLeft_disjSum {α : Type u_1} {β : Type u_2} {s : Finset α} {t : Finset β} : (s.disjSum t).toLeft = s",
     "Finset.toRight_disjSum": "theorem Finset.toRight_disjSum {α : Type u_1} {β : Type u_2} {s : Finset α} {t : Finset β} : (s.disjSum t).toRight = t",
@@ -4276,26 +4281,26 @@
     "sum_withColours": "theorem sum_withColours {t f : ℕ} {c : List Bool} {g : List (Urn t f) → ℝ≥0∞} {x : ℝ≥0∞} (h : ∀ l ∈ withColours t f c, g l = x) : ∑ l ∈ withColours t f c, g l = (↑(#(withColours t f c)) : ℝ≥0∞) * x",
     "mem_withColours": "theorem mem_withColours {t f : ℕ} (c : List Bool) (l : List (Urn t f)) : l ∈ withColours t f c ↔ l.Nodup ∧ List.map Sum.isLeft l = c",
     "List.length_map": "theorem List.length_map {α : Type u_1} {β : Type u_2} {as : List α} (f : α → β) : (List.map f as).length = as.length",
-    "hyper_apply": "theorem hyper_apply (t f n k : ℕ) : (hyper t f n) {k} = ∑ c ∈ lists n k, ∑ l ∈ withColours t f c, (noRepSequence (Urn t f) n : Set (List (Urn t f)) → ℝ≥0∞) {l}",
+    "hyper_apply": "theorem hyper_apply (t f n k : ℕ) : (hyper t f n) {k} = ∑ c ∈ lists n k, ∑ l ∈ withColours t f c, (noRepSequence univ n : Set (List (Urn t f)) → ℝ≥0∞) {l}",
     "Nat.choose_mul_factorial_mul_factorial": "theorem Nat.choose_mul_factorial_mul_factorial {n k : ℕ} : k ≤ n → n.choose k * k.factorial * (n - k).factorial = n.factorial",
     "Nat.le_add_right": "theorem Nat.le_add_right (n k : ℕ) : n ≤ n + k",
     "mul_div_assoc": "theorem mul_div_assoc {G : Type u_1} [DivInvMonoid G] (a b c : G) : a * b / c = a * (b / c)",
     "ENNReal.mul_div_mul_left": "theorem ENNReal.mul_div_mul_left {c : ℝ≥0∞} (a b : ℝ≥0∞) (hc : c ≠ 0) (hc' : c ≠ ∞) : c * a / (c * b) = a / b",
     "card_free": "theorem card_free {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #(ofColour t f b \\ l.toFinset) = #(ofColour t f b) - List.count b c",
     "card_withColours_succ": "theorem card_withColours_succ {t f : ℕ} (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#(ofColour t f b) - List.count b c) * #(withColours t f c)",
-    "card_withColours": "theorem card_withColours (t f : ℕ) (c : List Bool) : #(withColours t f c) = t.descFactorial (List.count true c) * f.descFactorial (List.count false c)",
-    "sum_mass": "theorem sum_mass (t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, (noRepSequence (Urn t f) c.length : Set (List (Urn t f)) → ℝ≥0∞) {l} = (↑(#(withColours t f c)) : ℝ≥0∞) / (↑((t + f).descFactorial c.length) : ℝ≥0∞)",
-    "hyper_desc": "theorem hyper_desc (t f k m : ℕ) : (hyper t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑((k + m).choose k) : ℝ≥0∞) * ((↑(t.descFactorial k * f.descFactorial m) : ℝ≥0∞) / (↑((t + f).descFactorial (k + m)) : ℝ≥0∞))",
+    "card_withColours": "theorem card_withColours (t f : ℕ) (c : List Bool) : #(withColours t f c) = [t]_(List.count true c) * [f]_(List.count false c)",
+    "sum_mass": "theorem sum_mass (t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, (noRepSequence univ c.length : Set (List (Urn t f)) → ℝ≥0∞) {l} = (↑(#(withColours t f c)) : ℝ≥0∞) / (↑[t + f]_c.length : ℝ≥0∞)",
+    "hyper_desc": "theorem hyper_desc (t f k m : ℕ) : (hyper t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑((k + m).choose k) : ℝ≥0∞) * ((↑([t]_k * [f]_m) : ℝ≥0∞) / (↑[t + f]_(k + m) : ℝ≥0∞))",
     "factorials": "theorem factorials (k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)",
     "hyper_formula": "theorem hyper_formula (t f k m : ℕ) : (hyper t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑(t.choose k) : ℝ≥0∞) * (↑(f.choose m) : ℝ≥0∞) / (↑((t + f).choose (k + m)) : ℝ≥0∞)",
-    "urn_choose": "theorem urn_choose (t f k m : ℕ) (h : ((urnSeq t f (k + m)).map fun l => List.count true l : Set ℕ → ℝ≥0∞) {k} * (↑((t + f).descFactorial (k + m)) : ℝ≥0∞) = (↑((k + m).choose k) : ℝ≥0∞) * ((↑(t.descFactorial k) : ℝ≥0∞) * (↑(f.descFactorial m) : ℝ≥0∞))) : ((urnSeq t f (k + m)).map fun l => List.count true l : Set ℕ → ℝ≥0∞) {k} * (↑((t + f).choose (k + m)) : ℝ≥0∞) = (↑(t.choose k) : ℝ≥0∞) * (↑(f.choose m) : ℝ≥0∞)",
+    "urn_choose": "theorem urn_choose (t f k m : ℕ) (h : ((urnSeq t f (k + m)).map fun l => List.count true l : Set ℕ → ℝ≥0∞) {k} * (↑[t + f]_(k + m) : ℝ≥0∞) = (↑((k + m).choose k) : ℝ≥0∞) * ((↑[t]_k : ℝ≥0∞) * (↑[f]_m : ℝ≥0∞))) : ((urnSeq t f (k + m)).map fun l => List.count true l : Set ℕ → ℝ≥0∞) {k} * (↑((t + f).choose (k + m)) : ℝ≥0∞) = (↑(t.choose k) : ℝ≥0∞) * (↑(f.choose m) : ℝ≥0∞)",
     "urn_formula": "theorem urn_formula (t f k m : ℕ) : ((urnSeq t f (k + m)).map fun l => List.count true l : Set ℕ → ℝ≥0∞) {k} * (↑((t + f).choose (k + m)) : ℝ≥0∞) = (↑(t.choose k) : ℝ≥0∞) * (↑(f.choose m) : ℝ≥0∞)",
     "Nat.choose_ne_zero": "theorem Nat.choose_ne_zero {n k : ℕ} (h : k ≤ n) : n.choose k ≠ 0",
     "urn_count_apply": "theorem urn_count_apply (t f n k : ℕ) : ((urnSeq t f n).map fun l => List.count true l : Set ℕ → ℝ≥0∞) {k} = ∑ l ∈ lists n k, (urnSeq t f n : Set (List Bool) → ℝ≥0∞) {l}",
     "Finset.sum_mul": "theorem Finset.sum_mul {ι : Type u_1} {R : Type u_4} [NonUnitalNonAssocSemiring R] (s : Finset ι) (f : ι → R) (a : R) : (∑ i ∈ s, f i) * a = ∑ i ∈ s, f i * a",
-    "Nat.descFactorial_zero": "theorem Nat.descFactorial_zero (n : ℕ) : n.descFactorial 0 = 1",
-    "Nat.zero_descFactorial_succ": "theorem Nat.zero_descFactorial_succ (k : ℕ) : Nat.descFactorial 0 (k + 1) = 0",
-    "Nat.succ_descFactorial_succ": "theorem Nat.succ_descFactorial_succ (n k : ℕ) : (n + 1).descFactorial (k + 1) = (n + 1) * n.descFactorial k",
+    "Nat.descFactorial_zero": "theorem Nat.descFactorial_zero (n : ℕ) : [n]_0 = 1",
+    "Nat.zero_descFactorial_succ": "theorem Nat.zero_descFactorial_succ (k : ℕ) : [0]_(k + 1) = 0",
+    "Nat.succ_descFactorial_succ": "theorem Nat.succ_descFactorial_succ (n k : ℕ) : [n + 1]_(k + 1) = (n + 1) * [n]_k",
     "Nat.cast_zero": "theorem Nat.cast_zero {R : Type u_1} [AddMonoidWithOne R] : (↑0 : R) = 0",
     "count_add": "theorem count_add (l : List Bool) : List.count true l + List.count false l = l.length",
     "count_false_eq": "theorem count_false_eq (l : List Bool) : List.count false l = l.length - List.count true l",
@@ -4365,7 +4370,7 @@
       const b = s.slice(i + 1, j), open = s[i]; i = j + 1
       if (open !== '(') continue
       const k = b.indexOf(' : '), type = b.slice(k + 3)
-      for (const n of b.slice(0, k).split(' ')) out.push({ name: n, prop: /[=≠≤<↔∧∨¬]|IsProbabilityMeasure/.test(type) })
+      for (const n of b.slice(0, k).split(' ')) out.push({ name: n, prop: /[=≠≤<↔∧∨¬∈∉⊆∀∃→]|IsProbabilityMeasure|\.Nodup\b/.test(type) })
     }
     return out
   }
@@ -4533,7 +4538,7 @@
     { name: 'Bool.toNat_true', kind: 'rule', sig: 'true.toNat = 1', en: 'true counts 1.', de: 'true zählt 1.' },
     { name: 'Bool.toNat_false', kind: 'rule', sig: 'false.toNat = 0', en: 'false counts 0.', de: 'false zählt 0.' },
     { name: 'add_apply', kind: 'rule', sig: '(P + Q) {b} = P {b} + Q {b}', en: 'Two measures added: their masses add up (from Mathlib).', de: 'Zwei Maße addiert: Ihre Massen addieren sich (aus Mathlib).' },
-    { name: 'smul_apply', kind: 'rule', sig: '(c • P) {b} = c • P {b}', en: 'A measure times a number c: every mass times c (from Mathlib).', de: 'Ein Maß mal eine Zahl c: Jede Masse mal c (aus Mathlib).' },
+    { name: 'smul_apply', kind: 'rule', sig: '(c • P) s = c • P s', en: 'A measure times a number c: every mass times c (from Mathlib).', de: 'Ein Maß mal eine Zahl c: Jede Masse mal c (aus Mathlib).' },
     { name: 'map_add', kind: 'rule', sig: '(P + Q).map f = P.map f + Q.map f', en: 'A move of a sum is the sum of the moves (from Mathlib).', de: 'Ein Zug einer Summe ist die Summe der Züge (aus Mathlib).' },
     { name: 'map_smul', kind: 'rule', sig: '(c • P).map f = c • P.map f', en: 'A move of a multiple is the multiple of the move (from Mathlib).', de: 'Ein Zug eines Vielfachen ist das Vielfache des Zuges (aus Mathlib).' },
     { name: 'smul_eq_mul', kind: 'rule', sig: 'a • b = a * b', en: 'Between two numbers, • is the product (from Mathlib).', de: 'Zwischen zwei Zahlen ist • das Produkt (aus Mathlib).' },
@@ -4630,9 +4635,9 @@
     { name: 'Fintype.card', kind: 'rule', sig: '#α', en: 'The number of points of a finite type α.', de: 'Die Anzahl der Punkte eines endlichen Typs α.' },
     { name: 'Finset.inter_singleton_of_mem', kind: 'rule', sig: 'a ∈ s → s ∩ {a} = {a}', en: 'A point of s: in s, it stays.', de: 'Ein Punkt von s: in s bleibt er.' },
     { name: 'Finset.inter_singleton_of_notMem', kind: 'rule', sig: 'a ∉ s → s ∩ {a} = ∅', en: 'A point not in s: nothing stays.', de: 'Ein Punkt nicht in s: nichts bleibt.' },
-    { name: 'Finset.card_sdiff_of_subset', kind: 'rule', sig: 's ⊆ t → #(t \ s) = #t - #s', en: 'The points of t without those of s, counted.', de: 'Die Punkte von t ohne die von s, gezählt.' },
+    { name: 'Finset.card_sdiff_of_subset', kind: 'rule', sig: 's ⊆ t → #(t \\ s) = #t - #s', en: 'The points of t without those of s, counted.', de: 'Die Punkte von t ohne die von s, gezählt.' },
     { name: 'List.toFinset_card_of_nodup', kind: 'rule', sig: 'l.Nodup → #l.toFinset = l.length', en: 'A list without repetition: as many points as entries.', de: 'Eine Liste ohne Wiederholung: so viele Punkte wie Einträge.' },
-    { name: 'Finset.mem_sdiff', kind: 'rule', sig: 'a ∈ s \ t ↔ a ∈ s ∧ a ∉ t', en: 'In s, not in t.', de: 'In s, nicht in t.' },
+    { name: 'Finset.mem_sdiff', kind: 'rule', sig: 'a ∈ s \\ t ↔ a ∈ s ∧ a ∉ t', en: 'In s, not in t.', de: 'In s, nicht in t.' },
     { name: 'List.mem_toFinset', kind: 'rule', sig: 'a ∈ l.toFinset ↔ a ∈ l', en: 'A point of the list, as a set: the same.', de: 'Ein Punkt der Liste, als Menge: dasselbe.' },
     { name: 'noRepSequence_zero', kind: 'rule', sig: 'noRepSequence S 0 = dirac []', en: 'Given: nothing drawn.', de: 'Gegeben: nichts gezogen.' },
     { name: 'noRepSequence_succ_apply', kind: 'rule', sig: 'noRepSequence S (n + 1) {a :: l} = uniformOn ↑S {a} * noRepSequence (S.erase a) n {l}', en: 'Given: the first ball, then n from the urn without it.', de: 'Gegeben: die erste Kugel, dann n aus der Urne ohne sie.' },
@@ -4651,7 +4656,7 @@
     { name: 'Finset.card_erase_of_mem', kind: 'rule', sig: 'a ∈ s → #(s.erase a) = #s - 1', en: 'One point taken out of s.', de: 'Ein Punkt aus s herausgenommen.' },
     { name: 'Finset.mem_erase', kind: 'rule', sig: 'a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s', en: 'In s without b: not b, and in s.', de: 'In s ohne b: nicht b, und in s.' },
     { name: 'List.mem_cons_self', kind: 'rule', sig: 'a ∈ a :: l', en: 'The first entry is in the list.', de: 'Der erste Eintrag ist in der Liste.' },
-    { name: 'List.mem_cons_of_mem', kind: 'rule', sig: 'a ∈ l → a ∈ b :: l', en: 'In l, so also in b :: l.', de: 'In l, also auch in b :: l.' },
+    { name: 'List.mem_cons_of_mem', kind: 'rule', sig: 'a ∈ l → a ∈ y :: l', en: 'In l, so also in y :: l.', de: 'In l, also auch in y :: l.' },
     { name: 'noRepSequence_mass', kind: 'lemma', sig: 'l.Nodup → (∀ x ∈ l, x ∈ S) → noRepSequence S l.length {l} = 1 / ↑[#S]_l.length', en: 'Proved by you in Hypergeometric: the mass of a list.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Masse einer Liste.' },
     { name: 'Finset.card_powersetCard', kind: 'rule', sig: '#(powersetCard n s) = (#s).choose n', en: 'The choices of n points of s: (#s choose n).', de: 'Die Auswahlen von n Punkten aus s: (#s über n).' },
     { name: 'Finset.card_toLeft_add_card_toRight', kind: 'rule', sig: '#s.toLeft + #s.toRight = #s', en: 'The `true` and the `false` balls of s: all of them.', de: 'Die `true`- und die `false`-Kugeln von s: alle.' },
@@ -4667,9 +4672,9 @@
     { name: 'Finset.card_product', kind: 'rule', sig: '#(s ×ˢ t) = #s * #t', en: 'All pairs: the points of s times those of t.', de: 'Alle Paare: die Punkte von s mal die von t.' },
     { name: "Finset.card_nbij'", kind: 'rule', sig: 'Finset.card_nbij\' i j : Set.MapsTo i s t → Set.MapsTo j t s → Set.LeftInvOn j i s → Set.RightInvOn j i t → #s = #t', en: 'Maps there and back, each undoing the other: as many points here as there.', de: 'Abbildungen hin und zurück, die sich gegenseitig aufheben: hier so viele Punkte wie dort.' },
     { name: 'Finset.toLeft_disjSum_toRight', kind: 'rule', sig: 's.toLeft.disjSum s.toRight = s', en: 'Split and put together again: s.', de: 'Geteilt und wieder zusammengelegt: s.' },
-    { name: 'Finset.card_sdiff', kind: 'rule', sig: '#(t \ s) = #t - #(s ∩ t)', en: 'The points of t without those of s, counted.', de: 'Die Punkte von t ohne die von s, gezählt.' },
+    { name: 'Finset.card_sdiff', kind: 'rule', sig: '#(t \\ s) = #t - #(s ∩ t)', en: 'The points of t without those of s, counted.', de: 'Die Punkte von t ohne die von s, gezählt.' },
     { name: 'card_inter_ofColour', kind: 'rule', sig: 'l ∈ withColours t f c → #(l.toFinset ∩ ofColour t f b) = c.count b', en: 'Given: the balls of colour b in a list with the colours c: as many as b in c.', de: 'Gegeben: die Kugeln der Farbe b in einer Liste mit den Farben c: so viele wie b in c.' },
-    { name: 'card_withColours_cons', kind: 'rule', sig: '#(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \ l.toFinset)', en: 'Given: one colour more in front: a ball of that colour, not yet in the list.', de: 'Gegeben: eine Farbe mehr vorne: eine Kugel dieser Farbe, noch nicht in der Liste.' },
+    { name: 'card_withColours_cons', kind: 'rule', sig: '#(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \\ l.toFinset)', en: 'Given: one colour more in front: a ball of that colour, not yet in the list.', de: 'Gegeben: eine Farbe mehr vorne: eine Kugel dieser Farbe, noch nicht in der Liste.' },
     { name: 'Finset.sum_congr', kind: 'rule', sig: 's = t → (∀ x ∈ t, f x = g x) → ∑ x ∈ s, f x = ∑ x ∈ t, g x', en: 'Sums with the same terms are equal.', de: 'Summen mit denselben Summanden sind gleich.' },
     { name: 'withColours_nil', kind: 'rule', sig: 'withColours t f [] = {[]}', en: 'Given: no colours, one list, the empty one.', de: 'Gegeben: keine Farben, eine Liste, die leere.' },
     { name: 'card_ofColour_true', kind: 'rule', sig: '#(ofColour t f true) = t', en: 'Given: t balls are true.', de: 'Gegeben: t Kugeln sind true.' },
@@ -4682,7 +4687,7 @@
     { name: 'Nat.le_add_right', kind: 'rule', sig: 'n ≤ n + k', en: 'n is at most n + k.', de: 'n ist höchstens n + k.' },
     { name: 'mul_div_assoc', kind: 'rule', sig: 'a * b / c = a * (b / c)', en: 'Multiplied, then divided.', de: 'Malgenommen, dann geteilt.' },
     { name: 'ENNReal.mul_div_mul_left', kind: 'rule', sig: 'c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b', en: 'A factor cancelled, when it is neither 0 nor ∞.', de: 'Ein Faktor gekürzt, wenn er weder 0 noch ∞ ist.' },
-    { name: 'card_free', kind: 'lemma', sig: 'l ∈ withColours t f c → #(ofColour t f b \ l.toFinset) = #(ofColour t f b) - c.count b', en: 'Proved by you in Hypergeometric: the balls left of a colour.', de: 'Von dir bewiesen in „Hypergeometrisch“: die übrigen Kugeln einer Farbe.' },
+    { name: 'card_free', kind: 'lemma', sig: 'l ∈ withColours t f c → #(ofColour t f b \\ l.toFinset) = #(ofColour t f b) - c.count b', en: 'Proved by you in Hypergeometric: the balls left of a colour.', de: 'Von dir bewiesen in „Hypergeometrisch“: die übrigen Kugeln einer Farbe.' },
     { name: 'card_withColours_succ', kind: 'lemma', sig: '#(withColours t f (b :: c)) = (#(ofColour t f b) - c.count b) * #(withColours t f c)', en: 'Proved by you in Hypergeometric: one ball more.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel mehr.' },
     { name: 'card_withColours', kind: 'lemma', sig: '#(withColours t f c) = [t]_(c.count true) * [f]_(c.count false)', en: 'Proved by you in Hypergeometric: the numbered lists with the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die nummerierten Listen mit den Farben c.' },
     { name: 'sum_mass', kind: 'lemma', sig: '∑ l ∈ withColours t f c, noRepSequence univ c.length {l} = #(withColours t f c) / [t + f]_c.length', en: 'Proved by you in Hypergeometric: the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Farben c.' },
@@ -5175,15 +5180,19 @@
         // names in its arguments
         const term = tac === 'have' || tac === 'apply' || tac === 'exact'
         for (const arg of (term ? [inside ?? ''] : (inside ?? '').split(',')).map(a => a.replace('←', '').trim()).filter(Boolean)) {
-          const ids = arg.match(/[A-Za-z_][\w.']*/g) ?? []
+          // (`[t + f]_c.length`, the game's falling factorial: `_c` is no name)
+          const ids = arg.replace(/\]_/g, '] ').match(/[A-Za-z_][\w.']*/g) ?? []
           // (the names a `fun` in the argument binds: its own, `fun s => (s.toLeft, s.toRight)`)
           const bound = new Set([...arg.matchAll(/\bfun\s+([^=:]+?)\s*(?::[^=]*)?=>/g)].flatMap(m => m[1].replace(/[()]/g, ' ').trim().split(/\s+/)))
           for (const [k, id] of ids.entries()) {
-            const it = INVENTORY.find(i => i.name === id)
+            let it = INVENTORY.find(i => i.name === id)
+            // (`Nat.cast_ne_zero.mpr`, `h.trans`: a theorem of the inventory, with what Lean's dot makes of it)
+            for (let ps = id.split('.'), j = ps.length - 1; !it && j > 0; j--) it = INVENTORY.find(i => i.name === ps.slice(0, j).join('.') && i.kind !== 'tactic')
+            const name = it ? it.name : id
             // (a review of 2026-12-11: "Ber_apply_true is in the inventory, but locked; Fintype.sum_bool
             // locked later, though one had it before": each level shows only what fits it, said so)
-            if (it && it.kind !== 'tactic' && !this.available(it)) return tr(this.without.has(id) ? '{x} is taken away in this level: it would give the answer away.'
-              : this.inventory.has(id) ? '{x} you have, but this level does not offer it: its inventory shows only what fits here.' : '{x} is not unlocked yet.', { x: id })
+            if (it && it.kind !== 'tactic' && !this.available(it)) return tr(this.without.has(name) ? '{x} is taken away in this level: it would give the answer away.'
+              : this.inventory.has(name) ? '{x} you have, but this level does not offer it: its inventory shows only what fits here.' : '{x} is not unlocked yet.', { x: name })
             // (`x.toNat` with a local x is the player's own: the name before the first dot counts)
             if (!it && !local.has(id) && !local.has(id.split('.')[0]) && !bound.has(id.split('.')[0]) && id !== '_' && (k === 0 || /[._]/.test(id))) return tr('{x} is not in your inventory.', { x: id })
           }
@@ -5979,7 +5988,7 @@
     let i = 0
     const M = 12, GAP = 14, PAD = 4
     const shown = a => !!a && !!(a.offsetParent || (a instanceof SVGElement && a.getClientRects().length))
-    let moved = false
+    let moved = false, scrolledFor = -1
     const place = ev => {
       if (moved || (ev?.target instanceof Node && card.contains(ev.target))) return
       // (the text of a world, before its first level: the whole screen)
@@ -6006,6 +6015,9 @@
       }
       card.classList.remove('pg-tip-at-stage'); card.style.right = ''
       const a = steps[i].anchor?.(), has = shown(a)
+      // (an item of the inventory further down: into view first, once per tip; a review of 2026-12-12:
+      // "the frame was an empty box below the inventory")
+      if (has && scrolledFor !== i && a.closest('.pg-inventory, .pg-keys')) { scrolledFor = i; a.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }
       // (a tip in the proof, at an item, the gap or the statement: right at it, on a phone too)
       const near = has && !!a.closest('.pg-proof')
       // (the strip: where the bubble goes when it is one)
@@ -6030,10 +6042,24 @@
           // (the statement with what belongs to it: the choices for its gap right below it)
           const pop = rect('.pg-gap-pop')
           // (never over the input line: the tip scrolls in the room above it, the second review of 2026-12-11)
-          if (stmt) { top = Math.max(stmt.bottom, pop?.bottom ?? 0) + 8; max = (foot ? foot.top - 8 : bottom) - top }
+          if (stmt) {
+            top = Math.max(stmt.bottom, pop?.bottom ?? 0) + 8
+            const end = foot ? foot.top - 8 : bottom
+            max = end - top
+            // (too little room below a long statement for the whole tip: it moves up over the statement, as
+            // far as it needs; a review of 2026-12-12: "half a line of tip, at the boss no text at all")
+            Object.assign(card.style, { maxHeight: '', width: `${col.width - 16}px`, maxWidth: `${col.width - 16}px` })
+            const need = card.offsetHeight
+            if (need > max) {
+              // (below the input line, where the column is empty, when there is more room there)
+              const under = foot ? bottom - foot.bottom - 8 : 0
+              if (under >= Math.min(need, 260) || under > end - ctop) { top = foot.bottom + 8; max = under }
+              else { max = end - ctop; top = Math.max(ctop, end - need) }
+            }
+          }
           else if (goal) { above = goal.top - 8 }
           else if (out) { if (bottom - out.bottom - 8 >= 110) { top = out.bottom + 8; max = bottom - top } else above = out.top - 8 }
-          Object.assign(card.style, { left: `${col.left + 8}px`, top: `${top}px`, maxWidth: `${col.width - 16}px`, width: `${col.width - 16}px`, maxHeight: `${Math.max(foot ? 80 : 120, above ? above - ctop : max)}px` })
+          Object.assign(card.style, { left: `${col.left + 8}px`, top: `${top}px`, maxWidth: `${col.width - 16}px`, width: `${col.width - 16}px`, maxHeight: `${Math.max(160, above ? above - ctop : max)}px` })
           if (above) card.style.top = `${Math.max(ctop, above - card.offsetHeight)}px`
           tail.hidden = true
           return
@@ -6049,7 +6075,9 @@
         card.classList.remove('pg-tip-in-strip', 'pg-tip-float'); card.style.width = ''
       }
       const r = has ? a.getBoundingClientRect() : null
-      const W = document.documentElement.clientWidth, H = innerHeight
+      // (above the tool bar, which has the Tips button: a review of 2026-12-12)
+      const barTop = stage?.querySelector('.pg-toolbar')?.getBoundingClientRect().top
+      const W = document.documentElement.clientWidth, H = barTop > 200 ? Math.min(innerHeight, barTop + M - 4) : innerHeight
       const on = r && r.width > 0 && r.bottom > 0 && r.top < H
       spot.hidden = !on
       if (on) Object.assign(spot.style, { left: `${r.left - PAD}px`, top: `${r.top - PAD}px`, width: `${r.width + 2 * PAD}px`, height: `${r.height + 2 * PAD}px` })
@@ -6705,7 +6733,10 @@
     // (small, under the worlds: who holds the game, and its legal notice, in a box of the game)
     const legal = el('div', 'pg-legal'), imp = el('a', '', tr('Legal notice'))
     imp.href = '#'; imp.addEventListener('click', ev => { ev.preventDefault(); tipBox(tr('Legal notice'), [{ nodes: legalNotice(), full: true }]) })
-    legal.append('© 2026 Mathlib Initiative · ', imp)
+    // (and who wrote it, for feedback; the user, 2026-12-12)
+    const con = el('a', '', tr('Contact'))
+    con.href = '#'; con.addEventListener('click', ev => { ev.preventDefault(); tipBox(tr('Contact'), [{ nodes: contactNotice(), full: true }]) })
+    legal.append('© 2026 Mathlib Initiative · ', imp, ' · ', con)
     box.append(legal)
     ;(toc.querySelector('.first') ?? toc).prepend(box)
     toc.classList.add('pg-has-map')
@@ -6743,6 +6774,17 @@
       p(tr('The probability game is a commissioned work for the Mathlib Initiative. © 2026 Mathlib Initiative.')),
     ]
   }
+
+  // The contact: the author, and that feedback is welcome
+  const contactNotice = () => {
+    const p = (...xs) => { const e = el('p'); e.append(...xs); return e }
+    const mail = el('a', '', 'Peter.pfaffelhuber@stochastik.uni-freiburg.de'); mail.href = 'mailto:Peter.pfaffelhuber@stochastik.uni-freiburg.de'
+    return [
+      p(el('strong', '', tr('Author')), el('br'), 'Peter Pfaffelhuber', el('br'), mail),
+      p(tr('Feedback is always welcome.')),
+    ]
+  }
+  Object.assign(DE, { 'Author': 'Autor', 'Feedback is always welcome.': 'Rückmeldungen sind immer willkommen.' })
 
   // The whole game from scratch: all that this browser stored of it (the levels solved, the boards, the
   // proofs) goes; the settings (language, tips, the p of the picture) stay. Asked on the page first.
