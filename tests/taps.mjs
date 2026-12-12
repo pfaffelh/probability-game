@@ -21,8 +21,14 @@ for (let k = 0; k < 12; k++) {
   await b.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(500)
 }
 await page.locator('.pg-proof-foot textarea').first().waitFor({ state: 'attached', timeout: 60000 }).catch(async () => { await page.screenshot({ path: '/tmp/claude-1000/-home-pfaffelh-Code-lean-verso-game/6e812652-7953-46c1-b7bc-e1b75c39c61d/scratchpad/taps-fail.png' }); console.log('no input', page.url()) })
-const idle = async () => { for (let i = 0; i < 240; i++) { if (!(await page.locator('.pg-proof-foot .pg-check[disabled]').count())) return; await page.waitForTimeout(250) } }
+const idle = async () => { for (let i = 0; i < 240; i++) { if (!(await page.locator('.pg-proof-foot .pg-check[disabled]:visible').count())) return; await page.waitForTimeout(250) } }
 await idle()
+// (tips that came with the goal, closed too)
+for (let k = 0; k < 12; k++) {
+  const b = page.locator('.pg-tip-card button').last()
+  if (!(await b.count())) break
+  await b.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(500)
+}
 const state = async () => page.evaluate(() => {
   const q = s => [...document.querySelectorAll(s)]
   const vis = e => e.offsetParent !== null
@@ -39,12 +45,12 @@ const show = (a, s) => console.log(`\n### ${a}\ninput: ${JSON.stringify(s.input)
 for (const [i, a] of acts.entries()) {
   const [kind, ...r] = a.split(':'), arg = r.join(':')
   try {
-    if (kind === 'chip') await page.locator('.pg-inventory button.pg-chip').filter({ hasText: new RegExp(`^${arg.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}$`) }).first().click({ timeout: 5000 })
-    else if (kind === 'key') await page.locator('.pg-key').filter({ hasText: new RegExp(`^${arg.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}$`) }).first().click({ timeout: 5000 })
-    else if (kind === 'opt') await page.locator('.pg-chip-choice').filter({ hasText: new RegExp(`^${arg.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}$`) }).first().click({ timeout: 5000 })
-    else if (kind === 'type') await page.locator('.pg-proof-foot textarea').first().evaluate((t, x) => { t.value = x; t.dispatchEvent(new Event('input', { bubbles: true })) }, arg)
-    else if (kind === 'run') { await page.locator('.pg-proof-foot .pg-check').first().click(); await page.waitForTimeout(500); await idle() }
-  } catch (e) { console.log(`\n### ${a}: NOT POSSIBLE (${e.message.split('\n')[0]})`); show(a, await state()); break }
+    if (kind === 'chip') await page.locator('.pg-inventory button.pg-chip:visible').filter({ hasText: new RegExp(`^${arg.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}$`) }).first().click({ timeout: 5000 })
+    else if (kind === 'key') await page.locator('.pg-key:visible').filter({ hasText: new RegExp(`^${arg.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}$`) }).first().click({ timeout: 5000 })
+    else if (kind === 'opt') await page.locator('.pg-chip-choice:visible').filter({ hasText: new RegExp(`^${arg.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}$`) }).first().click({ timeout: 5000 })
+    else if (kind === 'type') await idle(), await page.locator('.pg-proof-foot textarea:visible').first().evaluate((t, x) => { t.value = x; t.dispatchEvent(new Event('input', { bubbles: true })) }, arg)
+    else if (kind === 'run') { await page.locator('.pg-proof-foot .pg-check:visible').first().click(); await page.waitForTimeout(500); await idle() }
+  } catch (e) { await page.screenshot({ path: '/tmp/claude-1000/-home-pfaffelh-Code-lean-verso-game/6e812652-7953-46c1-b7bc-e1b75c39c61d/scratchpad/taps-fail.png' }); console.log(`\n### ${a}: NOT POSSIBLE (${e.message.split('\n').slice(0, 12).join(' / ')})`); show(a, await state()); break }
   await page.waitForTimeout(250)
   if (!process.env.QUIET || kind === 'run' || i === acts.length - 1) show(a, await state())
 }
