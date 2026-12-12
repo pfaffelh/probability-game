@@ -1200,8 +1200,8 @@ theorem uniform_map {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMe
     (draw let a ← uniformOn (S : Set α); return g a) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
   rw [bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ]
 
-/-- The balls of an urn with `t` `true` balls (`Fin t`) and `f` `false` balls (`Fin f`). -/
-abbrev Urn (t f : ℕ) : Type := Fin t ⊕ Fin f
+/-- The urn: all its balls, `t` of colour `true` (`Fin t`) and `f` of colour `false` (`Fin f`). -/
+def Urn (t f : ℕ) : Finset (Fin t ⊕ Fin f) := Finset.univ
 
 instance {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α]
     [DiscreteMeasurableSpace β] : DiscreteMeasurableSpace (α ⊕ β) :=
@@ -1317,51 +1317,48 @@ theorem sum_lists_nat {n k : ℕ} {g : List Bool → ℕ} {x : ℕ}
     ∑ l ∈ lists n k, g l = #(lists n k) * x := by
   rw [Finset.sum_congr rfl (fun l hl => h l (mem_lists hl).1 (mem_lists hl).2), Finset.sum_const, smul_eq_mul]
 
-/-- The balls of the urn: all, `t` of colour `true` and `f` of colour `false`. -/
-def balls (t f : ℕ) : Finset (Urn t f) := Finset.univ
-
 /-- Given: the urn has `t + f` balls. -/
-theorem card_balls (t f : ℕ) : #(balls t f) = t + f := by
-  rw [balls, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+theorem card_Urn (t f : ℕ) : #(Urn t f) = t + f := by
+  rw [Urn, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
 
 /-- Given: each ball is in the urn. -/
-theorem mem_balls {t f : ℕ} (a : Urn t f) : a ∈ balls t f := Finset.mem_univ a
+theorem mem_Urn {t f : ℕ} (a : Fin t ⊕ Fin f) : a ∈ Urn t f := Finset.mem_univ a
 
 /-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
 balls (`Fin f`), `n` balls drawn without putting back, all lists alike; the number of `true` balls
 among them. -/
 noncomputable def hyper (t f n : ℕ) : Measure ℕ :=
-  (uniformOn (noRepLists (balls t f) n : Set (List (Urn t f)))).map
+  (uniformOn (noRepLists (Urn t f) n : Set (List (Fin t ⊕ Fin f)))).map
     (fun l => (l.map Sum.isLeft).count true)
 
 /-- Given: the definition of `hyper`, unfolded. -/
 theorem hyper_def (t f n : ℕ) : hyper t f n =
-    (uniformOn (noRepLists (balls t f) n : Set (List (Urn t f)))).map (fun l => (l.map Sum.isLeft).count true) := rfl
+    (uniformOn (noRepLists (Urn t f) n : Set (List (Fin t ⊕ Fin f)))).map (fun l => (l.map Sum.isLeft).count true) := rfl
 
 /-- Hypergeometric 2: counting (proved by the player). -/
 theorem hyper_count (t f n k : ℕ) :
-    hyper t f n {k} = #{l ∈ noRepLists (balls t f) n | (l.map Sum.isLeft).count true = k} /
+    hyper t f n {k} = #{l ∈ noRepLists (Urn t f) n | (l.map Sum.isLeft).count true = k} /
       (t + f).descFactorial n := by
-  rw [hyper_def, map_uniformOn_apply, card_noRepLists, card_balls]
+  rw [hyper_def, map_uniformOn_apply, card_noRepLists, card_Urn]
 
 /-- The lists of balls with the colours `c`, without a ball twice: those of `noRepLists` whose colours
 are `c`. -/
-def withColours (t f : ℕ) (c : List Bool) : Finset (List (Urn t f)) :=
-  {l ∈ noRepLists (balls t f) c.length | l.map Sum.isLeft = c}
+def withColours (t f : ℕ) (c : List Bool) : Finset (List (Fin t ⊕ Fin f)) :=
+  {l ∈ noRepLists (Urn t f) c.length | l.map Sum.isLeft = c}
 
 /-- Given: the definition of `withColours`, unfolded. -/
 theorem withColours_def (t f : ℕ) (c : List Bool) :
-    withColours t f c = {l ∈ noRepLists (balls t f) c.length | l.map Sum.isLeft = c} := rfl
+    withColours t f c = {l ∈ noRepLists (Urn t f) c.length | l.map Sum.isLeft = c} := rfl
 
 /-- Hypergeometric 3 (proved by the player). -/
-theorem mem_withColours {t f : ℕ} (c : List Bool) (l : List (Urn t f)) :
+theorem mem_withColours {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) :
     l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c := by
   rw [withColours_def, Finset.mem_filter, mem_noRepLists]
   constructor
   · intro h
     exact ⟨h.1.1, h.2⟩
   · intro h
-    refine ⟨⟨h.1, fun x _ => mem_balls x, ?_⟩, h.2⟩
+    refine ⟨⟨h.1, fun x _ => mem_Urn x, ?_⟩, h.2⟩
     rw [← h.2, List.length_map]
 
 /-- Given: no colours, one list, the empty one. -/
@@ -1373,15 +1370,15 @@ theorem withColours_nil (t f : ℕ) : withColours t f [] = {[]} := by
 
 /-- Given: one colour more in front: a ball of that colour, not yet in the list. -/
 theorem card_withColours_cons {t f : ℕ} (b : Bool) (c : List Bool) :
-    #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #{a : Urn t f | a.isLeft = b ∧ a ∉ l} := by
+    #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l} := by
   have e : withColours t f (b :: c) =
-      (withColours t f c).biUnion (fun l => ({a | a.isLeft = b ∧ a ∉ l} : Finset (Urn t f)).image (· :: l)) := by
+      (withColours t f c).biUnion (fun l => {a ∈ Urn t f | a.isLeft = b ∧ a ∉ l}.image (· :: l)) := by
     ext l
     rw [Finset.mem_biUnion]
     cases l with
     | nil => simp [mem_withColours]
     | cons a l =>
-      simp only [mem_withColours, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
+      simp only [mem_withColours, Finset.mem_image, Finset.mem_filter, Urn, Finset.mem_univ, true_and,
         List.nodup_cons, List.map_cons, List.cons.injEq]
       constructor
       · rintro ⟨⟨ha, hn⟩, hb, hc⟩
@@ -1401,7 +1398,7 @@ theorem card_withColours_cons {t f : ℕ} (b : Bool) (c : List Bool) :
 
 /-- Given: the lists with `k` times `true`, by their colours `c`. -/
 theorem card_count_colours (t f n k : ℕ) :
-    #{l ∈ noRepLists (balls t f) n | (l.map Sum.isLeft).count true = k} =
+    #{l ∈ noRepLists (Urn t f) n | (l.map Sum.isLeft).count true = k} =
       ∑ c ∈ lists n k, #(withColours t f c) := by
   rw [← Finset.card_biUnion]
   · congr 1
@@ -1411,7 +1408,7 @@ theorem card_count_colours (t f n k : ℕ) :
     · rintro ⟨⟨hn, -, hlen⟩, hk⟩
       exact ⟨l.map Sum.isLeft, mem_lists_of (by rw [List.length_map, hlen]) hk, hn, rfl⟩
     · rintro ⟨c, hc, hn, rfl⟩
-      exact ⟨⟨hn, fun x _ => mem_balls x, by rw [← (mem_lists hc).1, List.length_map]⟩, (mem_lists hc).2⟩
+      exact ⟨⟨hn, fun x _ => mem_Urn x, by rw [← (mem_lists hc).1, List.length_map]⟩, (mem_lists hc).2⟩
   · intro c _ c' _ hne
     rw [Function.onFun, Finset.disjoint_left]
     intro l h h'
@@ -1419,22 +1416,22 @@ theorem card_count_colours (t f n k : ℕ) :
     exact hne (h.2.symm.trans h'.2)
 
 /-- Given: `t` balls are `true`. -/
-theorem card_isLeft_true (t f : ℕ) : #{a : Urn t f | a.isLeft = true} = t := by
-  have : ({a | a.isLeft = true} : Finset (Urn t f)) = (Finset.univ : Finset (Fin t)).map Function.Embedding.inl := by
-    ext a; cases a <;> simp
+theorem card_isLeft_true (t f : ℕ) : #{a ∈ Urn t f | a.isLeft = true} = t := by
+  have : {a ∈ Urn t f | a.isLeft = true} = (Finset.univ : Finset (Fin t)).map Function.Embedding.inl := by
+    ext a; cases a <;> simp [Urn]
   rw [this, Finset.card_map, Finset.card_univ, Fintype.card_fin]
 
 /-- Given: `f` balls are `false`. -/
-theorem card_isLeft_false (t f : ℕ) : #{a : Urn t f | a.isLeft = false} = f := by
-  have : ({a | a.isLeft = false} : Finset (Urn t f)) = (Finset.univ : Finset (Fin f)).map Function.Embedding.inr := by
-    ext a; cases a <;> simp
+theorem card_isLeft_false (t f : ℕ) : #{a ∈ Urn t f | a.isLeft = false} = f := by
+  have : {a ∈ Urn t f | a.isLeft = false} = (Finset.univ : Finset (Fin f)).map Function.Embedding.inr := by
+    ext a; cases a <;> simp [Urn]
   rw [this, Finset.card_map, Finset.card_univ, Fintype.card_fin]
 
 /-- Given: the balls of colour `b` in a list with the colours `c`: as many as `b` in `c`. -/
-theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) :
-    #{a : Urn t f | a.isLeft = b ∧ a ∈ l} = c.count b := by
-  have e : ({a | a.isLeft = b ∧ a ∈ l} : Finset (Urn t f)) = l.toFinset ∩ ({a | a.isLeft = b} : Finset (Urn t f)) := by
-    ext a; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_inter, List.mem_toFinset]; tauto
+theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColours t f c) (b : Bool) :
+    #{a ∈ Urn t f | a.isLeft = b ∧ a ∈ l} = c.count b := by
+  have e : {a ∈ Urn t f | a.isLeft = b ∧ a ∈ l} = l.toFinset ∩ {a ∈ Urn t f | a.isLeft = b} := by
+    ext a; simp only [Finset.mem_filter, Urn, Finset.mem_univ, true_and, Finset.mem_inter, List.mem_toFinset]; tauto
   rw [e]; clear e
   rw [mem_withColours] at hl
   obtain ⟨hn, rfl⟩ := hl
@@ -1444,25 +1441,25 @@ theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l
     rw [List.nodup_cons] at hn
     rw [List.toFinset_cons]
     by_cases ha : a.isLeft = b
-    · rw [Finset.insert_inter_of_mem (by simp [ha]), Finset.card_insert_of_notMem (by simp [hn.1]), ih hn.2]
+    · rw [Finset.insert_inter_of_mem (by simp [Urn, ha]), Finset.card_insert_of_notMem (by simp [hn.1]), ih hn.2]
       simp [List.count_cons, ha]
-    · rw [Finset.insert_inter_of_notMem (by simp [ha]), ih hn.2]
+    · rw [Finset.insert_inter_of_notMem (by simp [Urn, ha]), ih hn.2]
       simp [List.count_cons, ha]
 
 /-- Given: the balls of colour `b` not in `l`: those of colour `b`, but those in `l`. -/
-theorem card_isLeft_notMem {t f : ℕ} (l : List (Urn t f)) (b : Bool) :
-    #{a : Urn t f | a.isLeft = b ∧ a ∉ l} = #{a : Urn t f | a.isLeft = b} - #{a : Urn t f | a.isLeft = b ∧ a ∈ l} := by
-  rw [← Finset.card_sdiff_of_subset (fun a ha => by simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢; exact ha.1)]
-  congr 1; ext a; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff]; tauto
+theorem card_isLeft_notMem {t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) :
+    #{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ Urn t f | a.isLeft = b} - #{a ∈ Urn t f | a.isLeft = b ∧ a ∈ l} := by
+  rw [← Finset.card_sdiff_of_subset (fun a ha => by simp only [Finset.mem_filter, Urn, Finset.mem_univ, true_and] at ha ⊢; exact ha.1)]
+  congr 1; ext a; simp only [Finset.mem_filter, Urn, Finset.mem_univ, true_and, Finset.mem_sdiff]; tauto
 
 /-- Hypergeometric 3: the balls of colour `b` left (proved by the player). -/
-theorem card_free {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) :
-    #{a : Urn t f | a.isLeft = b ∧ a ∉ l} = #{a : Urn t f | a.isLeft = b} - c.count b := by
+theorem card_free {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColours t f c) (b : Bool) :
+    #{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ Urn t f | a.isLeft = b} - c.count b := by
   rw [card_isLeft_notMem, card_isLeft_mem hl b]
 
 /-- Hypergeometric 4: one colour more (proved by the player). -/
 theorem card_withColours_succ {t f : ℕ} (b : Bool) (c : List Bool) :
-    #(withColours t f (b :: c)) = (#{a : Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c) := by
+    #(withColours t f (b :: c)) = (#{a ∈ Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c) := by
   rw [card_withColours_cons, Finset.sum_congr rfl (fun l hl => card_free hl b), Finset.sum_const, smul_eq_mul, mul_comm]
 
 /-- Hypergeometric 5: the numbered lists with the colours `c` (proved by the player). -/
@@ -1478,7 +1475,7 @@ theorem card_withColours (t f : ℕ) (c : List Bool) :
 
 /-- Hypergeometric 7: the lists with `k` times `true` (proved by the player). -/
 theorem card_count (t f k m : ℕ) :
-    #{l ∈ noRepLists (balls t f) (k + m) | (l.map Sum.isLeft).count true = k} =
+    #{l ∈ noRepLists (Urn t f) (k + m) | (l.map Sum.isLeft).count true = k} =
       (k + m).choose k * (t.descFactorial k * f.descFactorial m) := by
   rw [card_count_colours, ← card_lists]
   apply sum_lists_nat

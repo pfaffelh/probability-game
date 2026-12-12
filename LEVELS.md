@@ -30,8 +30,8 @@ Levels that bring a lemma or a new item, none of which any later level uses (16)
 - Bernoulli 6, *A `Ber` that stays*: `Ber_stays`
 - Binomial 15, *The end, for now*: `binom_formula`, `seq_count_apply`, `sum_lists`
 - Uniform 7, *Boss: Laplace for a map*: `uniform_map`, `map_apply_filter`
-- Hypergeometric 3, *`withColours t f c`*: `mem_withColours`, `withColours_def`, `Finset.mem_filter`, `mem_noRepLists`, `mem_balls`, `List.length_map`
-- Hypergeometric 10, *Boss: the hypergeometric formula*: `hyper_formula`, `Nat.descFactorial_eq_factorial_mul_choose`, `mul_div_assoc`, `Nat.cast_mul`, `Nat.cast_ne_zero`, `ENNReal.natCast_ne_top`, `ENNReal.mul_div_mul_left`, `Nat.factorial_ne_zero`
+- Hypergeometric 3, *`withColours t f c`*: `mem_withColours`, `withColours_def`, `Finset.mem_filter`, `mem_noRepLists`, `mem_Urn`, `List.length_map`
+- Hypergeometric 10, *Boss: the hypergeometric formula*: `hyper_formula`, `Nat.descFactorial_eq_factorial_mul_choose`, `Nat.cast_ne_zero`, `ENNReal.natCast_ne_top`, `ENNReal.mul_div_mul_left`, `Nat.factorial_ne_zero`
 
 ## 1. Bool (17 levels)
 
@@ -39,7 +39,7 @@ Levels that bring a lemma or a new item, none of which any later level uses (16)
 
 - **Content.** board + Lean. Statement: `(x : Bool) : x = x`. New: `rfl`.
 - **Depends on.** Nothing.
-- **Needed by.** `rfl`: Bool 2, Bool 3, Bool 4, Bool 5, Bool 6, Bool 7, Bool 8, Bool 9, Bool 10, Bool 11, Bool 15, Bool 16, Bool 17, Discrete 7, Discrete 8, Discrete 17, Binomial 1, Binomial 2, Binomial 7, Binomial 10, Binomial 12, Hypergeometric 5.
+- **Needed by.** `rfl`: Bool 2, Bool 3, Bool 4, Bool 5, Bool 6, Bool 7, Bool 8, Bool 9, Bool 10, Bool 11, Bool 15, Bool 16, Bool 17, Discrete 7, Discrete 8, Discrete 17, Binomial 1, Binomial 2, Binomial 7, Binomial 10, Binomial 12, Hypergeometric 1, Hypergeometric 5.
 
 ### Bool 2. Not
 
@@ -266,7 +266,7 @@ exactly that sum
 
 - **Content.** Lean only. Statement: `(P : Measure Bool) : P.map (fun x => !(!x)) = (P)`. New: `simp_rw`.
 - **Depends on.** Bool 3 (`Bool.not_not`, `rw`); Discrete 10 (`map_id`).
-- **Needed by.** `simp_rw`: Discrete 18, Discrete 20, Discrete 23, Discrete 24, Discrete 25, Bernoulli 7, Binomial 3, Binomial 4, Binomial 5, Binomial 6, Binomial 7, Uniform 2, Uniform 3.
+- **Needed by.** `simp_rw`: Discrete 18, Discrete 20, Discrete 23, Discrete 24, Discrete 25, Bernoulli 7, Binomial 3, Binomial 4, Binomial 5, Binomial 6, Binomial 7, Uniform 2, Uniform 3, Hypergeometric 1.
 
 ### Discrete 12. `simp`
 
@@ -601,30 +601,30 @@ using induction on the statement `∀ k, P n k`, i.e
 ### Hypergeometric 1. The number of lists
 
 - **Content.** Lean only. Statement: `{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(noRepLists S n) = [#S]_n`. Proves `card_noRepLists`. New: `intro`, `noRepLists_zero`, `card_noRepLists_succ`, `Nat.descFactorial_zero`, `first_factor`, `Finset.sum_const_nat`, `Finset.card_erase_of_mem`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); Binomial 5 (`induction'`); Uniform 5 (`Finset.card_singleton`).
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); Discrete 11 (`simp_rw`); Binomial 5 (`induction'`); Uniform 5 (`Finset.card_singleton`).
 - **Needed by.** `card_noRepLists`: Hypergeometric 2; `intro`: Hypergeometric 3, Hypergeometric 5, Hypergeometric 7; `noRepLists_zero`: nothing; `card_noRepLists_succ`: nothing; `Nat.descFactorial_zero`: Hypergeometric 6; `first_factor`: nothing; `Finset.sum_const_nat`: Hypergeometric 5; `Finset.card_erase_of_mem`: nothing.
 
 ### Hypergeometric 2. Counting
 
-- **Content.** Lean only. Statement: `(t f n k : ℕ) : hyper t f n {k} = #{l ∈ noRepLists (balls t f) n | (l.map Sum.isLeft).count true = k} / [t + f]_n`. Proves `hyper_count`. New: `hyper_def`, `map_uniformOn_apply`, `card_balls`.
+- **Content.** Lean only. Statement: `(t f n k : ℕ) : hyper t f n {k} = #{l ∈ noRepLists (Urn t f) n | (l.map Sum.isLeft).count true = k} / [t + f]_n`. Proves `hyper_count`. New: `hyper_def`, `map_uniformOn_apply`, `card_Urn`.
 - **Depends on.** Bool 3 (`rw`); Hypergeometric 1 (`card_noRepLists`).
-- **Needed by.** `hyper_count`: Hypergeometric 8; `hyper_def`: nothing; `map_uniformOn_apply`: nothing; `card_balls`: nothing.
+- **Needed by.** `hyper_count`: Hypergeometric 8; `hyper_def`: nothing; `map_uniformOn_apply`: nothing; `card_Urn`: nothing.
 
 ### Hypergeometric 3. `withColours t f c`
 
-- **Content.** Lean only. Statement: `{t f : ℕ} (c : List Bool) (l : List (Urn t f)) : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`. Proves `mem_withColours`. New: `withColours_def`, `Finset.mem_filter`, `mem_noRepLists`, `mem_balls`, `List.length_map`.
+- **Content.** Lean only. Statement: `{t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`. Proves `mem_withColours`. New: `withColours_def`, `Finset.mem_filter`, `mem_noRepLists`, `mem_Urn`, `List.length_map`.
 - **Depends on.** Bool 2 (`constructor`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); Hypergeometric 1 (`intro`).
-- **Needed by.** `mem_withColours`: nothing; `withColours_def`: nothing; `Finset.mem_filter`: nothing; `mem_noRepLists`: nothing; `mem_balls`: nothing; `List.length_map`: nothing.
+- **Needed by.** `mem_withColours`: nothing; `withColours_def`: nothing; `Finset.mem_filter`: nothing; `mem_noRepLists`: nothing; `mem_Urn`: nothing; `List.length_map`: nothing.
 
 ### Hypergeometric 4. A list with the colours `b 
 
-- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #{a : Urn t f | a.isLeft = b ∧ a ∉ l} = #{a : Urn t f | a.isLeft = b} - c.count b`. Proves `card_free`. New: `card_isLeft_notMem`, `card_isLeft_mem`.
+- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColours t f c) (b : Bool) : #{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ Urn t f | a.isLeft = b} - c.count b`. Proves `card_free`. New: `card_isLeft_notMem`, `card_isLeft_mem`.
 - **Depends on.** Bool 3 (`rw`).
 - **Needed by.** `card_free`: Hypergeometric 5; `card_isLeft_notMem`: nothing; `card_isLeft_mem`: nothing.
 
 ### Hypergeometric 5. One ball more
 
-- **Content.** Lean only. Statement: `(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#{a : Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c)`. Proves `card_withColours_succ`. New: `card_withColours_cons`, `Finset.sum_congr`, `Finset.sum_const`.
+- **Content.** Lean only. Statement: `(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#{a ∈ Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c)`. Proves `card_withColours_succ`. New: `card_withColours_cons`, `Finset.sum_congr`, `Finset.sum_const`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_comm`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`); Bernoulli 1 (`smul_eq_mul`); Hypergeometric 1 (`Finset.sum_const_nat`, `intro`); Hypergeometric 4 (`card_free`).
 - **Needed by.** `card_withColours_succ`: Hypergeometric 6; `card_withColours_cons`: nothing; `Finset.sum_congr`: nothing; `Finset.sum_const`: nothing.
 
@@ -636,15 +636,15 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 7. $`k` times `true`
 
-- **Content.** Lean only. Statement: `(t f k m : ℕ) : #{l ∈ noRepLists (balls t f) (k + m) | (l.map Sum.isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)`. Proves `card_count`. New: `card_count_colours`, `sum_lists_nat`.
+- **Content.** Lean only. Statement: `(t f k m : ℕ) : #{l ∈ noRepLists (Urn t f) (k + m) | (l.map Sum.isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)`. Proves `card_count`. New: `card_count_colours`, `sum_lists_nat`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); Binomial 11 (`Nat.add_sub_cancel_left`, `count_false_eq`); Binomial 13 (`card_lists`); Hypergeometric 1 (`intro`); Hypergeometric 6 (`card_withColours`).
 - **Needed by.** `card_count`: Hypergeometric 8; `card_count_colours`: nothing; `sum_lists_nat`: nothing.
 
 ### Hypergeometric 8. As in Binomial
 
-- **Content.** Lean only. Statement: `(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))`. Proves `hyper_desc`.
+- **Content.** Lean only. Statement: `(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))`. Proves `hyper_desc`. New: `Nat.cast_mul`, `mul_div_assoc`.
 - **Depends on.** Bool 3 (`rw`); Hypergeometric 2 (`hyper_count`); Hypergeometric 7 (`card_count`).
-- **Needed by.** `hyper_desc`: Hypergeometric 10.
+- **Needed by.** `hyper_desc`: Hypergeometric 10; `Nat.cast_mul`: Hypergeometric 10; `mul_div_assoc`: Hypergeometric 10.
 
 ### Hypergeometric 9. Factorials
 
@@ -654,6 +654,6 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 10. Boss: the hypergeometric formula
 
-- **Content.** Lean only. Statement: `(t f k m : ℕ) : hyper t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)`. Proves `hyper_formula`. New: `Nat.descFactorial_eq_factorial_mul_choose`, `mul_div_assoc`, `Nat.cast_mul`, `Nat.cast_ne_zero`, `ENNReal.natCast_ne_top`, `ENNReal.mul_div_mul_left`, `Nat.factorial_ne_zero`.
-- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); [0, 1] 1 (`push_cast`); Hypergeometric 8 (`hyper_desc`); Hypergeometric 9 (`factorials`).
-- **Needed by.** `hyper_formula`: nothing; `Nat.descFactorial_eq_factorial_mul_choose`: nothing; `mul_div_assoc`: nothing; `Nat.cast_mul`: nothing; `Nat.cast_ne_zero`: nothing; `ENNReal.natCast_ne_top`: nothing; `ENNReal.mul_div_mul_left`: nothing; `Nat.factorial_ne_zero`: nothing.
+- **Content.** Lean only. Statement: `(t f k m : ℕ) : hyper t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)`. Proves `hyper_formula`. New: `Nat.descFactorial_eq_factorial_mul_choose`, `Nat.cast_ne_zero`, `ENNReal.natCast_ne_top`, `ENNReal.mul_div_mul_left`, `Nat.factorial_ne_zero`.
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); [0, 1] 1 (`push_cast`); Hypergeometric 8 (`Nat.cast_mul`, `hyper_desc`, `mul_div_assoc`); Hypergeometric 9 (`factorials`).
+- **Needed by.** `hyper_formula`: nothing; `Nat.descFactorial_eq_factorial_mul_choose`: nothing; `Nat.cast_ne_zero`: nothing; `ENNReal.natCast_ne_top`: nothing; `ENNReal.mul_div_mul_left`: nothing; `Nat.factorial_ne_zero`: nothing.
