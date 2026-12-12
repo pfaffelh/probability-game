@@ -46,15 +46,15 @@ theorem hyper_formula (t f k m : ℕ) :
 ::::
 
 :::en
-First the mass of each list of draws: all lists without a ball twice alike. Then count, by induction,
-the numbered lists with given colours; then as in *Binomial*: a sum over the colour lists. In Lean
-only.
+First the mass of each list of draws: all lists without a ball twice alike; so all lists with given
+colours together have their number times it. Then count these lists, by induction; then as in
+*Binomial*: a sum over the colour lists. In Lean only.
 :::
 
 :::de
-Zuerst die Masse jeder Liste von Zügen: alle Listen ohne eine Kugel zweimal gleich. Dann, per
-Induktion, die nummerierten Listen mit gegebenen Farben zählen; dann wie in *Binomial*: eine Summe über
-die Farblisten. Nur in Lean.
+Zuerst die Masse jeder Liste von Zügen: alle Listen ohne eine Kugel zweimal gleich; also haben alle
+Listen mit gegebenen Farben zusammen ihre Anzahl mal diese Masse. Dann diese Listen zählen, per
+Induktion; dann wie in *Binomial*: eine Summe über die Farblisten. Nur in Lean.
 :::
 
 ::::leanonly (proof := "{α : Type} {x a : α} {l : List α} (hx : x ∈ l) (ha : a ∉ l) : x ≠ a") (lemma := "List.ne_of_mem_of_not_mem") (new := "intro") (group := "chance.count.hyper") (uses := "apply, exact, intro, rw")
@@ -203,32 +203,83 @@ exact List.mem_cons_self
 :::
 ::::
 
-:::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #{a : Urn t f | a.isLeft = b ∧ a ∉ l} = #{a : Urn t f | a.isLeft = b} - c.count b") (lemma := "card_free") (new := "card_isLeft_notMem, card_isLeft_mem") (group := "chance.count.hyper") (uses := "card_isLeft_notMem, card_isLeft_mem, noRepSequence_mass, List.ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, rw")
+:::::leanonly (proof := "(t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, noRepSequence univ c.length {l} = #(withColours t f c) / [t + f]_c.length") (lemma := "sum_mass") (new := "sum_withColours, mul_one_div, mem_withColours, List.length_map, Finset.card_univ, Finset.mem_univ, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "mul_one_div, sum_withColours, mem_withColours, List.length_map, noRepSequence_mass, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Finset.mem_univ, List.length_nil, List.length_cons, noRepSequence_zero, noRepSequence_succ_apply, apply, exact, intro, rw")
 ::::hint (anchor := "statement")
 :::en
-The balls of colour `b` in the urn `Urn t f`: `{a : Urn t f | a.isLeft = b}`, as in `hyper`.
-`withColours t f c`: the lists of balls with the colours `c`, without a ball twice, built from the back.
-With no colours, only the empty list, `withColours t f [] = {[]}`; for the colours `b :: c`, in front
-of each list `l` of `withColours t f c` one ball of `{a | a.isLeft = b ∧ a ∉ l}`: of colour `b`, not
-yet in `l`.
+`withColours t f c`: the lists of balls with the colours `c`, without a ball twice,
+`mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`. The colour of a ball is
+`a.isLeft`, as in `hyper`.
 
 For example `t = 2`, `f = 1`: the balls are `inl 0`, `inl 1` (colour `true`, the left of `⊕`) and
-`inr 0` (colour `false`, the right). Then `{a : Urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`,
-`withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}` and
-`withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
+`inr 0` (colour `false`, the right). Then `withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
+and `withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
 :::
 
 :::de
-Die Kugeln der Farbe `b` in der Urne `Urn t f`: `{a : Urn t f | a.isLeft = b}`, wie in `hyper`.
-`withColours t f c`: die Listen von Kugeln mit den Farben `c`, ohne eine Kugel zweimal, von hinten
-gebaut. Ohne Farben nur die leere Liste, `withColours t f [] = {[]}`; für die Farben `b :: c` vor jede
-Liste `l` aus `withColours t f c` eine Kugel aus `{a | a.isLeft = b ∧ a ∉ l}`: der Farbe `b`, noch
-nicht in `l`.
+`withColours t f c`: die Listen von Kugeln mit den Farben `c`, ohne eine Kugel zweimal,
+`mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`. Die Farbe einer Kugel ist
+`a.isLeft`, wie in `hyper`.
 
 Zum Beispiel `t = 2`, `f = 1`: Die Kugeln sind `inl 0`, `inl 1` (Farbe `true`, links von `⊕`) und
-`inr 0` (Farbe `false`, rechts). Dann ist `{a : Urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`,
-`withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}` und
-`withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
+`inr 0` (Farbe `false`, rechts). Dann ist `withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
+und `withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
+:::
+::::
+
+:::en
+*The colours `c`.* All lists with the colours `c` together: each has the mass of *the mass of a list*.
+:::
+
+:::de
+*Die Farben `c`.* Alle Listen mit den Farben `c` zusammen: Jede hat die Masse aus *die Masse einer
+Liste*.
+:::
+
+:::proofen
+`sum_withColours` with `(x := …)`, the mass of each list, as `sum_lists` in *Binomial*; it leaves the goal that each term is `x`. `mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`.
+:::
+
+:::proofde
+`sum_withColours` mit `(x := …)`, der Masse jeder Liste, wie `sum_lists` in *Binomial*; es lässt das Ziel, dass jeder Summand `x` ist. `mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`.
+:::
+:::solution
+```
+rw [← mul_one_div]
+apply sum_withColours
+intro l hl
+rw [mem_withColours] at hl
+rw [← hl.2, List.length_map, noRepSequence_mass, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+exact hl.1
+intro x hx
+exact Finset.mem_univ x
+```
+:::
+:::solution
+```
+rw [sum_withColours (x := 1 / [t + f]_c.length), mul_one_div]
+intro l hl
+rw [mem_withColours] at hl
+rw [← hl.2, List.length_map, noRepSequence_mass univ l hl.1, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+intro x hx
+exact Finset.mem_univ x
+```
+:::
+:::::
+
+:::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #{a : Urn t f | a.isLeft = b ∧ a ∉ l} = #{a : Urn t f | a.isLeft = b} - c.count b") (lemma := "card_free") (new := "card_isLeft_notMem, card_isLeft_mem") (group := "chance.count.hyper") (uses := "card_isLeft_notMem, card_isLeft_mem, sum_mass, noRepSequence_mass, card_lists_zero_zero, card_lists_zero_succ, rw")
+::::hint (anchor := "statement")
+:::en
+For counting, `withColours t f c` is built from the back. With no colours, only the empty list,
+`withColours t f [] = {[]}`; for the colours `b :: c`, in front of each list `l` of `withColours t f c`
+one ball of `{a | a.isLeft = b ∧ a ∉ l}`: of colour `b`, not yet in `l`. The balls of colour `b` are
+`{a : Urn t f | a.isLeft = b}`; for example `{a : Urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`.
+:::
+
+:::de
+Zum Zählen wird `withColours t f c` von hinten gebaut. Ohne Farben nur die leere Liste,
+`withColours t f [] = {[]}`; für die Farben `b :: c` vor jede Liste `l` aus `withColours t f c` eine
+Kugel aus `{a | a.isLeft = b ∧ a ∉ l}`: der Farbe `b`, noch nicht in `l`. Die Kugeln der Farbe `b` sind
+`{a : Urn t f | a.isLeft = b}`; zum Beispiel `{a : Urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`.
 :::
 ::::
 
@@ -261,7 +312,7 @@ rw [card_isLeft_notMem, card_isLeft_mem hl]
 :::
 :::::
 
-::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#{a : Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_const_nat, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, mul_comm, Finset.sum_const_nat, card_free, Finset.sum_congr, Finset.sum_const, smul_eq_mul, card_isLeft_notMem, card_isLeft_mem, List.ne_of_mem_of_not_mem, card_lists_zero_zero, apply, exact, intro, rfl, rw")
+::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#{a : Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_const_nat, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, mul_comm, Finset.sum_const_nat, card_free, Finset.sum_congr, Finset.sum_const, smul_eq_mul, card_isLeft_notMem, card_isLeft_mem, card_lists_zero_zero, card_lists_zero_succ, apply, exact, intro, rfl, rw")
 :::en
 *One ball more.* A list with the colours `b :: c`: a list with the colours `c`, and in front a ball of
 colour `b` not yet in it. For each list, the same number of balls.
@@ -332,36 +383,8 @@ rw [card_withColours_succ, ih, card_isLeft_true, count_true_cons, count_false_co
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, noRepSequence univ c.length {l} = #(withColours t f c) / [t + f]_c.length") (lemma := "sum_mass") (new := "sum_withColours, mul_one_div, mem_withColours, List.length_map, Finset.card_univ, Finset.mem_univ, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "sum_withColours, mul_one_div, mem_withColours, List.length_map, noRepSequence_mass, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Finset.mem_univ, mul_assoc, mul_left_comm, card_withColours_cons, List.length_nil, exact, intro, rw")
-:::en
-*The colours `c`.* All lists with the colours `c` together: each has the mass of *the mass of a list*.
-:::
 
-:::de
-*Die Farben `c`.* Alle Listen mit den Farben `c` zusammen: Jede hat die Masse aus *die Masse einer
-Liste*.
-:::
-
-:::proofen
-`sum_withColours` with `(x := …)`, the mass of each list, as `sum_lists` in *Binomial*; it leaves the goal that each term is `x`. `mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`.
-:::
-
-:::proofde
-`sum_withColours` mit `(x := …)`, der Masse jeder Liste, wie `sum_lists` in *Binomial*; es lässt das Ziel, dass jeder Summand `x` ist. `mem_withColours : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`.
-:::
-:::solution
-```
-rw [sum_withColours (x := 1 / [t + f]_c.length), mul_one_div]
-intro l hl
-rw [mem_withColours] at hl
-rw [← hl.2, List.length_map, noRepSequence_mass univ l hl.1, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
-intro x hx
-exact Finset.mem_univ x
-```
-:::
-::::
-
-::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))") (lemma := "hyper_desc") (new := "hyper_apply") (group := "chance.count.hyper") (uses := "hyper_apply, sum_lists, card_lists, sum_mass, card_withColours, count_false_eq, Nat.add_sub_cancel_left, sum_withColours, List.length_map, card_withColours_cons, List.length_nil, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))") (lemma := "hyper_desc") (new := "hyper_apply") (group := "chance.count.hyper") (uses := "hyper_apply, sum_lists, card_lists, sum_mass, card_withColours, count_false_eq, Nat.add_sub_cancel_left, card_isLeft_true, card_isLeft_false, card_withColours_cons, card_withColours_succ, intro, rw")
 :::en
 *As in Binomial.* `hyper_apply` sorts the drawn lists by their colours: a sum over the colour lists
 `lists n k` of *Binomial*. Each colour list gives the same.
@@ -388,7 +411,7 @@ rw [← h1, sum_mass, card_withColours, count_false_eq, h1, h2, Nat.add_sub_canc
 :::
 ::::
 
-::::leanonly (proof := "(k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)") (lemma := "factorials") (new := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, ring") (group := "chance.count.hyper") (uses := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.add_sub_cancel_left, hyper_desc, sum_mass, Nat.descFactorial_succ, Nat.descFactorial_zero, ring, rw")
+::::leanonly (proof := "(k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)") (lemma := "factorials") (new := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, ring") (group := "chance.count.hyper") (uses := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.add_sub_cancel_left, hyper_desc, card_withColours, Nat.descFactorial_succ, Nat.descFactorial_zero, ring, rw")
 :::en
 *Factorials.* $`\binom{k + m}{k} k! \, m! = (k + m)!`.
 :::
