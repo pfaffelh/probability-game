@@ -1906,7 +1906,7 @@
     }
   } catch {}
   const DE = {
-    'No solution of this level uses {t}. ': 'Keine Lösung dieses Levels braucht {t}. ',     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
+    'No solution of this level needs {t}. If you are stuck: ': 'Keine Lösung dieses Levels braucht {t}. Wenn du feststeckst: ',     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
     
     
@@ -5353,7 +5353,10 @@
     // lists the tactics of its solutions, the levels in Lean)
     offPath() {
       if (!this.uses || ![...this.uses].some(x => INVENTORY.some(i => i.kind === 'tactic' && i.name === x))) return null
-      for (const l of this.lines ?? []) { const t = this.tacticOf(l); if (t && !this.uses.has(t)) return t }
+      // (a tactic that closes a goal, rfl, exact, ring, …, is never a detour: only those that open up the
+      // goal into others, induction' where rw does it, the user)
+      const closers = /^(rfl|exact|ring|decide|norm_num|simp|simp only|push_cast|linarith|trivial|assumption)$/
+      for (const l of this.lines ?? []) { const t = this.tacticOf(l); if (t && !closers.test(t) && !this.uses.has(t)) return t }
       return null
     }
     // (the goals now and the input in view, below the steps that grow)
@@ -5828,7 +5831,7 @@
       // the goal, with Undo at hand, as long as the line is in the proof; it may still be right, the user)
       const off = !this.busy && !this.done && this.offPath()
       if (off) {
-        const n = el('div', 'pg-info pg-offpath', tr('No solution of this level uses {t}. ', { t: off }))
+        const n = el('div', 'pg-info pg-offpath', tr('No solution of this level needs {t}. If you are stuck: ', { t: off }))
         const u = el('button', 'pg-offpath-undo', '↶ ' + tr('Undo')); u.type = 'button'
         u.addEventListener('click', () => { const k = this.lines.findIndex(l => this.tacticOf(l) === off); if (k >= 0) this.cut(k + 1) })
         n.append(u); goals.append(n)

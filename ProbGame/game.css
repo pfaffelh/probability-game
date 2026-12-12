@@ -629,7 +629,7 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-step-x:hover, .pg-step-x:focus-visible { opacity: 1; background: #fbeaea; }
 .pg-step-x:disabled { opacity: 0.2; cursor: default; }
 .pg-step-brief { margin: 0 0 0.15em 1.6em; display: flex; align-items: baseline; gap: 0.5em; color: #7a8594; cursor: pointer; }
-.pg-step-brief pre { margin: 0; font-size: 0.78em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pg-step-brief pre { margin: 0; font-size: 0.78em; line-height: 1.45; padding-bottom: 0.1em; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pg-step-more { font-size: 0.72em; white-space: nowrap; }
 .pg-step-qed { font-size: 0.78em; color: #2e8b37; }
 .pg-step-full { margin: 0.1em 0 0.3em 1.6em; display: flex; flex-direction: column; gap: 0.3rem; opacity: 0.85; }

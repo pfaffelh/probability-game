@@ -1558,6 +1558,41 @@ def dotSyntax (e : Term) (f : Name) : PrettyPrinter.UnexpandM Term := do
 @[app_unexpander List.count] def unexpandCount : Lean.PrettyPrinter.Unexpander
   | `($_ $b $c) => do let f ← dotSyntax c `count; `($f $b)
   | _ => throw ()
+
+-- (Hypergeometric: `⋃ a ∈ S, T` and `f '' s` also for finite sets, as for sets: a Finset gives
+-- `Finset.biUnion` and `Finset.image`, anything else Mathlib's `⋃` and `''` of sets; shown so in goals)
+syntax:60 (name := finBUnion) (priority := high) "⋃ " ident " ∈ " term ", " term:60 : term
+syntax:80 (name := finImage) (priority := high) term:81 " '' " term:81 : term
+
+open Lean Elab Term Meta in
+/-- `⋃ a ∈ S, T`: `Finset.biUnion` when `S` is a `Finset`, else the union of sets. -/
+@[term_elab finBUnion] def elabFinBUnion : TermElab := fun stx ety => do
+  let a : Ident := ⟨stx[1]⟩; let S : Term := ⟨stx[3]⟩; let T : Term := ⟨stx[5]⟩
+  let s ← elabTerm S none
+  if (← whnfR (← instantiateMVars (← inferType s))).isAppOf ``Finset then
+    elabTerm (← `(Finset.biUnion $S (fun $a => $T))) ety
+  else elabTerm (← `(Set.iUnion fun $a => Set.iUnion fun (_ : $a ∈ $S) => $T)) ety
+
+open Lean Elab Term Meta in
+/-- `f '' s`: `Finset.image` when `s` is a `Finset`, else the image of a set. -/
+@[term_elab finImage] def elabFinImage : TermElab := fun stx ety => do
+  let f : Term := ⟨stx[0]⟩; let s' : Term := ⟨stx[2]⟩
+  let s ← elabTerm s' none
+  if (← whnfR (← instantiateMVars (← inferType s))).isAppOf ``Finset then
+    elabTerm (← `(Finset.image $f $s')) ety
+  else elabTerm (← `(Set.image $f $s')) ety
+
+open Lean in
+@[app_unexpander Finset.biUnion] def unexpandBUnion : PrettyPrinter.Unexpander
+  | `($_ $S fun $a:ident => $T) => pure (TSyntax.mk (ks := `term) (Syntax.node .none ``finBUnion
+      #[Syntax.atom .none "⋃ ", a, Syntax.atom .none " ∈ ", S, Syntax.atom .none ", ", T]))
+  | _ => throw ()
+
+open Lean in
+@[app_unexpander Finset.image] def unexpandFinImage : PrettyPrinter.Unexpander
+  | `($_ $f $s) => pure (TSyntax.mk (ks := `term) (Syntax.node .none ``finImage #[f, Syntax.atom .none " '' ", s]))
+  | _ => throw ()
+
 end ProbGame
 
 -- (the game's simp is simp only with a fixed list of rules: some of them are unused in a goal)
