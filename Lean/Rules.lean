@@ -1209,57 +1209,57 @@ theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ⊤) : a / (a
 theorem one_div_mul_one_div_nat (a b : ℕ) : 1 / (a : ℝ≥0∞) * (1 / (b : ℝ≥0∞)) = 1 / ((a * b : ℕ) : ℝ≥0∞) := by
   rw [Nat.cast_mul, one_div, one_div, one_div, ENNReal.mul_inv (by simp) (by simp)]
 
-section drawn
+section noRepSequence
 variable {α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
 
 /-- Drawing `n` balls from the urn `α` (a `Fintype`: its points are the balls), one after the other,
 without putting back: the next ball is uniform among those not yet drawn. The list holds the last
 ball first. -/
-noncomputable def drawn (α : Type) [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] :
+noncomputable def noRepSequence (α : Type) [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] :
     ℕ → Measure (List α)
   | 0 => dirac []
-  | n + 1 => do_rand let l ← drawn α n; let a ← uniformOn ((Finset.univ \ l.toFinset : Finset α) : Set α); dirac (a :: l)
+  | n + 1 => do_rand let l ← noRepSequence α n; let a ← uniformOn ((Finset.univ \ l.toFinset : Finset α) : Set α); dirac (a :: l)
 
 /-- Given: nothing drawn. -/
-theorem drawn_zero : drawn α 0 = dirac [] := rfl
+theorem noRepSequence_zero : noRepSequence α 0 = dirac [] := rfl
 
 /-- Given: the mass of a list of `n + 1` draws: the first `n`, then the next ball. -/
-theorem drawn_succ_apply (n : ℕ) (a : α) (l : List α) :
-    drawn α (n + 1) {a :: l} = drawn α n {l} * uniformOn ((Finset.univ \ l.toFinset : Finset α) : Set α) {a} := by
-  rw [drawn, Measure.bind_apply_singleton, tsum_eq_single l]
+theorem noRepSequence_succ_apply (n : ℕ) (a : α) (l : List α) :
+    noRepSequence α (n + 1) {a :: l} = noRepSequence α n {l} * uniformOn ((Finset.univ \ l.toFinset : Finset α) : Set α) {a} := by
+  rw [noRepSequence, Measure.bind_apply_singleton, tsum_eq_single l]
   · rw [Measure.bind_apply_singleton, tsum_eq_single a]
     · simp
     · intro a' ha'; simp [ha'.symm]
   · intro l' hl'
     simp [Measure.bind_apply_singleton, hl'.symm]
 
-theorem drawn_succ_nil (n : ℕ) : drawn α (n + 1) {[]} = 0 := by
-  rw [drawn, Measure.bind_apply_singleton]
+theorem noRepSequence_succ_nil (n : ℕ) : noRepSequence α (n + 1) {[]} = 0 := by
+  rw [noRepSequence, Measure.bind_apply_singleton]
   simp [Measure.bind_apply_singleton]
 
 /-- Given: only lists of length `n` are drawn. -/
-theorem drawn_of_length_ne (n : ℕ) (l : List α) (h : l.length ≠ n) : drawn α n {l} = 0 := by
+theorem noRepSequence_of_length_ne (n : ℕ) (l : List α) (h : l.length ≠ n) : noRepSequence α n {l} = 0 := by
   induction n generalizing l with
   | zero =>
-    rw [drawn_zero, Measure.dirac_apply, Set.indicator_of_notMem]
+    rw [noRepSequence_zero, Measure.dirac_apply, Set.indicator_of_notMem]
     intro hl; exact h (by rw [← Set.mem_singleton_iff.1 hl]; rfl)
   | succ n ih =>
     cases l with
-    | nil => exact drawn_succ_nil n
+    | nil => exact noRepSequence_succ_nil n
     | cons a l =>
-      rw [drawn_succ_apply, ih l (fun h' => h (by rw [List.length_cons, h'])), zero_mul]
+      rw [noRepSequence_succ_apply, ih l (fun h' => h (by rw [List.length_cons, h'])), zero_mul]
 
 /-- Given: only lists without repetition are drawn. -/
-theorem drawn_of_not_nodup (n : ℕ) (l : List α) (h : ¬ l.Nodup) : drawn α n {l} = 0 := by
+theorem noRepSequence_of_not_nodup (n : ℕ) (l : List α) (h : ¬ l.Nodup) : noRepSequence α n {l} = 0 := by
   induction n generalizing l with
   | zero =>
-    rw [drawn_zero, Measure.dirac_apply, Set.indicator_of_notMem]
+    rw [noRepSequence_zero, Measure.dirac_apply, Set.indicator_of_notMem]
     intro hl; rw [← Set.mem_singleton_iff.1 hl] at h; exact h List.nodup_nil
   | succ n ih =>
     cases l with
-    | nil => exact drawn_succ_nil n
+    | nil => exact noRepSequence_succ_nil n
     | cons a l =>
-      rw [drawn_succ_apply]
+      rw [noRepSequence_succ_apply]
       rw [List.nodup_cons, not_and_or, not_not] at h
       rcases h with h | h
       · rw [show ({a} : Set α) = ↑({a} : Finset α) from (Finset.coe_singleton a).symm, uniformOn_apply_finset]
@@ -1278,16 +1278,16 @@ theorem next_mass (a : α) (l : List α) (h : l.Nodup) (ha : a ∉ l) :
   exact ⟨Finset.mem_univ a, ha⟩
 
 /-- Hypergeometric 2: the mass of a list (proved by the player). -/
-theorem drawn_mass (l : List α) (h : l.Nodup) :
-    drawn α l.length {l} = 1 / ((Fintype.card α).descFactorial l.length : ℕ) := by
+theorem noRepSequence_mass (l : List α) (h : l.Nodup) :
+    noRepSequence α l.length {l} = 1 / ((Fintype.card α).descFactorial l.length : ℕ) := by
   induction l with
-  | nil => rw [List.length_nil, drawn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one]
+  | nil => rw [List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one]
   | cons a l ih =>
     rw [List.nodup_cons] at h
-    rw [List.length_cons, drawn_succ_apply, ih h.2, next_mass a l h.2 h.1, one_div_mul_one_div_nat,
+    rw [List.length_cons, noRepSequence_succ_apply, ih h.2, next_mass a l h.2 h.1, one_div_mul_one_div_nat,
       Nat.descFactorial_succ, mul_comm]
 
-end drawn
+end noRepSequence
 
 theorem mem_lists_of {n k : ℕ} {l : List Bool} (h1 : l.length = n) (h2 : l.count true = k) : l ∈ lists n k := by
   induction l generalizing n k with
@@ -1408,22 +1408,22 @@ theorem card_withColours (t f : ℕ) (c : List Bool) :
 
 /-- Hypergeometric 6: the mass of the colours `c` (proved by the player). -/
 theorem sum_mass (t f : ℕ) (c : List Bool) :
-    ∑ l ∈ withColours t f c, drawn (Urn t f) c.length {l} =
+    ∑ l ∈ withColours t f c, noRepSequence (Urn t f) c.length {l} =
       (#(withColours t f c) : ℝ≥0∞) / ((t + f).descFactorial c.length : ℕ) := by
   rw [sum_withColours (x := 1 / ((t + f).descFactorial c.length : ℕ)), mul_one_div]
   intro l hl
   rw [mem_withColours] at hl
-  rw [← hl.2, List.length_map, drawn_mass l hl.1, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+  rw [← hl.2, List.length_map, noRepSequence_mass l hl.1, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
 
 /-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
 balls (`Fin f`), `n` balls drawn one after the other, without putting back; the number of `true`
 balls among them. -/
 noncomputable def hyper (t f n : ℕ) : Measure ℕ :=
-  (drawn (Urn t f) n).map (fun l => (l.map Sum.isLeft).count true)
+  (noRepSequence (Urn t f) n).map (fun l => (l.map Sum.isLeft).count true)
 
 /-- Given. -/
 theorem hyper_apply (t f n k : ℕ) :
-    hyper t f n {k} = ∑ c ∈ lists n k, ∑ l ∈ withColours t f c, drawn (Urn t f) n {l} := by
+    hyper t f n {k} = ∑ c ∈ lists n k, ∑ l ∈ withColours t f c, noRepSequence (Urn t f) n {l} := by
   rw [hyper, Measure.map_apply .of_discrete (measurableSet_singleton k)]
   rw [← Measure.tsum_indicator_apply_singleton _ _ (MeasurableSet.of_discrete)]
   rw [← Finset.sum_biUnion]
@@ -1438,11 +1438,11 @@ theorem hyper_apply (t f n k : ℕ) :
       by_cases h1 : (l.map Sum.isLeft).count true = k
       · rw [Set.indicator_of_mem (show l ∈ ((fun l : List (Urn t f) => (l.map Sum.isLeft).count true) ⁻¹' {k}) from h1)]
         by_cases h2 : l.length = n
-        · apply drawn_of_not_nodup
+        · apply noRepSequence_of_not_nodup
           intro hn; apply hl
           rw [Finset.mem_biUnion]
           exact ⟨l.map Sum.isLeft, mem_lists_of (by rw [List.length_map, h2]) h1, (mem_withColours _ _).2 ⟨hn, rfl⟩⟩
-        · exact drawn_of_length_ne n l h2
+        · exact noRepSequence_of_length_ne n l h2
       · exact Set.indicator_of_notMem (show l ∉ ((fun l : List (Urn t f) => (l.map Sum.isLeft).count true) ⁻¹' {k}) from h1) _
   · intro c _ c' _ hne
     rw [Function.onFun, Finset.disjoint_left]
