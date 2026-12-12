@@ -4775,7 +4775,7 @@
   // the usual ones a sentence that says what to do
   // (is a hypothesis's type a statement, h : P {true} = Q {true}, or a kind of thing, P : Measure Bool,
   // f : Bool → Bool? A statement has a relation or a connective in it; ℝ≥0∞ and ℝ≥0 are names)
-  const isFact = type => /[=≠≤≥<>↔∧∨¬∃∀∈∉⊆]|\bTrue\b|\bFalse\b/.test(String(type).replace(/ℝ≥0∞?/g, ''))
+  const isFact = type => /[=≠≤≥<>↔∧∨¬∃∀∈∉⊆]|\bTrue\b|\bFalse\b|^IsProbabilityMeasure\b|\.Nodup\b/.test(String(type).replace(/ℝ≥0∞?/g, ''))
   const leanText = m => m.replace(/MeasureTheory\.(?:DiscreteMeasure\.|Measure\.)?/g, '').replace(/ProbGame\./g, '').replace(/↑I/g, 'I')
   // Hovering over a part of a goal (or tapping it) shows what Lean knows about it, as in VS Code: its
   // type, its form with the implicit arguments, and the docstring of its constant. The bridge sends the
@@ -5502,7 +5502,7 @@
       // (rw at an assumption of the goal, `rw [prob_bool] at h`: one way for each named assumption that
       // is a statement, not a thing such as `P : Measure Bool`)
       if (ways.some(([k]) => k === 'rw')) {
-        const facts = this.vars().filter(v => /^[A-Za-z]\w*'?$/.test(v.name) && /[=≠≤<≥>↔∧∨¬∈∉⊆∀∃]|^IsProbabilityMeasure\b|\.Nodup\b/.test(v.type))
+        const facts = this.vars().filter(v => /^[A-Za-z]\w*'?$/.test(v.name) && isFact(v.type))
         ways.splice(1, 0, ...facts.map(f => [`rw at ${f.name}`, x => `rw [${x}] at ${f.name}`]))
       }
       // (first the tactic, then, for a theorem about a distribution, which one)
@@ -5839,7 +5839,15 @@
             const pop = this.choicePop(); pop.classList.add('pg-chip-pop-above'); group.append(pop)
             requestAnimationFrame(() => {
               pop.style.left = `${Math.max(0, Math.min(b.offsetLeft, group.clientWidth - pop.offsetWidth))}px`
-              pop.style.top = `${b.offsetTop - pop.offsetHeight - 4}px`; pop.style.visibility = 'visible'
+              pop.style.top = `${b.offsetTop - pop.offsetHeight - 4}px`
+              // (no room above it in the scrolled inventory, as right under the input on a phone: below
+              // it; and then scrolled into view, so that the choice is always seen)
+              let sc = pop.parentElement; while (sc && sc !== document.body && getComputedStyle(sc).overflowY === 'visible') sc = sc.parentElement
+              if (sc === document.body) sc = null
+              const r = pop.getBoundingClientRect()
+              if (sc && r.top < sc.getBoundingClientRect().top) pop.style.top = `${b.offsetTop + b.offsetHeight + 4}px`
+              pop.style.visibility = 'visible'
+              if (sc) { const p = pop.getBoundingClientRect(), q = sc.getBoundingClientRect(); if (p.bottom > q.bottom) sc.scrollTop += p.bottom - q.bottom + 4; else if (p.top < q.top) sc.scrollTop -= q.top - p.top + 4 }
             })
           }
         }
