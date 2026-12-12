@@ -57,7 +57,50 @@ Induktion, die nummerierten Listen mit gegebenen Farben zählen; dann wie in *Bi
 die Farblisten. Nur in Lean.
 :::
 
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) (l : List α) (h : l.Nodup) (hS : ∀ x ∈ l, x ∈ S) : noRepSequence S l.length {l} = 1 / [#S]_l.length") (lemma := "noRepSequence_mass") (new := "intro, noRepSequence_zero, noRepSequence_succ_apply, List.nodup_cons, List.length_nil, List.length_cons, Nat.descFactorial_zero, first_factor, div_one, one_div_mul_one_div_nat, Finset.card_erase_of_mem, Finset.mem_erase, List.mem_cons_self, List.mem_cons_of_mem") (group := "chance.count.hyper") (uses := "List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one, List.nodup_cons, List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton, List.mem_cons_self, Finset.card_erase_of_mem, one_div_mul_one_div_nat, first_factor, Finset.mem_erase, List.mem_cons_of_mem, List.count_nil, uniformOn_apply_finset, dirac_apply_finset, uniformOn_def, Measure.count_apply_finset, apply, constructor, exact, induction', intro, rw")
+::::leanonly (proof := "{α : Type} {x a : α} {l : List α} (hx : x ∈ l) (ha : a ∉ l) : x ≠ a") (lemma := "ne_of_mem_of_not_mem") (new := "intro") (group := "chance.count.hyper") (uses := "apply, exact, intro, rw")
+:::en
+*Not the same ball.* `x ≠ a` means `x = a → False`, and `a ∉ l` means `a ∈ l → False`. So `intro h`
+takes `x = a` as an assumption and leaves `False` to show; and `ha` turns a proof of `a ∈ l` into
+`False`.
+:::
+
+:::de
+*Nicht dieselbe Kugel.* `x ≠ a` heißt `x = a → False`, und `a ∉ l` heißt `a ∈ l → False`. Also nimmt
+`intro h` die Annahme `x = a` und lässt `False` zu zeigen; und `ha` macht aus einem Beweis von `a ∈ l`
+ein `False`.
+:::
+
+:::proofen
+`intro h`, then `rw [h] at hx`: now `hx : a ∈ l`. Then `exact ha hx`, or `apply ha`.
+:::
+
+:::proofde
+`intro h`, dann `rw [h] at hx`: jetzt `hx : a ∈ l`. Dann `exact ha hx`, oder `apply ha`.
+:::
+:::solution
+```
+intro h
+rw [h] at hx
+exact ha hx
+```
+:::
+:::solution
+```
+intro h
+rw [h] at hx
+apply ha
+exact hx
+```
+:::
+:::solution
+```
+intro h
+rw [← h] at ha
+exact ha hx
+```
+:::
+::::
+::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) (l : List α) (h : l.Nodup) (hS : ∀ x ∈ l, x ∈ S) : noRepSequence S l.length {l} = 1 / [#S]_l.length") (lemma := "noRepSequence_mass") (new := "noRepSequence_zero, noRepSequence_succ_apply, List.nodup_cons, List.length_nil, List.length_cons, Nat.descFactorial_zero, first_factor, div_one, one_div_mul_one_div_nat, Finset.card_erase_of_mem, Finset.mem_erase, List.mem_cons_self, List.mem_cons_of_mem") (group := "chance.count.hyper") (uses := "List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one, List.nodup_cons, List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton, List.mem_cons_self, Finset.card_erase_of_mem, one_div_mul_one_div_nat, first_factor, Finset.mem_erase, List.mem_cons_of_mem, ne_of_mem_of_not_mem, List.count_nil, uniformOn_apply_finset, dirac_apply_finset, uniformOn_def, Measure.count_apply_finset, apply, constructor, exact, induction', intro, rw")
 :::en
 *The mass of a list.* Each list of draws from the urn `S`, without a ball twice, has the same mass:
 one over `[#S]_l.length`, the number of ordered draws. `[n]_k` is the falling factorial, the product
@@ -115,9 +158,29 @@ apply hS
 exact List.mem_cons_self
 ```
 :::
+:::solution
+```
+induction' l with a l ih generalizing S
+rw [List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one]
+rw [List.nodup_cons] at h
+rw [List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton, ih, Finset.card_erase_of_mem, one_div_mul_one_div_nat, first_factor]
+apply hS
+exact List.mem_cons_self
+exact h.2
+intro x hx
+rw [Finset.mem_erase]
+constructor
+exact ne_of_mem_of_not_mem hx h.1
+apply hS
+apply List.mem_cons_of_mem
+exact hx
+apply hS
+exact List.mem_cons_self
+```
+:::
 ::::
 
-::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #(ofColour t f b \\ l.toFinset) = #(ofColour t f b) - c.count b") (lemma := "card_free") (new := "Finset.card_sdiff, card_inter_ofColour") (group := "chance.count.hyper") (uses := "Finset.card_sdiff, card_inter_ofColour, noRepSequence_mass, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, rw")
+::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #(ofColour t f b \\ l.toFinset) = #(ofColour t f b) - c.count b") (lemma := "card_free") (new := "Finset.card_sdiff, card_inter_ofColour") (group := "chance.count.hyper") (uses := "Finset.card_sdiff, card_inter_ofColour, noRepSequence_mass, ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, rw")
 :::en
 *The balls left of a colour.* `ofColour t f b` are the balls of colour `b`; `withColours t f c` the
 numbered lists without a ball twice whose colours are `c`. After such a list, the balls of colour `b`
@@ -144,7 +207,7 @@ rw [Finset.card_sdiff, card_inter_ofColour hl b]
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#(ofColour t f b) - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, Finset.sum_congr, card_free, Finset.sum_const, smul_eq_mul, mul_comm, card_inter_ofColour, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, rfl, rw")
+::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#(ofColour t f b) - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, Finset.sum_congr, card_free, Finset.sum_const, smul_eq_mul, mul_comm, card_inter_ofColour, card_lists_zero_zero, card_lists_zero_succ, noRepSequence_mass, rfl, rw")
 :::en
 *One ball more.* A list with the colours `b :: c`: a list with the colours `c`, and in front a ball of
 colour `b` not yet in it. For each list, the same number of balls.
