@@ -55,25 +55,25 @@ Induktion, die nummerierten Listen mit gegebenen Farben zählen; dann wie in *Bi
 die Farblisten. Nur in Lean.
 :::
 
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) (l : List α) (h : l.Nodup) (hS : ∀ x ∈ l, x ∈ S) : noRepSequence S l.length {l} = 1 / #S ⋯ (#S - l.length + 1)") (lemma := "noRepSequence_mass") (new := "intro, noRepSequence_zero, noRepSequence_succ_apply, List.nodup_cons, List.length_nil, List.length_cons, Nat.descFactorial_zero, first_factor, div_one, one_div_mul_one_div_nat, Finset.card_erase_of_mem, Finset.mem_erase, List.mem_cons_self, List.mem_cons_of_mem") (group := "chance.count.hyper") (uses := "List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one, List.nodup_cons, List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton, List.mem_cons_self, Finset.card_erase_of_mem, one_div_mul_one_div_nat, first_factor, Finset.mem_erase, List.mem_cons_of_mem, List.count_nil, uniformOn_apply_finset, dirac_apply_finset, uniformOn_def, Measure.count_apply_finset, constructor, exact, induction', intro, rw")
+::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α) (l : List α) (h : l.Nodup) (hS : ∀ x ∈ l, x ∈ S) : noRepSequence S l.length {l} = 1 / [#S]_l.length") (lemma := "noRepSequence_mass") (new := "intro, noRepSequence_zero, noRepSequence_succ_apply, List.nodup_cons, List.length_nil, List.length_cons, Nat.descFactorial_zero, first_factor, div_one, one_div_mul_one_div_nat, Finset.card_erase_of_mem, Finset.mem_erase, List.mem_cons_self, List.mem_cons_of_mem") (group := "chance.count.hyper") (uses := "List.length_nil, noRepSequence_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, div_one, List.nodup_cons, List.length_cons, noRepSequence_succ_apply, uniformOn_apply_singleton, List.mem_cons_self, Finset.card_erase_of_mem, one_div_mul_one_div_nat, first_factor, Finset.mem_erase, List.mem_cons_of_mem, List.count_nil, uniformOn_apply_finset, dirac_apply_finset, uniformOn_def, Measure.count_apply_finset, constructor, exact, induction', intro, rw")
 :::en
 *The mass of a list.* Each list of draws from the urn `S`, without a ball twice, has the same mass:
-one over `#S ⋯ (#S - l.length + 1)`, the number of ordered draws. `n ⋯ (n - k + 1)` is the product
+one over `[#S]_l.length`, the number of ordered draws. `[n]_k` is the falling factorial, the product
 $`n (n - 1) \cdots (n - k + 1)` of $`k` factors (in Mathlib `n.descFactorial k`).
 :::
 
 :::de
 *Die Masse einer Liste.* Jede Liste von Zügen aus der Urne `S`, ohne eine Kugel zweimal, hat dieselbe
-Masse: eins durch `#S ⋯ (#S - l.length + 1)`, die Anzahl der geordneten Züge. `n ⋯ (n - k + 1)` ist das
-Produkt $`n (n - 1) \cdots (n - k + 1)` aus $`k` Faktoren (in Mathlib `n.descFactorial k`).
+Masse: eins durch `[#S]_l.length`, die Anzahl der geordneten Züge. `[n]_k` ist die
+fallende Fakultät, das Produkt $`n (n - 1) \cdots (n - k + 1)` aus $`k` Faktoren (in Mathlib `n.descFactorial k`).
 :::
 
 :::proofen
-Induction on `l`, for every urn (`generalizing S`), as `seq_mass` in *Binomial*. `noRepSequence_succ_apply : noRepSequence S (n + 1) {a :: l} = uniformOn ↑S {a} * noRepSequence (S.erase a) n {l}`; then `uniformOn_apply_singleton` from *Uniform*; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`; `first_factor : n ⋯ (n - (k + 1) + 1) = n * (n - 1) ⋯ (n - 1 - k + 1)`. The rest of `l` is in `S.erase a`: `Finset.mem_erase : a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s`.
+Induction on `l`, for every urn (`generalizing S`), as `seq_mass` in *Binomial*. `noRepSequence_succ_apply : noRepSequence S (n + 1) {a :: l} = uniformOn ↑S {a} * noRepSequence (S.erase a) n {l}`; then `uniformOn_apply_singleton` from *Uniform*; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`; `first_factor : [n]_(k + 1) = n * [n - 1]_k`. The rest of `l` is in `S.erase a`: `Finset.mem_erase : a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s`.
 :::
 
 :::proofde
-Induktion über `l`, für jede Urne (`generalizing S`), wie `seq_mass` in *Binomial*. `noRepSequence_succ_apply : noRepSequence S (n + 1) {a :: l} = uniformOn ↑S {a} * noRepSequence (S.erase a) n {l}`; dann `uniformOn_apply_singleton` aus *Uniform*; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`; `first_factor : n ⋯ (n - (k + 1) + 1) = n * (n - 1) ⋯ (n - 1 - k + 1)`. Der Rest von `l` ist in `S.erase a`: `Finset.mem_erase : a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s`.
+Induktion über `l`, für jede Urne (`generalizing S`), wie `seq_mass` in *Binomial*. `noRepSequence_succ_apply : noRepSequence S (n + 1) {a :: l} = uniformOn ↑S {a} * noRepSequence (S.erase a) n {l}`; dann `uniformOn_apply_singleton` aus *Uniform*; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`; `first_factor : [n]_(k + 1) = n * [n - 1]_k`. Der Rest von `l` ist in `S.erase a`: `Finset.mem_erase : a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s`.
 :::
 :::solution
 ```
@@ -144,7 +144,7 @@ rw [card_withColours_cons, Finset.sum_congr rfl (fun l hl => card_free hl b), Fi
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #(withColours t f c) = t ⋯ (t - c.count true + 1) * f ⋯ (f - c.count false + 1)") (lemma := "card_withColours") (new := "withColours_nil, card_ofColour_true, card_ofColour_false, Nat.descFactorial_succ, mul_assoc, mul_left_comm") (group := "chance.count.hyper") (uses := "withColours_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_withColours_succ, card_ofColour_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_ofColour_true, Bool.not_true, mul_assoc, List.length_nil, add_zero, add_assoc, mul_comm, card_withColours_cons, card_inter_ofColour, card_free, card_lists_zero_zero, cases, induction', rw")
+::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #(withColours t f c) = [t]_(c.count true) * [f]_(c.count false)") (lemma := "card_withColours") (new := "withColours_nil, card_ofColour_true, card_ofColour_false, Nat.descFactorial_succ, mul_assoc, mul_left_comm") (group := "chance.count.hyper") (uses := "withColours_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_withColours_succ, card_ofColour_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_ofColour_true, Bool.not_true, mul_assoc, List.length_nil, add_zero, add_assoc, mul_comm, card_withColours_cons, card_inter_ofColour, card_free, card_lists_zero_zero, cases, induction', rw")
 :::en
 *Mid-boss: count the numbered lists.* With the colours `c`, $`k` times `true` and $`m` times `false`:
 $`t (t - 1) \cdots` for the `true` balls, $`k` factors, times $`f (f - 1) \cdots`, $`m` factors.
@@ -174,7 +174,7 @@ rw [card_withColours_succ, ih, card_ofColour_true, count_true_cons, count_false_
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, noRepSequence univ c.length {l} = #(withColours t f c) / (t + f) ⋯ (t + f - c.length + 1)") (lemma := "sum_mass") (new := "sum_withColours, mul_one_div, mem_withColours, List.length_map, Finset.card_univ, Finset.mem_univ, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "sum_withColours, mul_one_div, mem_withColours, List.length_map, noRepSequence_mass, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Finset.mem_univ, mul_assoc, mul_left_comm, card_withColours_cons, List.length_nil, exact, intro, rw")
+::::leanonly (proof := "(t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, noRepSequence univ c.length {l} = #(withColours t f c) / [t + f]_c.length") (lemma := "sum_mass") (new := "sum_withColours, mul_one_div, mem_withColours, List.length_map, Finset.card_univ, Finset.mem_univ, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "sum_withColours, mul_one_div, mem_withColours, List.length_map, noRepSequence_mass, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Finset.mem_univ, mul_assoc, mul_left_comm, card_withColours_cons, List.length_nil, exact, intro, rw")
 :::en
 *The colours `c`.* All lists with the colours `c` together: each has the mass of *the mass of a list*.
 :::
@@ -203,7 +203,7 @@ exact Finset.mem_univ x
 :::
 ::::
 
-::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑(t ⋯ (t - k + 1) * f ⋯ (f - m + 1)) / (t + f) ⋯ (t + f - (k + m) + 1))") (lemma := "hyper_desc") (new := "hyper_apply") (group := "chance.count.hyper") (uses := "hyper_apply, sum_lists, card_lists, sum_mass, card_withColours, count_false_eq, Nat.add_sub_cancel_left, sum_withColours, List.length_map, card_withColours_cons, List.length_nil, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))") (lemma := "hyper_desc") (new := "hyper_apply") (group := "chance.count.hyper") (uses := "hyper_apply, sum_lists, card_lists, sum_mass, card_withColours, count_false_eq, Nat.add_sub_cancel_left, sum_withColours, List.length_map, card_withColours_cons, List.length_nil, intro, rw")
 :::en
 *As in Binomial.* `hyper_apply` sorts the drawn lists by their colours: a sum over the colour lists
 `lists n k` of *Binomial*. Each colour list gives the same.
@@ -266,11 +266,11 @@ gezogenen: Die Chance ist $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
 :::
 
 :::proofen
-`Nat.descFactorial_eq_factorial_mul_choose : n ⋯ (n - k + 1) = k ! * n.choose k`, three times; the factorials (level before) after `← mul_div_assoc` and `← Nat.cast_mul`; `push_cast`; and `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
+`Nat.descFactorial_eq_factorial_mul_choose : [n]_k = k ! * n.choose k`, three times; the factorials (level before) after `← mul_div_assoc` and `← Nat.cast_mul`; `push_cast`; and `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
 :::
 
 :::proofde
-`Nat.descFactorial_eq_factorial_mul_choose : n ⋯ (n - k + 1) = k ! * n.choose k`, dreimal; die Fakultäten (Level davor) nach `← mul_div_assoc` und `← Nat.cast_mul`; `push_cast`; und `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
+`Nat.descFactorial_eq_factorial_mul_choose : [n]_k = k ! * n.choose k`, dreimal; die Fakultäten (Level davor) nach `← mul_div_assoc` und `← Nat.cast_mul`; `push_cast`; und `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
 :::
 :::solution
 ```
