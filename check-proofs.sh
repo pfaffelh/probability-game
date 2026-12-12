@@ -35,8 +35,16 @@ def to_lean(line, new):
     # (and the game's push_cast, which closes a goal that became x = x)
     return '<;>'.join(re.sub(r'^(\s*)push_cast\s*$', r'\1push_cast [eq_self_iff_true] ', re.sub(r'^(\s*)simp(?:\s*\[(.*)\])?\s*$', lambda m: m.group(1) + 'simp only [' + ', '.join(rules + ([m.group(2)] if m.group(2) else [])) + '] ', p)) for p in line.split('<;>'))
 NORM = {'06-MultiStage': 'try (repeat rw [← mass_eq_ofReal])', '10-Hypergeometric': 'try dsimp only'}
-for world, levels in json.loads((tmp / 'levels.json').read_text()).items():
+allw = json.loads((tmp / 'levels.json').read_text())
+# (the lemmas a player proves in a level: before it, the game's simp does not have them)
+order = [n.strip() for lv in allw.values() for l in lv for n in (l.get('lemma') or '').split(',') if n.strip()]
+pos = 0
+for world, levels in allw.items():
     for l in levels:
+        mine = [n.strip() for n in (l.get('lemma') or '').split(',') if n.strip()]
+        later = order[pos:]
+        pos += len(mine)
+        l['new'] = list(l['new']) + later
         if l['kind'] == 'quiz':
             # (a choice: the tactic proves the statements of the answer, and no other)
             key = (world.split('.')[-1], l['context'])
