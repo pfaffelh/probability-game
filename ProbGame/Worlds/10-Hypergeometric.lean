@@ -319,7 +319,7 @@ rw [card_withColours, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
 ```
 :::
 ::::
-::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))") (lemma := "hyper_desc") (new := "") (group := "chance.count.hyper") (uses := "hyper_count, card_count, Nat.cast_mul, mul_div_assoc, card_count_colours, card_withColours_cons, count_false_eq, card_withColours, rw")
+::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))") (lemma := "hyper_desc") (new := "Nat.cast_mul, mul_div_assoc") (group := "chance.count.hyper") (uses := "hyper_count, card_count, Nat.cast_mul, mul_div_assoc, card_count_colours, card_withColours_cons, count_false_eq, card_withColours, rw")
 :::en
 *As in Binomial.* Counting, and the lists with $`k` times `true`.
 :::
@@ -341,7 +341,7 @@ rw [hyper_count, card_count, Nat.cast_mul, mul_div_assoc]
 ```
 :::
 ::::
-::::leanonly (proof := "(k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)") (lemma := "factorials") (new := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, ring") (group := "chance.count.hyper") (uses := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.add_sub_cancel_left, hyper_desc, card_count, Nat.descFactorial_succ, Nat.descFactorial_zero, ring, rw")
+::::leanonly (proof := "(k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)") (lemma := "factorials") (new := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, ring") (group := "chance.count.hyper") (uses := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.add_sub_cancel_left, Nat.cast_mul, hyper_desc, card_count, Nat.descFactorial_succ, ring, rw")
 :::en
 *Factorials.* $`\binom{k + m}{k} k! \, m! = (k + m)!`.
 :::
@@ -364,7 +364,7 @@ ring
 ```
 :::
 ::::
-::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)") (lemma := "hyper_formula") (new := "Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, Nat.cast_ne_zero, ENNReal.natCast_ne_top, push_cast, ENNReal.mul_div_mul_left, Nat.factorial_ne_zero") (group := "chance.count.hyper") (uses := "hyper_desc, Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, factorials, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_succ, Nat.descFactorial_zero, exact, push_cast, rw")
+::::leanonly (proof := "(t f k m : ℕ) : hyper t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)") (lemma := "hyper_formula") (new := "Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_ne_zero, ENNReal.natCast_ne_top, push_cast, ENNReal.mul_div_mul_left, Nat.factorial_ne_zero") (group := "chance.count.hyper") (uses := "hyper_desc, Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, factorials, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_succ, mul_assoc, exact, push_cast, rw")
 :::en
 *Boss: the hypergeometric formula.* $`k` `true` and $`m` `false` balls among $`k + m` drawn: the chance
 is $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
