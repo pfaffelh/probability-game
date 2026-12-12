@@ -203,58 +203,65 @@ exact List.mem_cons_self
 :::
 ::::
 
-:::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #(ofColour t f b \\ l.toFinset) = #(ofColour t f b) - c.count b") (lemma := "card_free") (new := "Finset.card_sdiff, card_inter_ofColour") (group := "chance.count.hyper") (uses := "Finset.card_sdiff, card_inter_ofColour, noRepSequence_mass, List.ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, rw")
+:::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #{a : Urn t f | a.isLeft = b ∧ a ∉ l} = #{a : Urn t f | a.isLeft = b} - c.count b") (lemma := "card_free") (new := "card_isLeft_notMem, card_isLeft_mem") (group := "chance.count.hyper") (uses := "card_isLeft_notMem, card_isLeft_mem, noRepSequence_mass, List.ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, rw")
 ::::hint (anchor := "statement")
 :::en
-Two sets of the urn `Urn t f`. The balls of colour `b`: `ofColour t f b = {a | a.isLeft = b}`. The
-lists of balls with the colours `c`, without a ball twice: `withColours t f c`, built from the back.
+The balls of colour `b` in the urn `Urn t f`: `{a : Urn t f | a.isLeft = b}`, as in `hyper`.
+`withColours t f c`: the lists of balls with the colours `c`, without a ball twice, built from the back.
 With no colours, only the empty list, `withColours t f [] = {[]}`; for the colours `b :: c`, in front
-of each list `l` of `withColours t f c` one ball of colour `b` that is not in `l` yet.
+of each list `l` of `withColours t f c` one ball of `{a | a.isLeft = b ∧ a ∉ l}`: of colour `b`, not
+yet in `l`.
 
 For example `t = 2`, `f = 1`: the balls are `inl 0`, `inl 1` (colour `true`, the left of `⊕`) and
-`inr 0` (colour `false`, the right). Then `ofColour 2 1 true = {inl 0, inl 1}`,
+`inr 0` (colour `false`, the right). Then `{a : Urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`,
 `withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}` and
 `withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
 :::
 
 :::de
-Zwei Mengen der Urne `Urn t f`. Die Kugeln der Farbe `b`: `ofColour t f b = {a | a.isLeft = b}`. Die
-Listen von Kugeln mit den Farben `c`, ohne eine Kugel zweimal: `withColours t f c`, von hinten gebaut.
-Ohne Farben nur die leere Liste, `withColours t f [] = {[]}`; für die Farben `b :: c` vor jede Liste `l`
-aus `withColours t f c` eine Kugel der Farbe `b`, die noch nicht in `l` ist.
+Die Kugeln der Farbe `b` in der Urne `Urn t f`: `{a : Urn t f | a.isLeft = b}`, wie in `hyper`.
+`withColours t f c`: die Listen von Kugeln mit den Farben `c`, ohne eine Kugel zweimal, von hinten
+gebaut. Ohne Farben nur die leere Liste, `withColours t f [] = {[]}`; für die Farben `b :: c` vor jede
+Liste `l` aus `withColours t f c` eine Kugel aus `{a | a.isLeft = b ∧ a ∉ l}`: der Farbe `b`, noch
+nicht in `l`.
 
 Zum Beispiel `t = 2`, `f = 1`: Die Kugeln sind `inl 0`, `inl 1` (Farbe `true`, links von `⊕`) und
-`inr 0` (Farbe `false`, rechts). Dann ist `ofColour 2 1 true = {inl 0, inl 1}`,
+`inr 0` (Farbe `false`, rechts). Dann ist `{a : Urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`,
 `withColours 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}` und
 `withColours 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
 :::
 ::::
 
 :::en
-*The balls left of a colour.* After a list `l` of `withColours t f c`, the balls of colour `b` left:
-all of them, but as many as `b` in `c`.
+*The balls left of a colour.* After a list `l` of `withColours t f c`, the balls of colour `b` not in
+`l`: all of that colour, but as many as `b` in `c`.
 :::
 
 :::de
-*Die übrigen Kugeln einer Farbe.* Nach einer Liste `l` aus `withColours t f c` die übrigen Kugeln der
-Farbe `b`: alle, bis auf so viele wie `b` in `c`.
+*Die übrigen Kugeln einer Farbe.* Nach einer Liste `l` aus `withColours t f c` die Kugeln der Farbe
+`b`, die nicht in `l` sind: alle dieser Farbe, bis auf so viele wie `b` in `c`.
 :::
 
 :::proofen
-`Finset.card_sdiff : #(t \ s) = #t - #(s ∩ t)`, and `card_inter_ofColour : l ∈ withColours t f c → #(l.toFinset ∩ ofColour t f b) = c.count b`.
+`card_isLeft_notMem : #{a | a.isLeft = b ∧ a ∉ l} = #{a | a.isLeft = b} - #{a | a.isLeft = b ∧ a ∈ l}`, and `card_isLeft_mem : l ∈ withColours t f c → #{a | a.isLeft = b ∧ a ∈ l} = c.count b`.
 :::
 
 :::proofde
-`Finset.card_sdiff : #(t \ s) = #t - #(s ∩ t)`, und `card_inter_ofColour : l ∈ withColours t f c → #(l.toFinset ∩ ofColour t f b) = c.count b`.
+`card_isLeft_notMem : #{a | a.isLeft = b ∧ a ∉ l} = #{a | a.isLeft = b} - #{a | a.isLeft = b ∧ a ∈ l}`, und `card_isLeft_mem : l ∈ withColours t f c → #{a | a.isLeft = b ∧ a ∈ l} = c.count b`.
 :::
 :::solution
 ```
-rw [Finset.card_sdiff, card_inter_ofColour hl b]
+rw [card_isLeft_notMem, card_isLeft_mem hl b]
+```
+:::
+:::solution
+```
+rw [card_isLeft_notMem, card_isLeft_mem hl]
 ```
 :::
 :::::
 
-::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#(ofColour t f b) - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_const_nat, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, mul_comm, Finset.sum_const_nat, card_free, Finset.sum_congr, Finset.sum_const, smul_eq_mul, card_inter_ofColour, List.ne_of_mem_of_not_mem, card_lists_zero_zero, card_lists_zero_succ, apply, exact, intro, rfl, rw")
+::::leanonly (proof := "(t f : ℕ) (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#{a : Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c)") (lemma := "card_withColours_succ") (new := "card_withColours_cons, Finset.sum_const_nat, Finset.sum_congr, Finset.sum_const") (group := "chance.count.hyper") (uses := "card_withColours_cons, mul_comm, Finset.sum_const_nat, card_free, Finset.sum_congr, Finset.sum_const, smul_eq_mul, card_isLeft_notMem, card_isLeft_mem, List.ne_of_mem_of_not_mem, card_lists_zero_zero, apply, exact, intro, rfl, rw")
 :::en
 *One ball more.* A list with the colours `b :: c`: a list with the colours `c`, and in front a ball of
 colour `b` not yet in it. For each list, the same number of balls.
@@ -266,11 +273,11 @@ Kugel der Farbe `b`, die noch nicht darin ist. Für jede Liste dieselbe Anzahl K
 :::
 
 :::proofen
-`card_withColours_cons : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \ l.toFinset)`. A sum of equal terms: `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`; with `apply`, what is left is that each term is the same, the level before.
+`card_withColours_cons : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #{a | a.isLeft = b ∧ a ∉ l}`. A sum of equal terms: `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`; with `apply`, what is left is that each term is the same, the level before.
 :::
 
 :::proofde
-`card_withColours_cons : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \ l.toFinset)`. Eine Summe gleicher Summanden: `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`; mit `apply` bleibt, dass jeder Summand derselbe ist, das Level davor.
+`card_withColours_cons : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #{a | a.isLeft = b ∧ a ∉ l}`. Eine Summe gleicher Summanden: `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`; mit `apply` bleibt, dass jeder Summand derselbe ist, das Level davor.
 :::
 :::solution
 ```
@@ -295,7 +302,7 @@ rw [card_withColours_cons, Finset.sum_congr rfl (fun l hl => card_free hl b), Fi
 :::
 ::::
 
-::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #(withColours t f c) = [t]_(c.count true) * [f]_(c.count false)") (lemma := "card_withColours") (new := "withColours_nil, card_ofColour_true, card_ofColour_false, Nat.descFactorial_succ, mul_assoc, mul_left_comm") (group := "chance.count.hyper") (uses := "withColours_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_withColours_succ, card_ofColour_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_ofColour_true, Bool.not_true, mul_assoc, List.length_nil, add_zero, add_assoc, mul_comm, card_withColours_cons, card_inter_ofColour, card_free, List.ne_of_mem_of_not_mem, cases, induction', rw")
+::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #(withColours t f c) = [t]_(c.count true) * [f]_(c.count false)") (lemma := "card_withColours") (new := "withColours_nil, card_isLeft_true, card_isLeft_false, Nat.descFactorial_succ, mul_assoc, mul_left_comm") (group := "chance.count.hyper") (uses := "withColours_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_withColours_succ, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_isLeft_true, Bool.not_true, mul_assoc, List.length_nil, add_zero, add_assoc, mul_comm, card_withColours_cons, card_isLeft_notMem, card_isLeft_mem, card_free, cases, induction', rw")
 :::en
 *Mid-boss: count the numbered lists.* With the colours `c`, $`k` times `true` and $`m` times `false`:
 $`t (t - 1) \cdots` for the `true` balls, $`k` factors, times $`f (f - 1) \cdots`, $`m` factors.
@@ -308,19 +315,19 @@ Faktoren.
 :::
 
 :::proofen
-Induction on `c` (`induction' c with b c ih`), and in the step two cases, `cases b`. `card_ofColour_true : #(ofColour t f true) = t`; `count_true_cons` and `count_false_cons` as in *Binomial*; `Nat.descFactorial_succ`.
+Induction on `c` (`induction' c with b c ih`), and in the step two cases, `cases b`. `card_isLeft_true : #{a | a.isLeft = true} = t`; `count_true_cons` and `count_false_cons` as in *Binomial*; `Nat.descFactorial_succ`.
 :::
 
 :::proofde
-Induktion über `c` (`induction' c with b c ih`), und im Schritt zwei Fälle, `cases b`. `card_ofColour_true : #(ofColour t f true) = t`; `count_true_cons` und `count_false_cons` wie in *Binomial*; `Nat.descFactorial_succ`.
+Induktion über `c` (`induction' c with b c ih`), und im Schritt zwei Fälle, `cases b`. `card_isLeft_true : #{a | a.isLeft = true} = t`; `count_true_cons` und `count_false_cons` wie in *Binomial*; `Nat.descFactorial_succ`.
 :::
 :::solution
 ```
 induction' c with b c ih
 rw [withColours_nil, Finset.card_singleton, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero]
 cases b
-rw [card_withColours_succ, ih, card_ofColour_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_left_comm]
-rw [card_withColours_succ, ih, card_ofColour_true, count_true_cons, count_false_cons, Bool.not_true, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_assoc]
+rw [card_withColours_succ, ih, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_left_comm]
+rw [card_withColours_succ, ih, card_isLeft_true, count_true_cons, count_false_cons, Bool.not_true, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_assoc]
 ```
 :::
 ::::

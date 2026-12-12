@@ -4273,13 +4273,14 @@
     "Finset.card_product": "theorem Finset.card_product {α : Type u_1} {β : Type u_2} (s : Finset α) (t : Finset β) : #(s ×ˢ t) = #s * #t",
     "Finset.toLeft_disjSum_toRight": "theorem Finset.toLeft_disjSum_toRight {α : Type u_1} {β : Type u_2} {u : Finset (α ⊕ β)} : u.toLeft.disjSum u.toRight = u",
     "Finset.card_sdiff": "theorem Finset.card_sdiff {α : Type u_1} {s t : Finset α} [DecidableEq α] : #(t \\ s) = #t - #(s ∩ t)",
-    "card_inter_ofColour": "theorem card_inter_ofColour {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #(l.toFinset ∩ ofColour t f b) = List.count b c",
-    "card_withColours_cons": "theorem card_withColours_cons {t f : ℕ} (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \\ l.toFinset)",
+    "card_isLeft_notMem": "theorem card_isLeft_notMem {t f : ℕ} (l : List (Urn t f)) (b : Bool) : #{a | Sum.isLeft a = b ∧ a ∉ l} = #{a | Sum.isLeft a = b} - #{a | Sum.isLeft a = b ∧ a ∈ l}",
+    "card_isLeft_mem": "theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #{a | Sum.isLeft a = b ∧ a ∈ l} = List.count b c",
+    "card_withColours_cons": "theorem card_withColours_cons {t f : ℕ} (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #{a | Sum.isLeft a = b ∧ a ∉ l}",
     "Finset.sum_const_nat": "theorem Finset.sum_const_nat {ι : Type u_1} {s : Finset ι} {m : ℕ} {f : ι → ℕ} (h₁ : ∀ x ∈ s, f x = m) : ∑ x ∈ s, f x = #s * m",
     "Finset.sum_congr": "theorem Finset.sum_congr {ι : Type u_1} {M : Type u_4} {s₁ s₂ : Finset ι} [AddCommMonoid M] {f g : ι → M} (h : s₁ = s₂) : (∀ x ∈ s₂, f x = g x) → s₁.sum f = s₂.sum g",
     "withColours_nil": "theorem withColours_nil (t f : ℕ) : withColours t f [] = {[]}",
-    "card_ofColour_true": "theorem card_ofColour_true (t f : ℕ) : #(ofColour t f true) = t",
-    "card_ofColour_false": "theorem card_ofColour_false (t f : ℕ) : #(ofColour t f false) = f",
+    "card_isLeft_true": "theorem card_isLeft_true (t f : ℕ) : #{a | Sum.isLeft a = true} = t",
+    "card_isLeft_false": "theorem card_isLeft_false (t f : ℕ) : #{a | Sum.isLeft a = false} = f",
     "sum_withColours": "theorem sum_withColours {t f : ℕ} {c : List Bool} {g : List (Urn t f) → ℝ≥0∞} {x : ℝ≥0∞} (h : ∀ l ∈ withColours t f c, g l = x) : ∑ l ∈ withColours t f c, g l = (↑(#(withColours t f c)) : ℝ≥0∞) * x",
     "mem_withColours": "theorem mem_withColours {t f : ℕ} (c : List Bool) (l : List (Urn t f)) : l ∈ withColours t f c ↔ l.Nodup ∧ List.map Sum.isLeft l = c",
     "List.length_map": "theorem List.length_map {α : Type u_1} {β : Type u_2} {as : List α} (f : α → β) : (List.map f as).length = as.length",
@@ -4288,8 +4289,8 @@
     "Nat.le_add_right": "theorem Nat.le_add_right (n k : ℕ) : n ≤ n + k",
     "mul_div_assoc": "theorem mul_div_assoc {G : Type u_1} [DivInvMonoid G] (a b c : G) : a * b / c = a * (b / c)",
     "ENNReal.mul_div_mul_left": "theorem ENNReal.mul_div_mul_left {c : ℝ≥0∞} (a b : ℝ≥0∞) (hc : c ≠ 0) (hc' : c ≠ ∞) : c * a / (c * b) = a / b",
-    "card_free": "theorem card_free {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #(ofColour t f b \\ l.toFinset) = #(ofColour t f b) - List.count b c",
-    "card_withColours_succ": "theorem card_withColours_succ {t f : ℕ} (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#(ofColour t f b) - List.count b c) * #(withColours t f c)",
+    "card_free": "theorem card_free {t f : ℕ} {c : List Bool} {l : List (Urn t f)} (hl : l ∈ withColours t f c) (b : Bool) : #{a | Sum.isLeft a = b ∧ a ∉ l} = #{a | Sum.isLeft a = b} - List.count b c",
+    "card_withColours_succ": "theorem card_withColours_succ {t f : ℕ} (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#{a | Sum.isLeft a = b} - List.count b c) * #(withColours t f c)",
     "card_withColours": "theorem card_withColours (t f : ℕ) (c : List Bool) : #(withColours t f c) = [t]_(List.count true c) * [f]_(List.count false c)",
     "sum_mass": "theorem sum_mass (t f : ℕ) (c : List Bool) : ∑ l ∈ withColours t f c, (noRepSequence univ c.length : Set (List (Urn t f)) → ℝ≥0∞) {l} = (↑(#(withColours t f c)) : ℝ≥0∞) / (↑[t + f]_c.length : ℝ≥0∞)",
     "hyper_desc": "theorem hyper_desc (t f k m : ℕ) : (hyper t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑((k + m).choose k) : ℝ≥0∞) * ((↑([t]_k * [f]_m) : ℝ≥0∞) / (↑[t + f]_(k + m) : ℝ≥0∞))",
@@ -4676,13 +4677,14 @@
     { name: "Finset.card_nbij'", kind: 'rule', sig: 'Finset.card_nbij\' i j : Set.MapsTo i s t → Set.MapsTo j t s → Set.LeftInvOn j i s → Set.RightInvOn j i t → #s = #t', en: 'Maps there and back, each undoing the other: as many points here as there.', de: 'Abbildungen hin und zurück, die sich gegenseitig aufheben: hier so viele Punkte wie dort.' },
     { name: 'Finset.toLeft_disjSum_toRight', kind: 'rule', sig: 's.toLeft.disjSum s.toRight = s', en: 'Split and put together again: s.', de: 'Geteilt und wieder zusammengelegt: s.' },
     { name: 'Finset.card_sdiff', kind: 'rule', sig: '#(t \\ s) = #t - #(s ∩ t)', en: 'The points of t without those of s, counted.', de: 'Die Punkte von t ohne die von s, gezählt.' },
-    { name: 'card_inter_ofColour', kind: 'rule', sig: 'l ∈ withColours t f c → #(l.toFinset ∩ ofColour t f b) = c.count b', en: 'Given: the balls of colour b in a list with the colours c: as many as b in c.', de: 'Gegeben: die Kugeln der Farbe b in einer Liste mit den Farben c: so viele wie b in c.' },
-    { name: 'card_withColours_cons', kind: 'rule', sig: '#(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #(ofColour t f b \\ l.toFinset)', en: 'Given: one colour more in front: a ball of that colour, not yet in the list.', de: 'Gegeben: eine Farbe mehr vorne: eine Kugel dieser Farbe, noch nicht in der Liste.' },
+    { name: 'card_isLeft_notMem', kind: 'rule', sig: '#{a | a.isLeft = b ∧ a ∉ l} = #{a | a.isLeft = b} - #{a | a.isLeft = b ∧ a ∈ l}', en: 'Given: the balls of colour b not in l: those of colour b, but those in l.', de: 'Gegeben: die Kugeln der Farbe b, die nicht in l sind: die der Farbe b, bis auf die in l.' },
+    { name: 'card_isLeft_mem', kind: 'rule', sig: 'l ∈ withColours t f c → #{a | a.isLeft = b ∧ a ∈ l} = c.count b', en: 'Given: the balls of colour b in a list with the colours c: as many as b in c.', de: 'Gegeben: die Kugeln der Farbe b in einer Liste mit den Farben c: so viele wie b in c.' },
+    { name: 'card_withColours_cons', kind: 'rule', sig: '#(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #{a | a.isLeft = b ∧ a ∉ l}', en: 'Given: one colour more in front: a ball of that colour, not yet in the list.', de: 'Gegeben: eine Farbe mehr vorne: eine Kugel dieser Farbe, noch nicht in der Liste.' },
     { name: 'Finset.sum_const_nat', kind: 'rule', sig: '(∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m', en: 'A sum of terms that are all m: the number of terms times m.', de: 'Eine Summe von Summanden, die alle m sind: die Anzahl der Summanden mal m.' },
     { name: 'Finset.sum_congr', kind: 'rule', sig: 's = t → (∀ x ∈ t, f x = g x) → ∑ x ∈ s, f x = ∑ x ∈ t, g x', en: 'Sums with the same terms are equal.', de: 'Summen mit denselben Summanden sind gleich.' },
     { name: 'withColours_nil', kind: 'rule', sig: 'withColours t f [] = {[]}', en: 'Given: no colours, one list, the empty one.', de: 'Gegeben: keine Farben, eine Liste, die leere.' },
-    { name: 'card_ofColour_true', kind: 'rule', sig: '#(ofColour t f true) = t', en: 'Given: t balls are true.', de: 'Gegeben: t Kugeln sind true.' },
-    { name: 'card_ofColour_false', kind: 'rule', sig: '#(ofColour t f false) = f', en: 'Given: f balls are false.', de: 'Gegeben: f Kugeln sind false.' },
+    { name: 'card_isLeft_true', kind: 'rule', sig: '#{a | a.isLeft = true} = t', en: 'Given: t balls are true.', de: 'Gegeben: t Kugeln sind true.' },
+    { name: 'card_isLeft_false', kind: 'rule', sig: '#{a | a.isLeft = false} = f', en: 'Given: f balls are false.', de: 'Gegeben: f Kugeln sind false.' },
     { name: 'sum_withColours', kind: 'rule', sig: '(∀ l ∈ withColours t f c, g l = x) → ∑ l ∈ withColours t f c, g l = ↑#(withColours t f c) * x', en: 'Given: a sum over withColours t f c, of terms all equal to x.', de: 'Gegeben: eine Summe über withColours t f c, mit lauter Summanden x.' },
     { name: 'mem_withColours', kind: 'rule', sig: 'l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c', en: 'Given: the numbered lists without repetition with the colours c.', de: 'Gegeben: die nummerierten Listen ohne Wiederholung mit den Farben c.' },
     { name: 'List.length_map', kind: 'rule', sig: '(l.map g).length = l.length', en: 'Mapped, as long.', de: 'Abgebildet, genauso lang.' },
@@ -4691,8 +4693,8 @@
     { name: 'Nat.le_add_right', kind: 'rule', sig: 'n ≤ n + k', en: 'n is at most n + k.', de: 'n ist höchstens n + k.' },
     { name: 'mul_div_assoc', kind: 'rule', sig: 'a * b / c = a * (b / c)', en: 'Multiplied, then divided.', de: 'Malgenommen, dann geteilt.' },
     { name: 'ENNReal.mul_div_mul_left', kind: 'rule', sig: 'c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b', en: 'A factor cancelled, when it is neither 0 nor ∞.', de: 'Ein Faktor gekürzt, wenn er weder 0 noch ∞ ist.' },
-    { name: 'card_free', kind: 'lemma', sig: 'l ∈ withColours t f c → #(ofColour t f b \\ l.toFinset) = #(ofColour t f b) - c.count b', en: 'Proved by you in Hypergeometric: the balls left of a colour.', de: 'Von dir bewiesen in „Hypergeometrisch“: die übrigen Kugeln einer Farbe.' },
-    { name: 'card_withColours_succ', kind: 'lemma', sig: '#(withColours t f (b :: c)) = (#(ofColour t f b) - c.count b) * #(withColours t f c)', en: 'Proved by you in Hypergeometric: one ball more.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel mehr.' },
+    { name: 'card_free', kind: 'lemma', sig: 'l ∈ withColours t f c → #{a | a.isLeft = b ∧ a ∉ l} = #{a | a.isLeft = b} - c.count b', en: 'Proved by you in Hypergeometric: the balls left of a colour.', de: 'Von dir bewiesen in „Hypergeometrisch“: die übrigen Kugeln einer Farbe.' },
+    { name: 'card_withColours_succ', kind: 'lemma', sig: '#(withColours t f (b :: c)) = (#{a | a.isLeft = b} - c.count b) * #(withColours t f c)', en: 'Proved by you in Hypergeometric: one ball more.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel mehr.' },
     { name: 'card_withColours', kind: 'lemma', sig: '#(withColours t f c) = [t]_(c.count true) * [f]_(c.count false)', en: 'Proved by you in Hypergeometric: the numbered lists with the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die nummerierten Listen mit den Farben c.' },
     { name: 'sum_mass', kind: 'lemma', sig: '∑ l ∈ withColours t f c, noRepSequence univ c.length {l} = #(withColours t f c) / [t + f]_c.length', en: 'Proved by you in Hypergeometric: the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Farben c.' },
     { name: 'hyper_desc', kind: 'lemma', sig: 'hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))', en: 'Proved by you in Hypergeometric: as in Binomial.', de: 'Von dir bewiesen in „Hypergeometrisch“: wie in Binomial.' },
@@ -5527,7 +5529,16 @@
       const seg = t.replace(/^.*<;>\s*/, '')
       if (/^(apply|exact)$/.test(seg)) return set(x => `${t} ${x}`)
       if (/^(norm_num|simp)$/.test(seg)) return this.put(`${t} [${n}]`, '')
-      if (/\[[^\]]*\S[^\]]*\]$/.test(t)) return set(x => t.replace(/\s*\]$/, `, ${x}]`))
+      if (/\[[^\]]*\S[^\]]*\]$/.test(t)) {
+        // (an assumption, hl: an argument of the rule before, rw [card_isLeft_mem hl], or a rule of its
+        // own, rw [x, h] with h : a = b; the player chooses, the user)
+        if (hv) {
+          const last = t.replace(/\s*\]$/, '').split(/[\[,]\s*/).pop()
+          this.choice = { from: n, options: names.flatMap(x => [{ label: `${last} ${x}`, text: t.replace(/\s*\]$/, ` ${x}]`), set: true }, { label: x, text: t.replace(/\s*\]$/, `, ${x}]`), set: true }]) }
+          return this.render()
+        }
+        return set(x => t.replace(/\s*\]$/, `, ${x}]`))
+      }
       if (/:=$/.test(t) || /^exists$/.test(seg) || /^(apply|exact|have|exists)\b/.test(seg)) return set(x => t + ' ' + x)
       // (simp [rule]: here, since a tapped simp runs right away)
       const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ['simp', x => `simp [${x}]`], ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}`]]
