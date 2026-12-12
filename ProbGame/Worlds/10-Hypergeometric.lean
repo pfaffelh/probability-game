@@ -35,6 +35,8 @@ def noRepSequence (S : Finset α) : ℕ → Measure (List α)
   | 0 => dirac []
   | n + 1 => draw let a ← uniformOn ↑S; let l ← noRepSequence (S.erase a) n; dirac (a :: l)
 
+abbrev Urn (t f : ℕ) : Type := Fin t ⊕ Fin f
+
 def hyper (t f n : ℕ) : Measure ℕ :=
   (noRepSequence (univ : Finset (Urn t f)) n).map (fun l => (l.map Sum.isLeft).count true)
 
