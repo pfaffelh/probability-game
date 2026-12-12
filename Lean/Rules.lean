@@ -1542,6 +1542,25 @@ macro_rules (kind := fallingFac)
 @[app_unexpander Nat.descFactorial] def unexpandDesc : Lean.PrettyPrinter.Unexpander
   | `($_ $n $k) => `([$n]_$k)
   | _ => throw ()
+
+-- (the colour of a ball as in the texts, a.isLeft, not Sum.isLeft a; and c.count b, not List.count b c)
+open Lean in
+/-- `e.f` as syntax (`e` in parentheses unless it is a name). -/
+def dotSyntax (e : Term) (f : Name) : PrettyPrinter.UnexpandM Term := do
+  let e : Term ← if e.raw.isIdent then pure e else `(($e))
+  pure ⟨Syntax.node .none ``Lean.Parser.Term.proj #[e, Syntax.atom .none ".", mkIdent f]⟩
+
+@[app_unexpander Sum.isLeft] def unexpandIsLeft : Lean.PrettyPrinter.Unexpander
+  | `($_ $a) => dotSyntax a `isLeft
+  | _ => throw ()
+
+@[app_unexpander List.map] def unexpandListMap : Lean.PrettyPrinter.Unexpander
+  | `($_ $g $l) => do let f ← dotSyntax l `map; `($f $g)
+  | _ => throw ()
+
+@[app_unexpander List.count] def unexpandCount : Lean.PrettyPrinter.Unexpander
+  | `($_ $b $c) => do let f ← dotSyntax c `count; `($f $b)
+  | _ => throw ()
 end ProbGame
 
 -- (the game's simp is simp only with a fixed list of rules: some of them are unused in a goal)
