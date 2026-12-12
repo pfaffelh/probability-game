@@ -4755,7 +4755,7 @@
     { name: 'binom_formula', kind: 'lemma', sig: 'binom p (k + m) {k} = (↑p : ℝ≥0∞) ^ k * ↑(σ p) ^ m * ↑((k + m).choose k)', en: 'Proved by you in Binomial: the binomial formula.', de: 'Von dir bewiesen in „Binomial“: die Binomialformel.' },
   ]
   Object.assign(DE, {
-    Proof: 'Beweis', 'Run': 'Ausführen', 'Inventory': 'Inventar', Tactics: 'Taktiken', Theorems: 'Sätze',
+    'without generalizing': 'ohne generalizing', Proof: 'Beweis', 'Run': 'Ausführen', 'Inventory': 'Inventar', Tactics: 'Taktiken', Theorems: 'Sätze',
     'Goal': 'Ziel', 'goal {i} of {n}': 'Ziel {i} von {n}', 'Lean is thinking …': 'Lean denkt …',
     'Lean did not take this line. The message says why. Change the line and send it again; the lines before stay.': 'Lean hat diese Zeile nicht angenommen. Die Meldung sagt, warum. Ändere die Zeile und schick sie noch einmal; die Zeilen davor bleiben.',
     'Your lemma {x} is now in your inventory.': 'Dein Lemma {x} ist jetzt in deinem Inventar.',
@@ -5394,9 +5394,15 @@
           // t and f, "target depends on it", the user)
           const typeOf = x => this.vars().find(v => v.name === x)?.type ?? ''
           const with_ = (base, x) => [base, ...gens(free.filter(y => y !== x && !new RegExp(`(?<![\\w.'])${y}(?![\\w'])`).test(typeOf(x)))).map(g => `${base} generalizing ${g.join(' ')}`)]
-          const ns = [...nats.flatMap(x => with_(`induction' ${x} with ${x} ih`, x)),
-            ...this.vars().filter(x => /^List\b/.test(x.type)).flatMap(x => with_(`induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`, x.name))]
-          return ns.length ? ask(ns, o => o.replace(/^induction' (\S+) with .*?( generalizing (.+))?$/, (_, x, g, y) => g ? `${x} generalizing ${y}` : x)) : this.nothing(tr('No natural number or list in this goal for induction.'))
+          // (in two steps, so that the bubble stays short: first the variable, then without or with
+          // generalizing; a single variable: only the second step, the user)
+          const bases = [...nats.map(x => [x, `induction' ${x} with ${x} ih`]),
+            ...this.vars().filter(x => /^List\b/.test(x.type)).map(x => [x.name, `induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`])]
+          if (!bases.length) return this.nothing(tr('No natural number or list in this goal for induction.'))
+          const second = ([x, base]) => with_(base, x).map(o => ({ text: o, label: o === base ? tr('without generalizing') : o.slice(base.length + 1) }))
+          if (bases.length === 1) { const opts = second(bases[0]); if (opts.length === 1) return this.put(opts[0].text); this.choice = { from: it.name, options: opts }; return this.render() }
+          this.choice = { from: it.name, options: bases.map(b => { const opts = second(b); return opts.length > 1 ? { label: b[0], text: b[1], next: opts } : { label: b[0], text: b[1] } }) }
+          return this.render()
         }
         case 'decide': return this.put('decide')
         case 'revert': {
