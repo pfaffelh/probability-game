@@ -5502,7 +5502,7 @@
       // (rw at an assumption of the goal, `rw [prob_bool] at h`: one way for each named assumption that
       // is a statement, not a thing such as `P : Measure Bool`)
       if (ways.some(([k]) => k === 'rw')) {
-        const facts = this.vars().filter(v => /^[A-Za-z]\w*'?$/.test(v.name) && /[=≠≤<≥>↔∧∨¬]|^IsProbabilityMeasure\b/.test(v.type))
+        const facts = this.vars().filter(v => /^[A-Za-z]\w*'?$/.test(v.name) && /[=≠≤<≥>↔∧∨¬∈∉⊆∀∃]|^IsProbabilityMeasure\b|\.Nodup\b/.test(v.type))
         ways.splice(1, 0, ...facts.map(f => [`rw at ${f.name}`, x => `rw [${x}] at ${f.name}`]))
       }
       // (first the tactic, then, for a theorem about a distribution, which one)
