@@ -1144,23 +1144,14 @@ theorem hypergeometric_apply (t f n k : ℕ) :
       (t + f).descFactorial n := by
   rw [hypergeometric_def, uniform_map, card_nodupLists, card_urn]
 
-/-- The lists of balls with the colours `c`, without a ball twice: those of `nodupLists` whose colours
-are `c`. -/
-def withColors (t f : ℕ) (c : List Bool) : Finset (List (Fin t ⊕ Fin f)) :=
-  {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}
-
-/-- Given: the definition of `withColors`, unfolded. -/
-theorem withColors_def (t f : ℕ) (c : List Bool) :
-    withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} := rfl
-
 /-- Hypergeometric 7: no colours, one list, the empty one (proved by the player). -/
-theorem withColors_nil (t f : ℕ) : withColors t f [] = {[]} := by
-  rw [withColors_def, List.length_nil, nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left rfl]
+theorem withColors_nil (t f : ℕ) : {l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]} := by
+  rw [nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left rfl]
 
 /-- Hypergeometric 8 (proved by the player). -/
 theorem mem_withColors {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) :
-    l ∈ withColors t f c ↔ l.Nodup ∧ l.map isLeft = c := by
-  rw [withColors_def, Finset.mem_filter, mem_nodupLists]
+    l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} ↔ l.Nodup ∧ l.map isLeft = c := by
+  rw [Finset.mem_filter, mem_nodupLists]
   constructor
   · intro h
     exact ⟨h.1.1, h.2⟩
@@ -1194,7 +1185,7 @@ theorem card_isLeft_mem_cons {t f : ℕ} {x : Fin t ⊕ Fin f} {l : List (Fin t 
 
 /-- Hypergeometric 9: the balls of colour `b` in a list with the colours `c`: as many as `b` in `c`
 (proved by the player). -/
-theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) :
+theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) :
     #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b := by
   rw [mem_withColors] at hl
   obtain ⟨hn, hc⟩ := hl
@@ -1218,21 +1209,22 @@ theorem card_isLeft_notMem {t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) :
   apply Finset.filter_subset
 
 /-- Hypergeometric 11: the balls of colour `b` left (proved by the player). -/
-theorem card_isLeft_notMem_eq_sub_count {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) :
+theorem card_isLeft_notMem_eq_sub_count {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) :
     #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b := by
   rw [card_isLeft_notMem, card_isLeft_mem hl b]
 
 /-- Given: the lists with the colours `b :: c`: in front of each list `l` with the colours `c` a ball
 of colour `b`, not yet in `l`. -/
 theorem withColors_cons {t f : ℕ} (b : Bool) (c : List Bool) :
-    withColors t f (b :: c) =
-      (withColors t f c).biUnion (fun l => {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}.image (· :: l)) := by
+    {l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} =
+      ({l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}).biUnion (fun l => {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}.image (· :: l)) := by
   ext l
   rw [Finset.mem_biUnion]
   cases l with
   | nil => simp [mem_withColors]
   | cons a l =>
-    simp only [mem_withColors, Finset.mem_image, Finset.mem_filter, urn, Finset.mem_univ, true_and,
+    simp only [mem_withColors]
+    simp only [Finset.mem_image, Finset.mem_filter, urn, Finset.mem_univ, true_and,
       List.nodup_cons, List.map_cons, List.cons.injEq]
     constructor
     · rintro ⟨⟨ha, hn⟩, hb, hc⟩
@@ -1242,7 +1234,7 @@ theorem withColors_cons {t f : ℕ} (b : Bool) (c : List Bool) :
 
 /-- Hypergeometric 12: one colour more in front, counted (proved by the player). -/
 theorem card_withColors_cons_eq_sum {t f : ℕ} (b : Bool) (c : List Bool) :
-    #(withColors t f (b :: c)) = ∑ l ∈ withColors t f c, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} := by
+    #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = ∑ l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} := by
   rw [withColors_cons, Finset.card_biUnion]
   · apply Finset.sum_congr rfl
     intro l hl
@@ -1263,7 +1255,7 @@ theorem card_withColors_cons_eq_sum {t f : ℕ} (b : Bool) (c : List Bool) :
 
 /-- Hypergeometric 13: one colour more (proved by the player). -/
 theorem card_withColors_cons {t f : ℕ} (b : Bool) (c : List Bool) :
-    #(withColors t f (b :: c)) = (#{a ∈ urn t f | a.isLeft = b} - c.count b) * #(withColors t f c) := by
+    #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = (#{a ∈ urn t f | a.isLeft = b} - c.count b) * #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} := by
   rw [card_withColors_cons_eq_sum, Finset.sum_congr rfl (fun l hl => card_isLeft_notMem_eq_sub_count hl b), Finset.sum_const, smul_eq_mul, mul_comm]
 
 /-- Given: `t` balls are `true`. -/
@@ -1280,9 +1272,9 @@ theorem card_isLeft_false (t f : ℕ) : #{a ∈ urn t f | a.isLeft = false} = f 
 
 /-- Hypergeometric 14: the numbered lists with the colours `c` (proved by the player). -/
 theorem card_withColors (t f : ℕ) (c : List Bool) :
-    #(withColors t f c) = t.descFactorial (c.count true) * f.descFactorial (c.count false) := by
+    #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} = t.descFactorial (c.count true) * f.descFactorial (c.count false) := by
   induction' c with b c ih
-  · rw [withColors_nil, Finset.card_singleton, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero]
+  · rw [List.length_nil, withColors_nil, Finset.card_singleton, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero]
   · cases b
     · rw [card_withColors_cons, ih, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false,
         Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_left_comm]
@@ -1292,9 +1284,10 @@ theorem card_withColors (t f : ℕ) (c : List Bool) :
 /-- Given: the lists with `k` times `true`, by their colours `c`. -/
 theorem filter_count_eq_biUnion (t f n k : ℕ) :
     {l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} =
-      (lists n k).biUnion (fun c => withColors t f c) := by
+      (lists n k).biUnion (fun c => {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) := by
   ext l
-  simp only [Finset.mem_filter, Finset.mem_biUnion, mem_withColors, mem_nodupLists]
+  rw [Finset.mem_filter, Finset.mem_biUnion]
+  simp only [mem_withColors, mem_nodupLists]
   constructor
   · rintro ⟨⟨hn, -, hlen⟩, hk⟩
     exact ⟨l.map isLeft, mem_lists_of (by rw [List.length_map, hlen]) hk, hn, rfl⟩
@@ -1304,7 +1297,7 @@ theorem filter_count_eq_biUnion (t f n k : ℕ) :
 /-- Hypergeometric 15: the lists with `k` times `true`, counted by their colours (proved by the player). -/
 theorem card_count_eq_sum_withColors (t f n k : ℕ) :
     #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} =
-      ∑ c ∈ lists n k, #(withColors t f c) := by
+      ∑ c ∈ lists n k, #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} := by
   rw [filter_count_eq_biUnion, Finset.card_biUnion]
   intro c hc c' hc' hcc
   rw [Function.onFun, Finset.disjoint_left]
