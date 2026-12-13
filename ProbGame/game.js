@@ -5606,9 +5606,12 @@
           const vs = this.vars(), taken = vs.map(v => v.name)
           const hyps = vs.map(v => ({ v, pats: obtainPatterns(v.type, taken) })).filter(x => x.pats.length)
           if (!hyps.length) return this.nothing(tr('No assumption ∃ … or A ∧ B to take apart.'))
-          const opts = ({ v, pats }) => pats.map(q => ({ text: `obtain ${q} := ${v.name}`, label: q }))
+          // (the user: say which assumption; each choice is the whole line, obtain ⟨…⟩ := hl, and with several
+          // assumptions the first step shows each with its type)
+          const opts = ({ v, pats }) => pats.map(q => ({ text: `obtain ${q} := ${v.name}`, label: `obtain ${q} := ${v.name}` }))
+          const short = t => t.length > 48 ? t.slice(0, 46) + ' …' : t
           if (hyps.length === 1) { const o = opts(hyps[0]); if (o.length === 1) return this.put(o[0].text); this.choice = { from: it.name, options: o }; return this.render() }
-          this.choice = { from: it.name, options: hyps.map(h => { const o = opts(h); return o.length > 1 ? { label: h.v.name, text: o[0].text, next: o } : { label: h.v.name, text: o[0].text } }) }
+          this.choice = { from: it.name, options: hyps.map(h => { const o = opts(h), label = `${h.v.name} : ${short(h.v.type)}`; return o.length > 1 ? { label, text: o[0].text, next: o } : { label, text: o[0].text } }) }
           return this.render()
         }
         case 'decide': return this.put('decide')
@@ -6575,13 +6578,20 @@
     const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', goal: '.pg-goals', types: '.pg-types-button', lean: null }
     // (`word:DiscreteMeasure`: at this word of the statement)
     const proofHint = h => h.dataset.at.startsWith('item:') || h.dataset.at.startsWith('word:') || h.dataset.at in PROOF_AT
-    const boardHints = k => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint:not([data-at="none"])')].filter(h => !proofHint(h) && !/^(after|old|wrong):/.test(h.dataset.at) && h.dataset.at !== 'solved')
+    const boardHints = k => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint:not([data-at="none"])')].filter(h => !proofHint(h) && !/^(after|old|wrong|hyp):/.test(h.dataset.at) && h.dataset.at !== 'solved')
     // (a hint in between: `after:cases`, once a line of the proof with the tactic cases is taken, at the
     // goals; the button Tips shows it again when the proof has such a line)
     const tacOf = line => line.trim().split(/[\s\[]/)[0]
     const afterTips = (k, tac) => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].filter(h => h.dataset.at === `after:${tac}`)
       .map(h => ({ nodes: hintText(h), anchor: () => visible(roots[k].querySelector('.pg-goal-now')) ?? visible(roots[k].querySelector('.pg-goals')) }))
     const afterTipsNow = k => [...new Set((levels[k].proof?.lines ?? []).map(tacOf))].flatMap(t => afterTips(k, t))
+    // (a hint when an assumption of this form first stands there: `hyp:∃`, `hyp:∧`, at the goals; the
+    // user: obtain is taught where the first ∃ comes, not at the start)
+    const hypTips = k => {
+      const types = (levels[k].proof?.vars?.() ?? []).map(v => v.type)
+      return [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].filter(h => h.dataset.at.startsWith('hyp:') && types.some(t => t.includes(h.dataset.at.slice(4))))
+        .map(h => ({ key: h.dataset.at, nodes: hintText(h), anchor: () => visible(roots[k].querySelector('.pg-goal-now')) ?? visible(roots[k].querySelector('.pg-goals')) }))
+    }
     const levelHints = k => boardHints(k).map(h => ({
       nodes: hintText(h), anchor: h.dataset.at.startsWith('move:') ? atMove(k, h.dataset.at) : () => visible(roots[k].querySelector(HINT_AT[h.dataset.at] ?? h.dataset.at)) }))
     // the moves new in a level: not offered by a level before it on this page
@@ -6694,7 +6704,7 @@
     const autoBoard = k => (quiet(k) || pointing(k)) ? introSteps(k) : [...introSteps(k), ...boardTip(k, k === 0, true)]
     const autoProof = k => (quiet(k) && (levels[k] instanceof LeanOnly || !proofTip(k, true).some(s => s.anchor))) ? [] : proofTip(k, true)
     const sameTips = k => (view() !== 'proof' ? autoBoard(k)
-      : [...(levels[k] instanceof LeanOnly ? autoBoard(k) : []), ...autoProof(k), ...afterTipsNow(k)]).filter(s => s.nodes.length)
+      : [...(levels[k] instanceof LeanOnly ? autoBoard(k) : []), ...autoProof(k), ...afterTipsNow(k), ...hypTips(k)]).filter(s => s.nodes.length)
     tips.addEventListener('click', () => { const t = sameTips(current); if (t.length) { tipBox(tr('Tips'), t); track('tips', roots[current], { view: view() }) } })
     tabBoard.addEventListener('click', () => setView('board'))
     // (the Lean proof of a board: open also before the board is solved, as every level is, the user)
@@ -6837,6 +6847,7 @@
       if (l.proof) l.proof.onLine = line => {
         const t = tacOf(line), steps = afterTips(k, t)
         if (steps.length && levels[current] === l) once(`${l.key}:after:${t}`, mark => tipBox(tr('Tip'), steps, mark))
+        for (const h of hypTips(k)) if (levels[current] === l) once(`${l.key}:${h.key}`, mark => tipBox(tr('Tip'), [h], mark))
       }
     })
     // (in the proof, a character typed while the focus is on a button or nowhere goes to the input line,

@@ -158,17 +158,25 @@ rw [Nat.succ_descFactorial_succ, Nat.add_sub_cancel]
 :::
 :::::
 :::::leanonly (proof := "{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)") (lemma := "card_nodupLists_succ") (new := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, intro, Finset.card_image_of_injective, List.cons_injective, Function.onFun, Finset.disjoint_left, Finset.mem_image, obtain, List.cons.injEq") (group := "chance.count.hyper") (uses := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons_injective, Function.onFun, Finset.disjoint_left, Finset.mem_image, List.cons.injEq, descFactorial_succ_eq_mul, mem_urn, Measure.count_apply_finset, count_restrict_finset, apply, exact, intro, obtain, rfl, rw")
-::::hint (anchor := "statement")
+::::hint (anchor := "hyp:∃")
 :::en
-`obtain ⟨x, hx, h⟩ := hl` takes `hl : ∃ x ∈ s, P x` apart: a point `x`, `hx : x ∈ s` and `h : P x`;
-`obtain ⟨h1, h2⟩ := h` takes `h : A ∧ B` apart. With `rfl` in place of a name, an equation `e = l`
-puts `e` for `l` everywhere.
+An assumption `hl : ∃ x ∈ s, P x`: `obtain ⟨x, hx, h⟩ := hl` takes it apart, a point `x`, `hx : x ∈ s`
+and `h : P x`. With `rfl` in place of `h`, an equation `e = l` puts `e` for `l` everywhere.
 :::
 
 :::de
-`obtain ⟨x, hx, h⟩ := hl` nimmt `hl : ∃ x ∈ s, P x` auseinander: ein Punkt `x`, `hx : x ∈ s` und
-`h : P x`; `obtain ⟨h1, h2⟩ := h` nimmt `h : A ∧ B` auseinander. Mit `rfl` statt eines Namens setzt
-eine Gleichung `e = l` überall `e` für `l` ein.
+Eine Annahme `hl : ∃ x ∈ s, P x`: `obtain ⟨x, hx, h⟩ := hl` nimmt sie auseinander, ein Punkt `x`,
+`hx : x ∈ s` und `h : P x`. Mit `rfl` statt `h` setzt eine Gleichung `e = l` überall `e` für `l` ein.
+:::
+::::
+
+::::hint (anchor := "hyp:∧")
+:::en
+An assumption `h : A ∧ B`: `obtain ⟨h1, h2⟩ := h` takes it apart, `h1 : A` and `h2 : B`.
+:::
+
+:::de
+Eine Annahme `h : A ∧ B`: `obtain ⟨h1, h2⟩ := h` nimmt sie auseinander, `h1 : A` und `h2 : B`.
 :::
 ::::
 
