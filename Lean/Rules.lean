@@ -1148,7 +1148,7 @@ theorem hypergeometric_apply (t f n k : ℕ) :
 theorem map_isLeft_eq_nil (t f : ℕ) : {l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]} := by
   rw [nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left rfl]
 
-/-- Hypergeometric 8 (proved by the player). -/
+/-- Given (used by the given statements below): the lists with the colours `c`. -/
 theorem mem_map_isLeft_eq {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) :
     l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} ↔ l.Nodup ∧ l.map isLeft = c := by
   rw [Finset.mem_filter, mem_nodupLists]
@@ -1185,20 +1185,20 @@ theorem card_isLeft_mem_cons {t f : ℕ} {x : Fin t ⊕ Fin f} {l : List (Fin t 
 
 /-- Hypergeometric 9: the balls of colour `b` in a list with the colours `c`: as many as `b` in `c`
 (proved by the player). -/
-theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) :
+theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl1 : l ∈ nodupLists (urn t f) c.length) (hl2 : l.map isLeft = c) (b : Bool) :
     #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b := by
-  rw [mem_map_isLeft_eq] at hl
-  obtain ⟨hn, hc⟩ := hl
+  rw [mem_nodupLists] at hl1
+  obtain ⟨hn, -, -⟩ := hl1
   induction' c with d c ih generalizing l
-  · rw [List.map_eq_nil_iff] at hc
-    rw [hc]
+  · rw [List.map_eq_nil_iff] at hl2
+    rw [hl2]
     simp_rw [List.not_mem_nil, and_false]
     rw [Finset.filter_false, Finset.card_empty, List.count_nil]
-  · rw [List.map_eq_cons_iff] at hc
-    obtain ⟨x, l', rfl, rfl, hc⟩ := hc
+  · rw [List.map_eq_cons_iff] at hl2
+    obtain ⟨x, l', rfl, rfl, hl2⟩ := hl2
     rw [List.nodup_cons] at hn
     obtain ⟨hx, hn⟩ := hn
-    rw [card_isLeft_mem_cons hx, ih hn hc, List.count_cons]
+    rw [card_isLeft_mem_cons hx, ih hl2 hn, List.count_cons]
     simp_rw [beq_iff_eq]
 
 /-- Hypergeometric 10: the balls of colour `b` not in `l`: those of colour `b`, but those in `l`
@@ -1211,7 +1211,8 @@ theorem card_isLeft_notMem {t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) :
 /-- Hypergeometric 11: the balls of colour `b` left (proved by the player). -/
 theorem card_isLeft_notMem_eq_sub_count {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) :
     #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b := by
-  rw [card_isLeft_notMem, card_isLeft_mem hl b]
+  rw [Finset.mem_filter] at hl
+  rw [card_isLeft_notMem, card_isLeft_mem hl.1 hl.2 b]
 
 /-- Given: the lists with the colours `b :: c`: in front of each list `l` with the colours `c` a ball
 of colour `b`, not yet in `l`. -/

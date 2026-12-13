@@ -1925,6 +1925,16 @@
       localStorage.setItem('pg:moved:hyper-20', '1')
     }
   } catch {}
+  // (2026-12-13: Hypergeometric 8, mem_map_isLeft_eq, is gone (the user: mem_nodupLists does it); the
+  // levels after it move down one)
+  try {
+    if (!localStorage.getItem('pg:moved:hyper-no8')) {
+      const re = /^pg:(\/[^/]+\/Hypergeometric\/):(\d+)((?::.*)?)$/
+      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 7)
+      for (const [k, m] of keys.sort((a, b) => a[1][2] - b[1][2])) { const i = Number(m[2]); if (i > 7) localStorage.setItem(`pg:${m[1]}:${i - 1}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
+      localStorage.setItem('pg:moved:hyper-no8', '1')
+    }
+  } catch {}
   const DE = {     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
     
@@ -4310,14 +4320,13 @@
     "Finset.toLeft_disjSum_toRight": "theorem Finset.toLeft_disjSum_toRight {α : Type u_1} {β : Type u_2} {u : Finset (α ⊕ β)} : u.toLeft.disjSum u.toRight = u",
     "Finset.card_sdiff": "theorem Finset.card_sdiff {α : Type u_1} {s t : Finset α} [DecidableEq α] : #(t \\ s) = #t - #(s ∩ t)",
     "card_isLeft_notMem": "theorem card_isLeft_notMem {t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∉ l}) = #({a ∈ urn t f | a.isLeft = b}) - #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l})",
-    "card_isLeft_mem": "theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l}) = c.count b",
+    "card_isLeft_mem": "theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl1 : l ∈ nodupLists (urn t f) c.length) (hl2 : l.map isLeft = c) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l}) = c.count b",
     "card_map_isLeft_eq_cons_eq_sum": "theorem card_map_isLeft_eq_cons_eq_sum {t f : ℕ} (b : Bool) (c : List Bool) : #({l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c}) = ∑ l ∈ nodupLists (urn t f) c.length with l.map isLeft = c, #({a ∈ urn t f | a.isLeft = b ∧ a ∉ l})",
     "Finset.sum_const_nat": "theorem Finset.sum_const_nat {ι : Type u_1} {s : Finset ι} {m : ℕ} {f : ι → ℕ} (h₁ : ∀ x ∈ s, f x = m) : ∑ x ∈ s, f x = #s * m",
     "Finset.sum_congr": "theorem Finset.sum_congr {ι : Type u_1} {M : Type u_4} {s₁ s₂ : Finset ι} [AddCommMonoid M] {f g : ι → M} (h : s₁ = s₂) : (∀ x ∈ s₂, f x = g x) → s₁.sum f = s₂.sum g",
     "map_isLeft_eq_nil": "theorem map_isLeft_eq_nil (t f : ℕ) : {l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]}",
     "card_isLeft_true": "theorem card_isLeft_true (t f : ℕ) : #({a ∈ urn t f | a.isLeft = true}) = t",
     "card_isLeft_false": "theorem card_isLeft_false (t f : ℕ) : #({a ∈ urn t f | a.isLeft = false}) = f",
-    "mem_map_isLeft_eq": "theorem mem_map_isLeft_eq {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} ↔ l.Nodup ∧ l.map isLeft = c",
     "List.length_map": "theorem List.length_map {α : Type u_1} {β : Type u_2} {as : List α} (f : α → β) : (as.map f).length = as.length",
     "Nat.choose_mul_factorial_mul_factorial": "theorem Nat.choose_mul_factorial_mul_factorial {n k : ℕ} : k ≤ n → n.choose k * k.factorial * (n - k).factorial = n.factorial",
     "Nat.le_add_right": "theorem Nat.le_add_right (n k : ℕ) : n ≤ n + k",
@@ -4731,7 +4740,6 @@
     { name: 'map_isLeft_eq_nil', kind: 'lemma', sig: '{l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]}', en: 'Proved by you in Hypergeometric: no colours, one list, the empty one.', de: 'Von dir bewiesen in „Hypergeometrisch“: keine Farben, eine Liste, die leere.' },
     { name: 'card_isLeft_true', kind: 'rule', sig: '#{a ∈ urn t f | a.isLeft = true} = t', en: 'Given: t balls are true.', de: 'Gegeben: t Kugeln sind true.' },
     { name: 'card_isLeft_false', kind: 'rule', sig: '#{a ∈ urn t f | a.isLeft = false} = f', en: 'Given: f balls are false.', de: 'Gegeben: f Kugeln sind false.' },
-    { name: 'mem_map_isLeft_eq', kind: 'lemma', sig: 'l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} ↔ l.Nodup ∧ l.map isLeft = c', en: 'Proved by you in Hypergeometric: the lists with the colours c, no ball twice.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Listen mit den Farben c, keine Kugel zweimal.' },
     { name: 'List.length_map', kind: 'rule', sig: '(l.map g).length = l.length', en: 'Mapped, as long.', de: 'Abgebildet, genauso lang.' },
     { name: 'Nat.choose_mul_factorial_mul_factorial', kind: 'rule', sig: 'k ≤ n → n.choose k * k ! * (n - k)! = n !', en: 'From Mathlib: choices times orders.', de: 'Aus Mathlib: Auswahlen mal Reihenfolgen.' },
     { name: 'Nat.le_add_right', kind: 'rule', sig: 'n ≤ n + k', en: 'n is at most n + k.', de: 'n ist höchstens n + k.' },
@@ -6136,7 +6144,7 @@
           const box = this.box.getBoundingClientRect()
           let w = side.getBoundingClientRect().width
           const move = ev => {
-            w = Math.round(Math.max(200, Math.min(box.width - 320, box.right - ev.clientX - 4)))
+            w = Math.round(Math.max(200, Math.min(box.width - 480, box.right - ev.clientX - 4)))
             document.documentElement.style.setProperty('--pg-sidew', w + 'px')
           }
           const up = () => {

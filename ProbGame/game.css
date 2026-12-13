@@ -294,7 +294,7 @@ html.pg-playing .prev-next-buttons { display: none !important; }
 /* the proof on the stage: the lines and goals on the left, the inventory on the right */
 .pg-stage .pg-level.pg-view-proof .pg-proof:not([hidden]) { display: flex; gap: 1rem; align-items: flex-start; }
 .pg-stage .pg-proof-main { flex: 1; min-width: 0; }
-.pg-stage .pg-proof-side { flex: none; width: var(--pg-sidew, 21rem); max-width: calc(100% - 20rem); position: sticky; top: 0; }
+.pg-stage .pg-proof-side { flex: none; width: var(--pg-sidew, 21rem); max-width: calc(100% - 30rem); position: sticky; top: 0; }
 /* (the line between the proof and the inventory: drag it sideways) */
 .pg-stage .pg-proof:not([hidden]) > .pg-gutter { flex: none; align-self: stretch; width: 10px; margin: 0 -0.5rem; cursor: col-resize; touch-action: none;
   background: linear-gradient(to right, transparent 4px, #e3d5bb 4px, #e3d5bb 6px, transparent 6px); }
@@ -625,7 +625,7 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-step-head { display: flex; align-items: center; gap: 0.4em; flex-wrap: wrap; cursor: pointer; padding: 0.1em 0; }
 .pg-step-last .pg-step-head { cursor: default; }
 .pg-step-no { font-size: 0.72em; color: #8a96a6; min-width: 1.2em; text-align: right; font-variant-numeric: tabular-nums; }
-.pg-step-code { font-family: var(--verso-code-font-family, monospace); font-size: 0.9em; color: #1f6b27; background: #f0f7f0; border-radius: 4px; padding: 0.05em 0.35em; overflow-wrap: anywhere; }
+.pg-step-code { min-width: min(16ch, 100%); font-family: var(--verso-code-font-family, monospace); font-size: 0.9em; color: #1f6b27; background: #f0f7f0; border-radius: 4px; padding: 0.05em 0.35em; overflow-wrap: anywhere; }
 .pg-step-start-label { font-size: 0.85em; color: #556; font-style: italic; }
 .pg-step-tag { font-size: 0.72em; color: #2e6fb8; border: 1px solid #b9cde6; border-radius: 999px; padding: 0 0.5em; }
 .pg-step-note { font-size: 0.75em; color: #8f7a55; }
