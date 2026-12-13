@@ -1070,99 +1070,66 @@ theorem card_nodupLists (S : Finset α) (n : ℕ) : #(nodupLists S n) = (#S).des
     intro a ha
     rw [ih, Finset.card_erase_of_mem ha]
 
-/-- Hypergeometric 6: the empty list comes only from no draw (proved by the player). -/
-theorem nil_mem_nodupLists (S : Finset α) (n : ℕ) : [] ∈ nodupLists S n ↔ n = 0 := by
-  cases n
-  · rw [nodupLists_zero, Finset.mem_singleton]
+/-- Hypergeometric 6: a list of `nodupLists S n` has `n` balls (proved by the player). -/
+theorem length_of_mem_nodupLists {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) :
+    l.length = n := by
+  induction' n with n ih generalizing S l
+  · rw [nodupLists_zero, Finset.mem_singleton] at h
+    rw [h, List.length_nil]
+  · rw [nodupLists_succ, Finset.mem_biUnion] at h
+    obtain ⟨a, ha, h⟩ := h
+    rw [Finset.mem_image] at h
+    obtain ⟨l', hl', rfl⟩ := h
+    rw [List.length_cons, ih hl']
+
+/-- Hypergeometric 7: the balls of a list of `nodupLists S n` are in `S` (proved by the player). -/
+theorem mem_of_mem_nodupLists {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α}
+    (hx : x ∈ l) : x ∈ S := by
+  induction' n with n ih generalizing S l
+  · rw [nodupLists_zero, Finset.mem_singleton] at h
+    rw [h] at hx
+    cases hx
+  · rw [nodupLists_succ, Finset.mem_biUnion] at h
+    obtain ⟨a, ha, h⟩ := h
+    rw [Finset.mem_image] at h
+    obtain ⟨l', hl', rfl⟩ := h
+    rw [List.mem_cons] at hx
+    obtain rfl | hx := hx
+    · exact ha
+    · exact Finset.mem_of_mem_erase (ih hl' hx)
+
+/-- Hypergeometric 8: a list of `nodupLists S n` has no ball twice (proved by the player). -/
+theorem nodup_of_mem_nodupLists {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup := by
+  induction' n with n ih generalizing S l
+  · rw [nodupLists_zero, Finset.mem_singleton] at h
+    rw [h]
+    exact List.nodup_nil
+  · rw [nodupLists_succ, Finset.mem_biUnion] at h
+    obtain ⟨a, ha, h⟩ := h
+    rw [Finset.mem_image] at h
+    obtain ⟨l', hl', rfl⟩ := h
+    rw [List.nodup_cons]
     constructor
     · intro h
-      rfl
-    · intro h
-      rfl
-  · rw [nodupLists_succ, Finset.mem_biUnion]
-    constructor
-    · intro h
-      obtain ⟨a, ha, h⟩ := h
-      rw [Finset.mem_image] at h
-      obtain ⟨l, hl, h⟩ := h
-      cases h
-    · intro h
-      cases h
+      exact Finset.notMem_erase a S (mem_of_mem_nodupLists hl' h)
+    · exact ih hl'
 
-/-- Hypergeometric 7: a list with the ball `a` in front (proved by the player). -/
-theorem cons_mem_nodupLists_succ (S : Finset α) (n : ℕ) (a : α) (l : List α) :
-    a :: l ∈ nodupLists S (n + 1) ↔ a ∈ S ∧ l ∈ nodupLists (S.erase a) n := by
-  rw [nodupLists_succ, Finset.mem_biUnion]
-  simp_rw [Finset.mem_image]
-  constructor
-  · intro h
-    obtain ⟨b, hb, l', hl', h⟩ := h
-    rw [List.cons.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h
-    exact ⟨hb, hl'⟩
-  · intro h
-    obtain ⟨ha, hl⟩ := h
-    exact ⟨a, ha, l, hl, rfl⟩
-
-/-- Given: all of `l` in `S.erase a`: `a` is not in `l`, and all of `l` is in `S`. -/
-theorem forall_mem_erase_iff (S : Finset α) (a : α) (l : List α) :
-    (∀ x ∈ l, x ∈ S.erase a) ↔ a ∉ l ∧ ∀ x ∈ l, x ∈ S := by
-  simp only [Finset.mem_erase]
-  constructor
-  · intro h
-    exact ⟨fun ha => (h a ha).1 rfl, fun x hx => (h x hx).2⟩
-  · rintro ⟨ha, h⟩ x hx
-    exact ⟨fun e => ha (e ▸ hx), h x hx⟩
-
-/-- Hypergeometric 8: what the lists of `nodupLists S n` are: no ball twice, all from `S`, `n` of
-them (proved by the player). -/
+/-- Given: what the lists of `nodupLists S n` are: no ball twice, all from `S`, `n` of them. -/
 theorem mem_nodupLists (S : Finset α) (n : ℕ) (l : List α) :
     l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n := by
-  induction' l with a l ih generalizing S n
-  · rw [nil_mem_nodupLists, List.length_nil]
-    constructor
-    · intro h
-      rw [h]
+  induction n generalizing S l with
+  | zero => cases l <;> simp [nodupLists]
+  | succ n ih =>
+    cases l with
+    | nil => simp [nodupLists]
+    | cons a l =>
+      simp only [nodupLists, Finset.mem_biUnion, Finset.mem_image, List.cons.injEq, ih, Finset.mem_erase,
+        List.nodup_cons, List.mem_cons, forall_eq_or_imp, List.length_cons, Nat.add_right_cancel_iff]
       constructor
-      · exact List.nodup_nil
-      constructor
-      · intro x hx
-        cases hx
-      · rfl
-    · intro h
-      obtain ⟨h1, h2, h3⟩ := h
-      rw [h3]
-  · cases n
-    · rw [nodupLists_zero, Finset.mem_singleton, List.length_cons]
-      constructor
-      · intro h
-        cases h
-      · intro h
-        obtain ⟨h1, h2, h3⟩ := h
-        cases h3
-    · rw [cons_mem_nodupLists_succ, ih, forall_mem_erase_iff, List.nodup_cons, List.forall_mem_cons,
-        List.length_cons, Nat.add_right_cancel_iff]
-      constructor
-      · intro h
-        obtain ⟨ha, hn, ⟨hal, hS⟩, hlen⟩ := h
-        exact ⟨⟨hal, hn⟩, ⟨ha, hS⟩, hlen⟩
-      · intro h
-        obtain ⟨⟨hal, hn⟩, ⟨ha, hS⟩, hlen⟩ := h
-        exact ⟨ha, hn, ⟨hal, hS⟩, hlen⟩
-
-/-- Given (from `mem_nodupLists`): a list of `nodupLists S n` has no ball twice. -/
-theorem nodup_of_mem_nodupLists {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup :=
-  ((mem_nodupLists S n l).1 h).1
-
-/-- Given (from `mem_nodupLists`): the balls of a list of `nodupLists S n` are in `S`. -/
-theorem mem_of_mem_nodupLists {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α}
-    (hx : x ∈ l) : x ∈ S :=
-  ((mem_nodupLists S n l).1 h).2.1 x hx
-
-/-- Given (from `mem_nodupLists`): a list of `nodupLists S n` has `n` balls. -/
-theorem length_of_mem_nodupLists {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) :
-    l.length = n :=
-  ((mem_nodupLists S n l).1 h).2.2
+      · rintro ⟨a', ha', l', ⟨hn, hS, hlen⟩, rfl, rfl⟩
+        exact ⟨⟨fun h => (hS a' h).1 rfl, hn⟩, ⟨ha', fun x hx => (hS x hx).2⟩, hlen⟩
+      · rintro ⟨⟨ha, hn⟩, ⟨haS, hS⟩, hlen⟩
+        exact ⟨a, haS, l, ⟨hn, fun x hx => ⟨fun h => ha (h ▸ hx), hS x hx⟩, hlen⟩, rfl, rfl⟩
 
 end nodupLists
 
