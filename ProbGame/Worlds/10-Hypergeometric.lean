@@ -328,21 +328,14 @@ rw [hypergeometric_def, bind_dirac_eq_map, map_uniformOn_apply_singleton, unifor
 :::::leanonly (proof := "(t f : ℕ) : withColors t f [] = {[]}") (lemma := "withColors_nil") (new := "withColors_def, Finset.filter_singleton, List.map_nil, ite_eq_left") (group := "chance.count.hyper") (uses := "withColors_def, List.length_nil, nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left, List.count_nil, hypergeometric_apply, card_nodupLists, nodupLists_succ, List.cons_injective, rfl, rw")
 ::::hint (anchor := "statement")
 :::en
-`withColors t f c`: the lists that can come whose colours are `c`,
+For a list of colours `c : List Bool`, `withColors t f c`: the lists that can come whose colours are `c`,
 `withColors_def : withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}`.
-
-For example `t = 2`, `f = 1`: the balls are `inl 0`, `inl 1` (colour `true`, the left of `⊕`) and
-`inr 0` (colour `false`, the right). Then `withColors 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
-and `withColors 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
 :::
 
 :::de
-`withColors t f c`: die Listen, die kommen können, mit den Farben `c`,
+Für eine Liste von Farben `c : List Bool` ist `withColors t f c`: die Listen, die kommen können, mit den
+Farben `c`,
 `withColors_def : withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}`.
-
-Zum Beispiel `t = 2`, `f = 1`: Die Kugeln sind `inl 0`, `inl 1` (Farbe `true`, links von `⊕`) und
-`inr 0` (Farbe `false`, rechts). Dann ist `withColors 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
-und `withColors 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
 :::
 ::::
 
