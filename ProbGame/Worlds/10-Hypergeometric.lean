@@ -159,6 +159,18 @@ Eine Annahme `h : A ∧ B`: `obtain ⟨h1, h2⟩ := h` nimmt sie auseinander, `h
 :::
 ::::
 
+::::hint (anchor := "goal:False & hyp:≠ & hyp:=")
+:::en
+The goal is `False`, and you have `h1 : a ≠ b` and `h2 : a = b`: `a ≠ b` is the same as `a = b → False`.
+So `apply h1` leaves the goal `a = b`, and `exact h2` closes it.
+:::
+
+:::de
+Das Ziel ist `False`, und du hast `h1 : a ≠ b` und `h2 : a = b`: `a ≠ b` ist dasselbe wie
+`a = b → False`. Also lässt `apply h1` das Ziel `a = b` übrig, und `exact h2` schließt es.
+:::
+::::
+
 :::en
 ```
 /-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
@@ -215,15 +227,6 @@ exact hab h.1.symm
 :::
 :::::
 ::::leanonly (proof := "{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S n) = [#S]_n") (lemma := "card_nodupLists") (new := "nodupLists_zero, Nat.descFactorial_zero, Finset.sum_const_nat, Finset.card_erase_of_mem") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.card_singleton, Nat.descFactorial_zero, card_nodupLists_succ, descFactorial_succ_eq_mul, Finset.sum_const_nat, Finset.card_erase_of_mem, nodupLists_succ, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, card_urn, apply, induction', intro, rfl, rw, simp_rw")
-:::en
-*The number of lists.* The lists of $`n` draws from the urn `S`, without putting back: `[#S]_n` of
-them.
-:::
-
-:::de
-*Die Anzahl der Listen.* Die Listen von $`n` Zügen aus der Urne `S`, ohne Zurücklegen: `[#S]_n` Stück.
-:::
-
 :::solution
 ```
 induction' n with n ih generalizing S

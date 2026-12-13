@@ -620,7 +620,7 @@ using induction on the statement `∀ k, P n k`, i.e
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`).
 - **Needed by.** `card_nodupLists_succ`: Hypergeometric 5; `nodupLists_succ`: nothing; `Finset.card_biUnion`: Hypergeometric 12, Hypergeometric 15; `Finset.sum_congr`: Hypergeometric 12, Hypergeometric 13, Hypergeometric 16; `intro`: Hypergeometric 5, Hypergeometric 8, Hypergeometric 9, Hypergeometric 12, Hypergeometric 13, Hypergeometric 15, Hypergeometric 16, Hypergeometric 17; `Finset.card_image_of_injective`: Hypergeometric 12; `List.cons_injective`: nothing; `Function.onFun`: Hypergeometric 12, Hypergeometric 15; `Finset.disjoint_left`: Hypergeometric 12, Hypergeometric 15; `Finset.mem_image`: Hypergeometric 12; `obtain`: Hypergeometric 9, Hypergeometric 12, Hypergeometric 15, Hypergeometric 16; `List.cons.injEq`: Hypergeometric 12.
 
-### Hypergeometric 5. The number of lists
+### Hypergeometric 5. 
 
 - **Content.** Lean only. Statement: `{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S n) = [#S]_n`. Proves `card_nodupLists`. New: `nodupLists_zero`, `Nat.descFactorial_zero`, `Finset.sum_const_nat`, `Finset.card_erase_of_mem`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); Discrete 11 (`simp_rw`); Binomial 5 (`induction'`); Uniform 5 (`Finset.card_singleton`); Hypergeometric 3 (`descFactorial_succ_eq_mul`); Hypergeometric 4 (`card_nodupLists_succ`, `intro`).

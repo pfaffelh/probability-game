@@ -6602,7 +6602,7 @@
     const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', goal: '.pg-goals', types: '.pg-types-button', lean: null }
     // (`word:DiscreteMeasure`: at this word of the statement)
     const proofHint = h => h.dataset.at.startsWith('item:') || h.dataset.at.startsWith('word:') || h.dataset.at in PROOF_AT
-    const boardHints = k => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint:not([data-at="none"])')].filter(h => !proofHint(h) && !/^(after|old|wrong|hyp):/.test(h.dataset.at) && h.dataset.at !== 'solved')
+    const boardHints = k => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint:not([data-at="none"])')].filter(h => !proofHint(h) && !/^(after|old|wrong|hyp|goal):/.test(h.dataset.at) && h.dataset.at !== 'solved')
     // (a hint in between: `after:cases`, once a line of the proof with the tactic cases is taken, at the
     // goals; the button Tips shows it again when the proof has such a line)
     const tacOf = line => line.trim().split(/[\s\[]/)[0]
@@ -6611,9 +6611,13 @@
     const afterTipsNow = k => [...new Set((levels[k].proof?.lines ?? []).map(tacOf))].flatMap(t => afterTips(k, t))
     // (a hint when an assumption of this form first stands there: `hyp:∃`, `hyp:∧`, at the goals; the
     // user: obtain is taught where the first ∃ comes, not at the start)
+    // (also `goal:False`: the goal is exactly that; and several at once, `goal:False & hyp:≠`: all of them;
+    // the user: a tip when the goal is False and an assumption a ≠ b stands there)
     const hypTips = k => {
       const types = (levels[k].proof?.vars?.() ?? []).map(v => v.type)
-      return [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].filter(h => h.dataset.at.startsWith('hyp:') && types.some(t => t.includes(h.dataset.at.slice(4))))
+      const g = String(levels[k].proof?.goals?.[0] ?? ''), target = g.includes('⊢') ? g.slice(g.indexOf('⊢') + 1).replace(/\s+/g, ' ').trim() : null
+      const holds = c => c.startsWith('hyp:') ? types.some(t => t.includes(c.slice(4))) : c.startsWith('goal:') ? target === c.slice(5).trim() : false
+      return [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].filter(h => /^(hyp|goal):/.test(h.dataset.at) && h.dataset.at.split(' & ').every(holds))
         .map(h => ({ key: h.dataset.at, nodes: hintText(h), anchor: () => visible(roots[k].querySelector('.pg-goal-now')) ?? visible(roots[k].querySelector('.pg-goals')) }))
     }
     const levelHints = k => boardHints(k).map(h => ({
