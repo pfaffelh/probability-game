@@ -339,7 +339,7 @@ exact h.2
 ```
 :::
 ::::
-::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b") (lemma := "card_isLeft_mem") (new := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, List.map_eq_nil_iff, List.map_eq_cons_iff") (group := "chance.count.hyper") (uses := "mem_withColors, List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, List.map_eq_nil_iff, List.map_eq_cons_iff, List.length_nil, mem_nodupLists, List.length_map, List.cons_injective, mem_urn, induction', obtain, rfl, rw, simp_rw")
+::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b") (lemma := "card_isLeft_mem") (new := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, List.map_eq_nil_iff, List.map_eq_cons_iff") (group := "chance.count.hyper") (uses := "mem_withColors, List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.map_eq_nil_iff, List.map_eq_cons_iff, List.length_nil, mem_nodupLists, List.length_map, List.cons_injective, mem_urn, exact, induction', intro, obtain, rfl, rw, simp_rw")
 :::solution
 ```
 rw [mem_withColors] at hl
@@ -347,6 +347,21 @@ obtain ⟨hn, rfl⟩ := hl
 induction' l with x l ih
 simp_rw [List.not_mem_nil, and_false]
 rw [Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil]
+rw [List.nodup_cons] at hn
+obtain ⟨hx, hn⟩ := hn
+rw [card_isLeft_mem_cons hx, ih hn, List.map_cons, List.count_cons]
+simp_rw [beq_iff_eq]
+```
+:::
+:::solution
+```
+rw [mem_withColors] at hl
+obtain ⟨hn, rfl⟩ := hl
+induction' l with x l ih
+rw [List.map_nil, List.count_nil, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+intro a ha h
+obtain ⟨h1, h2⟩ := h
+exact List.not_mem_nil h2
 rw [List.nodup_cons] at hn
 obtain ⟨hx, hn⟩ := hn
 rw [card_isLeft_mem_cons hx, ih hn, List.map_cons, List.count_cons]

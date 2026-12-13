@@ -179,7 +179,7 @@ exactly that sum
 
 - **Content.** Lean only. Statement: `(a b : ℝ≥0∞) (h : a ≠ ∞) : a + b - a = b`. New: `exact`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`add_comm`); ℝ≥0∞ 7 (`ENNReal.add_sub_cancel_left`, `ENNReal.add_sub_cancel_right`).
-- **Needed by.** `exact`: ℝ≥0∞ 9, ℝ≥0∞ 10, ℝ≥0∞ 11, Discrete 1, Discrete 2, Discrete 3, Discrete 4, Discrete 5, Discrete 6, Discrete 18, [0, 1] 2, [0, 1] 3, Bernoulli 1, Bernoulli 3, Bernoulli 4, Hypergeometric 2, Hypergeometric 4, Hypergeometric 8, Hypergeometric 12, Hypergeometric 13, Hypergeometric 15, Hypergeometric 16, Hypergeometric 20.
+- **Needed by.** `exact`: ℝ≥0∞ 9, ℝ≥0∞ 10, ℝ≥0∞ 11, Discrete 1, Discrete 2, Discrete 3, Discrete 4, Discrete 5, Discrete 6, Discrete 18, [0, 1] 2, [0, 1] 3, Bernoulli 1, Bernoulli 3, Bernoulli 4, Hypergeometric 2, Hypergeometric 4, Hypergeometric 8, Hypergeometric 9, Hypergeometric 12, Hypergeometric 13, Hypergeometric 15, Hypergeometric 16, Hypergeometric 20.
 
 ### ℝ≥0∞ 9. At most
 
@@ -618,7 +618,7 @@ using induction on the statement `∀ k, P n k`, i.e
 
 - **Content.** Lean only. Statement: `{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)`. Proves `card_nodupLists_succ`. New: `nodupLists_succ`, `Finset.card_biUnion`, `Finset.sum_congr`, `intro`, `Finset.card_image_of_injective`, `List.cons_injective`, `Function.onFun`, `Finset.disjoint_left`, `Finset.mem_image`, `obtain`, `List.cons.injEq`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`).
-- **Needed by.** `card_nodupLists_succ`: Hypergeometric 5; `nodupLists_succ`: nothing; `Finset.card_biUnion`: Hypergeometric 12, Hypergeometric 15; `Finset.sum_congr`: Hypergeometric 12, Hypergeometric 13, Hypergeometric 16; `intro`: Hypergeometric 5, Hypergeometric 8, Hypergeometric 12, Hypergeometric 13, Hypergeometric 15, Hypergeometric 16, Hypergeometric 17; `Finset.card_image_of_injective`: Hypergeometric 12; `List.cons_injective`: nothing; `Function.onFun`: Hypergeometric 12, Hypergeometric 15; `Finset.disjoint_left`: Hypergeometric 12, Hypergeometric 15; `Finset.mem_image`: Hypergeometric 12; `obtain`: Hypergeometric 9, Hypergeometric 12, Hypergeometric 15, Hypergeometric 16; `List.cons.injEq`: Hypergeometric 12.
+- **Needed by.** `card_nodupLists_succ`: Hypergeometric 5; `nodupLists_succ`: nothing; `Finset.card_biUnion`: Hypergeometric 12, Hypergeometric 15; `Finset.sum_congr`: Hypergeometric 12, Hypergeometric 13, Hypergeometric 16; `intro`: Hypergeometric 5, Hypergeometric 8, Hypergeometric 9, Hypergeometric 12, Hypergeometric 13, Hypergeometric 15, Hypergeometric 16, Hypergeometric 17; `Finset.card_image_of_injective`: Hypergeometric 12; `List.cons_injective`: nothing; `Function.onFun`: Hypergeometric 12, Hypergeometric 15; `Finset.disjoint_left`: Hypergeometric 12, Hypergeometric 15; `Finset.mem_image`: Hypergeometric 12; `obtain`: Hypergeometric 9, Hypergeometric 12, Hypergeometric 15, Hypergeometric 16; `List.cons.injEq`: Hypergeometric 12.
 
 ### Hypergeometric 5. The number of lists
 
@@ -646,9 +646,9 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 9. 
 
-- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b`. Proves `card_isLeft_mem`. New: `List.not_mem_nil`, `and_false`, `Finset.filter_false`, `Finset.card_empty`, `List.nodup_cons`, `card_isLeft_mem_cons`, `List.map_cons`, `List.count_cons`, `beq_iff_eq`, `List.map_eq_nil_iff`, `List.map_eq_cons_iff`.
-- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Discrete 11 (`simp_rw`); Binomial 5 (`induction'`); Binomial 7 (`List.count_nil`); Hypergeometric 4 (`obtain`); Hypergeometric 7 (`List.map_nil`); Hypergeometric 8 (`mem_withColors`).
-- **Needed by.** `card_isLeft_mem`: Hypergeometric 11; `List.not_mem_nil`: nothing; `and_false`: nothing; `Finset.filter_false`: nothing; `Finset.card_empty`: nothing; `List.nodup_cons`: nothing; `card_isLeft_mem_cons`: nothing; `List.map_cons`: nothing; `List.count_cons`: nothing; `beq_iff_eq`: nothing; `List.map_eq_nil_iff`: nothing; `List.map_eq_cons_iff`: nothing.
+- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b`. Proves `card_isLeft_mem`. New: `List.not_mem_nil`, `and_false`, `Finset.filter_false`, `Finset.card_empty`, `Finset.card_eq_zero`, `Finset.filter_eq_empty_iff`, `List.nodup_cons`, `card_isLeft_mem_cons`, `List.map_cons`, `List.count_cons`, `beq_iff_eq`, `List.map_eq_nil_iff`, `List.map_eq_cons_iff`.
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); Discrete 11 (`simp_rw`); Binomial 5 (`induction'`); Binomial 7 (`List.count_nil`); Hypergeometric 4 (`intro`, `obtain`); Hypergeometric 7 (`List.map_nil`); Hypergeometric 8 (`mem_withColors`).
+- **Needed by.** `card_isLeft_mem`: Hypergeometric 11; `List.not_mem_nil`: nothing; `and_false`: nothing; `Finset.filter_false`: nothing; `Finset.card_empty`: nothing; `Finset.card_eq_zero`: nothing; `Finset.filter_eq_empty_iff`: nothing; `List.nodup_cons`: nothing; `card_isLeft_mem_cons`: nothing; `List.map_cons`: nothing; `List.count_cons`: nothing; `beq_iff_eq`: nothing; `List.map_eq_nil_iff`: nothing; `List.map_eq_cons_iff`: nothing.
 
 ### Hypergeometric 10. The balls of a colour not in a list
 
