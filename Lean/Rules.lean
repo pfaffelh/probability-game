@@ -3,7 +3,7 @@
 
 The context in which the levels are proved (base: the unbundled discrete measures of the journal,
 `import Journal.Notes.RandDoUnbundled`: a distribution is a plain `Measure`, as in Mathlib). The
-player sees `Ber p`, `binom p n`, `dirac`, `draw` blocks and `P.map f`, and the mass of `P` at a
+player sees `Ber p`, `binomial p n`, `dirac`, `draw` blocks and `P.map f`, and the mass of `P` at a
 point `b` as the measure of the set `{b}`, `P {b}`. The rules below are stated in these forms, with
 Mathlib's names for the laws of `dirac`, `bind` and `map` (`dirac_bind`, `bind_dirac`, `bind_bind`,
 `map_dirac`, `bind_map`, `map_bind`, `map_map`, `bind_dirac_eq_map`), here without the side
@@ -14,8 +14,10 @@ the player proves in a level are both here, proved from the journal; the game un
 one after another.
 -/
 
-open MeasureTheory ProbabilityTheory
-open MeasureTheory.Measure (dirac binom iidSequence)
+-- (the game's own `binomial` and `iidSequence` live in `ProbGame`, not Mathlib's `ProbabilityTheory.binomial`)
+open MeasureTheory
+open ProbabilityTheory (uniformOn uniformOn_apply_finset bernoulliMeasure)
+open MeasureTheory.Measure (dirac)
 open unitInterval
 open scoped ENNReal NNReal DiscreteFallback Finset
 
@@ -465,18 +467,27 @@ theorem Ber_and (p q : I) :
 /-- De Morgan. -/
 theorem or_eq (x y : Bool) : (x || y) = !(!x && !y) := by cases x <;> cases y <;> rfl
 
+/-- The binomial distribution: the number of successes in `n` independent trials `Ber p`, one
+trial in front of the others. -/
+noncomputable def binomial (p : I) : ℕ → Measure ℕ
+  | 0 => dirac 0
+  | n + 1 => draw
+    let X ← Ber p
+    let Y ← binomial p n
+    dirac (X.toNat + Y)
+
 /-- The binomial distribution, by its definition: no throw. -/
-theorem binom_zero (p : I) : binom p 0 = dirac 0 := rfl
+theorem binomial_zero (p : I) : binomial p 0 = dirac 0 := rfl
 
 /-- The binomial distribution, by its definition: one throw more. -/
-theorem binom_succ (p : I) (n : ℕ) :
-    binom p (n + 1) = (draw let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)) := rfl
+theorem binomial_succ (p : I) (n : ℕ) :
+    binomial p (n + 1) = (draw let X ← Ber p; let Y ← binomial p n; dirac (X.toNat + Y)) := rfl
 
 /-! The lemmas the player proves; the game unlocks each after its level. -/
 
-/-- One trial, counted: `binom p 1` is the move `toNat` of `Ber p` (proved by the player in *Binomial*). -/
-theorem binom_one (p : I) : binom p 1 = (Ber p).map Bool.toNat := by
-  rw [binom_succ, binom_zero]
+/-- One trial, counted: `binomial p 1` is the move `toNat` of `Ber p` (proved by the player in *Binomial*). -/
+theorem binomial_one (p : I) : binomial p 1 = (Ber p).map Bool.toNat := by
+  rw [binomial_succ, binomial_zero]
   simp_rw [dirac_bind, add_zero]
   rw [bind_dirac_eq_map]
 
@@ -506,25 +517,25 @@ theorem Ber_not (p : I) : (Ber p).map not = Ber (σ p) := by
   rw [Ber_not_true, Ber_true]
 
 /-- Building with Coins, *A new building block*: one throw more, at the end. -/
-theorem binom_succ' (p : I) (n : ℕ) :
-    (draw let X ← binom p n; let Y ← Ber p; dirac (X + Y.toNat)) = binom p (n + 1) := by
+theorem binomial_succ' (p : I) (n : ℕ) :
+    (draw let X ← binomial p n; let Y ← Ber p; dirac (X + Y.toNat)) = binomial p (n + 1) := by
   induction n with
   | zero =>
-    rw [binom_zero, binom_succ, binom_zero]
+    rw [binomial_zero, binomial_succ, binomial_zero]
     simp only [dirac_bind, zero_add, add_zero]
   | succ n ih =>
-    rw [binom_succ p n, binom_succ p (n + 1), ← ih]
+    rw [binomial_succ p n, binomial_succ p (n + 1), ← ih]
     simp only [bind_bind, dirac_bind, add_assoc]
 
 /-- Building with Coins, *B(2, p) * B(2, p) = B(4, p)*: the sum of independent binomials. -/
-theorem binom_add (p : I) (n m : ℕ) :
-    (draw let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m) := by
+theorem binomial_add (p : I) (n m : ℕ) :
+    (draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m) := by
   induction m with
   | zero =>
-    rw [binom_zero]
+    rw [binomial_zero]
     simp only [dirac_bind, add_zero, bind_dirac]
   | succ m ih =>
-    rw [← binom_succ' p m, ← add_assoc, ← binom_succ' p (n + m), ← ih]
+    rw [← binomial_succ' p m, ← add_assoc, ← binomial_succ' p (n + m), ← ih]
     simp only [bind_bind, dirac_bind, add_assoc]
 
 /-- A product of numbers in `[0, 1]`, as a mass. -/
@@ -568,101 +579,120 @@ theorem Ber_thin (p q : I) :
     Ber_true, Ber_true, Ber_true, mass_mul]
 
 /-- Binomial: a Ber `p`, then as many coins `q` as it shows. -/
-theorem Ber_bind_binom (p q : I) :
-    (draw let C ← Ber p; binom q C.toNat) = (draw let B ← Ber (p * q); dirac B.toNat) := by
+theorem Ber_bind_binomial (p q : I) :
+    (draw let C ← Ber p; binomial q C.toNat) = (draw let B ← Ber (p * q); dirac B.toNat) := by
   rw [← Ber_thin]
   simp only [bind_bind]
   congr 1
   funext x
   cases x
-  · rw [Bool.toNat_false, binom_zero, Bool.cond_false, dirac_bind, Bool.toNat_false]
-  · rw [Bool.toNat_true, Bool.cond_true, binom_succ, binom_zero]
+  · rw [Bool.toNat_false, binomial_zero, Bool.cond_false, dirac_bind, Bool.toNat_false]
+  · rw [Bool.toNat_true, Bool.cond_true, binomial_succ, binomial_zero]
     simp only [dirac_bind, add_zero]
 
 /-- The same, with something after it. -/
-theorem Ber_bind_binom' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) :
-    (draw let C ← Ber p; let U ← binom q C.toNat; f U) = (draw let B ← Ber (p * q); f B.toNat) := by
-  rw [← bind_bind, Ber_bind_binom, bind_bind]
+theorem Ber_bind_binomial' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) :
+    (draw let C ← Ber p; let U ← binomial q C.toNat; f U) = (draw let B ← Ber (p * q); f B.toNat) := by
+  rw [← bind_bind, Ber_bind_binomial, bind_bind]
   exact congrArg _ (funext fun x => dirac_bind _ _)
 
-theorem binom_succ_zero (p : I) (n : ℕ) : binom p (n + 1) {0} = ↑(σ p) * binom p n {0} := by
-  rw [binom_succ, Ber_bind_apply]
+theorem binomial_succ_zero (p : I) (n : ℕ) : binomial p (n + 1) {0} = ↑(σ p) * binomial p n {0} := by
+  rw [binomial_succ, Ber_bind_apply]
   simp only [Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac]
   rw [shift_zero, mul_zero, zero_add]
 
-theorem binom_succ_succ (p : I) (n k : ℕ) :
-    binom p (n + 1) {k + 1} = ↑p * binom p n {k} + ↑(σ p) * binom p n {k + 1} := by
-  rw [binom_succ, Ber_bind_apply]
+theorem binomial_succ_succ (p : I) (n k : ℕ) :
+    binomial p (n + 1) {k + 1} = ↑p * binomial p n {k} + ↑(σ p) * binomial p n {k + 1} := by
+  rw [binomial_succ, Ber_bind_apply]
   simp only [Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac]
   rw [shift_succ]
 
-theorem binom_all_false (p : I) (n : ℕ) : binom p n {0} = ↑(σ p) ^ n := by
+theorem binomial_all_false (p : I) (n : ℕ) : binomial p n {0} = ↑(σ p) ^ n := by
   induction n with
-  | zero => rw [binom_zero, dirac_self, pow_zero]
-  | succ n ih => rw [binom_succ_zero, ih, pow_succ, mul_comm]
+  | zero => rw [binomial_zero, dirac_self, pow_zero]
+  | succ n ih => rw [binomial_succ_zero, ih, pow_succ, mul_comm]
 
-theorem binom_above (p : I) (n k : ℕ) : binom p n {n + k + 1} = 0 := by
+theorem binomial_above (p : I) (n k : ℕ) : binomial p n {n + k + 1} = 0 := by
   induction n generalizing k with
-  | zero => rw [zero_add, binom_zero, dirac_zero_succ]
+  | zero => rw [zero_add, binomial_zero, dirac_zero_succ]
   | succ n ih =>
-    rw [binom_succ_succ, add_right_comm n 1 k, ih, add_assoc n k 1, ih, mul_zero, mul_zero, add_zero]
+    rw [binomial_succ_succ, add_right_comm n 1 k, ih, add_assoc n k 1, ih, mul_zero, mul_zero, add_zero]
 
-theorem binom_diag (p : I) (n : ℕ) : binom p n {n} = ↑p ^ n := by
+theorem binomial_diag (p : I) (n : ℕ) : binomial p n {n} = ↑p ^ n := by
   induction n with
-  | zero => rw [binom_zero, dirac_self, pow_zero]
-  | succ n ih => rw [binom_succ_succ, ih, binom_above p n 0, mul_zero, add_zero, pow_succ, mul_comm]
+  | zero => rw [binomial_zero, dirac_self, pow_zero]
+  | succ n ih => rw [binomial_succ_succ, ih, binomial_above p n 0, mul_zero, add_zero, pow_succ, mul_comm]
 
 /-- Binomial, the boss: `k` times `true` and `m` times `false`. -/
-theorem binom_formula (p : I) (k m : ℕ) :
-    binom p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ENNReal) := by
+theorem binomial_formula (p : I) (k m : ℕ) :
+    binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ENNReal) := by
   induction m generalizing k with
-  | zero => rw [add_zero, binom_diag, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, mul_one]
+  | zero => rw [add_zero, binomial_diag, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, mul_one]
   | succ m ih =>
     induction k with
     | zero =>
-      rw [zero_add, binom_all_false, pow_zero, one_mul, Nat.choose_zero_right, Nat.cast_one, mul_one]
+      rw [zero_add, binomial_all_false, pow_zero, one_mul, Nat.choose_zero_right, Nat.cast_one, mul_one]
     | succ k ih2 =>
-      rw [← add_assoc, binom_succ_succ, ih (k + 1), add_right_comm k 1 m, add_assoc k m 1, ih2,
+      rw [← add_assoc, binomial_succ_succ, ih (k + 1), add_right_comm k 1 m, add_assoc k m 1, ih2,
         Nat.choose_succ_succ', Nat.cast_add]
       ring
 
-/-- Binomial, thinning: of `binom p n` successes each is kept with probability `q`. -/
-theorem binom_thin (p q : I) (n : ℕ) : (draw let X ← binom p n; binom q X) = binom (p * q) n := by
+/-- (the game's `binomial` is the journal's `binom`, step by step) -/
+theorem binomial_eq_binom (p : I) : ∀ n, binomial p n = Measure.binom p n
+  | 0 => rfl
+  | n + 1 => by rw [binomial_succ, binomial_eq_binom p n]; rfl
+
+/-- Binomial, thinning: of `binomial p n` successes each is kept with probability `q`. -/
+theorem binomial_thin (p q : I) (n : ℕ) : (draw let X ← binomial p n; binomial q X) = binomial (p * q) n := by
+  simp only [binomial_eq_binom]
   simpa only [Measure.bind_dirac] using Measure.binom_thin p q n
 
 /-! Sequences: `iidSequence n P` draws `n` times from `P`, independently, as a list. -/
 
-theorem seq_zero {α : Type} [MeasurableSpace α] (P : Measure α) : iidSequence 0 P = dirac [] := rfl
+/-- `n` independent draws from `P`, as a list: one draw in front of the others. -/
+noncomputable def iidSequence {α : Type} [MeasurableSpace α] : ℕ → Measure α → Measure (List α)
+  | 0, _ => dirac []
+  | n + 1, P => draw
+    let y ← P
+    let l ← iidSequence n P
+    dirac (y :: l)
 
-theorem seq_succ {α : Type} [MeasurableSpace α] (P : Measure α) (n : ℕ) :
+theorem iidSequence_zero {α : Type} [MeasurableSpace α] (P : Measure α) : iidSequence 0 P = dirac [] := rfl
+
+theorem iidSequence_succ {α : Type} [MeasurableSpace α] (P : Measure α) (n : ℕ) :
     iidSequence (n + 1) P = (draw let y ← P; let l ← iidSequence n P; dirac (y :: l)) := rfl
 
-theorem seq_succ_apply {α : Type} [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α]
+/-- (the game's `iidSequence` is the journal's, step by step) -/
+theorem iidSequence_eq {α : Type} [MeasurableSpace α] (P : Measure α) : ∀ n, iidSequence n P = Measure.iidSequence n P
+  | 0 => rfl
+  | n + 1 => by rw [iidSequence_succ, iidSequence_eq P n, Measure.iidSequence_succ]
+
+theorem iidSequence_succ_apply_cons {α : Type} [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α]
     (P : Measure α) (n : ℕ) (a : α) (l : List α) :
     iidSequence (n + 1) P {a :: l} = P {a} * iidSequence n P {l} := by
-  rw [Measure.iidSequence, List.replicate_succ, Measure.sequence_cons_apply_cons]
+  rw [iidSequence_eq, iidSequence_eq, Measure.iidSequence, List.replicate_succ, Measure.sequence_cons_apply_cons]
   rfl
 
-theorem seq_zero_nil {α : Type} [MeasurableSpace α] (P : Measure α) : iidSequence 0 P {[]} = 1 := by
-  rw [seq_zero]; exact dirac_self _
+theorem iidSequence_zero_apply_nil {α : Type} [MeasurableSpace α] (P : Measure α) : iidSequence 0 P {[]} = 1 := by
+  rw [iidSequence_zero]; exact dirac_self _
 
 theorem count_true_cons (y : Bool) (l : List Bool) : (y :: l).count true = y.toNat + l.count true := by
   cases y <;> simp [add_comm]
 
-/-- Sequences, the boss: `binom p n` counts the `true` in `n` independent coins. -/
-theorem binom_eq_count (p : I) (n : ℕ) :
-    binom p n = (iidSequence n (Ber p)).map (fun l => l.count true) := by
+/-- Sequences, the boss: `binomial p n` counts the `true` in `n` independent coins. -/
+theorem binomial_eq_count (p : I) (n : ℕ) :
+    binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true) := by
   induction n with
-  | zero => rw [seq_zero, map_dirac, binom_zero]; rfl
+  | zero => rw [iidSequence_zero, map_dirac, binomial_zero]; rfl
   | succ n ih =>
-    rw [binom_succ, seq_succ, ih]
+    rw [binomial_succ, iidSequence_succ, ih]
     simp only [map_bind, map_dirac, bind_map, count_true_cons]
 
 theorem symm_twice (p : I) : σ (σ p) = p := unitInterval.symm_symm p
 
 /-- Binomial, encore: `true` and `false` swapped. -/
-theorem binom_symm (p : I) (k m : ℕ) : binom (σ p) (k + m) {m} = binom p (k + m) {k} := by
-  rw [add_comm k m, binom_formula, add_comm m k, binom_formula, symm_twice, Nat.choose_symm_add]
+theorem binomial_symm (p : I) (k m : ℕ) : binomial (σ p) (k + m) {m} = binomial p (k + m) {k} := by
+  rw [add_comm k m, binomial_formula, add_comm m k, binomial_formula, symm_twice, Nat.choose_symm_add]
   ring
 
 /-- `1 - (1 - p) = p`, as masses. -/
@@ -753,14 +783,14 @@ theorem mass_cons (p : I) (y : Bool) (l : List Bool) :
     ring
 
 /-- Sequences: the mass of a list depends only on its numbers of `true` and `false`. -/
-theorem seq_mass (p : I) (l : List Bool) :
+theorem iidSequence_Ber_apply (p : I) (l : List Bool) :
     iidSequence l.length (Ber p) {l} =
       (↑p : ENNReal) ^ l.count true * (↑(σ p) : ENNReal) ^ l.count false := by
   induction l with
   | nil =>
-    rw [List.length_nil, seq_zero_nil, List.count_nil, List.count_nil]
+    rw [List.length_nil, iidSequence_zero_apply_nil, List.count_nil, List.count_nil]
     ring
-  | cons y l ih => rw [List.length_cons, seq_succ_apply, ih, mass_cons]
+  | cons y l ih => rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 
 /-! Counting (since 2026-12-09, the user: the binomial formula by counting the lists). -/
 
@@ -843,27 +873,27 @@ theorem count_false_eq (l : List Bool) : l.count false = l.length - l.count true
 /-- All lists with `k` times `true` in `k + m` trials have the same mass (proved by the player). -/
 theorem mass_of_count (p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) :
     iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m := by
-  rw [← h1, seq_mass, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
+  rw [← h1, iidSequence_Ber_apply, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
 
 /-- The mass of `k` times `true`: the sum of the masses of the lists with `k` times `true`. -/
-theorem seq_count_apply (p : I) (n k : ℕ) :
+theorem iidSequence_map_count_apply (p : I) (n k : ℕ) :
     (iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l} := by
-  rw [← binom_eq_count]
+  rw [← binomial_eq_count]
   induction n generalizing k with
   | zero =>
     cases k with
-    | zero => simp [lists, binom_zero, seq_zero_nil]
-    | succ k => simp [lists, binom_zero, dirac_zero_succ]
+    | zero => simp [lists, binomial_zero, iidSequence_zero_apply_nil]
+    | succ k => simp [lists, binomial_zero, dirac_zero_succ]
   | succ n ih =>
     cases k with
     | zero =>
-      rw [binom_succ_zero, ih, lists, Finset.sum_image (fun a _ b _ h => List.cons_injective h), Finset.mul_sum]
-      simp only [seq_succ_apply, Ber_false]
+      rw [binomial_succ_zero, ih, lists, Finset.sum_image (fun a _ b _ h => List.cons_injective h), Finset.mul_sum]
+      simp only [iidSequence_succ_apply_cons, Ber_false]
     | succ k =>
-      rw [binom_succ_succ, ih, ih, lists, Finset.sum_union (lists_disjoint n k),
+      rw [binomial_succ_succ, ih, ih, lists, Finset.sum_union (lists_disjoint n k),
         Finset.sum_image (fun a _ b _ h => List.cons_injective h),
         Finset.sum_image (fun a _ b _ h => List.cons_injective h), Finset.mul_sum, Finset.mul_sum]
-      simp only [seq_succ_apply, Ber_true, Ber_false]
+      simp only [iidSequence_succ_apply_cons, Ber_true, Ber_false]
 
 /-- A sum over the lists with `k` times `true` in `n` trials, of terms all equal to `c`. -/
 theorem sum_lists {n k : ℕ} {f : List Bool → ℝ≥0∞} {c : ℝ≥0∞}
@@ -883,252 +913,8 @@ theorem mass_pow (p : I) (n : ℕ) : (↑(p ^ n) : ℝ≥0∞) = ↑p ^ n := by
 -- (`push_cast` moves the arrows of masses inward, and knows `σ (σ p) = p`)
 attribute [push_cast] mass_mul mass_zero mass_one symm_twice mass_pow
 
-/-! Hypergeometric: drawing without putting back, as a list, straight to the formula (rebuilt
-2026-12-10, the user). -/
-
-/-- The chance to draw a `true` ball from an urn with `t` `true` and `f` `false` balls (`0` for an empty urn). -/
-noncomputable def frac (t f : ℕ) : I :=
-  ⟨(t : ℝ) / (t + f), div_nonneg (Nat.cast_nonneg _) (by positivity),
-    div_le_one_of_le₀ (by linarith [(Nat.cast_nonneg f : (0:ℝ) ≤ f)]) (by positivity)⟩
-
-theorem frac_zero (f : ℕ) : frac 0 f = 0 := by
-  apply Subtype.ext; simp [frac]
-
-theorem frac_true (t : ℕ) : frac (t + 1) 0 = 1 := by
-  apply Subtype.ext
-  show ((↑(t + 1) : ℝ) / (↑(t + 1) + ↑(0 : ℕ))) = 1
-  rw [Nat.cast_zero, add_zero]
-  exact div_self (by positivity)
-
-/-- The hypergeometric distribution, drawn ball by ball: the number of `true` balls in `n` draws
-without putting back from an urn with `t` `true` and `f` `false` balls. -/
-noncomputable def hyperSeq : ℕ → ℕ → ℕ → Measure ℕ
-  | _, _, 0 => dirac 0
-  | t, f, n + 1 => draw let X ← Ber (frac t f); bif X then (draw let Y ← hyperSeq (t - 1) f n; dirac (1 + Y)) else hyperSeq t (f - 1) n
-
-theorem hyperSeq_zero (t f : ℕ) : hyperSeq t f 0 = dirac 0 := rfl
-
-theorem hyperSeq_succ (t f n : ℕ) : hyperSeq t f (n + 1) =
-    (draw let X ← Ber (frac t f); bif X then (draw let Y ← hyperSeq (t - 1) f n; dirac (1 + Y)) else hyperSeq t (f - 1) n) := rfl
-
-/-- The draws without putting back from `t` `true` and `f` `false` balls, as a list: after a `true`
-ball the urn has one `true` ball less, after a `false` one one `false` ball less. -/
-noncomputable def urnSeq : ℕ → ℕ → ℕ → Measure (List Bool)
-  | _, _, 0 => dirac []
-  | t, f, n + 1 => draw let X ← Ber (frac t f); let l ← (bif X then urnSeq (t - 1) f n else urnSeq t (f - 1) n); dirac (X :: l)
-
-theorem urn_zero (t f : ℕ) : urnSeq t f 0 = dirac [] := rfl
-
-theorem urn_succ (t f n : ℕ) : urnSeq t f (n + 1) =
-    (draw let X ← Ber (frac t f); let l ← (bif X then urnSeq (t - 1) f n else urnSeq t (f - 1) n); dirac (X :: l)) := rfl
-
-theorem urn_zero_nil (t f : ℕ) : urnSeq t f 0 {[]} = 1 := by
-  rw [urn_zero]; exact dirac_self _
-
-theorem urn_succ_apply (t f n : ℕ) (y : Bool) (l : List Bool) :
-    urnSeq t f (n + 1) {y :: l} = Ber (frac t f) {y} * (bif y then urnSeq (t - 1) f n else urnSeq t (f - 1) n) {l} := by
-  rw [urn_succ, Measure.bind_apply_singleton, tsum_eq_single y]
-  · rw [Measure.bind_apply_singleton, tsum_eq_single l]
-    · simp
-    · intro l' hl'; simp [hl']
-  · intro a' ha'
-    simp [Measure.bind_apply_singleton, ha']
-
-/-- Hypergeometric 4: the first ball, and the rest. -/
-theorem urn_cons_true (t f n : ℕ) (l : List Bool) :
-    urnSeq t f (n + 1) {true :: l} = ↑(frac t f) * urnSeq (t - 1) f n {l} := by
-  rw [urn_succ_apply, Ber_true, Bool.cond_true]
-
-theorem urn_cons_false (t f n : ℕ) (l : List Bool) :
-    urnSeq t f (n + 1) {false :: l} = ↑(σ (frac t f)) * urnSeq t (f - 1) n {l} := by
-  rw [urn_succ_apply, Ber_false, Bool.cond_false]
-
-/-- The ways to draw the list `l` in order, the balls numbered: its mass times the number of all
-ordered draws of so many balls, `(t + f) (t + f - 1) ⋯`. -/
-noncomputable def ways (t f : ℕ) (l : List Bool) : ℝ≥0∞ :=
-  urnSeq t f l.length {l} * ((t + f).descFactorial l.length : ℝ≥0∞)
-
-theorem ways_def (t f : ℕ) (l : List Bool) :
-    ways t f l = urnSeq t f l.length {l} * ((t + f).descFactorial l.length : ℝ≥0∞) := rfl
-
-theorem ways_nil (t f : ℕ) : ways t f [] = 1 := by
-  rw [ways_def, List.length_nil, urn_zero, dirac_self, Nat.descFactorial_zero, Nat.cast_one, mul_one]
-
-theorem ways_true_none (f : ℕ) (l : List Bool) : ways 0 f (true :: l) = 0 := by
-  rw [ways_def, List.length_cons, urn_cons_true, frac_zero, mass_zero, zero_mul, zero_mul]
-
-theorem ways_false_none (t : ℕ) (l : List Bool) : ways t 0 (false :: l) = 0 := by
-  cases t
-  · rw [ways_def, add_zero, List.length_cons, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero]
-  · rw [ways_def, List.length_cons, urn_cons_false, frac_true, symm_one, mass_zero, zero_mul, zero_mul]
-
-theorem frac_mul (t f : ℕ) : (↑(frac (t + 1) f) : ℝ≥0∞) * ((t + f + 1 : ℕ) : ℝ≥0∞) = ((t + 1 : ℕ) : ℝ≥0∞) := by
-  show ENNReal.ofReal ((↑(t + 1) : ℝ) / (↑(t + 1) + ↑f)) * _ = _
-  rw [← ENNReal.ofReal_natCast (t + f + 1), ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_natCast (t + 1)]
-  congr 1
-  push_cast
-  field_simp
-  ring
-
-theorem symm_frac_mul (t f : ℕ) : (↑(σ (frac t (f + 1))) : ℝ≥0∞) * ((t + f + 1 : ℕ) : ℝ≥0∞) = ((f + 1 : ℕ) : ℝ≥0∞) := by
-  show ENNReal.ofReal (1 - (↑t : ℝ) / (↑t + ↑(f + 1))) * _ = _
-  rw [← ENNReal.ofReal_natCast (t + f + 1), ← ENNReal.ofReal_mul (by
-      rw [sub_nonneg]; exact div_le_one_of_le₀ (by push_cast; linarith [(Nat.cast_nonneg f : (0:ℝ) ≤ f)]) (by positivity)),
-    ← ENNReal.ofReal_natCast (f + 1)]
-  congr 1
-  push_cast
-  field_simp
-  ring
-
-/-- A `true` ball first: one factor `t + 1` more. -/
-theorem ways_true (t f : ℕ) (l : List Bool) : ways (t + 1) f (true :: l) = ((t + 1 : ℕ) : ℝ≥0∞) * ways t f l := by
-  rw [ways_def, ways_def, List.length_cons, urn_cons_true, Nat.add_sub_cancel, add_right_comm,
-    Nat.succ_descFactorial_succ, Nat.cast_mul, mul_mul_mul_comm, frac_mul]
-
-/-- A `false` ball first: one factor `f + 1` more. -/
-theorem ways_false (t f : ℕ) (l : List Bool) : ways t (f + 1) (false :: l) = ((f + 1 : ℕ) : ℝ≥0∞) * ways t f l := by
-  rw [ways_def, ways_def, List.length_cons, urn_cons_false, Nat.add_sub_cancel, ← add_assoc,
-    Nat.succ_descFactorial_succ, Nat.cast_mul, mul_mul_mul_comm, symm_frac_mul]
-
-theorem ways_cons_true (l : List Bool)
-    (ih : ∀ t f : ℕ, ways t f l = (t.descFactorial (l.count true) : ℝ≥0∞) * (f.descFactorial (l.count false) : ℝ≥0∞))
-    (t f : ℕ) :
-    ways t f (true :: l) = (t.descFactorial (l.count true + 1) : ℝ≥0∞) * (f.descFactorial (l.count false) : ℝ≥0∞) := by
-  cases t
-  · rw [ways_true_none, Nat.zero_descFactorial_succ, Nat.cast_zero, zero_mul]
-  · rw [ways_true, ih, Nat.succ_descFactorial_succ, Nat.cast_mul, mul_assoc]
-
-theorem ways_cons_false (l : List Bool)
-    (ih : ∀ t f : ℕ, ways t f l = (t.descFactorial (l.count true) : ℝ≥0∞) * (f.descFactorial (l.count false) : ℝ≥0∞))
-    (t f : ℕ) :
-    ways t f (false :: l) = (t.descFactorial (l.count true) : ℝ≥0∞) * (f.descFactorial (l.count false + 1) : ℝ≥0∞) := by
-  cases f
-  · rw [ways_false_none, Nat.zero_descFactorial_succ, Nat.cast_zero, mul_zero]
-  · rw [ways_false, ih, Nat.succ_descFactorial_succ, Nat.cast_mul, mul_left_comm]
-
-/-- The order does not matter (proved by the player). -/
-theorem ways_count (l : List Bool) (t f : ℕ) :
-    ways t f l = (t.descFactorial (l.count true) : ℝ≥0∞) * (f.descFactorial (l.count false) : ℝ≥0∞) := by
-  induction l generalizing t f with
-  | nil => rw [ways_nil, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero, Nat.cast_one, mul_one]
-  | cons y l ih =>
-    cases y
-    · rw [count_true_cons, count_false_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, zero_add, add_comm 1]
-      exact ways_cons_false l ih t f
-    · rw [count_true_cons, count_false_cons, Bool.toNat_true, Bool.not_true, Bool.toNat_false, zero_add, add_comm 1]
-      exact ways_cons_true l ih t f
-
-/-- All lists with `k` `true` and `m` `false` have the same mass (proved by the player). -/
-theorem ways_of_count (t f k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) :
-    urnSeq t f (k + m) {l} * ((t + f).descFactorial (k + m) : ℝ≥0∞) =
-      (t.descFactorial k : ℝ≥0∞) * (f.descFactorial m : ℝ≥0∞) := by
-  rw [← h1, ← ways_def, ways_count, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
-
-/-- Two `draw` blocks after a trial agree when they agree after `true` and after `false`. -/
-theorem bind_bool_congr {β : Type} [MeasurableSpace β] (P : Measure Bool) {f g : Bool → Measure β}
-    (ht : f true = g true) (hf : f false = g false) : P.bind f = P.bind g := by
-  congr 1; funext X; cases X
-  · exact hf
-  · exact ht
-
-theorem hyperSeq_succ_succ (t f n k : ℕ) :
-    hyperSeq t f (n + 1) {k + 1} = ↑(frac t f) * hyperSeq (t - 1) f n {k} + ↑(σ (frac t f)) * hyperSeq t (f - 1) n {k + 1} := by
-  show (draw let X ← Ber (frac t f); bif X then (draw let Y ← hyperSeq (t - 1) f n; dirac (1 + Y)) else hyperSeq t (f - 1) n) {k + 1} = _
-  rw [Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_succ]
-
-theorem hyperSeq_succ_zero (t f n : ℕ) : hyperSeq t f (n + 1) {0} = ↑(σ (frac t f)) * hyperSeq t (f - 1) n {0} := by
-  show (draw let X ← Ber (frac t f); bif X then (draw let Y ← hyperSeq (t - 1) f n; dirac (1 + Y)) else hyperSeq t (f - 1) n) {0} = _
-  rw [Ber_bind_apply, Bool.cond_true, Bool.cond_false, shift_zero, mul_zero, zero_add]
-
-/-- A `false` in front is not counted. -/
-theorem count_cons_false (P : Measure (List Bool)) :
-    (draw let l ← P; dirac (false :: l)).map (fun l => l.count true) = P.map (fun l => l.count true) := by
-  rw [map_bind]
-  simp_rw [map_dirac, count_true_cons, Bool.toNat_false, zero_add]
-  rw [bind_dirac_eq_map]
-
-/-- A `true` in front is counted: one more. -/
-theorem count_cons_true (P : Measure (List Bool)) :
-    (draw let l ← P; dirac (true :: l)).map (fun l => l.count true) =
-      (draw let Y ← P.map (fun l => l.count true); dirac (1 + Y)) := by
-  rw [map_bind, bind_map]
-  simp_rw [map_dirac, count_true_cons, Bool.toNat_true]
-
-/-- `hyper` counts the `true` balls in the draws (proved by the player). -/
-theorem hyperSeq_eq_count (t f n : ℕ) : hyperSeq t f n = (urnSeq t f n).map (fun l => l.count true) := by
-  induction n generalizing t f with
-  | zero => rw [hyperSeq_zero, urn_zero, map_dirac, List.count_nil]
-  | succ n ih =>
-    rw [hyperSeq_succ, urn_succ, map_bind]
-    apply bind_bool_congr
-    · rw [Bool.cond_true, Bool.cond_true, ih, count_cons_true]
-    · rw [Bool.cond_false, Bool.cond_false, ih, count_cons_false]
-
-/-- The mass of `k` `true`: the sum over the lists with `k` times `true`. -/
-theorem urn_count_apply (t f n k : ℕ) :
-    (urnSeq t f n).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, urnSeq t f n {l} := by
-  rw [← hyperSeq_eq_count]
-  induction n generalizing t f k with
-  | zero =>
-    cases k with
-    | zero => simp [lists, hyperSeq, urn_zero_nil]
-    | succ k => simp [lists, hyperSeq]
-  | succ n ih =>
-    cases k with
-    | zero =>
-      rw [hyperSeq_succ_zero, ih, lists, Finset.sum_image (fun a _ f _ h => List.cons_injective h), Finset.mul_sum]
-      simp only [urn_succ_apply, Ber_false, Bool.cond_false]
-    | succ k =>
-      rw [hyperSeq_succ_succ, ih, ih, lists, Finset.sum_union (lists_disjoint n k),
-        Finset.sum_image (fun a _ f _ h => List.cons_injective h),
-        Finset.sum_image (fun a _ f _ h => List.cons_injective h), Finset.mul_sum, Finset.mul_sum]
-      simp only [urn_succ_apply, Ber_true, Ber_false, Bool.cond_true, Bool.cond_false]
-
-/-- From ordered draws to choices: the numbers of ways in order are `k!`, `m!` and `(k + m)!` times the
-numbers of choices. -/
-theorem hyperSeq_choose (t f k m : ℕ)
-    (h : hyperSeq t f (k + m) {k} * ((t + f).descFactorial (k + m) : ℝ≥0∞) =
-      ((k + m).choose k : ℝ≥0∞) * ((t.descFactorial k : ℝ≥0∞) * (f.descFactorial m : ℝ≥0∞))) :
-    hyperSeq t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
-  have hf : ((k + m).factorial : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-  have ht : ((k + m).factorial : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
-  rw [← ENNReal.mul_left_inj hf ht]
-  rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose,
-    Nat.descFactorial_eq_factorial_mul_choose] at h
-  have hfac : ((k + m).factorial : ℝ≥0∞) = ((k + m).choose k : ℝ≥0∞) * k.factorial * m.factorial := by
-    have := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right k m)
-    rw [Nat.add_sub_cancel_left] at this
-    exact_mod_cast this.symm
-  push_cast at h
-  rw [hfac] at h ⊢
-  calc hyperSeq t f (k + m) {k} * ↑((t + f).choose (k + m)) * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial)
-      = hyperSeq t f (k + m) {k} * (↑((k + m).choose k) * ↑k.factorial * ↑m.factorial * ↑((t + f).choose (k + m))) := by ring
-    _ = _ := by rw [h]; ring
-
-/-- Hypergeometric, the boss: the formula, by counting (proved by the player). -/
-theorem hyperSeq_formula (t f k m : ℕ) :
-    hyperSeq t f (k + m) {k} * ((t + f).choose (k + m) : ℝ≥0∞) = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
-  apply hyperSeq_choose
-  rw [hyperSeq_eq_count, urn_count_apply, Finset.sum_mul, sum_lists (ways_of_count t f k m), card_lists]
-
-/-- Drawing one by one, the boss of its first part (proved by the player): the formula for the count of
-the draws, as `hyperSeq_formula`. -/
-theorem urn_choose (t f k m : ℕ)
-    (h : (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ((t + f).descFactorial (k + m) : ℝ≥0∞) =
-      ((k + m).choose k : ℝ≥0∞) * ((t.descFactorial k : ℝ≥0∞) * (f.descFactorial m : ℝ≥0∞))) :
-    (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ((t + f).choose (k + m) : ℝ≥0∞) =
-      (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
-  rw [← hyperSeq_eq_count] at h ⊢
-  exact hyperSeq_choose t f k m h
-
-theorem urn_formula (t f k m : ℕ) :
-    (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ((t + f).choose (k + m) : ℝ≥0∞) =
-      (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) := by
-  apply urn_choose
-  rw [urn_count_apply, Finset.sum_mul, sum_lists (ways_of_count t f k m), card_lists]
-
 /-! Uniform and Hypergeometric over it (branch uniform_hyper, 2026-12-11, the user: closer to Mathlib,
-`hyper` defined over `uniformOn`). Mathlib has `uniformOn s`, the counting measure on `s` made a
+`hypergeometric` defined over `uniformOn`). Mathlib has `uniformOn s`, the counting measure on `s` made a
 probability measure, and `uniformOn_apply_finset : uniformOn ↑s ↑t = #(s ∩ t) / #s`. -/
 
 /-- Finite sets of balls are the outcomes of a choice: every set of them can be measured. -/
@@ -1200,8 +986,6 @@ theorem uniform_map {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMe
     (draw let a ← uniformOn (S : Set α); return g a) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
   rw [bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ]
 
-/-- The urn: all its balls, `t` of colour `true` (`Fin t`) and `f` of colour `false` (`Fin f`). -/
-def Urn (t f : ℕ) : Finset (Fin t ⊕ Fin f) := Finset.univ
 
 instance {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α]
     [DiscreteMeasurableSpace β] : DiscreteMeasurableSpace (α ⊕ β) :=
@@ -1215,49 +999,74 @@ theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ⊤) : a / (a
 theorem one_div_mul_one_div_nat (a b : ℕ) : 1 / (a : ℝ≥0∞) * (1 / (b : ℝ≥0∞)) = 1 / ((a * b : ℕ) : ℝ≥0∞) := by
   rw [Nat.cast_mul, one_div, one_div, one_div, ENNReal.mul_inv (by simp) (by simp)]
 
-/-- Hypergeometric: a ball in `l` and a ball not in `l` are not the same (proved by the player; for
-lists, so that `apply` knows where `x` lies, unlike Mathlib's `ne_of_mem_of_not_mem` for any `∈`). -/
-theorem _root_.List.ne_of_mem_of_not_mem {α : Type} {x a : α} {l : List α} (hx : x ∈ l) (ha : a ∉ l) : x ≠ a := by
-  intro h
-  rw [h] at hx
-  exact ha hx
+/-- The urn: all its balls, `t` of colour `true` (`Fin t`) and `f` of colour `false` (`Fin f`). -/
+def urn (t f : ℕ) : Finset (Fin t ⊕ Fin f) := Finset.univ
 
-section noRepLists
+/-- Given: the definition of `urn`, unfolded. -/
+theorem urn_def (t f : ℕ) : urn t f = Finset.univ := rfl
+
+/-- Hypergeometric 1: the urn has `t + f` balls (proved by the player). -/
+theorem card_urn (t f : ℕ) : #(urn t f) = t + f := by
+  rw [urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+
+/-- Hypergeometric 2: each ball is in the urn (proved by the player). -/
+theorem mem_urn {t f : ℕ} (a : Fin t ⊕ Fin f) : a ∈ urn t f := by
+  rw [urn_def]
+  exact Finset.mem_univ a
+
+section nodupLists
 variable {α : Type} [DecidableEq α]
 
 /-- The lists of `n` balls drawn from the urn `S`, one after the other, without putting back: a ball
 `a` of `S` in front, then a list of `n` balls from the urn without it, `S.erase a`. -/
-def noRepLists (S : Finset α) : ℕ → Finset (List α)
+def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
-  | n + 1 => S.biUnion (fun a => (noRepLists (S.erase a) n).image (a :: ·))
+  | n + 1 => S.biUnion (fun a => (nodupLists (S.erase a) n).image (a :: ·))
 
 /-- Given: no draw, one list, the empty one. -/
-theorem noRepLists_zero (S : Finset α) : noRepLists S 0 = {[]} := rfl
+theorem nodupLists_zero (S : Finset α) : nodupLists S 0 = {[]} := rfl
 
-/-- Given: one draw more: for each ball `a` of the urn in front, the lists from the urn without it. -/
-theorem card_noRepLists_succ (S : Finset α) (n : ℕ) :
-    #(noRepLists S (n + 1)) = ∑ a ∈ S, #(noRepLists (S.erase a) n) := by
-  rw [noRepLists, Finset.card_biUnion]
+/-- Given: one draw more, the definition: a ball `a` of the urn in front, then the lists from the
+urn without it. -/
+theorem nodupLists_succ (S : Finset α) (n : ℕ) :
+    nodupLists S (n + 1) = S.biUnion (fun a => (nodupLists (S.erase a) n).image (a :: ·)) := rfl
+
+/-- Hypergeometric 3: `[n]_(k + 1) = n * [n - 1]_k`, the first factor of the falling factorial
+(proved by the player). -/
+theorem descFactorial_succ_eq_mul (n k : ℕ) : n.descFactorial (k + 1) = n * (n - 1).descFactorial k := by
+  cases n
+  · rw [Nat.zero_descFactorial_succ, zero_mul]
+  · rw [Nat.succ_descFactorial_succ, Nat.add_sub_cancel]
+
+/-- Hypergeometric 4: one draw more, counted (proved by the player). -/
+theorem card_nodupLists_succ (S : Finset α) (n : ℕ) :
+    #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n) := by
+  rw [nodupLists_succ, Finset.card_biUnion]
   · apply Finset.sum_congr rfl
-    intro a _
-    rw [Finset.card_image_of_injective _ List.cons_injective]
-  · intro a _ a' _ hne
+    intro a ha
+    apply Finset.card_image_of_injective
+    exact List.cons_injective
+  · intro a ha b hb hab
     rw [Function.onFun, Finset.disjoint_left]
     intro l hl hl'
-    simp only [Finset.mem_image] at hl hl'
-    obtain ⟨x, -, rfl⟩ := hl; obtain ⟨y, -, h⟩ := hl'
-    exact hne (List.cons.inj h).1.symm
+    rw [Finset.mem_image] at hl hl'
+    obtain ⟨x, hx, rfl⟩ := hl
+    obtain ⟨y, hy, h⟩ := hl'
+    rw [List.cons.injEq] at h
+    obtain ⟨h1, h2⟩ := h
+    apply hab
+    rw [h1]
 
-/-- Given: what the lists of `noRepLists S n` are: no ball twice, all from `S`, `n` of them. -/
-theorem mem_noRepLists (S : Finset α) (n : ℕ) (l : List α) :
-    l ∈ noRepLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n := by
+/-- Given: what the lists of `nodupLists S n` are: no ball twice, all from `S`, `n` of them. -/
+theorem mem_nodupLists (S : Finset α) (n : ℕ) (l : List α) :
+    l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n := by
   induction n generalizing S l with
-  | zero => cases l <;> simp [noRepLists]
+  | zero => cases l <;> simp [nodupLists]
   | succ n ih =>
     cases l with
-    | nil => simp [noRepLists]
+    | nil => simp [nodupLists]
     | cons a l =>
-      simp only [noRepLists, Finset.mem_biUnion, Finset.mem_image, List.cons.injEq, ih, Finset.mem_erase,
+      simp only [nodupLists, Finset.mem_biUnion, Finset.mem_image, List.cons.injEq, ih, Finset.mem_erase,
         List.nodup_cons, List.mem_cons, forall_eq_or_imp, List.length_cons, Nat.add_right_cancel_iff]
       constructor
       · rintro ⟨a', ha', l', ⟨hn, hS, hlen⟩, rfl, rfl⟩
@@ -1265,17 +1074,11 @@ theorem mem_noRepLists (S : Finset α) (n : ℕ) (l : List α) :
       · rintro ⟨⟨ha, hn⟩, ⟨haS, hS⟩, hlen⟩
         exact ⟨a, haS, l, ⟨hn, fun x hx => ⟨fun h => ha (h ▸ hx), hS x hx⟩, hlen⟩, rfl, rfl⟩
 
-/-- Given: `[n]_(k + 1) = n * [n - 1]_k`, the first factor of the falling factorial. -/
-theorem first_factor (n k : ℕ) : n.descFactorial (k + 1) = n * (n - 1).descFactorial k := by
-  cases n with
-  | zero => simp
-  | succ n => rw [Nat.succ_descFactorial_succ, Nat.add_sub_cancel]
-
-/-- Hypergeometric 1: the number of lists (proved by the player). -/
-theorem card_noRepLists (S : Finset α) (n : ℕ) : #(noRepLists S n) = (#S).descFactorial n := by
+/-- Hypergeometric 5: the number of lists (proved by the player). -/
+theorem card_nodupLists (S : Finset α) (n : ℕ) : #(nodupLists S n) = (#S).descFactorial n := by
   induction' n with n ih generalizing S
-  · rw [noRepLists_zero, Finset.card_singleton, Nat.descFactorial_zero]
-  · rw [card_noRepLists_succ, first_factor]
+  · rw [nodupLists_zero, Finset.card_singleton, Nat.descFactorial_zero]
+  · rw [card_nodupLists_succ, descFactorial_succ_eq_mul]
     apply Finset.sum_const_nat
     intro a ha
     rw [ih, Finset.card_erase_of_mem ha]
@@ -1289,7 +1092,7 @@ theorem map_uniformOn_apply {β : Type} [MeasurableSpace α] [DiscreteMeasurable
   have h : (S : Set α) ∩ g ⁻¹' {b} = ((({a ∈ S | g a = b}) : Finset α) : Set α) := by ext a; simp
   rw [h, uniformOn_apply_finset, Finset.inter_filter, Finset.inter_self]
 
-end noRepLists
+end nodupLists
 
 theorem mem_lists_of {n k : ℕ} {l : List Bool} (h1 : l.length = n) (h2 : l.count true = k) : l ∈ lists n k := by
   induction l generalizing n k with
@@ -1310,195 +1113,234 @@ theorem mem_lists_of {n k : ℕ} {l : List Bool} (h1 : l.length = n) (h2 : l.cou
       | zero => simp only [lists, List.length_cons, Finset.mem_image]; exact ⟨l, ih rfl hk, rfl⟩
       | succ j => simp only [lists, List.length_cons, Finset.mem_union, Finset.mem_image]; right; exact ⟨l, ih rfl hk, rfl⟩
 
-/-- Given, as `sum_lists` in Binomial, for numbers: a sum over the lists with `k` times `true` of
-`n`, of terms all equal to `x`. -/
+/-- Given: the lists of `lists n k`: of length `n`, with `k` times `true`. -/
+theorem mem_lists_iff {n k : ℕ} {l : List Bool} : l ∈ lists n k ↔ l.length = n ∧ l.count true = k :=
+  ⟨mem_lists, fun h => mem_lists_of h.1 h.2⟩
+
+/-- Hypergeometric 16: as `sum_lists` in Binomial, for numbers: a sum over the lists with `k` times
+`true` of `n`, of terms all equal to `x` (proved by the player). -/
 theorem sum_lists_nat {n k : ℕ} {g : List Bool → ℕ} {x : ℕ}
     (h : ∀ l : List Bool, l.length = n → l.count true = k → g l = x) :
     ∑ l ∈ lists n k, g l = #(lists n k) * x := by
-  rw [Finset.sum_congr rfl (fun l hl => h l (mem_lists hl).1 (mem_lists hl).2), Finset.sum_const, smul_eq_mul]
-
-/-- Given: the urn has `t + f` balls. -/
-theorem card_Urn (t f : ℕ) : #(Urn t f) = t + f := by
-  rw [Urn, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
-
-/-- Given: each ball is in the urn. -/
-theorem mem_Urn {t f : ℕ} (a : Fin t ⊕ Fin f) : a ∈ Urn t f := Finset.mem_univ a
+  rw [← smul_eq_mul, ← Finset.sum_const]
+  apply Finset.sum_congr rfl
+  intro l hl
+  rw [mem_lists_iff] at hl
+  obtain ⟨h1, h2⟩ := hl
+  apply h
+  exact h1
+  exact h2
 
 /-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
 balls (`Fin f`), `n` balls drawn without putting back, all lists alike; the number of `true` balls
 among them. -/
-noncomputable def hyper (t f n : ℕ) : Measure ℕ :=
-  (uniformOn (noRepLists (Urn t f) n : Set (List (Fin t ⊕ Fin f)))).map
+noncomputable def hypergeometric (t f n : ℕ) : Measure ℕ :=
+  (uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))).map
     (fun l => (l.map Sum.isLeft).count true)
 
-/-- Given: the definition of `hyper`, unfolded. -/
-theorem hyper_def (t f n : ℕ) : hyper t f n =
-    (uniformOn (noRepLists (Urn t f) n : Set (List (Fin t ⊕ Fin f)))).map (fun l => (l.map Sum.isLeft).count true) := rfl
+/-- Given: the definition of `hypergeometric`, unfolded. -/
+theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n =
+    (uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))).map (fun l => (l.map Sum.isLeft).count true) := rfl
 
-/-- Hypergeometric 2: counting (proved by the player). -/
-theorem hyper_count (t f n k : ℕ) :
-    hyper t f n {k} = #{l ∈ noRepLists (Urn t f) n | (l.map Sum.isLeft).count true = k} /
+/-- Hypergeometric 6: counting (proved by the player). -/
+theorem hypergeometric_apply (t f n k : ℕ) :
+    hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} /
       (t + f).descFactorial n := by
-  rw [hyper_def, map_uniformOn_apply, card_noRepLists, card_Urn]
+  rw [hypergeometric_def, map_uniformOn_apply, card_nodupLists, card_urn]
 
-/-- The lists of balls with the colours `c`, without a ball twice: those of `noRepLists` whose colours
+/-- The lists of balls with the colours `c`, without a ball twice: those of `nodupLists` whose colours
 are `c`. -/
-def withColours (t f : ℕ) (c : List Bool) : Finset (List (Fin t ⊕ Fin f)) :=
-  {l ∈ noRepLists (Urn t f) c.length | l.map Sum.isLeft = c}
+def withColors (t f : ℕ) (c : List Bool) : Finset (List (Fin t ⊕ Fin f)) :=
+  {l ∈ nodupLists (urn t f) c.length | l.map Sum.isLeft = c}
 
-/-- Given: the definition of `withColours`, unfolded. -/
-theorem withColours_def (t f : ℕ) (c : List Bool) :
-    withColours t f c = {l ∈ noRepLists (Urn t f) c.length | l.map Sum.isLeft = c} := rfl
+/-- Given: the definition of `withColors`, unfolded. -/
+theorem withColors_def (t f : ℕ) (c : List Bool) :
+    withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map Sum.isLeft = c} := rfl
 
-/-- Hypergeometric 3 (proved by the player). -/
-theorem mem_withColours {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) :
-    l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c := by
-  rw [withColours_def, Finset.mem_filter, mem_noRepLists]
+/-- Hypergeometric 7: no colours, one list, the empty one (proved by the player). -/
+theorem withColors_nil (t f : ℕ) : withColors t f [] = {[]} := by
+  rw [withColors_def, List.length_nil, nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left rfl]
+
+/-- Hypergeometric 8 (proved by the player). -/
+theorem mem_withColors {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) :
+    l ∈ withColors t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c := by
+  rw [withColors_def, Finset.mem_filter, mem_nodupLists]
   constructor
   · intro h
     exact ⟨h.1.1, h.2⟩
   · intro h
-    refine ⟨⟨h.1, fun x _ => mem_Urn x, ?_⟩, h.2⟩
+    refine ⟨⟨h.1, fun x _ => mem_urn x, ?_⟩, h.2⟩
     rw [← h.2, List.length_map]
 
-/-- Given: no colours, one list, the empty one. -/
-theorem withColours_nil (t f : ℕ) : withColours t f [] = {[]} := by
-  ext l; rw [mem_withColours, Finset.mem_singleton]
-  constructor
-  · rintro ⟨-, h⟩; exact List.map_eq_nil_iff.1 h
-  · rintro rfl; simp
-
-/-- Given: one colour more in front: a ball of that colour, not yet in the list. -/
-theorem card_withColours_cons {t f : ℕ} (b : Bool) (c : List Bool) :
-    #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l} := by
-  have e : withColours t f (b :: c) =
-      (withColours t f c).biUnion (fun l => {a ∈ Urn t f | a.isLeft = b ∧ a ∉ l}.image (· :: l)) := by
-    ext l
-    rw [Finset.mem_biUnion]
-    cases l with
-    | nil => simp [mem_withColours]
-    | cons a l =>
-      simp only [mem_withColours, Finset.mem_image, Finset.mem_filter, Urn, Finset.mem_univ, true_and,
-        List.nodup_cons, List.map_cons, List.cons.injEq]
+/-- Given: the balls of colour `b` in `x :: l`, with `x` not in `l`: those in `l`, and `x` if it has
+colour `b`. -/
+theorem card_isLeft_mem_cons {t f : ℕ} {x : Fin t ⊕ Fin f} {l : List (Fin t ⊕ Fin f)} (hx : x ∉ l) (b : Bool) :
+    #{a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} + if x.isLeft = b then 1 else 0 := by
+  by_cases h : x.isLeft = b
+  · rw [if_pos h]
+    have e : {a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = insert x {a ∈ urn t f | a.isLeft = b ∧ a ∈ l} := by
+      ext a; simp only [Finset.mem_filter, urn, Finset.mem_univ, true_and, Finset.mem_insert, List.mem_cons]
       constructor
-      · rintro ⟨⟨ha, hn⟩, hb, hc⟩
-        exact ⟨l, ⟨hn, hc⟩, a, ⟨hb, ha⟩, rfl, rfl⟩
-      · rintro ⟨l', ⟨hn, hc⟩, a', ⟨hb, ha⟩, rfl, rfl⟩
-        exact ⟨⟨ha, hn⟩, hb, hc⟩
-  rw [e, Finset.card_biUnion]
+      · rintro ⟨hb, rfl | ha⟩
+        · left; rfl
+        · right; exact ⟨hb, ha⟩
+      · rintro (rfl | ⟨hb, ha⟩)
+        · exact ⟨h, Or.inl rfl⟩
+        · exact ⟨hb, Or.inr ha⟩
+    rw [e, Finset.card_insert_of_notMem (by simp [hx])]
+  · rw [if_neg h, add_zero]
+    congr 1; ext a; simp only [Finset.mem_filter, urn, Finset.mem_univ, true_and, List.mem_cons]
+    constructor
+    · rintro ⟨hb, rfl | ha⟩
+      · exact absurd hb h
+      · exact ⟨hb, ha⟩
+    · rintro ⟨hb, ha⟩; exact ⟨hb, Or.inr ha⟩
+
+/-- Hypergeometric 9: the balls of colour `b` in a list with the colours `c`: as many as `b` in `c`
+(proved by the player). -/
+theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) :
+    #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b := by
+  rw [mem_withColors] at hl
+  obtain ⟨hn, rfl⟩ := hl
+  induction' l with x l ih
+  · simp_rw [List.not_mem_nil, and_false]
+    rw [Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil]
+  · rw [List.nodup_cons] at hn
+    obtain ⟨hx, hn⟩ := hn
+    rw [card_isLeft_mem_cons hx, ih hn, List.map_cons, List.count_cons]
+    simp_rw [beq_iff_eq]
+
+/-- Hypergeometric 10: the balls of colour `b` not in `l`: those of colour `b`, but those in `l`
+(proved by the player). -/
+theorem card_isLeft_notMem {t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) :
+    #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} := by
+  rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not, Finset.card_sdiff_of_subset]
+  apply Finset.filter_subset
+
+/-- Hypergeometric 11: the balls of colour `b` left (proved by the player). -/
+theorem card_isLeft_notMem_eq_sub_count {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) :
+    #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b := by
+  rw [card_isLeft_notMem, card_isLeft_mem hl b]
+
+/-- Given: the lists with the colours `b :: c`: in front of each list `l` with the colours `c` a ball
+of colour `b`, not yet in `l`. -/
+theorem withColors_cons {t f : ℕ} (b : Bool) (c : List Bool) :
+    withColors t f (b :: c) =
+      (withColors t f c).biUnion (fun l => {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}.image (· :: l)) := by
+  ext l
+  rw [Finset.mem_biUnion]
+  cases l with
+  | nil => simp [mem_withColors]
+  | cons a l =>
+    simp only [mem_withColors, Finset.mem_image, Finset.mem_filter, urn, Finset.mem_univ, true_and,
+      List.nodup_cons, List.map_cons, List.cons.injEq]
+    constructor
+    · rintro ⟨⟨ha, hn⟩, hb, hc⟩
+      exact ⟨l, ⟨hn, hc⟩, a, ⟨hb, ha⟩, rfl, rfl⟩
+    · rintro ⟨l', ⟨hn, hc⟩, a', ⟨hb, ha⟩, rfl, rfl⟩
+      exact ⟨⟨ha, hn⟩, hb, hc⟩
+
+/-- Hypergeometric 12: one colour more in front, counted (proved by the player). -/
+theorem card_withColors_cons_eq_sum {t f : ℕ} (b : Bool) (c : List Bool) :
+    #(withColors t f (b :: c)) = ∑ l ∈ withColors t f c, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} := by
+  rw [withColors_cons, Finset.card_biUnion]
   · apply Finset.sum_congr rfl
-    intro l _
-    rw [Finset.card_image_of_injective _ (fun x y h => (List.cons.inj h).1)]
-  · intro l _ l' _ hne
+    intro l hl
+    apply Finset.card_image_of_injective
+    intro x y h
+    rw [List.cons.injEq] at h
+    exact h.1
+  · intro l hl l' hl' hll
     rw [Function.onFun, Finset.disjoint_left]
     intro x hx hx'
-    simp only [Finset.mem_image] at hx hx'
-    obtain ⟨a, -, rfl⟩ := hx; obtain ⟨a', -, h⟩ := hx'
-    exact hne (List.cons.inj h).2.symm
+    rw [Finset.mem_image] at hx hx'
+    obtain ⟨a, ha, rfl⟩ := hx
+    obtain ⟨a', ha', h⟩ := hx'
+    rw [List.cons.injEq] at h
+    obtain ⟨h1, h2⟩ := h
+    apply hll
+    rw [h2]
 
-/-- Given: the lists with `k` times `true`, by their colours `c`. -/
-theorem card_count_colours (t f n k : ℕ) :
-    #{l ∈ noRepLists (Urn t f) n | (l.map Sum.isLeft).count true = k} =
-      ∑ c ∈ lists n k, #(withColours t f c) := by
-  rw [← Finset.card_biUnion]
-  · congr 1
-    ext l
-    simp only [Finset.mem_filter, Finset.mem_biUnion, mem_withColours, mem_noRepLists]
-    constructor
-    · rintro ⟨⟨hn, -, hlen⟩, hk⟩
-      exact ⟨l.map Sum.isLeft, mem_lists_of (by rw [List.length_map, hlen]) hk, hn, rfl⟩
-    · rintro ⟨c, hc, hn, rfl⟩
-      exact ⟨⟨hn, fun x _ => mem_Urn x, by rw [← (mem_lists hc).1, List.length_map]⟩, (mem_lists hc).2⟩
-  · intro c _ c' _ hne
-    rw [Function.onFun, Finset.disjoint_left]
-    intro l h h'
-    rw [mem_withColours] at h h'
-    exact hne (h.2.symm.trans h'.2)
+/-- Hypergeometric 13: one colour more (proved by the player). -/
+theorem card_withColors_cons {t f : ℕ} (b : Bool) (c : List Bool) :
+    #(withColors t f (b :: c)) = (#{a ∈ urn t f | a.isLeft = b} - c.count b) * #(withColors t f c) := by
+  rw [card_withColors_cons_eq_sum, Finset.sum_congr rfl (fun l hl => card_isLeft_notMem_eq_sub_count hl b), Finset.sum_const, smul_eq_mul, mul_comm]
 
 /-- Given: `t` balls are `true`. -/
-theorem card_isLeft_true (t f : ℕ) : #{a ∈ Urn t f | a.isLeft = true} = t := by
-  have : {a ∈ Urn t f | a.isLeft = true} = (Finset.univ : Finset (Fin t)).map Function.Embedding.inl := by
-    ext a; cases a <;> simp [Urn]
+theorem card_isLeft_true (t f : ℕ) : #{a ∈ urn t f | a.isLeft = true} = t := by
+  have : {a ∈ urn t f | a.isLeft = true} = (Finset.univ : Finset (Fin t)).map Function.Embedding.inl := by
+    ext a; cases a <;> simp [urn]
   rw [this, Finset.card_map, Finset.card_univ, Fintype.card_fin]
 
 /-- Given: `f` balls are `false`. -/
-theorem card_isLeft_false (t f : ℕ) : #{a ∈ Urn t f | a.isLeft = false} = f := by
-  have : {a ∈ Urn t f | a.isLeft = false} = (Finset.univ : Finset (Fin f)).map Function.Embedding.inr := by
-    ext a; cases a <;> simp [Urn]
+theorem card_isLeft_false (t f : ℕ) : #{a ∈ urn t f | a.isLeft = false} = f := by
+  have : {a ∈ urn t f | a.isLeft = false} = (Finset.univ : Finset (Fin f)).map Function.Embedding.inr := by
+    ext a; cases a <;> simp [urn]
   rw [this, Finset.card_map, Finset.card_univ, Fintype.card_fin]
 
-/-- Given: the balls of colour `b` in a list with the colours `c`: as many as `b` in `c`. -/
-theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColours t f c) (b : Bool) :
-    #{a ∈ Urn t f | a.isLeft = b ∧ a ∈ l} = c.count b := by
-  have e : {a ∈ Urn t f | a.isLeft = b ∧ a ∈ l} = l.toFinset ∩ {a ∈ Urn t f | a.isLeft = b} := by
-    ext a; simp only [Finset.mem_filter, Urn, Finset.mem_univ, true_and, Finset.mem_inter, List.mem_toFinset]; tauto
-  rw [e]; clear e
-  rw [mem_withColours] at hl
-  obtain ⟨hn, rfl⟩ := hl
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.nodup_cons] at hn
-    rw [List.toFinset_cons]
-    by_cases ha : a.isLeft = b
-    · rw [Finset.insert_inter_of_mem (by simp [Urn, ha]), Finset.card_insert_of_notMem (by simp [hn.1]), ih hn.2]
-      simp [List.count_cons, ha]
-    · rw [Finset.insert_inter_of_notMem (by simp [Urn, ha]), ih hn.2]
-      simp [List.count_cons, ha]
-
-/-- Given: the balls of colour `b` not in `l`: those of colour `b`, but those in `l`. -/
-theorem card_isLeft_notMem {t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) :
-    #{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ Urn t f | a.isLeft = b} - #{a ∈ Urn t f | a.isLeft = b ∧ a ∈ l} := by
-  rw [← Finset.card_sdiff_of_subset (fun a ha => by simp only [Finset.mem_filter, Urn, Finset.mem_univ, true_and] at ha ⊢; exact ha.1)]
-  congr 1; ext a; simp only [Finset.mem_filter, Urn, Finset.mem_univ, true_and, Finset.mem_sdiff]; tauto
-
-/-- Hypergeometric 3: the balls of colour `b` left (proved by the player). -/
-theorem card_free {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColours t f c) (b : Bool) :
-    #{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ Urn t f | a.isLeft = b} - c.count b := by
-  rw [card_isLeft_notMem, card_isLeft_mem hl b]
-
-/-- Hypergeometric 4: one colour more (proved by the player). -/
-theorem card_withColours_succ {t f : ℕ} (b : Bool) (c : List Bool) :
-    #(withColours t f (b :: c)) = (#{a ∈ Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c) := by
-  rw [card_withColours_cons, Finset.sum_congr rfl (fun l hl => card_free hl b), Finset.sum_const, smul_eq_mul, mul_comm]
-
-/-- Hypergeometric 5: the numbered lists with the colours `c` (proved by the player). -/
-theorem card_withColours (t f : ℕ) (c : List Bool) :
-    #(withColours t f c) = t.descFactorial (c.count true) * f.descFactorial (c.count false) := by
+/-- Hypergeometric 14: the numbered lists with the colours `c` (proved by the player). -/
+theorem card_withColors (t f : ℕ) (c : List Bool) :
+    #(withColors t f c) = t.descFactorial (c.count true) * f.descFactorial (c.count false) := by
   induction' c with b c ih
-  · rw [withColours_nil, Finset.card_singleton, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero]
+  · rw [withColors_nil, Finset.card_singleton, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero]
   · cases b
-    · rw [card_withColours_succ, ih, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false,
+    · rw [card_withColors_cons, ih, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false,
         Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_left_comm]
-    · rw [card_withColours_succ, ih, card_isLeft_true, count_true_cons, count_false_cons, Bool.not_true,
+    · rw [card_withColors_cons, ih, card_isLeft_true, count_true_cons, count_false_cons, Bool.not_true,
         Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_assoc]
 
-/-- Hypergeometric 7: the lists with `k` times `true` (proved by the player). -/
-theorem card_count (t f k m : ℕ) :
-    #{l ∈ noRepLists (Urn t f) (k + m) | (l.map Sum.isLeft).count true = k} =
+/-- Given: the lists with `k` times `true`, by their colours `c`. -/
+theorem filter_count_eq_biUnion (t f n k : ℕ) :
+    {l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} =
+      (lists n k).biUnion (fun c => withColors t f c) := by
+  ext l
+  simp only [Finset.mem_filter, Finset.mem_biUnion, mem_withColors, mem_nodupLists]
+  constructor
+  · rintro ⟨⟨hn, -, hlen⟩, hk⟩
+    exact ⟨l.map Sum.isLeft, mem_lists_of (by rw [List.length_map, hlen]) hk, hn, rfl⟩
+  · rintro ⟨c, hc, hn, rfl⟩
+    exact ⟨⟨hn, fun x _ => mem_urn x, by rw [← (mem_lists hc).1, List.length_map]⟩, (mem_lists hc).2⟩
+
+/-- Hypergeometric 15: the lists with `k` times `true`, counted by their colours (proved by the player). -/
+theorem card_count_eq_sum_withColors (t f n k : ℕ) :
+    #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} =
+      ∑ c ∈ lists n k, #(withColors t f c) := by
+  rw [filter_count_eq_biUnion, Finset.card_biUnion]
+  intro c hc c' hc' hcc
+  rw [Function.onFun, Finset.disjoint_left]
+  intro l h h'
+  rw [mem_withColors] at h h'
+  obtain ⟨h1, h2⟩ := h
+  obtain ⟨h1', h2'⟩ := h'
+  apply hcc
+  rw [← h2, ← h2']
+
+/-- Hypergeometric 17: the lists with `k` times `true` (proved by the player). -/
+theorem card_count_eq_choose_mul (t f k m : ℕ) :
+    #{l ∈ nodupLists (urn t f) (k + m) | (l.map Sum.isLeft).count true = k} =
       (k + m).choose k * (t.descFactorial k * f.descFactorial m) := by
-  rw [card_count_colours, ← card_lists]
+  rw [card_count_eq_sum_withColors, ← card_lists]
   apply sum_lists_nat
   intro c h1 h2
-  rw [card_withColours, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
+  rw [card_withColors, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
 
-/-- Hypergeometric 7: the formula with descFactorial (proved by the player). -/
-theorem hyper_desc (t f k m : ℕ) :
-    hyper t f (k + m) {k} =
+/-- Hypergeometric 18: the formula with descFactorial (proved by the player). -/
+theorem hypergeometric_apply_eq_descFactorial (t f k m : ℕ) :
+    hypergeometric t f (k + m) {k} =
       ((k + m).choose k : ℝ≥0∞) * ((t.descFactorial k * f.descFactorial m : ℕ) / ((t + f).descFactorial (k + m) : ℕ)) := by
-  rw [hyper_count, card_count, Nat.cast_mul, mul_div_assoc]
+  rw [hypergeometric_apply, card_count_eq_choose_mul, Nat.cast_mul, mul_div_assoc]
 
-/-- Hypergeometric 8 (proved by the player). -/
-theorem factorials (k m a b : ℕ) :
+/-- Hypergeometric 19 (proved by the player). -/
+theorem add_choose_mul_factorials (k m a b : ℕ) :
     (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b) := by
   rw [← Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right k m), Nat.add_sub_cancel_left]
   ring
 
 /-- Hypergeometric, the boss (proved by the player). -/
-theorem hyper_formula (t f k m : ℕ) :
-    hyper t f (k + m) {k} = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) / ((t + f).choose (k + m) : ℝ≥0∞) := by
-  rw [hyper_desc, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose,
-    Nat.descFactorial_eq_factorial_mul_choose, ← mul_div_assoc, ← Nat.cast_mul, factorials]
+theorem hypergeometric_formula (t f k m : ℕ) :
+    hypergeometric t f (k + m) {k} = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) / ((t + f).choose (k + m) : ℝ≥0∞) := by
+  rw [hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose,
+    Nat.descFactorial_eq_factorial_mul_choose, ← mul_div_assoc, ← Nat.cast_mul, add_choose_mul_factorials]
   push_cast
   rw [ENNReal.mul_div_mul_left]
   · rw [Nat.cast_ne_zero]

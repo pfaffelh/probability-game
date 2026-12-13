@@ -35,10 +35,10 @@ PAIRS = [('Ber_true', 'Ber_false'), ('Ber_apply_true', 'Ber_apply_false'), ('dir
          ('zero_add', 'add_zero'), ('mul_one', 'one_mul'), ('mul_zero', 'zero_mul'), ('add_mul', 'mul_add'),
          ('add_comm', 'add_assoc'), ('add_assoc', 'add_right_comm'), ('mul_comm', 'mul_assoc'),
          ('add_top', 'top_add'), ('tsub_self', 'tsub_zero'), ('ENNReal.add_sub_cancel_left', 'ENNReal.add_sub_cancel_right'),
-         ('pow_zero', 'pow_succ'), ('shift_succ', 'shift_zero'), ('binom_zero', 'binom_succ'),
-         ('binom_succ_zero', 'binom_succ_succ'), ('binom_all_false', 'binom_diag'), ('seq_zero', 'seq_succ'),
+         ('pow_zero', 'pow_succ'), ('shift_succ', 'shift_zero'), ('binomial_zero', 'binomial_succ'),
+         ('binomial_succ_zero', 'binomial_succ_succ'), ('binomial_all_false', 'binomial_diag'), ('iidSequence_zero', 'iidSequence_succ'),
          ('count_true_cons', 'count_false_cons'), ('List.length_nil', 'List.count_nil'),
-         ('hyper_zero', 'hyper_succ'), ('hyper_false', 'hyper_true'), ('hyper_one_one', 'hyper_one_zero'),
+         ('hypergeometric_zero', 'hypergeometric_succ'), ('hypergeometric_false', 'hypergeometric_true'), ('hypergeometric_one_one', 'hypergeometric_one_zero'),
          ('frac_zero', 'frac_true'), ('Ber_zero', 'Ber_one'), ('mass_total', 'Ber_total'),
          ('Nat.choose_self', 'Nat.choose_zero_right'), ('Nat.cast_add', 'Nat.cast_one')]
 partners = {}

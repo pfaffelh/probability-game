@@ -35,7 +35,7 @@ of worlds):
    2. proved in the two levels before (in this world): what was just proved sounds right;
    3. of a family that the solutions use, the latest earned first. The families (`FAMILIES`): the
       game's own names by their first word (`dirac_…`, `map_…`, `bind_…`, `mass_…`, `Ber_…`,
-      `binom_…`, `hyper_…`, …), and `Bool.cond_…`, `Bool.not_…`, the rules of `and`/`or`, of `==`,
+      `binomial_…`, `hypergeometric_…`, …), and `Bool.cond_…`, `Bool.not_…`, the rules of `and`/`or`, of `==`,
       of `+`, of `*`, of `-` (`tsub`, `sub_cancel`), of `∞`, of `^`, `Nat.…`, the lists;
    4. shown in the level before (in this world).
 4. **By hand**: `+name` in `uses` shows `name` as well (kept by `uses.py`, like `-name`). For levels

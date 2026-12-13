@@ -1240,7 +1240,7 @@
       localStorage.setItem('pg:moved:2026-12-05g', '1')
     }
   } catch {}
-  // (since 2026-12-06: Counting only with Ber; what has binom goes to Binomial, whose definition opens
+  // (since 2026-12-06: Counting only with Ber; what has binomial goes to Binomial, whose definition opens
   // it; the lists of Binomial are a side world, Sequences. Numbers from 0: old -> [world, new])
   try {
     if (!localStorage.getItem('pg:moved:2026-12-06a')) {
@@ -1266,8 +1266,8 @@
       localStorage.setItem('pg:moved:2026-12-06a', '1')
     }
   } catch {}
-  // (since 2026-12-06: the majority of three, its mass without binom, is in Several Trials before the
-  // boss; Binomial 6, the majority with binom, is gone. Numbers from 0)
+  // (since 2026-12-06: the majority of three, its mass without binomial, is in Several Trials before the
+  // boss; Binomial 6, the majority with binomial, is gone. Numbers from 0)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-06b')) {
       const re = /^pg:(\/(?:[^/]+\/)*?)(Several-Trials|Binomial)\/:(\d+)((?::.*)?)$/
@@ -1346,7 +1346,7 @@
       localStorage.setItem('pg:moved:2026-12-07b', '1')
     }
   } catch {}
-  // (since 2026-12-07, after the one above: Binomial 4-9 are gone, the user: the quiz of binom, three
+  // (since 2026-12-07, after the one above: Binomial 4-9 are gone, the user: the quiz of binomial, three
   // times Ber p, and the four levels from Counting (three coins, the majority). Numbers from 0)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-07c')) {
@@ -1372,7 +1372,7 @@
     }
   } catch {}
   // (since 2026-12-07, after the one above: Binomial 4, `Ber 0` never shows true, is gone; the circuit
-  // binom_succ' after it brings induction' now. Numbers from 0)
+  // binomial_succ' after it brings induction' now. Numbers from 0)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-07d')) {
       const to = i => i < 3 ? i : i === 3 ? null : i - 1
@@ -1474,7 +1474,7 @@
       localStorage.setItem('pg:moved:2026-12-07g', '1')
     }
   } catch {}
-  // (since 2026-12-07, after the one above: Sequences is in Binomial, after binom_add (Binomial 5), the
+  // (since 2026-12-07, after the one above: Sequences is in Binomial, after binomial_add (Binomial 5), the
   // user. Numbers from 0)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-07h')) {
@@ -1670,7 +1670,7 @@
       localStorage.setItem('pg:moved:2026-12-08b', '1')
     }
   } catch {}
-  // (since 2026-12-08, after the one above: Binomial 3 is new (binom_one), the levels from 3 on move
+  // (since 2026-12-08, after the one above: Binomial 3 is new (binomial_one), the levels from 3 on move
   // up one, the user. Numbers from 0)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-08c')) {
@@ -1691,7 +1691,7 @@
       localStorage.setItem('pg:moved:2026-12-08c', '1')
     }
   } catch {}
-  // (since 2026-12-09: Binomial 5, binom_succ', is gone; binom_add after it brings induction' now,
+  // (since 2026-12-09: Binomial 5, binomial_succ', is gone; binomial_add after it brings induction' now,
   // by induction over n, the user. Numbers from 0)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-09a')) {
@@ -1742,7 +1742,7 @@
     }
   } catch {}
   // (since 2026-12-09, after the one above: Binomial 7, the empty list, is gone (its rules come new in
-  // seq_mass), the user. Numbers from 0)
+  // iidSequence_Ber_apply), the user. Numbers from 0)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-09c')) {
       const to = i => i < 6 ? i : i === 6 ? null : i - 1
@@ -1792,8 +1792,8 @@
       localStorage.setItem('pg:moved:2026-12-09d', '1')
     }
   } catch {}
-  // (since 2026-12-09, after the one above: binom_eq_count (mid-boss 2) comes before mass_cons and
-  // seq_mass, which lead to the boss now, the user. Numbers from 0)
+  // (since 2026-12-09, after the one above: binomial_eq_count (mid-boss 2) comes before mass_cons and
+  // iidSequence_Ber_apply, which lead to the boss now, the user. Numbers from 0)
   try {
     if (!localStorage.getItem('pg:moved:2026-12-09e')) {
       const to = i => i === 6 ? 7 : i === 7 ? 8 : i === 8 ? 6 : i
@@ -3938,7 +3938,7 @@
   // (with the option, a variable p : I reads p : (↑I : Type); back to ↑I)
   // (and a mass as the statements write it: `Ber p {true}`, `f true {x}`, not Lean's `(Ber p) {true}`; the
   // brackets stay around a move or a block, `(P.map f) {true}`)
-  // (since 2026-12-11 also `hyper t f (k + m) {k}`, `urnSeq t f n {l}`, `uniformOn ↑S ↑T`: a name with words,
+  // (since 2026-12-11 also `hypergeometric t f (k + m) {k}`, `urnSeq t f n {l}`, `uniformOn ↑S ↑T`: a name with words,
   // arrows and bracketed terms as its arguments)
   // (the instances of a type, as [Fintype α] or inst✝ : DecidableEq α, are not shown: only Lean needs
   // them, the user, 2026-12-12; the statement keeps them for Lean)
@@ -4116,9 +4116,9 @@
     "eq_symm_of_add": "theorem eq_symm_of_add (a : ℝ≥0∞) (p : I) (h : a + (↑p : ℝ≥0∞) = 1) : a = (↑(σ p) : ℝ≥0∞)",
     "map_bind": "theorem map_bind {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (g : α → Measure β) (f : β → γ) : (draw let x ← P; g x).map f = draw let x ← P; (g x).map f",
     "Ber_unused": "theorem Ber_unused {β : Type} [MeasurableSpace β] (p : I) (Q : Measure β) : (draw let __x ← Ber p; Q) = Q",
-    "binom_zero": "theorem binom_zero (p : I) : binom p 0 = dirac 0",
-    "binom_one": "theorem binom_one (p : I) : binom p 1 = (Ber p).map Bool.toNat",
-    "binom_succ": "theorem binom_succ (p : I) (n : ℕ) : binom p (n + 1) = draw let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)",
+    "binomial_zero": "theorem binomial_zero (p : I) : binomial p 0 = dirac 0",
+    "binomial_one": "theorem binomial_one (p : I) : binomial p 1 = (Ber p).map Bool.toNat",
+    "binomial_succ": "theorem binomial_succ (p : I) (n : ℕ) : binomial p (n + 1) = draw let X ← Ber p; let Y ← binomial p n; dirac (X.toNat + Y)",
     "bind_bind": "theorem bind_bind {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (f : α → Measure β) (g : β → Measure γ) : (draw let y ←; draw let x ← P; f x g y) = draw let x ← P; let y ← f x; g y",
     "dirac_bind": "theorem dirac_bind {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] (a : α) (f : α → Measure β) : (draw let x ← dirac a; f x) = f a",
     "add_zero": "theorem add_zero {M : Type u_2} [AddZeroClass M] (a : M) : a + 0 = a",
@@ -4153,36 +4153,18 @@
     "Nat.choose_zero_right": "theorem Nat.choose_zero_right (n : ℕ) : n.choose 0 = 1",
     "Nat.cast_add": "theorem Nat.cast_add {R : Type u_1} [AddMonoidWithOne R] (m n : ℕ) : (↑(m + n) : R) = (↑m : R) + (↑n : R)",
     "Nat.cast_one": "theorem Nat.cast_one {R : Type u_1} [AddMonoidWithOne R] : (↑1 : R) = 1",
-    "seq_zero": "theorem seq_zero {α : Type} [MeasurableSpace α] (P : Measure α) : iidSequence 0 P = dirac []",
-    "seq_succ": "theorem seq_succ {α : Type} [MeasurableSpace α] (P : Measure α) (n : ℕ) : iidSequence (n + 1) P = draw let y ← P; let l ← iidSequence n P; dirac (y :: l)",
-    "seq_succ_apply": "theorem seq_succ_apply {α : Type} [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α] (P : Measure α) (n : ℕ) (a : α) (l : List α) : (iidSequence (n + 1) P : Set (List α) → ℝ≥0∞) {a :: l} = P {a} * (iidSequence n P : Set (List α) → ℝ≥0∞) {l}",
-    "seq_zero_nil": "theorem seq_zero_nil {α : Type} [MeasurableSpace α] (P : Measure α) : (iidSequence 0 P : Set (List α) → ℝ≥0∞) {[]} = 1",
+    "iidSequence_zero": "theorem iidSequence_zero {α : Type} [MeasurableSpace α] (P : Measure α) : iidSequence 0 P = dirac []",
+    "iidSequence_succ": "theorem iidSequence_succ {α : Type} [MeasurableSpace α] (P : Measure α) (n : ℕ) : iidSequence (n + 1) P = draw let y ← P; let l ← iidSequence n P; dirac (y :: l)",
+    "iidSequence_succ_apply_cons": "theorem iidSequence_succ_apply_cons {α : Type} [MeasurableSpace α] [Countable α] [MeasurableSingletonClass α] (P : Measure α) (n : ℕ) (a : α) (l : List α) : (iidSequence (n + 1) P : Set (List α) → ℝ≥0∞) {a :: l} = P {a} * (iidSequence n P : Set (List α) → ℝ≥0∞) {l}",
+    "iidSequence_zero_apply_nil": "theorem iidSequence_zero_apply_nil {α : Type} [MeasurableSpace α] (P : Measure α) : (iidSequence 0 P : Set (List α) → ℝ≥0∞) {[]} = 1",
     "count_true_cons": "theorem count_true_cons (y : Bool) (l : List Bool) : (y :: l).count true = y.toNat + l.count true",
     "count_false_cons": "theorem count_false_cons (y : Bool) (l : List Bool) : (y :: l).count false = (!y).toNat + l.count false",
     "List.length_nil": "theorem List.length_nil {α : Type u} : [].length = 0",
     "List.count_nil": "theorem List.count_nil {α : Type u_1} [BEq α] {a : α} : ([]).count a = 0",
     "List.length_cons": "theorem List.length_cons {α : Type u} {a : α} {as : List α} : (a :: as).length = as.length + 1",
     "mass_cons": "theorem mass_cons (p : I) (y : Bool) (l : List Bool) : (Ber p) {y} * ((↑p : ℝ≥0∞) ^ l.count true * (↑(σ p) : ℝ≥0∞) ^ l.count false) = (↑p : ℝ≥0∞) ^ (y :: l).count true * (↑(σ p) : ℝ≥0∞) ^ (y :: l).count false",
-    "seq_mass": "theorem seq_mass (p : I) (l : List Bool) : (iidSequence l.length (Ber p) : Set (List Bool) → ℝ≥0∞) {l} = (↑p : ℝ≥0∞) ^ l.count true * (↑(σ p) : ℝ≥0∞) ^ l.count false",
-    "binom_eq_count": "theorem binom_eq_count (p : I) (n : ℕ) : binom p n = (iidSequence n (Ber p)).map fun l => l.count true",
-    "urn_zero": "theorem urn_zero (t f : ℕ) : urnSeq t f 0 = dirac []",
-    "urn_succ": "theorem urn_succ (t f n : ℕ) : urnSeq t f (n + 1) = draw let X ← Ber (frac t f); let l ← bif X then urnSeq (t - 1) f n else urnSeq t (f - 1) n; dirac (X :: l)",
-    "urn_zero_nil": "theorem urn_zero_nil (t f : ℕ) : (urnSeq t f 0 : Set (List Bool) → ℝ≥0∞) {[]} = 1",
-    "urn_succ_apply": "theorem urn_succ_apply (t f n : ℕ) (y : Bool) (l : List Bool) : (urnSeq t f (n + 1) : Set (List Bool) → ℝ≥0∞) {y :: l} = (Ber (frac t f) : Set Bool → ℝ≥0∞) {y} * (bif y then urnSeq (t - 1) f n else urnSeq t (f - 1) n : Set (List Bool) → ℝ≥0∞) {l}",
-    "urn_cons_true": "theorem urn_cons_true (t f n : ℕ) (l : List Bool) : (urnSeq t f (n + 1) : Set (List Bool) → ℝ≥0∞) {true :: l} = (↑(frac t f) : ℝ≥0∞) * (urnSeq (t - 1) f n : Set (List Bool) → ℝ≥0∞) {l}",
-    "urn_cons_false": "theorem urn_cons_false (t f n : ℕ) (l : List Bool) : (urnSeq t f (n + 1) : Set (List Bool) → ℝ≥0∞) {false :: l} = (↑(σ (frac t f)) : ℝ≥0∞) * (urnSeq t (f - 1) n : Set (List Bool) → ℝ≥0∞) {l}",
-    "ways_def": "theorem ways_def (t f : ℕ) (l : List Bool) : ways t f l = (urnSeq t f l.length : Set (List Bool) → ℝ≥0∞) {l} * (↑[t + f]_l.length : ℝ≥0∞)",
-    "ways_nil": "theorem ways_nil (t f : ℕ) : ways t f [] = 1",
-    "ways_true_none": "theorem ways_true_none (f : ℕ) (l : List Bool) : ways 0 f (true :: l) = 0",
-    "ways_false_none": "theorem ways_false_none (t : ℕ) (l : List Bool) : ways t 0 (false :: l) = 0",
-    "frac_mul": "theorem frac_mul (t f : ℕ) : (↑(frac (t + 1) f) : ℝ≥0∞) * (↑(t + f + 1) : ℝ≥0∞) = (↑(t + 1) : ℝ≥0∞)",
-    "symm_frac_mul": "theorem symm_frac_mul (t f : ℕ) : (↑(σ (frac t (f + 1))) : ℝ≥0∞) * (↑(t + f + 1) : ℝ≥0∞) = (↑(f + 1) : ℝ≥0∞)",
-    "ways_true": "theorem ways_true (t f : ℕ) (l : List Bool) : ways (t + 1) f (true :: l) = (↑(t + 1) : ℝ≥0∞) * ways t f l",
-    "ways_false": "theorem ways_false (t f : ℕ) (l : List Bool) : ways t (f + 1) (false :: l) = (↑(f + 1) : ℝ≥0∞) * ways t f l",
-    "ways_cons_true": "theorem ways_cons_true (l : List Bool) (ih : ∀ (t f : ℕ), ways t f l = (↑[t]_(l.count true) : ℝ≥0∞) * (↑[f]_(l.count false) : ℝ≥0∞)) (t f : ℕ) : ways t f (true :: l) = (↑[t]_(l.count true + 1) : ℝ≥0∞) * (↑[f]_(l.count false) : ℝ≥0∞)",
-    "ways_cons_false": "theorem ways_cons_false (l : List Bool) (ih : ∀ (t f : ℕ), ways t f l = (↑[t]_(l.count true) : ℝ≥0∞) * (↑[f]_(l.count false) : ℝ≥0∞)) (t f : ℕ) : ways t f (false :: l) = (↑[t]_(l.count true) : ℝ≥0∞) * (↑[f]_(l.count false + 1) : ℝ≥0∞)",
-    "ways_count": "theorem ways_count (l : List Bool) (t f : ℕ) : ways t f l = (↑[t]_(l.count true) : ℝ≥0∞) * (↑[f]_(l.count false) : ℝ≥0∞)",
-    "ways_of_count": "theorem ways_of_count (t f k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : (urnSeq t f (k + m) : Set (List Bool) → ℝ≥0∞) {l} * (↑[t + f]_(k + m) : ℝ≥0∞) = (↑[t]_k : ℝ≥0∞) * (↑[f]_m : ℝ≥0∞)",
+    "iidSequence_Ber_apply": "theorem iidSequence_Ber_apply (p : I) (l : List Bool) : (iidSequence l.length (Ber p) : Set (List Bool) → ℝ≥0∞) {l} = (↑p : ℝ≥0∞) ^ l.count true * (↑(σ p) : ℝ≥0∞) ^ l.count false",
+    "binomial_eq_count": "theorem binomial_eq_count (p : I) (n : ℕ) : binomial p n = (iidSequence n (Ber p)).map fun l => l.count true",
     "symm_one": "theorem symm_one : σ 1 = 0",
     "Nat.cast_mul": "theorem Nat.cast_mul {α : Type u_1} [NonAssocSemiring α] (m n : ℕ) : (↑(m * n) : α) = (↑m : α) * (↑n : α)",
     "mul_mul_mul_comm": "theorem mul_mul_mul_comm {G : Type u_3} [CommSemigroup G] (a b c d : G) : a * b * (c * d) = a * c * (b * d)",
@@ -4249,20 +4231,45 @@
     "Nat.factorial_ne_zero": "theorem Nat.factorial_ne_zero (n : ℕ) : n.factorial ≠ 0",
     "Finset.card_empty": "theorem Finset.card_empty {α : Type u_1} : #∅ = 0",
     "ENNReal.zero_div": "theorem ENNReal.zero_div {a : ℝ≥0∞} : 0 / a = 0",
-    "noRepLists_zero": "theorem noRepLists_zero {α : Type} [DecidableEq α] (S : Finset α) : noRepLists S 0 = {[]}",
-    "card_noRepLists_succ": "theorem card_noRepLists_succ {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(noRepLists S (n + 1)) = ∑ a ∈ S, #(noRepLists (S.erase a) n)",
-    "mem_noRepLists": "theorem mem_noRepLists {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) (l : List α) : l ∈ noRepLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n",
+    "nodupLists_zero": "theorem nodupLists_zero {α : Type} [DecidableEq α] (S : Finset α) : nodupLists S 0 = {[]}",
+    "card_nodupLists_succ": "theorem card_nodupLists_succ {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)",
+    "mem_nodupLists": "theorem mem_nodupLists {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) (l : List α) : l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n",
     "map_uniformOn_apply": "theorem map_uniformOn_apply {α : Type} [DecidableEq α] {β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : ((uniformOn (↑S : Set α)).map g : Set β → ℝ≥0∞) {b} = (↑(#({a ∈ S | g a = b})) : ℝ≥0∞) / (↑(#S) : ℝ≥0∞)",
-    "card_Urn": "theorem card_Urn (t f : ℕ) : #(Urn t f) = t + f",
-    "mem_Urn": "theorem mem_Urn {t f : ℕ} (a : Fin t ⊕ Fin f) : a ∈ Urn t f",
-    "hyper_def": "theorem hyper_def (t f n : ℕ) : hyper t f n = (uniformOn (↑(noRepLists (Urn t f) n) : Set (List (Fin t ⊕ Fin f)))).map fun l => (l.map Sum.isLeft).count true",
-    "withColours_def": "theorem withColours_def (t f : ℕ) (c : List Bool) : withColours t f c = {l ∈ noRepLists (Urn t f) c.length | l.map Sum.isLeft = c}",
-    "card_count_colours": "theorem card_count_colours (t f n k : ℕ) : #({l ∈ noRepLists (Urn t f) n | (l.map Sum.isLeft).count true = k}) = ∑ c ∈ lists n k, #(withColours t f c)",
+    "urn_def": "theorem urn_def (t f : ℕ) : urn t f = univ",
+    "nodupLists_succ": "theorem nodupLists_succ {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : nodupLists S (n + 1) = ⋃ a ∈ S, (fun x => a :: x) '' nodupLists (S.erase a) n",
+    "card_isLeft_mem_cons": "theorem card_isLeft_mem_cons {t f : ℕ} {x : Fin t ⊕ Fin f} {l : List (Fin t ⊕ Fin f)} (hx : x ∉ l) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l}) = #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l}) + if x.isLeft = b then 1 else 0",
+    "withColors_cons": "theorem withColors_cons {t f : ℕ} (b : Bool) (c : List Bool) : withColors t f (b :: c) = ⋃ l ∈ withColors t f c, (fun x => x :: l) '' {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}",
+    "filter_count_eq_biUnion": "theorem filter_count_eq_biUnion (t f n k : ℕ) : {l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} = ⋃ c ∈ lists n k, withColors t f c",
+    "mem_lists_iff": "theorem mem_lists_iff {n k : ℕ} {l : List Bool} : l ∈ lists n k ↔ l.length = n ∧ l.count true = k",
+    "Finset.card_biUnion": "theorem Finset.card_biUnion {ι : Type u_1} {M : Type u_4} {s : Finset ι} [DecidableEq M] {t : ι → Finset M} (h : (↑s : Set ι).PairwiseDisjoint t) : #(s.biUnion t) = ∑ u ∈ s, #(t u)",
+    "Function.onFun": "theorem Function.onFun {α : Sort u₁} {β : Sort u₂} {φ : Sort u₃} (f : β → β → φ) (g : α → β) : α → α → φ",
+    "Finset.disjoint_left": "theorem Finset.disjoint_left {α : Type u_2} {s t : Finset α} : Disjoint s t ↔ ∀ ⦃a : α⦄, a ∈ s → a ∉ t",
+    "Finset.mem_image": "theorem Finset.mem_image {α : Type u_1} {β : Type u_2} [DecidableEq β] {f : α → β} {s : Finset α} {b : β} : b ∈ f '' s ↔ ∃ a ∈ s, f a = b",
+    "List.cons.injEq": "theorem List.cons.injEq {α : Type u} (head : α) (tail : List α) (head✝ : α) (tail✝ : List α) : (head :: tail = head✝ :: tail✝) = (head = head✝ ∧ tail = tail✝)",
+    "Finset.card_image_of_injective": "theorem Finset.card_image_of_injective {α : Type u_1} {β : Type u_2} {f : α → β} [DecidableEq β] (s : Finset α) (H : Function.Injective f) : #(f '' s) = #s",
+    "List.cons_injective": "theorem List.cons_injective {α : Type u} {a : α} : Function.Injective (List.cons a)",
+    "Finset.filter_singleton": "theorem Finset.filter_singleton {α : Type u_1} (p : α → Prop) [DecidablePred p] (a : α) : Finset.filter p {a} = if p a then {a} else ∅",
+    "List.map_nil": "theorem List.map_nil {α : Type u} {β : Type v} {f : α → β} : ([]).map f = []",
+    "ite_eq_left": "theorem ite_eq_left {c : Prop} {h : Decidable c} (hc : c) {α : Sort u} {t e : α} : (if c then t else e) = t",
+    "List.not_mem_nil": "theorem List.not_mem_nil {α : Type u_1} {a : α} : a ∉ []",
+    "and_false": "theorem and_false (p : Prop) : (p ∧ False) = False",
+    "Finset.filter_false": "theorem Finset.filter_false {α : Type u_1} {h : DecidablePred fun x => False} (s : Finset α) : {x ∈ s | False} = ∅",
+    "List.map_cons": "theorem List.map_cons {α : Type u} {β : Type v} {f : α → β} {a : α} {l : List α} : (a :: l).map f = f a :: l.map f",
+    "List.count_cons": "theorem List.count_cons {α : Type u_1} [BEq α] {a b : α} {l : List α} : (b :: l).count a = l.count a + if (b == a) = true then 1 else 0",
+    "beq_iff_eq": "theorem beq_iff_eq {α : Type u_1} [BEq α] [LawfulBEq α] {a b : α} : (a == b) = true ↔ a = b",
+    "Finset.filter_filter": "theorem Finset.filter_filter {α : Type u_1} (p q : α → Prop) [DecidablePred p] [DecidablePred q] (s : Finset α) : Finset.filter q (Finset.filter p s) = {a ∈ s | p a ∧ q a}",
+    "Finset.filter_not": "theorem Finset.filter_not {α : Type u_1} (p : α → Prop) [DecidablePred p] [DecidableEq α] (s : Finset α) : {a ∈ s | ¬p a} = s \\ Finset.filter p s",
+    "Finset.filter_subset": "theorem Finset.filter_subset {α : Type u_1} (p : α → Prop) [DecidablePred p] (s : Finset α) : Finset.filter p s ⊆ s",
+    "card_urn": "theorem card_urn (t f : ℕ) : #(urn t f) = t + f",
+    "mem_urn": "theorem mem_urn {t f : ℕ} (a : Fin t ⊕ Fin f) : a ∈ urn t f",
+    "hypergeometric_def": "theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n = (uniformOn (↑(nodupLists (urn t f) n) : Set (List (Fin t ⊕ Fin f)))).map fun l => (l.map Sum.isLeft).count true",
+    "withColors_def": "theorem withColors_def (t f : ℕ) (c : List Bool) : withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map Sum.isLeft = c}",
+    "card_count_eq_sum_withColors": "theorem card_count_eq_sum_withColors (t f n k : ℕ) : #({l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k}) = ∑ c ∈ lists n k, #(withColors t f c)",
     "sum_lists_nat": "theorem sum_lists_nat {n k : ℕ} {g : List Bool → ℕ} {x : ℕ} (h : ∀ (l : List Bool), l.length = n → l.count true = k → g l = x) : ∑ l ∈ lists n k, g l = #(lists n k) * x",
-    "card_noRepLists": "theorem card_noRepLists {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(noRepLists S n) = [#S]_n",
-    "hyper_count": "theorem hyper_count (t f n k : ℕ) : (hyper t f n) {k} = (↑(#({l ∈ noRepLists (Urn t f) n | (l.map Sum.isLeft).count true = k})) : ℝ≥0∞) / (↑[t + f]_n : ℝ≥0∞)",
-    "card_count": "theorem card_count (t f k m : ℕ) : #({l ∈ noRepLists (Urn t f) (k + m) | (l.map Sum.isLeft).count true = k}) = (k + m).choose k * ([t]_k * [f]_m)",
-    "first_factor": "theorem first_factor (n k : ℕ) : [n]_(k + 1) = n * [n - 1]_k",
+    "card_nodupLists": "theorem card_nodupLists {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S n) = [#S]_n",
+    "hypergeometric_apply": "theorem hypergeometric_apply (t f n k : ℕ) : (hypergeometric t f n) {k} = (↑(#({l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k})) : ℝ≥0∞) / (↑[t + f]_n : ℝ≥0∞)",
+    "card_count_eq_choose_mul": "theorem card_count_eq_choose_mul (t f k m : ℕ) : #({l ∈ nodupLists (urn t f) (k + m) | (l.map Sum.isLeft).count true = k}) = (k + m).choose k * ([t]_k * [f]_m)",
+    "descFactorial_succ_eq_mul": "theorem descFactorial_succ_eq_mul (n k : ℕ) : [n]_(k + 1) = n * [n - 1]_k",
     "Finset.card_erase_of_mem": "theorem Finset.card_erase_of_mem {α : Type u_1} {s : Finset α} {a : α} [DecidableEq α] : a ∈ s → #(s.erase a) = #s - 1",
     "Finset.mem_erase": "theorem Finset.mem_erase {α : Type u_1} [DecidableEq α] {a b : α} {s : Finset α} : a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s",
     "List.mem_cons_self": "theorem List.mem_cons_self {α : Type u_1} {a : α} {l : List α} : a ∈ a :: l",
@@ -4281,30 +4288,27 @@
     "Finset.card_product": "theorem Finset.card_product {α : Type u_1} {β : Type u_2} (s : Finset α) (t : Finset β) : #(s ×ˢ t) = #s * #t",
     "Finset.toLeft_disjSum_toRight": "theorem Finset.toLeft_disjSum_toRight {α : Type u_1} {β : Type u_2} {u : Finset (α ⊕ β)} : u.toLeft.disjSum u.toRight = u",
     "Finset.card_sdiff": "theorem Finset.card_sdiff {α : Type u_1} {s t : Finset α} [DecidableEq α] : #(t \\ s) = #t - #(s ∩ t)",
-    "card_isLeft_notMem": "theorem card_isLeft_notMem {t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) : #({a ∈ Urn t f | a.isLeft = b ∧ a ∉ l}) = #({a ∈ Urn t f | a.isLeft = b}) - #({a ∈ Urn t f | a.isLeft = b ∧ a ∈ l})",
-    "card_isLeft_mem": "theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColours t f c) (b : Bool) : #({a ∈ Urn t f | a.isLeft = b ∧ a ∈ l}) = c.count b",
-    "card_withColours_cons": "theorem card_withColours_cons {t f : ℕ} (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #({a ∈ Urn t f | a.isLeft = b ∧ a ∉ l})",
+    "card_isLeft_notMem": "theorem card_isLeft_notMem {t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∉ l}) = #({a ∈ urn t f | a.isLeft = b}) - #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l})",
+    "card_isLeft_mem": "theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l}) = c.count b",
+    "card_withColors_cons_eq_sum": "theorem card_withColors_cons_eq_sum {t f : ℕ} (b : Bool) (c : List Bool) : #(withColors t f (b :: c)) = ∑ l ∈ withColors t f c, #({a ∈ urn t f | a.isLeft = b ∧ a ∉ l})",
     "Finset.sum_const_nat": "theorem Finset.sum_const_nat {ι : Type u_1} {s : Finset ι} {m : ℕ} {f : ι → ℕ} (h₁ : ∀ x ∈ s, f x = m) : ∑ x ∈ s, f x = #s * m",
     "Finset.sum_congr": "theorem Finset.sum_congr {ι : Type u_1} {M : Type u_4} {s₁ s₂ : Finset ι} [AddCommMonoid M] {f g : ι → M} (h : s₁ = s₂) : (∀ x ∈ s₂, f x = g x) → s₁.sum f = s₂.sum g",
-    "withColours_nil": "theorem withColours_nil (t f : ℕ) : withColours t f [] = {[]}",
-    "card_isLeft_true": "theorem card_isLeft_true (t f : ℕ) : #({a ∈ Urn t f | a.isLeft = true}) = t",
-    "card_isLeft_false": "theorem card_isLeft_false (t f : ℕ) : #({a ∈ Urn t f | a.isLeft = false}) = f",
-    "mem_withColours": "theorem mem_withColours {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) : l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c",
+    "withColors_nil": "theorem withColors_nil (t f : ℕ) : withColors t f [] = {[]}",
+    "card_isLeft_true": "theorem card_isLeft_true (t f : ℕ) : #({a ∈ urn t f | a.isLeft = true}) = t",
+    "card_isLeft_false": "theorem card_isLeft_false (t f : ℕ) : #({a ∈ urn t f | a.isLeft = false}) = f",
+    "mem_withColors": "theorem mem_withColors {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) : l ∈ withColors t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c",
     "List.length_map": "theorem List.length_map {α : Type u_1} {β : Type u_2} {as : List α} (f : α → β) : (as.map f).length = as.length",
     "Nat.choose_mul_factorial_mul_factorial": "theorem Nat.choose_mul_factorial_mul_factorial {n k : ℕ} : k ≤ n → n.choose k * k.factorial * (n - k).factorial = n.factorial",
     "Nat.le_add_right": "theorem Nat.le_add_right (n k : ℕ) : n ≤ n + k",
     "mul_div_assoc": "theorem mul_div_assoc {G : Type u_1} [DivInvMonoid G] (a b c : G) : a * b / c = a * (b / c)",
     "ENNReal.mul_div_mul_left": "theorem ENNReal.mul_div_mul_left {c : ℝ≥0∞} (a b : ℝ≥0∞) (hc : c ≠ 0) (hc' : c ≠ ∞) : c * a / (c * b) = a / b",
-    "card_free": "theorem card_free {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColours t f c) (b : Bool) : #({a ∈ Urn t f | a.isLeft = b ∧ a ∉ l}) = #({a ∈ Urn t f | a.isLeft = b}) - c.count b",
-    "card_withColours_succ": "theorem card_withColours_succ {t f : ℕ} (b : Bool) (c : List Bool) : #(withColours t f (b :: c)) = (#({a ∈ Urn t f | a.isLeft = b}) - c.count b) * #(withColours t f c)",
-    "card_withColours": "theorem card_withColours (t f : ℕ) (c : List Bool) : #(withColours t f c) = [t]_(c.count true) * [f]_(c.count false)",
-    "hyper_desc": "theorem hyper_desc (t f k m : ℕ) : (hyper t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑((k + m).choose k) : ℝ≥0∞) * ((↑([t]_k * [f]_m) : ℝ≥0∞) / (↑[t + f]_(k + m) : ℝ≥0∞))",
-    "factorials": "theorem factorials (k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)",
-    "hyper_formula": "theorem hyper_formula (t f k m : ℕ) : (hyper t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑(t.choose k) : ℝ≥0∞) * (↑(f.choose m) : ℝ≥0∞) / (↑((t + f).choose (k + m)) : ℝ≥0∞)",
-    "urn_choose": "theorem urn_choose (t f k m : ℕ) (h : ((urnSeq t f (k + m)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {k} * (↑[t + f]_(k + m) : ℝ≥0∞) = (↑((k + m).choose k) : ℝ≥0∞) * ((↑[t]_k : ℝ≥0∞) * (↑[f]_m : ℝ≥0∞))) : ((urnSeq t f (k + m)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {k} * (↑((t + f).choose (k + m)) : ℝ≥0∞) = (↑(t.choose k) : ℝ≥0∞) * (↑(f.choose m) : ℝ≥0∞)",
-    "urn_formula": "theorem urn_formula (t f k m : ℕ) : ((urnSeq t f (k + m)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {k} * (↑((t + f).choose (k + m)) : ℝ≥0∞) = (↑(t.choose k) : ℝ≥0∞) * (↑(f.choose m) : ℝ≥0∞)",
+    "card_isLeft_notMem_eq_sub_count": "theorem card_isLeft_notMem_eq_sub_count {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∉ l}) = #({a ∈ urn t f | a.isLeft = b}) - c.count b",
+    "card_withColors_cons": "theorem card_withColors_cons {t f : ℕ} (b : Bool) (c : List Bool) : #(withColors t f (b :: c)) = (#({a ∈ urn t f | a.isLeft = b}) - c.count b) * #(withColors t f c)",
+    "card_withColors": "theorem card_withColors (t f : ℕ) (c : List Bool) : #(withColors t f c) = [t]_(c.count true) * [f]_(c.count false)",
+    "hypergeometric_apply_eq_descFactorial": "theorem hypergeometric_apply_eq_descFactorial (t f k m : ℕ) : (hypergeometric t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑((k + m).choose k) : ℝ≥0∞) * ((↑([t]_k * [f]_m) : ℝ≥0∞) / (↑[t + f]_(k + m) : ℝ≥0∞))",
+    "add_choose_mul_factorials": "theorem add_choose_mul_factorials (k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)",
+    "hypergeometric_formula": "theorem hypergeometric_formula (t f k m : ℕ) : (hypergeometric t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑(t.choose k) : ℝ≥0∞) * (↑(f.choose m) : ℝ≥0∞) / (↑((t + f).choose (k + m)) : ℝ≥0∞)",
     "Nat.choose_ne_zero": "theorem Nat.choose_ne_zero {n k : ℕ} (h : k ≤ n) : n.choose k ≠ 0",
-    "urn_count_apply": "theorem urn_count_apply (t f n k : ℕ) : ((urnSeq t f n).map fun l => l.count true : Set ℕ → ℝ≥0∞) {k} = ∑ l ∈ lists n k, (urnSeq t f n : Set (List Bool) → ℝ≥0∞) {l}",
     "Finset.sum_mul": "theorem Finset.sum_mul {ι : Type u_1} {R : Type u_4} [NonUnitalNonAssocSemiring R] (s : Finset ι) (f : ι → R) (a : R) : (∑ i ∈ s, f i) * a = ∑ i ∈ s, f i * a",
     "Nat.descFactorial_zero": "theorem Nat.descFactorial_zero (n : ℕ) : [n]_0 = 1",
     "Nat.zero_descFactorial_succ": "theorem Nat.zero_descFactorial_succ (k : ℕ) : [0]_(k + 1) = 0",
@@ -4318,15 +4322,15 @@
     "card_lists_succ_succ": "theorem card_lists_succ_succ (n k : ℕ) : #(lists (n + 1) (k + 1)) = #(lists n k) + #(lists n (k + 1))",
     "card_lists": "theorem card_lists (n k : ℕ) : #(lists n k) = n.choose k",
     "mass_of_count": "theorem mass_of_count (p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : (iidSequence (k + m) (Ber p) : Set (List Bool) → ℝ≥0∞) {l} = (↑p : ℝ≥0∞) ^ k * (↑(σ p) : ℝ≥0∞) ^ m",
-    "seq_count_apply": "theorem seq_count_apply (p : I) (n k : ℕ) : ((iidSequence n (Ber p)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {k} = ∑ l ∈ lists n k, (iidSequence n (Ber p) : Set (List Bool) → ℝ≥0∞) {l}",
+    "iidSequence_map_count_apply": "theorem iidSequence_map_count_apply (p : I) (n k : ℕ) : ((iidSequence n (Ber p)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {k} = ∑ l ∈ lists n k, (iidSequence n (Ber p) : Set (List Bool) → ℝ≥0∞) {l}",
     "sum_lists": "theorem sum_lists {n k : ℕ} {f : List Bool → ℝ≥0∞} {c : ℝ≥0∞} (h : ∀ (l : List Bool), l.length = n → l.count true = k → f l = c) : ∑ l ∈ lists n k, f l = (↑(#(lists n k)) : ℝ≥0∞) * c",
     "Nat.choose_zero_succ": "theorem Nat.choose_zero_succ (k : ℕ) : Nat.choose 0 k.succ = 0",
     "Nat.add_sub_cancel_left": "theorem Nat.add_sub_cancel_left (n m : ℕ) : n + m - n = m",
     "Ber_zero": "theorem Ber_zero : Ber 0 = dirac false",
     "Bool.and_not_self": "theorem Bool.and_not_self (x : Bool) : (x && !x) = false",
     "Bool.or_not_self": "theorem Bool.or_not_self (x : Bool) : (x || !x) = true",
-    "binom_add": "theorem binom_add (p : I) (n m : ℕ) : (draw let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)",
-    "binom_symm": "theorem binom_symm (p : I) (k m : ℕ) : (binom (σ p) (k + m) : Set ℕ → ℝ≥0∞) {m} = (binom p (k + m) : Set ℕ → ℝ≥0∞) {k}",
+    "binomial_add": "theorem binomial_add (p : I) (n m : ℕ) : (draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)",
+    "binomial_symm": "theorem binomial_symm (p : I) (k m : ℕ) : (binomial (σ p) (k + m) : Set ℕ → ℝ≥0∞) {m} = (binomial p (k + m) : Set ℕ → ℝ≥0∞) {k}",
     "symm_twice": "theorem symm_twice (p : I) : σ (σ p) = p",
     "Nat.choose_symm_add": "theorem Nat.choose_symm_add {a b : ℕ} : (a + b).choose a = (a + b).choose b",
     "mul_assoc": "theorem mul_assoc {G : Type u_1} [Semigroup G] (a b c : G) : a * b * c = a * (b * c)",
@@ -4344,24 +4348,22 @@
     "add_tsub_cancel_of_le": "theorem add_tsub_cancel_of_le {α : Type u_1} [AddCommSemigroup α] [PartialOrder α] [ExistsAddOfLE α] [AddLeftMono α] [Sub α] [OrderedSub α] {a b : α} (h : a ≤ b) : a + (b - a) = b",
     "ENNReal.sub_sub_cancel": "theorem ENNReal.sub_sub_cancel {a b : ℝ≥0∞} (h : a ≠ ∞) (h2 : b ≤ a) : a - (a - b) = b",
     "Ber_stays": "theorem Ber_stays (p q r : I) (h : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)) : (draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p",
-    "frac_zero": "theorem frac_zero (f : ℕ) : frac 0 f = 0",
-    "frac_true": "theorem frac_true (t : ℕ) : frac (t + 1) 0 = 1",
     "Nat.add_sub_cancel": "theorem Nat.add_sub_cancel (n m : ℕ) : n + m - m = n",
-    "binom_succ_zero": "theorem binom_succ_zero (p : I) (n : ℕ) : (binom p (n + 1) : Set ℕ → ℝ≥0∞) {0} = (↑(σ p) : ℝ≥0∞) * (binom p n) {0}",
-    "binom_succ_succ": "theorem binom_succ_succ (p : I) (n k : ℕ) : (binom p (n + 1) : Set ℕ → ℝ≥0∞) {k + 1} = (↑p : ℝ≥0∞) * (binom p n) {k} + (↑(σ p) : ℝ≥0∞) * (binom p n) {k + 1}",
-    "binom_all_false": "theorem binom_all_false (p : I) (n : ℕ) : (binom p n) {0} = (↑(σ p) : ℝ≥0∞) ^ n",
-    "binom_above": "theorem binom_above (p : I) (n k : ℕ) : (binom p n) {n + k + 1} = 0",
-    "binom_diag": "theorem binom_diag (p : I) (n : ℕ) : (binom p n) {n} = (↑p : ℝ≥0∞) ^ n",
-    "binom_formula": "theorem binom_formula (p : I) (k m : ℕ) : (binom p (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑p : ℝ≥0∞) ^ k * (↑(σ p) : ℝ≥0∞) ^ m * (↑((k + m).choose k) : ℝ≥0∞)",
+    "binomial_succ_zero": "theorem binomial_succ_zero (p : I) (n : ℕ) : (binomial p (n + 1) : Set ℕ → ℝ≥0∞) {0} = (↑(σ p) : ℝ≥0∞) * (binomial p n) {0}",
+    "binomial_succ_succ": "theorem binomial_succ_succ (p : I) (n k : ℕ) : (binomial p (n + 1) : Set ℕ → ℝ≥0∞) {k + 1} = (↑p : ℝ≥0∞) * (binomial p n) {k} + (↑(σ p) : ℝ≥0∞) * (binomial p n) {k + 1}",
+    "binomial_all_false": "theorem binomial_all_false (p : I) (n : ℕ) : (binomial p n) {0} = (↑(σ p) : ℝ≥0∞) ^ n",
+    "binomial_above": "theorem binomial_above (p : I) (n k : ℕ) : (binomial p n) {n + k + 1} = 0",
+    "binomial_diag": "theorem binomial_diag (p : I) (n : ℕ) : (binomial p n) {n} = (↑p : ℝ≥0∞) ^ n",
+    "binomial_formula": "theorem binomial_formula (p : I) (k m : ℕ) : (binomial p (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑p : ℝ≥0∞) ^ k * (↑(σ p) : ℝ≥0∞) ^ m * (↑((k + m).choose k) : ℝ≥0∞)",
     "Nat.choose_succ_succ'": "theorem Nat.choose_succ_succ' (n k : ℕ) : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)",
     "Finset.card_nbij'": "theorem Finset.card_nbij' {α : Type u_1} {β : Type u_2} {s : Finset α} {t : Finset β} (i : α → β) (j : β → α) (hi : Set.MapsTo i (↑s : Set α) (↑t : Set β)) (hj : Set.MapsTo j (↑t : Set β) (↑s : Set α)) (left_inv : Set.LeftInvOn j i (↑s : Set α)) (right_inv : Set.RightInvOn j i (↑t : Set β)) : #s = #t",
-    "Ber_bind_binom'": "theorem Ber_bind_binom' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) : (draw let C ← Ber p; let U ← binom q C.toNat; f U) = draw let B ← Ber (p * q); f B.toNat",
+    "Ber_bind_binomial'": "theorem Ber_bind_binomial' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) : (draw let C ← Ber p; let U ← binomial q C.toNat; f U) = draw let B ← Ber (p * q); f B.toNat",
     "pow_succ'": "theorem pow_succ' {M : Type u_2} [Monoid M] (a : M) (n : ℕ) : a ^ (n + 1) = a * a ^ n"
     }
   // LEAN_SIGS end
   // (a theorem as it is written in a proof, the same way for every one, from a review of 2026-12-11:
   // "mass_le_one P b takes P explicitly, mass_ne_top has P and b implicit; one sees it only in the error"):
-  // its name and its explicit arguments in front, `binom_succ p n : binom p (n + 1) = …`, the hypotheses
+  // its name and its explicit arguments in front, `binomial_succ p n : binomial p (n + 1) = …`, the hypotheses
   // as `(h : …)`; the implicit ones ({…}) and the instances ([…]) left out, Lean finds them. The arguments
   // from Lean's own signature (LEAN_SIGS); only where their names are those of the shown statement.)
   const explicitArgs = name => {
@@ -4512,9 +4514,9 @@
     { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + (↑p : ℝ≥0∞) = 1) : a = ↑(σ p)', en: 'Proved by you in [0, 1]: what is left to one.', de: 'Von dir bewiesen in „[0, 1]“: was zu eins fehlt.' },
     { name: 'map_bind', kind: 'lemma', sig: '(draw let x ← P; g x).map f = (draw let x ← P; (g x).map f)', en: 'Proved by you in Discrete, for Bool; it holds for every type: A move after a draw block goes into it.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein Zug nach einem draw-Block wandert in ihn hinein.' },
     { name: 'Ber_unused', kind: 'lemma', sig: '(draw let _ ← Ber p; Q) = Q', en: 'Proved by you in Bernoulli: A trial whose result is not used changes nothing.', de: 'Von dir bewiesen in „Bernoulli“: Ein Versuch, dessen Ergebnis nicht benutzt wird, ändert nichts.' },
-    { name: 'binom_zero', kind: 'lemma', sig: 'binom p 0 = dirac 0', en: 'Proved by you in Binomial: no throw, surely 0.', de: 'Von dir bewiesen in „Binomial“: kein Wurf, sicher 0.' },
-    { name: 'binom_one', kind: 'lemma', sig: 'binom p 1 = (Ber p).map Bool.toNat', en: 'Proved by you in Binomial: one trial, counted.', de: 'Von dir bewiesen in „Binomial“: ein Versuch, gezählt.' },
-    { name: 'binom_succ', kind: 'lemma', binom: true, sig: 'binom p (n + 1) = draw let X ← Ber p; let Y ← binom p n; dirac (X.toNat + Y)', en: 'Proved by you in Binomial: one throw more.', de: 'Von dir bewiesen in „Binomial“: ein Wurf mehr.' },
+    { name: 'binomial_zero', kind: 'lemma', sig: 'binomial p 0 = dirac 0', en: 'Proved by you in Binomial: no throw, surely 0.', de: 'Von dir bewiesen in „Binomial“: kein Wurf, sicher 0.' },
+    { name: 'binomial_one', kind: 'lemma', sig: 'binomial p 1 = (Ber p).map Bool.toNat', en: 'Proved by you in Binomial: one trial, counted.', de: 'Von dir bewiesen in „Binomial“: ein Versuch, gezählt.' },
+    { name: 'binomial_succ', kind: 'lemma', binom: true, sig: 'binomial p (n + 1) = draw let X ← Ber p; let Y ← binomial p n; dirac (X.toNat + Y)', en: 'Proved by you in Binomial: one throw more.', de: 'Von dir bewiesen in „Binomial“: ein Wurf mehr.' },
     { name: 'bind_bind', kind: 'lemma', sig: '(draw let y ← (draw let x ← P; f x); g y) = (draw let x ← P; let y ← f x; g y)', en: 'Proved by you in Discrete, for Bool; it holds for every type: a draw block in a draw block is one draw block.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein draw-Block in einem draw-Block ist ein draw-Block.' },
     { name: 'dirac_bind', kind: 'lemma', sig: '(draw let x ← dirac a; f x) = f a',
       en: 'Proved by you in Discrete, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
@@ -4561,36 +4563,18 @@
     { name: "Nat.choose_succ_succ'", kind: 'rule', sig: '(n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)', en: "Pascal's triangle.", de: 'Das Pascalsche Dreieck.' },
     { name: 'Nat.cast_add', kind: 'rule', sig: '↑(a + b) = ↑a + ↑b   (a b : ℕ, into ℝ≥0∞ or ℝ)', en: 'A sum of natural numbers, as a mass.', de: 'Eine Summe natürlicher Zahlen, als Masse.' },
     { name: 'Nat.cast_one', kind: 'rule', sig: '↑(1 : ℕ) = 1   (into ℝ≥0∞ or ℝ)', en: 'One, as a mass.', de: 'Eins, als Masse.' },
-    { name: 'seq_zero', kind: 'rule', sig: 'iidSequence 0 P = dirac []', en: 'No draw: the empty list.', de: 'Kein Ziehen: die leere Liste.' },
-    { name: 'seq_succ', kind: 'rule', sig: 'iidSequence (n + 1) P = draw let y ← P; let l ← iidSequence n P; dirac (y :: l)', en: 'One draw in front, then n more.', de: 'Ein Ziehen vorne, dann n weitere.' },
-    { name: 'seq_succ_apply', kind: 'rule', sig: 'iidSequence (n + 1) P {a :: l} = P {a} * iidSequence n P {l}', en: 'The mass of a list: a product.', de: 'Die Masse einer Liste: ein Produkt.' },
-    { name: 'seq_zero_nil', kind: 'rule', sig: 'iidSequence 0 P {[]} = 1', en: 'The empty list, surely.', de: 'Die leere Liste, sicher.' },
+    { name: 'iidSequence_zero', kind: 'rule', sig: 'iidSequence 0 P = dirac []', en: 'No draw: the empty list.', de: 'Kein Ziehen: die leere Liste.' },
+    { name: 'iidSequence_succ', kind: 'rule', sig: 'iidSequence (n + 1) P = draw let y ← P; let l ← iidSequence n P; dirac (y :: l)', en: 'One draw in front, then n more.', de: 'Ein Ziehen vorne, dann n weitere.' },
+    { name: 'iidSequence_succ_apply_cons', kind: 'rule', sig: 'iidSequence (n + 1) P {a :: l} = P {a} * iidSequence n P {l}', en: 'The mass of a list: a product.', de: 'Die Masse einer Liste: ein Produkt.' },
+    { name: 'iidSequence_zero_apply_nil', kind: 'rule', sig: 'iidSequence 0 P {[]} = 1', en: 'The empty list, surely.', de: 'Die leere Liste, sicher.' },
     { name: 'count_true_cons', kind: 'rule', sig: '(y :: l).count true = y.toNat + l.count true', en: 'Counting true in a list.', de: 'true in einer Liste zählen.' },
     { name: 'count_false_cons', kind: 'rule', sig: '(y :: l).count false = (!y).toNat + l.count false', en: 'Counting false in a list.', de: 'false in einer Liste zählen.' },
     { name: 'List.length_nil', kind: 'rule', sig: '[].length = 0', en: 'The empty list has length 0.', de: 'Die leere Liste hat Länge 0.' },
     { name: 'List.count_nil', kind: 'rule', sig: '[].count a = 0', en: 'Nothing to count in the empty list.', de: 'In der leeren Liste gibt es nichts zu zählen.' },
     { name: 'List.length_cons', kind: 'rule', sig: '(y :: l).length = l.length + 1', en: 'One entry in front: one longer.', de: 'Ein Eintrag vorne: eins länger.' },
     { name: 'mass_cons', kind: 'lemma', sig: 'Ber p {y} * ((↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false', en: 'Proved by you in Binomial: one more in front, one more factor.', de: 'Von dir bewiesen in „Binomial“: einer mehr vorne, ein Faktor mehr.' },
-    { name: 'seq_mass', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Binomial: the mass of a list.', de: 'Von dir bewiesen in „Binomial“: die Masse einer Liste.' },
-    { name: 'binom_eq_count', kind: 'lemma', sig: 'binom p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Binomial: binom counts the true in n trials.', de: 'Von dir bewiesen in „Binomial“: binom zählt die true in n Versuchen.' },
-    { name: 'urn_zero', kind: 'rule', sig: 'urnSeq t f 0 = dirac []', en: 'No draw: the empty list.', de: 'Kein Zug: die leere Liste.' },
-    { name: 'urn_succ', kind: 'rule', sig: 'urnSeq t f (n + 1) = draw let X ← Ber (frac t f); let l ← (bif X then urnSeq (t - 1) f n else urnSeq t (f - 1) n); dirac (X :: l)', en: 'One draw in front, then the draws from the urn without it.', de: 'Ein Zug vorne, dann die Züge aus der Urne ohne ihn.' },
-    { name: 'urn_zero_nil', kind: 'rule', sig: 'urnSeq t f 0 {[]} = 1', en: 'No draw: surely the empty list.', de: 'Kein Zug: sicher die leere Liste.' },
-    { name: 'urn_succ_apply', kind: 'rule', sig: 'urnSeq t f (n + 1) {y :: l} = Ber (frac t f) {y} * (bif y then urnSeq (t - 1) f n else urnSeq t (f - 1) n) {l}', en: 'The first draw split off: its chance, times the rest from the smaller urn.', de: 'Der erste Zug abgespalten: seine Chance, mal der Rest aus der kleineren Urne.' },
-    { name: 'urn_cons_true', kind: 'lemma', sig: 'urnSeq t f (n + 1) {true :: l} = ↑(frac t f) * urnSeq (t - 1) f n {l}', en: 'Proved by you in Drawing One by One: a `true` ball first.', de: 'Von dir bewiesen in „Ziehen nacheinander“: zuerst eine `true`-Kugel.' },
-    { name: 'urn_cons_false', kind: 'lemma', sig: 'urnSeq t f (n + 1) {false :: l} = ↑(σ (frac t f)) * urnSeq t (f - 1) n {l}', en: 'Proved by you in Drawing One by One: a `false` ball first.', de: 'Von dir bewiesen in „Ziehen nacheinander“: zuerst eine `false`-Kugel.' },
-    { name: 'ways_def', kind: 'rule', sig: 'ways t f l = urnSeq t f l.length {l} * ↑((t + f).descFactorial l.length)', en: 'The ways to draw l: its mass times all ordered draws.', de: 'Die Arten, l zu ziehen: seine Masse mal alle geordneten Züge.' },
-    { name: 'ways_nil', kind: 'lemma', sig: 'ways t f [] = 1', en: 'Proved by you in Drawing One by One: one way to draw nothing.', de: 'Von dir bewiesen in „Ziehen nacheinander“: eine Art, nichts zu ziehen.' },
-    { name: 'ways_true_none', kind: 'lemma', sig: 'ways 0 f (true :: l) = 0', en: 'Proved by you in Drawing One by One: no `true` ball left: no way.', de: 'Von dir bewiesen in „Ziehen nacheinander“: keine `true`-Kugel mehr: keine Art.' },
-    { name: 'ways_false_none', kind: 'lemma', sig: 'ways t 0 (false :: l) = 0', en: 'Proved by you in Drawing One by One: no `false` ball left: no way.', de: 'Von dir bewiesen in „Ziehen nacheinander“: keine `false`-Kugel mehr: keine Art.' },
-    { name: 'frac_mul', kind: 'rule', sig: '↑(frac (t + 1) f) * ↑(t + f + 1) = ↑(t + 1)', en: 'The chance of `true`, times all balls: the `true` balls.', de: 'Die Chance auf `true`, mal alle Kugeln: die `true`-Kugeln.' },
-    { name: 'symm_frac_mul', kind: 'rule', sig: '↑(σ (frac t (f + 1))) * ↑(t + f + 1) = ↑(f + 1)', en: 'The chance of `false`, times all balls: the `false` balls.', de: 'Die Chance auf `false`, mal alle Kugeln: die `false`-Kugeln.' },
-    { name: 'ways_true', kind: 'lemma', sig: 'ways (t + 1) f (true :: l) = ↑(t + 1) * ways t f l', en: 'Proved by you in Drawing One by One: one `true` ball more, one factor more.', de: 'Von dir bewiesen in „Ziehen nacheinander“: eine `true`-Kugel mehr, ein Faktor mehr.' },
-    { name: 'ways_false', kind: 'lemma', sig: 'ways t (f + 1) (false :: l) = ↑(f + 1) * ways t f l', en: 'Proved by you in Drawing One by One: one `false` ball more, one factor more.', de: 'Von dir bewiesen in „Ziehen nacheinander“: eine `false`-Kugel mehr, ein Faktor mehr.' },
-    { name: 'ways_cons_true', kind: 'lemma', sig: '(∀ t f, ways t f l = ↑(t.descFactorial (l.count true)) * ↑(f.descFactorial (l.count false))) → ways t f (true :: l) = ↑(t.descFactorial (l.count true + 1)) * ↑(f.descFactorial (l.count false))', en: 'Proved by you in Drawing One by One: a `true` ball in front.', de: 'Von dir bewiesen in „Ziehen nacheinander“: eine `true`-Kugel vorne.' },
-    { name: 'ways_cons_false', kind: 'lemma', sig: '(∀ t f, ways t f l = ↑(t.descFactorial (l.count true)) * ↑(f.descFactorial (l.count false))) → ways t f (false :: l) = ↑(t.descFactorial (l.count true)) * ↑(f.descFactorial (l.count false + 1))', en: 'Proved by you in Drawing One by One: a `false` ball in front.', de: 'Von dir bewiesen in „Ziehen nacheinander“: eine `false`-Kugel vorne.' },
-    { name: 'ways_count', kind: 'lemma', sig: 'ways t f l = ↑(t.descFactorial (l.count true)) * ↑(f.descFactorial (l.count false))', en: 'Proved by you in Drawing One by One: the order does not matter.', de: 'Von dir bewiesen in „Ziehen nacheinander“: Die Reihenfolge ist egal.' },
-    { name: 'ways_of_count', kind: 'lemma', sig: 'l.length = k + m → l.count true = k → urnSeq t f (k + m) {l} * ↑((t + f).descFactorial (k + m)) = ↑(t.descFactorial k) * ↑(f.descFactorial m)', en: 'Proved by you in Drawing One by One: all lists with k `true` and m `false` the same.', de: 'Von dir bewiesen in „Ziehen nacheinander“: alle Listen mit k `true` und m `false` gleich.' },
+    { name: 'iidSequence_Ber_apply', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Binomial: the mass of a list.', de: 'Von dir bewiesen in „Binomial“: die Masse einer Liste.' },
+    { name: 'binomial_eq_count', kind: 'lemma', sig: 'binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Binomial: binomial counts the true in n trials.', de: 'Von dir bewiesen in „Binomial“: binomial zählt die true in n Versuchen.' },
     { name: 'symm_one', kind: 'rule', sig: 'σ 1 = 0', en: 'The rest of 1 is 0.', de: 'Der Rest von 1 ist 0.' },
     { name: 'Nat.cast_mul', kind: 'rule', sig: '↑(m * n) = ↑m * ↑n', en: 'A product of natural numbers, as a number of ℝ≥0∞.', de: 'Ein Produkt natürlicher Zahlen, als Zahl in ℝ≥0∞.' },
     { name: 'mul_mul_mul_comm', kind: 'rule', sig: 'a * b * (c * d) = a * c * (b * d)', en: 'Two factors swap places.', de: 'Zwei Faktoren tauschen die Plätze.' },
@@ -4657,20 +4641,46 @@
     { name: 'Nat.factorial_ne_zero', kind: 'rule', sig: 'n ! ≠ 0', en: 'A factorial is not zero.', de: 'Eine Fakultät ist nicht null.' },
     { name: 'Finset.card_empty', kind: 'rule', sig: '#∅ = 0', en: 'Nothing: no points.', de: 'Nichts: keine Punkte.' },
     { name: 'ENNReal.zero_div', kind: 'rule', sig: '0 / a = 0', en: 'Zero divided.', de: 'Null geteilt.' },
-    { name: 'noRepLists_zero', kind: 'rule', sig: 'noRepLists S 0 = {[]}', en: 'Given: no draw, one list, the empty one.', de: 'Gegeben: kein Zug, eine Liste, die leere.' },
-    { name: 'card_noRepLists_succ', kind: 'rule', sig: '#(noRepLists S (n + 1)) = ∑ a ∈ S, #(noRepLists (S.erase a) n)', en: 'Given: one draw more: for each ball a in front, the lists from the urn without it.', de: 'Gegeben: ein Zug mehr: für jede Kugel a vorne die Listen aus der Urne ohne sie.' },
-    { name: 'mem_noRepLists', kind: 'rule', sig: 'l ∈ noRepLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n', en: 'Given: the lists that can come: no ball twice, all from S, n of them.', de: 'Gegeben: die Listen, die kommen können: keine Kugel zweimal, alle aus S, n Stück.' },
+    { name: 'nodupLists_zero', kind: 'rule', sig: 'nodupLists S 0 = {[]}', en: 'Given: no draw, one list, the empty one.', de: 'Gegeben: kein Zug, eine Liste, die leere.' },
+    { name: 'card_nodupLists_succ', kind: 'lemma', sig: '#(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)', en: 'Proved by you in Hypergeometric: one draw more, counted: for each ball a in front, the lists from the urn without it.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Zug mehr, gezählt: für jede Kugel a vorne die Listen aus der Urne ohne sie.' },
+    { name: 'mem_nodupLists', kind: 'rule', sig: 'l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n', en: 'Given: the lists that can come: no ball twice, all from S, n of them.', de: 'Gegeben: die Listen, die kommen können: keine Kugel zweimal, alle aus S, n Stück.' },
     { name: 'map_uniformOn_apply', kind: 'rule', sig: '(uniformOn ↑S).map g {b} = ↑#{a ∈ S | g a = b} / ↑#S', en: 'Given: as uniform_map in Uniform, for any type: the points that g sends to b, counted, divided by all.', de: 'Gegeben: wie uniform_map in „Gleichverteilung“, für jeden Typ: die Punkte, die g nach b schickt, gezählt, geteilt durch alle.' },
-    { name: 'card_Urn', kind: 'rule', sig: '#(Urn t f) = t + f', en: 'Given: the urn has t + f balls.', de: 'Gegeben: Die Urne hat t + f Kugeln.' },
-    { name: 'mem_Urn', kind: 'rule', sig: 'a ∈ Urn t f', en: 'Given: each ball is in the urn.', de: 'Gegeben: Jede Kugel ist in der Urne.' },
-    { name: 'hyper_def', kind: 'rule', sig: 'hyper t f n = (uniformOn ↑(noRepLists (Urn t f) n)).map fun l => (l.map Sum.isLeft).count true', en: 'Given: the definition of hyper.', de: 'Gegeben: die Definition von hyper.' },
-    { name: 'withColours_def', kind: 'rule', sig: 'withColours t f c = {l ∈ noRepLists (Urn t f) c.length | l.map Sum.isLeft = c}', en: 'Given: the definition of withColours: the lists that can come whose colours are c.', de: 'Gegeben: die Definition von withColours: die Listen, die kommen können, mit den Farben c.' },
-    { name: 'card_count_colours', kind: 'rule', sig: '#{l ∈ noRepLists (Urn t f) n | (l.map Sum.isLeft).count true = k} = ∑ c ∈ lists n k, #(withColours t f c)', en: 'Given: the lists with k times true, by their colours c.', de: 'Gegeben: die Listen mit k-mal true, nach ihren Farben c.' },
-    { name: 'sum_lists_nat', kind: 'rule', sig: '(∀ l, l.length = n → l.count true = k → g l = x) → ∑ l ∈ lists n k, g l = #(lists n k) * x', en: 'Given: as sum_lists in Binomial, for numbers.', de: 'Gegeben: wie sum_lists in „Binomial“, für Zahlen.' },
-    { name: 'card_noRepLists', kind: 'lemma', sig: '#(noRepLists S n) = [#S]_n', en: 'Proved by you in Hypergeometric: the number of lists.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Anzahl der Listen.' },
-    { name: 'hyper_count', kind: 'lemma', sig: 'hyper t f n {k} = ↑#{l ∈ noRepLists (Urn t f) n | (l.map Sum.isLeft).count true = k} / ↑[t + f]_n', en: 'Proved by you in Hypergeometric: counting.', de: 'Von dir bewiesen in „Hypergeometrisch“: Zählen.' },
-    { name: 'card_count', kind: 'lemma', sig: '#{l ∈ noRepLists (Urn t f) (k + m) | (l.map Sum.isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)', en: 'Proved by you in Hypergeometric: the lists with k times true.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Listen mit k-mal true.' },
-    { name: 'first_factor', kind: 'rule', sig: '[n]_(k + 1) = n * [n - 1]_k', en: 'Given: the first factor of the product.', de: 'Gegeben: der erste Faktor des Produkts.' },
+    { name: 'obtain', kind: 'tactic', insert: 'obtain ⟨⟩ := ', sig: 'obtain ⟨x, hx, h⟩ := h', en: 'Takes an assumption apart: h : ∃ x ∈ s, P x gives a point x, hx : x ∈ s and P x; h : A ∧ B gives A and B. rfl in place of a name for an equation x = e puts e for x everywhere.', de: 'Nimmt eine Annahme auseinander: h : ∃ x ∈ s, P x gibt einen Punkt x, hx : x ∈ s und P x; h : A ∧ B gibt A und B. rfl statt eines Namens für eine Gleichung x = e setzt überall e für x ein.' },
+    { name: 'urn_def', kind: 'rule', sig: 'urn t f = univ', en: 'Given: the definition of urn: all balls.', de: 'Gegeben: die Definition von urn: alle Kugeln.' },
+    { name: 'nodupLists_succ', kind: 'rule', sig: "nodupLists S (n + 1) = ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n", en: 'Given: the definition of nodupLists, one draw more: a ball a of S in front, then a list from the urn without it.', de: 'Gegeben: die Definition von nodupLists, ein Zug mehr: vorne eine Kugel a aus S, dann eine Liste aus der Urne ohne sie.' },
+    { name: 'card_isLeft_mem_cons', kind: 'rule', sig: 'x ∉ l → #{a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} + if x.isLeft = b then 1 else 0', en: 'Given: the balls of colour b in x :: l: those in l, and x if it has colour b.', de: 'Gegeben: die Kugeln der Farbe b in x :: l: die in l, und x, wenn es die Farbe b hat.' },
+    { name: 'withColors_cons', kind: 'rule', sig: "withColors t f (b :: c) = ⋃ l ∈ withColors t f c, (· :: l) '' {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}", en: 'Given: the lists with the colours b :: c: in front of each list l with the colours c a ball of colour b, not yet in l.', de: 'Gegeben: die Listen mit den Farben b :: c: vor jede Liste l mit den Farben c eine Kugel der Farbe b, noch nicht in l.' },
+    { name: 'filter_count_eq_biUnion', kind: 'rule', sig: '{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} = ⋃ c ∈ lists n k, withColors t f c', en: 'Given: the lists with k times true, by their colours c.', de: 'Gegeben: die Listen mit k-mal true, nach ihren Farben c.' },
+    { name: 'mem_lists_iff', kind: 'rule', sig: 'l ∈ lists n k ↔ l.length = n ∧ l.count true = k', en: 'Given: the lists of lists n k: of length n, with k times true.', de: 'Gegeben: die Listen aus lists n k: der Länge n, mit k-mal true.' },
+    { name: 'Finset.card_biUnion', kind: 'rule', sig: '(↑s).PairwiseDisjoint t → #(⋃ x ∈ s, t x) = ∑ x ∈ s, #(t x)', en: 'A union of sets, no two with a point in common: their points added.', de: 'Eine Vereinigung von Mengen, keine zwei mit einem gemeinsamen Punkt: ihre Punkte addiert.' },
+    { name: 'Function.onFun', kind: 'rule', sig: '(f on g) a b = f (g a) (g b)', en: 'f on g: f of the values of g.', de: 'f on g: f der Werte von g.' },
+    { name: 'Finset.disjoint_left', kind: 'rule', sig: 'Disjoint s t ↔ ∀ a ∈ s, a ∉ t', en: 'No point in common: what is in s is not in t.', de: 'Kein gemeinsamer Punkt: Was in s ist, ist nicht in t.' },
+    { name: 'Finset.mem_image', kind: 'rule', sig: "b ∈ f '' s ↔ ∃ a ∈ s, f a = b", en: 'In the image of s: the value of a point of s.', de: 'Im Bild von s: der Wert eines Punktes von s.' },
+    { name: 'List.cons.injEq', kind: 'rule', sig: '(a :: l = b :: l\') = (a = b ∧ l = l\')', en: 'Two lists with an entry in front are equal: the entries in front and the rest are.', de: 'Zwei Listen mit einem Eintrag vorne sind gleich: die Einträge vorne und der Rest sind es.' },
+    { name: 'Finset.card_image_of_injective', kind: 'rule', sig: "Function.Injective f → #(f '' s) = #s", en: 'An injective map: as many values as points.', de: 'Eine injektive Abbildung: so viele Werte wie Punkte.' },
+    { name: 'List.cons_injective', kind: 'rule', sig: 'Function.Injective (a :: ·)', en: 'The same entry in front of two lists: equal only when the lists are.', de: 'Derselbe Eintrag vor zwei Listen: gleich nur, wenn die Listen es sind.' },
+    { name: 'Finset.filter_singleton', kind: 'rule', sig: '{x ∈ {a} | p x} = if p a then {a} else ∅', en: 'Of one point, those with the property p.', de: 'Von einem Punkt die mit der Eigenschaft p.' },
+    { name: 'List.map_nil', kind: 'rule', sig: '[].map f = []', en: 'The empty list mapped: empty.', de: 'Die leere Liste abgebildet: leer.' },
+    { name: 'ite_eq_left', kind: 'rule', sig: 'c → (if c then a else b) = a', en: 'If c holds: the first.', de: 'Wenn c gilt: das erste.' },
+    { name: 'List.not_mem_nil', kind: 'rule', sig: 'a ∉ []', en: 'Nothing is in the empty list.', de: 'Nichts ist in der leeren Liste.' },
+    { name: 'and_false', kind: 'rule', sig: '(p ∧ False) = False', en: 'And false: false.', de: 'Und falsch: falsch.' },
+    { name: 'Finset.filter_false', kind: 'rule', sig: '{x ∈ s | False} = ∅', en: 'No point has the property False.', de: 'Kein Punkt hat die Eigenschaft False.' },
+    { name: 'List.map_cons', kind: 'rule', sig: '(a :: l).map f = f a :: l.map f', en: 'Mapped: the entry in front, then the rest.', de: 'Abgebildet: der Eintrag vorne, dann der Rest.' },
+    { name: 'List.count_cons', kind: 'rule', sig: '(b :: l).count a = l.count a + if (b == a) = true then 1 else 0', en: 'Counted in b :: l: in l, and one more if b is a.', de: 'Gezählt in b :: l: in l, und eins mehr, wenn b gleich a ist.' },
+    { name: 'beq_iff_eq', kind: 'rule', sig: '(a == b) = true ↔ a = b', en: 'a == b is true: a and b are equal.', de: 'a == b ist true: a und b sind gleich.' },
+    { name: 'Finset.filter_filter', kind: 'rule', sig: '{x ∈ {x ∈ s | p x} | q x} = {x ∈ s | p x ∧ q x}', en: 'Two properties one after the other: both at once.', de: 'Zwei Eigenschaften nacheinander: beide zugleich.' },
+    { name: 'Finset.filter_not', kind: 'rule', sig: '{x ∈ s | ¬p x} = s \\ {x ∈ s | p x}', en: 'The points without p: all, but those with p.', de: 'Die Punkte ohne p: alle, bis auf die mit p.' },
+    { name: 'Finset.filter_subset', kind: 'rule', sig: '{x ∈ s | p x} ⊆ s', en: 'The points of s with p are part of s.', de: 'Die Punkte von s mit p sind Teil von s.' },
+    { name: 'card_urn', kind: 'lemma', sig: '#(urn t f) = t + f', en: 'Proved by you in Hypergeometric: the urn has t + f balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: Die Urne hat t + f Kugeln.' },
+    { name: 'mem_urn', kind: 'lemma', sig: 'a ∈ urn t f', en: 'Proved by you in Hypergeometric: each ball is in the urn.', de: 'Von dir bewiesen in „Hypergeometrisch“: Jede Kugel ist in der Urne.' },
+    { name: 'hypergeometric_def', kind: 'rule', sig: 'hypergeometric t f n = (uniformOn ↑(nodupLists (urn t f) n)).map fun l => (l.map Sum.isLeft).count true', en: 'Given: the definition of hypergeometric.', de: 'Gegeben: die Definition von hypergeometric.' },
+    { name: 'withColors_def', kind: 'rule', sig: 'withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map Sum.isLeft = c}', en: 'Given: the definition of withColors: the lists that can come whose colours are c.', de: 'Gegeben: die Definition von withColors: die Listen, die kommen können, mit den Farben c.' },
+    { name: 'card_count_eq_sum_withColors', kind: 'lemma', sig: '#{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} = ∑ c ∈ lists n k, #(withColors t f c)', en: 'Proved by you in Hypergeometric: the lists with k times true, counted by their colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Listen mit k-mal true, nach ihren Farben c gezählt.' },
+    { name: 'sum_lists_nat', kind: 'lemma', sig: '(∀ l, l.length = n → l.count true = k → g l = x) → ∑ l ∈ lists n k, g l = #(lists n k) * x', en: 'Proved by you in Hypergeometric: as sum_lists in Binomial, for numbers.', de: 'Von dir bewiesen in „Hypergeometrisch“: wie sum_lists in „Binomial“, für Zahlen.' },
+    { name: 'card_nodupLists', kind: 'lemma', sig: '#(nodupLists S n) = [#S]_n', en: 'Proved by you in Hypergeometric: the number of lists.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Anzahl der Listen.' },
+    { name: 'hypergeometric_apply', kind: 'lemma', sig: 'hypergeometric t f n {k} = ↑#{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} / ↑[t + f]_n', en: 'Proved by you in Hypergeometric: counting.', de: 'Von dir bewiesen in „Hypergeometrisch“: Zählen.' },
+    { name: 'card_count_eq_choose_mul', kind: 'lemma', sig: '#{l ∈ nodupLists (urn t f) (k + m) | (l.map Sum.isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)', en: 'Proved by you in Hypergeometric: the lists with k times true.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Listen mit k-mal true.' },
+    { name: 'descFactorial_succ_eq_mul', kind: 'lemma', sig: '[n]_(k + 1) = n * [n - 1]_k', en: 'Proved by you in Hypergeometric: the first factor of the falling factorial.', de: 'Von dir bewiesen in „Hypergeometrisch“: der erste Faktor der fallenden Fakultät.' },
     { name: 'Finset.card_erase_of_mem', kind: 'rule', sig: 'a ∈ s → #(s.erase a) = #s - 1', en: 'One point taken out of s.', de: 'Ein Punkt aus s herausgenommen.' },
     { name: 'Finset.mem_erase', kind: 'rule', sig: 'a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s', en: 'In s without b: not b, and in s.', de: 'In s ohne b: nicht b, und in s.' },
     { name: 'List.mem_cons_self', kind: 'rule', sig: 'a ∈ a :: l', en: 'The first entry is in the list.', de: 'Der erste Eintrag ist in der Liste.' },
@@ -4690,30 +4700,27 @@
     { name: "Finset.card_nbij'", kind: 'rule', sig: 'Finset.card_nbij\' i j : Set.MapsTo i s t → Set.MapsTo j t s → Set.LeftInvOn j i s → Set.RightInvOn j i t → #s = #t', en: 'Maps there and back, each undoing the other: as many points here as there.', de: 'Abbildungen hin und zurück, die sich gegenseitig aufheben: hier so viele Punkte wie dort.' },
     { name: 'Finset.toLeft_disjSum_toRight', kind: 'rule', sig: 's.toLeft.disjSum s.toRight = s', en: 'Split and put together again: s.', de: 'Geteilt und wieder zusammengelegt: s.' },
     { name: 'Finset.card_sdiff', kind: 'rule', sig: '#(t \\ s) = #t - #(s ∩ t)', en: 'The points of t without those of s, counted.', de: 'Die Punkte von t ohne die von s, gezählt.' },
-    { name: 'card_isLeft_notMem', kind: 'rule', sig: '#{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ Urn t f | a.isLeft = b} - #{a ∈ Urn t f | a.isLeft = b ∧ a ∈ l}', en: 'Given: the balls of colour b not in l: those of colour b, but those in l.', de: 'Gegeben: die Kugeln der Farbe b, die nicht in l sind: die der Farbe b, bis auf die in l.' },
-    { name: 'card_isLeft_mem', kind: 'rule', sig: 'l ∈ withColours t f c → #{a ∈ Urn t f | a.isLeft = b ∧ a ∈ l} = c.count b', en: 'Given: the balls of colour b in a list with the colours c: as many as b in c.', de: 'Gegeben: die Kugeln der Farbe b in einer Liste mit den Farben c: so viele wie b in c.' },
-    { name: 'card_withColours_cons', kind: 'rule', sig: '#(withColours t f (b :: c)) = ∑ l ∈ withColours t f c, #{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l}', en: 'Given: one colour more in front: a ball of that colour, not yet in the list.', de: 'Gegeben: eine Farbe mehr vorne: eine Kugel dieser Farbe, noch nicht in der Liste.' },
+    { name: 'card_isLeft_notMem', kind: 'lemma', sig: '#{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l}', en: 'Proved by you in Hypergeometric: the balls of colour b not in l: those of colour b, but those in l.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Kugeln der Farbe b, die nicht in l sind: die der Farbe b, bis auf die in l.' },
+    { name: 'card_isLeft_mem', kind: 'lemma', sig: 'l ∈ withColors t f c → #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b', en: 'Proved by you in Hypergeometric: the balls of colour b in a list with the colours c: as many as b in c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Kugeln der Farbe b in einer Liste mit den Farben c: so viele wie b in c.' },
+    { name: 'card_withColors_cons_eq_sum', kind: 'lemma', sig: '#(withColors t f (b :: c)) = ∑ l ∈ withColors t f c, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}', en: 'Proved by you in Hypergeometric: one colour more in front, counted: a ball of that colour, not yet in the list.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Farbe mehr vorne, gezählt: eine Kugel dieser Farbe, noch nicht in der Liste.' },
     { name: 'Finset.sum_const_nat', kind: 'rule', sig: '(∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m', en: 'A sum of terms that are all m: the number of terms times m.', de: 'Eine Summe von Summanden, die alle m sind: die Anzahl der Summanden mal m.' },
     { name: 'Finset.sum_congr', kind: 'rule', sig: 's = t → (∀ x ∈ t, f x = g x) → ∑ x ∈ s, f x = ∑ x ∈ t, g x', en: 'Sums with the same terms are equal.', de: 'Summen mit denselben Summanden sind gleich.' },
-    { name: 'withColours_nil', kind: 'rule', sig: 'withColours t f [] = {[]}', en: 'Given: no colours, one list, the empty one.', de: 'Gegeben: keine Farben, eine Liste, die leere.' },
-    { name: 'card_isLeft_true', kind: 'rule', sig: '#{a ∈ Urn t f | a.isLeft = true} = t', en: 'Given: t balls are true.', de: 'Gegeben: t Kugeln sind true.' },
-    { name: 'card_isLeft_false', kind: 'rule', sig: '#{a ∈ Urn t f | a.isLeft = false} = f', en: 'Given: f balls are false.', de: 'Gegeben: f Kugeln sind false.' },
-    { name: 'mem_withColours', kind: 'lemma', sig: 'l ∈ withColours t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c', en: 'Proved by you in Hypergeometric: the lists with the colours c, no ball twice.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Listen mit den Farben c, keine Kugel zweimal.' },
+    { name: 'withColors_nil', kind: 'lemma', sig: 'withColors t f [] = {[]}', en: 'Proved by you in Hypergeometric: no colours, one list, the empty one.', de: 'Von dir bewiesen in „Hypergeometrisch“: keine Farben, eine Liste, die leere.' },
+    { name: 'card_isLeft_true', kind: 'rule', sig: '#{a ∈ urn t f | a.isLeft = true} = t', en: 'Given: t balls are true.', de: 'Gegeben: t Kugeln sind true.' },
+    { name: 'card_isLeft_false', kind: 'rule', sig: '#{a ∈ urn t f | a.isLeft = false} = f', en: 'Given: f balls are false.', de: 'Gegeben: f Kugeln sind false.' },
+    { name: 'mem_withColors', kind: 'lemma', sig: 'l ∈ withColors t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c', en: 'Proved by you in Hypergeometric: the lists with the colours c, no ball twice.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Listen mit den Farben c, keine Kugel zweimal.' },
     { name: 'List.length_map', kind: 'rule', sig: '(l.map g).length = l.length', en: 'Mapped, as long.', de: 'Abgebildet, genauso lang.' },
     { name: 'Nat.choose_mul_factorial_mul_factorial', kind: 'rule', sig: 'k ≤ n → n.choose k * k ! * (n - k)! = n !', en: 'From Mathlib: choices times orders.', de: 'Aus Mathlib: Auswahlen mal Reihenfolgen.' },
     { name: 'Nat.le_add_right', kind: 'rule', sig: 'n ≤ n + k', en: 'n is at most n + k.', de: 'n ist höchstens n + k.' },
     { name: 'mul_div_assoc', kind: 'rule', sig: 'a * b / c = a * (b / c)', en: 'Multiplied, then divided.', de: 'Malgenommen, dann geteilt.' },
     { name: 'ENNReal.mul_div_mul_left', kind: 'rule', sig: 'c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b', en: 'A factor cancelled, when it is neither 0 nor ∞.', de: 'Ein Faktor gekürzt, wenn er weder 0 noch ∞ ist.' },
-    { name: 'card_free', kind: 'lemma', sig: 'l ∈ withColours t f c → #{a ∈ Urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ Urn t f | a.isLeft = b} - c.count b', en: 'Proved by you in Hypergeometric: the balls left of a colour.', de: 'Von dir bewiesen in „Hypergeometrisch“: die übrigen Kugeln einer Farbe.' },
-    { name: 'card_withColours_succ', kind: 'lemma', sig: '#(withColours t f (b :: c)) = (#{a ∈ Urn t f | a.isLeft = b} - c.count b) * #(withColours t f c)', en: 'Proved by you in Hypergeometric: one ball more.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel mehr.' },
-    { name: 'card_withColours', kind: 'lemma', sig: '#(withColours t f c) = [t]_(c.count true) * [f]_(c.count false)', en: 'Proved by you in Hypergeometric: the numbered lists with the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die nummerierten Listen mit den Farben c.' },
-    { name: 'hyper_desc', kind: 'lemma', sig: 'hyper t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))', en: 'Proved by you in Hypergeometric: as in Binomial.', de: 'Von dir bewiesen in „Hypergeometrisch“: wie in Binomial.' },
-    { name: 'factorials', kind: 'lemma', sig: '(k + m).choose k * (k ! * a * (m ! * b)) = (k + m)! * (a * b)', en: 'Proved by you in Hypergeometric: factorials.', de: 'Von dir bewiesen in „Hypergeometrisch“: Fakultäten.' },
-    { name: 'hyper_formula', kind: 'lemma', sig: 'hyper t f (k + m) {k} = ↑(t.choose k) * ↑(f.choose m) / ↑((t + f).choose (k + m))', en: 'Proved by you in Hypergeometric: the hypergeometric formula.', de: 'Von dir bewiesen in „Hypergeometrisch“: die hypergeometrische Formel.' },
-    { name: 'urn_choose', kind: 'rule', sig: '(urnSeq t f (k + m)).map (fun l => l.count true) {k} * ↑((t + f).descFactorial (k + m)) = ↑((k + m).choose k) * (↑(t.descFactorial k) * ↑(f.descFactorial m)) → (urnSeq t f (k + m)).map (fun l => l.count true) {k} * ↑((t + f).choose (k + m)) = ↑(t.choose k) * ↑(f.choose m)', en: 'From ordered draws to choices: (k + m)!, k! and m! cancelled.', de: 'Von geordneten Zügen zu Auswahlen: (k + m)!, k! und m! gekürzt.' },
-    { name: 'urn_formula', kind: 'lemma', sig: '(urnSeq t f (k + m)).map (fun l => l.count true) {k} * ↑((t + f).choose (k + m)) = ↑(t.choose k) * ↑(f.choose m)', en: 'Proved by you in Drawing One by One: the formula, drawn in order.', de: 'Von dir bewiesen in „Ziehen nacheinander“: die Formel, der Reihe nach gezogen.' },
+    { name: 'card_isLeft_notMem_eq_sub_count', kind: 'lemma', sig: 'l ∈ withColors t f c → #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b', en: 'Proved by you in Hypergeometric: the balls left of a colour.', de: 'Von dir bewiesen in „Hypergeometrisch“: die übrigen Kugeln einer Farbe.' },
+    { name: 'card_withColors_cons', kind: 'lemma', sig: '#(withColors t f (b :: c)) = (#{a ∈ urn t f | a.isLeft = b} - c.count b) * #(withColors t f c)', en: 'Proved by you in Hypergeometric: one ball more.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel mehr.' },
+    { name: 'card_withColors', kind: 'lemma', sig: '#(withColors t f c) = [t]_(c.count true) * [f]_(c.count false)', en: 'Proved by you in Hypergeometric: the numbered lists with the colours c.', de: 'Von dir bewiesen in „Hypergeometrisch“: die nummerierten Listen mit den Farben c.' },
+    { name: 'hypergeometric_apply_eq_descFactorial', kind: 'lemma', sig: 'hypergeometric t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))', en: 'Proved by you in Hypergeometric: as in Binomial.', de: 'Von dir bewiesen in „Hypergeometrisch“: wie in Binomial.' },
+    { name: 'add_choose_mul_factorials', kind: 'lemma', sig: '(k + m).choose k * (k ! * a * (m ! * b)) = (k + m)! * (a * b)', en: 'Proved by you in Hypergeometric: choices times orders, with factors a and b.', de: 'Von dir bewiesen in „Hypergeometrisch“: Auswahlen mal Reihenfolgen, mit Faktoren a und b.' },
+    { name: 'hypergeometric_formula', kind: 'lemma', sig: 'hypergeometric t f (k + m) {k} = ↑(t.choose k) * ↑(f.choose m) / ↑((t + f).choose (k + m))', en: 'Proved by you in Hypergeometric: the hypergeometric formula.', de: 'Von dir bewiesen in „Hypergeometrisch“: die hypergeometrische Formel.' },
     { name: 'Nat.choose_ne_zero', kind: 'rule', sig: 'k ≤ n → n.choose k ≠ 0', en: 'There is a choice of k of n, when k ≤ n.', de: 'Es gibt eine Auswahl von k aus n, wenn k ≤ n.' },
-    { name: 'urn_count_apply', kind: 'rule', sig: '(urnSeq t f n).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, urnSeq t f n {l}', en: 'The mass of k `true` balls: the sum over the lists with k times true.', de: 'Die Masse von k `true`-Kugeln: die Summe über die Listen mit k-mal true.' },
     { name: 'Finset.sum_mul', kind: 'rule', sig: '(∑ i ∈ s, f i) * a = ∑ i ∈ s, f i * a', en: 'A factor into the sum.', de: 'Ein Faktor in die Summe.' },
     { name: 'Nat.descFactorial_zero', kind: 'rule', sig: '[n]_0 = 1', en: 'No ball drawn: one way.', de: 'Keine Kugel gezogen: eine Möglichkeit.' },
     { name: 'Nat.zero_descFactorial_succ', kind: 'rule', sig: '[0]_(k + 1) = 0', en: 'Drawing from nothing: no way.', de: 'Aus nichts ziehen: keine Möglichkeit.' },
@@ -4727,16 +4734,16 @@
     { name: 'card_lists_succ_succ', kind: 'rule', sig: '(lists (n + 1) (k + 1)).card = (lists n k).card + (lists n (k + 1)).card', en: 'One trial more: true in front, or false in front.', de: 'Ein Versuch mehr: true vorne oder false vorne.' },
     { name: 'card_lists', kind: 'lemma', sig: '(lists n k).card = n.choose k', en: 'Proved by you in Binomial: counting the lists.', de: 'Von dir bewiesen in „Binomial“: die Listen gezählt.' },
     { name: 'mass_of_count', kind: 'lemma', sig: 'l.length = k + m → l.count true = k → iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m', en: 'Proved by you in Binomial: all lists with k times true have the same mass.', de: 'Von dir bewiesen in „Binomial“: Alle Listen mit k-mal true haben dieselbe Masse.' },
-    { name: 'seq_count_apply', kind: 'rule', sig: '(iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}', en: 'The mass of k times true: the sum over the lists with k times true.', de: 'Die Masse von k-mal true: die Summe über die Listen mit k-mal true.' },
-    { name: 'sum_lists', kind: 'rule', withArg: [['mass_of_count', ['I', 'ℕ', 'ℕ']], ['urn_mass_of_count', ['ℕ', 'ℕ', 'ℕ', 'ℕ']]], sig: '(∀ l, l.length = n → l.count true = k → f l = c) → ∑ l ∈ lists n k, f l = (lists n k).card * c', en: 'A sum of equal terms: their number times the term.', de: 'Eine Summe gleicher Summanden: ihre Anzahl mal den Summanden.' },
+    { name: 'iidSequence_map_count_apply', kind: 'rule', sig: '(iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}', en: 'The mass of k times true: the sum over the lists with k times true.', de: 'Die Masse von k-mal true: die Summe über die Listen mit k-mal true.' },
+    { name: 'sum_lists', kind: 'rule', withArg: [['mass_of_count', ['I', 'ℕ', 'ℕ']]], sig: '(∀ l, l.length = n → l.count true = k → f l = c) → ∑ l ∈ lists n k, f l = (lists n k).card * c', en: 'A sum of equal terms: their number times the term.', de: 'Eine Summe gleicher Summanden: ihre Anzahl mal den Summanden.' },
     { name: 'Nat.choose_zero_succ', kind: 'rule', sig: '(0).choose (k + 1) = 0', en: 'Something out of nothing: no way.', de: 'Etwas aus nichts: keine Möglichkeit.' },
     { name: 'Nat.add_sub_cancel_left', kind: 'rule', sig: 'n + m - n = m', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
     { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'Ber 0 is surely false.', de: 'Ber 0 ist sicher false.' },
     { name: 'Bool.and_not_self', kind: 'lemma', sig: '(x && !x) = false', en: 'Proved by you in Bool: x and not x is never true.', de: 'Von dir bewiesen in „Bool“: x und nicht x ist nie true.' },
     { name: 'Bool.or_not_self', kind: 'lemma', sig: '(x || !x) = true', en: 'Proved by you in Bool: x or not x is always true.', de: 'Von dir bewiesen in „Bool“: x oder nicht x ist immer true.' },
-    { name: 'binom_add', kind: 'lemma', sig: '(draw let X ← binom p n; let Y ← binom p m; dirac (X + Y)) = binom p (n + m)', en: 'Proved by you in Binomial.', de: 'Von dir bewiesen in „Binomial“.' },
-    { name: "Ber_bind_binom'", kind: 'lemma', sig: '(draw let C ← Ber p; let U ← binom q C.toNat; f U) = (draw let B ← Ber (p * q); f B.toNat)', en: 'Proved by you in Thinning: the same, with something after it.', de: 'Von dir bewiesen in „Ausdünnen“: dasselbe, mit etwas danach.' },
-    { name: 'binom_symm', kind: 'lemma', sig: 'binom (σ p) (k + m) {m} = binom p (k + m) {k}', en: 'Proved by you in Binomial: true and false swapped.', de: 'Von dir bewiesen in „Binomial“: true und false getauscht.' },
+    { name: 'binomial_add', kind: 'lemma', sig: '(draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)', en: 'Proved by you in Binomial.', de: 'Von dir bewiesen in „Binomial“.' },
+    { name: "Ber_bind_binomial'", kind: 'lemma', sig: '(draw let C ← Ber p; let U ← binomial q C.toNat; f U) = (draw let B ← Ber (p * q); f B.toNat)', en: 'Proved by you in Thinning: the same, with something after it.', de: 'Von dir bewiesen in „Ausdünnen“: dasselbe, mit etwas danach.' },
+    { name: 'binomial_symm', kind: 'lemma', sig: 'binomial (σ p) (k + m) {m} = binomial p (k + m) {k}', en: 'Proved by you in Binomial: true and false swapped.', de: 'Von dir bewiesen in „Binomial“: true und false getauscht.' },
     { name: 'symm_twice', kind: 'rule', sig: 'σ (σ p) = p', en: 'Given: the rest of the rest, 1 - (1 - p) = p.', de: 'Gegeben: der Rest vom Rest, 1 - (1 - p) = p.' },
     { name: 'Nat.choose_symm_add', kind: 'rule', sig: '(m + k).choose m = (m + k).choose k', en: 'Choosing m of m + k is leaving out k.', de: 'm aus m + k wählen heißt k weglassen.' },
     { name: "pow_succ'", kind: 'rule', sig: 'a ^ (n + 1) = a * a ^ n', en: 'One factor more, at the front.', de: 'Ein Faktor mehr, vorne.' },
@@ -4757,16 +4764,14 @@
     { name: 'ENNReal.sub_sub_cancel', kind: 'rule', sig: 'ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a', en: 'The rest of the rest: for a finite b and a ≤ b.', de: 'Der Rest vom Rest: für ein endliches b und a ≤ b.' },
     { name: 'Ber_stays', kind: 'lemma', sig: '↑(σ p) * ↑r = ↑p * ↑(σ q) → (draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p', en: 'Proved by you in Bernoulli: a trial that stays, when what flows to true is what flows back.', de: 'Von dir bewiesen in „Bernoulli“: ein Versuch, der bleibt, wenn, was nach true fließt, gleich dem ist, was zurückfließt.' },
     // (Hypergeometric, back on 2026-12-05)
-    { name: 'frac_zero', kind: 'rule', sig: 'frac 0 f = 0', en: 'No `true` ball: chance 0.', de: 'Keine `true`-Kugel: Chance 0.' },
-    { name: 'frac_true', kind: 'rule', sig: 'frac (t + 1) 0 = 1', en: 'Only `true` balls: chance 1.', de: 'Nur `true`-Kugeln: Chance 1.' },
     { name: 'Nat.add_sub_cancel', kind: 'rule', sig: 'n + m - m = n', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
-    { name: 'binom_succ_zero', kind: 'lemma', binom: true, sig: 'binom p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binom p n {0}', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
-    { name: 'binom_succ_succ', kind: 'lemma', binom: true, sig: 'binom p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binom p n {k} + ↑(σ p) * binom p n {k + 1}', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
-    { name: 'binom_all_false', kind: 'lemma', sig: 'binom p n {0} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all false.', de: 'Von dir bewiesen in „Binomial“: alle false.' },
-    { name: 'binom_above', kind: 'lemma', sig: 'binom p n {n + k + 1} = 0', en: 'Proved by you in Binomial: never more true than throws.', de: 'Von dir bewiesen in „Binomial“: nie mehr true als Würfe.' },
-    { name: 'binom_diag', kind: 'lemma', sig: 'binom p n {n} = (↑p : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all true.', de: 'Von dir bewiesen in „Binomial“: alle true.' },
-    { name: 'binom_formula', kind: 'lemma', sig: 'binom p (k + m) {k} = (↑p : ℝ≥0∞) ^ k * ↑(σ p) ^ m * ↑((k + m).choose k)', en: 'Proved by you in Binomial: the binomial formula.', de: 'Von dir bewiesen in „Binomial“: die Binomialformel.' },
+    { name: 'binomial_succ_zero', kind: 'lemma', binom: true, sig: 'binomial p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binomial p n {0}', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
+    { name: 'binomial_succ_succ', kind: 'lemma', binom: true, sig: 'binomial p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binomial p n {k} + ↑(σ p) * binomial p n {k + 1}', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
+    { name: 'binomial_all_false', kind: 'lemma', sig: 'binomial p n {0} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all false.', de: 'Von dir bewiesen in „Binomial“: alle false.' },
+    { name: 'binomial_above', kind: 'lemma', sig: 'binomial p n {n + k + 1} = 0', en: 'Proved by you in Binomial: never more true than throws.', de: 'Von dir bewiesen in „Binomial“: nie mehr true als Würfe.' },
+    { name: 'binomial_diag', kind: 'lemma', sig: 'binomial p n {n} = (↑p : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all true.', de: 'Von dir bewiesen in „Binomial“: alle true.' },
+    { name: 'binomial_formula', kind: 'lemma', sig: 'binomial p (k + m) {k} = (↑p : ℝ≥0∞) ^ k * ↑(σ p) ^ m * ↑((k + m).choose k)', en: 'Proved by you in Binomial: the binomial formula.', de: 'Von dir bewiesen in „Binomial“: die Binomialformel.' },
   ]
   Object.assign(DE, {
     'without generalizing': 'ohne generalizing', Proof: 'Beweis', 'Run': 'Ausführen', 'Inventory': 'Inventar', Tactics: 'Taktiken', Theorems: 'Sätze',
@@ -4807,6 +4812,33 @@
       else if (d === 0 && /[∀∃λ]/.test(t[i])) return null
     }
     return null
+  }
+  // (obtain: the patterns for an assumption ∃ x ∈ s, … or A ∧ B: a name for each point and each part,
+  // ⟨x, hx, h⟩; and for a part that is an equation with a name on one side, rfl in its place, which puts
+  // the other side for that name everywhere: obtain ⟨x, hx, rfl⟩ := hl, the user, as rw with its choices)
+  const obtainPatterns = (type, taken) => {
+    const used = new Set(taken), names = [], bound = []
+    const pick = (...want) => { const n = want.find(w => !used.has(w)) ?? want[0] + '₁'; used.add(n); return n }
+    let t = type.trim()
+    for (let m; (m = /^∃\s*\(?([^,]*?)\)?\s*,\s*/.exec(t)); t = t.slice(m[0].length).trim()) {
+      const b = m[1].trim(), mem = /^(\S+)\s*∈/.exec(b)
+      if (mem) { const x = pick(mem[1], mem[1] + "'"); bound.push(mem[1]); names.push({ name: x }, { name: pick('h' + x, 'h' + x + "'") }) }
+      else for (const x of b.replace(/\s*:.*$/, '').split(/\s+/).filter(Boolean)) { bound.push(x); names.push({ name: pick(x, x + "'") }) }
+    }
+    const parts = []
+    for (let rest = t, q; rest !== null;) { q = topSplit(rest, '∧'); if (q) { parts.push(q[0]); rest = q[1] } else { parts.push(rest); rest = null } }
+    if (!names.length && parts.length < 2) return []
+    const hs = parts.length === 1 ? [pick('h', 'h2', 'h3')] : parts.map((_, k) => pick(`h${k + 1}`, `h${k + 1}'`))
+    parts.forEach((part, k) => names.push({ name: hs[k], part }))
+    const local = new Set([...taken, ...bound])
+    const isName = e => /^[^\s()⟨⟩\[\]{}.,]+$/.test(e.trim()) && local.has(e.trim())
+    const pat = ns => `⟨${ns.join(', ')}⟩`
+    const out = [pat(names.map(n => n.name))]
+    names.forEach((n, i) => {
+      const eq = n.part && topSplit(n.part, '=')
+      if (eq && (isName(eq[0]) || isName(eq[1]))) out.push(pat(names.map((m, j) => j === i ? 'rfl' : m.name)))
+    })
+    return out
   }
   const projections = (n, type) => {
     const out = [n]
@@ -4884,12 +4916,12 @@
     }
     for (const h of goal.hyps) walk(h.type, [])
     walk(goal.type, [])
-    // (a name that is no part of its own, only the head of one, hyper of hyper t f n: that part's hover)
+    // (a name that is no part of its own, only the head of one, hypergeometric of hypergeometric t f n: that part's hover)
     const textOf = c => c == null ? '' : c.text !== undefined ? c.text : c.append ? c.append.map(textOf).join('') : c.tag ? textOf(c.tag[1]) : ''
     const heads = c => {
       if (c == null || c.text !== undefined) return
       if (c.append) return c.append.forEach(heads)
-      // (the inner parts first: the smallest part with that head wins, hyper t f n, not the whole equation)
+      // (the inner parts first: the smallest part with that head wins, hypergeometric t f n, not the whole equation)
       if (c.tag) { heads(c.tag[1]); const m = /^\(?([A-Za-z_][\w'.]*)\s/.exec(textOf(c.tag[1])); if (m && !tagOf.has(m[1])) tagOf.set(m[1], c.tag[0]) }
     }
     for (const h of goal.hyps) heads(h.type)
@@ -5499,7 +5531,7 @@
           const nats = this.vars().filter(x => /^(ℕ|Nat)$/.test(x.type)).map(x => x.name)
           const free = this.vars().filter(x => /^(ℕ|Nat)$|^(Finset|Set|List)\b/.test(x.type)).map(x => x.name)
           const gens = others => [...others.map(y => [y]), ...(others.length > 1 ? [others] : [])]
-          // (not the variable itself, nor what its type depends on: l : List (Urn t f) cannot be let free of
+          // (not the variable itself, nor what its type depends on: l : List (urn t f) cannot be let free of
           // t and f, "target depends on it", the user)
           const typeOf = x => this.vars().find(v => v.name === x)?.type ?? ''
           const with_ = (base, x) => [base, ...gens(free.filter(y => y !== x && !new RegExp(`(?<![\\w.'])${y}(?![\\w'])`).test(typeOf(x)))).map(g => `${base} generalizing ${g.join(' ')}`)]
@@ -5511,6 +5543,17 @@
           const second = ([x, base]) => with_(base, x).map(o => ({ text: o, label: o === base ? tr('without generalizing') : o.slice(base.length + 1) }))
           if (bases.length === 1) { const opts = second(bases[0]); if (opts.length === 1) return this.put(opts[0].text); this.choice = { from: it.name, options: opts }; return this.render() }
           this.choice = { from: it.name, options: bases.map(b => { const opts = second(b); return opts.length > 1 ? { label: b[0], text: b[1], next: opts } : { label: b[0], text: b[1] } }) }
+          return this.render()
+        }
+        case 'obtain': {
+          // (the assumptions to take apart, ∃ … or A ∧ B; the pattern from its type, the player chooses
+          // with or without rfl; several assumptions: first which, then the pattern)
+          const vs = this.vars(), taken = vs.map(v => v.name)
+          const hyps = vs.map(v => ({ v, pats: obtainPatterns(v.type, taken) })).filter(x => x.pats.length)
+          if (!hyps.length) return this.nothing(tr('No assumption ∃ … or A ∧ B to take apart.'))
+          const opts = ({ v, pats }) => pats.map(q => ({ text: `obtain ${q} := ${v.name}`, label: q }))
+          if (hyps.length === 1) { const o = opts(hyps[0]); if (o.length === 1) return this.put(o[0].text); this.choice = { from: it.name, options: o }; return this.render() }
+          this.choice = { from: it.name, options: hyps.map(h => { const o = opts(h); return o.length > 1 ? { label: h.v.name, text: o[0].text, next: o } : { label: h.v.name, text: o[0].text } }) }
           return this.render()
         }
         case 'decide': return this.put('decide')
@@ -5575,9 +5618,9 @@
         const at = ms.flatMap(m => ['true', 'false'].filter(b => tgt.includes(`${m} {${b}}`)).map(b => `${n} ${m} ${b}`))
         if (at.length) names = [n, ...at]
       }
-      // (a theorem about one step of binom, `binom: true`, binom_succ p n: the places binom p (n + 1) of
+      // (a theorem about one step of binomial, `binom: true`, binomial_succ p n: the places binomial p (n + 1) of
       // the goal, with their arguments, so that the player says where it goes without a keyboard; plain
-      // rw [binom_succ] takes the first it finds, the user)
+      // rw [binomial_succ] takes the first it finds, the user)
       if (it.binom) {
         const goal = String(this.goals?.[0] ?? ''), i = goal.indexOf('⊢'), tgt = i < 0 ? '' : goal.slice(i)
         const prev = a => {
@@ -5586,7 +5629,7 @@
           const m = /^(.*\S)\s*\+\s*1$/.exec(s)
           return m ? (/\s/.test(m[1]) ? `(${m[1]})` : m[1]) : null
         }
-        const at = [...tgt.matchAll(/\bbinom (\w+|\([^()]*\)) (\w+|\([^()]*\))/g)].map(m => [m[1], prev(m[2])]).filter(([, k]) => k !== null).map(([q, k]) => `${n} ${q} ${k}`)
+        const at = [...tgt.matchAll(/\bbinomial (\w+|\([^()]*\)) (\w+|\([^()]*\))/g)].map(m => [m[1], prev(m[2])]).filter(([, k]) => k !== null).map(([q, k]) => `${n} ${q} ${k}`)
         if (at.length) names = [n, ...new Set(at)]
       }
       // (add_comm, mul_comm: which sum or product of the goal turns; plain rw [add_comm] turns the first,
@@ -6078,7 +6121,7 @@
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
     'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Types': 'Typen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B or A ↔ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B oder A ↔ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'engraving, c. 1865': 'Stich, um 1865', 'photo, 1886': 'Foto, 1886', 'after François Quesnel': 'nach François Quesnel', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
-    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'simp: new here, so not yet by itself; give it: simp [{x}].': 'simp: neu hier, daher noch nicht von selbst; gib es mit: simp [{x}].', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number or list in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl und keine Liste für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
+    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'simp: new here, so not yet by itself; give it: simp [{x}].': 'simp: neu hier, daher noch nicht von selbst; gib es mit: simp [{x}].', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number or list in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl und keine Liste für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', 'No assumption ∃ … or A ∧ B to take apart.': 'Keine Annahme ∃ … oder A ∧ B zum Auseinandernehmen.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',

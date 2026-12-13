@@ -59,7 +59,7 @@ block with its picture, and every tactic and rule, of the game.
 
 ## The proofs
 
-* `Lean/Rules.lean` is the context of the proofs: the rules, stated with `Ber p`, `binom p n`,
+* `Lean/Rules.lean` is the context of the proofs: the rules, stated with `Ber p`, `binomial p n`,
   `dirac`, `do_rand` and `P.map f` (masses as `P {b}`, Mathlib's names for the laws: `dirac_bind`,
   `bind_bind`, …), proved from the journal, and the lemmas of the player. The bridge loads it
   once (`/start` with the context and `example <statement>`) and checks a proof line by line
@@ -100,7 +100,7 @@ block with its picture, and every tactic and rule, of the game.
 ## Lean as the referee
 
 The game is built on plain `Measure`, as Mathlib's PR #34138 has it (unbundled): the journal's
-`Journal.Notes.RandDoUnbundled` with `do_rand`, `binom` and `iidSequence`; `Ber p` is Mathlib's
+`Journal.Notes.RandDoUnbundled` with `do_rand`, `binomial` and `iidSequence`; `Ber p` is Mathlib's
 `bernoulliMeasure true false p` with `p : unitInterval`, its complement `σ p`. (Until 2026-12-04 the
 game was built on a type `DiscreteMeasure`; that version is the branch `type_discrete_measure`.) After each move the game asks Lean for the normal form of
 the state: the moves played as a `Measure`, e.g. `((Ber p).map not).map Bool.toNat`,

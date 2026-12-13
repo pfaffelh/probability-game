@@ -145,27 +145,27 @@ Discrete 17 since 2026-12-07); one more try; a `Ber` that remembers;
 flip and flip back; one step forward; a distribution that stays; a balance that stays (`Ber_stays`,
 which Hypergeometric needs); a chain that forgets. Boss: three tries.
 
-## 7. Binomial (15 levels; with Sequences since 2026-12-07; the definition of `binom` opens it, since 2026-12-06)
+## 7. Binomial (15 levels; with Sequences since 2026-12-07; the definition of `binomial` opens it, since 2026-12-06)
 
-**Goal.** `binom p n`, the number of `true` among `n` trials, built one trial at a time; counts add
-(`binom_add`); its masses: `binom p n k = n.choose k · p^k · (1 − p)^(n − k)` (`binom_formula`), from
+**Goal.** `binomial p n`, the number of `true` among `n` trials, built one trial at a time; counts add
+(`binomial_add`); its masses: `binomial p n k = n.choose k · p^k · (1 − p)^(n − k)` (`binomial_formula`), from
 "one trial more" (Pascal's rule for masses). The main way ends with the formula.
 
 **Tactics.** `induction'` (also `generalizing`), long `rw` chains, `ring`, `constructor`, `push_cast`.
 
-**Path.** `binom_zero`, `binom_succ` (the definition, given in the world text), `binom_one` (one
+**Path.** `binomial_zero`, `binomial_succ` (the definition, given in the world text), `binomial_one` (one
 trial counted is the move `toNat`, since 2026-12-08). Two trials
-is `binom p 2` (the binomial distribution in words). (Until 2026-12-07 also: a quiz on which
-blocks are `binom`, three times `Ber p`, and from Counting three coins of their own and the
-majority; and a coin that never shows `true`, `binom_never`; cut by the user, nothing built on
-them.) The first induction, mid-boss 1: counts add (`binom_add`, over `n`; `binom_succ'`, the trial at the other end,
+is `binomial p 2` (the binomial distribution in words). (Until 2026-12-07 also: a quiz on which
+blocks are `binomial`, three times `Ber p`, and from Counting three coins of their own and the
+majority; and a coin that never shows `true`, `binomial_never`; cut by the user, nothing built on
+them.) The first induction, mid-boss 1: counts add (`binomial_add`, over `n`; `binomial_succ'`, the trial at the other end,
 cut 2026-12-09; `Ber_zero` is now given in Hypergeometric). Then the four levels of Sequences (until
 2026-12-07 a world of its own): one trial as a list; (the mass of `[true, false]` and counting `true`
-and `false` cut 2026-12-09, their rules come new later; the empty list cut too, its rules and `pow_zero` come in `seq_mass`); mid-boss 2, binom counts (`binom_eq_count`; until 2026-12-07 the boss of Sequences, a mid-boss since 2026-12-09). Then the boss by counting (since 2026-12-09, the user; Pascal's triangle for masses, 8 levels, cut): one more in front (`mass_cons`), the mass of a list (`seq_mass`; both after the mid-boss since 2026-12-09), each trial is `true` or `false` (`count_add`), the rest is `false` (`count_false_eq`), which lists are `lists 2 1` (a gap), counting (`card_lists`, an induction with Pascal for `Nat.choose`), all lists with `k` times `true` have the same mass (`mass_of_count`). Boss: the formula, from `binom_eq_count`, `seq_count_apply` and `sum_lists` (given), with the closing text.
+and `false` cut 2026-12-09, their rules come new later; the empty list cut too, its rules and `pow_zero` come in `iidSequence_Ber_apply`); mid-boss 2, binomial counts (`binomial_eq_count`; until 2026-12-07 the boss of Sequences, a mid-boss since 2026-12-09). Then the boss by counting (since 2026-12-09, the user; Pascal's triangle for masses, 8 levels, cut): one more in front (`mass_cons`), the mass of a list (`iidSequence_Ber_apply`; both after the mid-boss since 2026-12-09), each trial is `true` or `false` (`count_add`), the rest is `false` (`count_false_eq`), which lists are `lists 2 1` (a gap), counting (`card_lists`, an induction with Pascal for `Nat.choose`), all lists with `k` times `true` have the same mass (`mass_of_count`). Boss: the formula, from `binomial_eq_count`, `iidSequence_map_count_apply` and `sum_lists` (given), with the closing text.
 
 ## 8. Hypergeometric (since 2026-12-11 not in main: in the branch `uniform_hyper`, at /hyper/, to be rebuilt on the uniform distribution; 21 levels; back since 2026-12-05; after Multi-Stage Experiments and, since 2026-12-10, Binomial: group `chance.count.hyper`, it keeps the counting of *Binomial*)
 
-**Goal.** Drawing without putting back: `hyper w b n`, the number of white balls in `n` draws from
+**Goal.** Drawing without putting back: `hypergeometric w b n`, the number of white balls in `n` draws from
 an urn with `w` white and `b` black balls, ball by ball as a `do_rand` block, each draw a stage whose
 chance depends on what was drawn before (the dependent case). Boss: the second ball is white as
 often as the first.
@@ -174,19 +174,19 @@ often as the first.
 
 **Path.** No draw, one ball after the other (the definition), one draw (given `dirac_one_zero`,
 `dirac_zero_succ`), one more (given `shift_succ`, `shift_zero`; before from Binomial), one of each; no
-white or no black ball (given `Ber_zero`); only black (the first `induction'`), only white, drawing all the balls (`hyper_all`, given `add_right_comm`); the share of black (in
+white or no black ball (given `Ber_zero`); only black (the first `induction'`), only white, drawing all the balls (`hypergeometric_all`, given `add_right_comm`); the share of black (in
 `ℝ`, `frac_real`, given `Nat.cast_add`, `Nat.cast_one`); put back (`Ber_stays`); two colours put back; from `ℝ` to the masses
 (`balance_of_real`, given `mass_mul_real`, `symm_real`). Mid-boss: when the white ball comes (the boss
 until 2026-12-10). Then the formula by counting (since 2026-12-10, the user): the draws as a list
-(`urnSeq`, a dependent sequence; given `urn_zero`, `urn_succ`); mid-boss, `hyper` counts
-(`hyper_eq_count`, with `bind_bool_congr`); the order does not matter (`urn_mass`, by induction over the
+(`urnSeq`, a dependent sequence; given `urn_zero`, `urn_succ`); mid-boss, `hypergeometric` counts
+(`hypergeometric_eq_count`, with `bind_bool_congr`); the order does not matter (`urn_mass`, by induction over the
 list, with the given steps `urn_true`, `urn_false`, `urn_true_none`, `urn_false_none` and
 `descFactorial`); all lists the same (`urn_mass_of_count`). Boss: the hypergeometric formula
-`hyper w b (k + m) {k} * (w + b).choose (k + m) = w.choose k * b.choose m` (multiplied out: no
-division, no assumption), from `hyper_choose`, `urn_count_apply`, `Finset.sum_mul` (given) and
+`hypergeometric w b (k + m) {k} * (w + b).choose (k + m) = w.choose k * b.choose m` (multiplied out: no
+division, no assumption), from `hypergeometric_choose`, `urn_count_apply`, `Finset.sum_mul` (given) and
 `sum_lists`, `card_lists` from *Binomial*.
 
-**Note.** Ported from the branch `later-worlds` (DiscreteMeasure) to `Measure`; `frac` and `hyper`
+**Note.** Ported from the branch `later-worlds` (DiscreteMeasure) to `Measure`; `frac` and `hypergeometric`
 are in `Lean/Rules.lean`. The world `ℝ` it needed is not back: its facts are given rules here.
 
 ## Across the worlds
