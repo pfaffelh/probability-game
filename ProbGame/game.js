@@ -4956,7 +4956,10 @@
     }
     segs.push({ t: '⊢ ', tags: [] }); walk(goal.type, [])
     const raw = segs.map(x => x.t).join(''), shown = leanText(g), clean = leanText(cleanGoal(raw))
-    if (clean !== shown) return null
+    // (a long assumption is broken over lines by Lean in other places in the tagged text, which prints
+    // each type alone: the same text up to spaces and line breaks is enough, the tagged one is shown;
+    // the user: no hovers in a goal with a long induction hypothesis)
+    if (clean !== shown && clean.replace(/\s+/g, '') !== shown.replace(/\s+/g, '')) return null
     // (the game's cleaning only leaves out characters: which of raw stay)
     const keep = new Uint8Array(raw.length)
     for (let k = 0, j = 0; k < raw.length && j < clean.length; k++) if (raw[k] === clean[j]) { keep[k] = 1; j++ }
