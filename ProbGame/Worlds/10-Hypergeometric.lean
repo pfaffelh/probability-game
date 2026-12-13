@@ -395,7 +395,7 @@ exact h.2
 ```
 :::
 ::::
-::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b") (lemma := "card_isLeft_mem") (new := "card_filter_and_mem_eq_countP, List.map_eq_nil_iff, List.countP_nil, List.map_eq_cons_iff, List.nodup_cons, List.countP_cons, List.count_cons, beq_iff_eq, decide_eq_true_eq, List.map_cons") (group := "chance.count.hyper") (uses := "mem_withColors, card_filter_and_mem_eq_countP, List.map_eq_nil_iff, List.countP_nil, List.count_nil, List.map_eq_cons_iff, List.nodup_cons, List.countP_cons, List.count_cons, beq_iff_eq, decide_eq_true_eq, List.map_nil, List.map_cons, List.length_nil, mem_nodupLists, List.length_map, List.cons_injective, mem_urn, induction', obtain, rfl, rw, simp_rw")
+::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b") (lemma := "card_isLeft_mem") (new := "card_filter_and_mem_eq_countP, List.map_eq_nil_iff, List.countP_nil, List.map_eq_cons_iff, List.nodup_cons, List.countP_cons, List.count_cons, beq_iff_eq, decide_eq_true_eq, List.map_cons, List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, card_isLeft_mem_cons") (group := "chance.count.hyper") (uses := "mem_withColors, card_filter_and_mem_eq_countP, List.map_eq_nil_iff, List.countP_nil, List.count_nil, List.map_eq_cons_iff, List.nodup_cons, List.countP_cons, List.count_cons, beq_iff_eq, decide_eq_true_eq, List.map_nil, List.map_cons, List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, card_isLeft_mem_cons, List.length_nil, mem_nodupLists, List.length_map, List.cons_injective, mem_urn, induction', obtain, rfl, rw, simp_rw")
 :::proofen
 `mem_withColors` at `hl`, `obtain`; `card_filter_and_mem_eq_countP : l.Nodup → #{a ∈ urn t f | p a ∧ a ∈ l} = l.countP p` counts in the list. Then induction on `c`, `generalizing l`. Empty: `List.map_eq_nil_iff : l.map f = [] ↔ l = []`, `List.countP_nil`, `List.count_nil`. One colour more: `List.map_eq_cons_iff : l.map f = b :: c ↔ ∃ a l', l = a :: l' ∧ f a = b ∧ l'.map f = c`, `obtain` with `rfl`; `List.nodup_cons : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup`; `List.countP_cons`, `List.count_cons`, `ih`; the conditions with `simp_rw [beq_iff_eq, decide_eq_true_eq]`.
 :::
@@ -430,6 +430,36 @@ rw [List.nodup_cons] at hn
 obtain ⟨hx, hn⟩ := hn
 rw [List.countP_cons, ih hn, List.map_cons, List.count_cons]
 simp_rw [beq_iff_eq, decide_eq_true_eq]
+```
+:::
+:::solution
+```
+rw [mem_withColors] at hl
+obtain ⟨hn, rfl⟩ := hl
+induction' l with x l ih
+simp_rw [List.not_mem_nil, and_false]
+rw [Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil]
+rw [List.nodup_cons] at hn
+obtain ⟨hx, hn⟩ := hn
+rw [card_isLeft_mem_cons hx, ih hn, List.map_cons, List.count_cons]
+simp_rw [beq_iff_eq]
+```
+:::
+:::solution
+```
+rw [mem_withColors] at hl
+obtain ⟨hn, hc⟩ := hl
+induction' c with d c ih generalizing l
+rw [List.map_eq_nil_iff] at hc
+rw [hc]
+simp_rw [List.not_mem_nil, and_false]
+rw [Finset.filter_false, Finset.card_empty, List.count_nil]
+rw [List.map_eq_cons_iff] at hc
+obtain ⟨x, l', rfl, rfl, hc⟩ := hc
+rw [List.nodup_cons] at hn
+obtain ⟨hx, hn⟩ := hn
+rw [card_isLeft_mem_cons hx, ih hn hc, List.count_cons]
+simp_rw [beq_iff_eq]
 ```
 :::
 ::::

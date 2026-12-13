@@ -1176,6 +1176,30 @@ theorem card_filter_and_mem_eq_countP {t f : ℕ} {l : List (Fin t ⊕ Fin f)} (
   rw [List.countP_eq_length_filter, ← List.toFinset_card_of_nodup (hn.filter _)]
   congr 1; ext a; simp [urn, and_comm]
 
+/-- Given: the balls of colour `b` in `x :: l`, with `x` not in `l`: those in `l`, and `x` if it has
+colour `b`. -/
+theorem card_isLeft_mem_cons {t f : ℕ} {x : Fin t ⊕ Fin f} {l : List (Fin t ⊕ Fin f)} (hx : x ∉ l) (b : Bool) :
+    #{a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} + if x.isLeft = b then 1 else 0 := by
+  by_cases h : x.isLeft = b
+  · rw [if_pos h]
+    have e : {a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = insert x {a ∈ urn t f | a.isLeft = b ∧ a ∈ l} := by
+      ext a; simp only [Finset.mem_filter, urn, Finset.mem_univ, true_and, Finset.mem_insert, List.mem_cons]
+      constructor
+      · rintro ⟨hb, rfl | ha⟩
+        · left; rfl
+        · right; exact ⟨hb, ha⟩
+      · rintro (rfl | ⟨hb, ha⟩)
+        · exact ⟨h, Or.inl rfl⟩
+        · exact ⟨hb, Or.inr ha⟩
+    rw [e, Finset.card_insert_of_notMem (by simp [hx])]
+  · rw [if_neg h, add_zero]
+    congr 1; ext a; simp only [Finset.mem_filter, urn, Finset.mem_univ, true_and, List.mem_cons]
+    constructor
+    · rintro ⟨hb, rfl | ha⟩
+      · exact absurd hb h
+      · exact ⟨hb, ha⟩
+    · rintro ⟨hb, ha⟩; exact ⟨hb, Or.inr ha⟩
+
 /-- Hypergeometric 9: the balls of colour `b` in a list with the colours `c`: as many as `b` in `c`
 (proved by the player). -/
 theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) :

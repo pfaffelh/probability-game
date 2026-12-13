@@ -646,9 +646,9 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 9. 
 
-- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b`. Proves `card_isLeft_mem`. New: `card_filter_and_mem_eq_countP`, `List.map_eq_nil_iff`, `List.countP_nil`, `List.map_eq_cons_iff`, `List.nodup_cons`, `List.countP_cons`, `List.count_cons`, `beq_iff_eq`, `decide_eq_true_eq`, `List.map_cons`.
+- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b`. Proves `card_isLeft_mem`. New: `card_filter_and_mem_eq_countP`, `List.map_eq_nil_iff`, `List.countP_nil`, `List.map_eq_cons_iff`, `List.nodup_cons`, `List.countP_cons`, `List.count_cons`, `beq_iff_eq`, `decide_eq_true_eq`, `List.map_cons`, `List.not_mem_nil`, `and_false`, `Finset.filter_false`, `Finset.card_empty`, `card_isLeft_mem_cons`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Discrete 11 (`simp_rw`); Binomial 5 (`induction'`); Binomial 7 (`List.count_nil`); Hypergeometric 4 (`obtain`); Hypergeometric 7 (`List.map_nil`); Hypergeometric 8 (`mem_withColors`).
-- **Needed by.** `card_isLeft_mem`: Hypergeometric 11; `card_filter_and_mem_eq_countP`: nothing; `List.map_eq_nil_iff`: nothing; `List.countP_nil`: nothing; `List.map_eq_cons_iff`: nothing; `List.nodup_cons`: nothing; `List.countP_cons`: nothing; `List.count_cons`: nothing; `beq_iff_eq`: nothing; `decide_eq_true_eq`: nothing; `List.map_cons`: nothing.
+- **Needed by.** `card_isLeft_mem`: Hypergeometric 11; `card_filter_and_mem_eq_countP`: nothing; `List.map_eq_nil_iff`: nothing; `List.countP_nil`: nothing; `List.map_eq_cons_iff`: nothing; `List.nodup_cons`: nothing; `List.countP_cons`: nothing; `List.count_cons`: nothing; `beq_iff_eq`: nothing; `decide_eq_true_eq`: nothing; `List.map_cons`: nothing; `List.not_mem_nil`: nothing; `and_false`: nothing; `Finset.filter_false`: nothing; `Finset.card_empty`: nothing; `card_isLeft_mem_cons`: nothing.
 
 ### Hypergeometric 10. The balls of a colour not in a list
 
