@@ -322,12 +322,9 @@ rw [nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left rfl]
 ```
 :::
 :::::
-::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl1 : l ∈ nodupLists (urn t f) c.length) (hl2 : l.map isLeft = c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b") (lemma := "card_isLeft_mem") (new := "mem_nodupLists, List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.map_eq_nil_iff, List.map_eq_cons_iff") (group := "chance.count.hyper") (uses := "mem_nodupLists, List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.map_eq_nil_iff, List.map_eq_cons_iff, List.length_nil, List.cons_injective, map_isLeft_eq_nil, hypergeometric_apply, List.cons.injEq, exact, induction', intro, obtain, rfl, rw, simp_rw, +constructor, +mem_urn, +List.length_map")
+::::leanonly (proof := "{t f : ℕ} {l : List (Fin t ⊕ Fin f)} (hn : l.Nodup) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = (l.map isLeft).count b") (lemma := "card_isLeft_mem") (new := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff") (group := "chance.count.hyper") (uses := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.length_nil, List.cons_injective, map_isLeft_eq_nil, hypergeometric_apply, List.cons.injEq, exact, induction', intro, obtain, rw, simp_rw")
 :::solution
 ```
-rw [mem_nodupLists] at hl1
-obtain ⟨hn, -, -⟩ := hl1
-obtain rfl := hl2
 induction' l with x l ih
 simp_rw [List.not_mem_nil, and_false]
 rw [Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil]
@@ -339,9 +336,6 @@ simp_rw [beq_iff_eq]
 :::
 :::solution
 ```
-rw [mem_nodupLists] at hl1
-obtain ⟨hn, -, -⟩ := hl1
-obtain rfl := hl2
 induction' l with x l ih
 rw [List.map_nil, List.count_nil, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
 intro a ha h
@@ -350,39 +344,6 @@ exact List.not_mem_nil h2
 rw [List.nodup_cons] at hn
 obtain ⟨hx, hn⟩ := hn
 rw [card_isLeft_mem_cons hx, ih hn, List.map_cons, List.count_cons]
-simp_rw [beq_iff_eq]
-```
-:::
-:::solution
-```
-rw [mem_nodupLists] at hl1
-obtain ⟨h1, -, -⟩ := hl1
-rw [← hl2]
-induction' l with x l ih generalizing c
-rw [List.map_nil, List.count_nil, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-intro a ha h
-obtain ⟨h3, h4⟩ := h
-exact List.not_mem_nil h4
-rw [List.nodup_cons] at h1
-obtain ⟨hx, h1⟩ := h1
-rw [card_isLeft_mem_cons hx, ih rfl h1, List.map_cons, List.count_cons]
-simp_rw [beq_iff_eq]
-```
-:::
-:::solution
-```
-rw [mem_nodupLists] at hl1
-obtain ⟨hn, -, -⟩ := hl1
-induction' c with d c ih generalizing l
-rw [List.map_eq_nil_iff] at hl2
-rw [hl2]
-simp_rw [List.not_mem_nil, and_false]
-rw [Finset.filter_false, Finset.card_empty, List.count_nil]
-rw [List.map_eq_cons_iff] at hl2
-obtain ⟨x, l', rfl, rfl, hl2⟩ := hl2
-rw [List.nodup_cons] at hn
-obtain ⟨hx, hn⟩ := hn
-rw [card_isLeft_mem_cons hx, ih hl2 hn, List.count_cons]
 simp_rw [beq_iff_eq]
 ```
 :::
@@ -408,7 +369,7 @@ rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not, Finse
 ```
 :::
 ::::
-::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b") (lemma := "card_isLeft_notMem_eq_sub_count") (new := "Finset.mem_filter") (group := "chance.count.hyper") (uses := "Finset.mem_filter, card_isLeft_notMem, card_isLeft_mem, card_nodupLists, card_nodupLists_succ, card_urn, card_lists_zero_zero, obtain, rw")
+::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b") (lemma := "card_isLeft_notMem_eq_sub_count") (new := "Finset.mem_filter, mem_nodupLists") (group := "chance.count.hyper") (uses := "Finset.mem_filter, mem_nodupLists, card_isLeft_notMem, card_isLeft_mem, card_nodupLists, card_nodupLists_succ, mem_urn, card_urn, obtain, rfl, rw")
 :::en
 *The balls left of a colour.* After a list `l` with the colours `c`, the balls of colour `b` not in
 `l`: all of that colour, but as many as `b` in `c`.
@@ -421,16 +382,18 @@ rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not, Finse
 
 :::solution
 ```
-rw [Finset.mem_filter] at hl
-obtain ⟨hl1, hl2⟩ := hl
-rw [card_isLeft_notMem, card_isLeft_mem hl1 hl2 b]
+rw [Finset.mem_filter, mem_nodupLists] at hl
+obtain ⟨⟨hn, hS, hlen⟩, rfl⟩ := hl
+rw [card_isLeft_notMem, card_isLeft_mem hn b]
 ```
 :::
 :::solution
 ```
 rw [Finset.mem_filter] at hl
 obtain ⟨hl1, hl2⟩ := hl
-rw [card_isLeft_notMem, card_isLeft_mem hl1 hl2]
+rw [mem_nodupLists] at hl1
+obtain ⟨hn, hS, hlen⟩ := hl1
+rw [card_isLeft_notMem, card_isLeft_mem hn, hl2]
 ```
 :::
 ::::

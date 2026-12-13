@@ -38,7 +38,7 @@ Levels that bring a lemma or a new item, none of which any later level uses (15)
 
 - **Content.** board + Lean. Statement: `(x : Bool) : x = x`. New: `rfl`.
 - **Depends on.** Nothing.
-- **Needed by.** `rfl`: Bool 2, Bool 3, Bool 4, Bool 5, Bool 6, Bool 7, Bool 8, Bool 9, Bool 10, Bool 11, Bool 15, Bool 16, Bool 17, Discrete 7, Discrete 8, Discrete 17, Binomial 1, Binomial 2, Binomial 7, Binomial 10, Binomial 12, Hypergeometric 4, Hypergeometric 5, Hypergeometric 7, Hypergeometric 8, Hypergeometric 11, Hypergeometric 12, Hypergeometric 14, Hypergeometric 15.
+- **Needed by.** `rfl`: Bool 2, Bool 3, Bool 4, Bool 5, Bool 6, Bool 7, Bool 8, Bool 9, Bool 10, Bool 11, Bool 15, Bool 16, Bool 17, Discrete 7, Discrete 8, Discrete 17, Binomial 1, Binomial 2, Binomial 7, Binomial 10, Binomial 12, Hypergeometric 4, Hypergeometric 5, Hypergeometric 7, Hypergeometric 10, Hypergeometric 11, Hypergeometric 12, Hypergeometric 14, Hypergeometric 15.
 
 ### Bool 2. Not
 
@@ -641,9 +641,9 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 8. 
 
-- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl1 : l ∈ nodupLists (urn t f) c.length) (hl2 : l.map isLeft = c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b`. Proves `card_isLeft_mem`. New: `mem_nodupLists`, `List.not_mem_nil`, `and_false`, `Finset.filter_false`, `Finset.card_empty`, `List.nodup_cons`, `card_isLeft_mem_cons`, `List.map_cons`, `List.count_cons`, `beq_iff_eq`, `Finset.card_eq_zero`, `Finset.filter_eq_empty_iff`, `List.map_eq_nil_iff`, `List.map_eq_cons_iff`.
-- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); Discrete 11 (`simp_rw`); Binomial 5 (`induction'`); Binomial 7 (`List.count_nil`); Hypergeometric 4 (`intro`, `obtain`); Hypergeometric 7 (`List.map_nil`).
-- **Needed by.** `card_isLeft_mem`: Hypergeometric 10; `mem_nodupLists`: nothing; `List.not_mem_nil`: nothing; `and_false`: nothing; `Finset.filter_false`: nothing; `Finset.card_empty`: nothing; `List.nodup_cons`: nothing; `card_isLeft_mem_cons`: nothing; `List.map_cons`: nothing; `List.count_cons`: nothing; `beq_iff_eq`: nothing; `Finset.card_eq_zero`: nothing; `Finset.filter_eq_empty_iff`: nothing; `List.map_eq_nil_iff`: nothing; `List.map_eq_cons_iff`: nothing.
+- **Content.** Lean only. Statement: `{t f : ℕ} {l : List (Fin t ⊕ Fin f)} (hn : l.Nodup) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = (l.map isLeft).count b`. Proves `card_isLeft_mem`. New: `List.not_mem_nil`, `and_false`, `Finset.filter_false`, `Finset.card_empty`, `List.nodup_cons`, `card_isLeft_mem_cons`, `List.map_cons`, `List.count_cons`, `beq_iff_eq`, `Finset.card_eq_zero`, `Finset.filter_eq_empty_iff`.
+- **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); Discrete 11 (`simp_rw`); Binomial 5 (`induction'`); Binomial 7 (`List.count_nil`); Hypergeometric 4 (`intro`, `obtain`); Hypergeometric 7 (`List.map_nil`).
+- **Needed by.** `card_isLeft_mem`: Hypergeometric 10; `List.not_mem_nil`: nothing; `and_false`: nothing; `Finset.filter_false`: nothing; `Finset.card_empty`: nothing; `List.nodup_cons`: nothing; `card_isLeft_mem_cons`: nothing; `List.map_cons`: nothing; `List.count_cons`: nothing; `beq_iff_eq`: nothing; `Finset.card_eq_zero`: nothing; `Finset.filter_eq_empty_iff`: nothing.
 
 ### Hypergeometric 9. The balls of a colour not in a list
 
@@ -653,9 +653,9 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 10. The balls left of a colour
 
-- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b`. Proves `card_isLeft_notMem_eq_sub_count`. New: `Finset.mem_filter`.
-- **Depends on.** Bool 3 (`rw`); Hypergeometric 4 (`obtain`); Hypergeometric 8 (`card_isLeft_mem`); Hypergeometric 9 (`card_isLeft_notMem`).
-- **Needed by.** `card_isLeft_notMem_eq_sub_count`: Hypergeometric 12; `Finset.mem_filter`: Hypergeometric 14.
+- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b`. Proves `card_isLeft_notMem_eq_sub_count`. New: `Finset.mem_filter`, `mem_nodupLists`.
+- **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Hypergeometric 4 (`obtain`); Hypergeometric 8 (`card_isLeft_mem`); Hypergeometric 9 (`card_isLeft_notMem`).
+- **Needed by.** `card_isLeft_notMem_eq_sub_count`: Hypergeometric 12; `Finset.mem_filter`: Hypergeometric 14; `mem_nodupLists`: nothing.
 
 ### Hypergeometric 11. One colour more in front, counted
 
