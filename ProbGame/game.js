@@ -1905,6 +1905,17 @@
       localStorage.setItem('pg:moved:2026-12-10d', '1')
     }
   } catch {}
+  // (since 2026-12-13, after the ones above: *Hypergeometric* has 20 levels, the given statements proved in levels of their own:
+  // the progress of the 10 levels before moves to their new places)
+  try {
+    if (!localStorage.getItem('pg:moved:hyper-20')) {
+      const to = [4, 5, 7, 10, 12, 13, 16, 17, 18, 19]
+      const re = /^pg:(\/[^/]+\/Hypergeometric\/):(\d+)((?::.*)?)$/
+      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) < to.length)
+      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${to[Number(m[2])]}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
+      localStorage.setItem('pg:moved:hyper-20', '1')
+    }
+  } catch {}
   const DE = {
     'No solution of this level needs {t}. If you are stuck: ': 'Keine Lösung dieses Levels braucht {t}. Wenn du feststeckst: ',     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
