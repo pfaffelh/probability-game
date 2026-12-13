@@ -395,29 +395,7 @@ exact h.2
 ```
 :::
 ::::
-:::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b") (lemma := "card_isLeft_mem") (new := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq") (group := "chance.count.hyper") (uses := "mem_withColors, List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, List.length_nil, mem_nodupLists, List.length_map, List.cons_injective, mem_urn, induction', obtain, rfl, rw, simp_rw")
-::::hint (anchor := "statement")
-:::en
-The balls of colour `b` are `{a ∈ urn t f | a.isLeft = b}`; for example
-`{a ∈ urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`.
-:::
-
-:::de
-Die Kugeln der Farbe `b` sind `{a ∈ urn t f | a.isLeft = b}`; zum Beispiel
-`{a ∈ urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`.
-:::
-::::
-
-:::en
-*The balls of a colour in a list.* In a list with the colours `c`, as many balls of colour `b` as `b`
-in `c`.
-:::
-
-:::de
-*Die Kugeln einer Farbe in einer Liste.* In einer Liste mit den Farben `c` so viele Kugeln der Farbe
-`b` wie `b` in `c`.
-:::
-
+::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b") (lemma := "card_isLeft_mem") (new := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq") (group := "chance.count.hyper") (uses := "mem_withColors, List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, List.length_nil, mem_nodupLists, List.length_map, List.cons_injective, mem_urn, induction', obtain, rfl, rw, simp_rw")
 :::proofen
 `mem_withColors` at `hl`, and `obtain` with `rfl` for `c`. Induction on `l`. Empty: `List.not_mem_nil : a ∉ []` and `and_false` with `simp_rw`; `Finset.filter_false : {x ∈ s | False} = ∅`. One ball `x` more: `List.nodup_cons : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup`, `card_isLeft_mem_cons : x ∉ l → #{a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} + if x.isLeft = b then 1 else 0`, `List.count_cons`, and `beq_iff_eq : (a == b) = true ↔ a = b` with `simp_rw`.
 :::
@@ -438,7 +416,7 @@ rw [card_isLeft_mem_cons hx, ih hn, List.map_cons, List.count_cons]
 simp_rw [beq_iff_eq]
 ```
 :::
-:::::
+::::
 ::::leanonly (proof := "{t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l}") (lemma := "card_isLeft_notMem") (new := "Finset.filter_filter, Finset.filter_not, Finset.card_sdiff_of_subset, Finset.filter_subset") (group := "chance.count.hyper") (uses := "Finset.filter_filter, Finset.filter_not, Finset.card_sdiff_of_subset, Finset.filter_subset, card_isLeft_mem, mem_withColors, Nat.add_sub_cancel, Nat.add_sub_cancel_left, apply, rw")
 :::en
 *The balls of a colour not in a list.* Those of colour `b`, but those in `l`.
