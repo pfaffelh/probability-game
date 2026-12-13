@@ -66,23 +66,6 @@ Nur der Typ ist ein anderer: `σ p : I`, aber `1 - ↑p : ℝ≥0∞`.
 :::
 ::::
 
-:::proofen
-`Ber p` as two point masses: mass `↑p` at `true`, mass `↑(σ p)` at `false`. Compare the masses at
-both points: `ext b`, then `cases b`. On the right `add_apply`, `smul_apply`, `smul_eq_mul` and the
-point masses; on the left Mathlib computes the mass, with the given rules
-`Ber_apply_true p : Ber p {true} = ENNReal.ofReal p` and `Ber_apply_false`, and `ENNReal.ofReal p` is
-the mass `↑p`. `I` is the unit interval $`[0, 1]`, where the probability `p` lies; `σ p` is $`1 - p`,
-again in `I`.
-:::
-
-:::proofde
-`Ber p` als zwei Punktmassen: Masse `↑p` bei `true`, Masse `↑(σ p)` bei `false`. Vergleiche die
-Massen an beiden Punkten: `ext b`, dann `cases b`. Rechts `add_apply`, `smul_apply`, `smul_eq_mul` und
-die Punktmassen; links rechnet Mathlib die Masse aus, mit den gegebenen Regeln
-`Ber_apply_true p : Ber p {true} = ENNReal.ofReal p` und `Ber_apply_false`, und `ENNReal.ofReal p` ist
-die Masse `↑p`. `I` ist das Einheitsintervall $`[0, 1]`, in dem die Wahrscheinlichkeit `p` liegt;
-`σ p` ist $`1 - p`, wieder in `I`.
-:::
 :::solution
 ```
 ext b
@@ -192,16 +175,6 @@ So the Bernoulli distributions are all there is on `Bool`.
 `Ber p`. Mehr als Bernoulli-Verteilungen gibt es auf `Bool` also nicht.
 :::
 
-:::proofen
-Your lemma `bool_ext` says: `P = Q`, if `P {true} = Q {true}`. The goal here is `P = Ber p`, an
-equation of two distributions on `Bool`: `apply` (from *ℝ≥0∞*) uses the lemma from its end.
-:::
-
-:::proofde
-Dein Lemma `bool_ext` sagt: `P = Q`, wenn `P {true} = Q {true}`. Das Ziel hier ist `P = Ber p`, eine
-Gleichung zweier Verteilungen auf `Bool`: `apply` (aus *ℝ≥0∞*) benutzt das Lemma von seinem Ende
-her.
-:::
 :::solution
 ```
 apply bool_ext
@@ -304,15 +277,6 @@ Wann ist das Ergebnis wieder `Ber p`? Wenn das, was von `false` nach `true` flie
 dem ist, was zurückfließt, $`p (1 - q)`: ein Gleichgewicht.
 :::
 
-:::proofen
-The same mass at `true` is enough (`bool_ext`). Then `h`, `p` taken out of the sum (`mul_add`
-backwards), and `q` with its rest is `1`.
-:::
-
-:::proofde
-Dieselbe Masse bei `true` genügt (`bool_ext`). Dann `h`, `p` aus der Summe herausgezogen (`mul_add`
-rückwärts), und `q` mit seinem Rest ist `1`.
-:::
 :::solution
 ```
 apply bool_ext
@@ -413,15 +377,6 @@ cases 1 == n <;> cases 0 == n <;> simp
 Punkt.
 :::
 
-:::proofen
-As for `bind_true`, now at any point `x` and for `Ber p`. What you prove is unlocked as
-`Ber_bind_apply`, with the mark *simp*: from now on `simp` uses it by itself.
-:::
-
-:::proofde
-Wie bei `bind_true`, jetzt an jedem Punkt `x` und für `Ber p`. Was du beweist, wird als
-`Ber_bind_apply` freigeschaltet, mit der Marke *simp*: Ab jetzt benutzt `simp` es von selbst.
-:::
 :::solution
 ```
 rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false]
@@ -461,14 +416,6 @@ simp [bind_apply, Fintype.sum_bool]
 *Endgegner: zwei Münzen, gezählt.* `Ber p` und `Ber q`: Wie oft kommt `true`?
 :::
 
-:::proofen
-Compare the masses at every `n` (`ext n`). Then `ring` takes the point masses `dirac k {n}` as
-unknowns: no cases for `n` are needed.
-:::
-:::proofde
-Vergleiche die Massen an jedem `n` (`ext n`). Dann nimmt `ring` die Punktmassen `dirac k {n}` als
-Unbekannte: Fälle für `n` braucht es nicht.
-:::
 :::solution
 ```
 ext n

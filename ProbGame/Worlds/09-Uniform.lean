@@ -78,13 +78,6 @@ weight $`1 / \#S`.
 dem Gewicht $`1 / \#S`.
 :::
 
-:::proofen
-The definition (`uniformOn_def : uniformOn s = (count s)⁻¹ • count.restrict s`); `count` counts the points of a `Finset` (`Measure.count_apply_finset`), and on `S` it is a `dirac` at each point (`count_restrict_finset`).
-:::
-
-:::proofde
-Die Definition (`uniformOn_def : uniformOn s = (count s)⁻¹ • count.restrict s`); `count` zählt die Punkte eines `Finset` (`Measure.count_apply_finset`), und auf `S` ist es ein `dirac` in jedem Punkt (`count_restrict_finset`).
-:::
 :::solution
 ```
 rw [uniformOn_def, Measure.count_apply_finset, count_restrict_finset]
@@ -118,13 +111,6 @@ simp_rw [Finset.mem_coe, Pi.one_apply]
 *Diracs zählen.* Die Summe der Diracs von `S : Finset α`, bei `T : Finset α`: eins für jeden Punkt von `S` in `T`.
 :::
 
-:::proofen
-`sum_apply` takes `T` into the sum, then the level before, under the sum (`simp_rw`). `Finset.sum_boole` counts the ones: `{a ∈ S | a ∈ T}`, and that is `S ∩ T` (`Finset.filter_mem_eq_inter`).
-:::
-
-:::proofde
-`sum_apply` nimmt `T` in die Summe, dann das Level davor, unter der Summe (`simp_rw`). `Finset.sum_boole` zählt die Einsen: `{a ∈ S | a ∈ T}`, und das ist `S ∩ T` (`Finset.filter_mem_eq_inter`).
-:::
 :::solution
 ```
 rw [sum_apply]
@@ -146,13 +132,6 @@ now proved by you: the number of points of `S` in `T : Finset α`, divided by th
 `S`.
 :::
 
-:::proofen
-`uniformOn_eq_sum`; then `smul_apply` takes `↑T` past the `•` to the sum, so that `sum_dirac_apply` fits. Then `•` between numbers is `*` (`smul_eq_mul`), and `ENNReal.div_eq_inv_mul : a / b = b⁻¹ * a`.
-:::
-
-:::proofde
-`uniformOn_eq_sum`; dann bringt `smul_apply` das `↑T` am `•` vorbei zur Summe, damit `sum_dirac_apply` passt. Dann ist `•` zwischen Zahlen `*` (`smul_eq_mul`), und `ENNReal.div_eq_inv_mul : a / b = b⁻¹ * a`.
-:::
 :::solution
 ```
 rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul]
@@ -161,13 +140,6 @@ rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_i
 ::::
 
 ::::leanonly (proof := "{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn S {b} = 1 / #S") (lemma := "uniformOn_apply_singleton") (new := "Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one, uniformOn_eq_sum, sum_dirac_apply, uniformOn_def, Nat.choose_zero_right, rw")
-:::proofen
-`Finset.coe_singleton : ↑{a} = {a}`, backwards; then `uniformOn_apply_finset`, and `Finset.inter_singleton_of_mem : a ∈ s → s ∩ {a} = {a}`.
-:::
-
-:::proofde
-`Finset.coe_singleton : ↑{a} = {a}`, rückwärts; dann `uniformOn_apply_finset`, und `Finset.inter_singleton_of_mem : a ∈ s → s ∩ {a} = {a}`.
-:::
 :::solution
 ```
 rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton, Nat.cast_one]
@@ -186,13 +158,6 @@ them that lie in `S`: all of them.
 Die davon, die in `S` liegen: alle.
 :::
 
-:::proofen
-`Finset.inter_filter` takes the property out of `∩`.
-:::
-
-:::proofde
-`Finset.inter_filter` holt die Eigenschaft aus dem `∩`.
-:::
 :::solution
 ```
 rw [Finset.inter_filter, Finset.inter_self]
@@ -214,13 +179,6 @@ die `g` nach `b` schickt, `{a ∈ S | g a = b}` (`map_uniformOn_apply_singleton`
 von `b` ihre Anzahl, geteilt durch die Anzahl der Punkte von `S`.
 :::
 
-:::proofen
-First as a map (`bind_dirac_eq_map`), then `map_uniformOn_apply_singleton`, then two of your rules.
-:::
-
-:::proofde
-Erst als Abbildung (`bind_dirac_eq_map`), dann `map_uniformOn_apply_singleton`, dann zwei deiner Regeln.
-:::
 :::solution
 ```
 rw [bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self]

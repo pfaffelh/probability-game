@@ -351,15 +351,6 @@ is already on the board and stays there.
 schon auf dem Spielfeld und bleibt dort.
 :::
 
-:::proofen
-The counterpart of *Always true, without always true*, with `&&` instead of `||`. Your result becomes
-the lemma `Bool.and_not_self`.
-:::
-
-:::proofde
-Das Gegenstück zu *Immer true, ohne immer true*, mit `&&` statt `||`. Dein Ergebnis wird das Lemma
-`Bool.and_not_self`.
-:::
 :::solution
 ```
 cases x <;> rfl
@@ -595,13 +586,6 @@ cases b <;> decide
 :::hint (anchor := "none")
 :::
 
-:::proofen
-Two variables, so four cases: with `<;>` in one line. Your result becomes the lemma `Bool.not_and`.
-:::
-
-:::proofde
-Zwei Variablen, also vier Fälle: mit `<;>` in einer Zeile. Dein Ergebnis wird das Lemma `Bool.not_and`.
-:::
 :::solution
 ```
 cases x <;> cases y <;> rfl

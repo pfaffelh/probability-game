@@ -160,18 +160,6 @@ Later in this world, $`B(2, p)` comes already built.
 Später in dieser Welt kommt $`B(2, p)` schon gebaut.
 :::
 
-:::proofen
-`binomial p 2`, written out by its two rules, is a `draw` block in a `draw` block. Your laws `bind_bind`
-and `dirac_bind` from *Discrete*, and `add_zero`, clean it up (under bound names: `simp_rw`). Or one
-step only, and then `binomial_one`: a move inside the block, which `bind_map` takes out.
-:::
-
-:::proofde
-`binomial p 2`, mit seinen zwei Regeln ausgeschrieben, ist ein `draw`-Block in einem `draw`-Block. Deine
-Gesetze `bind_bind` und `dirac_bind` aus *Discrete*, und `add_zero`, räumen ihn auf (unter
-gebundenen Namen: `simp_rw`). Oder nur ein Schritt, und dann `binomial_one`: ein Zug im Block, den
-`bind_map` herausholt.
-:::
 :::solution
 ```
 rw [binomial_succ, binomial_succ, binomial_zero]
@@ -244,23 +232,6 @@ of independent random numbers has the *convolution* $`*` of their distributions 
 sie. Die Summe unabhängiger Zufallszahlen hat die *Faltung* $`*` ihrer Verteilungen als Verteilung.
 :::
 
-:::proofen
-*For all $`n` and $`m`.* On the board it was $`B(2, p) * B(2, p) = B(4, p)`; here it is for all $`n` and $`m`: the
-sum of independent binomials is binomial. That needs induction: `induction' n with n ih` splits the goal,
-first for `0`, then for `n + 1`, with the hypothesis `ih` for `n`. In the step, `add_right_comm` turns
-`n + 1 + m` into `n + m + 1`; then `binomial_succ` draws the new trial first, on both sides. Rules can be
-given their arguments: `binomial_succ p n` is the rule for this `n` only. Your result becomes the lemma
-`binomial_add`.
-:::
-
-:::proofde
-*Für alle $`n` und $`m`.* Auf dem Spielfeld war es $`B(2, p) * B(2, p) = B(4, p)`; hier gilt es für alle $`n`
-und $`m`: Die Summe unabhängiger Binomialverteilungen ist binomial. Das braucht Induktion: `induction' n with
-n ih` teilt das Ziel, zuerst für `0`, dann für `n + 1`, mit der Annahme `ih` für `n`. Im Schritt macht
-`add_right_comm` aus `n + 1 + m` die Form `n + m + 1`; dann zieht `binomial_succ` auf beiden Seiten den neuen
-Versuch zuerst. Regeln kann man ihre Argumente mitgeben: `binomial_succ p n` ist die Regel nur für dieses `n`.
-Dein Ergebnis wird das Lemma `binomial_add`.
-:::
 :::solution
 ```
 induction' n with n ih
@@ -424,15 +395,6 @@ gibt $`\binom{k + m}{k}` davon.
 *Einer mehr vorne.* Ein Versuch `y` mehr vor der Liste `l`: Seine Masse `Ber p {y}` ist ein Faktor mehr, $`p` oder $`1 - p`.
 :::
 
-:::proofen
-First both counts by their rules. Then `y` is `true` or `false`; the powers are for `ring`. Your
-result becomes the lemma `mass_cons`.
-:::
-
-:::proofde
-Zuerst beide Anzahlen mit ihren Regeln. Dann ist `y` `true` oder `false`; die Potenzen sind für
-`ring`. Dein Ergebnis wird das Lemma `mass_cons`.
-:::
 :::solution
 ```
 rw [count_true_cons, count_false_cons]
@@ -486,18 +448,6 @@ Induktion über die Liste: `induction' l with y l ih` teilt das Ziel, zuerst fü
 
 :::de
 *Die Masse einer Liste.*
-:::
-
-:::proofen
-Induction over the list: `induction' l with y l ih` splits the goal, first for the empty list `[]`,
-then for a list `y :: l`, one trial `y` in front of `l`, with the hypothesis `ih` for `l`. In the step,
-`iidSequence_succ_apply_cons` takes the trial in front apart, and `mass_cons` puts its factor in.
-:::
-
-:::proofde
-Induktion über die Liste: `induction' l with y l ih` teilt das Ziel, zuerst für die leere Liste `[]`,
-dann für eine Liste `y :: l`, einen Versuch `y` vor `l`, mit der Annahme `ih` für `l`. Im Schritt
-nimmt `iidSequence_succ_apply_cons` den Versuch vorne heraus, und `mass_cons` setzt seinen Faktor ein.
 :::
 
 :::solution
@@ -587,15 +537,6 @@ ring
 *Der Rest ist `false`.*
 :::
 
-:::proofen
-`← count_add l` writes `l.length` as `l.count true + l.count false`; then `Nat.add_sub_cancel_left`
-takes away again what was added.
-:::
-
-:::proofde
-`← count_add l` schreibt `l.length` als `l.count true + l.count false`; dann nimmt
-`Nat.add_sub_cancel_left` wieder weg, was dazukam.
-:::
 :::solution
 ```
 rw [← count_add l, Nat.add_sub_cancel_left]
@@ -678,19 +619,6 @@ gilt, muss sie im Beweis aber auch für alle `k` zugleich zeigen.
 der `true`.
 :::
 
-:::proofen
-The lists are built as `binomial` is: one trial in front, `true` or `false`. The rules `card_lists_…`
-count them that way, and `Nat.choose_succ_succ'` is Pascal's triangle. Induction over `n`, for all
-`k` at once: `induction' n with n ih generalizing k`. Then for `k` the two cases `0` and `k + 1`:
-`induction' k with k ih2`.
-:::
-
-:::proofde
-Die Listen sind gebaut wie `binomial`: ein Versuch vorne, `true` oder `false`. Die Regeln
-`card_lists_…` zählen sie so, und `Nat.choose_succ_succ'` ist das Pascalsche Dreieck. Induktion
-über `n`, für alle `k` zugleich: `induction' n with n ih generalizing k`. Dann für `k` die zwei Fälle
-`0` und `k + 1`: `induction' k with k ih2`.
-:::
 :::solution
 ```
 induction' n with n ih generalizing k
@@ -724,13 +652,6 @@ rw [card_lists_succ_succ, ih k, ih (k + 1), Nat.choose_succ_succ']
 *Alle gleich.* Jede Liste mit $`k`-mal `true` und $`m`-mal `false` hat dieselbe Masse.
 :::
 
-:::proofen
-`← h1` makes the mass the one of `iidSequence_Ber_apply`; then `count_false_eq`, and `h1`, `h2` say how many.
-:::
-
-:::proofde
-`← h1` macht die Masse zu der aus `iidSequence_Ber_apply`; dann `count_false_eq`, und `h1`, `h2` sagen, wie viele.
-:::
 :::solution
 ```
 rw [← h1, iidSequence_Ber_apply, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
@@ -767,19 +688,6 @@ geprüft. Danke fürs Spielen!
 
 :::de
 *Endgegner: die Binomialformel.* $`k`-mal `true` und $`m`-mal `false` in $`k + m` Versuchen hat die Masse $`p^k (1 - p)^m \binom{k + m}{k}`. (Mit $`k + m` Versuchen geschrieben, gibt es kein $`n - k`.)
-:::
-:::proofen
-By counting. `binomial_eq_count` makes `binomial` the count of `true` in the sequence; `iidSequence_map_count_apply`
-makes its mass at $`k` the sum over the lists with $`k` times `true`. All its terms are equal:
-`sum_lists (mass_of_count p k m)` makes the sum their number times $`p^k (1 - p)^m`, and
-`card_lists` counts them.
-:::
-
-:::proofde
-Durch Abzählen. `binomial_eq_count` macht `binomial` zur Anzahl der `true` in der Folge;
-`iidSequence_map_count_apply` macht seine Masse bei $`k` zur Summe über die Listen mit $`k`-mal `true`. Alle
-Summanden sind gleich: `sum_lists (mass_of_count p k m)` macht die Summe zu ihrer Anzahl mal
-$`p^k (1 - p)^m`, und `card_lists` zählt sie.
 :::
 :::solution
 ```

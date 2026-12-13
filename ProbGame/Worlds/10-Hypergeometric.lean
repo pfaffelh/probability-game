@@ -62,13 +62,6 @@ gezählt; dann wie in *Binomial*: eine Summe über die Farblisten. Nur in Lean.
 :::
 
 ::::leanonly (proof := "(t f : ℕ) : #(urn t f) = t + f") (lemma := "card_urn") (new := "urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, rw")
-:::proofen
-`urn_def : urn t f = univ`; `Finset.card_univ : #univ = #α`; `Fintype.card_sum : #(α ⊕ β) = #α + #β`; `Fintype.card_fin : #(Fin n) = n`.
-:::
-
-:::proofde
-`urn_def : urn t f = univ`; `Finset.card_univ : #univ = #α`; `Fintype.card_sum : #(α ⊕ β) = #α + #β`; `Fintype.card_fin : #(Fin n) = n`.
-:::
 :::solution
 ```
 rw [urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
@@ -90,13 +83,6 @@ rw [Fintype.card_fin, Fintype.card_fin]
 *Jede Kugel ist in der Urne.*
 :::
 
-:::proofen
-`urn_def`, and `Finset.mem_univ : a ∈ univ`.
-:::
-
-:::proofde
-`urn_def`, und `Finset.mem_univ : a ∈ univ`.
-:::
 :::solution
 ```
 rw [urn_def]
@@ -135,13 +121,6 @@ stehen ihre Ergebnisse unter `descFactorial`.
 *Der erste Faktor.* `[n]_(k + 1)`: der erste Faktor $`n`, dann `[n - 1]_k`.
 :::
 
-:::proofen
-Two cases, `cases n`. `Nat.zero_descFactorial_succ : [0]_(k + 1) = 0`; `Nat.succ_descFactorial_succ : [n + 1]_(k + 1) = (n + 1) * [n]_k` and `Nat.add_sub_cancel : n + m - m = n`.
-:::
-
-:::proofde
-Zwei Fälle, `cases n`. `Nat.zero_descFactorial_succ : [0]_(k + 1) = 0`; `Nat.succ_descFactorial_succ : [n + 1]_(k + 1) = (n + 1) * [n]_k` und `Nat.add_sub_cancel : n + m - m = n`.
-:::
 :::solution
 ```
 cases n
@@ -190,13 +169,6 @@ comes from two balls in front: the union is disjoint.
 von zwei Kugeln vorne: Die Vereinigung ist disjunkt.
 :::
 
-:::proofen
-`nodupLists_succ`, then `Finset.card_biUnion : (↑s).PairwiseDisjoint t → #(⋃ x ∈ s, t x) = ∑ x ∈ s, #(t x)`. The terms: `Finset.sum_congr rfl` with `apply`; `Finset.card_image_of_injective : Function.Injective f → #(f '' s) = #s` and `List.cons_injective`. Disjoint: `intro a ha b hb hab`, `Function.onFun`, `Finset.disjoint_left : Disjoint s t ↔ ∀ a ∈ s, a ∉ t`, `Finset.mem_image : b ∈ f '' s ↔ ∃ a ∈ s, f a = b`, `obtain`, and `List.cons.injEq : (a :: l = b :: l') = (a = b ∧ l = l')`.
-:::
-
-:::proofde
-`nodupLists_succ`, dann `Finset.card_biUnion : (↑s).PairwiseDisjoint t → #(⋃ x ∈ s, t x) = ∑ x ∈ s, #(t x)`. Die Summanden: `Finset.sum_congr rfl` mit `apply`; `Finset.card_image_of_injective : Function.Injective f → #(f '' s) = #s` und `List.cons_injective`. Disjunkt: `intro a ha b hb hab`, `Function.onFun`, `Finset.disjoint_left : Disjoint s t ↔ ∀ a ∈ s, a ∉ t`, `Finset.mem_image : b ∈ f '' s ↔ ∃ a ∈ s, f a = b`, `obtain`, und `List.cons.injEq : (a :: l = b :: l') = (a = b ∧ l = l')`.
-:::
 :::solution
 ```
 rw [nodupLists_succ, Finset.card_biUnion]
@@ -244,13 +216,6 @@ them.
 *Die Anzahl der Listen.* Die Listen von $`n` Zügen aus der Urne `S`, ohne Zurücklegen: `[#S]_n` Stück.
 :::
 
-:::proofen
-Induction on `n`, for every urn (`generalizing S`). `card_nodupLists_succ` and `descFactorial_succ_eq_mul` from the levels before; a sum of equal terms, `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`, with `apply`; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`.
-:::
-
-:::proofde
-Induktion über `n`, für jede Urne (`generalizing S`). `card_nodupLists_succ` und `descFactorial_succ_eq_mul` aus den Leveln davor; eine Summe gleicher Summanden, `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`, mit `apply`; `Finset.card_erase_of_mem : a ∈ s → #(s.erase a) = #s - 1`.
-:::
 :::solution
 ```
 induction' n with n ih generalizing S
@@ -307,13 +272,6 @@ by the number of all lists.
 `true`, geteilt durch die Anzahl aller Listen.
 :::
 
-:::proofen
-`hypergeometric_def`, then your boss of *Uniform*, `uniform_map`; the number of all lists from the level before; `card_urn`.
-:::
-
-:::proofde
-`hypergeometric_def`, dann dein Endgegner aus *Uniform*, `uniform_map`; die Anzahl aller Listen aus dem Level davor; `card_urn`.
-:::
 :::solution
 ```
 rw [hypergeometric_def, uniform_map, card_nodupLists, card_urn]
@@ -339,13 +297,6 @@ Farben `c`,
 :::
 ::::
 
-:::proofen
-`withColors_def`, `List.length_nil`, `nodupLists_zero`; `Finset.filter_singleton : {x ∈ {a} | p x} = if p a then {a} else ∅`; `List.map_nil : [].map f = []`; what is left holds by `rfl`.
-:::
-
-:::proofde
-`withColors_def`, `List.length_nil`, `nodupLists_zero`; `Finset.filter_singleton : {x ∈ {a} | p x} = if p a then {a} else ∅`; `List.map_nil : [].map f = []`; was bleibt, gilt mit `rfl`.
-:::
 :::solution
 ```
 rw [withColors_def, List.length_nil, nodupLists_zero, Finset.filter_singleton, List.map_nil]
@@ -368,13 +319,6 @@ rw [withColors_def, List.length_nil, nodupLists_zero, Finset.filter_singleton, L
 Farben `c` sind.
 :::
 
-:::proofen
-`withColors_def`, `Finset.mem_filter : a ∈ {x ∈ s | p x} ↔ a ∈ s ∧ p a`, `mem_nodupLists : l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n`. Then both directions, `constructor`, and the parts of an assumption `h : A ∧ B`: `h.1`, `h.2`, and further `h.1.1`. `mem_urn`; `List.length_map : (l.map g).length = l.length`.
-:::
-
-:::proofde
-`withColors_def`, `Finset.mem_filter : a ∈ {x ∈ s | p x} ↔ a ∈ s ∧ p a`, `mem_nodupLists : l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n`. Dann beide Richtungen, `constructor`, und die Teile einer Annahme `h : A ∧ B`: `h.1`, `h.2`, und weiter `h.1.1`. `mem_urn`; `List.length_map : (l.map g).length = l.length`.
-:::
 :::solution
 ```
 rw [withColors_def, Finset.mem_filter, mem_nodupLists]
@@ -436,13 +380,6 @@ simp_rw [beq_iff_eq]
 *Die Kugeln einer Farbe, die nicht in einer Liste sind.* Die der Farbe `b`, bis auf die in `l`.
 :::
 
-:::proofen
-Two properties one after the other, `Finset.filter_filter : {x ∈ {x ∈ s | p x} | q x} = {x ∈ s | p x ∧ q x}`, backwards, twice; `Finset.filter_not : {x ∈ s | ¬p x} = s \ {x ∈ s | p x}`; `Finset.card_sdiff_of_subset : s ⊆ t → #(t \ s) = #t - #s`, and for its condition `Finset.filter_subset : {x ∈ s | p x} ⊆ s`.
-:::
-
-:::proofde
-Zwei Eigenschaften nacheinander, `Finset.filter_filter : {x ∈ {x ∈ s | p x} | q x} = {x ∈ s | p x ∧ q x}`, rückwärts, zweimal; `Finset.filter_not : {x ∈ s | ¬p x} = s \ {x ∈ s | p x}`; `Finset.card_sdiff_of_subset : s ⊆ t → #(t \ s) = #t - #s`, und für seine Bedingung `Finset.filter_subset : {x ∈ s | p x} ⊆ s`.
-:::
 :::solution
 ```
 rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not, Finset.card_sdiff_of_subset]
@@ -466,13 +403,6 @@ rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not, Finse
 `b`, die nicht in `l` sind: alle dieser Farbe, bis auf so viele wie `b` in `c`.
 :::
 
-:::proofen
-The two levels before.
-:::
-
-:::proofde
-Die beiden Level davor.
-:::
 :::solution
 ```
 rw [card_isLeft_notMem, card_isLeft_mem hl b]
@@ -497,13 +427,6 @@ As in *One draw more, counted*.
 `l`. Wie in *Ein Zug mehr, gezählt*.
 :::
 
-:::proofen
-`withColors_cons : withColors t f (b :: c) = ⋃ l ∈ withColors t f c, (· :: l) '' {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, then `Finset.card_biUnion`. The terms: injective, `intro x y h` and `List.cons.injEq`. Disjoint: as in *One draw more, counted*, now the rests of the lists are equal.
-:::
-
-:::proofde
-`withColors_cons : withColors t f (b :: c) = ⋃ l ∈ withColors t f c, (· :: l) '' {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, dann `Finset.card_biUnion`. Die Summanden: injektiv, `intro x y h` und `List.cons.injEq`. Disjunkt: wie in *Ein Zug mehr, gezählt*, jetzt sind die Reste der Listen gleich.
-:::
 :::solution
 ```
 rw [withColors_cons, Finset.card_biUnion]
@@ -554,13 +477,6 @@ exact hll h.2.symm
 *Eine Kugel mehr.* Für jede Liste mit den Farben `c` dieselbe Anzahl übriger Kugeln der Farbe `b`.
 :::
 
-:::proofen
-`card_withColors_cons_eq_sum` from the level before. A sum of equal terms: `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`; with `apply`, what is left is that each term is the same, `card_isLeft_notMem_eq_sub_count`.
-:::
-
-:::proofde
-`card_withColors_cons_eq_sum` aus dem Level davor. Eine Summe gleicher Summanden: `Finset.sum_const_nat : (∀ x ∈ s, f x = m) → ∑ x ∈ s, f x = #s * m`; mit `apply` bleibt, dass jeder Summand derselbe ist, `card_isLeft_notMem_eq_sub_count`.
-:::
 :::solution
 ```
 rw [card_withColors_cons_eq_sum, mul_comm]
@@ -595,13 +511,6 @@ $`t (t - 1) \cdots` for the `true` balls, $`k` factors, times $`f (f - 1) \cdots
 Faktoren.
 :::
 
-:::proofen
-Induction on `c` (`induction' c with b c ih`), and in the step two cases, `cases b`. `withColors_nil`; `card_isLeft_true : #{a ∈ urn t f | a.isLeft = true} = t`; `count_true_cons` and `count_false_cons` as in *Binomial*; `Nat.descFactorial_succ`.
-:::
-
-:::proofde
-Induktion über `c` (`induction' c with b c ih`), und im Schritt zwei Fälle, `cases b`. `withColors_nil`; `card_isLeft_true : #{a ∈ urn t f | a.isLeft = true} = t`; `count_true_cons` und `count_false_cons` wie in *Binomial*; `Nat.descFactorial_succ`.
-:::
 :::solution
 ```
 induction' c with b c ih
@@ -623,13 +532,6 @@ colours, so no list is counted twice.
 Farben, also wird keine Liste doppelt gezählt.
 :::
 
-:::proofen
-`filter_count_eq_biUnion : {l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ⋃ c ∈ lists n k, withColors t f c`, then `Finset.card_biUnion`. Disjoint as before, now with `mem_withColors`.
-:::
-
-:::proofde
-`filter_count_eq_biUnion : {l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ⋃ c ∈ lists n k, withColors t f c`, dann `Finset.card_biUnion`. Disjunkt wie zuvor, jetzt mit `mem_withColors`.
-:::
 :::solution
 ```
 rw [filter_count_eq_biUnion, Finset.card_biUnion]
@@ -668,13 +570,6 @@ exact h2'
 $`k`-mal `true` von $`n` sind alle Summanden `x`.
 :::
 
-:::proofen
-`smul_eq_mul : a • b = a * b` and `Finset.sum_const : ∑ x ∈ s, c = #s • c`, both backwards; then `Finset.sum_congr rfl` with `apply`; `mem_lists_iff : l ∈ lists n k ↔ l.length = n ∧ l.count true = k`, and `obtain`.
-:::
-
-:::proofde
-`smul_eq_mul : a • b = a * b` und `Finset.sum_const : ∑ x ∈ s, c = #s • c`, beide rückwärts; dann `Finset.sum_congr rfl` mit `apply`; `mem_lists_iff : l ∈ lists n k ↔ l.length = n ∧ l.count true = k`, und `obtain`.
-:::
 :::solution
 ```
 rw [← smul_eq_mul, ← Finset.sum_const]
@@ -710,13 +605,6 @@ times `true` of $`k + m`, `[t]_k * [f]_m` lists; and `(k + m).choose k` such `c`
 *Binomial*.
 :::
 
-:::proofen
-`card_count_eq_sum_withColors`; `card_lists : #(lists n k) = n.choose k` backwards; `sum_lists_nat` with `apply`; then `card_withColors` and `count_false_eq`.
-:::
-
-:::proofde
-`card_count_eq_sum_withColors`; `card_lists : #(lists n k) = n.choose k` rückwärts; `sum_lists_nat` mit `apply`; dann `card_withColors` und `count_false_eq`.
-:::
 :::solution
 ```
 rw [card_count_eq_sum_withColors, ← card_lists]
@@ -735,13 +623,6 @@ rw [card_withColors, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
 *Wie in Binomial.* Zählen, und die Listen mit $`k`-mal `true`.
 :::
 
-:::proofen
-`hypergeometric_apply`, `card_count_eq_choose_mul`; then `Nat.cast_mul` and `mul_div_assoc`.
-:::
-
-:::proofde
-`hypergeometric_apply`, `card_count_eq_choose_mul`; dann `Nat.cast_mul` und `mul_div_assoc`.
-:::
 :::solution
 ```
 rw [hypergeometric_apply, card_count_eq_choose_mul, Nat.cast_mul, mul_div_assoc]
@@ -757,13 +638,6 @@ rw [hypergeometric_apply, card_count_eq_choose_mul, Nat.cast_mul, mul_div_assoc]
 *Fakultäten.* $`\binom{k + m}{k} k! \, m! = (k + m)!`.
 :::
 
-:::proofen
-`Nat.choose_mul_factorial_mul_factorial : k ≤ n → n.choose k * k ! * (n - k)! = n !`, backwards, with `Nat.le_add_right k m : k ≤ k + m`; then `ring` sorts the factors.
-:::
-
-:::proofde
-`Nat.choose_mul_factorial_mul_factorial : k ≤ n → n.choose k * k ! * (n - k)! = n !`, rückwärts, mit `Nat.le_add_right k m : k ≤ k + m`; dann sortiert `ring` die Faktoren.
-:::
 :::solution
 ```
 rw [← Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right k m), Nat.add_sub_cancel_left]
@@ -782,13 +656,6 @@ is $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
 gezogenen: Die Chance ist $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
 :::
 
-:::proofen
-`Nat.descFactorial_eq_factorial_mul_choose : [n]_k = k ! * n.choose k`, three times; `add_choose_mul_factorials` (level before) after `← mul_div_assoc` and `← Nat.cast_mul`; `push_cast`; and `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
-:::
-
-:::proofde
-`Nat.descFactorial_eq_factorial_mul_choose : [n]_k = k ! * n.choose k`, dreimal; `add_choose_mul_factorials` (Level davor) nach `← mul_div_assoc` und `← Nat.cast_mul`; `push_cast`; und `ENNReal.mul_div_mul_left : c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b`.
-:::
 :::solution
 ```
 rw [hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose, ← mul_div_assoc, ← Nat.cast_mul, add_choose_mul_factorials]

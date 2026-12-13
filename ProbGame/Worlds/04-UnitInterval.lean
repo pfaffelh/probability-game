@@ -165,15 +165,6 @@ exact mass_I_le_one p
 *Was zu eins fehlt.* Ergeben `a` und `p` zusammen `1`, dann ist `a` die Masse `σ p`, also $`1 - p`.
 :::
 
-:::proofen
-`σ p` as `1 - ↑p`, then `1` as `a + ↑p` (`h` backwards), and take back what was added: that needs a
-finite mass. Your result becomes the lemma `eq_symm_of_add`.
-:::
-
-:::proofde
-`σ p` als `1 - ↑p`, dann `1` als `a + ↑p` (`h` rückwärts), und nimm zurück, was addiert wurde: Das
-braucht eine endliche Masse. Dein Ergebnis wird das Lemma `eq_symm_of_add`.
-:::
 :::solution
 ```
 rw [mass_symm, ← h, ENNReal.add_sub_cancel_right (mass_finite p)]

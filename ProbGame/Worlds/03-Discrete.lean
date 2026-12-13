@@ -524,13 +524,6 @@ did it come from?
 Zug: Woher kam sie?
 :::
 
-:::proofen
-Your rule `map_bool`, at `true`, for the move `not`. What you prove is unlocked as `map_not_true`.
-:::
-
-:::proofde
-Deine Regel `map_bool`, bei `true`, für den Zug `not`. Was du beweist, wird als `map_not_true` freigeschaltet.
-:::
 :::solution
 ```
 rw [map_bool, beq_true, beq_true]
@@ -669,15 +662,6 @@ Spielfeld hat `P` die Masse $`p` bei `true`, und der zweite Versuch wartet auf d
 der Versuch für `true`, bei `F` der für `false`.
 :::
 
-:::proofen
-`draw let x ← P; f x` and `P.bind f` are the same, only written differently: `draw` is easier
-to read when several draws follow each other.
-:::
-
-:::proofde
-`draw let x ← P; f x` und `P.bind f` sind dasselbe, nur anders geschrieben: `draw` ist leichter
-zu lesen, wenn mehrere Züge aufeinander folgen.
-:::
 :::solution
 ```
 rfl
@@ -697,16 +681,6 @@ probability that the second trial shows `true`?
 *Zwei Wege zu true.* Ein zweistufiges Experiment: zuerst ein Zug aus `P`, mit Masse $`p` bei `true`. Zeigt er
 `true`, wird ein zweiter Versuch gezogen, der bei `T`; zeigt er `false`, der bei `F`. Wie groß ist
 die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
-:::
-
-:::proofen
-The same in Lean: the mass of `draw let x ← P; f x` at `true` comes two ways, the first draw is
-`true` or it is `false`. `bind_apply` writes it as a sum over both.
-:::
-
-:::proofde
-Dasselbe in Lean: Die Masse von `draw let x ← P; f x` bei `true` kommt auf zwei Wegen, der erste
-Zug ist `true` oder `false`. `bind_apply` schreibt sie als Summe über beide.
 :::
 
 :::solution
@@ -868,19 +842,6 @@ ring
 *Eine sichere Ziehung.* Aus der Punktmasse `dirac b` ziehen gibt sicher `b`: Die Ziehung kann weg.
 :::
 
-:::proofen
-One bar is enough (`bool_ext`): the mass at `true`, with `bind_true`, then the masses of `dirac b`
-(`dirac_true`, `dirac_false`), and the two cases for `b`. `[∀ x, IsProbabilityMeasure (f x)]` says
-that every `f x` is a distribution: `bool_ext` needs that. You prove it on `Bool`; it holds for every
-type, even without that, and it is unlocked as `dirac_bind` in this general form.
-:::
-
-:::proofde
-Eine Säule genügt (`bool_ext`): die Masse bei `true`, mit `bind_true`, dann die Massen von `dirac b`
-(`dirac_true`, `dirac_false`), und die zwei Fälle für `b`. `[∀ x, IsProbabilityMeasure (f x)]` sagt,
-dass jedes `f x` eine Verteilung ist: `bool_ext` braucht das. Du beweist es auf `Bool`; es gilt für
-jeden Typ, sogar ohne das, und wird in dieser allgemeinen Form als `dirac_bind` freigeschaltet.
-:::
 :::solution
 ```
 apply bool_ext
@@ -1020,17 +981,6 @@ three-stage experiment.
 ein dreistufiges Experiment.
 :::
 
-:::proofen
-One bar is enough (`bool_ext`): the mass at `true`, with `bind_apply` everywhere (under the
-`draw`: `simp_rw`). Then both sides are sums of products, and `ring` sees that they agree. You prove it on `Bool`; it holds for every type,
-and it is unlocked as `bind_bind` in this general form.
-:::
-
-:::proofde
-Eine Säule genügt (`bool_ext`): die Masse bei `true`, mit `bind_apply` überall (unter dem
-`draw`: `simp_rw`). Dann sind beide Seiten Summen von Produkten, und `ring` sieht, dass sie übereinstimmen. Du beweist es auf `Bool`; es gilt für
-jeden Typ und wird in dieser allgemeinen Form als `bind_bind` freigeschaltet.
-:::
 :::solution
 ```
 apply bool_ext

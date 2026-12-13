@@ -76,13 +76,6 @@ the right.
 *Null rechts.* Du hast `zero_add : 0 + a = a`, mit der Null links. Hier steht sie rechts.
 :::
 
-:::proofen
-Your result becomes the lemma `add_zero`.
-:::
-
-:::proofde
-Dein Ergebnis wird das Lemma `add_zero`.
-:::
 :::solution
 ```
 rw [add_comm, zero_add]
@@ -387,15 +380,6 @@ Eine Regel mit Bedingung geht auch ohne ihr Argument in `rw`: Dann fragt Lean di
 zurücknehmen?
 :::
 
-:::proofen
-*Only tapping.* A rule with a condition goes into `rw` without its argument too: then Lean asks
-for the condition afterwards, as a goal of its own.
-:::
-
-:::proofde
-*Nur antippen.* Eine Regel mit Bedingung geht auch ohne ihr Argument in `rw`: Dann fragt Lean die
-Bedingung danach ab, als eigenes Ziel.
-:::
 :::solution
 ```
 rw [mul_one, zero_mul, add_zero, ← add_assoc, ENNReal.add_sub_cancel_right (ne_top_of_le_one a h), add_comm]
