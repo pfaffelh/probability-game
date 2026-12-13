@@ -22,8 +22,7 @@ Menge `S`, als `uniformOn S`:
 :::
 
 ```
-def uniformOn (S : Set α) : Measure α := count[|S]       -- count conditioned on S
-def cond (S : Set α) : Measure α := (μ S)⁻¹ • μ.restrict S  -- μ[|S]
+def uniformOn (S : Set α) : Measure α := (count S)⁻¹ • count.restrict S
 def count : Measure α := sum dirac                       -- one for each point
 ```
 
@@ -47,11 +46,11 @@ theorem uniformOn_apply_finset (S T : Finset α) :
 ```
 
 :::en
-`#S` is the number of points of `S`, `↑S` the same points as a set (`Set α`), as a measure wants it.
+`#S` is the number of points of `S`.
 :::
 
 :::de
-`#S` ist die Anzahl der Punkte von `S`, `↑S` dieselben Punkte als Menge (`Set α`), wie ein Maß sie will.
+`#S` ist die Anzahl der Punkte von `S`.
 :::
 ::::
 
