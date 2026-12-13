@@ -160,13 +160,21 @@ Eine Annahme `h : A ∧ B`: `obtain ⟨h1, h2⟩ := h` nimmt sie auseinander, `h
 ::::
 
 :::en
-*One draw more, counted.* For each ball `a` in front, the lists from the urn without it. No list
-comes from two balls in front: the union is disjoint.
+```
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+def nodupLists (S : Finset α) : ℕ → Finset (List α)
+  | 0 => {[]}
+  | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
+```
 :::
 
 :::de
-*Ein Zug mehr, gezählt.* Für jede Kugel `a` vorne die Listen aus der Urne ohne sie. Keine Liste kommt
-von zwei Kugeln vorne: Die Vereinigung ist disjunkt.
+```
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+def nodupLists (S : Finset α) : ℕ → Finset (List α)
+  | 0 => {[]}
+  | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
+```
 :::
 
 :::solution
