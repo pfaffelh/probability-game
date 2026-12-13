@@ -1935,6 +1935,19 @@
       localStorage.setItem('pg:moved:hyper-no8', '1')
     }
   } catch {}
+  // (2026-12-13: three levels for mem_nodupLists after Hypergeometric 5; the levels after it move up three)
+  try {
+    if (!localStorage.getItem('pg:moved:hyper-mem3')) {
+      const re = /^pg:(\/[^/]+\/Hypergeometric\/):(\d+)((?::.*)?)$/
+      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 5)
+      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${Number(m[2]) + 3}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
+      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
+        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Hypergeometric\/#level-(\d+)$/.exec(l?.href ?? '')
+        if (m && Number(m[1]) >= 6) { l.href = l.href.replace(/#level-\d+$/, `#level-${Number(m[1]) + 3}`); localStorage.setItem(k, JSON.stringify(l)) }
+      }
+      localStorage.setItem('pg:moved:hyper-mem3', '1')
+    }
+  } catch {}
   const DE = {     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
     
@@ -4263,6 +4276,15 @@
     "nodupLists_zero": "theorem nodupLists_zero {α : Type} [DecidableEq α] (S : Finset α) : nodupLists S 0 = {[]}",
     "card_nodupLists_succ": "theorem card_nodupLists_succ {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)",
     "mem_nodupLists": "theorem mem_nodupLists {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) (l : List α) : l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n",
+    "nil_mem_nodupLists": "theorem nil_mem_nodupLists {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : [] ∈ nodupLists S n ↔ n = 0",
+    "cons_mem_nodupLists_succ": "theorem cons_mem_nodupLists_succ {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) (a : α) (l : List α) : a :: l ∈ nodupLists S (n + 1) ↔ a ∈ S ∧ l ∈ nodupLists (S.erase a) n",
+    "forall_mem_erase_iff": "theorem forall_mem_erase_iff {α : Type} [DecidableEq α] (S : Finset α) (a : α) (l : List α) : (∀ x ∈ l, x ∈ S.erase a) ↔ a ∉ l ∧ ∀ x ∈ l, x ∈ S",
+    "Finset.mem_biUnion": "theorem Finset.mem_biUnion {α : Type u_1} {β : Type u_2} {s : Finset α} {t : α → Finset β} [DecidableEq β] {b : β} : b ∈ s.biUnion t ↔ ∃ a ∈ s, b ∈ t a",
+    "Finset.mem_singleton": "theorem Finset.mem_singleton {α : Type u_1} {a b : α} : b ∈ {a} ↔ b = a",
+    "Finset.mem_image_of_mem": "theorem Finset.mem_image_of_mem {α : Type u_1} {β : Type u_2} [DecidableEq β] {s : Finset α} (f : α → β) {a : α} (h : a ∈ s) : f a ∈ f '' s",
+    "List.nodup_nil": "theorem List.nodup_nil {α : Type u_1} : [].Nodup",
+    "List.forall_mem_cons": "theorem List.forall_mem_cons {α : Type u_1} {p : α → Prop} {a : α} {l : List α} : (∀ x ∈ a :: l, p x) ↔ p a ∧ ∀ x ∈ l, p x",
+    "Nat.add_right_cancel_iff": "theorem Nat.add_right_cancel_iff {m k n : ℕ} : m + n = k + n ↔ m = k",
     "urn_def": "theorem urn_def (t f : ℕ) : urn t f = univ",
     "nodupLists_succ": "theorem nodupLists_succ {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : nodupLists S (n + 1) = ⋃ a ∈ S, (fun x => a :: x) '' nodupLists (S.erase a) n",
     "card_isLeft_mem_cons": "theorem card_isLeft_mem_cons {t f : ℕ} {x : Fin t ⊕ Fin f} {l : List (Fin t ⊕ Fin f)} (hx : x ∉ l) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l}) = #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l}) + if x.isLeft = b then 1 else 0",
@@ -4673,7 +4695,16 @@
     { name: 'ENNReal.zero_div', kind: 'rule', sig: '0 / a = 0', en: 'Zero divided.', de: 'Null geteilt.' },
     { name: 'nodupLists_zero', kind: 'rule', sig: 'nodupLists S 0 = {[]}', en: 'Given: no draw, one list, the empty one.', de: 'Gegeben: kein Zug, eine Liste, die leere.' },
     { name: 'card_nodupLists_succ', kind: 'lemma', sig: '#(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)', en: 'Proved by you in Hypergeometric: one draw more, counted: for each ball a in front, the lists from the urn without it.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Zug mehr, gezählt: für jede Kugel a vorne die Listen aus der Urne ohne sie.' },
-    { name: 'mem_nodupLists', kind: 'rule', sig: 'l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n', en: 'Given: the lists that can come: no ball twice, all from S, n of them.', de: 'Gegeben: die Listen, die kommen können: keine Kugel zweimal, alle aus S, n Stück.' },
+    { name: 'mem_nodupLists', kind: 'lemma', sig: 'l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n', en: 'Proved by you in Hypergeometric: the lists that can come: no ball twice, all from S, n of them.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Listen, die kommen können: keine Kugel zweimal, alle aus S, n Stück.' },
+    { name: 'nil_mem_nodupLists', kind: 'lemma', sig: '[] ∈ nodupLists S n ↔ n = 0', en: 'Proved by you in Hypergeometric: the empty list comes only from no draw.', de: 'Von dir bewiesen in „Hypergeometrisch“: Die leere Liste kommt nur ohne Zug.' },
+    { name: 'cons_mem_nodupLists_succ', kind: 'lemma', sig: 'a :: l ∈ nodupLists S (n + 1) ↔ a ∈ S ∧ l ∈ nodupLists (S.erase a) n', en: 'Proved by you in Hypergeometric: a list with the ball a in front: a from S, the rest from S without a.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Liste mit der Kugel a vorne: a aus S, der Rest aus S ohne a.' },
+    { name: 'forall_mem_erase_iff', kind: 'rule', sig: '(∀ x ∈ l, x ∈ S.erase a) ↔ a ∉ l ∧ ∀ x ∈ l, x ∈ S', en: 'Given: all of l in S without a: a is not in l, and all of l is in S.', de: 'Gegeben: alles aus l in S ohne a: a ist nicht in l, und alles aus l ist in S.' },
+    { name: 'Finset.mem_biUnion', kind: 'rule', sig: 'b ∈ (⋃ a ∈ s, t a) ↔ ∃ a ∈ s, b ∈ t a', en: 'In a union: in one of its sets.', de: 'In einer Vereinigung: in einer ihrer Mengen.' },
+    { name: 'Finset.mem_singleton', kind: 'rule', sig: 'a ∈ {b} ↔ a = b', en: 'In {b}: equal to b.', de: 'In {b}: gleich b.' },
+    { name: 'Finset.mem_image_of_mem', kind: 'rule', sig: 'a ∈ s → f a ∈ f \'\' s', en: 'A point of s: its image is in the image.', de: 'Ein Punkt von s: Sein Bild liegt im Bild.' },
+    { name: 'List.nodup_nil', kind: 'rule', sig: '[].Nodup', en: 'The empty list has nothing twice.', de: 'Die leere Liste hat nichts doppelt.' },
+    { name: 'List.forall_mem_cons', kind: 'rule', sig: '(∀ x ∈ a :: l, p x) ↔ p a ∧ ∀ x ∈ l, p x', en: 'All of a :: l: a, and all of l.', de: 'Alles aus a :: l: a, und alles aus l.' },
+    { name: 'Nat.add_right_cancel_iff', kind: 'rule', sig: 'm + n = k + n ↔ m = k', en: 'The same added on both sides: away.', de: 'Dasselbe auf beiden Seiten addiert: weg.' },
     { name: 'obtain', kind: 'tactic', insert: 'obtain ⟨⟩ := ', sig: 'obtain ⟨x, hx, h⟩ := h', en: 'Takes an assumption apart: h : ∃ x ∈ s, P x gives a point x, hx : x ∈ s and P x; h : A ∧ B gives A and B. rfl in place of a name for an equation x = e puts e for x everywhere.', de: 'Nimmt eine Annahme auseinander: h : ∃ x ∈ s, P x gibt einen Punkt x, hx : x ∈ s und P x; h : A ∧ B gibt A und B. rfl statt eines Namens für eine Gleichung x = e setzt überall e für x ein.' },
     { name: 'urn_def', kind: 'rule', sig: 'urn t f = univ', en: 'Given: the definition of urn: all balls.', de: 'Gegeben: die Definition von urn: alle Kugeln.' },
     { name: 'nodupLists_succ', kind: 'rule', sig: "nodupLists S (n + 1) = ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n", en: 'Given: the definition of nodupLists, one draw more: a ball a of S in front, then a list from the urn without it.', de: 'Gegeben: die Definition von nodupLists, ein Zug mehr: vorne eine Kugel a aus S, dann eine Liste aus der Urne ohne sie.' },
