@@ -7,6 +7,13 @@
 (function () {
   'use strict'
 
+  // (until the stage is built, the page Verso wrote is not shown: else it flashes for a moment, all the
+  // texts of the levels one under the other, on each world clicked; the user. At most 3 s, should
+  // something fail)
+  document.documentElement.classList.add('pg-boot')
+  const booted = () => document.documentElement.classList.remove('pg-boot')
+  setTimeout(booted, 3000)
+
   // ---------------------------------------------------------------- language
 
   // English, unless the player chose German with the switch EN | DE (not the browser's language).
@@ -7200,13 +7207,15 @@
   }
 
   function init() {
-    applyLang()
-    translatePage()
-    languageSwitch()
-    stage()
-    lexicon()
-    startButton()
-    worldMap()
+    try {
+      applyLang()
+      translatePage()
+      languageSwitch()
+      stage()
+      lexicon()
+      startButton()
+      worldMap()
+    } finally { requestAnimationFrame(booted) }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
   else init()

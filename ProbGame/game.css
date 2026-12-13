@@ -900,3 +900,6 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-keys > .pg-chip-pop { flex: 1 1 100%; flex-wrap: wrap; row-gap: 0.3rem; box-sizing: border-box; max-width: 100%; border-radius: 0.9rem; margin-left: 0; padding: 0.3rem 0.45rem; }
 .pg-chip-pop .pg-chip-choice { white-space: nowrap; }
 /* (a tactic no solution of the level uses: a note under the goal, with Undo) */
+
+/* until game.js has built the stage: the page Verso wrote stays hidden (no flash of all level texts) */
+html.pg-boot .with-toc main { visibility: hidden; }
