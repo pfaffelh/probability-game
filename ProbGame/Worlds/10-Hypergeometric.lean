@@ -12,30 +12,34 @@ htmlSplit := .never
 
 ::::hint (anchor := "intro")
 :::en
-An urn with $`t` `true` and $`f` `false` balls: a ball is an `a : Fin t ⊕ Fin f` (`⊕`: one or the
-other), its colour `a.isLeft`; the urn `urn t f` is all of them. $`n` balls are drawn,
-one after the other, without putting them back. The lists that can come, from an urn `S`:
-`nodupLists S n`, a ball `a` of `S` in front, then a list of $`n - 1` balls from the urn without it,
-`S.erase a`. All these lists are alike: uniform. `hypergeometric t f n` is the number of `true` balls among the
-$`n` drawn:
+An urn with $`t` `true` and $`f` `false` balls. Here, `Fin t ⊕ Fin f` is the direct sum of `Fin t` and
+`Fin f`, where `Fin n` contains $`0, \dots, n-1`. (Specialized note: `urn t f` is not `Fin t ⊕ Fin f`,
+but defined as a finite set in `Fin t ⊕ Fin f` which contains all elements (called `univ`). In other
+words, `urn t f` is a set rather than a type.)
 :::
 
 :::de
-Eine Urne mit $`t` `true`- und $`f` `false`-Kugeln: Eine Kugel ist ein `a : Fin t ⊕ Fin f` (`⊕`: das
-eine oder das andere), ihre Farbe `a.isLeft`; die Urne `urn t f` sind alle Kugeln. $`n`
-Kugeln werden gezogen, eine nach der anderen, ohne sie zurückzulegen. Die Listen, die kommen können,
-aus einer Urne `S`: `nodupLists S n`, vorne eine Kugel `a` aus `S`, dann eine Liste von $`n - 1` Kugeln
-aus der Urne ohne sie, `S.erase a`. Alle diese Listen sind gleich wahrscheinlich: gleichverteilt.
-`hypergeometric t f n` ist die Anzahl der `true`-Kugeln unter den $`n` gezogenen:
+Eine Urne mit $`t` `true`- und $`f` `false`-Kugeln. Dabei ist `Fin t ⊕ Fin f` die direkte Summe von
+`Fin t` und `Fin f`, wobei `Fin n` die Zahlen $`0, \dots, n-1` enthält. (Für Spezialisten: `urn t f` ist
+nicht `Fin t ⊕ Fin f`, sondern als endliche Menge in `Fin t ⊕ Fin f` definiert, die alle Elemente enthält
+(genannt `univ`). Mit anderen Worten: `urn t f` ist eine Menge, kein Typ.)
 :::
 
 ```
 def urn (t f : ℕ) : Finset (Fin t ⊕ Fin f) := univ
 
+/-- The colour of a ball `a ∈ urn t f`. -/
+def Sum.isLeft : α ⊕ β → Bool
+  | inl _ => true
+  | inr _ => false
+
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
 def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
 
+/-- Choose a list in `nodupLists (urn t f) n` uniformly at random; this gives the distribution of
+the number of `true` balls. -/
 def hypergeometric (t f n : ℕ) : Measure ℕ := draw
   let l ← uniformOn (nodupLists (urn t f) n)
   return (l.map Sum.isLeft).count true
