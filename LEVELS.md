@@ -317,7 +317,7 @@ exactly that sum
 
 - **Content.** Lean only. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (draw let x ← P; (dirac (f x))) = P.map f`. Proves `bind_dirac_eq_map`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_false`, `Bool.cond_true`); Bool 6 (`<;>`); Bool 11 (`beq_true`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 1 (`mul_one`, `mul_zero`, `zero_add`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`, `ext`); Discrete 7 (`dirac_apply`, `dirac_true`); Discrete 9 (`map_bool`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`, `bind_true`).
-- **Needed by.** `bind_dirac_eq_map`: Bernoulli 8, Binomial 3, Binomial 4, Binomial 7, Uniform 7.
+- **Needed by.** `bind_dirac_eq_map`: Bernoulli 8, Binomial 3, Binomial 4, Binomial 7, Uniform 7, Hypergeometric 6.
 
 ### Discrete 21. The same product twice
 
@@ -573,7 +573,7 @@ using induction on the statement `∀ k, P n k`, i.e
 
 - **Content.** Lean only. Statement: `{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S T : Finset α) : uniformOn S (T : Set α) = #(S ∩ T) / #S`. Proves `uniformOn_apply_finset`. New: `ENNReal.div_eq_inv_mul`.
 - **Depends on.** Bool 3 (`rw`); Bernoulli 1 (`smul_apply`, `smul_eq_mul`); Uniform 1 (`uniformOn_eq_sum`); Uniform 3 (`sum_dirac_apply`).
-- **Needed by.** `uniformOn_apply_finset`: Uniform 5, Uniform 7; `ENNReal.div_eq_inv_mul`: nothing.
+- **Needed by.** `uniformOn_apply_finset`: Uniform 5, Uniform 7, Hypergeometric 6; `ENNReal.div_eq_inv_mul`: nothing.
 
 ### Uniform 5. 
 
@@ -585,18 +585,18 @@ using induction on the statement `∀ k, P n k`, i.e
 
 - **Content.** Lean only. Statement: `{α : Type} [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ {a ∈ S | p a} = {a ∈ S | p a}`. Proves `inter_filter_self`. New: `Finset.inter_filter`, `Finset.inter_self`.
 - **Depends on.** Bool 3 (`rw`).
-- **Needed by.** `inter_filter_self`: Uniform 7; `Finset.inter_filter`: nothing; `Finset.inter_self`: nothing.
+- **Needed by.** `inter_filter_self`: Uniform 7, Hypergeometric 6; `Finset.inter_filter`: nothing; `Finset.inter_self`: nothing.
 
 ### Uniform 7. Boss: Laplace for a map
 
 - **Content.** Lean only. Statement: `{α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S`. Proves `uniform_map`. New: `map_uniformOn_apply_singleton`.
 - **Depends on.** Bool 3 (`rw`); Discrete 20 (`bind_dirac_eq_map`); Uniform 4 (`uniformOn_apply_finset`); Uniform 6 (`inter_filter_self`).
-- **Needed by.** `uniform_map`: Hypergeometric 6; `map_uniformOn_apply_singleton`: nothing.
+- **Needed by.** `uniform_map`: Hypergeometric 6; `map_uniformOn_apply_singleton`: Hypergeometric 6.
 
 
 ## 8. Hypergeometric (20 levels)
 
-### Hypergeometric 1. The urn
+### Hypergeometric 1. 
 
 - **Content.** Lean only. Statement: `(t f : ℕ) : #(urn t f) = t + f`. Proves `card_urn`. New: `urn_def`, `Finset.card_univ`, `Fintype.card_sum`, `Fintype.card_fin`.
 - **Depends on.** Bool 3 (`rw`).
@@ -608,13 +608,13 @@ using induction on the statement `∀ k, P n k`, i.e
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`); Hypergeometric 1 (`urn_def`).
 - **Needed by.** `mem_urn`: Hypergeometric 8; `Finset.mem_univ`: nothing.
 
-### Hypergeometric 3. The first factor
+### Hypergeometric 3. We introduce the descending factorial, $`[n]_k := n \cdots (n - k + 1)` (with $`[n]_0 := 1`)
 
 - **Content.** Lean only. Statement: `(n k : ℕ) : [n]_(k + 1) = n * [n - 1]_k`. Proves `descFactorial_succ_eq_mul`. New: `Nat.zero_descFactorial_succ`, `Nat.succ_descFactorial_succ`, `Nat.add_sub_cancel`.
 - **Depends on.** Bool 3 (`cases`, `rw`); ℝ≥0∞ 5 (`zero_mul`); Binomial 5 (`induction'`).
 - **Needed by.** `descFactorial_succ_eq_mul`: Hypergeometric 5; `Nat.zero_descFactorial_succ`: nothing; `Nat.succ_descFactorial_succ`: nothing; `Nat.add_sub_cancel`: nothing.
 
-### Hypergeometric 4. `obtain ⟨x, hx, h⟩ := hl` takes `hl 
+### Hypergeometric 4. An assumption `hl 
 
 - **Content.** Lean only. Statement: `{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)`. Proves `card_nodupLists_succ`. New: `nodupLists_succ`, `Finset.card_biUnion`, `Finset.sum_congr`, `intro`, `Finset.card_image_of_injective`, `List.cons_injective`, `Function.onFun`, `Finset.disjoint_left`, `Finset.mem_image`, `obtain`, `List.cons.injEq`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`).
@@ -628,11 +628,11 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 6. Counting
 
-- **Content.** Lean only. Statement: `(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} / [t + f]_n`. Proves `hypergeometric_apply`. New: `hypergeometric_def`.
-- **Depends on.** Bool 3 (`rw`); Uniform 7 (`uniform_map`); Hypergeometric 1 (`card_urn`); Hypergeometric 5 (`card_nodupLists`).
+- **Content.** Lean only. Statement: `(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} / [t + f]_n`. Proves `hypergeometric_apply`. New: `hypergeometric_def`.
+- **Depends on.** Bool 3 (`rw`); Discrete 20 (`bind_dirac_eq_map`); Uniform 4 (`uniformOn_apply_finset`); Uniform 6 (`inter_filter_self`); Uniform 7 (`map_uniformOn_apply_singleton`, `uniform_map`); Hypergeometric 1 (`card_urn`); Hypergeometric 5 (`card_nodupLists`).
 - **Needed by.** `hypergeometric_apply`: Hypergeometric 18; `hypergeometric_def`: nothing.
 
-### Hypergeometric 7. `withColors t f c`
+### Hypergeometric 7. For a list of colours `c 
 
 - **Content.** Lean only. Statement: `(t f : ℕ) : withColors t f [] = {[]}`. Proves `withColors_nil`. New: `withColors_def`, `Finset.filter_singleton`, `List.map_nil`, `ite_eq_left`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Binomial 9 (`List.length_nil`); Hypergeometric 5 (`nodupLists_zero`).
@@ -640,16 +640,15 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 8. The colours `c`
 
-- **Content.** Lean only. Statement: `{t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) : l ∈ withColors t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c`. Proves `mem_withColors`. New: `Finset.mem_filter`, `mem_nodupLists`, `List.length_map`.
+- **Content.** Lean only. Statement: `{t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) : l ∈ withColors t f c ↔ l.Nodup ∧ l.map isLeft = c`. Proves `mem_withColors`. New: `Finset.mem_filter`, `mem_nodupLists`, `List.length_map`.
 - **Depends on.** Bool 2 (`constructor`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); Hypergeometric 2 (`mem_urn`); Hypergeometric 4 (`intro`); Hypergeometric 7 (`withColors_def`).
 - **Needed by.** `mem_withColors`: Hypergeometric 9, Hypergeometric 15; `Finset.mem_filter`: nothing; `mem_nodupLists`: nothing; `List.length_map`: nothing.
 
-### Hypergeometric 9. The balls of colour `b` are `{a ∈ urn t f | a.isLeft = b}`; for example
-`{a ∈ urn 2 1 | a.isLeft = true} = {inl 0, inl 1}`
+### Hypergeometric 9. 
 
-- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b`. Proves `card_isLeft_mem`. New: `List.not_mem_nil`, `and_false`, `Finset.filter_false`, `Finset.card_empty`, `List.nodup_cons`, `card_isLeft_mem_cons`, `List.map_cons`, `List.count_cons`, `beq_iff_eq`.
+- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b`. Proves `card_isLeft_mem`. New: `card_filter_and_mem_eq_countP`, `List.map_eq_nil_iff`, `List.countP_nil`, `List.map_eq_cons_iff`, `List.nodup_cons`, `List.countP_cons`, `List.count_cons`, `beq_iff_eq`, `decide_eq_true_eq`, `List.map_cons`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Discrete 11 (`simp_rw`); Binomial 5 (`induction'`); Binomial 7 (`List.count_nil`); Hypergeometric 4 (`obtain`); Hypergeometric 7 (`List.map_nil`); Hypergeometric 8 (`mem_withColors`).
-- **Needed by.** `card_isLeft_mem`: Hypergeometric 11; `List.not_mem_nil`: nothing; `and_false`: nothing; `Finset.filter_false`: nothing; `Finset.card_empty`: nothing; `List.nodup_cons`: nothing; `card_isLeft_mem_cons`: nothing; `List.map_cons`: nothing; `List.count_cons`: nothing; `beq_iff_eq`: nothing.
+- **Needed by.** `card_isLeft_mem`: Hypergeometric 11; `card_filter_and_mem_eq_countP`: nothing; `List.map_eq_nil_iff`: nothing; `List.countP_nil`: nothing; `List.map_eq_cons_iff`: nothing; `List.nodup_cons`: nothing; `List.countP_cons`: nothing; `List.count_cons`: nothing; `beq_iff_eq`: nothing; `decide_eq_true_eq`: nothing; `List.map_cons`: nothing.
 
 ### Hypergeometric 10. The balls of a colour not in a list
 
@@ -683,7 +682,7 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 15. By colours
 
-- **Content.** Lean only. Statement: `(t f n k : ℕ) : #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} = ∑ c ∈ lists n k, #(withColors t f c)`. Proves `card_count_eq_sum_withColors`. New: `filter_count_eq_biUnion`.
+- **Content.** Lean only. Statement: `(t f n k : ℕ) : #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ∑ c ∈ lists n k, #(withColors t f c)`. Proves `card_count_eq_sum_withColors`. New: `filter_count_eq_biUnion`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); ℝ≥0∞ 8 (`exact`); ℝ≥0∞ 10 (`apply`); Hypergeometric 4 (`Finset.card_biUnion`, `Finset.disjoint_left`, `Function.onFun`, `intro`, `obtain`); Hypergeometric 8 (`mem_withColors`).
 - **Needed by.** `card_count_eq_sum_withColors`: Hypergeometric 17; `filter_count_eq_biUnion`: nothing.
 
@@ -695,7 +694,7 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 17. $`k` times `true`
 
-- **Content.** Lean only. Statement: `(t f k m : ℕ) : #{l ∈ nodupLists (urn t f) (k + m) | (l.map Sum.isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)`. Proves `card_count_eq_choose_mul`.
+- **Content.** Lean only. Statement: `(t f k m : ℕ) : #{l ∈ nodupLists (urn t f) (k + m) | (l.map isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)`. Proves `card_count_eq_choose_mul`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 10 (`apply`); Binomial 11 (`Nat.add_sub_cancel_left`, `count_false_eq`); Binomial 13 (`card_lists`); Hypergeometric 4 (`intro`); Hypergeometric 14 (`card_withColors`); Hypergeometric 15 (`card_count_eq_sum_withColors`); Hypergeometric 16 (`sum_lists_nat`).
 - **Needed by.** `card_count_eq_choose_mul`: Hypergeometric 18.
 

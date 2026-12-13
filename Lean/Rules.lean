@@ -1168,43 +1168,30 @@ theorem mem_withColors {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) 
     refine ⟨⟨h.1, fun x _ => mem_urn x, ?_⟩, h.2⟩
     rw [← h.2, List.length_map]
 
-/-- Given: the balls of colour `b` in `x :: l`, with `x` not in `l`: those in `l`, and `x` if it has
-colour `b`. -/
-theorem card_isLeft_mem_cons {t f : ℕ} {x : Fin t ⊕ Fin f} {l : List (Fin t ⊕ Fin f)} (hx : x ∉ l) (b : Bool) :
-    #{a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} + if x.isLeft = b then 1 else 0 := by
-  by_cases h : x.isLeft = b
-  · rw [if_pos h]
-    have e : {a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = insert x {a ∈ urn t f | a.isLeft = b ∧ a ∈ l} := by
-      ext a; simp only [Finset.mem_filter, urn, Finset.mem_univ, true_and, Finset.mem_insert, List.mem_cons]
-      constructor
-      · rintro ⟨hb, rfl | ha⟩
-        · left; rfl
-        · right; exact ⟨hb, ha⟩
-      · rintro (rfl | ⟨hb, ha⟩)
-        · exact ⟨h, Or.inl rfl⟩
-        · exact ⟨hb, Or.inr ha⟩
-    rw [e, Finset.card_insert_of_notMem (by simp [hx])]
-  · rw [if_neg h, add_zero]
-    congr 1; ext a; simp only [Finset.mem_filter, urn, Finset.mem_univ, true_and, List.mem_cons]
-    constructor
-    · rintro ⟨hb, rfl | ha⟩
-      · exact absurd hb h
-      · exact ⟨hb, ha⟩
-    · rintro ⟨hb, ha⟩; exact ⟨hb, Or.inr ha⟩
+/-- Given: in a list without repeats, the balls of the urn with a property that lie in the list are
+counted in the list (`List.countP`: how many of its entries have the property). -/
+theorem card_filter_and_mem_eq_countP {t f : ℕ} {l : List (Fin t ⊕ Fin f)} (hn : l.Nodup)
+    (p : Fin t ⊕ Fin f → Prop) [DecidablePred p] :
+    #{a ∈ urn t f | p a ∧ a ∈ l} = l.countP (fun a => p a) := by
+  rw [List.countP_eq_length_filter, ← List.toFinset_card_of_nodup (hn.filter _)]
+  congr 1; ext a; simp [urn, and_comm]
 
 /-- Hypergeometric 9: the balls of colour `b` in a list with the colours `c`: as many as `b` in `c`
 (proved by the player). -/
 theorem card_isLeft_mem {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) :
     #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b := by
   rw [mem_withColors] at hl
-  obtain ⟨hn, rfl⟩ := hl
-  induction' l with x l ih
-  · simp_rw [List.not_mem_nil, and_false]
-    rw [Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil]
-  · rw [List.nodup_cons] at hn
+  obtain ⟨hn, hc⟩ := hl
+  rw [card_filter_and_mem_eq_countP hn]
+  induction' c with d c ih generalizing l
+  · rw [List.map_eq_nil_iff] at hc
+    rw [hc, List.countP_nil, List.count_nil]
+  · rw [List.map_eq_cons_iff] at hc
+    obtain ⟨x, l', rfl, rfl, hc⟩ := hc
+    rw [List.nodup_cons] at hn
     obtain ⟨hx, hn⟩ := hn
-    rw [card_isLeft_mem_cons hx, ih hn, List.map_cons, List.count_cons]
-    simp_rw [beq_iff_eq]
+    rw [List.countP_cons, List.count_cons, ih hn hc]
+    simp_rw [beq_iff_eq, decide_eq_true_eq]
 
 /-- Hypergeometric 10: the balls of colour `b` not in `l`: those of colour `b`, but those in `l`
 (proved by the player). -/

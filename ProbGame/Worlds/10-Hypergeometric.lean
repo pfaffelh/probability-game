@@ -395,25 +395,41 @@ exact h.2
 ```
 :::
 ::::
-::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b") (lemma := "card_isLeft_mem") (new := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq") (group := "chance.count.hyper") (uses := "mem_withColors, List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, List.length_nil, mem_nodupLists, List.length_map, List.cons_injective, mem_urn, induction', obtain, rfl, rw, simp_rw")
+::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ withColors t f c) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = c.count b") (lemma := "card_isLeft_mem") (new := "card_filter_and_mem_eq_countP, List.map_eq_nil_iff, List.countP_nil, List.map_eq_cons_iff, List.nodup_cons, List.countP_cons, List.count_cons, beq_iff_eq, decide_eq_true_eq, List.map_cons") (group := "chance.count.hyper") (uses := "mem_withColors, card_filter_and_mem_eq_countP, List.map_eq_nil_iff, List.countP_nil, List.count_nil, List.map_eq_cons_iff, List.nodup_cons, List.countP_cons, List.count_cons, beq_iff_eq, decide_eq_true_eq, List.map_nil, List.map_cons, List.length_nil, mem_nodupLists, List.length_map, List.cons_injective, mem_urn, induction', obtain, rfl, rw, simp_rw")
 :::proofen
-`mem_withColors` at `hl`, and `obtain` with `rfl` for `c`. Induction on `l`. Empty: `List.not_mem_nil : a ∉ []` and `and_false` with `simp_rw`; `Finset.filter_false : {x ∈ s | False} = ∅`. One ball `x` more: `List.nodup_cons : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup`, `card_isLeft_mem_cons : x ∉ l → #{a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} + if x.isLeft = b then 1 else 0`, `List.count_cons`, and `beq_iff_eq : (a == b) = true ↔ a = b` with `simp_rw`.
+`mem_withColors` at `hl`, `obtain`; `card_filter_and_mem_eq_countP : l.Nodup → #{a ∈ urn t f | p a ∧ a ∈ l} = l.countP p` counts in the list. Then induction on `c`, `generalizing l`. Empty: `List.map_eq_nil_iff : l.map f = [] ↔ l = []`, `List.countP_nil`, `List.count_nil`. One colour more: `List.map_eq_cons_iff : l.map f = b :: c ↔ ∃ a l', l = a :: l' ∧ f a = b ∧ l'.map f = c`, `obtain` with `rfl`; `List.nodup_cons : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup`; `List.countP_cons`, `List.count_cons`, `ih`; the conditions with `simp_rw [beq_iff_eq, decide_eq_true_eq]`.
 :::
 
 :::proofde
-`mem_withColors` bei `hl`, und `obtain` mit `rfl` für `c`. Induktion über `l`. Leer: `List.not_mem_nil : a ∉ []` und `and_false` mit `simp_rw`; `Finset.filter_false : {x ∈ s | False} = ∅`. Eine Kugel `x` mehr: `List.nodup_cons : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup`, `card_isLeft_mem_cons : x ∉ l → #{a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} + if x.isLeft = b then 1 else 0`, `List.count_cons`, und `beq_iff_eq : (a == b) = true ↔ a = b` mit `simp_rw`.
+`mem_withColors` bei `hl`, `obtain`; `card_filter_and_mem_eq_countP : l.Nodup → #{a ∈ urn t f | p a ∧ a ∈ l} = l.countP p` zählt in der Liste. Dann Induktion über `c`, `generalizing l`. Leer: `List.map_eq_nil_iff : l.map f = [] ↔ l = []`, `List.countP_nil`, `List.count_nil`. Eine Farbe mehr: `List.map_eq_cons_iff : l.map f = b :: c ↔ ∃ a l', l = a :: l' ∧ f a = b ∧ l'.map f = c`, `obtain` mit `rfl`; `List.nodup_cons : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup`; `List.countP_cons`, `List.count_cons`, `ih`; die Bedingungen mit `simp_rw [beq_iff_eq, decide_eq_true_eq]`.
+:::
+:::solution
+```
+rw [mem_withColors] at hl
+obtain ⟨hn, hc⟩ := hl
+rw [card_filter_and_mem_eq_countP hn]
+induction' c with d c ih generalizing l
+rw [List.map_eq_nil_iff] at hc
+rw [hc, List.countP_nil, List.count_nil]
+rw [List.map_eq_cons_iff] at hc
+obtain ⟨x, l', rfl, rfl, hc⟩ := hc
+rw [List.nodup_cons] at hn
+obtain ⟨hx, hn⟩ := hn
+rw [List.countP_cons, List.count_cons, ih hn hc]
+simp_rw [beq_iff_eq, decide_eq_true_eq]
+```
 :::
 :::solution
 ```
 rw [mem_withColors] at hl
 obtain ⟨hn, rfl⟩ := hl
+rw [card_filter_and_mem_eq_countP hn]
 induction' l with x l ih
-simp_rw [List.not_mem_nil, and_false]
-rw [Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil]
+rw [List.countP_nil, List.map_nil, List.count_nil]
 rw [List.nodup_cons] at hn
 obtain ⟨hx, hn⟩ := hn
-rw [card_isLeft_mem_cons hx, ih hn, List.map_cons, List.count_cons]
-simp_rw [beq_iff_eq]
+rw [List.countP_cons, ih hn, List.map_cons, List.count_cons]
+simp_rw [beq_iff_eq, decide_eq_true_eq]
 ```
 :::
 ::::
@@ -474,7 +490,7 @@ rw [card_isLeft_notMem, card_isLeft_mem hl]
 ```
 :::
 ::::
-::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #(withColors t f (b :: c)) = ∑ l ∈ withColors t f c, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}") (lemma := "card_withColors_cons_eq_sum") (new := "withColors_cons") (group := "chance.count.hyper") (uses := "withColors_cons, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons.injEq, Function.onFun, Finset.disjoint_left, Finset.mem_image, card_isLeft_notMem_eq_sub_count, card_isLeft_notMem, List.not_mem_nil, List.nodup_cons, apply, exact, intro, obtain, rfl, rw")
+::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #(withColors t f (b :: c)) = ∑ l ∈ withColors t f c, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}") (lemma := "card_withColors_cons_eq_sum") (new := "withColors_cons") (group := "chance.count.hyper") (uses := "withColors_cons, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons.injEq, Function.onFun, Finset.disjoint_left, Finset.mem_image, card_isLeft_notMem_eq_sub_count, card_isLeft_notMem, card_filter_and_mem_eq_countP, List.map_eq_nil_iff, apply, exact, intro, obtain, rfl, rw")
 :::en
 *One colour more in front, counted.* A list with the colours `b :: c`: a list `l` with the colours
 `c`, and in front a ball of `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, of colour `b` and not yet in `l`.
