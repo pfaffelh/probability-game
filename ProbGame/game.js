@@ -19,6 +19,8 @@
   // English, unless the player chose German with the switch EN | DE (not the browser's language).
   let LANG = 'en'
   try { LANG = localStorage.getItem('pg:lang') ?? 'en' } catch {}
+  // (the width of the inventory column beside the proof, as the player dragged the line; the user)
+  try { const w = localStorage.getItem('pg:sidew'); if (w) document.documentElement.style.setProperty('--pg-sidew', w + 'px') } catch {}
   // (the world *Coins that Wait* is called *Multi-Stage Experiments* since 2026-11-26: its progress moves along)
   try {
     const o = '/Coins-that-Wait/', n = '/Multi-Stage-Experiments/'
@@ -1936,7 +1938,7 @@
     
     
     
-    'the picture for p =': 'das Bild für p =', '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)', '(only an example; the masses hold for every q)': '(nur ein Beispiel; die Massen gelten für jedes q)',
+    'the picture for p =': 'das Bild für p =', '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)', '(only an example; the masses hold for every q)': '(nur ein Beispiel; die Massen gelten für jedes q)', 'Drag to change the width of the inventory': 'Ziehen ändert die Breite des Inventars',
   }
   // a screen large enough for the stage's two columns (as in game.css)
   const WIDE = window.matchMedia('(min-width: 761px) and (min-height: 501px)')
@@ -6073,7 +6075,8 @@
             if (this.gapsOpen) return this.gapFirst()
             if (!this.busy && !this.done) (item.kind === 'tactic' ? this.tapTactic(item) : this.tapRule(item))
           })
-          if (sigs) { const r = el('div', 'pg-inv-row'); r.append(b, el('code', 'pg-inv-sig', sigOf(item))); group.append(r) } else group.append(b)
+          // (tactics stay chips: their row says nothing more; the user)
+          if (sigs && kind !== 'tactic') { const r = el('div', 'pg-inv-row'); r.append(b, el('code', 'pg-inv-sig', sigOf(item))); group.append(r) } else group.append(b)
           if (this.peek === item.name) {
             const pk = el('div', 'pg-chip-peek')
             pk.append(el('code', 'pg-inv-sig', fullOf(item)), el('div', '', textOf(item) ?? ''))
@@ -6123,7 +6126,32 @@
         else { if (!this.done) { main.append(foot); side.append(this.keys()) } side.append(inv) }
         // (where the proof and the inventory were scrolled to stays, after a tap)
         const top = this.box.querySelector('.pg-proof-scroll')?.scrollTop, oldInv = this.box.querySelector('.pg-side-scroll, .pg-proof-side .pg-inventory')?.scrollTop, oldSide = this.box.querySelector('.pg-proof-side')?.scrollTop
-        this.box.replaceChildren(main, side)
+        // (between the proof and the inventory a line to drag sideways: a wide inventory needs fewer
+        // rows; a double click gives the width back; the user)
+        const gut = el('div', 'pg-gutter')
+        gut.title = tr('Drag to change the width of the inventory')
+        gut.addEventListener('pointerdown', e => {
+          if (e.button !== 0) return
+          e.preventDefault(); gut.setPointerCapture(e.pointerId); gut.classList.add('pg-on')
+          const box = this.box.getBoundingClientRect()
+          let w = side.getBoundingClientRect().width
+          const move = ev => {
+            w = Math.round(Math.max(200, Math.min(box.width - 320, box.right - ev.clientX - 4)))
+            document.documentElement.style.setProperty('--pg-sidew', w + 'px')
+          }
+          const up = () => {
+            gut.classList.remove('pg-on'); gut.removeEventListener('pointermove', move)
+            try { localStorage.setItem('pg:sidew', String(w)) } catch {}
+          }
+          gut.addEventListener('pointermove', move)
+          gut.addEventListener('pointerup', up, { once: true })
+          gut.addEventListener('pointercancel', up, { once: true })
+        })
+        gut.addEventListener('dblclick', () => {
+          document.documentElement.style.removeProperty('--pg-sidew')
+          try { localStorage.removeItem('pg:sidew') } catch {}
+        })
+        this.box.replaceChildren(main, gut, side)
         // (the proof scrolled to its end, so that the goal now is in view; only a step opened or
         // closed keeps the place; again when the proof comes into view, or its space changes)
         // (at the start of a level, nothing played yet: its top, the statement, in view)

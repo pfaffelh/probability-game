@@ -294,11 +294,16 @@ html.pg-playing .prev-next-buttons { display: none !important; }
 /* the proof on the stage: the lines and goals on the left, the inventory on the right */
 .pg-stage .pg-level.pg-view-proof .pg-proof:not([hidden]) { display: flex; gap: 1rem; align-items: flex-start; }
 .pg-stage .pg-proof-main { flex: 1; min-width: 0; }
-.pg-stage .pg-proof-side { flex: none; width: 21rem; position: sticky; top: 0; }
+.pg-stage .pg-proof-side { flex: none; width: var(--pg-sidew, 21rem); max-width: calc(100% - 20rem); position: sticky; top: 0; }
+/* (the line between the proof and the inventory: drag it sideways) */
+.pg-stage .pg-proof:not([hidden]) > .pg-gutter { flex: none; align-self: stretch; width: 10px; margin: 0 -0.5rem; cursor: col-resize; touch-action: none;
+  background: linear-gradient(to right, transparent 4px, #e3d5bb 4px, #e3d5bb 6px, transparent 6px); }
+.pg-stage .pg-proof > .pg-gutter:hover, .pg-stage .pg-proof > .pg-gutter.pg-on { background: linear-gradient(to right, transparent 3px, #b0782a 3px, #b0782a 7px, transparent 7px); }
 .pg-stage .pg-proof-side .pg-inventory { margin-top: 0; }
 @media (max-width: 900px), (max-height: 500px) {
   .pg-stage .pg-level.pg-view-proof .pg-proof:not([hidden]) { flex-direction: column; align-items: stretch; }
-  .pg-stage .pg-proof-side { width: auto; position: static; }
+  .pg-stage .pg-proof-side { width: auto; max-width: none; position: static; }
+  .pg-stage .pg-proof > .pg-gutter { display: none; }
 }
 
 /* ---------------------------------------------------------------- the map of the worlds */
