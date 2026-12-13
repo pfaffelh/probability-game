@@ -161,16 +161,6 @@ rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_i
 ::::
 
 ::::leanonly (proof := "{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn S {b} = 1 / #S") (lemma := "uniformOn_apply_singleton") (new := "Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one, uniformOn_eq_sum, sum_dirac_apply, uniformOn_def, Nat.choose_zero_right, rw")
-:::en
-*One point.* A point `b : α` of `S : Finset α` has the chance one over the number of points of `S`. Here `{b}` is a
-set, not a `Finset`: first make it one.
-:::
-
-:::de
-*Ein Punkt.* Ein Punkt `b : α` von `S : Finset α` hat die Chance eins durch die Anzahl der Punkte von `S`. Hier ist
-`{b}` eine Menge, kein `Finset`: zuerst eines daraus machen.
-:::
-
 :::proofen
 `Finset.coe_singleton : ↑{a} = {a}`, backwards; then `uniformOn_apply_finset`, and `Finset.inter_singleton_of_mem : a ∈ s → s ∩ {a} = {a}`.
 :::
