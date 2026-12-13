@@ -30,10 +30,11 @@ files = {}
 # new in the level (the game also leaves out those not yet in the inventory: the playthrough checks that)
 js = (here / 'ProbGame' / 'game.js').read_text()
 simp_all = [n for k in ('SIMP_ITEMS', 'SIMP_ALWAYS') for n in re.findall(r"'([^']+)'", re.search(k + r' = \[(.*?)\]', js, re.S).group(1))]
-def to_lean(line, new):
-    rules = [n for n in simp_all if n not in new]
+simp_world = {w: re.findall(r"'([^']+)'", rs) for w, rs in re.findall(r"'([^']+)': \[([^\]]*)\]", re.search(r'SIMP_WORLD = \{(.*?)\}\n', js, re.S).group(1))}
+def to_lean(line, new, world=''):
+    rules = [n for n in simp_all if n not in new] + simp_world.get(world, [])
     # (and the game's push_cast, which closes a goal that became x = x)
-    return '<;>'.join(re.sub(r'^(\s*)push_cast\s*$', r'\1push_cast [eq_self_iff_true] ', re.sub(r'^(\s*)simp(?:\s*\[(.*)\])?\s*$', lambda m: m.group(1) + 'simp only [' + ', '.join(rules + ([m.group(2)] if m.group(2) else [])) + '] ', p)) for p in line.split('<;>'))
+    return '<;>'.join(re.sub(r'^(\s*)push_cast\s*$', r'\1push_cast [eq_self_iff_true] ', re.sub(r'^(\s*)simp(?:\s*\[(.*)\])?(\s+at\s.*?)?\s*$', lambda m: m.group(1) + 'simp only [' + ', '.join(rules + ([m.group(2)] if m.group(2) else []) + ['Nat.reduceAdd', 'Nat.reduceBEq']) + ']' + (m.group(3) or '') + ' ', p)) for p in line.split('<;>'))
 NORM = {'06-MultiStage': 'try (repeat rw [← mass_eq_ofReal])', '10-Hypergeometric': 'try dsimp only'}
 allw = json.loads((tmp / 'levels.json').read_text())
 # (the lemmas a player proves in a level: before it, the game's simp does not have them)
@@ -50,7 +51,7 @@ for world, levels in allw.items():
             key = (world.split('.')[-1], l['context'])
             for i, s in enumerate(l['statements']):
                 # (the game's simp here with all its rules: the playthrough checks the level's inventory)
-                t = to_lean(l['tactic'], l['new'])
+                t = to_lean(l['tactic'], l['new'], world)
                 if i + 1 in l['answer']: files.setdefault(key, []).append(f"example {s} := by\n  {t}\n")
                 else: files.setdefault(key, []).append(f"example {s} := by\n  fail_if_success ({t}; done)\n  exact quizNotProved\n")
         if l['proof']:
@@ -60,7 +61,7 @@ for world, levels in allw.items():
             # only the rules of the inventory, simp here all of them, so it may close a goal earlier)
             # (the worlds the game normalises after each line, as NORM_WORLDS in game.js)
             norm = NORM.get(world.split('.')[-1])
-            tl = lambda x: f"({to_lean(x, l['new'])}) <;> {norm}" if norm and x.strip() else to_lean(x, l['new'])
+            tl = lambda x: f"({to_lean(x, l['new'], world)}) <;> {norm}" if norm and x.strip() else to_lean(x, l['new'], world)
             for i, sol in enumerate(l.get('solutions') or [l['solution']]):
                 body = '\n'.join('  ' + (tl(x) if i == 0 else f"first | done | ({tl(x)})") for x in sol) or '  sorry'
                 files.setdefault(key, []).append(f"example {l['proof']} := by\n{body}\n")

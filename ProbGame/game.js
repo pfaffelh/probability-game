@@ -3961,6 +3961,10 @@
   // Bernoulli) would do every level by itself, without the split by the first trial with bind_true that the
   // world teaches; as a rule for rw it stays)
   const SIMP_WITHOUT = { 'ProbGame.Worlds.06-MultiStage': ['Ber_bind_apply'] }
+  // (rules of the game's simp in one world only: Hypergeometric, its bookkeeping of lists; Binomial has
+  // the same list rules for rw; a name with ↓ is a simproc of Lean, always there; these are in simp even
+  // in the level that brings them: the user 2026-12-14, simp for the bookkeeping)
+  const SIMP_WORLD = { 'ProbGame.Worlds.10-Hypergeometric': ['List.length_nil', 'List.length_cons', 'List.map_nil', 'List.map_cons', 'List.count_nil', 'count_true_cons', 'count_false_cons', 'List.not_mem_nil', 'and_false', 'Finset.filter_false', 'Finset.filter_singleton', 'Finset.card_empty', 'Finset.card_singleton', 'Finset.mem_singleton', 'Finset.mem_filter', 'nodupLists_zero', 'Nat.descFactorial_zero', 'List.nodup_nil', 'List.nodup_cons', 'List.mem_cons', 'beq_iff_eq', 'mem_urn', '↓reduceIte'] }
   const SIMP_ITEMS = ['Ber_true', 'Ber_false', 'dirac_true', 'dirac_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
     'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_false', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_dirac', 'dirac_bind', 'Bool.and_not_self',
     'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
@@ -4079,7 +4083,7 @@
   const theoremHead = lemma => lemma.includes(',') ? 'example' : `${SIMP.has(lemma) ? '@[simp] ' : ''}theorem ${lemma}`
   // the rules of the game's simp with the inventory `inv`, without those new in the level (`newHere`)
   // (and without those a world keeps out of simp, SIMP_WITHOUT: they stay in the inventory, for rw)
-  const simpRulesOf = (inv, newHere, world) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n))].filter(n => !newHere.has(n) && !SIMP_WITHOUT[world]?.includes(n))
+  const simpRulesOf = (inv, newHere, world) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n)), ].filter(n => !newHere.has(n) && !SIMP_WITHOUT[world]?.includes(n)).concat((SIMP_WORLD[world] ?? []).filter(n => n.startsWith('↓') || inv.has(n)))
   // a line as Lean gets it: the game's simp as simp only with its rules
   // (and the game's push_cast closes a goal that became x = x, as simp does; Mathlib's leaves it open)
   // (and the game's constructor as apply And.intro: Lean's constructor also closes a = a, by Eq.refl, as rfl
