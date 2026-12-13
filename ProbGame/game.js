@@ -1916,8 +1916,7 @@
       localStorage.setItem('pg:moved:hyper-20', '1')
     }
   } catch {}
-  const DE = {
-    'No solution of this level needs {t}. If you are stuck: ': 'Keine Lösung dieses Levels braucht {t}. Wenn du feststeckst: ',     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
+  const DE = {     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
     
     
@@ -5487,16 +5486,6 @@
       const l = String(line).trim()
       return INVENTORY.filter(i => i.kind === 'tactic' && (l === i.name || l.startsWith(i.name + ' ') || l.startsWith(i.name + '['))).map(i => i.name).sort((a, b) => b.length - a.length)[0]
     }
-    // the first tactic of the proof so far that no solution of this level uses (only where the level
-    // lists the tactics of its solutions, the levels in Lean)
-    offPath() {
-      if (!this.uses || ![...this.uses].some(x => INVENTORY.some(i => i.kind === 'tactic' && i.name === x))) return null
-      // (a tactic that closes a goal, rfl, exact, ring, …, is never a detour: only those that open up the
-      // goal into others, induction' where rw does it, the user)
-      const closers = /^(rfl|exact|ring|decide|norm_num|simp|simp only|push_cast|linarith|trivial|assumption)$/
-      for (const l of this.lines ?? []) { const t = this.tacticOf(l); if (t && !closers.test(t) && !this.uses.has(t)) return t }
-      return null
-    }
     // (the goals now and the input in view, below the steps that grow)
     reveal() {
       if (STAGE) { const m = this.box.querySelector('.pg-proof-scroll'); if (m) m.scrollTop = this.atStart() ? 0 : m.scrollHeight; return }
@@ -5976,15 +5965,8 @@
         ;(i && STAGE ? later : goals).append(box)
       })
       if (this.busy) goals.append(el('div', 'pg-info', tr('Lean is thinking …')))
-      // (a line with a tactic that no solution of this level uses, induction' where rw does it: said under
-      // the goal, with Undo at hand, as long as the line is in the proof; it may still be right, the user)
-      const off = !this.busy && !this.done && this.offPath()
-      if (off) {
-        const n = el('div', 'pg-info pg-offpath', tr('No solution of this level needs {t}. If you are stuck: ', { t: off }))
-        const u = el('button', 'pg-offpath-undo', '↶ ' + tr('Undo')); u.type = 'button'
-        u.addEventListener('click', () => { const k = this.lines.findIndex(l => this.tacticOf(l) === off); if (k >= 0) this.cut(k + 1) })
-        n.append(u); goals.append(n)
-      }
+      // (no word when a line uses a tactic that no solution uses: whether it is a detour, the player finds
+      // out alone, the user 2026-12-13)
       // an error: our sentence, and Lean's message (folded when there is a sentence)
       const err = el('div', 'pg-proof-error')
       err.hidden = !this.error
