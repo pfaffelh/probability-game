@@ -14,7 +14,7 @@ Every level of the game, world by world in game order: 112 levels in 8 worlds. F
 
 ## Levels that nothing later depends on
 
-Levels that bring a lemma or a new item, none of which any later level uses (15); bosses among them are the end of their world.
+Levels that bring a lemma or a new item, none of which any later level uses (14); bosses among them are the end of their world.
 
 - Bool 4, *Always true, without always true*: `Bool.or_not_self`
 - Bool 7, *Never both*: `Bool.and_not_self`
@@ -29,7 +29,6 @@ Levels that bring a lemma or a new item, none of which any later level uses (15)
 - Bernoulli 5, *The outcome of the trial is not used (`_`)*: `Ber_unused`
 - Bernoulli 6, *A `Ber` that stays*: `Ber_stays`
 - Binomial 15, *The end, for now*: `binomial_formula`, `iidSequence_map_count_apply`, `sum_lists`
-- Uniform 7, *Boss: Laplace for a map*: `uniform_map`, `map_apply_filter`
 - Hypergeometric 20, *Boss: the hypergeometric formula*: `hypergeometric_formula`, `Nat.descFactorial_eq_factorial_mul_choose`, `ENNReal.mul_div_mul_left`, `Nat.cast_ne_zero`, `Nat.factorial_ne_zero`, `ENNReal.natCast_ne_top`
 
 ## 1. Bool (17 levels)
@@ -576,7 +575,7 @@ using induction on the statement `∀ k, P n k`, i.e
 - **Depends on.** Bool 3 (`rw`); Bernoulli 1 (`smul_apply`, `smul_eq_mul`); Uniform 1 (`uniformOn_eq_sum`); Uniform 3 (`sum_dirac_apply`).
 - **Needed by.** `uniformOn_apply_finset`: Uniform 5, Uniform 7; `ENNReal.div_eq_inv_mul`: nothing.
 
-### Uniform 5. One point
+### Uniform 5. 
 
 - **Content.** Lean only. Statement: `{α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn S {b} = 1 / #S`. Proves `uniformOn_apply_singleton`. New: `Finset.coe_singleton`, `Finset.inter_singleton_of_mem`, `Finset.card_singleton`, `Nat.cast_one`.
 - **Depends on.** Bool 3 (`rw`); Uniform 4 (`uniformOn_apply_finset`).
@@ -584,15 +583,15 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Uniform 6. With a property
 
-- **Content.** Lean only. Statement: `{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}`. Proves `inter_filter_univ`. New: `Finset.inter_filter`, `Finset.inter_univ`.
+- **Content.** Lean only. Statement: `{α : Type} [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ {a ∈ S | p a} = {a ∈ S | p a}`. Proves `inter_filter_self`. New: `Finset.inter_filter`, `Finset.inter_self`.
 - **Depends on.** Bool 3 (`rw`).
-- **Needed by.** `inter_filter_univ`: Uniform 7; `Finset.inter_filter`: nothing; `Finset.inter_univ`: nothing.
+- **Needed by.** `inter_filter_self`: Uniform 7; `Finset.inter_filter`: nothing; `Finset.inter_self`: nothing.
 
 ### Uniform 7. Boss: Laplace for a map
 
-- **Content.** Lean only. Statement: `{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S`. Proves `uniform_map`. New: `map_apply_filter`.
-- **Depends on.** Bool 3 (`rw`); Discrete 20 (`bind_dirac_eq_map`); Uniform 4 (`uniformOn_apply_finset`); Uniform 6 (`inter_filter_univ`).
-- **Needed by.** `uniform_map`: nothing; `map_apply_filter`: nothing.
+- **Content.** Lean only. Statement: `{α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S`. Proves `uniform_map`. New: `map_uniformOn_apply_singleton`.
+- **Depends on.** Bool 3 (`rw`); Discrete 20 (`bind_dirac_eq_map`); Uniform 4 (`uniformOn_apply_finset`); Uniform 6 (`inter_filter_self`).
+- **Needed by.** `uniform_map`: Hypergeometric 6; `map_uniformOn_apply_singleton`: nothing.
 
 
 ## 8. Hypergeometric (20 levels)
@@ -629,9 +628,9 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 6. Counting
 
-- **Content.** Lean only. Statement: `(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} / [t + f]_n`. Proves `hypergeometric_apply`. New: `hypergeometric_def`, `map_uniformOn_apply`.
-- **Depends on.** Bool 3 (`rw`); Hypergeometric 1 (`card_urn`); Hypergeometric 5 (`card_nodupLists`).
-- **Needed by.** `hypergeometric_apply`: Hypergeometric 18; `hypergeometric_def`: nothing; `map_uniformOn_apply`: nothing.
+- **Content.** Lean only. Statement: `(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} / [t + f]_n`. Proves `hypergeometric_apply`. New: `hypergeometric_def`.
+- **Depends on.** Bool 3 (`rw`); Uniform 7 (`uniform_map`); Hypergeometric 1 (`card_urn`); Hypergeometric 5 (`card_nodupLists`).
+- **Needed by.** `hypergeometric_apply`: Hypergeometric 18; `hypergeometric_def`: nothing.
 
 ### Hypergeometric 7. `withColors t f c`
 

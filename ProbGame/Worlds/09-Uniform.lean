@@ -175,14 +175,15 @@ rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
+::::leanonly (proof := "{α : Type} [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ {a ∈ S | p a} = {a ∈ S | p a}") (lemma := "inter_filter_self") (new := "Finset.inter_filter, Finset.inter_self") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_self, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
 :::en
-*With a property.* The points of `S` that lie in `{a | p a}`: those of `S` with the property `p`.
+*With a property.* `{a ∈ S | p a}` are the points of `S` with the property `p : α → Prop`. Those of
+them that lie in `S`: all of them.
 :::
 
 :::de
-*Mit einer Eigenschaft.* Die Punkte von `S`, die in `{a | p a}` liegen: die von `S` mit der Eigenschaft
-`p`.
+*Mit einer Eigenschaft.* `{a ∈ S | p a}` sind die Punkte von `S` mit der Eigenschaft `p : α → Prop`.
+Die davon, die in `S` liegen: alle.
 :::
 
 :::proofen
@@ -194,37 +195,35 @@ rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_
 :::
 :::solution
 ```
-rw [Finset.inter_filter, Finset.inter_univ]
+rw [Finset.inter_filter, Finset.inter_self]
 ```
 :::
 ::::
 
-::::leanonly (proof := "{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (new := "map_apply_filter") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
+::::leanonly (proof := "{α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (new := "map_uniformOn_apply_singleton") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
 :::en
-*Boss: Laplace for a map.* Draw a point `a` of `S : Finset α` uniformly and look at `g a`, for `g : α → β`. Where a map `g` sends
-the mass, on a finite space: to `b` come the points that `g` sends to `b`, `{a | g a = b}`, that is
-$`g^{-1}(\{b\})` as a `Finset` (`map_apply_filter`). So the chance of `b` is
-the number of points of `S` that `g` sends to `b`, $`\#(S \cap g^{-1}(\{b\}))`, divided by the number
-of points of `S`.
+*Boss: Laplace for a map.* Draw a point `a` of `S : Finset α` uniformly and look at `g a`, for `g : α → β`. To `b` come the
+points of `S` that `g` sends to `b`, `{a ∈ S | g a = b}` (`map_uniformOn_apply_singleton`). So the
+chance of `b` is their number, divided by the number of points of `S`.
 :::
 
 :::de
 *Endgegner: Laplace für eine Abbildung.* Zieh einen Punkt `a` von `S : Finset α` gleichverteilt und schau auf
-`g a`, für `g : α → β`. Wohin eine Abbildung `g` die Masse bringt, auf einem endlichen Raum: zu `b` kommen die Punkte, die
-`g` nach `b` schickt, `{a | g a = b}`, also $`g^{-1}(\{b\})` als `Finset` (`map_apply_filter`). Also: Die Chance von `b` ist die Anzahl der Punkte von `S`, die `g` nach `b` schickt,
-$`\#(S \cap g^{-1}(\{b\}))`, geteilt durch die Anzahl der Punkte von `S`.
+`g a`, für `g : α → β`. Zu `b` kommen die Punkte von `S`,
+die `g` nach `b` schickt, `{a ∈ S | g a = b}` (`map_uniformOn_apply_singleton`). Also ist die Chance
+von `b` ihre Anzahl, geteilt durch die Anzahl der Punkte von `S`.
 :::
 
 :::proofen
-First as a map (`bind_dirac_eq_map`), then `map_apply_filter`, then two of your rules.
+First as a map (`bind_dirac_eq_map`), then `map_uniformOn_apply_singleton`, then two of your rules.
 :::
 
 :::proofde
-Erst als Abbildung (`bind_dirac_eq_map`), dann `map_apply_filter`, dann zwei deiner Regeln.
+Erst als Abbildung (`bind_dirac_eq_map`), dann `map_uniformOn_apply_singleton`, dann zwei deiner Regeln.
 :::
 :::solution
 ```
-rw [bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ]
+rw [bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self]
 ```
 :::
 ::::

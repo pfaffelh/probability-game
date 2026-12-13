@@ -36,8 +36,9 @@ def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
 
-def hypergeometric (t f n : ℕ) : Measure ℕ :=
-  (uniformOn (nodupLists (urn t f) n)).map (fun l => (l.map Sum.isLeft).count true)
+def hypergeometric (t f n : ℕ) : Measure ℕ := draw
+  let l ← uniformOn (nodupLists (urn t f) n)
+  return (l.map Sum.isLeft).count true
 
 theorem hypergeometric_formula (t f k m : ℕ) :
     hypergeometric t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)
@@ -282,7 +283,7 @@ rw [ih, Finset.card_erase_of_mem ha]
 ```
 :::
 ::::
-::::leanonly (proof := "(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} / [t + f]_n") (lemma := "hypergeometric_apply") (new := "hypergeometric_def, map_uniformOn_apply") (group := "chance.count.hyper") (uses := "hypergeometric_def, map_uniformOn_apply, card_nodupLists, card_urn, card_nodupLists_succ, map_apply_filter, card_lists_zero_zero, card_lists_zero_succ, rw")
+::::leanonly (proof := "(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} / [t + f]_n") (lemma := "hypergeometric_apply") (new := "hypergeometric_def") (group := "chance.count.hyper") (uses := "hypergeometric_def, uniform_map, card_nodupLists, card_urn, card_nodupLists_succ, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, rw")
 :::en
 *Counting.* All lists alike: the mass of $`k` is the number of lists with $`k` times `true`, divided
 by the number of all lists.
@@ -294,15 +295,15 @@ by the number of all lists.
 :::
 
 :::proofen
-`hypergeometric_def`, then `map_uniformOn_apply : (uniformOn S).map g {b} = #{a ∈ S | g a = b} / #S`, as `uniform_map` in *Uniform*; the number of all lists from the level before; `card_urn`.
+`hypergeometric_def`, then your boss of *Uniform*, `uniform_map`; the number of all lists from the level before; `card_urn`.
 :::
 
 :::proofde
-`hypergeometric_def`, dann `map_uniformOn_apply : (uniformOn S).map g {b} = #{a ∈ S | g a = b} / #S`, wie `uniform_map` in *Uniform*; die Anzahl aller Listen aus dem Level davor; `card_urn`.
+`hypergeometric_def`, dann dein Endgegner aus *Uniform*, `uniform_map`; die Anzahl aller Listen aus dem Level davor; `card_urn`.
 :::
 :::solution
 ```
-rw [hypergeometric_def, map_uniformOn_apply, card_nodupLists, card_urn]
+rw [hypergeometric_def, uniform_map, card_nodupLists, card_urn]
 ```
 :::
 ::::

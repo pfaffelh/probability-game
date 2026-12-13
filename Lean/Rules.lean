@@ -921,11 +921,12 @@ probability measure, and `uniformOn_apply_finset : uniformOn ↑s ↑t = #(s ∩
 instance {α : Type} : MeasurableSpace (Finset α) := ⊤
 instance {α : Type} : DiscreteMeasurableSpace (Finset α) := ⟨fun _ => trivial⟩
 
-/-- Given: where a map sends the mass, on a finite space, as a `Finset`: the points that `g` sends to `b`. -/
-theorem map_apply_filter {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
-    [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (P : Measure α) (g : α → β) (b : β) :
-    P.map g {b} = P ↑(Finset.univ.filter (fun a => g a = b)) := by
-  rw [Measure.map_apply .of_discrete (measurableSet_singleton b)]
+/-- Given: where a map of the uniform distribution on `S` sends the mass: to `b` the points of `S` that
+`g` sends to `b` (a `Finset`; the points outside `S` have no mass). -/
+theorem map_uniformOn_apply_singleton {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) :
+    (uniformOn (S : Set α)).map g {b} = uniformOn (S : Set α) ↑{a ∈ S | g a = b} := by
+  rw [Measure.map_apply .of_discrete (measurableSet_singleton b), ← ProbabilityTheory.uniformOn_inter_self S.finite_toSet]
   congr 1; ext a; simp
 
 /-- Given: the uniform distribution on a finite type is discrete, a sum of weighted diracs
@@ -975,16 +976,17 @@ theorem uniformOn_apply_singleton {α : Type} [MeasurableSpace α] [DiscreteMeas
   rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton, Nat.cast_one]
 
 /-- Uniform 6: the points of `S` with a property (proved by the player). -/
-theorem inter_filter_univ {α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] :
-    S ∩ Finset.univ.filter p = S.filter p := by
-  rw [Finset.inter_filter, Finset.inter_univ]
+theorem inter_filter_self {α : Type} [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] :
+    S ∩ {a ∈ S | p a} = {a ∈ S | p a} := by
+  rw [Finset.inter_filter, Finset.inter_self]
 
-/-- Uniform, the boss: Laplace for a map (proved by the player). -/
-theorem uniform_map {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+/-- Uniform, the boss: Laplace for a map (proved by the player); for any type, so Hypergeometric uses it
+for lists. -/
+theorem uniform_map {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
     [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β]
     (S : Finset α) (g : α → β) (b : β) :
     (draw let a ← uniformOn (S : Set α); return g a) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
-  rw [bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ]
+  rw [bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self]
 
 
 instance {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α]
@@ -1083,15 +1085,6 @@ theorem card_nodupLists (S : Finset α) (n : ℕ) : #(nodupLists S n) = (#S).des
     intro a ha
     rw [ih, Finset.card_erase_of_mem ha]
 
-/-- Given: as `uniform_map` in Uniform, for any type: the mass of a map of a uniform distribution at
-`b`, the number of points that `g` sends to `b`, divided by the number of all. -/
-theorem map_uniformOn_apply {β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α]
-    [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) :
-    (uniformOn (S : Set α)).map g {b} = #{a ∈ S | g a = b} / #S := by
-  rw [Measure.map_apply .of_discrete (measurableSet_singleton b), ← ProbabilityTheory.uniformOn_inter_self S.finite_toSet]
-  have h : (S : Set α) ∩ g ⁻¹' {b} = ((({a ∈ S | g a = b}) : Finset α) : Set α) := by ext a; simp
-  rw [h, uniformOn_apply_finset, Finset.inter_filter, Finset.inter_self]
-
 end nodupLists
 
 theorem mem_lists_of {n k : ℕ} {l : List Bool} (h1 : l.length = n) (h2 : l.count true = k) : l ∈ lists n k := by
@@ -1134,19 +1127,20 @@ theorem sum_lists_nat {n k : ℕ} {g : List Bool → ℕ} {x : ℕ}
 /-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
 balls (`Fin f`), `n` balls drawn without putting back, all lists alike; the number of `true` balls
 among them. -/
-noncomputable def hypergeometric (t f n : ℕ) : Measure ℕ :=
-  (uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))).map
-    (fun l => (l.map Sum.isLeft).count true)
+noncomputable def hypergeometric (t f n : ℕ) : Measure ℕ := draw
+  let l ← uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))
+  return (l.map Sum.isLeft).count true
 
 /-- Given: the definition of `hypergeometric`, unfolded. -/
-theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n =
-    (uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))).map (fun l => (l.map Sum.isLeft).count true) := rfl
+theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n = draw
+    let l ← uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))
+    return (l.map Sum.isLeft).count true := rfl
 
 /-- Hypergeometric 6: counting (proved by the player). -/
 theorem hypergeometric_apply (t f n k : ℕ) :
     hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} /
       (t + f).descFactorial n := by
-  rw [hypergeometric_def, map_uniformOn_apply, card_nodupLists, card_urn]
+  rw [hypergeometric_def, uniform_map, card_nodupLists, card_urn]
 
 /-- The lists of balls with the colours `c`, without a ball twice: those of `nodupLists` whose colours
 are `c`. -/
