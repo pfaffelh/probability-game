@@ -101,13 +101,6 @@ rw [uniformOn_def, Measure.count_apply_finset, count_restrict_finset]
 *Ein Dirac bei einer Menge.* Für `a : α` gibt `dirac a` einer Menge `T : Finset α` die Masse eins, wenn `a` in `T` liegt, sonst null.
 :::
 
-:::proofen
-`Measure.dirac_apply : dirac a s = s.indicator 1 a`, and `Set.indicator_apply` makes it an `if`. In the condition of an `if`, `rw` cannot rewrite `a ∈ ↑T`: `simp_rw [Finset.mem_coe, Pi.one_apply]` can.
-:::
-
-:::proofde
-`Measure.dirac_apply : dirac a s = s.indicator 1 a`, und `Set.indicator_apply` macht daraus ein `if`. In der Bedingung eines `if` kann `rw` das `a ∈ ↑T` nicht umschreiben: `simp_rw [Finset.mem_coe, Pi.one_apply]` kann es.
-:::
 :::solution
 ```
 rw [Measure.dirac_apply, Set.indicator_apply]
@@ -154,11 +147,11 @@ now proved by you: the number of points of `S` in `T : Finset α`, divided by th
 :::
 
 :::proofen
-Your three rules, then `•` between numbers is `*` (`smul_eq_mul`), and `ENNReal.div_eq_inv_mul : a / b = b⁻¹ * a`.
+`uniformOn_eq_sum`; then `smul_apply` takes `↑T` past the `•` to the sum, so that `sum_dirac_apply` fits. Then `•` between numbers is `*` (`smul_eq_mul`), and `ENNReal.div_eq_inv_mul : a / b = b⁻¹ * a`.
 :::
 
 :::proofde
-Deine drei Regeln, dann ist `•` zwischen Zahlen `*` (`smul_eq_mul`), und `ENNReal.div_eq_inv_mul : a / b = b⁻¹ * a`.
+`uniformOn_eq_sum`; dann bringt `smul_apply` das `↑T` am `•` vorbei zur Summe, damit `sum_dirac_apply` passt. Dann ist `•` zwischen Zahlen `*` (`smul_eq_mul`), und `ENNReal.div_eq_inv_mul : a / b = b⁻¹ * a`.
 :::
 :::solution
 ```
