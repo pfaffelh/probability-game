@@ -296,7 +296,7 @@ rw [ih, Finset.card_erase_of_mem ha]
 ```
 :::
 ::::
-::::leanonly (proof := "(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} / [t + f]_n") (lemma := "hypergeometric_apply") (new := "hypergeometric_def") (group := "chance.count.hyper") (uses := "hypergeometric_def, uniform_map, card_nodupLists, card_urn, card_nodupLists_succ, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, rw")
+::::leanonly (proof := "(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} / [t + f]_n") (lemma := "hypergeometric_apply") (new := "hypergeometric_def") (group := "chance.count.hyper") (uses := "hypergeometric_def, uniform_map, card_nodupLists, card_urn, bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, card_nodupLists_succ, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, rw")
 :::en
 *Counting.* All lists alike: the mass of $`k` is the number of lists with $`k` times `true`, divided
 by the number of all lists.
@@ -317,6 +317,11 @@ by the number of all lists.
 :::solution
 ```
 rw [hypergeometric_def, uniform_map, card_nodupLists, card_urn]
+```
+:::
+:::solution
+```
+rw [hypergeometric_def, bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, card_nodupLists, card_urn]
 ```
 :::
 ::::
