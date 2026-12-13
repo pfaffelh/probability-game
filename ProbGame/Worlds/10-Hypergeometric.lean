@@ -333,7 +333,8 @@ exact Finset.mem_of_mem_erase (ih hl' hx)
 ```
 induction' n with n ih generalizing S l
 simp at h
-simp [h] at hx
+rw [h] at hx
+cases hx
 rw [nodupLists_succ, Finset.mem_biUnion] at h
 obtain ⟨a, ha, h⟩ := h
 rw [Finset.mem_image] at h
