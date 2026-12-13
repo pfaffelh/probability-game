@@ -4831,7 +4831,8 @@
     let t = type.trim()
     for (let m; (m = /^∃\s*\(?([^,]*?)\)?\s*,\s*/.exec(t)); t = t.slice(m[0].length).trim()) {
       const b = m[1].trim(), mem = /^(\S+)\s*∈/.exec(b)
-      if (mem) { const x = pick(mem[1], mem[1] + "'"); bound.push(mem[1]); names.push({ name: x }, { name: pick('h' + x, 'h' + x + "'") }) }
+      // (Lean's a_1 for a name taken: x, y, z read better)
+      if (mem) { const x = /_\d+$/.test(mem[1]) ? pick('x', 'y', 'z', mem[1]) : pick(mem[1], mem[1] + "'"); bound.push(mem[1]); names.push({ name: x }, { name: pick('h' + x, 'h' + x + "'") }) }
       else for (const x of b.replace(/\s*:.*$/, '').split(/\s+/).filter(Boolean)) { bound.push(x); names.push({ name: pick(x, x + "'") }) }
     }
     const parts = []
@@ -5609,7 +5610,7 @@
           // (the user: say which assumption; each choice is the whole line, obtain ⟨…⟩ := hl, and with several
           // assumptions the first step shows each with its type)
           const opts = ({ v, pats }) => pats.map(q => ({ text: `obtain ${q} := ${v.name}`, label: `obtain ${q} := ${v.name}` }))
-          const short = t => t.length > 48 ? t.slice(0, 46) + ' …' : t
+          const short = t => t.length > 34 ? t.slice(0, 32) + ' …' : t
           if (hyps.length === 1) { const o = opts(hyps[0]); if (o.length === 1) return this.put(o[0].text); this.choice = { from: it.name, options: o }; return this.render() }
           this.choice = { from: it.name, options: hyps.map(h => { const o = opts(h), label = `${h.v.name} : ${short(h.v.type)}`; return o.length > 1 ? { label, text: o[0].text, next: o } : { label, text: o[0].text } }) }
           return this.render()
