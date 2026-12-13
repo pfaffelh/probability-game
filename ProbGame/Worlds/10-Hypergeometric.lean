@@ -339,14 +339,6 @@ Farben `c`,
 :::
 ::::
 
-:::en
-*No colours.* With no colours, one list: the empty one.
-:::
-
-:::de
-*Keine Farben.* Ohne Farben eine Liste: die leere.
-:::
-
 :::proofen
 `withColors_def`, `List.length_nil`, `nodupLists_zero`; `Finset.filter_singleton : {x ∈ {a} | p x} = if p a then {a} else ∅`; `List.map_nil : [].map f = []`; what is left holds by `rfl`.
 :::
