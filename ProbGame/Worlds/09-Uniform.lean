@@ -175,17 +175,34 @@ rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
+:::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
+::::hint (anchor := "statement")
 :::en
-*With a property.* `{a | p a}` are all points with the property `p : α → Prop`, `{a ∈ S | p a}` those in `S : Finset α`,
-both as a `Finset`. The points of `S` that lie in `{a | p a}`: the same. (Lean calls this
-`Finset.filter`: `S` filtered by `p`, hence the names.)
+For `S : Finset α` and a property `p : α → Prop`, `Finset.filter p S` are the points of `S` with the
+property `p`. Lean writes it `{a ∈ S | p a}`; for all points of `α` (`Finset.univ`, when `α` is finite)
+simply `{a | p a}`:
 :::
 
 :::de
-*Mit einer Eigenschaft.* `{a | p a}` sind alle Punkte mit der Eigenschaft `p : α → Prop`, `{a ∈ S | p a}` die in
-`S : Finset α`, beide als `Finset`. Die Punkte von `S`, die in `{a | p a}` liegen: dieselben. (Lean nennt das
-`Finset.filter`: `S` gefiltert nach `p`, daher die Namen.)
+Für `S : Finset α` und eine Eigenschaft `p : α → Prop` sind `Finset.filter p S` die Punkte von `S` mit
+der Eigenschaft `p`. Lean schreibt das `{a ∈ S | p a}`; für alle Punkte von `α` (`Finset.univ`, wenn `α`
+endlich ist) einfach `{a | p a}`:
+:::
+
+```
+def Finset.filter (p : α → Prop) (S : Finset α) : Finset α   -- the a ∈ S with p a
+{a ∈ S | p a} = Finset.filter p S
+{a | p a}     = Finset.filter p Finset.univ
+```
+::::
+
+:::en
+*With a property.* The points of `S` that lie in `{a | p a}`: those of `S` with the property `p`.
+:::
+
+:::de
+*Mit einer Eigenschaft.* Die Punkte von `S`, die in `{a | p a}` liegen: die von `S` mit der Eigenschaft
+`p`.
 :::
 
 :::proofen
@@ -200,7 +217,7 @@ both as a `Finset`. The points of `S` that lie in `{a | p a}`: the same. (Lean c
 rw [Finset.inter_filter, Finset.inter_univ]
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (new := "map_apply_filter") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
 :::en
