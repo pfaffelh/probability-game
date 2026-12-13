@@ -4849,6 +4849,52 @@
     })
     return out
   }
+  // (intro: the names for all that the goal lets intro take, at once: ∀ x ∈ s, takes x and hx; ∀ x y, or
+  // ∀ (x : T), the points; A → B a fact h, then on in B; ¬A and a ≠ b a fact; and what intro unfolds by
+  // itself: s.PairwiseDisjoint f takes a ha b hb hab, Function.Injective f a b h, s ⊆ t a ha; the user:
+  // intro should take all it can)
+  const introNames = (tgt, taken) => {
+    const used = new Set(taken), names = []
+    const pick = (...want) => { const n = want.find(w => !used.has(w)) ?? want[0] + '₁'; used.add(n); return n }
+    // (the first top-level position of a character, before any binder at the top)
+    const top = (t, ch) => {
+      let d = 0
+      for (let i = 0; i < t.length; i++) {
+        if ('([{⟨⦃'.includes(t[i])) d++; else if (')]}⟩⦄'.includes(t[i])) d--
+        else if (d === 0 && t[i] === ch) return i
+        else if (d === 0 && /[∀∃λ]/.test(t[i]) && i > 0) return -1
+      }
+      return -1
+    }
+    let t = tgt.trim()
+    for (let k = 0; k < 12 && t; k++) {
+      let m
+      if ((m = /^∀\s*/.exec(t))) {
+        const c = top(t, ',')
+        if (c < 0) break
+        const b = t.slice(m[0].length, c).trim(); t = t.slice(c + 1).trim()
+        const mem = /^(.+?)\s*∈\s*(.+)$/.exec(b.replace(/^[(⦃{]\s*|\s*[)⦄}]$/g, ''))
+        if (mem) for (const v of mem[1].split(/\s+/).filter(Boolean)) { const x = pick(v, v + "'"); names.push(x, pick('h' + x, 'h' + x + "'")) }
+        else for (const grp of b.match(/[(⦃{][^)⦄}]*[)⦄}]|[^\s(⦃{]+/g) ?? []) {
+          const vs = grp.replace(/^[(⦃{]|[)⦄}]$/g, '').replace(/\s*:.*$/, '').split(/\s+/).filter(Boolean)
+          for (const v of vs) names.push(pick(v, v + "'"))
+        }
+        continue
+      }
+      if (/^\S*\.PairwiseDisjoint\b|^Set\.PairwiseDisjoint\b/.test(t)) {
+        const a = pick('a', 'a₁'), b = pick('b', 'b₁')
+        names.push(a, pick('h' + a), b, pick('h' + b), pick('hab', 'h' + a + b)); break
+      }
+      if (/^Function\.Injective\b/.test(t)) { names.push(pick('a', 'a₁'), pick('b', 'b₁'), pick('h', 'h2')); break }
+      const arrow = top(t, '→')
+      if (arrow > 0) { names.push(pick('h', 'h2', 'h3', 'h4')); t = t.slice(arrow + 1).trim(); continue }
+      if (/^¬/.test(t) || top(t, '≠') > 0) { names.push(pick('h', 'h2', 'h3', 'h4')); break }
+      const sub = top(t, '⊆')
+      if (sub > 0) { const a = pick('a', 'x', 'a₁'); names.push(a, pick('h' + a)); break }
+      break
+    }
+    return names
+  }
   const projections = (n, type) => {
     const out = [n]
     const go = (name, t, depth) => {
@@ -5575,14 +5621,10 @@
         case 'ext': return this.put(`ext ${this.fresh('x', 'b', 'y')}`)
         case 'exact': return this.put('exact ')
         case 'intro': {
-          // (named after the goal: ∀ x ∈ l, … takes x and hx; ∀ x, … takes x; else a fact h)
+          // (all that intro can take from the goal, named after it; nothing known: a fact h)
           const goal = String(this.goals?.[0] ?? ''), tgt = goal.slice(goal.indexOf('⊢') + 1).trim()
-          const m = /^∀\s*\(?([^\s,:()∈]+)\s*(∈|:|,)/.exec(tgt)
-          if (m) {
-            const x = this.fresh(m[1], m[1] + "'", 'y', 'z')
-            return this.put(m[2] === '∈' ? `intro ${x} ${this.fresh('h' + x, 'h' + x + "'")}` : `intro ${x}`)
-          }
-          return this.put(`intro ${this.fresh('h', 'h2', 'h3')}`)
+          const ns = introNames(tgt, this.vars().map(v => v.name))
+          return this.put(`intro ${ns.length ? ns.join(' ') : this.fresh('h', 'h2', 'h3')}`)
         }
         case 'have': return this.put(`have ${this.fresh('h2', 'h3', 'h4')} := `)
         case 'rw': return this.put('rw [')
