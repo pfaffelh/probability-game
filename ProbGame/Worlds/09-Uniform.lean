@@ -178,22 +178,12 @@ rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_
 :::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
 ::::hint (anchor := "statement")
 :::en
-For `S : Finset α` and a property `p : α → Prop`, `Finset.filter p S` are the points of `S` with the
-property `p`. Lean writes it `{a ∈ S | p a}`; for all points of `α` (`Finset.univ`, when `α` is finite)
-simply `{a | p a}`:
+For `S : Finset α` and a property `p : α → Prop`, Lean writes `filter p S := {a ∈ S | p a}`.
 :::
 
 :::de
-Für `S : Finset α` und eine Eigenschaft `p : α → Prop` sind `Finset.filter p S` die Punkte von `S` mit
-der Eigenschaft `p`. Lean schreibt das `{a ∈ S | p a}`; für alle Punkte von `α` (`Finset.univ`, wenn `α`
-endlich ist) einfach `{a | p a}`:
+Für `S : Finset α` und eine Eigenschaft `p : α → Prop` schreibt Lean `filter p S := {a ∈ S | p a}`.
 :::
-
-```
-def Finset.filter (p : α → Prop) (S : Finset α) : Finset α   -- the a ∈ S with p a
-{a ∈ S | p a} = Finset.filter p S
-{a | p a}     = Finset.filter p Finset.univ
-```
 ::::
 
 :::en
