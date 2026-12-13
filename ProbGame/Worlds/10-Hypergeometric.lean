@@ -159,15 +159,16 @@ Eine Annahme `h : A ∧ B`: `obtain ⟨h1, h2⟩ := h` nimmt sie auseinander, `h
 :::
 ::::
 
-::::hint (anchor := "goal:False & hyp:≠ & hyp:=")
+::::hint (anchor := "goal:False & hyp:a≠b&a=b")
 :::en
 The goal is `False`, and you have `h1 : a ≠ b` and `h2 : a = b`: `a ≠ b` is the same as `a = b → False`.
-So `apply h1` leaves the goal `a = b`, and `exact h2` closes it.
+So `apply h1` leaves the goal `a = b`, and `exact h2` closes it (with `h2 : b = a`: `rw [h2]`).
 :::
 
 :::de
 Das Ziel ist `False`, und du hast `h1 : a ≠ b` und `h2 : a = b`: `a ≠ b` ist dasselbe wie
-`a = b → False`. Also lässt `apply h1` das Ziel `a = b` übrig, und `exact h2` schließt es.
+`a = b → False`. Also lässt `apply h1` das Ziel `a = b` übrig, und `exact h2` schließt es (mit
+`h2 : b = a`: `rw [h2]`).
 :::
 ::::
 

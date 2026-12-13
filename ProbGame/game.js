@@ -6616,7 +6616,9 @@
     const hypTips = k => {
       const types = (levels[k].proof?.vars?.() ?? []).map(v => v.type)
       const g = String(levels[k].proof?.goals?.[0] ?? ''), target = g.includes('⊢') ? g.slice(g.indexOf('⊢') + 1).replace(/\s+/g, ' ').trim() : null
-      const holds = c => c.startsWith('hyp:') ? types.some(t => t.includes(c.slice(4))) : c.startsWith('goal:') ? target === c.slice(5).trim() : false
+      // (`hyp:a≠b&a=b`: an assumption a ≠ b and one a = b, or b = a, with the same a and b)
+      const contra = () => types.some(t => { const m = /^(.+?) ≠ (.+)$/.exec(t); return m && types.some(u => u === `${m[1]} = ${m[2]}` || u === `${m[2]} = ${m[1]}`) })
+      const holds = c => c === 'hyp:a≠b&a=b' ? contra() : c.startsWith('hyp:') ? types.some(t => t.includes(c.slice(4))) : c.startsWith('goal:') ? target === c.slice(5).trim() : false
       return [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].filter(h => /^(hyp|goal):/.test(h.dataset.at) && h.dataset.at.split(' & ').every(holds))
         .map(h => ({ key: h.dataset.at, nodes: hintText(h), anchor: () => visible(roots[k].querySelector('.pg-goal-now')) ?? visible(roots[k].querySelector('.pg-goals')) }))
     }
