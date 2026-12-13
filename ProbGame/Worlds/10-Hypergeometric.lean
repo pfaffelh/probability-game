@@ -62,14 +62,6 @@ gezählt; dann wie in *Binomial*: eine Summe über die Farblisten. Nur in Lean.
 :::
 
 ::::leanonly (proof := "(t f : ℕ) : #(urn t f) = t + f") (lemma := "card_urn") (new := "urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, rw")
-:::en
-*The urn.* `urn t f` are all balls, all of `Fin t ⊕ Fin f`: $`t + f` of them.
-:::
-
-:::de
-*Die Urne.* `urn t f` sind alle Kugeln, alle von `Fin t ⊕ Fin f`: $`t + f` Stück.
-:::
-
 :::proofen
 `urn_def : urn t f = univ`; `Finset.card_univ : #univ = #α`; `Fintype.card_sum : #(α ⊕ β) = #α + #β`; `Fintype.card_fin : #(Fin n) = n`.
 :::
