@@ -1150,6 +1150,20 @@ theorem mem_nodupLists (S : Finset α) (n : ℕ) (l : List α) :
         obtain ⟨⟨hal, hn⟩, ⟨ha, hS⟩, hlen⟩ := h
         exact ⟨ha, hn, ⟨hal, hS⟩, hlen⟩
 
+/-- Given (from `mem_nodupLists`): a list of `nodupLists S n` has no ball twice. -/
+theorem nodup_of_mem_nodupLists {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup :=
+  ((mem_nodupLists S n l).1 h).1
+
+/-- Given (from `mem_nodupLists`): the balls of a list of `nodupLists S n` are in `S`. -/
+theorem mem_of_mem_nodupLists {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α}
+    (hx : x ∈ l) : x ∈ S :=
+  ((mem_nodupLists S n l).1 h).2.1 x hx
+
+/-- Given (from `mem_nodupLists`): a list of `nodupLists S n` has `n` balls. -/
+theorem length_of_mem_nodupLists {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) :
+    l.length = n :=
+  ((mem_nodupLists S n l).1 h).2.2
+
 end nodupLists
 
 theorem mem_lists_of {n k : ℕ} {l : List Bool} (h1 : l.length = n) (h2 : l.count true = k) : l ∈ lists n k := by

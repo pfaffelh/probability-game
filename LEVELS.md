@@ -671,9 +671,9 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Hypergeometric 13. The balls left of a colour
 
-- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b`. Proves `card_isLeft_notMem_eq_sub_count`. New: `Finset.mem_filter`.
+- **Content.** Lean only. Statement: `{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b`. Proves `card_isLeft_notMem_eq_sub_count`. New: `Finset.mem_filter`, `nodup_of_mem_nodupLists`, `mem_of_mem_nodupLists`, `length_of_mem_nodupLists`.
 - **Depends on.** Bool 1 (`rfl`); Bool 3 (`rw`); Hypergeometric 4 (`obtain`); Hypergeometric 8 (`mem_nodupLists`); Hypergeometric 11 (`card_isLeft_mem`); Hypergeometric 12 (`card_isLeft_notMem`).
-- **Needed by.** `card_isLeft_notMem_eq_sub_count`: Hypergeometric 15; `Finset.mem_filter`: Hypergeometric 17.
+- **Needed by.** `card_isLeft_notMem_eq_sub_count`: Hypergeometric 15; `Finset.mem_filter`: Hypergeometric 17; `nodup_of_mem_nodupLists`: nothing; `mem_of_mem_nodupLists`: nothing; `length_of_mem_nodupLists`: nothing.
 
 ### Hypergeometric 14. One colour more in front, counted
 
