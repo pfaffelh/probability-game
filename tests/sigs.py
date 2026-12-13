@@ -10,6 +10,20 @@ Usage: python3 tests/sigs.py [journal]   (default ~/Code/lean/journal)
 import json, re, subprocess, sys, tempfile
 from pathlib import Path
 
+FILTER = re.compile(r'Finset\.filter (\w+) (\w+|\{[^{}]*\}|\((?:[^()]|\([^()]*\))*\))')
+def filter_notation(t):
+    """Finset.filter p s as the goals show it: {x ∈ s | p x}, over all points {x | p x} (innermost first;
+    the bound name a, or x, y if the statement has an a)."""
+    while True:
+        def rep(m):
+            s = m.group(2)
+            if s.startswith('(') and s.endswith(')'): s = s[1:-1]
+            x = next(v for v in ('a', 'x', 'y', 'z') if not re.search(r'(?<![\w.])' + v + r'(?![\w])', m.group(0)))
+            return '{' + x + ' | ' + m.group(1) + ' ' + x + '}' if s in ('univ', 'Finset.univ') else '{' + x + ' ∈ ' + s + ' | ' + m.group(1) + ' ' + x + '}'
+        t2 = FILTER.sub(rep, t, count=1)
+        if t2 == t: return t
+        t = t2
+
 here = Path(__file__).resolve().parent.parent
 journal = Path(sys.argv[1] if len(sys.argv) > 1 else Path.home() / 'Code/lean/journal')
 js = (here / 'ProbGame/game.js').read_text()
@@ -40,6 +54,8 @@ for l in out.splitlines():
         t = t.replace('(↑I : Type)', 'I').replace(': ↑I)', ': I)')
         # (a distribution applied to a point, P a: no type, it is no number)
         t = re.sub(r'\(([^():]+) : [^():]+ → ℝ≥0∞\)', lambda m: m.group(1) if ' ' not in m.group(1) else f'({m.group(1)})', t)
+        # (Finset.filter p s as the goals show it, {a ∈ s | p a})
+        t = filter_notation(t)
         sigs[names[i]] = 'theorem ' + names[i] + ' ' + t.split(' ', 1)[1]  # (named as the player writes it)
 missing = [n for n in names if n not in sigs]
 if missing: print('not known to Lean here:', ', '.join(missing), file=sys.stderr)

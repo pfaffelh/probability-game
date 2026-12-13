@@ -175,17 +175,7 @@ rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_
 :::
 ::::
 
-:::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
-::::hint (anchor := "statement")
-:::en
-For `S : Finset α` and a property `p : α → Prop`, Lean writes `filter p S := {a ∈ S | p a}`.
-:::
-
-:::de
-Für `S : Finset α` und eine Eigenschaft `p : α → Prop` schreibt Lean `filter p S := {a ∈ S | p a}`.
-:::
-::::
-
+::::leanonly (proof := "{α : Type} [Fintype α] [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ ({a | p a} : Finset α) = {a ∈ S | p a}") (lemma := "inter_filter_univ") (new := "Finset.inter_filter, Finset.inter_univ") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_univ, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
 :::en
 *With a property.* The points of `S` that lie in `{a | p a}`: those of `S` with the property `p`.
 :::
@@ -207,7 +197,7 @@ Für `S : Finset α` und eine Eigenschaft `p : α → Prop` schreibt Lean `filte
 rw [Finset.inter_filter, Finset.inter_univ]
 ```
 :::
-:::::
+::::
 
 ::::leanonly (proof := "{α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniform_map") (new := "map_apply_filter") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_apply_filter, uniformOn_apply_finset, inter_filter_univ, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
 :::en
