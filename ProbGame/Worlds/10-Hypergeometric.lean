@@ -371,6 +371,22 @@ simp_rw [beq_iff_eq]
 :::solution
 ```
 rw [mem_withColors] at hl
+obtain ⟨h1, h2⟩ := hl
+rw [← h2]
+induction' l with x l ih generalizing c
+rw [List.map_nil, List.count_nil, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+intro a ha h
+obtain ⟨h3, h4⟩ := h
+exact List.not_mem_nil h4
+rw [List.nodup_cons] at h1
+obtain ⟨hx, h1⟩ := h1
+rw [card_isLeft_mem_cons hx, ih h1 rfl, List.map_cons, List.count_cons]
+simp_rw [beq_iff_eq]
+```
+:::
+:::solution
+```
+rw [mem_withColors] at hl
 obtain ⟨hn, hc⟩ := hl
 induction' c with d c ih generalizing l
 rw [List.map_eq_nil_iff] at hc
