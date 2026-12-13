@@ -115,15 +115,24 @@ exact Finset.mem_univ a
 ```
 :::
 ::::
-::::leanonly (proof := "(n k : ℕ) : [n]_(k + 1) = n * [n - 1]_k") (lemma := "descFactorial_succ_eq_mul") (new := "Nat.zero_descFactorial_succ, zero_mul, Nat.succ_descFactorial_succ, Nat.add_sub_cancel") (group := "chance.count.hyper") (uses := "Nat.zero_descFactorial_succ, zero_mul, Nat.succ_descFactorial_succ, Nat.add_sub_cancel, mul_zero, mem_urn, card_urn, Nat.cast_one, Nat.choose_zero_right, cases, induction', rw")
+:::::leanonly (proof := "(n k : ℕ) : [n]_(k + 1) = n * [n - 1]_k") (lemma := "descFactorial_succ_eq_mul") (new := "Nat.zero_descFactorial_succ, zero_mul, Nat.succ_descFactorial_succ, Nat.add_sub_cancel") (group := "chance.count.hyper") (uses := "Nat.zero_descFactorial_succ, zero_mul, Nat.succ_descFactorial_succ, Nat.add_sub_cancel, mul_zero, mem_urn, card_urn, Nat.cast_one, Nat.choose_zero_right, cases, induction', rw")
+::::hint (anchor := "statement")
 :::en
-*The first factor.* `[n]_k` is the falling factorial, the product $`n (n - 1) \cdots (n - k + 1)` of
-$`k` factors (in Mathlib `n.descFactorial k`): the first factor $`n`, then `[n - 1]_k`.
+We introduce the descending factorial, $`[n]_k := n \cdots (n - k + 1)` (with $`[n]_0 := 1`). In Lean,
+its results appear under `descFactorial`.
 :::
 
 :::de
-*Der erste Faktor.* `[n]_k` ist die fallende Fakultät, das Produkt $`n (n - 1) \cdots (n - k + 1)` aus
-$`k` Faktoren (in Mathlib `n.descFactorial k`): der erste Faktor $`n`, dann `[n - 1]_k`.
+Wir führen die fallende Fakultät ein, $`[n]_k := n \cdots (n - k + 1)` (mit $`[n]_0 := 1`). In Lean
+stehen ihre Ergebnisse unter `descFactorial`.
+:::
+::::
+:::en
+*The first factor.* `[n]_(k + 1)`: the first factor $`n`, then `[n - 1]_k`.
+:::
+
+:::de
+*Der erste Faktor.* `[n]_(k + 1)`: der erste Faktor $`n`, dann `[n - 1]_k`.
 :::
 
 :::proofen
@@ -147,7 +156,7 @@ rw [Nat.zero_descFactorial_succ, zero_mul]
 rw [Nat.succ_descFactorial_succ, Nat.add_sub_cancel]
 ```
 :::
-::::
+:::::
 :::::leanonly (proof := "{α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)") (lemma := "card_nodupLists_succ") (new := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, intro, Finset.card_image_of_injective, List.cons_injective, Function.onFun, Finset.disjoint_left, Finset.mem_image, obtain, List.cons.injEq") (group := "chance.count.hyper") (uses := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons_injective, Function.onFun, Finset.disjoint_left, Finset.mem_image, List.cons.injEq, descFactorial_succ_eq_mul, mem_urn, Measure.count_apply_finset, count_restrict_finset, apply, exact, intro, obtain, rfl, rw")
 ::::hint (anchor := "statement")
 :::en
