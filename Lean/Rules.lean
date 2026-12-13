@@ -984,7 +984,7 @@ theorem inter_filter_self {α : Type} [DecidableEq α] (S : Finset α) (p : α �
 
 /-- Uniform, the boss: Laplace for a map (proved by the player); for any type, so Hypergeometric uses it
 for lists. -/
-theorem uniform_map {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
+theorem uniformOn_bind_dirac_apply {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
     [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β]
     (S : Finset α) (g : α → β) (b : β) :
     (draw let a ← uniformOn (S : Set α); return g a) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
@@ -1142,7 +1142,7 @@ theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n = draw
 theorem hypergeometric_apply (t f n k : ℕ) :
     hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} /
       (t + f).descFactorial n := by
-  rw [hypergeometric_def, uniform_map, card_nodupLists, card_urn]
+  rw [hypergeometric_def, uniformOn_bind_dirac_apply, card_nodupLists, card_urn]
 
 /-- Hypergeometric 7: no colours, one list, the empty one (proved by the player). -/
 theorem withColors_nil (t f : ℕ) : {l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]} := by

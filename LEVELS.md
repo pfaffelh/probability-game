@@ -589,9 +589,9 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Uniform 7. Boss: Laplace for a map
 
-- **Content.** Lean only. Statement: `{α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S`. Proves `uniform_map`. New: `map_uniformOn_apply_singleton`.
+- **Content.** Lean only. Statement: `{α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S`. Proves `uniformOn_bind_dirac_apply`. New: `map_uniformOn_apply_singleton`.
 - **Depends on.** Bool 3 (`rw`); Discrete 20 (`bind_dirac_eq_map`); Uniform 4 (`uniformOn_apply_finset`); Uniform 6 (`inter_filter_self`).
-- **Needed by.** `uniform_map`: Hypergeometric 6; `map_uniformOn_apply_singleton`: Hypergeometric 6.
+- **Needed by.** `uniformOn_bind_dirac_apply`: Hypergeometric 6; `map_uniformOn_apply_singleton`: Hypergeometric 6.
 
 
 ## 8. Hypergeometric (20 levels)
@@ -629,7 +629,7 @@ using induction on the statement `∀ k, P n k`, i.e
 ### Hypergeometric 6. Mid-boss: counting
 
 - **Content.** Lean only. Statement: `(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} / [t + f]_n`. Proves `hypergeometric_apply`. New: `hypergeometric_def`.
-- **Depends on.** Bool 3 (`rw`); Discrete 20 (`bind_dirac_eq_map`); Uniform 4 (`uniformOn_apply_finset`); Uniform 6 (`inter_filter_self`); Uniform 7 (`map_uniformOn_apply_singleton`, `uniform_map`); Hypergeometric 1 (`card_urn`); Hypergeometric 5 (`card_nodupLists`).
+- **Depends on.** Bool 3 (`rw`); Discrete 20 (`bind_dirac_eq_map`); Uniform 4 (`uniformOn_apply_finset`); Uniform 6 (`inter_filter_self`); Uniform 7 (`map_uniformOn_apply_singleton`, `uniformOn_bind_dirac_apply`); Hypergeometric 1 (`card_urn`); Hypergeometric 5 (`card_nodupLists`).
 - **Needed by.** `hypergeometric_apply`: Hypergeometric 18; `hypergeometric_def`: nothing.
 
 ### Hypergeometric 7. The plan

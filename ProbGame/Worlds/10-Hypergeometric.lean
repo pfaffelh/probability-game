@@ -273,7 +273,7 @@ rw [ih, Finset.card_erase_of_mem ha]
 ```
 :::
 ::::
-::::leanonly (proof := "(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} / [t + f]_n") (lemma := "hypergeometric_apply") (new := "hypergeometric_def") (group := "chance.count.hyper") (uses := "hypergeometric_def, uniform_map, card_nodupLists, card_urn, bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, card_nodupLists_succ, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, rw")
+::::leanonly (proof := "(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} / [t + f]_n") (lemma := "hypergeometric_apply") (new := "hypergeometric_def") (group := "chance.count.hyper") (uses := "hypergeometric_def, uniformOn_bind_dirac_apply, card_nodupLists, card_urn, bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, card_nodupLists_succ, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, rw")
 :::en
 *Mid-boss: counting.* All lists alike: the mass of $`k` is the number of lists with $`k` times `true`, divided
 by the number of all lists.
@@ -286,7 +286,7 @@ by the number of all lists.
 
 :::solution
 ```
-rw [hypergeometric_def, uniform_map, card_nodupLists, card_urn]
+rw [hypergeometric_def, uniformOn_bind_dirac_apply, card_nodupLists, card_urn]
 ```
 :::
 :::solution
@@ -300,13 +300,13 @@ rw [hypergeometric_def, bind_dirac_eq_map, map_uniformOn_apply_singleton, unifor
 :::en
 The plan: first we count, for given colours `c : List Bool`, the lists with these colours,
 `{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}`. Then we sum over all `c` with
-`c.count true = k`: that is the number in `hypergeometric_apply`. Here: no colours.
+`c.count true = k`: that is the number in `hypergeometric_apply`.
 :::
 
 :::de
 Der Plan: Zuerst zählen wir für gegebene Farben `c : List Bool` die Listen mit diesen Farben,
 `{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}`. Dann summieren wir über alle `c` mit
-`c.count true = k`: Das ist die Anzahl in `hypergeometric_apply`. Hier: keine Farben.
+`c.count true = k`: Das ist die Anzahl in `hypergeometric_apply`.
 :::
 ::::
 
