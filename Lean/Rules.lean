@@ -20,6 +20,8 @@ open ProbabilityTheory (uniformOn uniformOn_apply_finset bernoulliMeasure)
 open MeasureTheory.Measure (dirac)
 open unitInterval
 open scoped ENNReal NNReal DiscreteFallback Finset
+-- (the colour of a ball, `isLeft`, and `inl`, `inr` without `Sum.`: the goals read `l.map isLeft`)
+open Sum (isLeft inl inr)
 
 /-- `draw`: the game's name for the journal's `do_rand`, do-notation for `Measure` (`let x ← P` is
 `P.bind`, a last line `dirac e` returns `e`). -/
@@ -1129,27 +1131,27 @@ balls (`Fin f`), `n` balls drawn without putting back, all lists alike; the numb
 among them. -/
 noncomputable def hypergeometric (t f n : ℕ) : Measure ℕ := draw
   let l ← uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))
-  return (l.map Sum.isLeft).count true
+  return (l.map isLeft).count true
 
 /-- Given: the definition of `hypergeometric`, unfolded. -/
 theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n = draw
     let l ← uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))
-    return (l.map Sum.isLeft).count true := rfl
+    return (l.map isLeft).count true := rfl
 
 /-- Hypergeometric 6: counting (proved by the player). -/
 theorem hypergeometric_apply (t f n k : ℕ) :
-    hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} /
+    hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} /
       (t + f).descFactorial n := by
   rw [hypergeometric_def, uniform_map, card_nodupLists, card_urn]
 
 /-- The lists of balls with the colours `c`, without a ball twice: those of `nodupLists` whose colours
 are `c`. -/
 def withColors (t f : ℕ) (c : List Bool) : Finset (List (Fin t ⊕ Fin f)) :=
-  {l ∈ nodupLists (urn t f) c.length | l.map Sum.isLeft = c}
+  {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}
 
 /-- Given: the definition of `withColors`, unfolded. -/
 theorem withColors_def (t f : ℕ) (c : List Bool) :
-    withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map Sum.isLeft = c} := rfl
+    withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} := rfl
 
 /-- Hypergeometric 7: no colours, one list, the empty one (proved by the player). -/
 theorem withColors_nil (t f : ℕ) : withColors t f [] = {[]} := by
@@ -1157,7 +1159,7 @@ theorem withColors_nil (t f : ℕ) : withColors t f [] = {[]} := by
 
 /-- Hypergeometric 8 (proved by the player). -/
 theorem mem_withColors {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) :
-    l ∈ withColors t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c := by
+    l ∈ withColors t f c ↔ l.Nodup ∧ l.map isLeft = c := by
   rw [withColors_def, Finset.mem_filter, mem_nodupLists]
   constructor
   · intro h
@@ -1285,19 +1287,19 @@ theorem card_withColors (t f : ℕ) (c : List Bool) :
 
 /-- Given: the lists with `k` times `true`, by their colours `c`. -/
 theorem filter_count_eq_biUnion (t f n k : ℕ) :
-    {l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} =
+    {l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} =
       (lists n k).biUnion (fun c => withColors t f c) := by
   ext l
   simp only [Finset.mem_filter, Finset.mem_biUnion, mem_withColors, mem_nodupLists]
   constructor
   · rintro ⟨⟨hn, -, hlen⟩, hk⟩
-    exact ⟨l.map Sum.isLeft, mem_lists_of (by rw [List.length_map, hlen]) hk, hn, rfl⟩
+    exact ⟨l.map isLeft, mem_lists_of (by rw [List.length_map, hlen]) hk, hn, rfl⟩
   · rintro ⟨c, hc, hn, rfl⟩
     exact ⟨⟨hn, fun x _ => mem_urn x, by rw [← (mem_lists hc).1, List.length_map]⟩, (mem_lists hc).2⟩
 
 /-- Hypergeometric 15: the lists with `k` times `true`, counted by their colours (proved by the player). -/
 theorem card_count_eq_sum_withColors (t f n k : ℕ) :
-    #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} =
+    #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} =
       ∑ c ∈ lists n k, #(withColors t f c) := by
   rw [filter_count_eq_biUnion, Finset.card_biUnion]
   intro c hc c' hc' hcc
@@ -1311,7 +1313,7 @@ theorem card_count_eq_sum_withColors (t f n k : ℕ) :
 
 /-- Hypergeometric 17: the lists with `k` times `true` (proved by the player). -/
 theorem card_count_eq_choose_mul (t f k m : ℕ) :
-    #{l ∈ nodupLists (urn t f) (k + m) | (l.map Sum.isLeft).count true = k} =
+    #{l ∈ nodupLists (urn t f) (k + m) | (l.map isLeft).count true = k} =
       (k + m).choose k * (t.descFactorial k * f.descFactorial m) := by
   rw [card_count_eq_sum_withColors, ← card_lists]
   apply sum_lists_nat

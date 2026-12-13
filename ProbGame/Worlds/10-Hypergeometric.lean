@@ -42,7 +42,7 @@ def nodupLists (S : Finset α) : ℕ → Finset (List α)
 the number of `true` balls. -/
 def hypergeometric (t f n : ℕ) : Measure ℕ := draw
   let l ← uniformOn (nodupLists (urn t f) n)
-  return (l.map Sum.isLeft).count true
+  return (l.map isLeft).count true
 
 theorem hypergeometric_formula (t f k m : ℕ) :
     hypergeometric t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)
@@ -287,7 +287,7 @@ rw [ih, Finset.card_erase_of_mem ha]
 ```
 :::
 ::::
-::::leanonly (proof := "(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} / [t + f]_n") (lemma := "hypergeometric_apply") (new := "hypergeometric_def") (group := "chance.count.hyper") (uses := "hypergeometric_def, uniform_map, card_nodupLists, card_urn, card_nodupLists_succ, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, rw")
+::::leanonly (proof := "(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} / [t + f]_n") (lemma := "hypergeometric_apply") (new := "hypergeometric_def") (group := "chance.count.hyper") (uses := "hypergeometric_def, uniform_map, card_nodupLists, card_urn, card_nodupLists_succ, card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, rw")
 :::en
 *Counting.* All lists alike: the mass of $`k` is the number of lists with $`k` times `true`, divided
 by the number of all lists.
@@ -315,7 +315,7 @@ rw [hypergeometric_def, uniform_map, card_nodupLists, card_urn]
 ::::hint (anchor := "statement")
 :::en
 `withColors t f c`: the lists that can come whose colours are `c`,
-`withColors_def : withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map Sum.isLeft = c}`.
+`withColors_def : withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}`.
 
 For example `t = 2`, `f = 1`: the balls are `inl 0`, `inl 1` (colour `true`, the left of `⊕`) and
 `inr 0` (colour `false`, the right). Then `withColors 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
@@ -324,7 +324,7 @@ and `withColors 2 1 [true, true] = {[inl 1, inl 0], [inl 0, inl 1]}`.
 
 :::de
 `withColors t f c`: die Listen, die kommen können, mit den Farben `c`,
-`withColors_def : withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map Sum.isLeft = c}`.
+`withColors_def : withColors t f c = {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}`.
 
 Zum Beispiel `t = 2`, `f = 1`: Die Kugeln sind `inl 0`, `inl 1` (Farbe `true`, links von `⊕`) und
 `inr 0` (Farbe `false`, rechts). Dann ist `withColors 2 1 [true, false] = {[inl 0, inr 0], [inl 1, inr 0]}`
@@ -359,7 +359,7 @@ rw [withColors_def, List.length_nil, nodupLists_zero, Finset.filter_singleton, L
 ```
 :::
 :::::
-::::leanonly (proof := "{t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) : l ∈ withColors t f c ↔ l.Nodup ∧ l.map Sum.isLeft = c") (lemma := "mem_withColors") (new := "Finset.mem_filter, mem_nodupLists, List.length_map") (group := "chance.count.hyper") (uses := "withColors_def, Finset.mem_filter, mem_nodupLists, mem_urn, List.length_map, List.map_nil, List.cons_injective, List.length_nil, List.count_nil, constructor, exact, intro, rw")
+::::leanonly (proof := "{t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f)) : l ∈ withColors t f c ↔ l.Nodup ∧ l.map isLeft = c") (lemma := "mem_withColors") (new := "Finset.mem_filter, mem_nodupLists, List.length_map") (group := "chance.count.hyper") (uses := "withColors_def, Finset.mem_filter, mem_nodupLists, mem_urn, List.length_map, List.map_nil, List.cons_injective, List.length_nil, List.count_nil, constructor, exact, intro, rw")
 :::en
 *The colours `c`.* A list is in `withColors t f c` when it has no ball twice and its colours are `c`.
 :::
@@ -625,7 +625,7 @@ rw [card_withColors_cons, ih, card_isLeft_true, count_true_cons, count_false_con
 ```
 :::
 ::::
-::::leanonly (proof := "(t f n k : ℕ) : #{l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} = ∑ c ∈ lists n k, #(withColors t f c)") (lemma := "card_count_eq_sum_withColors") (new := "filter_count_eq_biUnion") (group := "chance.count.hyper") (uses := "filter_count_eq_biUnion, Finset.card_biUnion, Function.onFun, Finset.disjoint_left, mem_withColors, card_withColors_cons, withColors_cons, List.length_nil, count_false_cons, apply, exact, intro, obtain, rfl, rw")
+::::leanonly (proof := "(t f n k : ℕ) : #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ∑ c ∈ lists n k, #(withColors t f c)") (lemma := "card_count_eq_sum_withColors") (new := "filter_count_eq_biUnion") (group := "chance.count.hyper") (uses := "filter_count_eq_biUnion, Finset.card_biUnion, Function.onFun, Finset.disjoint_left, mem_withColors, card_withColors_cons, withColors_cons, List.length_nil, count_false_cons, apply, exact, intro, obtain, rfl, rw")
 :::en
 *By colours.* The lists with $`k` times `true`, by their colours `c`: a list has only one list of
 colours, so no list is counted twice.
@@ -637,11 +637,11 @@ Farben, also wird keine Liste doppelt gezählt.
 :::
 
 :::proofen
-`filter_count_eq_biUnion : {l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} = ⋃ c ∈ lists n k, withColors t f c`, then `Finset.card_biUnion`. Disjoint as before, now with `mem_withColors`.
+`filter_count_eq_biUnion : {l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ⋃ c ∈ lists n k, withColors t f c`, then `Finset.card_biUnion`. Disjoint as before, now with `mem_withColors`.
 :::
 
 :::proofde
-`filter_count_eq_biUnion : {l ∈ nodupLists (urn t f) n | (l.map Sum.isLeft).count true = k} = ⋃ c ∈ lists n k, withColors t f c`, dann `Finset.card_biUnion`. Disjunkt wie zuvor, jetzt mit `mem_withColors`.
+`filter_count_eq_biUnion : {l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ⋃ c ∈ lists n k, withColors t f c`, dann `Finset.card_biUnion`. Disjunkt wie zuvor, jetzt mit `mem_withColors`.
 :::
 :::solution
 ```
@@ -711,7 +711,7 @@ exact h l h1 h2
 ```
 :::
 ::::
-::::leanonly (proof := "(t f k m : ℕ) : #{l ∈ nodupLists (urn t f) (k + m) | (l.map Sum.isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)") (lemma := "card_count_eq_choose_mul") (new := "") (group := "chance.count.hyper") (uses := "card_count_eq_sum_withColors, card_lists, sum_lists_nat, card_withColors, count_false_eq, Nat.add_sub_cancel_left, filter_count_eq_biUnion, card_isLeft_false, card_isLeft_true, card_withColors_cons, apply, intro, rw")
+::::leanonly (proof := "(t f k m : ℕ) : #{l ∈ nodupLists (urn t f) (k + m) | (l.map isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)") (lemma := "card_count_eq_choose_mul") (new := "") (group := "chance.count.hyper") (uses := "card_count_eq_sum_withColors, card_lists, sum_lists_nat, card_withColors, count_false_eq, Nat.add_sub_cancel_left, filter_count_eq_biUnion, card_isLeft_false, card_isLeft_true, card_withColors_cons, apply, intro, rw")
 :::en
 *$`k` times `true`.* The lists with $`k` times `true`, by their colours `c`: for each `c` with $`k`
 times `true` of $`k + m`, `[t]_k * [f]_m` lists; and `(k + m).choose k` such `c`, as in *Binomial*.
