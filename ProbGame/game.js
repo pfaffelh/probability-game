@@ -4496,9 +4496,9 @@
     { name: 'revert', kind: 'tactic', insert: 'revert ', sig: 'revert x y',
       en: 'Takes variables back into the statement: from x : Bool and ⊢ P x it makes ⊢ ∀ x, P x.',
       de: 'Nimmt Variablen zurück in die Aussage: Aus x : Bool und ⊢ P x macht es ⊢ ∀ x, P x.' },
-    { name: 'simp', kind: 'tactic', insert: 'simp', sig: 'simp   simp [h₁, h₂, …]',
-      en: 'The simplifier: rewrites with the rules marked simp, again and again, until none applies, and computes bif true then a else b and the like. simp [h] adds your rule h.',
-      de: 'Der Simplifier: schreibt mit den Regeln mit der Marke simp um, immer wieder, bis keine mehr passt, und rechnet bif true then a else b und Ähnliches aus. simp [h] nimmt deine Regel h dazu.' },
+    { name: 'simp', kind: 'tactic', insert: 'simp', sig: 'simp   simp [h₁, h₂, …]   simp at h',
+      en: 'The simplifier: rewrites with the rules marked simp, again and again, until none applies, and computes bif true then a else b and the like. simp [h] adds your rule h; simp at h simplifies the assumption h instead of the goal.',
+      de: 'Der Simplifier: schreibt mit den Regeln mit der Marke simp um, immer wieder, bis keine mehr passt, und rechnet bif true then a else b und Ähnliches aus. simp [h] nimmt deine Regel h dazu; simp at h vereinfacht die Annahme h statt des Ziels.' },
     { name: 'simp_rw', kind: 'tactic', insert: 'simp_rw []', sig: 'simp_rw [h₁, h₂, …]',
       en: 'Like rw, but also under bound names (the x in fun x => …, ∑ x, …, let x ← P): rewrites with each rule in turn, as often as it can. For when the order of the rules matters; else simp only.',
       de: 'Wie rw, aber auch unter gebundenen Namen (das x in fun x => …, ∑ x, …, let x ← P): schreibt mit jeder Regel der Reihe nach um, so oft es geht. Für den Fall, dass die Reihenfolge der Regeln zählt; sonst simp only.' },
@@ -5620,7 +5620,7 @@
       this.input.value = this.typed = (base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')) + text
       this.render(); this.input?.focus({ preventScroll: true })
       // (a tactic that needs nothing more, rfl, decide, ring, simp, push_cast: it runs right away)
-      if (/^(rfl|decide|ring|simp|push_cast)$/.test(text)) this.run()
+      if (/^(rfl|decide|ring|simp|push_cast|simp at [A-Za-z]\w*'?)$/.test(text)) this.run()
     }
     // (a tactic with nothing to work on here: said so, nothing in the input)
     nothing(text) { this.choice = null; this.error = text; this.render() }
@@ -5699,7 +5699,12 @@
         case 'simp only': return this.put('simp only [')
         case 'simp_rw': return this.put('simp_rw [')
         case 'norm_num': return this.put('norm_num')
-        case 'simp': return this.put('simp')
+        // (simp on the goal, or on an assumption that is a statement, `simp at h`: one choice each, as
+        // for a theorem with rw at h; typed, simp at h always went, the user 2026-12-14)
+        case 'simp': {
+          const facts = this.vars().filter(f => /^[A-Za-z]\w*'?$/.test(f.name) && isFact(f.type))
+          return ask(['simp', ...facts.map(f => `simp at ${f.name}`)])
+        }
         case 'apply': case 'exists': return this.put(it.name + ' ')
         default: return this.put(it.insert.trim())
       }
@@ -5810,6 +5815,9 @@
         const facts = this.vars().filter(v => /^[A-Za-z]\w*'?$/.test(v.name) && isFact(v.type))
         ways.splice(1, 0, ...facts.map(f => [`rw at ${f.name}`, x => `rw [${x}] at ${f.name}`]))
       }
+      // (and simp [x] at h, right after simp [x], the same way)
+      { const j = ways.findIndex(([k]) => k === 'simp')
+        if (j >= 0) ways.splice(j + 1, 0, ...this.vars().filter(v => /^[A-Za-z]\w*'?$/.test(v.name) && isFact(v.type)).map(f => [`simp at ${f.name}`, x => `simp [${x}] at ${f.name}`])) }
       // (first the tactic, then, for a theorem about a distribution, which one)
       const opt = ([label, make]) => names.length > 1 ? { label, next: names.map(x => ({ label: x, text: make(x) })) } : { label, text: make(names[0]) }
       if (ways.length > 1) { this.choice = { from: n, options: ways.map(opt) }; return this.render() }
