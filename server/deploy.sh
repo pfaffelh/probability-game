@@ -3,7 +3,7 @@
 #   journal/            the journal (Journal.Notes.RandDoUnbundled), branch master, with Mathlib from the cache
 #   repl/               leanprover-community/repl, built with the journal's toolchain
 #   probability-game/   this repository, branch main (the bridge runs from here)
-#   sites/main          the built site, served at /main/ (server/build-sites.sh); sites/uniform_hyper
+#   sites/main          the built site, served at /pg/ (sites/pg links it; server/build-sites.sh); sites/uniform_hyper
 #                       the branch uniform_hyper, served at /hyper/ (sites/hyper links it)
 #   nginx/              nginx's prefix: `sites` links ~/lean/sites
 #   allowed.txt         the contexts the bridge accepts (Lean/Rules.lean, Lean/World*.lean)
@@ -46,6 +46,8 @@ cp $L/journal/lean-toolchain $L/repl/lean-toolchain && (cd $L/repl && lake build
 # (main, the game; uniform_hyper, Hypergeometric rebuilt on the uniform distribution, at /hyper/)
 $L/probability-game/server/build-sites.sh $L/sites main uniform_hyper
 ln -sfn uniform_hyper $L/sites/hyper
+# (the game is served at /pg/ since 2026-12-14; the site of main)
+ln -sfn main $L/sites/pg
 cp $L/sites/allowed.txt $L/allowed.txt
 rm -rf $L/contexts && mv $L/sites/contexts $L/contexts
 mkdir -p $L/nginx/tmp && ln -sfn $L/sites $L/nginx/sites

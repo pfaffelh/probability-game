@@ -2,7 +2,7 @@
 // reload), EN English again; one language at a time, nothing wider than a phone.
 // Without a choice the game is English, also in a German browser.
 // The pages are the front page and the worlds of its table of contents.
-// Usage: node tests/language.mjs   (BASE=https://lean.mathematik.uni-freiburg.de/main/ for the server)
+// Usage: node tests/language.mjs   (BASE=https://lean.mathematik.uni-freiburg.de/pg/ for the server)
 import { chromium } from 'playwright-core'
 const base = (process.env.BASE ?? 'http://127.0.0.1:8004/').replace(/\/?$/, '/')
 const browser = await chromium.launch({ channel: 'chrome' })

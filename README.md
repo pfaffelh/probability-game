@@ -1,6 +1,6 @@
 # The Probability Game
 
-Online at https://lean.mathematik.uni-freiburg.de/main/ (the branch `main`). The editions `show`
+Online at https://lean.mathematik.uni-freiburg.de/pg/ (the branch `main`; until 2026-12-14 at `/main/`, which leads there). The editions `show`
 (the boards alone) and `monad` (with the grid) ended on 2026-12-02; their branches are kept.
 
 Distributions as bar charts. A distribution (a probability measure, in Lean a `Measure` with `IsProbabilityMeasure`) is

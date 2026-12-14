@@ -2,7 +2,7 @@
 // screen; the page does not scroll (on a screen higher than 500 px) and is not wider than the screen;
 // the tool bar and the status line are in view; Tips opens the tips again, Next goes to the next
 // level (with its own tip), ← back. The lexicon has its moves; the front page its Start button.
-// Usage: node tests/stage.mjs   (BASE=https://lean.mathematik.uni-freiburg.de/main/ for the server; BACKEND: the bridge, by default the local one)
+// Usage: node tests/stage.mjs   (BASE=https://lean.mathematik.uni-freiburg.de/pg/ for the server; BACKEND: the bridge, by default the local one)
 import { chromium } from 'playwright-core'
 const base = (process.env.BASE ?? 'http://127.0.0.1:8004/main/').replace(/\/?$/, '/')
 const sizes = [['large', 1920, 1080], ['laptop', 1366, 768], ['tablet', 768, 1024], ['phone', 390, 844], ['side', 844, 390]]

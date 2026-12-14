@@ -32,6 +32,18 @@
       if (k2 !== k) localStorage.removeItem(k)
     }
   } catch {}
+  // (the game is at /pg/ since 2026-12-14, before at /main/: the progress moves along, once; the old
+  // entries stay)
+  try {
+    if (location.pathname.startsWith('/pg/') && !localStorage.getItem('pg:moved:site-pg')) {
+      for (const k of Object.keys(localStorage)) {
+        if (!k.startsWith('pg:') || !k.includes('/main/')) continue
+        const k2 = k.split('/main/').join('/pg/'), v = localStorage.getItem(k)
+        if (k2 !== k && localStorage.getItem(k2) === null) localStorage.setItem(k2, v.split('/main/').join('/pg/'))
+      }
+      localStorage.setItem('pg:moved:site-pg', '1')
+    }
+  } catch {}
   // (*Masses* has a new level 8, `map_bool`, since 2026-11-27: the progress of the levels from 8 on moves one up)
   try {
     if (!localStorage.getItem('pg:moved:masses-map-bool')) {
@@ -2055,7 +2067,8 @@
   // `?backend=` switches it off). It checks the proofs line by line.
   let BACKEND = (() => {
     const local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-    const served = local ? null : location.origin + '/lean'
+    // (the bridge beside the site: /pg/lean/ for the game at /pg/, else /lean/)
+    const served = local ? null : location.origin + (location.pathname.startsWith('/pg/') ? '/pg/lean' : '/lean')
     try {
       const q = new URLSearchParams(location.search).get('backend')
       if (q !== null) { if (q) localStorage.setItem('pg:backend', q); else localStorage.setItem('pg:backend', '') }
