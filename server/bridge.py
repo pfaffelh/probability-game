@@ -10,7 +10,6 @@ processes, each in a sandbox, with a time limit per request and a limit on memor
 
 POST /start {"context": "open ProbGame", "statement": "example (p : I) : … = …"}
                                                          → {"session", "state": {"id", "goals", "solved"}}
-POST /step  {"session", "state": 0, "tactic": "rw [h]"}  → {"state": …} or {"error": {"kind", "message"}}
 POST /simp  {"context", "open": "DiscreteMeasure", "vars": "(p : unitInterval)", "rules": "coin_not', …", "expr": "(coin p).map not"}
                                                          → {"result": "coin (σ p)"}: the normal form of `expr`
                                                            by `#simp only [rules]`
@@ -40,8 +39,10 @@ Settings (environment):
   WARM       a folder of contexts (*.lean): each process elaborates them after its start, in the
              background, so that the first player of a context does not wait for it (some seconds)
 
-A session whose process was restarted is started again by the next /check, which plays the whole
-proof anyway; /step on it answers that the session is gone.
+Lean gets each proof as one command (`<statement> := by` and its lines, the REPL's command mode), and
+the goals after each line come from Lean's info tree; the REPL's tactic mode (experimental) is not used.
+A session keeps no state in its process, so a restarted process loses nothing (its contexts are
+elaborated again).
 """
 import contextlib, hashlib, json, os, queue, re, signal, subprocess, sys, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -119,7 +120,7 @@ def errors_of(r):
 
 class Repl:
     """One REPL process; one request at a time. It is restarted when it takes too long, ends, or
-    grows too large; `generation` counts the starts, so that a session sees that its states are gone."""
+    grows too large; `generation` counts the starts."""
 
     def __init__(self, n):
         self.n, self.generation, self.waiting = n, 0, 0
@@ -256,131 +257,152 @@ def worker():
 
 
 class Session:
+    """A statement in a context. Each proof is given to Lean as one command, `<statement> := by` and its
+    lines (the REPL's command mode; its tactic mode is experimental, and drops Lean's messages in
+    places); the goals after each line come from Lean's info tree."""
+
     def __init__(self, context, statement):
         self.context, self.statement = context, statement
+        self.head = statement + ' := by'
+        self.first = self.head.count('\n') + 2  # the line of the first tactic in the command
         self.worker, self.used = worker(), time.time()
+        self.runs = {}  # tactics (a tuple) → what Lean says about them, see `lean`
         with self.worker.use():
             self.begin()
 
     def begin(self):
-        """The statement with `sorry` as its proof: the start state (on the session's process)."""
+        """The statement with `sorry` as its proof: the goal before the first line."""
         w = self.worker
-        r = w.ask({'cmd': self.statement + ' := by\n  sorry', 'env': w.context(self.context)})
+        r = w.ask({'cmd': self.head + '\n  sorry', 'env': w.context(self.context)})
         if errors_of(r) or not r.get('sorries'):
             raise ValueError('the statement has errors: ' + '; '.join(errors_of(r)))
-        s = r['sorries'][0]
-        self.start = {'id': s['proofState'], 'goals': [s['goal']], 'solved': False}
-        self.generation = w.generation
-        self.cache = {}  # (state, tactic) → the answer, so that a proof checked again costs nothing
+        self.start = {'id': 0, 'goals': [r['sorries'][0]['goal']], 'solved': False}
 
-    def step(self, state, tactic):
-        key = (state, tactic)
-        if key not in self.cache:
-            r = self.worker.ask({'tactic': tactic, 'proofState': state})
-            if 'message' in r and 'proofState' not in r:
-                msg = r['message'].removeprefix('Lean error:\n')
-                if 'abortTactic' in msg and '<;>' in tactic:
-                    msg = self.why_aborted(state, tactic) or msg
-                self.cache[key] = {'error': {'kind': 'lean', 'message': msg}}
-            elif errors_of(r):
-                self.cache[key] = {'error': {'kind': 'lean', 'message': '\n'.join(errors_of(r))}}
-            else:
-                # (Lean's infos with it, such as simp?'s `Try this: simp only [...]`: the game reads
-                # from it which of the rules given to simp it used)
-                self.cache[key] = {'state': {'id': r['proofState'], 'goals': r.get('goals', []),
-                                             'solved': r.get('proofStatus') == 'Completed',
-                                             'infos': [m['data'] for m in r.get('messages', []) if m.get('severity') == 'info']}}
-        return self.cache[key]
+    def lean(self, tactics, tails=(), deadline=None):
+        """What Lean says about the tactics, one per line: `after[k]`, the goals after line k (None where
+        Lean has no step for it); `errors`, line → its error messages; `infos`, line → its info
+        messages; `sorry`; and `tails`, tail → its JSON, for tactics of the context that write JSON in
+        an info message after the last line (`game_hovers`, `game_hints …`), when the lines have no
+        error. Kept for the session, the shorter proofs before the first error with it."""
+        # (a tail the context does not have: Lean cannot read the proof with it, and says only that)
+        known = tuple(t for t in tails if (self.context, t) not in UNREADABLE)
+        if known != tuple(tails):
+            res = self.lean(tactics, known, deadline)
+            res['tails'].update({t: None for t in tails if t not in known})
+            return res
+        res = self.runs.get(tactics)
+        if res is not None and all(t in res['tails'] for t in tails):
+            return res
+        if res is None and not tactics and not tails:
+            return {'after': [], 'errors': {}, 'infos': {}, 'sorry': False, 'tails': {}}
+        if res is not None and res['errors']:
+            return res  # (the tails would not run on the state after the lines)
+        if deadline and time.time() > deadline:
+            raise TimeoutError('Lean took too long (more than %d s)' % BUDGET)
+        w, lines, n = self.worker, list(tactics) + list(tails), len(tactics)
+        r = w.ask({'cmd': self.head + ''.join('\n  ' + t for t in lines), 'env': w.context(self.context), 'infotree': 'original'})
+        after = [None] * len(lines)
 
-    def why_aborted(self, state, tactic):
-        """Lean's own message for `a <;> b` that failed on one of the goals. The REPL then says only
-        `internal exception abortTactic` (`all_goals` logged the error and aborted, and the REPL drops
-        what was logged), so: `a`, then `b` on each of its goals, until `b` fails on one."""
-        a, b = (x.strip() for x in tactic.rsplit('<;>', 1))
-        if not a or not b:
-            return None
-        r = self.step(state, a)
-        if 'error' in r:
-            return r['error']['message']
-        st = r['state']['id']
-        for i in range(len(r['state']['goals'])):
-            # (the goal i of `a` in front, and `b` on it)
-            g = self.step(st, f'rotate_left {i}') if i else r
-            if 'error' in g:
-                return None
-            e = self.step(g['state']['id'], b)
-            if 'error' in e:
-                return e['error']['message']
-        return None
-
-    def why_aborted_whole(self, lines):
-        """Lean's own message for a line the REPL answers only with `internal exception abortTactic`
-        (also without `<;>`: a rule given to rw with an argument too many, `rw [f (mass_ne_top P b)]`,
-        the error logged in the elaboration of the term and dropped by the REPL): the proof up to it
-        as a command, whose messages Lean keeps."""
-        key = ('whole', tuple(lines))
-        if key not in self.cache:
-            w = self.worker
-            r = w.ask({'cmd': self.statement + ' := by\n' + '\n'.join('  ' + l for l in lines), 'env': w.context(self.context)})
-            bad = [e for e in errors_of(r) if not e.startswith('unsolved goals') and 'abortTactic' not in e]
-            self.cache[key] = bad[0] if bad else None
-        return self.cache[key]
-
-    def hovers(self, state, tactic='game_hovers'):
-        """The goals of a state with what hovering over their parts shows (the tactic `game_hovers` of
-        the context; None where the context has none). With another tactic of the context that writes
-        JSON in an info message (as `game_hints` of nng-verso): its JSON."""
-        key = (state, tactic)
-        if key not in self.cache:
-            r = self.worker.ask({'tactic': tactic, 'proofState': state})
-            infos = [m['data'] for m in r.get('messages', []) if m.get('severity') == 'info']
-            try:
-                self.cache[key] = json.loads(infos[-1]) if infos and not errors_of(r) else None
-            except ValueError:
-                self.cache[key] = None
-        return self.cache[key]
+        def walk(node):
+            # (the outermost step that begins a line: `a <;> b` before its `a`; not the sequence of all lines)
+            nd = node.get('node') or {}
+            rng = (nd.get('stx') or {}).get('range')
+            if node.get('kind') == 'TacticInfo' and rng and rng['start']['column'] == 2 \
+                    and not (nd.get('name') or '').startswith(('Lean.Parser.Tactic.tacticSeq', 'Lean.Parser.Term.byTactic')):
+                k = rng['start']['line'] - self.first
+                if 0 <= k < len(lines) and after[k] is None:
+                    after[k] = nd.get('goalsAfter', [])
+            for c in node.get('children') or []:
+                walk(c)
+        for t in r.get('infotree') or []:
+            walk(t)
+        errors, infos, out, sorry = {}, {}, {}, False
+        bad = [lines[k] for m in r.get('messages', []) if m.get('severity') == 'error' and m['data'] == 'unknown tactic'
+               and n <= (k := m['pos']['line'] - self.first) < len(lines)]
+        if bad:
+            UNREADABLE.update((self.context, t) for t in bad)
+            return self.lean(tactics, tails, deadline)
+        for m in r.get('messages', []):
+            k, text, sev = m['pos']['line'] - self.first, m['data'], m.get('severity')
+            if sev == 'warning' and "declaration uses 'sorry'" in text:
+                sorry = True
+            elif sev == 'error':
+                # (the goals left at the end: the proof is not done yet, no error of a line)
+                if text.startswith('unsolved goals') and k < 0:
+                    continue
+                k = min(max(k, 0), len(lines) - 1) if lines else 0
+                if k < n and text not in errors.setdefault(k, []):  # (`a <;> b` says it once per goal)
+                    errors[k].append(text)
+            elif sev == 'info':
+                if k < n:
+                    infos.setdefault(k, []).append(text)
+                elif k < len(lines):
+                    out[lines[k]] = text
+        for k, es in errors.items():
+            # (after a line Lean cannot read, the goals it leaves are no news)
+            if len(es) > 1:
+                errors[k] = [e for e in es if not e.startswith('unsolved goals')] or es
+        res = {'after': after[:n], 'errors': errors, 'infos': infos, 'sorry': sorry, 'tails': {}}
+        if not errors:
+            for t in tails:
+                try:
+                    res['tails'][t] = json.loads(out[t]) if t in out else None
+                except ValueError:
+                    res['tails'][t] = None
+        self.runs[tactics] = res
+        # (the proofs before the first error: their goals are known now, their tails not)
+        e = min(errors) if errors else n
+        for m in range(e + 1 if errors else n):
+            if tactics[:m] not in self.runs:
+                self.runs[tactics[:m]] = {'after': after[:m], 'errors': {}, 'infos': {k: v for k, v in infos.items() if k < m},
+                                          'sorry': any(re.search(r'\b(sorry|admit)\b', t) for t in tactics[:m]), 'tails': {}}
+        return res
 
     def check(self, proof, hovers=False, info=None, deadline=None):
         """The whole proof, line by line, as lean4game's Game.getProofState answers. With `hovers`, the
-        last step has `hovers`: its goals with what hovering over their parts shows. With `info` (a
-        tactic of the context that writes JSON, as `game_hints "World" 2`), the last step has `info`:
-        that JSON for its state. After `deadline` no new line is given to Lean (each line may take
-        TIMEOUT: many slow lines would hold the process, and all who wait for it); the lines done
-        are kept, so the same proof asked again goes on from there."""
-        if self.generation != self.worker.generation:
-            self.begin()
-        goals = lambda gs: [{'goal': {'text': g}, 'hints': []} for g in gs]
-        steps = [{'line': 0, 'goals': goals(self.start['goals']), 'diags': []}]
-        state, solved = self.start, False
+        last step has `hovers`: its goals with what hovering over their parts shows (the tactic
+        `game_hovers` of the context). With `info` (a tactic of the context that writes JSON, as
+        `game_hints "World" 2`), the last step has `info`: that JSON for its state. A proof with an
+        error stops at its first error, with the goals before that line."""
+        tactics, index = [], []
         for i, line in enumerate(proof.split('\n')):
             tactic = re.sub(r'^\s*·\s*', '', line).strip()
-            if not tactic or tactic.startswith('--'):
-                continue
-            if deadline and time.time() > deadline and (state['id'], tactic) not in self.cache:
-                raise TimeoutError('Lean took too long (more than %d s)' % BUDGET)
-            r = self.step(state['id'], tactic)
-            if 'error' in r and r['error']['message'].strip() == 'internal exception abortTactic':
-                r = {'error': {'kind': 'lean', 'message': self.why_aborted_whole(proof.split('\n')[:i + 1]) or r['error']['message']}}
-            if 'error' in r:
-                steps.append({'line': i + 1, 'goals': goals(state['goals']), 'diags': [{
+            if tactic and not tactic.startswith('--'):
+                tactics.append(tactic)
+                index.append(i)
+        tactics = tuple(tactics)
+        tails = tuple((['game_hovers'] if hovers else []) + ([info] if info else []))
+        res = self.lean(tactics, tails, deadline)
+        goals = lambda gs: [{'goal': {'text': g}, 'hints': []} for g in gs]
+        steps = [{'line': 0, 'goals': goals(self.start['goals']), 'diags': []}]
+        cur = self.start['goals']
+
+        def extras(done):
+            # (hovers and info of the state after the first `done` lines)
+            if cur and tails:
+                r = self.lean(tactics[:done], tails, deadline)
+                if hovers:
+                    steps[-1]['hovers'] = r['tails'].get('game_hovers')
+                if info:
+                    steps[-1]['info'] = r['tails'].get(info)
+        for k, tactic in enumerate(tactics):
+            i = index[k]
+            if k in res['errors']:
+                line = proof.split('\n')[i]
+                steps.append({'line': i + 1, 'goals': goals(cur), 'diags': [{
                     'severity': 1, 'range': {'start': {'line': i, 'character': 0}, 'end': {'line': i, 'character': len(line)}},
-                    'message': {'text': r['error']['message']}}]})
-                if hovers and state['goals']:
-                    steps[-1]['hovers'] = self.hovers(state['id'])
-                if info and state['goals']:
-                    steps[-1]['info'] = self.hovers(state['id'], info)
+                    'message': {'text': '\n'.join(res['errors'][k])}}]})
+                extras(k)
                 return {'steps': steps, 'diagnostics': [], 'completed': False}
-            state = r['state']
-            steps.append({'line': i + 1, 'goals': goals(state['goals']), 'diags': [], 'infos': state.get('infos', [])})
-            solved = state['solved']
-        if hovers and state['goals']:
-            steps[-1]['hovers'] = self.hovers(state['id'])
-        if info and state['goals']:
-            steps[-1]['info'] = self.hovers(state['id'], info)
-        return {'steps': steps, 'diagnostics': [], 'completed': solved}
+            if res['after'][k] is not None:
+                cur = res['after'][k]
+            steps.append({'line': i + 1, 'goals': goals(cur), 'diags': [], 'infos': res['infos'].get(k, [])})
+        extras(len(tactics))
+        return {'steps': steps, 'diagnostics': [], 'completed': not cur and not res['sorry']}
 
 
 COMMAND = None
+UNREADABLE = set()  # (context, tail): tails a context does not have
 workers = []
 sessions = {}
 forms = {}  # (context, vars, rules, expr, open) → the answer
@@ -461,10 +483,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.answer({'error': {'kind': 'session', 'message': 'unknown session'}}, 404)
             s.used = time.time()
             with s.worker.use():
-                if self.path == '/step':
-                    if s.generation != s.worker.generation:
-                        return self.answer({'error': {'kind': 'session', 'message': 'the session is gone (Lean was restarted)'}}, 404)
-                    return self.answer(s.step(int(req['state']), req['tactic']))
                 if self.path == '/check':
                     info = req.get('info')
                     if info is not None and (not isinstance(info, str) or '\n' in info or len(info) > 200):

@@ -6,7 +6,7 @@ of Lean REPLs, each in bubblewrap.
 
 | File | What |
 |---|---|
-| `bridge.py` | Lean for the game: `/start`, `/check`, `/step`, `/simp` (see its docstring) |
+| `bridge.py` | Lean for the game: `/start`, `/check`, `/simp` (see its docstring); each proof is one command of the REPL, with the goals of each line from the info tree |
 | `nginx.conf` | the site and `/lean/` on 8080, a limit on requests per visitor |
 | `systemd/` | the two user services, `probgame-bridge` and `probgame-web` |
 | `deploy.sh` | fetch, build, restart |
