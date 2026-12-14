@@ -325,7 +325,7 @@ simp [ih hl']
 ```
 :::
 :::::
-::::leanonly (proof := "{α : Type} [DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S") (lemma := "mem_of_mem_nodupLists") (new := "List.mem_cons, Finset.mem_of_mem_erase") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.mem_cons, Finset.mem_of_mem_erase, List.length_nil, List.length_cons, List.count_nil, length_of_mem_nodupLists, cases, exact, induction', obtain, rfl, rw, simp, +simp")
+::::leanonly (proof := "{α : Type} [DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S") (lemma := "mem_of_mem_nodupLists") (new := "List.mem_cons, Finset.mem_of_mem_erase, List.not_mem_nil") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.mem_cons, Finset.mem_of_mem_erase, List.not_mem_nil, List.length_nil, List.length_cons, List.count_nil, length_of_mem_nodupLists, cases, exact, induction', obtain, rfl, rw, simp, +simp")
 :::solution
 ```
 induction' n with n ih generalizing S l
@@ -358,8 +358,24 @@ exact ha
 exact Finset.mem_of_mem_erase (ih hl' hx)
 ```
 :::
+:::solution
+```
+induction' n with n ih generalizing S l
+rw [nodupLists_zero, Finset.mem_singleton] at h
+rw [h] at hx
+simp [List.not_mem_nil] at hx
+rw [nodupLists_succ, Finset.mem_biUnion] at h
+obtain ⟨a, ha, h⟩ := h
+rw [Finset.mem_image] at h
+obtain ⟨l', hl', rfl⟩ := h
+simp at hx
+obtain rfl | hx := hx
+exact ha
+exact Finset.mem_of_mem_erase (ih hl' hx)
+```
+:::
 ::::
-::::leanonly (proof := "{α : Type} [DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup") (lemma := "nodup_of_mem_nodupLists") (new := "List.nodup_nil, List.nodup_cons, Finset.notMem_erase") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.nodup_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.nodup_cons, Finset.notMem_erase, mem_of_mem_nodupLists, List.mem_cons, List.length_nil, List.length_cons, List.count_nil, constructor, exact, induction', intro, obtain, rfl, rw, +simp")
+::::leanonly (proof := "{α : Type} [DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup") (lemma := "nodup_of_mem_nodupLists") (new := "List.nodup_nil, List.nodup_cons, Finset.notMem_erase") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.nodup_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.nodup_cons, Finset.notMem_erase, mem_of_mem_nodupLists, List.mem_cons, List.not_mem_nil, List.length_nil, List.length_cons, constructor, exact, induction', intro, obtain, rfl, rw, +simp")
 :::solution
 ```
 induction' n with n ih generalizing S l
@@ -432,7 +448,7 @@ simp
 ```
 :::
 :::::
-::::leanonly (proof := "{t f : ℕ} {l : List (Fin t ⊕ Fin f)} (hn : l.Nodup) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = (l.map isLeft).count b") (lemma := "card_isLeft_mem") (new := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff") (group := "chance.count.hyper") (uses := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.length_nil, List.nodup_nil, map_isLeft_eq_nil, hypergeometric_apply, List.mem_cons, exact, induction', intro, obtain, rw, simp, simp_rw, +simp")
+::::leanonly (proof := "{t f : ℕ} {l : List (Fin t ⊕ Fin f)} (hn : l.Nodup) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = (l.map isLeft).count b") (lemma := "card_isLeft_mem") (new := "and_false, Finset.filter_false, Finset.card_empty, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff") (group := "chance.count.hyper") (uses := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.length_nil, List.nodup_nil, map_isLeft_eq_nil, hypergeometric_apply, List.mem_cons, exact, induction', intro, obtain, rw, simp, simp_rw, +simp")
 :::solution
 ```
 induction' l with x l ih
@@ -514,7 +530,7 @@ rw [card_isLeft_notMem, card_isLeft_mem (nodup_of_mem_nodupLists hl1), hl2]
 ```
 :::
 ::::
-::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = ∑ l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}") (lemma := "card_map_isLeft_eq_cons_eq_sum") (new := "map_isLeft_eq_cons") (group := "chance.count.hyper") (uses := "map_isLeft_eq_cons, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons.injEq, Function.onFun, Finset.disjoint_left, Finset.mem_image, card_isLeft_notMem_eq_sub_count, card_isLeft_notMem, List.not_mem_nil, card_isLeft_mem_cons, apply, exact, intro, obtain, rfl, rw, +nodup_of_mem_nodupLists, +mem_of_mem_nodupLists, +length_of_mem_nodupLists, +simp")
+::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = ∑ l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}") (lemma := "card_map_isLeft_eq_cons_eq_sum") (new := "map_isLeft_eq_cons") (group := "chance.count.hyper") (uses := "map_isLeft_eq_cons, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons.injEq, Function.onFun, Finset.disjoint_left, Finset.mem_image, card_isLeft_notMem_eq_sub_count, card_isLeft_notMem, card_isLeft_mem_cons, List.map_cons, apply, exact, intro, obtain, rfl, rw, +nodup_of_mem_nodupLists, +mem_of_mem_nodupLists, +length_of_mem_nodupLists, +simp")
 :::en
 *One colour more in front, counted.* A list with the colours `b :: c`: a list `l` with the colours
 `c`, and in front a ball of `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, of colour `b` and not yet in `l`.
