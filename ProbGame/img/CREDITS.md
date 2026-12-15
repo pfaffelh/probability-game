@@ -13,4 +13,4 @@ credit under the picture, linked to the file's page on Commons.
 | markov.jpg | Andrey Markov | unknown, photo 1886 (cropped: without its printed caption) | public domain (PD-old) | https://commons.wikimedia.org/wiki/File:Andrei_Markov.jpg |
 | pascal-signature.png | signature of Blaise Pascal | Blaise Pascal | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_signature.svg |
 
-The tile of the game (for the landing page of lean4game, https://adam.math.hhu.de): `pg-image.webp`, a Galton board, drawn for this game (own work).
+The tile of the game (for the landing page of lean4game, https://adam.math.hhu.de): `pg-image.webp`, a Galton board, drawn for this game (own work). Its sources are in `tools/pg-image/` (`galton.html` draws the board, `node tools/pg-image/render.mjs` builds the picture).
