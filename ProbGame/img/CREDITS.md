@@ -12,3 +12,5 @@ credit under the picture, linked to the file's page on Commons.
 | de-moivre.jpg | Abraham de Moivre | Joseph Highmore, 1736 | public domain | https://commons.wikimedia.org/wiki/File:Abraham_de_Moivre_by_Joseph_Highmore.jpg |
 | markov.jpg | Andrey Markov | unknown, photo 1886 (cropped: without its printed caption) | public domain (PD-old) | https://commons.wikimedia.org/wiki/File:Andrei_Markov.jpg |
 | pascal-signature.png | signature of Blaise Pascal | Blaise Pascal | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_signature.svg |
+
+The tile of the game (for the landing page of lean4game, https://adam.math.hhu.de): `pg-image.webp`, a Galton board, drawn for this game (own work).
