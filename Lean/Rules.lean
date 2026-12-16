@@ -877,25 +877,39 @@ theorem mass_of_count (p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m
     iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m := by
   rw [← h1, iidSequence_Ber_apply, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
 
-/-- The mass of `k` times `true`: the sum of the masses of the lists with `k` times `true`. -/
+/-- Given: the sum over the lists of no trial with no `true`: only the empty list. -/
+theorem sum_lists_zero_zero (f : List Bool → ℝ≥0∞) : ∑ l ∈ lists 0 0, f l = f [] := by
+  rw [lists, Finset.sum_singleton]
+
+/-- Given: no list of no trial has `k + 1` times `true`: the sum is empty. -/
+theorem sum_lists_zero_succ (f : List Bool → ℝ≥0∞) (k : ℕ) : ∑ l ∈ lists 0 (k + 1), f l = 0 := by
+  rw [lists, Finset.sum_empty]
+
+/-- Given: one trial more, no `true`: `false` in front. -/
+theorem sum_lists_succ_zero (f : List Bool → ℝ≥0∞) (n : ℕ) :
+    ∑ l ∈ lists (n + 1) 0, f l = ∑ l ∈ lists n 0, f (false :: l) := by
+  rw [lists, Finset.sum_image (fun a _ b _ h => List.cons_injective h)]
+
+/-- Given: one trial more: `true` in front, or `false` in front. -/
+theorem sum_lists_succ_succ (f : List Bool → ℝ≥0∞) (n k : ℕ) :
+    ∑ l ∈ lists (n + 1) (k + 1), f l = ∑ l ∈ lists n k, f (true :: l) + ∑ l ∈ lists n (k + 1), f (false :: l) := by
+  rw [lists, Finset.sum_union (lists_disjoint n k), Finset.sum_image (fun a _ b _ h => List.cons_injective h),
+    Finset.sum_image (fun a _ b _ h => List.cons_injective h)]
+
+/-- The mass of `k` times `true`: the sum of the masses of the lists with `k` times `true` (proved by the
+player in *Binomial*). -/
 theorem iidSequence_map_count_apply (p : I) (n k : ℕ) :
     (iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l} := by
   rw [← binomial_eq_count]
-  induction n generalizing k with
-  | zero =>
-    cases k with
-    | zero => simp [lists, binomial_zero, iidSequence_zero_apply_nil]
-    | succ k => simp [lists, binomial_zero, dirac_zero_succ]
-  | succ n ih =>
-    cases k with
-    | zero =>
-      rw [binomial_succ_zero, ih, lists, Finset.sum_image (fun a _ b _ h => List.cons_injective h), Finset.mul_sum]
-      simp only [iidSequence_succ_apply_cons, Ber_false]
-    | succ k =>
-      rw [binomial_succ_succ, ih, ih, lists, Finset.sum_union (lists_disjoint n k),
-        Finset.sum_image (fun a _ b _ h => List.cons_injective h),
-        Finset.sum_image (fun a _ b _ h => List.cons_injective h), Finset.mul_sum, Finset.mul_sum]
-      simp only [iidSequence_succ_apply_cons, Ber_true, Ber_false]
+  induction' n with n ih generalizing k
+  induction' k with k ih2
+  rw [binomial_zero, dirac_self, sum_lists_zero_zero, iidSequence_zero_apply_nil]
+  rw [binomial_zero, dirac_zero_succ, sum_lists_zero_succ]
+  induction' k with k ih2
+  rw [binomial_succ_zero, ih, sum_lists_succ_zero, Finset.mul_sum]
+  simp_rw [iidSequence_succ_apply_cons, Ber_false]
+  rw [binomial_succ_succ, ih, ih, sum_lists_succ_succ, Finset.mul_sum, Finset.mul_sum]
+  simp_rw [iidSequence_succ_apply_cons, Ber_true, Ber_false]
 
 /-- A sum over the lists with `k` times `true` in `n` trials, of terms all equal to `c`. -/
 theorem sum_lists {n k : ℕ} {f : List Bool → ℝ≥0∞} {c : ℝ≥0∞}

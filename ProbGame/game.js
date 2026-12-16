@@ -1980,6 +1980,15 @@
       localStorage.setItem('pg:moved:binom-midboss3', '1')
     }
   } catch {}
+  // (2026-12-16: a level before the Binomial boss, the sum over the lists; the boss moves from 15 to 16)
+  try {
+    if (!localStorage.getItem('pg:moved:binom-sum')) {
+      const re = /^pg:(\/[^/]+\/Binomial\/):(\d+)((?::.*)?)$/
+      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 14)
+      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${Number(m[2]) + 1}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
+      localStorage.setItem('pg:moved:binom-sum', '1')
+    }
+  } catch {}
   const DE = {     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
     
@@ -4861,7 +4870,12 @@
     { name: 'card_lists_succ_succ', kind: 'rule', sig: '(lists (n + 1) (k + 1)).card = (lists n k).card + (lists n (k + 1)).card', en: 'One trial more: true in front, or false in front.', de: 'Ein Versuch mehr: true vorne oder false vorne.' },
     { name: 'card_lists', kind: 'lemma', sig: '(lists n k).card = n.choose k', en: 'Proved by you in Binomial: counting the lists.', de: 'Von dir bewiesen in „Binomial“: die Listen gezählt.' },
     { name: 'mass_of_count', kind: 'lemma', sig: 'l.length = k + m → l.count true = k → iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m', en: 'Proved by you in Binomial: all lists with k times true have the same mass.', de: 'Von dir bewiesen in „Binomial“: Alle Listen mit k-mal true haben dieselbe Masse.' },
-    { name: 'iidSequence_map_count_apply', kind: 'rule', sig: '(iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}', en: 'The mass of k times true: the sum over the lists with k times true.', de: 'Die Masse von k-mal true: die Summe über die Listen mit k-mal true.' },
+    { name: 'iidSequence_map_count_apply', kind: 'lemma', sig: '(iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}', en: 'Proved by you in Binomial: the mass of k times true is the sum over the lists with k times true.', de: 'Von dir bewiesen in „Binomial“: Die Masse von k-mal true ist die Summe über die Listen mit k-mal true.' },
+    { name: 'sum_lists_zero_zero', kind: 'rule', sig: '∑ l ∈ lists 0 0, f l = f []', en: 'No trial: only the empty list.', de: 'Kein Versuch: nur die leere Liste.' },
+    { name: 'sum_lists_zero_succ', kind: 'rule', sig: '∑ l ∈ lists 0 (k + 1), f l = 0', en: 'No trial has k + 1 times true: an empty sum.', de: 'Kein Versuch hat k + 1-mal true: eine leere Summe.' },
+    { name: 'sum_lists_succ_zero', kind: 'rule', sig: '∑ l ∈ lists (n + 1) 0, f l = ∑ l ∈ lists n 0, f (false :: l)', en: 'One trial more, no true: false in front.', de: 'Ein Versuch mehr, kein true: false vorne.' },
+    { name: 'sum_lists_succ_succ', kind: 'rule', sig: '∑ l ∈ lists (n + 1) (k + 1), f l = ∑ l ∈ lists n k, f (true :: l) + ∑ l ∈ lists n (k + 1), f (false :: l)', en: 'One trial more: true in front, or false in front.', de: 'Ein Versuch mehr: true vorne oder false vorne.' },
+    { name: 'Finset.mul_sum', kind: 'rule', sig: 'a * ∑ i ∈ s, f i = ∑ i ∈ s, a * f i', en: 'A factor into the sum.', de: 'Ein Faktor in die Summe.' },
     { name: 'sum_lists', kind: 'rule', withArg: [['mass_of_count', ['I', 'ℕ', 'ℕ']]], sig: '(∀ l, l.length = n → l.count true = k → f l = c) → ∑ l ∈ lists n k, f l = (lists n k).card * c', en: 'A sum of equal terms: their number times the term.', de: 'Eine Summe gleicher Summanden: ihre Anzahl mal den Summanden.' },
     { name: 'Nat.choose_zero_succ', kind: 'rule', sig: '(0).choose (k + 1) = 0', en: 'Something out of nothing: no way.', de: 'Etwas aus nichts: keine Möglichkeit.' },
     { name: 'Nat.add_sub_cancel_left', kind: 'rule', sig: 'n + m - n = m', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
@@ -4893,8 +4907,8 @@
     // (Hypergeometric, back on 2026-12-05)
     { name: 'Nat.add_sub_cancel', kind: 'rule', sig: 'n + m - m = n', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
-    { name: 'binomial_succ_zero', kind: 'lemma', binom: true, sig: 'binomial p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binomial p n {0}', en: 'Proved by you in Binomial: no true in n + 1 throws.', de: 'Von dir bewiesen in „Binomial“: kein true in n + 1 Würfen.' },
-    { name: 'binomial_succ_succ', kind: 'lemma', binom: true, sig: 'binomial p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binomial p n {k} + ↑(σ p) * binomial p n {k + 1}', en: 'Proved by you in Binomial: the first throw true or false.', de: 'Von dir bewiesen in „Binomial“: der erste Wurf true oder false.' },
+    { name: 'binomial_succ_zero', kind: 'rule', binom: true, sig: 'binomial p (n + 1) {0} = (↑(σ p) : ℝ≥0∞) * binomial p n {0}', en: 'No true in n + 1 throws: the first is false.', de: 'Kein true in n + 1 Würfen: Der erste ist false.' },
+    { name: 'binomial_succ_succ', kind: 'rule', binom: true, sig: 'binomial p (n + 1) {k + 1} = (↑p : ℝ≥0∞) * binomial p n {k} + ↑(σ p) * binomial p n {k + 1}', en: 'The first throw true or false.', de: 'Der erste Wurf true oder false.' },
     { name: 'binomial_all_false', kind: 'lemma', sig: 'binomial p n {0} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all false.', de: 'Von dir bewiesen in „Binomial“: alle false.' },
     { name: 'binomial_above', kind: 'lemma', sig: 'binomial p n {n + k + 1} = 0', en: 'Proved by you in Binomial: never more true than throws.', de: 'Von dir bewiesen in „Binomial“: nie mehr true als Würfe.' },
     { name: 'binomial_diag', kind: 'lemma', sig: 'binomial p n {n} = (↑p : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all true.', de: 'Von dir bewiesen in „Binomial“: alle true.' },

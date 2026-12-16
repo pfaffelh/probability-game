@@ -102,7 +102,7 @@ simp_rw [Finset.mem_coe, Pi.one_apply]
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) T = #(S ∩ T)") (lemma := "sum_dirac_apply") (new := "sum_apply, Finset.sum_boole, Finset.filter_mem_eq_inter") (group := "chance.count.hyper") (uses := "sum_apply, dirac_apply_finset, Finset.sum_boole, Finset.filter_mem_eq_inter, uniformOn_eq_sum, sum_lists, dirac_bind, sum_with, rw, simp_rw")
+::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) T = #(S ∩ T)") (lemma := "sum_dirac_apply") (new := "sum_apply, Finset.sum_boole, Finset.filter_mem_eq_inter") (group := "chance.count.hyper") (uses := "sum_apply, dirac_apply_finset, Finset.sum_boole, Finset.filter_mem_eq_inter, uniformOn_eq_sum, sum_lists, sum_lists_zero_zero, sum_lists_zero_succ, rw, simp_rw")
 :::en
 *Diracs count.* The sum of the diracs of `S : Finset α`, at `T : Finset α`: one for each point of `S` in `T`.
 :::
@@ -120,7 +120,7 @@ rw [Finset.sum_boole, Finset.filter_mem_eq_inter]
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : uniformOn S (T : Set α) = #(S ∩ T) / #S") (lemma := "uniformOn_apply_finset") (new := "ENNReal.div_eq_inv_mul") (group := "chance.count.hyper") (uses := "uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul, sum_apply, sum_lists, sum_with, dirac_apply_finset, rw")
+::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : uniformOn S (T : Set α) = #(S ∩ T) / #S") (lemma := "uniformOn_apply_finset") (new := "ENNReal.div_eq_inv_mul") (group := "chance.count.hyper") (uses := "uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul, sum_apply, sum_lists, sum_lists_zero_zero, sum_lists_zero_succ, rw")
 :::en
 *The share of `S` in `T`.* Mathlib's rule for the uniform distribution on a finite set `S : Finset α`,
 now proved by you: the number of points of `S` in `T : Finset α`, divided by the number of points of `S`.
