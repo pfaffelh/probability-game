@@ -5979,7 +5979,7 @@
         if (w) { const box = el('div', 'pg-quiz-warn pg-gap-wrong'); box.append(...[...w.children].map(c => c.cloneNode(true))); parts.push(box) }
         parts.push(again)
       } else if (this.gapsOpen && this.gapChoices) parts.push(this.gapPop())
-      else if (this.gapsOpen) parts.push(el('div', 'pg-info pg-gap-info', tr('What belongs in the gap ▢? Put it together below and take it with Run. Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.')))
+      else if (this.gapsOpen) parts.push(el('div', 'pg-info pg-gap-info', tr('What belongs in the gap ▢? Put it together below and take it with Run.')))
       // (the board's solution is not repeated here: the Board tab at the top shows it)
       const sol = null
       if (!BACKEND) {
@@ -6293,7 +6293,7 @@
     'Legal notice': 'Impressum', 'Provider': 'Anbieter', 'a program of Renaissance Philanthropy': 'ein Programm von Renaissance Philanthropy',
     'Contact': 'Kontakt', 'Email:': 'E-Mail:', 'Web:': 'Web:',
     'The probability game is a commissioned work for the Mathlib Initiative. © 2026 Mathlib Initiative.': 'Das Wahrscheinlichkeitsspiel ist eine Auftragsarbeit für die Mathlib Initiative. © 2026 Mathlib Initiative.',
-    'What belongs in the gap ▢? Put it together below and take it with Run. Then you prove the statement as you filled it: if it is wrong, the proof will not come to an end.': 'Was gehört in die Lücke ▢? Setz es unten zusammen und übernimm es mit Ausführen. Dann beweist du die Aussage so, wie du sie gefüllt hast: Ist sie falsch, kommt der Beweis nie ans Ende.',
+    'What belongs in the gap ▢? Put it together below and take it with Run.': 'Was gehört in die Lücke ▢? Setz es unten zusammen und übernimm es mit Ausführen.',
     'what goes into ▢, e.g. p': 'was in ▢ kommt, z. B. p',
     'New in this level': 'Neu in diesem Level', 'New in this proof': 'Neu in diesem Beweis', 'Solve the board first.': 'Erst das Spielfeld lösen.',
   })
