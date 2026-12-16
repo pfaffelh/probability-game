@@ -706,7 +706,7 @@ rw [Nat.add_sub_cancel_left]
 ::::
 
 
-:::::leanonly (proof := "(p : I) (n k : ℕ) : (iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}") (lemma := "iidSequence_map_count_apply") (new := "sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, Finset.mul_sum, binomial_succ_zero, binomial_succ_succ") (group := "chance.count") (uses := "binomial_eq_count, binomial_zero, dirac_self, sum_lists_zero_zero, iidSequence_zero_apply_nil, dirac_zero_succ, sum_lists_zero_succ, binomial_succ_zero, sum_lists_succ_zero, Finset.mul_sum, iidSequence_succ_apply_cons, Ber_false, binomial_succ_succ, sum_lists_succ_succ, Ber_true, binomial_succ, iidSequence_Ber_apply, count_false_eq, List.length_nil, mass_of_count, induction', rw, simp_rw")
+:::::leanonly (proof := "(p : I) (n k : ℕ) : (iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}") (lemma := "iidSequence_map_count_apply") (new := "sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, Finset.mul_sum, binomial_succ_zero, binomial_succ_succ, dirac_zero_succ") (group := "chance.count") (uses := "binomial_eq_count, binomial_zero, dirac_self, sum_lists_zero_zero, iidSequence_zero_apply_nil, dirac_zero_succ, sum_lists_zero_succ, binomial_succ_zero, sum_lists_succ_zero, Finset.mul_sum, iidSequence_succ_apply_cons, Ber_false, binomial_succ_succ, sum_lists_succ_succ, Ber_true, binomial_succ, iidSequence_Ber_apply, count_false_eq, List.length_nil, mass_of_count, induction', rw, simp_rw")
 :::en
 *Adding up.*
 :::
@@ -733,10 +733,10 @@ simp_rw [iidSequence_succ_apply_cons, Ber_true, Ber_false]
 ```
 rw [← binomial_eq_count]
 induction' n with n ih generalizing k
-cases' k with k
+induction' k with k ih2
 rw [binomial_zero, dirac_self, sum_lists_zero_zero, iidSequence_zero_apply_nil]
 rw [binomial_zero, dirac_zero_succ, sum_lists_zero_succ]
-cases' k with k
+induction' k with k ih2
 rw [binomial_succ_zero, ih, sum_lists_succ_zero, Finset.mul_sum]
 simp_rw [iidSequence_succ_apply_cons, Ber_false]
 rw [binomial_succ_succ, ih k, ih (k + 1), sum_lists_succ_succ, Finset.mul_sum, Finset.mul_sum]
