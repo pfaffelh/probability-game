@@ -47,13 +47,15 @@ def iidSequence (n : ℕ) (P : Measure α) : Measure (List α) :=
   sequence (List.replicate n P)
 
 theorem binomial_add (p : I) (n m : ℕ) :
-    (do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)
+    (do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y))
+      = binomial p (n + m)
 
 theorem binomial_eq_count (p : I) (n : ℕ) :
     binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)
 
 theorem iidSequence_Ber_apply (p : I) (l : List Bool) :
-    iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false
+    iidSequence l.length (Ber p) {l}
+      = ↑p ^ l.count true * ↑(σ p) ^ l.count false
 
 theorem binomial_formula (p : I) (k m : ℕ) :
     binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k)
@@ -637,7 +639,8 @@ def lists : ℕ → ℕ → Finset (List Bool)
   | 0, 0 => {[]}
   | 0, _ + 1 => ∅
   | n + 1, 0 => (lists n 0).image (false :: ·)
-  | n + 1, k + 1 => (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
+  | n + 1, k + 1 =>
+      (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
 ```
 Note the keyword `Finset` here, which is nothing but a finite set. We will come back to `Finset`s later, when we discuss uniform distributions.
 :::
@@ -649,7 +652,8 @@ def lists : ℕ → ℕ → Finset (List Bool)
   | 0, 0 => {[]}
   | 0, _ + 1 => ∅
   | n + 1, 0 => (lists n 0).image (false :: ·)
-  | n + 1, k + 1 => (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
+  | n + 1, k + 1 =>
+      (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
 ```
 Beachte hier das Schlüsselwort `Finset`, das nichts anderes als eine endliche Menge ist. Auf `Finset`s kommen wir später zurück, bei den Gleichverteilungen.
 :::

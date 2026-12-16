@@ -702,8 +702,8 @@ Typ `α` heißt `Set.univ : Set α` (und nicht `α` selbst). In Lean (Mathlib):
 -- for P : Measure α
 IsProbabilityMeasure P ↔ P (Set.univ : Set α) = 1
 
-/-- The discrete measure with the masses `w`: mass `w a` at each point `a`
-(Mathlib: `discreteMeasure w id`). -/
+/-- The discrete measure with the masses `w`: mass `w a` at each
+point `a` (Mathlib: `discreteMeasure w id`). -/
 def Discrete (w : α → ℝ≥0∞) : Measure α :=
   ∑' a, w a • dirac a
 
@@ -1459,13 +1459,15 @@ def iidSequence (n : ℕ) (P : Measure α) : Measure (List α) :=
   sequence (List.replicate n P)
 
 theorem binomial_add (p : I) (n m : ℕ) :
-    (do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)
+    (do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y))
+      = binomial p (n + m)
 
 theorem binomial_eq_count (p : I) (n : ℕ) :
     binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)
 
 theorem iidSequence_Ber_apply (p : I) (l : List Bool) :
-    iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false
+    iidSequence l.length (Ber p) {l}
+      = ↑p ^ l.count true * ↑(σ p) ^ l.count false
 
 theorem binomial_formula (p : I) (k m : ℕ) :
     binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k)
@@ -1715,7 +1717,8 @@ def lists : ℕ → ℕ → Finset (List Bool)
   | 0, 0 => {[]}
   | 0, _ + 1 => ∅
   | n + 1, 0 => (lists n 0).image (false :: ·)
-  | n + 1, k + 1 => (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
+  | n + 1, k + 1 =>
+      (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
 ```
 Note the keyword `Finset` here, which is nothing but a finite set. We will come back to `Finset`s later, when we discuss uniform distributions.
 :::
@@ -1727,7 +1730,8 @@ def lists : ℕ → ℕ → Finset (List Bool)
   | 0, 0 => {[]}
   | 0, _ + 1 => ∅
   | n + 1, 0 => (lists n 0).image (false :: ·)
-  | n + 1, k + 1 => (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
+  | n + 1, k + 1 =>
+      (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
 ```
 Beachte hier das Schlüsselwort `Finset`, das nichts anderes als eine endliche Menge ist. Auf `Finset`s kommen wir später zurück, bei den Gleichverteilungen.
 :::
@@ -1838,7 +1842,7 @@ Menge `S : Set α`, als `uniformOn S`:
 
 ```
 def uniformOn (S : Set α) : Measure α := (count S)⁻¹ • count.restrict S
-def count : Measure α := sum dirac                       -- one for each point
+def count : Measure α := sum dirac      -- one for each point
 ```
 
 :::en
@@ -2036,19 +2040,21 @@ def Sum.isLeft : α ⊕ β → Bool
   | inl _ => true
   | inr _ => false
 
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists
+on `S` with no duplicates. -/
 def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
 
-/-- Choose a list in `nodupLists (urn t f) n` uniformly at random; this gives the distribution of
-the number of `true` balls. -/
+/-- Choose a list in `nodupLists (urn t f) n` uniformly at random;
+this gives the distribution of the number of `true` balls. -/
 def hypergeometric (t f n : ℕ) : Measure ℕ := do_draw
   let l ← uniformOn (nodupLists (urn t f) n)
   return (l.map isLeft).count true
 
 theorem hypergeometric_formula (t f k m : ℕ) :
-    hypergeometric t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)
+    hypergeometric t f (k + m) {k}
+      = t.choose k * f.choose m / (t + f).choose (k + m)
 ```
 
 :::en
@@ -2132,7 +2138,8 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 
 :::en
 ```
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists
+on `S` with no duplicates. -/
 def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
@@ -2141,7 +2148,8 @@ def nodupLists (S : Finset α) : ℕ → Finset (List α)
 
 :::de
 ```
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists
+on `S` with no duplicates. -/
 def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n

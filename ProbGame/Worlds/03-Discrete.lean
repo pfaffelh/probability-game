@@ -36,8 +36,8 @@ Typ `α` heißt `Set.univ : Set α` (und nicht `α` selbst). In Lean (Mathlib):
 -- for P : Measure α
 IsProbabilityMeasure P ↔ P (Set.univ : Set α) = 1
 
-/-- The discrete measure with the masses `w`: mass `w a` at each point `a`
-(Mathlib: `discreteMeasure w id`). -/
+/-- The discrete measure with the masses `w`: mass `w a` at each
+point `a` (Mathlib: `discreteMeasure w id`). -/
 def Discrete (w : α → ℝ≥0∞) : Measure α :=
   ∑' a, w a • dirac a
 

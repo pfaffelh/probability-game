@@ -23,7 +23,7 @@ Menge `S : Set α`, als `uniformOn S`:
 
 ```
 def uniformOn (S : Set α) : Measure α := (count S)⁻¹ • count.restrict S
-def count : Measure α := sum dirac                       -- one for each point
+def count : Measure α := sum dirac      -- one for each point
 ```
 
 :::en

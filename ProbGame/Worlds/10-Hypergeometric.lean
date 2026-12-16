@@ -33,19 +33,21 @@ def Sum.isLeft : α ⊕ β → Bool
   | inl _ => true
   | inr _ => false
 
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists
+on `S` with no duplicates. -/
 def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
 
-/-- Choose a list in `nodupLists (urn t f) n` uniformly at random; this gives the distribution of
-the number of `true` balls. -/
+/-- Choose a list in `nodupLists (urn t f) n` uniformly at random;
+this gives the distribution of the number of `true` balls. -/
 def hypergeometric (t f n : ℕ) : Measure ℕ := do_draw
   let l ← uniformOn (nodupLists (urn t f) n)
   return (l.map isLeft).count true
 
 theorem hypergeometric_formula (t f k m : ℕ) :
-    hypergeometric t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)
+    hypergeometric t f (k + m) {k}
+      = t.choose k * f.choose m / (t + f).choose (k + m)
 ```
 ::::
 
@@ -185,7 +187,8 @@ Das Ziel ist `False`, und du hast `h1 : a ≠ b` und `h2 : a = b`: `a ≠ b` ist
 ::::hint (anchor := "statement")
 :::en
 ```
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists
+on `S` with no duplicates. -/
 def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
@@ -194,7 +197,8 @@ def nodupLists (S : Finset α) : ℕ → Finset (List α)
 
 :::de
 ```
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists
+on `S` with no duplicates. -/
 def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
