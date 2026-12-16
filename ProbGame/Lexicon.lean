@@ -2166,6 +2166,38 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
+New in your inventory, for this level and the next two: rules about being in a finite set or a
+list, and about lists without repetition (`Nodup`).
+```
+Finset.mem_singleton     : a ∈ {b} ↔ a = b
+Finset.mem_biUnion       : b ∈ (⋃ a ∈ s, t a) ↔ ∃ a ∈ s, b ∈ t a
+Finset.mem_of_mem_erase  : b ∈ s.erase a → b ∈ s
+Finset.notMem_erase      : a ∉ s.erase a
+List.mem_cons            : a ∈ b :: l ↔ a = b ∨ a ∈ l
+List.not_mem_nil         : a ∉ []
+List.nodup_nil           : [].Nodup
+List.nodup_cons          : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup
+Nat.add_right_cancel_iff : m + n = k + n ↔ m = k
+```
+:::
+
+:::de
+Neu in deinem Inventar, für dieses Level und die nächsten beiden: Regeln dazu, in einer endlichen
+Menge oder einer Liste zu liegen, und über Listen ohne Wiederholung (`Nodup`).
+```
+Finset.mem_singleton     : a ∈ {b} ↔ a = b
+Finset.mem_biUnion       : b ∈ (⋃ a ∈ s, t a) ↔ ∃ a ∈ s, b ∈ t a
+Finset.mem_of_mem_erase  : b ∈ s.erase a → b ∈ s
+Finset.notMem_erase      : a ∉ s.erase a
+List.mem_cons            : a ∈ b :: l ↔ a = b ∨ a ∈ l
+List.not_mem_nil         : a ∉ []
+List.nodup_nil           : [].Nodup
+List.nodup_cons          : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup
+Nat.add_right_cancel_iff : m + n = k + n ↔ m = k
+```
+:::
+
+:::en
 *Level 7.*
 :::
 
@@ -2233,14 +2265,6 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 
 :::de
 *Level 12.* *Die Kugeln einer Farbe, die nicht in einer Liste sind.*
-:::
-
-:::en
-- Those of colour `b`, but those in `l`.
-:::
-
-:::de
-- Die der Farbe `b`, bis auf die in `l`.
 :::
 
 :::en
