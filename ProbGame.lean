@@ -18,7 +18,7 @@ open ProbGame
 #doc (Manual) "The Probability Game" =>
 
 %%%
-authors := ["Peter Pfaffelhuber"]
+authors := []
 %%%
 
 :::en
