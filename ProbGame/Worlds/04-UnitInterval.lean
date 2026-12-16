@@ -14,10 +14,15 @@ file := "Unit-Interval"
 
 ::::hint (anchor := "intro")
 :::en
-Probabilities are numbers in `I` = $`[0, 1]`, and `σ p` is $`1 - p`, again in `I`. A Bernoulli trial computes with
-them as masses, `↑p : ℝ≥0∞`. This world stays in `ℝ≥0∞`: the rules of the world *ℝ≥0∞*, now for
+In the mathematical literature, probabilities are numbers in $`[0, 1]`, and Lean has its own type
+for them: `unitInterval`, which we abbreviate by `I` here. For `p : I` we have `σ p := 1 - p`, again
+in `I`. A Bernoulli trial computes with them as masses, `↑p : ℝ≥0∞`. This world stays in `ℝ≥0∞`: the rules of the world *ℝ≥0∞*, now for
 masses of `I`. Its boss, in two parts: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` and `1 - (↑(σ p) : ℝ≥0∞) = ↑p`,
 $`p` and its rest.
+
+*Subtypes.* `I` is a subtype of `ℝ`: a term `p : I` is a pair `⟨x, h⟩` of a real number `x` and a
+proof `h` that `x` lies in $`[0, 1]`. Lean calls the two parts `p.1 : ℝ` (also written `↑p`) and
+`p.2 : ↑p ∈ Set.Icc 0 1`. To build a term of `I`, one gives both, as `σ` does below.
 
 *Casts.* In Lean every number has a type, and `p : I` is not a mass. To compute with `p` as a mass,
 Lean brings it into `ℝ≥0∞`: a *cast*, written `↑p`. Rules such as
@@ -26,10 +31,16 @@ arrows inward. In Lean:
 :::
 
 :::de
-Wahrscheinlichkeiten sind Zahlen in `I` = $`[0, 1]`, und `σ p` ist $`1 - p`, wieder in `I`. Ein
-Bernoulli-Versuch rechnet mit ihnen als Massen, `↑p : ℝ≥0∞`. Diese Welt bleibt in `ℝ≥0∞`: die Regeln der Welt
+In der mathematischen Literatur sind Wahrscheinlichkeiten Zahlen in $`[0, 1]`, und Lean hat dafür
+einen eigenen Typ: `unitInterval`, den wir hier mit `I` abkürzen. Für `p : I` ist `σ p := 1 - p`,
+wieder in `I`. Ein Bernoulli-Versuch rechnet mit ihnen als Massen, `↑p : ℝ≥0∞`. Diese Welt bleibt in `ℝ≥0∞`: die Regeln der Welt
 *ℝ≥0∞*, jetzt für Massen aus `I`. Ihr Endgegner, in zwei Teilen: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` und
 `1 - (↑(σ p) : ℝ≥0∞) = ↑p`, $`p` und sein Rest.
+
+*Subtypen.* `I` ist ein Subtyp von `ℝ`: Ein Term `p : I` ist ein Paar `⟨x, h⟩` aus einer reellen
+Zahl `x` und einem Beweis `h`, dass `x` in $`[0, 1]` liegt. Lean nennt die beiden Teile `p.1 : ℝ`
+(auch `↑p` geschrieben) und `p.2 : ↑p ∈ Set.Icc 0 1`. Einen Term von `I` baut man aus beiden, wie
+`σ` unten.
 
 *Casts.* In Lean hat jede Zahl einen Typ, und `p : I` ist keine Masse. Um mit `p` als Masse zu
 rechnen, bringt Lean es nach `ℝ≥0∞`: ein *Cast*, geschrieben `↑p`. Regeln wie
@@ -40,6 +51,8 @@ schiebt die Pfeile nach innen. In Lean:
 ```
 -- I: the numbers from 0 to 1
 abbrev unitInterval : Set ℝ := Set.Icc 0 1
+-- as a type, a subtype: I = {x : ℝ // x ∈ Set.Icc 0 1}
+-- p : I is a pair ⟨p.1, p.2⟩, p.1 : ℝ, p.2 : ↑p ∈ Set.Icc 0 1
 -- σ p = 1 - p
 def unitInterval.symm : I → I :=
   fun t => ⟨1 - t, …⟩
