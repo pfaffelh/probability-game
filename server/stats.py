@@ -12,9 +12,25 @@ For each level of each world (in the order of the game):
   lines✗    the lines Lean did not take (median per player who wrote a line; and in all)
   wrong     wrong answers of a quiz or a table (in all), tips  taps on Tips (in all)
 and with --errors n the n most frequent messages for lines Lean did not take.
+
+With --lean4game: the play statistics as the server of lean4game keeps them (server/src/stats.ts there,
+`ApiGameActivityStats`), so that the games can be compared: per 30-minute interval (UTC), language
+of the game and first language of the browser (`pref`, recorded since 2026-12-16, `unknown` before)
+  newSessions     players whose first check fell into the interval
+  activeSessions  players with a check in the interval
+  closedSessions  players whose session ended in it (5 minutes after their last event)
+  checks          lines sent to Lean
+  playSeconds     the gaps between two checks of a player, those of at most 20 minutes
+A check is a line sent to Lean. There a session is a Lean process, which lives while the tab is open
+and spans all levels of the game; here it is the random id of a page, so a player who plays two
+worlds counts twice. As there, a player without a check is no session. Two more fields, of ours:
+  visits          ids whose first event fell into the interval (also those who only played boards)
+  activeSeconds   the time players tapped or typed (`time` events), boards included
+Output as JSON (a list, as lean4game's /stats/games), or CSV with --csv.
 """
-import argparse, json, statistics, sys, time
+import argparse, csv, json, statistics, sys, time
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 
 ORDER = ['Circuits', 'ENNReal', 'Discrete', 'Unit-Interval', 'Bernoulli', 'Binomial', 'Multi-Stage-Experiments', 'Hypergeometric']
 
@@ -25,8 +41,12 @@ def main():
     ap.add_argument('--since', help='only events from this day on (YYYY-MM-DD)')
     ap.add_argument('--world', help='only this world (the last part of its address)')
     ap.add_argument('--errors', type=int, default=0, help='the most frequent messages of Lean per level')
+    ap.add_argument('--lean4game', action='store_true', help='the play statistics as lean4game keeps them')
+    ap.add_argument('--csv', action='store_true', help='with --lean4game: CSV instead of JSON')
     a = ap.parse_args()
     t0 = time.mktime(time.strptime(a.since, '%Y-%m-%d')) if a.since else 0
+    if a.lean4game:
+        return lean4game(a.file, t0, a.world, a.csv)
 
     # per (world, level): per player what they did
     lv = defaultdict(lambda: defaultdict(lambda: {'secs': 0, 'secs_solved': None, 'board': False, 'solved': False,
@@ -98,6 +118,72 @@ def main():
                   f"{'—' if bad is None else f'{bad:g}':>4} ({sum(writers):>3}) {sum(p['wrong'] for p in per.values()):>5} {sum(p['tips'] for p in per.values()):>4}")
             for m, c in msgs[(w, k)].most_common(a.errors):
                 print(f'{"":>14}{c:>4}× {m}')
+
+
+GAME = ('pfaffelh', 'probability-game')  # (owner and repo, as lean4game names a game)
+CLOSE = 5 * 60      # a session ends this long after its last event (lean4game stops an idle Lean process after 5 minutes)
+BREAK = 20 * 60     # a longer gap between two checks is a break, not play time (lean4game's STATS_IDLE_MINUTES)
+FIELDS = ['interval', 'owner', 'repo', 'language', 'preferredLanguage', 'newSessions', 'activeSessions',
+          'closedSessions', 'checks', 'playSeconds', 'visits', 'activeSeconds']
+
+
+def interval(t):
+    """The start of the 30-minute interval of `t` (seconds), in UTC, e.g. `2026-10-22T14:30Z`."""
+    d = datetime.fromtimestamp(t, timezone.utc)
+    return d.replace(minute=0 if d.minute < 30 else 30, second=0, microsecond=0).strftime('%Y-%m-%dT%H:%MZ')
+
+
+def lean4game(file, t0, world, as_csv):
+    """The play statistics as lean4game keeps them, from the events (see the top of this file)."""
+    per = defaultdict(list)
+    for raw in open(file, encoding='utf-8'):
+        try:
+            e = json.loads(raw)
+        except ValueError:
+            continue
+        if e.get('t', 0) >= t0 and (not world or e.get('world') == world) and 'id' in e:
+            per[e['id']].append(e)
+    rows = defaultdict(Counter)
+
+    def add(e, t, **counts):
+        rows[(interval(t), e.get('lang', 'unknown'), e.get('pref', 'unknown'))].update(counts)
+
+    for evs in per.values():
+        evs.sort(key=lambda e: e['t'])
+        add(evs[0], evs[0]['t'], visits=1)
+        for e in evs:
+            if e['ev'] == 'time':
+                add(e, e['t'], activeSeconds=e.get('secs', 0))
+        checks = [e for e in evs if e['ev'] == 'line']
+        if not checks:
+            continue
+        add(checks[0], checks[0]['t'], newSessions=1)
+        seen, last = set(), None
+        for e in checks:
+            iv = interval(e['t'])
+            if iv not in seen:
+                seen.add(iv)
+                add(e, e['t'], activeSessions=1)
+            gap = e['t'] - last if last is not None else None
+            add(e, e['t'], checks=1, playSeconds=gap if gap is not None and gap <= BREAK else 0)
+            last = e['t']
+        add(checks[-1], evs[-1]['t'] + CLOSE, closedSessions=1)
+
+    out = [{'interval': iv, 'owner': GAME[0], 'repo': GAME[1], 'language': lang, 'preferredLanguage': pref,
+            **{k: c.get(k, 0) for k in FIELDS[5:]}} for (iv, lang, pref), c in sorted(rows.items())]
+    if as_csv:
+        w = csv.DictWriter(sys.stdout, FIELDS)
+        w.writeheader()
+        w.writerows(out)
+    else:
+        json.dump(out, sys.stdout, indent=1)
+        print()
+    total = Counter()
+    for r in out:
+        total.update({k: r[k] for k in FIELDS[5:]})
+    print(f"{len(out)} rows; in all: {total['newSessions']} sessions, {total['checks']} checks, "
+          f"{total['playSeconds'] / 3600:.1f} h play time; {total['visits']} visits, "
+          f"{total['activeSeconds'] / 3600:.1f} h active", file=sys.stderr)
 
 
 if __name__ == '__main__':

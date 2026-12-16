@@ -14,6 +14,8 @@ POST /simp  {"context", "open": "DiscreteMeasure", "vars": "(p : unitInterval)",
                                                          → {"result": "coin (σ p)"}: the normal form of `expr`
                                                            by `#simp only [rules]`
 POST /event {"id", "ev", "world", "level", …}             → 204: what a player did (game.js, track), appended to EVENTS
+                                                          with `pref`, the browser's first language (only `fr` of
+                                                          `fr-CH,fr;q=0.9`), as the statistics of lean4game have it
 POST /check {"session", "proof": "rw [h]\nrfl"}         → the proof state as lean4game's Game.getProofState
                                                            gives it (steps, diagnostics, completed)
                                                            with "hovers": true, the last step also has "hovers": its goals
@@ -78,8 +80,27 @@ EVENT_FIELDS = {
 }
 
 
-def event(raw):
-    """Appends one event of a player to EVENTS: only the known fields, each as it may be."""
+def preferred_language(header):
+    """The primary language of the browser's first language in `Accept-Language`, e.g. `fr` for
+    `fr-CH,fr;q=0.9,en;q=0.8`, or `unknown`: as lean4game's statistics (server/src/stats.ts there)."""
+    ranked = []
+    for n, part in enumerate((header or '').split(',')):
+        tag, _, q = part.strip().partition(';q=')
+        try:
+            weight = float(q) if q else 1.0
+        except ValueError:
+            weight = 0.0
+        if tag and tag != '*' and weight > 0:
+            ranked.append((-weight, n, tag))
+    if not ranked:
+        return 'unknown'
+    primary = min(ranked)[2].split('-')[0]
+    return primary.lower() if re.fullmatch(r'[A-Za-z]{2,3}', primary) else 'unknown'
+
+
+def event(raw, languages=''):
+    """Appends one event of a player to EVENTS: only the known fields, each as it may be, and the
+    browser's first language from `languages` (the header Accept-Language)."""
     if not EVENTS:
         return
     req = json.loads(raw)
@@ -88,6 +109,7 @@ def event(raw):
     ev = {'t': int(time.time())} | {k: v for k, v in req.items() if k in EVENT_FIELDS and EVENT_FIELDS[k](v)}
     if not all(k in ev for k in ('id', 'ev', 'world', 'level')):
         return
+    ev['pref'] = preferred_language(languages)
     with events_lock, EVENTS.open('a') as f:
         f.write(json.dumps(ev, ensure_ascii=False) + '\n')
 IDLE = 3 * 3600    # a session not used for this long is forgotten
@@ -464,7 +486,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == '/event':
                 # (quietly: no line in the log, no answer but 204; a broken event is dropped)
                 with contextlib.suppress(Exception):
-                    event(raw)
+                    event(raw, self.headers.get('Accept-Language', ''))
                 self.send_response(204)
                 self.cors()
                 self.end_headers()
