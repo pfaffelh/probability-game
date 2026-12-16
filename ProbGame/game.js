@@ -4009,8 +4009,12 @@
   // arrows and bracketed terms as its arguments)
   // (the instances of a type, as [Fintype α] or inst✝ : DecidableEq α, are not shown: only Lean needs
   // them, the user, 2026-12-12; the statement keeps them for Lean)
-  const HIDDEN_INST = /\s*\[(?:Fintype|DecidableEq|MeasurableSpace|DiscreteMeasurableSpace|MeasurableSingletonClass|DecidablePred) [^\[\]]*\]/g
-  const cleanGoal = g => g.replace(/^inst✝\S* : .*\n/gm, '').replace(/\(↑(\w+) : Type\)/g, '↑$1').replace(/\(([a-zA-Z]\w*(?: (?:↑?\w+|↑?\([^()]*\)))+)\) (\{|↑)/g, '$1 $2')
+  // (since 2026-12-16 every instance in a statement has a name, `[hP : IsProbabilityMeasure P]`, `[decα : DecidableEq α]`,
+  // so that no inst✝ appears, the user; those of a type stay hidden, named or not, those of a distribution show)
+  const TYPE_CLASSES = 'Fintype|DecidableEq|MeasurableSpace|DiscreteMeasurableSpace|MeasurableSingletonClass|DecidablePred'
+  const HIDDEN_INST = new RegExp(`\\s*\\[(?:[^\\s:\\[\\]]+ : )?(?:${TYPE_CLASSES}) [^\\[\\]]*\\]`, 'g')
+  const TYPE_INST_LINE = new RegExp(`^[^\\s:]+(?: [^\\s:]+)* : (?:${TYPE_CLASSES}) .*\\n`, 'gm')
+  const cleanGoal = g => g.replace(/^inst✝\S* : .*\n/gm, '').replace(TYPE_INST_LINE, '').replace(/\(↑(\w+) : Type\)/g, '↑$1').replace(/\(([a-zA-Z]\w*(?: (?:↑?\w+|↑?\([^()]*\)))+)\) (\{|↑)/g, '$1 $2')
   // (the pictures of the worlds' intros: beside the text on a large screen, above it on a phone)
   const ARROW = '<defs><marker id="pg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a16"/></marker></defs>'
   const WORLD_ART = {

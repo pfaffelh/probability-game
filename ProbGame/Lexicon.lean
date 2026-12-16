@@ -48,8 +48,8 @@ die sie bringen.
   `mass_total P`, is applied to something definite; `?b` is a place holder to be filled.
 - Number types: `p : I` is a number in $`[0, 1]`, `↑p` the same `p` in `ℝ≥0∞`; `1` is another
   object in each type.
-- Names: `inst✝` is an assumption without a name (from `[ ]`); `Bool.not_not` is the name `not_not`
-  in the namespace `Bool`.
+- Names: an assumption in `[ ]` without a name shows as `inst✝`; in this game each has a name, as
+  `hP : IsProbabilityMeasure P`. `Bool.not_not` is the name `not_not` in the namespace `Bool`.
 - A line Lean does not take: the message says why, e.g. *unsolved goals* (something is left to
   show) or *did not find pattern* (`rw` found nothing to rewrite).
 - `A ∧ B` (*and*): `constructor` makes two goals. `A ↔ B` (*exactly when*): `rw` rewrites with it.
@@ -85,8 +85,8 @@ die sie bringen.
   `mass_total P`, wird auf etwas Bestimmtes angewandt; `?b` ist ein Platzhalter, den man füllt.
 - Zahltypen: `p : I` ist eine Zahl in $`[0, 1]`, `↑p` dasselbe `p` in `ℝ≥0∞`; `1` ist in jedem Typ
   ein anderes Objekt.
-- Namen: `inst✝` ist eine Annahme ohne Namen (aus `[ ]`); `Bool.not_not` ist der Name `not_not`
-  im Namensraum `Bool`.
+- Namen: Eine Annahme in `[ ]` ohne Namen erscheint als `inst✝`; in diesem Spiel hat jede einen
+  Namen, etwa `hP : IsProbabilityMeasure P`. `Bool.not_not` ist der Name `not_not` im Namensraum `Bool`.
 - Eine Zeile, die Lean nicht annimmt: Die Meldung sagt, warum, etwa *unsolved goals* (es bleibt
   etwas zu zeigen) oder *did not find pattern* (`rw` fand nichts zum Umschreiben).
 - `A ∧ B` (*und*): `constructor` macht zwei Ziele. `A ↔ B` (*genau dann, wenn*): `rw` schreibt
