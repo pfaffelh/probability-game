@@ -12,5 +12,9 @@ credit under the picture, linked to the file's page on Commons.
 | de-moivre.jpg | Abraham de Moivre | Joseph Highmore, 1736 | public domain | https://commons.wikimedia.org/wiki/File:Abraham_de_Moivre_by_Joseph_Highmore.jpg |
 | markov.jpg | Andrey Markov | unknown, photo 1886 (cropped: without its printed caption) | public domain (PD-old) | https://commons.wikimedia.org/wiki/File:Andrei_Markov.jpg |
 | pascal-signature.png | signature of Blaise Pascal | Blaise Pascal | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_signature.svg |
+| laplace.jpg | Pierre-Simon Laplace | Paulin Jean-Baptiste Guérin, 1838 | public domain | https://commons.wikimedia.org/wiki/File:Pierre-Simon_Laplace.jpg |
+| laplace-signature.png | signature of Pierre-Simon Laplace | Pierre-Simon Laplace | public domain | https://commons.wikimedia.org/wiki/File:Pierre-Simon_Laplace_signature.svg |
+| huygens.jpg | Christiaan Huygens | Caspar Netscher, 1671 | public domain | https://commons.wikimedia.org/wiki/File:Caspar_Netscher_-_Christiaan_Huygens,_the_astronomer,_1671.jpg |
+| huygens-signature.png | signature of Christiaan Huygens | Christiaan Huygens | public domain | https://commons.wikimedia.org/wiki/File:Unterschrift_Christiaan_Huygens_niederländischer_Astronom,_Mathematiker_und_Physiker.svg |
 
 The tile of the game (for the landing page of lean4game, https://adam.math.hhu.de): `pg-image.webp`, a Galton board, drawn for this game (own work). Its sources are in `tools/pg-image/` (`galton.html` draws the board, `node tools/pg-image/render.mjs` builds the picture).

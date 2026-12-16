@@ -4110,6 +4110,14 @@
       en: { at: 'Born in Clermont in Auvergne, lived in Rouen and Paris, died in Paris.', world: 'His Traité du triangle arithmétique (1654) is the triangle of this world, and with Fermat he founded the calculus of chances in the same year.' },
       de: { at: 'Geboren in Clermont in der Auvergne, lebte in Rouen und Paris, gestorben in Paris.', world: 'Sein Traité du triangle arithmétique (1654) ist das Dreieck dieser Welt, und mit Fermat begründete er im selben Jahr die Wahrscheinlichkeitsrechnung.' },
       by: 'after François Quesnel', lic: PD, src: C + 'Blaise_Pascal_Versailles.JPG' },
+    'Uniform': { img: 'laplace.jpg', sig: 'laplace-signature.png', sigSrc: C + 'Pierre-Simon_Laplace_signature.svg', name: 'Pierre-Simon Laplace', life: '1749–1827',
+      en: { at: 'Born in Beaumont-en-Auge in Normandy, professor at the École militaire in Paris, died in Paris.', world: 'In his Théorie analytique des probabilités (1812), the probability of an event is the number of favourable cases divided by the number of all cases, when all are equally possible. That is uniformOn: #(S ∩ T) / #S.' },
+      de: { at: 'Geboren in Beaumont-en-Auge in der Normandie, Professor an der École militaire in Paris, gestorben in Paris.', world: 'In seiner Théorie analytique des probabilités (1812) ist die Wahrscheinlichkeit eines Ereignisses die Zahl der günstigen Fälle geteilt durch die Zahl aller Fälle, wenn alle gleich möglich sind: das Laplace-Experiment. Das ist uniformOn: #(S ∩ T) / #S.' },
+      by: 'Paulin Guérin, 1838', lic: PD, src: C + 'Pierre-Simon_Laplace.jpg' },
+    'Hypergeometric': { img: 'huygens.jpg', sig: 'huygens-signature.png', sigSrc: C + 'Unterschrift_Christiaan_Huygens_niederländischer_Astronom,_Mathematiker_und_Physiker.svg', name: 'Christiaan Huygens', life: '1629–1695',
+      en: { at: 'Born in The Hague, member of the Académie des sciences in Paris from 1666 to 1681, died in The Hague.', world: 'His De ratiociniis in ludo aleae (1657) is the first book on probability. One of the problems at its end: from 4 white and 8 black counters, draw 7 blindfold; what is the chance of exactly 3 white ones? That is a hypergeometric distribution.' },
+      de: { at: 'Geboren in Den Haag, von 1666 bis 1681 Mitglied der Académie des sciences in Paris, gestorben in Den Haag.', world: 'Sein De ratiociniis in ludo aleae (1657) ist das erste Buch über Wahrscheinlichkeit. Eine der Aufgaben an seinem Ende: Aus 4 weißen und 8 schwarzen Steinen zieht man mit verbundenen Augen 7; wie groß ist die Chance auf genau 3 weiße? Das ist eine hypergeometrische Verteilung.' },
+      by: 'Caspar Netscher, 1671', lic: PD, src: C + 'Caspar_Netscher_-_Christiaan_Huygens,_the_astronomer,_1671.jpg' },
   }
   const worldSlug = () => location.pathname.split('/').filter(Boolean).pop() ?? ''
   const imgBase = () => location.pathname.replace(/index\.html$/, '').replace(/[^/]+\/$/, '') + 'img/'
