@@ -1676,8 +1676,8 @@ def count : Measure α := sum dirac                       -- one for each point
 :::en
 So `uniformOn S` should be $`\frac{1}{\#S} \sum_{a \in S} \delta_a`: the counting measure (a `dirac` at
 each point), restricted to `S` and divided by the number of points of `S`. That is the first level.
-The goal of this world is to show that the probability of a set is a fraction of the number of good
-cases to all cases:
+The goal of this world is to show that the probability of a set is a fraction of the number of
+favourable cases to the number of all cases:
 :::
 
 :::de
