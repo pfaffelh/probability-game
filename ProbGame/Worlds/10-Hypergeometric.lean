@@ -185,28 +185,6 @@ Das Ziel ist `False`, und du hast `h1 : a ≠ b` und `h2 : a = b`: `a ≠ b` ist
 :::
 ::::
 
-::::hint (anchor := "statement")
-:::en
-```
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists
-on `S` with no duplicates. -/
-def nodupLists (S : Finset α) : ℕ → Finset (List α)
-  | 0 => {[]}
-  | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
-```
-:::
-
-:::de
-```
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists
-on `S` with no duplicates. -/
-def nodupLists (S : Finset α) : ℕ → Finset (List α)
-  | 0 => {[]}
-  | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
-```
-:::
-::::
-
 :::solution
 ```
 rw [nodupLists_succ, Finset.card_biUnion]
