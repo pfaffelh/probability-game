@@ -937,13 +937,24 @@ probability measure, and `uniformOn_apply_finset : uniformOn ↑s ↑t = #(s ∩
 instance {α : Type} : MeasurableSpace (Finset α) := ⊤
 instance {α : Type} : DiscreteMeasurableSpace (Finset α) := ⟨fun _ => trivial⟩
 
-/-- Given: where a map of the uniform distribution on `S` sends the mass: to `b` the points of `S` that
-`g` sends to `b` (a `Finset`; the points outside `S` have no mass). -/
+/-- Given: a map sends to `b` the mass of the points that it sends to `b`, the preimage `g ⁻¹' {b}`. -/
+theorem map_apply_preimage {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSingletonClass β] (P : Measure α) (g : α → β) (b : β) :
+    P.map g {b} = P (g ⁻¹' {b}) :=
+  Measure.map_apply .of_discrete (measurableSet_singleton b)
+
+/-- Given: the uniform distribution on `S` sees only the part of a set in `S`. -/
+theorem uniformOn_inter_finset {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] (S : Finset α)
+    (T : Set α) : uniformOn (S : Set α) (S ∩ T) = uniformOn (S : Set α) T :=
+  ProbabilityTheory.uniformOn_inter_self S.finite_toSet
+
+/-- Where a map of the uniform distribution on `S` sends the mass: to `b` the points of `S` that `g`
+sends to `b` (proved by the player in *Uniform*). -/
 theorem map_uniformOn_apply_singleton {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α]
     [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) :
     (uniformOn (S : Set α)).map g {b} = uniformOn (S : Set α) ↑{a ∈ S | g a = b} := by
-  rw [Measure.map_apply .of_discrete (measurableSet_singleton b), ← ProbabilityTheory.uniformOn_inter_self S.finite_toSet]
-  congr 1; ext a; simp
+  rw [map_apply_preimage, ← uniformOn_inter_finset, Finset.coe_filter]
+  rfl
 
 /-- Given: the uniform distribution on a finite type is discrete, a sum of weighted diracs
 (`IsDiscreteMeasure.exists_eq : ∃ p, μ = discreteMeasure p id`, from the journal). -/

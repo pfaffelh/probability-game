@@ -1968,11 +1968,29 @@ However, `#` (i.e. the cardinality) only works for `Finset`s, but not for `Set`s
 :::
 
 :::en
-*Level 7.* *Boss: Laplace for a map.*
+*Level 7.* *Where the points go.*
 :::
 
 :::de
-*Level 7.* *Endgegner: Laplace für eine Abbildung.*
+*Level 7.* *Wohin die Punkte gehen.*
+:::
+
+:::en
+- The map `g` sends to `b` the mass of the points it sends to `b`, the preimage `g ⁻¹' {b}`. The uniform
+  distribution on `S` sees only the part of it in `S`, and that is `{a ∈ S | g a = b}`.
+:::
+
+:::de
+- Die Abbildung `g` schickt nach `b` die Masse der Punkte, die sie nach `b` schickt, das Urbild
+  `g ⁻¹' {b}`. Die Gleichverteilung auf `S` sieht davon nur den Teil in `S`, und das ist `{a ∈ S | g a = b}`.
+:::
+
+:::en
+*Level 8.* *Boss: Laplace for a map.*
+:::
+
+:::de
+*Level 8.* *Endgegner: Laplace für eine Abbildung.*
 :::
 
 :::en

@@ -216,7 +216,44 @@ rw [Finset.inter_filter, Finset.inter_self]
 :::
 :::::
 
-:::::leanonly (proof := "{α β : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] [mβ : MeasurableSpace β] [sβ : MeasurableSingletonClass β] [decβ : DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniformOn_bind_dirac_apply") (new := "map_uniformOn_apply_singleton") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
+:::::leanonly (proof := "{α β : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [mβ : MeasurableSpace β] [sβ : MeasurableSingletonClass β] [decβ : DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (uniformOn (S : Set α)).map g {b} = uniformOn (S : Set α) ↑{a ∈ S | g a = b}") (lemma := "map_uniformOn_apply_singleton") (new := "map_apply_preimage, uniformOn_inter_finset, Finset.coe_filter") (group := "chance.count") (uses := "map_apply_preimage, uniformOn_inter_finset, Finset.coe_filter, map_add, map_smul, map_bind, map_map, rfl, rw")
+::::hint (anchor := "statement")
+:::en
+The map `g` sends to `b` the mass of the points it sends to `b`, the preimage `g ⁻¹' {b}`. The uniform
+distribution on `S` sees only the part of it in `S`, and that is `{a ∈ S | g a = b}`.
+:::
+
+:::de
+Die Abbildung `g` schickt nach `b` die Masse der Punkte, die sie nach `b` schickt, das Urbild
+`g ⁻¹' {b}`. Die Gleichverteilung auf `S` sieht davon nur den Teil in `S`, und das ist `{a ∈ S | g a = b}`.
+:::
+::::
+
+:::en
+*Where the points go.*
+:::
+
+:::de
+*Wohin die Punkte gehen.*
+:::
+
+:::solution
+```
+rw [map_apply_preimage, ← uniformOn_inter_finset, Finset.coe_filter]
+rfl
+```
+:::
+:::solution
+```
+rw [map_apply_preimage]
+rw [← uniformOn_inter_finset]
+rw [Finset.coe_filter]
+rfl
+```
+:::
+:::::
+
+:::::leanonly (proof := "{α β : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] [mβ : MeasurableSpace β] [sβ : MeasurableSingletonClass β] [decβ : DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniformOn_bind_dirac_apply") (new := "") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, map_apply_preimage, uniformOn_inter_finset, map_add, map_smul, rw")
 ::::hint (anchor := "statement")
 :::en
 Draw a point `a` of `S : Finset α` uniformly and look at `g a`, for `g : α → β`. To `b` come the

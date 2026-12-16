@@ -1989,6 +1989,15 @@
       localStorage.setItem('pg:moved:binom-sum', '1')
     }
   } catch {}
+  // (2026-12-16: a level before the Uniform boss, where the points go; the boss moves from 7 to 8)
+  try {
+    if (!localStorage.getItem('pg:moved:unif-map')) {
+      const re = /^pg:(\/[^/]+\/Uniform\/):(\d+)((?::.*)?)$/
+      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 6)
+      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${Number(m[2]) + 1}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
+      localStorage.setItem('pg:moved:unif-map', '1')
+    }
+  } catch {}
   const DE = {     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
     
@@ -4751,7 +4760,10 @@
     { name: 'Nat.cast_ne_zero', kind: 'rule', sig: '(↑n : ℝ≥0∞) ≠ 0 ↔ n ≠ 0', en: 'A natural number, as a number of ℝ≥0∞, is not 0 when it is not 0 in ℕ.', de: 'Eine natürliche Zahl ist als Zahl in ℝ≥0∞ nicht 0, wenn sie in ℕ nicht 0 ist.' },
     { name: 'ENNReal.natCast_ne_top', kind: 'rule', sig: '(↑n : ℝ≥0∞) ≠ ∞', en: 'A natural number is not ∞.', de: 'Eine natürliche Zahl ist nicht ∞.' },
     { name: 'Finset.inter_filter', kind: 'rule', sig: 's ∩ {a ∈ t | p a} = {a ∈ s ∩ t | p a}', en: 'The property after ∩, or before it: the same.', de: 'Die Eigenschaft nach ∩ oder davor: dasselbe.' },
-    { name: 'map_uniformOn_apply_singleton', kind: 'rule', sig: '(uniformOn ↑S).map g {b} = uniformOn ↑S ↑{a ∈ S | g a = b}', en: 'Given: a map of the uniform distribution on S, at b: the mass of the points of S that g sends to b.', de: 'Gegeben: eine Abbildung der Gleichverteilung auf S, bei b: die Masse der Punkte von S, die g nach b schickt.' },
+    { name: 'map_uniformOn_apply_singleton', kind: 'lemma', sig: '(uniformOn ↑S).map g {b} = uniformOn ↑S ↑{a ∈ S | g a = b}', en: 'Proved by you in Uniform: a map of the uniform distribution on S, at b: the mass of the points of S that g sends to b.', de: 'Von dir bewiesen in „Gleichverteilung“: eine Abbildung der Gleichverteilung auf S, bei b: die Masse der Punkte von S, die g nach b schickt.' },
+    { name: 'map_apply_preimage', kind: 'rule', sig: "(P.map g) {b} = P (g ⁻¹' {b})", en: 'Given: to b goes the mass of the preimage of b.', de: 'Gegeben: Nach b geht die Masse des Urbilds von b.' },
+    { name: 'uniformOn_inter_finset', kind: 'rule', sig: 'uniformOn ↑S (↑S ∩ T) = uniformOn ↑S T', en: 'Given: the uniform distribution on S sees only the part of T in S.', de: 'Gegeben: Die Gleichverteilung auf S sieht nur den Teil von T in S.' },
+    { name: 'Finset.coe_filter', kind: 'rule', sig: '↑{a ∈ S | p a} = {a | a ∈ S ∧ p a}', en: 'A finite set with a property, as a set.', de: 'Eine endliche Menge mit einer Eigenschaft, als Menge.' },
     { name: 'inter_filter_self', kind: 'lemma', sig: 'S ∩ {a ∈ S | p a} = {a ∈ S | p a}', en: 'Proved by you in Uniform: the points of S with the property p lie in S.', de: 'Von dir bewiesen in „Gleichverteilung“: die Punkte von S mit der Eigenschaft p liegen in S.' },
     { name: 'uniformOn_bind_dirac_apply', kind: 'lemma', sig: '(do_draw let a ← uniformOn ↑S; dirac (g a)) {b} = ↑#{a ∈ S | g a = b} / ↑#S', en: 'Proved by you in Uniform: Laplace for a map.', de: 'Von dir bewiesen in „Gleichverteilung“: Laplace für eine Abbildung.' },
     { name: 'ENNReal.eq_div_iff', kind: 'rule', sig: 'c ≠ 0 → c ≠ ∞ → (b = a / c ↔ c * b = a)', en: 'A division multiplied out, when c is neither 0 nor ∞.', de: 'Eine Division ausmultipliziert, wenn c weder 0 noch ∞ ist.' },
