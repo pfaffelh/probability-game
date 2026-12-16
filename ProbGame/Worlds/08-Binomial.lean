@@ -31,7 +31,7 @@ $`\binom{n}{k}` davon. In Lean:
 ```
 def binomial (p : I) : ℕ → Measure ℕ
   | 0 => dirac 0
-  | n + 1 => do
+  | n + 1 => do_draw
     let X ← Ber p
     let Y ← binomial p n
     dirac (X.toNat + Y)
@@ -40,7 +40,7 @@ def iidSequence (n : ℕ) (P : Measure α) : Measure (List α) :=
   sequence (List.replicate n P)
 
 theorem binomial_add (p : I) (n m : ℕ) :
-    (do let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)
+    (do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)
 
 theorem binomial_eq_count (p : I) (n : ℕ) :
     binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)
@@ -285,6 +285,34 @@ In den nächsten Leveln zeigen wir, dass `binomial p n` die Anzahl der `true` in
 Versuche `Ber p` ist. Das Ziel lautet
 `binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)`: Die rechte Seite ist die Anzahl
 (`count`) der `true` in dieser Folge.
+:::
+::::
+
+::::hint (anchor := "word:[y]")
+:::en
+A list is an inductive type: for a fixed type `α`, the empty list (`nil`, written `[]`) is a list,
+and if `l : List α` is a list and `a : α`, then `cons a l`, written `a :: l`, is a list. Every list
+is built this way, which allows for induction on lists! `[y]` is short for `y :: []`, and
+`[a, b, c]` for `a :: b :: c :: []`.
+
+```
+inductive List (α : Type) where
+  | nil : List α                        -- []
+  | cons (a : α) (l : List α) : List α  -- a :: l
+```
+:::
+
+:::de
+Eine Liste ist ein induktiver Typ: Für einen festen Typ `α` ist die leere Liste (`nil`, geschrieben
+`[]`) eine Liste, und ist `l : List α` eine Liste und `a : α`, dann ist `cons a l`, geschrieben
+`a :: l`, eine Liste. Jede Liste ist so gebaut, und das erlaubt Induktion über Listen! `[y]` ist
+kurz für `y :: []`, und `[a, b, c]` für `a :: b :: c :: []`.
+
+```
+inductive List (α : Type) where
+  | nil : List α                        -- []
+  | cons (a : α) (l : List α) : List α  -- a :: l
+```
 :::
 ::::
 
