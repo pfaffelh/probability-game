@@ -67,7 +67,7 @@ Die Gleichverteilung auf einer endlichen Menge: zuerst als Summe von Diracs, dar
 in `T`, dann die Regel von Laplace, *günstige durch mögliche*, für eine Abbildung. Nur in Lean.
 :::
 
-::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) : uniformOn S = (#S : ℝ≥0∞)⁻¹ • ∑ a ∈ S, dirac a") (lemma := "uniformOn_eq_sum") (new := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset") (group := "chance.count.hyper") (uses := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset, count_false_eq, count_add, List.length_nil, List.length_cons, rw")
+::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) : uniformOn S = (#S : ℝ≥0∞)⁻¹ • ∑ a ∈ S, dirac a") (lemma := "uniformOn_eq_sum") (new := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset") (group := "chance.count.hyper") (uses := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset, count_false_eq, List.length_nil, List.length_cons, count_add, rw")
 :::en
 *A sum of diracs.* The uniform distribution on `S : Finset α`: a `dirac` at each point of `S`, each with the
 weight $`1 / \#S`.

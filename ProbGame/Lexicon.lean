@@ -1316,9 +1316,9 @@ und $`0` für `false`, und addiert zählen sie.
 trials), and `binomial p (n + 1)` is the distribution of the sum of `Ber p` (where `false` ↦ `0` and
 `true` ↦ `1`) and `binomial p n`.
 
-First mid-boss: the sum of independent binomials is binomial (`binomial_add`). Then the $`n` trials as a list:
-its mass depends only on how many `true` and `false` it has. Second mid-boss: `binomial p n` counts the
-`true` in it (`binomial_eq_count`). Then the boss, the binomial formula, by counting: all lists with
+First mid-boss: the sum of independent binomials is binomial (`binomial_add`). Second mid-boss: `binomial p n` counts the
+`true` in a list of $`n` trials (`binomial_eq_count`). Third mid-boss: the mass of such a list depends
+only on how many `true` and `false` it has (`iidSequence_Ber_apply`). Then the boss, the binomial formula, by counting: all lists with
 $`k` times `true` have the same mass, and there are $`\binom{n}{k}` of them. In Lean:
 :::
 
@@ -1327,9 +1327,10 @@ $`k` times `true` have the same mass, and there are $`\binom{n}{k}` of them. In 
 Versuchen), und `binomial p (n + 1)` ist die Verteilung der Summe von `Ber p` (mit `false` ↦ `0` und
 `true` ↦ `1`) und `binomial p n`.
 
-Erster Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binomial_add`). Dann die $`n`
-Versuche als Liste: Ihre Masse hängt nur davon ab, wie viele `true` und `false` sie hat. Zweiter
-Zwischenboss: `binomial p n` zählt die `true` darin (`binomial_eq_count`). Dann der Boss, die
+Erster Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binomial_add`). Zweiter
+Zwischenboss: `binomial p n` zählt die `true` in einer Liste von $`n` Versuchen (`binomial_eq_count`).
+Dritter Zwischenboss: Die Masse einer solchen Liste hängt nur davon ab, wie viele `true` und `false` sie
+hat (`iidSequence_Ber_apply`). Dann der Boss, die
 Binomialformel, durch Abzählen: Alle Listen mit $`k`-mal `true` haben dieselbe Masse, und es gibt
 $`\binom{n}{k}` davon. In Lean:
 :::
@@ -1350,6 +1351,9 @@ theorem binomial_add (p : I) (n m : ℕ) :
 
 theorem binomial_eq_count (p : I) (n : ℕ) :
     binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)
+
+theorem iidSequence_Ber_apply (p : I) (l : List Bool) :
+    iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false
 
 theorem binomial_formula (p : I) (k m : ℕ) :
     binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k)
@@ -1521,11 +1525,27 @@ inductive List (α : Type) where
 :::
 
 :::en
-*Level 9.* *The mass of a list.*
+*Level 9.* *True or false.*
 :::
 
 :::de
-*Level 9.* *Die Masse einer Liste.*
+*Level 9.* *Wahr oder falsch.*
+:::
+
+:::en
+*Level 10.* *The rest is `false`.*
+:::
+
+:::de
+*Level 10.* *Der Rest ist `false`.*
+:::
+
+:::en
+*Level 11.* *Mid-boss: the mass of a list.*
+:::
+
+:::de
+*Level 11.* *Zwischenboss: die Masse einer Liste.*
 :::
 
 :::en
@@ -1534,22 +1554,6 @@ inductive List (α : Type) where
 
 :::de
 - Induktion über die Liste: `induction' l with y l ih` teilt das Ziel, zuerst für die leere Liste `[]`, dann für `y :: l`, einen Versuch `y` vor `l`, mit der Annahme `ih` für `l`.
-:::
-
-:::en
-*Level 10.* *True or false.*
-:::
-
-:::de
-*Level 10.* *Wahr oder falsch.*
-:::
-
-:::en
-*Level 11.* *The rest is `false`.*
-:::
-
-:::de
-*Level 11.* *Der Rest ist `false`.*
 :::
 
 :::en

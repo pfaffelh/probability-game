@@ -16,9 +16,9 @@ htmlSplit := .never
 trials), and `binomial p (n + 1)` is the distribution of the sum of `Ber p` (where `false` ↦ `0` and
 `true` ↦ `1`) and `binomial p n`.
 
-First mid-boss: the sum of independent binomials is binomial (`binomial_add`). Then the $`n` trials as a list:
-its mass depends only on how many `true` and `false` it has. Second mid-boss: `binomial p n` counts the
-`true` in it (`binomial_eq_count`). Then the boss, the binomial formula, by counting: all lists with
+First mid-boss: the sum of independent binomials is binomial (`binomial_add`). Second mid-boss: `binomial p n` counts the
+`true` in a list of $`n` trials (`binomial_eq_count`). Third mid-boss: the mass of such a list depends
+only on how many `true` and `false` it has (`iidSequence_Ber_apply`). Then the boss, the binomial formula, by counting: all lists with
 $`k` times `true` have the same mass, and there are $`\binom{n}{k}` of them. In Lean:
 :::
 
@@ -27,9 +27,10 @@ $`k` times `true` have the same mass, and there are $`\binom{n}{k}` of them. In 
 Versuchen), und `binomial p (n + 1)` ist die Verteilung der Summe von `Ber p` (mit `false` ↦ `0` und
 `true` ↦ `1`) und `binomial p n`.
 
-Erster Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binomial_add`). Dann die $`n`
-Versuche als Liste: Ihre Masse hängt nur davon ab, wie viele `true` und `false` sie hat. Zweiter
-Zwischenboss: `binomial p n` zählt die `true` darin (`binomial_eq_count`). Dann der Boss, die
+Erster Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binomial_add`). Zweiter
+Zwischenboss: `binomial p n` zählt die `true` in einer Liste von $`n` Versuchen (`binomial_eq_count`).
+Dritter Zwischenboss: Die Masse einer solchen Liste hängt nur davon ab, wie viele `true` und `false` sie
+hat (`iidSequence_Ber_apply`). Dann der Boss, die
 Binomialformel, durch Abzählen: Alle Listen mit $`k`-mal `true` haben dieselbe Masse, und es gibt
 $`\binom{n}{k}` davon. In Lean:
 :::
@@ -50,6 +51,9 @@ theorem binomial_add (p : I) (n m : ℕ) :
 
 theorem binomial_eq_count (p : I) (n : ℕ) :
     binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)
+
+theorem iidSequence_Ber_apply (p : I) (l : List Bool) :
+    iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false
 
 theorem binomial_formula (p : I) (k m : ℕ) :
     binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k)
@@ -466,7 +470,64 @@ ring
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "iidSequence_Ber_apply") (new := "iidSequence_zero_apply_nil, List.length_nil, pow_zero, iidSequence_succ_apply_cons, List.length_cons") (group := "chance.count") (uses := "List.length_nil, iidSequence_zero_apply_nil, List.count_nil, List.length_cons, iidSequence_succ_apply_cons, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, iidSequence_zero, one_mul, iidSequence_succ, binomial_eq_count, mass_pow, zero_mul, mul_zero, <;>, cases, induction', ring, rw, simp")
+:::::leanonly (proof := "(l : List Bool) : l.count true + l.count false = l.length") (lemma := "count_add") (new := "List.length_nil, List.length_cons") (group := "chance.count") (uses := "count_true_cons, count_false_cons, List.length_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Bool.not_true, List.count_nil, binomial_eq_count, mass_cons, List.length_nil, cases, induction', rfl, ring, rw, simp")
+
+:::en
+*True or false.*
+:::
+
+:::de
+*Wahr oder falsch.*
+:::
+
+:::solution
+```
+induction' l with y l ih
+rfl
+rw [count_true_cons, count_false_cons, List.length_cons, ← ih]
+cases y
+rw [Bool.toNat_false, Bool.not_false, Bool.toNat_true]
+ring
+rw [Bool.toNat_true, Bool.not_true, Bool.toNat_false]
+ring
+```
+:::
+:::solution
+```
+induction' l with y l ih
+rfl
+rw [count_true_cons, count_false_cons, List.length_cons, ← ih]
+cases y
+simp
+ring
+simp
+ring
+```
+:::
+:::::
+
+::::leanonly (proof := "(l : List Bool) : l.count false = l.length - l.count true") (lemma := "count_false_eq") (new := "Nat.add_sub_cancel_left") (group := "chance.count") (uses := "count_add, Nat.add_sub_cancel_left, List.length_nil, List.length_cons, count_false_cons, mass_cons, rw")
+:::en
+*The rest is `false`.*
+:::
+
+:::de
+*Der Rest ist `false`.*
+:::
+
+:::solution
+```
+rw [← count_add l, Nat.add_sub_cancel_left]
+```
+:::
+:::solution
+```
+rw [← count_add, Nat.add_sub_cancel_left]
+```
+:::
+::::
+
+:::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "iidSequence_Ber_apply") (new := "iidSequence_zero_apply_nil, pow_zero, iidSequence_succ_apply_cons") (group := "chance.count") (uses := "List.length_nil, iidSequence_zero_apply_nil, List.count_nil, List.length_cons, iidSequence_succ_apply_cons, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, iidSequence_zero, one_mul, iidSequence_succ, count_add, count_false_eq, binomial_eq_count, mass_pow, <;>, cases, induction', ring, rw, simp")
 ::::hint (anchor := "item:induction'")
 :::en
 Induction over the list: `induction' l with y l ih` splits the goal, first for the empty list `[]`, then for `y :: l`, one trial `y` in front of `l`, with the hypothesis `ih` for `l`.
@@ -477,11 +538,11 @@ Induktion über die Liste: `induction' l with y l ih` teilt das Ziel, zuerst fü
 :::
 ::::
 :::en
-*The mass of a list.*
+*Mid-boss: the mass of a list.*
 :::
 
 :::de
-*Die Masse einer Liste.*
+*Zwischenboss: die Masse einer Liste.*
 :::
 
 :::solution
@@ -526,64 +587,7 @@ rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 :::
 :::::
 
-:::::leanonly (proof := "(l : List Bool) : l.count true + l.count false = l.length") (lemma := "count_add") (group := "chance.count") (uses := "count_true_cons, count_false_cons, List.length_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Bool.not_true, List.length_nil, iidSequence_succ_apply_cons, mass_cons, List.count_nil, cases, induction', rfl, ring, rw, simp")
-
-:::en
-*True or false.*
-:::
-
-:::de
-*Wahr oder falsch.*
-:::
-
-:::solution
-```
-induction' l with y l ih
-rfl
-rw [count_true_cons, count_false_cons, List.length_cons, ← ih]
-cases y
-rw [Bool.toNat_false, Bool.not_false, Bool.toNat_true]
-ring
-rw [Bool.toNat_true, Bool.not_true, Bool.toNat_false]
-ring
-```
-:::
-:::solution
-```
-induction' l with y l ih
-rfl
-rw [count_true_cons, count_false_cons, List.length_cons, ← ih]
-cases y
-simp
-ring
-simp
-ring
-```
-:::
-:::::
-
-::::leanonly (proof := "(l : List Bool) : l.count false = l.length - l.count true") (lemma := "count_false_eq") (new := "Nat.add_sub_cancel_left") (group := "chance.count") (uses := "count_add, Nat.add_sub_cancel_left, List.length_nil, iidSequence_succ_apply_cons, List.length_cons, count_false_cons, rw")
-:::en
-*The rest is `false`.*
-:::
-
-:::de
-*Der Rest ist `false`.*
-:::
-
-:::solution
-```
-rw [← count_add l, Nat.add_sub_cancel_left]
-```
-:::
-:::solution
-```
-rw [← count_add, Nat.add_sub_cancel_left]
-```
-:::
-::::
-
-:::::leanonly (proof := ": lists 2 1 = ⟦{[true, false], [false, true]} ‖ {[true, false], [false, true]}, {[true, false]}, {[true, true]}, {[true, false], [false, true], [true, true]}⟧") (group := "chance.count") (uses := "count_false_eq, count_add, Nat.add_sub_cancel_left, List.length_nil, decide, rfl")
+:::::leanonly (proof := ": lists 2 1 = ⟦{[true, false], [false, true]} ‖ {[true, false], [false, true]}, {[true, false]}, {[true, true]}, {[true, false], [false, true], [true, true]}⟧") (group := "chance.count") (uses := "iidSequence_Ber_apply, count_false_eq, iidSequence_zero_apply_nil, pow_zero, decide, rfl")
 ::::hint (anchor := "lean")
 :::en
 We are on the final stretch to prove the formula for the binomial distribution. However, we still need the lists of length $`n` which have exactly $`k` times `true`. We abbreviate them by `lists n k`, defined recursively as a finite set (called a `Finset` in Lean) as follows:
@@ -629,7 +633,7 @@ decide
 :::
 :::::
 
-:::::leanonly (proof := "(n k : ℕ) : (lists n k).card = n.choose k") (lemma := "card_lists") (new := "card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ'") (group := "chance.count") (uses := "card_lists_zero_zero, Nat.choose_zero_right, card_lists_zero_succ, Nat.choose_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_succ_succ', count_false_eq, count_add, Nat.add_sub_cancel_left, List.length_nil, induction', rw")
+:::::leanonly (proof := "(n k : ℕ) : (lists n k).card = n.choose k") (lemma := "card_lists") (new := "card_lists_zero_zero, card_lists_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_zero_right, Nat.choose_zero_succ, Nat.choose_succ_succ'") (group := "chance.count") (uses := "card_lists_zero_zero, Nat.choose_zero_right, card_lists_zero_succ, Nat.choose_zero_succ, card_lists_succ_zero, card_lists_succ_succ, Nat.choose_succ_succ', iidSequence_Ber_apply, count_false_eq, iidSequence_zero_apply_nil, pow_zero, induction', rw")
 ::::hint (anchor := "item:induction'")
 :::en
 When proving a statement `P n k` by `induction' n with n ih generalizing k`, this means that we are
@@ -677,7 +681,7 @@ rw [card_lists_succ_succ, ih k, ih (k + 1), Nat.choose_succ_succ']
 :::
 :::::
 
-::::leanonly (proof := "(p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m") (lemma := "mass_of_count") (group := "chance.count") (uses := "iidSequence_Ber_apply, count_false_eq, Nat.add_sub_cancel_left, count_add, List.length_nil, card_lists, iidSequence_zero_apply_nil, rw")
+::::leanonly (proof := "(p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m") (lemma := "mass_of_count") (group := "chance.count") (uses := "iidSequence_Ber_apply, count_false_eq, Nat.add_sub_cancel_left, iidSequence_zero_apply_nil, card_lists, iidSequence_succ_apply_cons, List.length_nil, rw")
 :::en
 *All the same.* Every list with $`k` times `true` and $`m` times `false` has the same mass.
 :::
@@ -700,7 +704,7 @@ rw [Nat.add_sub_cancel_left]
 ::::
 
 
-:::::leanonly (proof := "(p : I) (k m : ℕ) : binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binomial_formula") (new := "iidSequence_map_count_apply, sum_lists") (group := "chance.count") (uses := "binomial_eq_count, iidSequence_map_count_apply, sum_lists, mass_of_count, card_lists, count_false_eq, count_add, List.length_nil, card_lists_zero_zero, ring, rw")
+:::::leanonly (proof := "(p : I) (k m : ℕ) : binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binomial_formula") (new := "iidSequence_map_count_apply, sum_lists") (group := "chance.count") (uses := "binomial_eq_count, iidSequence_map_count_apply, sum_lists, mass_of_count, card_lists, iidSequence_succ_apply_cons, count_false_eq, List.length_nil, card_lists_zero_zero, ring, rw")
 ::::hint (anchor := "solved")
 :::en
 *The end, for now.* You have seen what `binomial p n` is: $`n` independent Bernoulli trials, and the
