@@ -13,22 +13,29 @@ number := false
 
 ::::hint (anchor := "intro")
 :::en
-A distribution is a measure: `P : Measure α` gives every set `A` of points a mass `P A`.
-**Masses are numbers in `ℝ≥0∞`**, not in `ℝ`: from `0` up to `∞`, never negative, `∞` included
-(computing in `ℝ≥0∞` was the world ENNReal). A discrete distribution is fixed by its masses at the
-points: `Discrete w` has mass `w a` at each point `a`. It is a probability measure when the masses
-add up to one. In Lean (Mathlib):
+A distribution is a measure: `P : Measure α` gives every set `A` of points a mass `P A` in `ℝ≥0∞`,
+such that the mass of the total space is `1`. **Masses are numbers in `ℝ≥0∞`**, and we practised
+working with them in the last world. A discrete distribution is fixed by its masses at the points:
+`Discrete w` has mass `w a` at each point `a`.
+
+Note the important distinction (between set and type theory): the set consisting of all terms of
+type `α` is called `Set.univ : Set α` (and not `α` itself). In Lean (Mathlib):
 :::
 
 :::de
-Eine Verteilung ist ein Maß: `P : Measure α` gibt jeder Menge `A` von Punkten eine Masse `P A`.
-**Massen sind Zahlen in `ℝ≥0∞`**, nicht in `ℝ`: von `0` bis `∞`, nie negativ, `∞` eingeschlossen
-(das Rechnen in `ℝ≥0∞` war die Welt ENNReal). Eine diskrete Verteilung ist durch ihre Massen an den
-Punkten festgelegt: `Discrete w` hat die Masse `w a` an jedem Punkt `a`. Sie ist ein
-Wahrscheinlichkeitsmaß, wenn sich die Massen zu eins addieren. In Lean (Mathlib):
+Eine Verteilung ist ein Maß: `P : Measure α` gibt jeder Menge `A` von Punkten eine Masse `P A` in
+`ℝ≥0∞`, so dass der ganze Raum die Masse `1` hat. **Massen sind Zahlen in `ℝ≥0∞`**, und mit ihnen
+zu rechnen haben wir in der letzten Welt geübt. Eine diskrete Verteilung ist durch ihre Massen an
+den Punkten festgelegt: `Discrete w` hat die Masse `w a` an jedem Punkt `a`.
+
+Beachte den wichtigen Unterschied (zwischen Mengen- und Typentheorie): Die Menge aller Terme vom
+Typ `α` heißt `Set.univ : Set α` (und nicht `α` selbst). In Lean (Mathlib):
 :::
 
 ```
+-- for P : Measure α
+IsProbabilityMeasure P ↔ P (Set.univ : Set α) = 1
+
 /-- The discrete measure with the masses `w`: mass `w a` at each point `a`
 (Mathlib: `discreteMeasure w id`). -/
 def Discrete (w : α → ℝ≥0∞) : Measure α :=
