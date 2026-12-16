@@ -74,14 +74,16 @@ Induktion, `simp`, `ring`, `funext`, `Bool`, `ℕ`, `ℝ≥0∞`, `do`-Notation,
 
 :::en
 *Statistics.* The game tells our server what you do in a level: when
-you open and solve it, how long you play it, which lines Lean does not take, when you ask for tips.
+you open and solve it, how long you play it, which lines Lean does not take, when you ask for tips,
+and the first language set in your browser.
 It sends neither your name nor your IP address, only a random identifier of your browser;
 your progress stays in your browser.
 :::
 
 :::de
 *Statistik.* Das Spiel meldet unserem Server, was du in einem Level tust: wann du es öffnest und
-löst, wie lange du spielst, welche Zeilen Lean nicht annimmt, wann du Tipps aufrufst. Es schickt
+löst, wie lange du spielst, welche Zeilen Lean nicht annimmt, wann du Tipps aufrufst, und die erste
+in deinem Browser eingestellte Sprache. Es schickt
 weder deinen Namen noch deine IP-Adresse, nur eine zufällige Kennung deines Browsers;
 dein Spielstand bleibt in deinem Browser.
 :::
