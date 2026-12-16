@@ -1675,16 +1675,16 @@ def count : Measure α := sum dirac                       -- one for each point
 
 :::en
 So `uniformOn S` should be $`\frac{1}{\#S} \sum_{a \in S} \delta_a`: the counting measure (a `dirac` at
-each point), restricted to `S` and divided by the number of points of `S`. That is the first level. From
-it you prove Mathlib's rule for a finite set `S : Finset α`: the chance of `T` is the share of `S` that
-lies in `T`:
+each point), restricted to `S` and divided by the number of points of `S`. That is the first level.
+The goal of this world is to show that the probability of a set is a fraction of the number of good
+cases to all cases:
 :::
 
 :::de
 Also sollte `uniformOn S` gleich $`\frac{1}{\#S} \sum_{a \in S} \delta_a` sein: das Zählmaß (ein `dirac`
 in jedem Punkt), eingeschränkt auf `S` und geteilt durch die Anzahl der Punkte von `S`. Das ist das erste
-Level. Daraus beweist du die Regel von Mathlib für eine endliche Menge `S : Finset α`: Die Chance von
-`T` ist der Anteil von `S`, der in `T` liegt:
+Level. Das Ziel dieser Welt ist zu zeigen, dass die Wahrscheinlichkeit einer Menge der Bruch aus der
+Anzahl der günstigen Fälle und der Anzahl aller Fälle ist:
 :::
 
 ```
