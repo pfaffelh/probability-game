@@ -48,12 +48,13 @@ theorem uniformOn_apply_finset (S T : Finset α) :
 :::en
 `#S` is the number of points of `S`. Note that Lean distinguishes between sets (`Set`) and finite sets
 (`Finset`). Every `Finset` can be changed to a `Set` (as every `x : ℝ≥0` can be changed to `x : ℝ`).
+However, `#` (i.e. the cardinality) only works for `Finset`s, but not for `Set`s.
 :::
 
 :::de
 `#S` ist die Anzahl der Punkte von `S`. Beachte, dass Lean zwischen Mengen (`Set`) und endlichen Mengen
 (`Finset`) unterscheidet. Jedes `Finset` kann man in ein `Set` umwandeln (so wie man jedes `x : ℝ≥0` in
-`x : ℝ` umwandeln kann).
+`x : ℝ` umwandeln kann). `#` (die Mächtigkeit) gibt es allerdings nur für `Finset`s, nicht für `Set`s.
 :::
 ::::
 
