@@ -18,7 +18,7 @@
 
   // English, unless the player chose German with the switch EN | DE (not the browser's language).
   let LANG = 'en'
-  try { LANG = localStorage.getItem('pg:lang') ?? 'en' } catch {}
+  try { LANG = (['pg:lang', 'home:lang', 'pg:lang', 'fg:lang', 'nng:lang'].map(k => localStorage.getItem(k)).find(v => v === 'de' || v === 'en') ?? ((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en')) } catch {}
   // (the width of the inventory column beside the proof, as the player dragged the line; the user)
   try { const w = localStorage.getItem('pg:sidew'); if (w) document.documentElement.style.setProperty('--pg-sidew', w + 'px') } catch {}
   // (the world *Coins that Wait* is called *Multi-Stage Experiments* since 2026-11-26: its progress moves along)
@@ -2036,7 +2036,7 @@
       b.setAttribute('aria-pressed', l === LANG)
       b.addEventListener('click', () => {
         if (l === LANG) return
-        try { localStorage.setItem('pg:lang', l) } catch {}
+        try { for (const k of ['home:lang', 'pg:lang', 'fg:lang', 'nng:lang']) localStorage.setItem(k, l) } catch {}
         location.reload()
       })
       box.append(b)
