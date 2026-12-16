@@ -16,9 +16,11 @@ file := "Unit-Interval"
 :::en
 In the mathematical literature, probabilities are numbers in $`[0, 1]`, and Lean has its own type
 for them: `unitInterval`, which we abbreviate by `I` here. For `p : I` we have `σ p := 1 - p`, again
-in `I`. A Bernoulli trial computes with them as masses, `↑p : ℝ≥0∞`. This world stays in `ℝ≥0∞`: the rules of the world *ℝ≥0∞*, now for
-masses of `I`. Its boss, in two parts: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` and `1 - (↑(σ p) : ℝ≥0∞) = ↑p`,
-$`p` and its rest.
+in `I`. However, this collides with the type of the values a measure takes on a set, `ℝ≥0∞`, so we have
+to be able to go from `I` to `ℝ≥0∞`, and vice versa. We will have `↑p : ℝ≥0∞` in this world
+(explanation below), and in the boss you will show in two parts: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` and
+`1 - (↑(σ p) : ℝ≥0∞) = ↑p`. (Note that there is `1 : ℝ≥0∞` and `1 : ℝ`, which have different
+types!)
 
 *Subtypes.* `I` is a subtype of `ℝ`: a term `p : I` is a pair `⟨x, h⟩` of a real number `x` and a
 proof `h` that `x` lies in $`[0, 1]`. Lean calls the two parts `p.1 : ℝ` (also written `↑p`) and
@@ -33,9 +35,11 @@ arrows inward. In Lean:
 :::de
 In der mathematischen Literatur sind Wahrscheinlichkeiten Zahlen in $`[0, 1]`, und Lean hat dafür
 einen eigenen Typ: `unitInterval`, den wir hier mit `I` abkürzen. Für `p : I` ist `σ p := 1 - p`,
-wieder in `I`. Ein Bernoulli-Versuch rechnet mit ihnen als Massen, `↑p : ℝ≥0∞`. Diese Welt bleibt in `ℝ≥0∞`: die Regeln der Welt
-*ℝ≥0∞*, jetzt für Massen aus `I`. Ihr Endgegner, in zwei Teilen: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` und
-`1 - (↑(σ p) : ℝ≥0∞) = ↑p`, $`p` und sein Rest.
+wieder in `I`. Das kollidiert allerdings mit dem Typ der Werte, die ein Maß auf einer Menge annimmt, `ℝ≥0∞`. Wir
+müssen also von `I` nach `ℝ≥0∞` kommen können, und umgekehrt. In dieser Welt haben wir `↑p : ℝ≥0∞`
+(Erklärung unten), und im Endgegner zeigst du in zwei Teilen: `(↑p + ↑(σ p) : ℝ≥0∞) = 1` und
+`1 - (↑(σ p) : ℝ≥0∞) = ↑p`. (Beachte: Es gibt `1 : ℝ≥0∞` und `1 : ℝ`, und sie haben verschiedene
+Typen!)
 
 *Subtypen.* `I` ist ein Subtyp von `ℝ`: Ein Term `p : I` ist ein Paar `⟨x, h⟩` aus einer reellen
 Zahl `x` und einem Beweis `h`, dass `x` in $`[0, 1]` liegt. Lean nennt die beiden Teile `p.1 : ℝ`
@@ -49,8 +53,13 @@ schiebt die Pfeile nach innen. In Lean:
 :::
 
 ```
--- I: the numbers from 0 to 1
+-- the closed interval [a, b]
+def Set.Icc (a b : α) : Set α := {x | a ≤ x ∧ x ≤ b}
+
+-- the numbers from 0 to 1, a set of real numbers
 abbrev unitInterval : Set ℝ := Set.Icc 0 1
+-- its name in the game
+notation "I" => unitInterval
 -- as a type, a subtype: I = {x : ℝ // x ∈ Set.Icc 0 1}
 -- p : I is a pair ⟨p.1, p.2⟩, p.1 : ℝ, p.2 : ↑p ∈ Set.Icc 0 1
 -- σ p = 1 - p
