@@ -38,11 +38,11 @@ def ENNReal := WithTop ℝ≥0
 
 ::::leanonly (proof := "(a b : ℝ≥0∞) : 0 + (a + b) = b + a") (new := "zero_add, add_comm, add_assoc, mul_one, mul_zero, mul_comm, add_mul, mul_add") (uses := "zero_add, add_comm, add_assoc, rw")
 :::en
-*Adding.* Two rules to start: `zero_add : 0 + a = a` and `add_comm : a + b = b + a`.
+*Adding.*
 :::
 
 :::de
-*Addieren.* Zwei Regeln zum Anfang: `zero_add : 0 + a = a` und `add_comm : a + b = b + a`.
+*Addieren.*
 :::
 
 :::solution
