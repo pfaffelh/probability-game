@@ -2156,15 +2156,13 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-- From here on `simp` helps with the bookkeeping of lists: it uses the theorems marked *simp* in the
-  inventory, such as `nodupLists_zero`, `List.length_cons`, `List.map_nil`, `Finset.card_singleton`. Others
-  you give it: `simp [x]`, `simp [x] at h`.
+- `simp at h` simplifies the hypothesis `h` instead of the goal; `simp [x] at h` takes your rule `x` as
+  well.
 :::
 
 :::de
-- Ab hier hilft `simp` bei der Buchhaltung mit Listen: Es benutzt die Sätze, die im Inventar mit *simp*
-  markiert sind, etwa `nodupLists_zero`, `List.length_cons`, `List.map_nil`, `Finset.card_singleton`. Andere
-  gibst du ihm mit: `simp [x]`, `simp [x] at h`.
+- `simp at h` vereinfacht die Annahme `h` statt des Ziels; `simp [x] at h` nimmt deine Regel `x`
+  dazu.
 :::
 
 :::en

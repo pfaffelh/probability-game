@@ -271,15 +271,13 @@ rw [ih, Finset.card_erase_of_mem ha]
 :::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.length = n") (lemma := "length_of_mem_nodupLists") (new := "Finset.mem_singleton, Finset.mem_biUnion, Nat.add_right_cancel_iff") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.length_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.length_cons, Nat.add_right_cancel_iff, List.count_nil, Nat.descFactorial_zero, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, card_nodupLists, exact, induction', obtain, rfl, rw, simp, +simp")
 ::::hint (anchor := "statement")
 :::en
-From here on `simp` helps with the bookkeeping of lists: it uses the theorems marked *simp* in the
-inventory, such as `nodupLists_zero`, `List.length_cons`, `List.map_nil`, `Finset.card_singleton`. Others
-you give it: `simp [x]`, `simp [x] at h`.
+`simp at h` simplifies the hypothesis `h` instead of the goal; `simp [x] at h` takes your rule `x` as
+well.
 :::
 
 :::de
-Ab hier hilft `simp` bei der Buchhaltung mit Listen: Es benutzt die Sätze, die im Inventar mit *simp*
-markiert sind, etwa `nodupLists_zero`, `List.length_cons`, `List.map_nil`, `Finset.card_singleton`. Andere
-gibst du ihm mit: `simp [x]`, `simp [x] at h`.
+`simp at h` vereinfacht die Annahme `h` statt des Ziels; `simp [x] at h` nimmt deine Regel `x`
+dazu.
 :::
 ::::
 :::solution
