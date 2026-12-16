@@ -305,6 +305,17 @@ rfl
 :::::
 
 :::::circuit (height := "500") (inputs := "x") (gates := "not, or, and") (table := "01") (goal := "x") (start := "a=and; a>out") (shape := "x && x") (proof := "(x : Bool) : (x && x) = x") (lemma := "Bool.and_self") (play := "x>a.0; x>a.1") (new := "<;>") (uses := "Bool.cond_true, Bool.cond_false, Bool.or_not_self, Bool.not_not, <;>, cases, rfl")
+::::hint (anchor := "none")
+::::
+::::hint (anchor := "word:&&")
+:::en
+`&&` is Boolean *and*.
+:::
+
+:::de
+`&&` ist das boolesche *und*.
+:::
+::::
 ::::hint (anchor := "item:<;>")
 :::en
 `t₁ <;> t₂` runs `t₂` on every goal that `t₁` leaves.
@@ -383,15 +394,6 @@ rfl
 :::::
 
 :::::leanonly (proof := "(x : Bool) : (true && x) = ⟦x ‖ x, true, false⟧ ∧ (false && x) = ⟦false ‖ false, true, x⟧ ∧ (true || x) = ⟦true ‖ true, false, x⟧ ∧ (false || x) = ⟦x ‖ x, true, false⟧") (lemma := "Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or") (context := "Lean/WorldBool.lean") (group := "bool") (new := "decide") (uses := "Bool.and_not_self, Bool.and_self, Bool.cond_true, Bool.or_not_self, <;>, cases, constructor, decide, rfl")
-::::hint (anchor := "word:&&")
-:::en
-`&&` is Boolean *and*.
-:::
-
-:::de
-`&&` ist das boolesche *und*.
-:::
-::::
 
 :::en
 *The tables of `&&` and `||`, as rules.*
