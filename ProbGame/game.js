@@ -6138,8 +6138,9 @@
         const group = el('div', 'pg-inv-group')
         group.append(el('span', 'pg-inv-title', title + ':'))
         // (in alphabetical order: in a large inventory one finds things)
-        for (const item of INVENTORY.filter(i => (kind === 'tactic' ? i.kind === 'tactic' : i.kind !== 'tactic') && this.available(i)).sort((x, y) => x.name.localeCompare(y.name, 'en'))) {
-          const b = el('button', 'pg-chip' + (item.kind === 'lemma' ? ' pg-chip-lemma' : '') + (isSimp(item) ? ' pg-chip-simp' : '') + (this.isNew(item) ? ' pg-chip-new' : '') + (this.busy || this.done ? ' pg-chip-off' : '') + (this.peek === item.name ? ' pg-chip-on' : ''), item.name)
+        for (const item of INVENTORY.filter(i => (kind === 'tactic' ? i.kind === 'tactic' : i.kind !== 'tactic') && this.available(i)).sort(byShortName)) {
+          const b = el('button', 'pg-chip' + (item.kind === 'lemma' ? ' pg-chip-lemma' : '') + (isSimp(item) ? ' pg-chip-simp' : '') + (this.isNew(item) ? ' pg-chip-new' : '') + (this.busy || this.done ? ' pg-chip-off' : '') + (this.peek === item.name ? ' pg-chip-on' : ''))
+          b.append(...nameNodes(item.name))
           b.type = 'button'; b.dataset.item = item.name
           // (a mouse: on hover what it says, as the long press on a phone shows it, in a box over the page)
           b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hoverShow(b, fullOf(item), textOf(item)) })
@@ -6324,6 +6325,12 @@
     card.append(t)
     return card
   }
+  // The names of the inventory: sorted by the name without its namespace, which stands small and grey
+  // before it (`ENNReal.add_sub_cancel_left` beside `add_comm`), so that the order follows what a rule
+  // says; a tap still inserts the whole name, which Lean needs (the user, 2026-12-16)
+  const shortName = n => n.slice(n.lastIndexOf('.') + 1)
+  const byShortName = (x, y) => shortName(x.name).localeCompare(shortName(y.name), 'en') || x.name.localeCompare(y.name, 'en')
+  const nameNodes = n => n.includes('.') ? [el('span', 'pg-chip-ns', n.slice(0, n.lastIndexOf('.') + 1)), shortName(n)] : [n]
   const itemCard = it => {
     const card = el('div', 'pg-tip-item')
     // (a rule or lemma with its name: `zero_add : 0 + a = a`; a tactic as it is written)
@@ -6753,7 +6760,7 @@
     // (in a level in Lean only, its text goes on top of that one card: one tip, not two)
     const itemHinted = k => new Set([...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].map(h => h.dataset.at).filter(a => a.startsWith('item:')).map(a => a.slice(5)))
     const packed = k => levels[k] instanceof LeanOnly && newItems(k).filter(it => !itemHinted(k).has(it.name)).length >= 4
-    const cards = (its, k) => its.length >= 4 ? [{ head: tr('New in this proof'), nodes: [...(packed(k) ? levelText(k) : []), ...[...its].sort((x, y) => x.name.localeCompare(y.name, 'en')).map(itemCard)] }]
+    const cards = (its, k) => its.length >= 4 ? [{ head: tr('New in this proof'), nodes: [...(packed(k) ? levelText(k) : []), ...[...its].sort(byShortName).map(itemCard)] }]
       : its.map(it => ({ head: tr('New in this proof'), nodes: [itemCard(it)], anchor: atItem(k, it.name) }))
     const tipsOff = () => { try { return localStorage.getItem('pg:tips') === 'off' } catch { return false } }
     const once = (key, f) => {
