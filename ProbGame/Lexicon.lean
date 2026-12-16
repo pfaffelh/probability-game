@@ -1563,7 +1563,7 @@ Listen von zwei Versuchen mit einem `true`?
 :::
 
 :::en
-The definition, by the first trial: `true` in front of a list with one `true` less, or `false` in front of one with as many.
+We are on the final stretch to prove the formula for the binomial distribution. However, we still need the lists of length $`n` which have exactly $`k` times `true`. We abbreviate them by `lists n k`, defined recursively as a finite set (called a `Finset` in Lean) as follows:
 ```
 def lists : ℕ → ℕ → Finset (List Bool)
   | 0, 0 => {[]}
@@ -1574,7 +1574,7 @@ def lists : ℕ → ℕ → Finset (List Bool)
 :::
 
 :::de
-Die Definition, nach dem ersten Versuch: `true` vor einer Liste mit einem `true` weniger, oder `false` vor einer mit gleich vielen.
+Wir sind auf der Zielgeraden zum Beweis der Formel für die Binomialverteilung. Dafür brauchen wir noch die Listen der Länge $`n`, die genau $`k`-mal `true` enthalten. Wir kürzen sie mit `lists n k` ab, rekursiv definiert als endliche Menge (in Lean `Finset` genannt), wie folgt:
 ```
 def lists : ℕ → ℕ → Finset (List Bool)
   | 0, 0 => {[]}
