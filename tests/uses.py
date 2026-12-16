@@ -148,3 +148,7 @@ if '-v' in sys.argv:
     for w, n, u, e, x in stats: print(f'{w:22} {n:4} uses {u:2} +{e} {", ".join(x)}')
 for w, c in changed.items():
     files[w].write_text('\n'.join(texts[w])); print(w, c)
+
+# (all texts of the game at the end of the lexicon, to search in)
+import tips_lexicon
+tips_lexicon.main()
