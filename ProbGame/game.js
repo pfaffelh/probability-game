@@ -2052,7 +2052,7 @@
     a.className = 'pg-home'; a.href = '/'
     a.title = LANG === 'de' ? 'Alle Spiele. Dein Spielstand bleibt erhalten.' : 'All games. Your progress is kept.'
     a.setAttribute('aria-label', a.title)
-    a.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="12" fill="#f9f6fa" stroke="#2b3a55" stroke-width="4"/>'
+    a.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="12" fill="#f6f7fa" stroke="#2b3a55" stroke-width="4"/>'
       + '<g fill="#2b3a55"><circle cx="19" cy="19" r="6"/><circle cx="45" cy="19" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="19" cy="45" r="6"/><circle cx="45" cy="45" r="6"/></g></svg>'
     spot.append(a)
   }
@@ -4064,27 +4064,27 @@
   const TYPE_INST_LINE = new RegExp(`^[^\\s:]+(?: [^\\s:]+)* : (?:${TYPE_CLASSES}) .*\\n`, 'gm')
   const cleanGoal = g => g.replace(/^inst✝\S* : .*\n/gm, '').replace(TYPE_INST_LINE, '').replace(/\(↑(\w+) : Type\)/g, '↑$1').replace(/\(([a-zA-Z]\w*(?: (?:↑?\w+|↑?\([^()]*\)))+)\) (\{|↑)/g, '$1 $2')
   // (the pictures of the worlds' intros: beside the text on a large screen, above it on a phone)
-  const ARROW = '<defs><marker id="pg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4f2b58"/></marker></defs>'
+  const ARROW = '<defs><marker id="pg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b3b58"/></marker></defs>'
   const WORLD_ART = {
     'ENNReal': `<svg viewBox="0 0 360 260" role="img" aria-label="[0, ∞]">${ARROW}
-      <line x1="30" y1="120" x2="262" y2="120" stroke="#3a1f42" stroke-width="3"/>
-      <line x1="270" y1="120" x2="300" y2="120" stroke="#3a1f42" stroke-width="3" stroke-dasharray="3 6"/>
-      ${[0, 1, 2, 3].map(k => `<line x1="${40 + 70 * k}" y1="112" x2="${40 + 70 * k}" y2="128" stroke="#3a1f42" stroke-width="2"/><text x="${40 + 70 * k}" y="150" text-anchor="middle" class="pg-art-num">${k}</text>`).join('')}
-      <circle cx="330" cy="120" r="9" fill="#6d3f78"/><text x="330" y="100" text-anchor="middle" class="pg-art-num">∞</text>
+      <line x1="30" y1="120" x2="262" y2="120" stroke="#1f2b42" stroke-width="3"/>
+      <line x1="270" y1="120" x2="300" y2="120" stroke="#1f2b42" stroke-width="3" stroke-dasharray="3 6"/>
+      ${[0, 1, 2, 3].map(k => `<line x1="${40 + 70 * k}" y1="112" x2="${40 + 70 * k}" y2="128" stroke="#1f2b42" stroke-width="2"/><text x="${40 + 70 * k}" y="150" text-anchor="middle" class="pg-art-num">${k}</text>`).join('')}
+      <circle cx="330" cy="120" r="9" fill="#3f5378"/><text x="330" y="100" text-anchor="middle" class="pg-art-num">∞</text>
       <path d="M110,100 C95,60 55,60 42,100" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#pg-ah)"/>
       <line x1="30" y1="96" x2="30" y2="134" stroke="#c0392b" stroke-width="4"/>
       <text x="76" y="50" text-anchor="middle" class="pg-art-label">1 − 2 = 0</text>
-      <path d="M180,160 C220,225 300,225 328,136" fill="none" stroke="#4f2b58" stroke-width="2.5" marker-end="url(#pg-ah)"/>
+      <path d="M180,160 C220,225 300,225 328,136" fill="none" stroke="#2b3b58" stroke-width="2.5" marker-end="url(#pg-ah)"/>
       <text x="252" y="232" text-anchor="middle" class="pg-art-label">∞ + a = ∞</text>
     </svg>`,
     'Unit-Interval': `<svg viewBox="0 0 360 260" role="img" aria-label="p and σ p in [0, 1]">${ARROW}
-      <line x1="40" y1="130" x2="320" y2="130" stroke="#3a1f42" stroke-width="4"/>
-      <line x1="40" y1="118" x2="40" y2="142" stroke="#3a1f42" stroke-width="3"/><line x1="320" y1="118" x2="320" y2="142" stroke="#3a1f42" stroke-width="3"/>
+      <line x1="40" y1="130" x2="320" y2="130" stroke="#1f2b42" stroke-width="4"/>
+      <line x1="40" y1="118" x2="40" y2="142" stroke="#1f2b42" stroke-width="3"/><line x1="320" y1="118" x2="320" y2="142" stroke="#1f2b42" stroke-width="3"/>
       <text x="40" y="166" text-anchor="middle" class="pg-art-num">0</text><text x="320" y="166" text-anchor="middle" class="pg-art-num">1</text>
-      <line x1="180" y1="70" x2="180" y2="190" stroke="#805c88" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <line x1="180" y1="70" x2="180" y2="190" stroke="#5c6b88" stroke-width="1.5" stroke-dasharray="4 5"/>
       <circle cx="124" cy="130" r="8" fill="#2e6fb8"/><text x="124" y="166" text-anchor="middle" class="pg-art-label">p</text>
-      <circle cx="236" cy="130" r="8" fill="#6d3f78"/><text x="236" y="166" text-anchor="middle" class="pg-art-label">σ p</text>
-      <path d="M130,112 C150,70 210,70 230,112" fill="none" stroke="#4f2b58" stroke-width="2.5" marker-end="url(#pg-ah)"/>
+      <circle cx="236" cy="130" r="8" fill="#3f5378"/><text x="236" y="166" text-anchor="middle" class="pg-art-label">σ p</text>
+      <path d="M130,112 C150,70 210,70 230,112" fill="none" stroke="#2b3b58" stroke-width="2.5" marker-end="url(#pg-ah)"/>
       <text x="180" y="62" text-anchor="middle" class="pg-art-label">σ</text>
       <path d="M40,200 L40,210 L124,210 L124,200" fill="none" stroke="#2e6fb8" stroke-width="2"/><text x="82" y="234" text-anchor="middle" class="pg-art-num">p</text>
       <path d="M236,200 L236,210 L320,210 L320,200" fill="none" stroke="#2e6fb8" stroke-width="2"/><text x="278" y="234" text-anchor="middle" class="pg-art-num">p</text>
@@ -7310,7 +7310,7 @@
       // the funnel, the bins and the pegs
       g.strokeStyle = '#2b3a55'; g.lineWidth = 2
       g.beginPath(); g.moveTo(cx - 24, 1); g.lineTo(cx - 6, 14); g.moveTo(cx + 24, 1); g.lineTo(cx + 6, 14); g.stroke()
-      g.strokeStyle = '#b892c1'; g.lineWidth = 1.5; g.beginPath()
+      g.strokeStyle = '#92a2c1'; g.lineWidth = 1.5; g.beginPath()
       for (let k = 0; k <= N + 1; k++) { const x = binX(k) - dx / 2; g.moveTo(x, binsTop); g.lineTo(x, floor) }
       g.moveTo(binX(0) - dx / 2, floor); g.lineTo(binX(N) + dx / 2, floor); g.stroke()
       g.fillStyle = '#2b3a55'
@@ -7322,7 +7322,7 @@
         pmf.forEach((p, k) => { const y = Math.max(binsTop - 4, floor - total * p * step); k ? g.lineTo(binX(k), y) : g.moveTo(binX(k), y) })
         g.stroke(); g.restore()
       }
-      g.fillStyle = '#6d3f78'
+      g.fillStyle = '#3f5378'
       g.globalAlpha = fade
       landed.forEach((c, k) => { for (let h = 0; h < Math.min(c, fits); h++) ball(binX(k), floor - br - h * step) })
       g.globalAlpha = 1
