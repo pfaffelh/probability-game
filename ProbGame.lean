@@ -24,11 +24,25 @@ authors := []
 :::en
 *Goal.* Here you learn some basics of probability theory, but the main part is their
 implementation in the interactive theorem prover Lean.
+
+Mathematically, the main goal is to show two things:
+
+1. The binomial distribution (defined recursively) equals a convolution of Bernoullis, and the
+   corresponding formula for its distribution holds.
+2. The hypergeometric distribution arises as the count of balls of correct color, when drawing from
+   an urn without replacement.
 :::
 
 :::de
 *Ziel.* Hier lernst du einige Grundlagen der Wahrscheinlichkeitstheorie, aber der Hauptteil ist
 ihre Umsetzung im interaktiven Beweisassistenten Lean.
+
+Mathematisch ist das Hauptziel, zwei Dinge zu zeigen:
+
+1. Die (rekursiv definierte) Binomialverteilung ist eine Faltung von Bernoulli-Verteilungen, und
+   die zugehörige Formel für ihre Verteilung gilt.
+2. Die hypergeometrische Verteilung entsteht als Anzahl der Kugeln der richtigen Farbe, wenn man
+   ohne Zurücklegen aus einer Urne zieht.
 :::
 
 :::en
