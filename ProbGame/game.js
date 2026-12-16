@@ -7201,8 +7201,11 @@
       box.append(el('div', 'pg-start-where', tr('Continue: {w}', { w: last.title })))
       box.append(resetControl())
     }
-    h1.after(box)
-    h1.before(galtonBoard())
+    // (title and button on the left, the Galton board on the right of them; on phones without the board)
+    const hero = el('div', 'pg-hero'), text = el('div', 'pg-hero-text')
+    h1.before(hero)
+    text.append(h1, box)
+    hero.append(text, galtonBoard())
     document.documentElement.classList.add('pg-front')
   }
 
@@ -7274,6 +7277,8 @@
     let last = 0
     const frame = t => {
       if (!cv.isConnected) return
+      // (not shown, on a phone: nothing to do)
+      if (!cv.offsetWidth) { last = 0; requestAnimationFrame(frame); return }
       const dt = Math.min(50, last ? t - last : 16); last = t
       for (const b of balls) { b.s = Math.min(1, b.s + dt / b.dur); if (b.s >= 1) arrive(b) }
       balls = balls.filter(b => !b.done)
