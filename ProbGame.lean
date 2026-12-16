@@ -50,12 +50,12 @@ Experiment, Zählen, Binomialverteilung.
 :::
 
 :::en
-*Lean keywords.* Goal, tactic, type theory, `rfl`, `rw`, `exact`, `apply`, `cases`, `decide`, induction, `simp`, `ring`, `funext`, `Bool`, `ℕ`, `ℝ≥0∞`, `do` notation, Mathlib.
+*Lean keywords.* Goal, tactic, `rfl`, `rw`, `exact`, `apply`, `cases`, `decide`, induction, `simp`, `ring`, `Bool`, `ℕ`, `ℝ≥0∞`, Mathlib.
 :::
 
 :::de
-*Stichworte Lean.* Ziel, Taktik, Typentheorie, `rfl`, `rw`, `exact`, `apply`, `cases`, `decide`,
-Induktion, `simp`, `ring`, `funext`, `Bool`, `ℕ`, `ℝ≥0∞`, `do`-Notation, Mathlib.
+*Stichworte Lean.* Ziel, Taktik, `rfl`, `rw`, `exact`, `apply`, `cases`, `decide`,
+Induktion, `simp`, `ring`, `Bool`, `ℕ`, `ℝ≥0∞`, Mathlib.
 :::
 
 :::en
