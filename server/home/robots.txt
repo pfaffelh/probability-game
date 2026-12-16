@@ -1,0 +1,14 @@
+# Search engines are welcome on the games; the paths to Lean (the servers behind the games) are no pages.
+User-agent: *
+Disallow: /lean/
+Disallow: /pg/lean/
+Disallow: /fg/lean/
+Disallow: /nng-repl/lean/
+Disallow: /pg/find/
+Disallow: /pg/search/
+Disallow: /fg/find/
+Disallow: /fg/search/
+Disallow: /nng-repl/find/
+Disallow: /nng-repl/search/
+
+Sitemap: https://lean.mathematik.uni-freiburg.de/sitemap.xml

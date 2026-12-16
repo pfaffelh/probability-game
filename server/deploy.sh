@@ -3,8 +3,8 @@
 #   journal/            the journal (Journal.Notes.RandDoUnbundled), branch master, with Mathlib from the cache
 #   repl/               leanprover-community/repl, built with the journal's toolchain
 #   probability-game/   this repository, branch main (the bridge runs from here)
-#   sites/main          the built site, served at /pg/ (sites/pg links it; server/build-sites.sh); sites/uniform_hyper
-#                       the branch uniform_hyper, served at /hyper/ (sites/hyper links it)
+#   sites/main          the built site, served at /pg/ (sites/pg links it; server/build-sites.sh)
+#   sites/home          the start page at / (server/home), with the sitemap (server/sitemap.py)
 #   nginx/              nginx's prefix: `sites` links ~/lean/sites
 #   allowed.txt         the contexts the bridge accepts (Lean/Rules.lean, Lean/World*.lean)
 #   contexts/           these contexts, which the bridge elaborates ahead (WARM)
@@ -43,15 +43,16 @@ v=$(sed 's/.*://' $L/journal/lean-toolchain)
 git -C $L/repl fetch -q --tags origin || true
 if git -C $L/repl rev-parse -q --verify "refs/tags/$v" >/dev/null; then git -C $L/repl checkout -q -f "$v"; fi
 cp $L/journal/lean-toolchain $L/repl/lean-toolchain && (cd $L/repl && lake build)
-# (main, the game; uniform_hyper, Hypergeometric rebuilt on the uniform distribution, at /hyper/)
-$L/probability-game/server/build-sites.sh $L/sites main uniform_hyper
-ln -sfn uniform_hyper $L/sites/hyper
+# (main, the game; the branch uniform_hyper is no longer built, /hyper/ is gone since 2026-12-16)
+$L/probability-game/server/build-sites.sh $L/sites main
+rm -rf $L/sites/hyper $L/sites/uniform_hyper
 # (the game is served at /pg/ since 2026-12-14; the site of main)
 ln -sfn main $L/sites/pg
 # (the start page at /, with the cover of nng4 for its tile)
 rm -rf $L/sites/home.new && cp -r $L/probability-game/server/home $L/sites/home.new
 cp $L/nng-repl/nng4/images/cover.png $L/sites/home.new/nng-cover.png 2>/dev/null || true
 rm -rf $L/sites/home && mv $L/sites/home.new $L/sites/home
+python3 $L/probability-game/server/sitemap.py $L/sites
 cp $L/sites/allowed.txt $L/allowed.txt
 rm -rf $L/contexts && mv $L/sites/contexts $L/contexts
 mkdir -p $L/nginx/tmp && ln -sfn $L/sites $L/nginx/sites
