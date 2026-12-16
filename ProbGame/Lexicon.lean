@@ -1537,11 +1537,11 @@ inductive List (α : Type) where
 :::
 
 :::en
-*Level 10.* *True or false.* Each trial is `true` or `false`: together they make the whole list.
+*Level 10.* *True or false.*
 :::
 
 :::de
-*Level 10.* *Wahr oder falsch.* Jeder Versuch ist `true` oder `false`: Zusammen ergeben sie die ganze Liste.
+*Level 10.* *Wahr oder falsch.*
 :::
 
 :::en

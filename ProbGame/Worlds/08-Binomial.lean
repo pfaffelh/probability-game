@@ -529,11 +529,11 @@ rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 :::::leanonly (proof := "(l : List Bool) : l.count true + l.count false = l.length") (lemma := "count_add") (group := "chance.count") (uses := "count_true_cons, count_false_cons, List.length_cons, Bool.toNat_false, Bool.not_false, Bool.toNat_true, Bool.not_true, List.length_nil, iidSequence_succ_apply_cons, mass_cons, List.count_nil, cases, induction', rfl, ring, rw, simp")
 
 :::en
-*True or false.* Each trial is `true` or `false`: together they make the whole list.
+*True or false.*
 :::
 
 :::de
-*Wahr oder falsch.* Jeder Versuch ist `true` oder `false`: Zusammen ergeben sie die ganze Liste.
+*Wahr oder falsch.*
 :::
 
 :::solution
