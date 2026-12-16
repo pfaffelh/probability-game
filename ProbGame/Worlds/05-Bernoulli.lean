@@ -238,17 +238,27 @@ rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, mul_comm, mul_comm (↑(�
 :::
 :::::
 
-::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, add_mul, one_mul, bind_apply, mul_comm, Ber_unused, add_apply, apply, rw, simp")
+:::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, add_mul, one_mul, bind_apply, mul_comm, Ber_unused, add_apply, apply, rw, simp")
+::::hint (anchor := "statement")
 :::en
-*A `Ber` that stays.* First `Ber p`; after `true` a second trial `Ber q`, after `false` `Ber r`. When
+First `Ber p`; after `true` a second trial `Ber q`, after `false` `Ber r`. When
 is the result `Ber p` again? When what flows from `false` to `true`, $`(1 - p) r`, is what flows back,
 $`p (1 - q)`: a balance.
 :::
 
 :::de
-*Ein `Ber`, das bleibt.* Zuerst `Ber p`; nach `true` ein zweiter Versuch `Ber q`, nach `false` `Ber r`.
+Zuerst `Ber p`; nach `true` ein zweiter Versuch `Ber q`, nach `false` `Ber r`.
 Wann ist das Ergebnis wieder `Ber p`? Wenn das, was von `false` nach `true` fließt, $`(1 - p) r`, gleich
 dem ist, was zurückfließt, $`p (1 - q)`: ein Gleichgewicht.
+:::
+::::
+
+:::en
+*A `Ber` that stays.*
+:::
+
+:::de
+*Ein `Ber`, das bleibt.*
 :::
 
 :::solution
@@ -267,7 +277,7 @@ simp
 rw [h, ← mul_add, add_symm_eq_one, mul_one]
 ```
 :::
-::::
+:::::
 
 ::::circuit (height := "660") (size := "big") (inputs := "x y z") (gates := "and, or, not") (coins := "p p p") (target := "bool true:3p^2-2p^3 false:1-3p^2+2p^3") (context := "Lean/Rules.lean") (proof := "(p : I) : (do_draw let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) {true} = (↑p ^ 2 + 2 * ↑p ^ 2 * ↑(σ p) : ℝ≥0∞)") (play := "a=and; b=and; c=and; d=or; e=or; x>a.0; y>a.1; x>b.0; z>b.1; y>c.0; z>c.1; a>d.0; b>d.1; d>e.0; c>e.1; e>out") (uses := "bind_true, bind_apply, Ber_stays, Ber_unused, bind_bind, ring, simp, simp_rw")
 :::hint (anchor := "none")

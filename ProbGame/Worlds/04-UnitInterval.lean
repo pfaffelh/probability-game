@@ -132,13 +132,23 @@ ring
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (new := "mass_le_mass, le_one_I") (uses := "mass_one, mass_le_mass, le_one_I, mass_mul, mass_zero, mass_not, mass_total, apply, exact, rw")
+:::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≤ 1") (lemma := "mass_I_le_one") (new := "mass_le_mass, le_one_I") (uses := "mass_one, mass_le_mass, le_one_I, mass_mul, mass_zero, mass_not, mass_total, apply, exact, rw")
+::::hint (anchor := "statement")
 :::en
-*At most one.* A number of `I` is at most one, and so is its mass.
+A number of `I` is at most one, and so is its mass.
 :::
 
 :::de
-*Höchstens eins.* Eine Zahl aus `I` ist höchstens eins, und ihre Masse auch.
+Eine Zahl aus `I` ist höchstens eins, und ihre Masse auch.
+:::
+::::
+
+:::en
+*At most one.*
+:::
+
+:::de
+*Höchstens eins.*
 :::
 
 :::solution
@@ -154,7 +164,7 @@ rw [← mass_one]
 exact mass_le_mass (le_one_I p)
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(p : I) : (↑p : ℝ≥0∞) ≠ ∞") (lemma := "mass_finite") (new := "mass_symm, symm_twice") (uses := "ne_top_of_le_one, mass_I_le_one, le_one_I, mass_ne_top, mass_le_one, top_add, apply, exact")
 :::en
@@ -178,13 +188,23 @@ exact mass_I_le_one p
 :::
 ::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (uses := "mass_symm, ENNReal.add_sub_cancel_right, mass_finite, add_comm, ENNReal.add_sub_cancel_left, add_assoc, le_one_I, mass_I_le_one, mass_ne_top, mass_le_one, rw")
+:::::leanonly (proof := "(a : ℝ≥0∞) (p : I) (h : a + ↑p = 1) : a = ↑(σ p)") (lemma := "eq_symm_of_add") (uses := "mass_symm, ENNReal.add_sub_cancel_right, mass_finite, add_comm, ENNReal.add_sub_cancel_left, add_assoc, le_one_I, mass_I_le_one, mass_ne_top, mass_le_one, rw")
+::::hint (anchor := "statement")
 :::en
-*What is left to one.* If `a` and `p` add up to `1`, then `a` is the mass `σ p`, that is $`1 - p`.
+If `a` and `p` add up to `1`, then `a` is the mass `σ p`, that is $`1 - p`.
 :::
 
 :::de
-*Was zu eins fehlt.* Ergeben `a` und `p` zusammen `1`, dann ist `a` die Masse `σ p`, also $`1 - p`.
+Ergeben `a` und `p` zusammen `1`, dann ist `a` die Masse `σ p`, also $`1 - p`.
+:::
+::::
+
+:::en
+*What is left to one.*
+:::
+
+:::de
+*Was zu eins fehlt.*
 :::
 
 :::solution
@@ -197,7 +217,7 @@ rw [mass_symm, ← h, ENNReal.add_sub_cancel_right (mass_finite p)]
 rw [mass_symm, ← h, add_comm, ENNReal.add_sub_cancel_left (mass_finite p)]
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(p : I) (h : p ≠ 0) (a : ℝ≥0∞) : ↑p * a / ↑p = a") (lemma := "mass_mul_div") (new := "mass_ne_zero, ENNReal.mul_div_cancel_right") (uses := "mul_comm, ENNReal.mul_div_cancel_right, mass_ne_zero, mass_finite, mass_symm, le_one_I, mass_I_le_one, mass_ne_top, rw")
 :::en
@@ -215,41 +235,63 @@ rw [mul_comm, ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]
 :::
 ::::
 
-::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, mass_ne_zero, mass_finite, le_one_I, mass_ne_top, rw")
+:::::leanonly (proof := "(p : I) : (↑p + ↑(σ p) : ℝ≥0∞) = 1") (lemma := "add_symm_eq_one") (uses := "mass_symm, add_tsub_cancel_of_le, mass_I_le_one, mass_ne_zero, mass_finite, le_one_I, mass_ne_top, rw")
 :::hint (anchor := "none")
 :::
 
+::::hint (anchor := "statement")
 :::en
-*Boss, part 1: p and its rest.* What this world prepared, together: $`p` and its rest $`1 - p` make
+What this world prepared, together: $`p` and its rest $`1 - p` make
 one. The rest is `1 - ↑p`; adding back what was taken away needs `(↑p : ℝ≥0∞) ≤ 1`:
 `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
 :::
 
 :::de
-*Endgegner, Teil 1: p und sein Rest.* Was diese Welt vorbereitet hat, zusammen: $`p` und sein Rest
+Was diese Welt vorbereitet hat, zusammen: $`p` und sein Rest
 $`1 - p` ergeben eins. Der Rest ist `1 - ↑p`; das Abgezogene wieder dazuzuzählen braucht
 `(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
 :::
+::::
+
+:::en
+*Boss, part 1: p and its rest.*
+:::
+
+:::de
+*Endgegner, Teil 1: p und sein Rest.*
+:::
+
 :::solution
 ```
 rw [mass_symm, add_tsub_cancel_of_le (mass_I_le_one p)]
 ```
 :::
-::::
+:::::
 
-::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_I_le_one, add_symm_eq_one, ENNReal.add_sub_cancel_right, mass_finite, ENNReal.add_sub_cancel_left, mass_ne_zero, le_one_I, mass_ne_top, add_tsub_cancel_of_le, rw")
+:::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_I_le_one, add_symm_eq_one, ENNReal.add_sub_cancel_right, mass_finite, ENNReal.add_sub_cancel_left, mass_ne_zero, le_one_I, mass_ne_top, add_tsub_cancel_of_le, rw")
 :::hint (anchor := "none")
 :::
 
+::::hint (anchor := "statement")
 :::en
-*Boss, part 2: the rest of the rest.* One minus the rest is $`p` again. Taking away twice needs two
+One minus the rest is $`p` again. Taking away twice needs two
 conditions: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
 :::
 
 :::de
-*Endgegner, Teil 2: der Rest vom Rest.* Eins minus der Rest ist wieder $`p`. Zweimal abziehen braucht
+Eins minus der Rest ist wieder $`p`. Zweimal abziehen braucht
 zwei Bedingungen: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
 :::
+::::
+
+:::en
+*Boss, part 2: the rest of the rest.*
+:::
+
+:::de
+*Endgegner, Teil 2: der Rest vom Rest.*
+:::
+
 :::solution
 ```
 rw [mass_symm, ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
@@ -260,4 +302,4 @@ rw [mass_symm, ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
 rw [← add_symm_eq_one p, ENNReal.add_sub_cancel_right (mass_finite (σ p))]
 ```
 :::
-::::
+:::::

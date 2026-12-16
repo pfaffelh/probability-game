@@ -459,12 +459,20 @@ def ENNReal := WithTop ℝ≥0
 :::
 
 :::en
-*Level 2.* *Zero on the right.* You have `zero_add : 0 + a = a`, with the zero on the left. Here it stands on
-the right.
+*Level 2.* *Zero on the right.*
 :::
 
 :::de
-*Level 2.* *Null rechts.* Du hast `zero_add : 0 + a = a`, mit der Null links. Hier steht sie rechts.
+*Level 2.* *Null rechts.*
+:::
+
+:::en
+- You have `zero_add : 0 + a = a`, with the zero on the left. Here it stands on
+  the right.
+:::
+
+:::de
+- Du hast `zero_add : 0 + a = a`, mit der Null links. Hier steht sie rechts.
 :::
 
 :::en
@@ -522,25 +530,41 @@ the right.
 :::
 
 :::en
-*Level 6.* *Multiplying out.* Recall that `add_mul : (a + b) * c = a * c + b * c` and
-`mul_add : a * (b + c) = a * b + a * c`.
+*Level 6.* *Multiplying out.*
 :::
 
 :::de
-*Level 6.* *Ausmultiplizieren.* Erinnere dich: `add_mul : (a + b) * c = a * c + b * c` und
-`mul_add : a * (b + c) = a * b + a * c`.
+*Level 6.* *Ausmultiplizieren.*
 :::
 
 :::en
-*Level 7.* *Subtracting masses.* In Lean, masses are numbers in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Adding is as
-usual, with `a + ∞ = ∞`. But `a - b : ℝ≥0∞` cannot be negative: `a - b = 0` when `b > a`. And with
-`∞`: `∞ - b = ∞` for a finite `b`, `a - ∞ = 0`, in particular `∞ - ∞ = 0`.
+- Recall that `add_mul : (a + b) * c = a * c + b * c` and
+  `mul_add : a * (b + c) = a * b + a * c`.
 :::
 
 :::de
-*Level 7.* *Massen abziehen.* In Lean sind Massen Zahlen in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Addieren geht wie
-gewohnt, mit `a + ∞ = ∞`. Aber `a - b : ℝ≥0∞` kann nicht negativ sein: `a - b = 0`, wenn `b > a`. Und
-mit `∞`: `∞ - b = ∞` für ein endliches `b`, `a - ∞ = 0`, insbesondere `∞ - ∞ = 0`.
+- Erinnere dich: `add_mul : (a + b) * c = a * c + b * c` und
+  `mul_add : a * (b + c) = a * b + a * c`.
+:::
+
+:::en
+*Level 7.* *Subtracting masses.*
+:::
+
+:::de
+*Level 7.* *Massen abziehen.*
+:::
+
+:::en
+- In Lean, masses are numbers in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Adding is as
+  usual, with `a + ∞ = ∞`. But `a - b : ℝ≥0∞` cannot be negative: `a - b = 0` when `b > a`. And with
+  `∞`: `∞ - b = ∞` for a finite `b`, `a - ∞ = 0`, in particular `∞ - ∞ = 0`.
+:::
+
+:::de
+- In Lean sind Massen Zahlen in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Addieren geht wie
+  gewohnt, mit `a + ∞ = ∞`. Aber `a - b : ℝ≥0∞` kann nicht negativ sein: `a - b = 0`, wenn `b > a`. Und
+  mit `∞`: `∞ - b = ∞` für ein endliches `b`, `a - ∞ = 0`, insbesondere `∞ - ∞ = 0`.
 :::
 
 :::en
@@ -586,11 +610,19 @@ mit `∞`: `∞ - b = ∞` für ein endliches `b`, `a - ∞ = 0`, insbesondere `
 :::
 
 :::en
-*Level 9.* *At most.* `≤` on masses: a summand is at most the sum. New rules about `≤` and `∞` are in your inventory.
+*Level 9.* *At most.*
 :::
 
 :::de
-*Level 9.* *Höchstens.* `≤` bei Massen: Ein Summand ist höchstens die Summe. Neue Regeln zu `≤` und `∞` sind in deinem Inventar.
+*Level 9.* *Höchstens.*
+:::
+
+:::en
+- `≤` on masses: a summand is at most the sum. New rules about `≤` and `∞` are in your inventory.
+:::
+
+:::de
+- `≤` bei Massen: Ein Summand ist höchstens die Summe. Neue Regeln zu `≤` und `∞` sind in deinem Inventar.
 :::
 
 :::en
@@ -614,12 +646,11 @@ mit `∞`: `∞ - b = ∞` für ein endliches `b`, `a - ∞ = 0`, insbesondere `
 :::
 
 :::en
-*Level 11.* *Boss.* Compute, take back, at most: the rules of this world together. What may be taken back here?
+*Level 11.* *Boss.*
 :::
 
 :::de
-*Level 11.* *Endgegner.* Rechnen, zurücknehmen, höchstens: die Regeln dieser Welt zusammen. Was darf man hier
-zurücknehmen?
+*Level 11.* *Endgegner.*
 :::
 
 :::en
@@ -628,6 +659,15 @@ zurücknehmen?
 
 :::de
 - Eine Regel mit Bedingung geht auch ohne ihr Argument in `rw`: Dann fragt Lean die Bedingung danach ab, als eigenes Ziel.
+:::
+
+:::en
+- Compute, take back, at most: the rules of this world together. What may be taken back here?
+:::
+
+:::de
+- Rechnen, zurücknehmen, höchstens: die Regeln dieser Welt zusammen. Was darf man hier
+  zurücknehmen?
 :::
 
 :::en
@@ -797,23 +837,39 @@ IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 :::
 
 :::en
-*Level 8.* *At its point.* A point mass has mass one at its point.
+*Level 8.* *At its point.*
 :::
 
 :::de
-*Level 8.* *An ihrem Punkt.* Eine Punktmasse hat an ihrem Punkt die Masse eins.
+*Level 8.* *An ihrem Punkt.*
 :::
 
 :::en
-*Level 9.* *Where the mass goes.* For a probability measure `P` and a map `f`, `P.map f` describes: draw a random variable `x` from
-`P` and apply `f`. The result `f x` is a random variable, and its distribution is called `P.map f`
-(the image measure). The dot is short: `P.map f` is `Measure.map f P`.
+- A point mass has mass one at its point.
 :::
 
 :::de
-*Level 9.* *Wohin die Masse geht.* Für ein Wahrscheinlichkeitsmaß `P` und eine Abbildung `f` beschreibt `P.map f`: Ziehe eine
-Zufallsvariable `x` aus `P` und wende `f` an. Das Ergebnis `f x` ist eine Zufallsvariable, und ihre
-Verteilung heißt `P.map f` (das Bildmaß). Der Punkt kürzt ab: `P.map f` ist `Measure.map f P`.
+- Eine Punktmasse hat an ihrem Punkt die Masse eins.
+:::
+
+:::en
+*Level 9.* *Where the mass goes.*
+:::
+
+:::de
+*Level 9.* *Wohin die Masse geht.*
+:::
+
+:::en
+- For a probability measure `P` and a map `f`, `P.map f` describes: draw a random variable `x` from
+  `P` and apply `f`. The result `f x` is a random variable, and its distribution is called `P.map f`
+  (the image measure). The dot is short: `P.map f` is `Measure.map f P`.
+:::
+
+:::de
+- Für ein Wahrscheinlichkeitsmaß `P` und eine Abbildung `f` beschreibt `P.map f`: Ziehe eine
+  Zufallsvariable `x` aus `P` und wende `f` an. Das Ergebnis `f x` ist eine Zufallsvariable, und ihre
+  Verteilung heißt `P.map f` (das Bildmaß). Der Punkt kürzt ab: `P.map f` ist `Measure.map f P`.
 :::
 
 :::en
@@ -933,16 +989,24 @@ Verteilung heißt `P.map f` (das Bildmaß). Der Punkt kürzt ab: `P.map f` ist `
 :::
 
 :::en
-*Level 18.* *Two ways to true.* A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
-shows `true`,
-a second trial is drawn, the one at `T`; if it shows `false`, the one at `F`. What is the
-probability that the second trial shows `true`?
+*Level 18.* *Two ways to true.*
 :::
 
 :::de
-*Level 18.* *Zwei Wege zu true.* Ein zweistufiges Experiment: zuerst ein Zug aus `P`, mit Masse $`p` bei `true`. Zeigt er
-`true`, wird ein zweiter Versuch gezogen, der bei `T`; zeigt er `false`, der bei `F`. Wie groß ist
-die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
+*Level 18.* *Zwei Wege zu true.*
+:::
+
+:::en
+- A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
+  shows `true`,
+  a second trial is drawn, the one at `T`; if it shows `false`, the one at `F`. What is the
+  probability that the second trial shows `true`?
+:::
+
+:::de
+- Ein zweistufiges Experiment: zuerst ein Zug aus `P`, mit Masse $`p` bei `true`. Zeigt er
+  `true`, wird ein zweiter Versuch gezogen, der bei `T`; zeigt er `false`, der bei `F`. Wie groß ist
+  die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
 :::
 
 :::en
@@ -978,11 +1042,11 @@ die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
 :::
 
 :::en
-*Level 22.* *A sure draw.* Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
+*Level 22.* *A sure draw.*
 :::
 
 :::de
-*Level 22.* *Eine sichere Ziehung.* Aus der Punktmasse `dirac b` ziehen gibt sicher `b`: Die Ziehung kann weg.
+*Level 22.* *Eine sichere Ziehung.*
 :::
 
 :::en
@@ -991,6 +1055,14 @@ die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
 
 :::de
 - `hκ : ∀ x, IsProbabilityMeasure (κ x)` sagt, dass jedes `κ x` eine Verteilung ist: `bool_ext` braucht das.
+:::
+
+:::en
+- Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
+:::
+
+:::de
+- Aus der Punktmasse `dirac b` ziehen gibt sicher `b`: Die Ziehung kann weg.
 :::
 
 :::en
@@ -1109,11 +1181,19 @@ def unitInterval.symm : I → I :=
 :::
 
 :::en
-*Level 2.* *At most one.* A number of `I` is at most one, and so is its mass.
+*Level 2.* *At most one.*
 :::
 
 :::de
-*Level 2.* *Höchstens eins.* Eine Zahl aus `I` ist höchstens eins, und ihre Masse auch.
+*Level 2.* *Höchstens eins.*
+:::
+
+:::en
+- A number of `I` is at most one, and so is its mass.
+:::
+
+:::de
+- Eine Zahl aus `I` ist höchstens eins, und ihre Masse auch.
 :::
 
 :::en
@@ -1125,11 +1205,19 @@ def unitInterval.symm : I → I :=
 :::
 
 :::en
-*Level 4.* *What is left to one.* If `a` and `p` add up to `1`, then `a` is the mass `σ p`, that is $`1 - p`.
+*Level 4.* *What is left to one.*
 :::
 
 :::de
-*Level 4.* *Was zu eins fehlt.* Ergeben `a` und `p` zusammen `1`, dann ist `a` die Masse `σ p`, also $`1 - p`.
+*Level 4.* *Was zu eins fehlt.*
+:::
+
+:::en
+- If `a` and `p` add up to `1`, then `a` is the mass `σ p`, that is $`1 - p`.
+:::
+
+:::de
+- Ergeben `a` und `p` zusammen `1`, dann ist `a` die Masse `σ p`, also $`1 - p`.
 :::
 
 :::en
@@ -1141,25 +1229,41 @@ def unitInterval.symm : I → I :=
 :::
 
 :::en
-*Level 6.* *Boss, part 1: p and its rest.* What this world prepared, together: $`p` and its rest $`1 - p` make
-one. The rest is `1 - ↑p`; adding back what was taken away needs `(↑p : ℝ≥0∞) ≤ 1`:
-`add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
+*Level 6.* *Boss, part 1: p and its rest.*
 :::
 
 :::de
-*Level 6.* *Endgegner, Teil 1: p und sein Rest.* Was diese Welt vorbereitet hat, zusammen: $`p` und sein Rest
-$`1 - p` ergeben eins. Der Rest ist `1 - ↑p`; das Abgezogene wieder dazuzuzählen braucht
-`(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
+*Level 6.* *Endgegner, Teil 1: p und sein Rest.*
 :::
 
 :::en
-*Level 7.* *Boss, part 2: the rest of the rest.* One minus the rest is $`p` again. Taking away twice needs two
-conditions: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
+- What this world prepared, together: $`p` and its rest $`1 - p` make
+  one. The rest is `1 - ↑p`; adding back what was taken away needs `(↑p : ℝ≥0∞) ≤ 1`:
+  `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
 :::
 
 :::de
-*Level 7.* *Endgegner, Teil 2: der Rest vom Rest.* Eins minus der Rest ist wieder $`p`. Zweimal abziehen braucht
-zwei Bedingungen: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
+- Was diese Welt vorbereitet hat, zusammen: $`p` und sein Rest
+  $`1 - p` ergeben eins. Der Rest ist `1 - ↑p`; das Abgezogene wieder dazuzuzählen braucht
+  `(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
+:::
+
+:::en
+*Level 7.* *Boss, part 2: the rest of the rest.*
+:::
+
+:::de
+*Level 7.* *Endgegner, Teil 2: der Rest vom Rest.*
+:::
+
+:::en
+- One minus the rest is $`p` again. Taking away twice needs two
+  conditions: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
+:::
+
+:::de
+- Eins minus der Rest ist wieder $`p`. Zweimal abziehen braucht
+  zwei Bedingungen: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
 :::
 
 :::en
@@ -1248,15 +1352,23 @@ abbrev Ber (p : I) : Measure Bool := bernoulliMeasure true false p
 :::
 
 :::en
-*Level 6.* *A `Ber` that stays.* First `Ber p`; after `true` a second trial `Ber q`, after `false` `Ber r`. When
-is the result `Ber p` again? When what flows from `false` to `true`, $`(1 - p) r`, is what flows back,
-$`p (1 - q)`: a balance.
+*Level 6.* *A `Ber` that stays.*
 :::
 
 :::de
-*Level 6.* *Ein `Ber`, das bleibt.* Zuerst `Ber p`; nach `true` ein zweiter Versuch `Ber q`, nach `false` `Ber r`.
-Wann ist das Ergebnis wieder `Ber p`? Wenn das, was von `false` nach `true` fließt, $`(1 - p) r`, gleich
-dem ist, was zurückfließt, $`p (1 - q)`: ein Gleichgewicht.
+*Level 6.* *Ein `Ber`, das bleibt.*
+:::
+
+:::en
+- First `Ber p`; after `true` a second trial `Ber q`, after `false` `Ber r`. When
+  is the result `Ber p` again? When what flows from `false` to `true`, $`(1 - p) r`, is what flows back,
+  $`p (1 - q)`: a balance.
+:::
+
+:::de
+- Zuerst `Ber p`; nach `true` ein zweiter Versuch `Ber q`, nach `false` `Ber r`.
+  Wann ist das Ergebnis wieder `Ber p`? Wenn das, was von `false` nach `true` fließt, $`(1 - p) r`, gleich
+  dem ist, was zurückfließt, $`p (1 - q)`: ein Gleichgewicht.
 :::
 
 :::en
@@ -1386,11 +1498,11 @@ theorem binomial_formula (p : I) (k m : ℕ) :
 :::
 
 :::en
-*Level 3.* *One trial, counted.* `binomial p 1` counts the `true` of one trial: the move `toNat` from *Bernoulli*.
+*Level 3.* *One trial, counted.*
 :::
 
 :::de
-*Level 3.* *Ein Versuch, gezählt.* `binomial p 1` zählt die `true` eines Versuchs: der Zug `toNat` aus *Bernoulli*.
+*Level 3.* *Ein Versuch, gezählt.*
 :::
 
 :::en
@@ -1401,6 +1513,14 @@ theorem binomial_formula (p : I) (k m : ℕ) :
 :::de
 - Das Ziel der nächsten Level ist die Faltungseigenschaft der Binomialverteilung:
   `binomial p (n + m) = (do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y))`.
+:::
+
+:::en
+- `binomial p 1` counts the `true` of one trial: the move `toNat` from *Bernoulli*.
+:::
+
+:::de
+- `binomial p 1` zählt die `true` eines Versuchs: der Zug `toNat` aus *Bernoulli*.
 :::
 
 :::en
@@ -1442,18 +1562,11 @@ sie. Die Summe unabhängiger Zufallszahlen hat die *Faltung* $`*` ihrer Verteilu
 :::
 
 :::en
-*Level 6.* *One trial, as a list.* `iidSequence n P` draws $`n` times from `P`, independently, and gives the
-results as a list: a distribution on lists (iid: *independent and identically distributed*). Two rules
-say what it is: `iidSequence_zero`, no draw is the empty list `[]`; `iidSequence_succ`, one draw `y` in front, then the
-list `l` of the other $`n`, together `y :: l`.
+*Level 6.* *One trial, as a list.*
 :::
 
 :::de
-*Level 6.* *Ein Versuch, als Liste.* `iidSequence n P` zieht $`n`-mal aus `P`, unabhängig, und gibt die
-Ergebnisse als Liste: eine Verteilung auf Listen (iid: *independent and identically distributed*,
-unabhängig und identisch verteilt). Zwei Regeln sagen, was das ist: `iidSequence_zero`, kein Ziehen ist die
-leere Liste `[]`; `iidSequence_succ`, ein Ziehen `y` vorne, dann die Liste `l` der anderen $`n`, zusammen
-`y :: l`.
+*Level 6.* *Ein Versuch, als Liste.*
 :::
 
 :::en
@@ -1497,19 +1610,42 @@ inductive List (α : Type) where
 :::
 
 :::en
-*Level 7.* *Mid-boss: binomial counts.* `binomial p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
+- `iidSequence n P` draws $`n` times from `P`, independently, and gives the
+  results as a list: a distribution on lists (iid: *independent and identically distributed*). Two rules
+  say what it is: `iidSequence_zero`, no draw is the empty list `[]`; `iidSequence_succ`, one draw `y` in front, then the
+  list `l` of the other $`n`, together `y :: l`.
 :::
 
 :::de
-*Level 7.* *Zwischenboss: binomial zählt.* `binomial p n` war durch Rekursion definiert, ein Versuch und dann der Rest. Es ist, was man denkt: Zieh $`n` Versuche und zähl die `true`.
+- `iidSequence n P` zieht $`n`-mal aus `P`, unabhängig, und gibt die
+  Ergebnisse als Liste: eine Verteilung auf Listen (iid: *independent and identically distributed*,
+  unabhängig und identisch verteilt). Zwei Regeln sagen, was das ist: `iidSequence_zero`, kein Ziehen ist die
+  leere Liste `[]`; `iidSequence_succ`, ein Ziehen `y` vorne, dann die Liste `l` der anderen $`n`, zusammen
+  `y :: l`.
 :::
 
 :::en
-*Level 8.* *One more in front.* One more trial `y` in front of the list `l`: its mass `Ber p {y}` is one factor more, $`p` or $`1 - p`.
+*Level 7.* *Mid-boss: binomial counts.*
 :::
 
 :::de
-*Level 8.* *Einer mehr vorne.* Ein Versuch `y` mehr vor der Liste `l`: Seine Masse `Ber p {y}` ist ein Faktor mehr, $`p` oder $`1 - p`.
+*Level 7.* *Zwischenboss: binomial zählt.*
+:::
+
+:::en
+- `binomial p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
+:::
+
+:::de
+- `binomial p n` war durch Rekursion definiert, ein Versuch und dann der Rest. Es ist, was man denkt: Zieh $`n` Versuche und zähl die `true`.
+:::
+
+:::en
+*Level 8.* *One more in front.*
+:::
+
+:::de
+*Level 8.* *Einer mehr vorne.*
 :::
 
 :::en
@@ -1522,6 +1658,14 @@ inductive List (α : Type) where
 - Die nächsten Level beweisen die Binomialformel durch Abzählen. Die Masse von $`k`-mal `true` ist die
   Summe der Massen der Listen mit $`k`-mal `true`; jede davon hat die Masse $`p^k (1 - p)^m`, und es
   gibt $`\binom{k + m}{k}` davon.
+:::
+
+:::en
+- One more trial `y` in front of the list `l`: its mass `Ber p {y}` is one factor more, $`p` or $`1 - p`.
+:::
+
+:::de
+- Ein Versuch `y` mehr vor der Liste `l`: Seine Masse `Ber p {y}` ist ein Faktor mehr, $`p` oder $`1 - p`.
 :::
 
 :::en
@@ -1557,13 +1701,11 @@ inductive List (α : Type) where
 :::
 
 :::en
-*Level 12.* *Which lists?* `lists n k` are the lists of $`n` trials with $`k` times `true`. Which are the lists of
-two trials with one `true`?
+*Level 12.* *Which lists?*
 :::
 
 :::de
-*Level 12.* *Welche Listen?* `lists n k` sind die Listen von $`n` Versuchen mit $`k`-mal `true`. Welche sind die
-Listen von zwei Versuchen mit einem `true`?
+*Level 12.* *Welche Listen?*
 :::
 
 :::en
@@ -1591,13 +1733,21 @@ Beachte hier das Schlüsselwort `Finset`, das nichts anderes als eine endliche M
 :::
 
 :::en
-*Level 13.* *Counting.* $`\binom{n}{k}` lists of $`n` trials have $`k` times `true`: choose the $`k` places of the
-`true`.
+- `lists n k` are the lists of $`n` trials with $`k` times `true`. Which are the lists of
+  two trials with one `true`?
 :::
 
 :::de
-*Level 13.* *Abzählen.* $`\binom{n}{k}` Listen von $`n` Versuchen haben $`k`-mal `true`: Wähle die $`k` Stellen
-der `true`.
+- `lists n k` sind die Listen von $`n` Versuchen mit $`k`-mal `true`. Welche sind die
+  Listen von zwei Versuchen mit einem `true`?
+:::
+
+:::en
+*Level 13.* *Counting.*
+:::
+
+:::de
+*Level 13.* *Abzählen.*
 :::
 
 :::en
@@ -1610,6 +1760,16 @@ der `true`.
 - Beweist man eine Aussage `P n k` mit `induction' n with n ih generalizing k`, dann macht man Induktion
   über die Aussage `∀ k, P n k`: Man nimmt in der Induktionsannahme an, dass die Aussage für alle `k`
   gilt, muss sie im Beweis aber auch für alle `k` zugleich zeigen.
+:::
+
+:::en
+- $`\binom{n}{k}` lists of $`n` trials have $`k` times `true`: choose the $`k` places of the
+  `true`.
+:::
+
+:::de
+- $`\binom{n}{k}` Listen von $`n` Versuchen haben $`k`-mal `true`: Wähle die $`k` Stellen
+  der `true`.
 :::
 
 :::en
@@ -1629,11 +1789,11 @@ der `true`.
 :::
 
 :::en
-*Level 16.* *Boss: the binomial formula.* $`k` times `true` and $`m` times `false` in $`k + m` trials has the mass $`p^k (1 - p)^m \binom{k + m}{k}`. (Written with $`k + m` trials, there is no $`n - k`.)
+*Level 16.* *Boss: the binomial formula.*
 :::
 
 :::de
-*Level 16.* *Endgegner: die Binomialformel.* $`k`-mal `true` und $`m`-mal `false` in $`k + m` Versuchen hat die Masse $`p^k (1 - p)^m \binom{k + m}{k}`. (Mit $`k + m` Versuchen geschrieben, gibt es kein $`n - k`.)
+*Level 16.* *Endgegner: die Binomialformel.*
 :::
 
 :::en
@@ -1648,6 +1808,14 @@ der `true`.
   und die Anzahl der `true` darunter. Und du hast seine Massen durch Abzählen berechnet: Jede Liste mit
   $`k`-mal `true` hat dieselbe Masse, und es gibt $`\binom{k + m}{k}` davon. Jeden Schritt hat Lean
   geprüft. Danke fürs Spielen!
+:::
+
+:::en
+- $`k` times `true` and $`m` times `false` in $`k + m` trials has the mass $`p^k (1 - p)^m \binom{k + m}{k}`. (Written with $`k + m` trials, there is no $`n - k`.)
+:::
+
+:::de
+- $`k`-mal `true` und $`m`-mal `false` in $`k + m` Versuchen hat die Masse $`p^k (1 - p)^m \binom{k + m}{k}`. (Mit $`k + m` Versuchen geschrieben, gibt es kein $`n - k`.)
 :::
 
 :::en
@@ -1705,13 +1873,21 @@ However, `#` (i.e. the cardinality) only works for `Finset`s, but not for `Set`s
 :::
 
 :::en
-*Level 1.* *A sum of diracs.* The uniform distribution on `S : Finset α`: a `dirac` at each point of `S`, each with the
-weight $`1 / \#S`.
+*Level 1.* *A sum of diracs.*
 :::
 
 :::de
-*Level 1.* *Eine Summe von Diracs.* Die Gleichverteilung auf `S : Finset α`: ein `dirac` in jedem Punkt von `S`, jeder mit
-dem Gewicht $`1 / \#S`.
+*Level 1.* *Eine Summe von Diracs.*
+:::
+
+:::en
+- The uniform distribution on `S : Finset α`: a `dirac` at each point of `S`, each with the
+  weight $`1 / \#S`.
+:::
+
+:::de
+- Die Gleichverteilung auf `S : Finset α`: ein `dirac` in jedem Punkt von `S`, jeder mit
+  dem Gewicht $`1 / \#S`.
 :::
 
 :::en
@@ -1731,22 +1907,38 @@ dem Gewicht $`1 / \#S`.
 :::
 
 :::en
-*Level 3.* *Diracs count.* The sum of the diracs of `S : Finset α`, at `T : Finset α`: one for each point of `S` in `T`.
+*Level 3.* *Diracs count.*
 :::
 
 :::de
-*Level 3.* *Diracs zählen.* Die Summe der Diracs von `S : Finset α`, bei `T : Finset α`: eins für jeden Punkt von `S` in `T`.
+*Level 3.* *Diracs zählen.*
 :::
 
 :::en
-*Level 4.* *The share of `S` in `T`.* Mathlib's rule for the uniform distribution on a finite set `S : Finset α`,
-now proved by you: the number of points of `S` in `T : Finset α`, divided by the number of points of `S`.
+- The sum of the diracs of `S : Finset α`, at `T : Finset α`: one for each point of `S` in `T`.
 :::
 
 :::de
-*Level 4.* *Der Anteil von `S` in `T`.* Die Regel von Mathlib für die Gleichverteilung auf einer endlichen Menge
-`S : Finset α`, jetzt von dir bewiesen: die Anzahl der Punkte von `S` in `T : Finset α`, geteilt durch die Anzahl der Punkte von
-`S`.
+- Die Summe der Diracs von `S : Finset α`, bei `T : Finset α`: eins für jeden Punkt von `S` in `T`.
+:::
+
+:::en
+*Level 4.* *The share of `S` in `T`.*
+:::
+
+:::de
+*Level 4.* *Der Anteil von `S` in `T`.*
+:::
+
+:::en
+- Mathlib's rule for the uniform distribution on a finite set `S : Finset α`,
+  now proved by you: the number of points of `S` in `T : Finset α`, divided by the number of points of `S`.
+:::
+
+:::de
+- Die Regel von Mathlib für die Gleichverteilung auf einer endlichen Menge
+  `S : Finset α`, jetzt von dir bewiesen: die Anzahl der Punkte von `S` in `T : Finset α`, geteilt durch die Anzahl der Punkte von
+  `S`.
 :::
 
 :::en
@@ -1758,26 +1950,42 @@ now proved by you: the number of points of `S` in `T : Finset α`, divided by th
 :::
 
 :::en
-*Level 6.* *With a property.* `{a ∈ S | p a}` are the points of `S` with the property `p : α → Prop`. Those of
-them that lie in `S`: all of them.
+*Level 6.* *With a property.*
 :::
 
 :::de
-*Level 6.* *Mit einer Eigenschaft.* `{a ∈ S | p a}` sind die Punkte von `S` mit der Eigenschaft `p : α → Prop`.
-Die davon, die in `S` liegen: alle.
+*Level 6.* *Mit einer Eigenschaft.*
 :::
 
 :::en
-*Level 7.* *Boss: Laplace for a map.* Draw a point `a` of `S : Finset α` uniformly and look at `g a`, for `g : α → β`. To `b` come the
-points of `S` that `g` sends to `b`, `{a ∈ S | g a = b}` (`map_uniformOn_apply_singleton`). So the
-chance of `b` is their number, divided by the number of points of `S`.
+- `{a ∈ S | p a}` are the points of `S` with the property `p : α → Prop`. Those of
+  them that lie in `S`: all of them.
 :::
 
 :::de
-*Level 7.* *Endgegner: Laplace für eine Abbildung.* Zieh einen Punkt `a` von `S : Finset α` gleichverteilt und schau auf
-`g a`, für `g : α → β`. Zu `b` kommen die Punkte von `S`,
-die `g` nach `b` schickt, `{a ∈ S | g a = b}` (`map_uniformOn_apply_singleton`). Also ist die Chance
-von `b` ihre Anzahl, geteilt durch die Anzahl der Punkte von `S`.
+- `{a ∈ S | p a}` sind die Punkte von `S` mit der Eigenschaft `p : α → Prop`.
+  Die davon, die in `S` liegen: alle.
+:::
+
+:::en
+*Level 7.* *Boss: Laplace for a map.*
+:::
+
+:::de
+*Level 7.* *Endgegner: Laplace für eine Abbildung.*
+:::
+
+:::en
+- Draw a point `a` of `S : Finset α` uniformly and look at `g a`, for `g : α → β`. To `b` come the
+  points of `S` that `g` sends to `b`, `{a ∈ S | g a = b}` (`map_uniformOn_apply_singleton`). So the
+  chance of `b` is their number, divided by the number of points of `S`.
+:::
+
+:::de
+- Zieh einen Punkt `a` von `S : Finset α` gleichverteilt und schau auf
+  `g a`, für `g : α → β`. Zu `b` kommen die Punkte von `S`,
+  die `g` nach `b` schickt, `{a ∈ S | g a = b}` (`map_uniformOn_apply_singleton`). Also ist die Chance
+  von `b` ihre Anzahl, geteilt durch die Anzahl der Punkte von `S`.
 :::
 
 :::en
@@ -1842,11 +2050,11 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-*Level 3.* *The first factor.* `[n]_(k + 1)`: the first factor $`n`, then `[n - 1]_k`.
+*Level 3.* *The first factor.*
 :::
 
 :::de
-*Level 3.* *Der erste Faktor.* `[n]_(k + 1)`: der erste Faktor $`n`, dann `[n - 1]_k`.
+*Level 3.* *Der erste Faktor.*
 :::
 
 :::en
@@ -1860,21 +2068,19 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-*Level 4.* ```
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
-def nodupLists (S : Finset α) : ℕ → Finset (List α)
-  | 0 => {[]}
-  | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
-```
+- `[n]_(k + 1)`: the first factor $`n`, then `[n - 1]_k`.
 :::
 
 :::de
-*Level 4.* ```
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
-def nodupLists (S : Finset α) : ℕ → Finset (List α)
-  | 0 => {[]}
-  | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
-```
+- `[n]_(k + 1)`: der erste Faktor $`n`, dann `[n - 1]_k`.
+:::
+
+:::en
+*Level 4.*
+:::
+
+:::de
+*Level 4.*
 :::
 
 :::en
@@ -1904,6 +2110,24 @@ def nodupLists (S : Finset α) : ℕ → Finset (List α)
 - Das Ziel ist `False`, und du hast `h1 : a ≠ b` und `h2 : a = b`: `a ≠ b` ist dasselbe wie
   `a = b → False`. Also lässt `apply h1` das Ziel `a = b` übrig, und `exact h2` schließt es (mit
   `h2 : b = a`: `rw [h2]`).
+:::
+
+:::en
+```
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+def nodupLists (S : Finset α) : ℕ → Finset (List α)
+  | 0 => {[]}
+  | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
+```
+:::
+
+:::de
+```
+/-- `nodupLists S n` is the (finite, recursively defined) set of lists on `S` with no duplicates. -/
+def nodupLists (S : Finset α) : ℕ → Finset (List α)
+  | 0 => {[]}
+  | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
+```
 :::
 
 :::en
@@ -1951,13 +2175,21 @@ def nodupLists (S : Finset α) : ℕ → Finset (List α)
 :::
 
 :::en
-*Level 9.* *Mid-boss: counting.* All lists alike: the mass of $`k` is the number of lists with $`k` times `true`, divided
-by the number of all lists.
+*Level 9.* *Mid-boss: counting.*
 :::
 
 :::de
-*Level 9.* *Zwischenboss: Zählen.* Alle Listen gleich wahrscheinlich: Die Masse von $`k` ist die Anzahl der Listen mit $`k`-mal
-`true`, geteilt durch die Anzahl aller Listen.
+*Level 9.* *Zwischenboss: Zählen.*
+:::
+
+:::en
+- All lists alike: the mass of $`k` is the number of lists with $`k` times `true`, divided
+  by the number of all lists.
+:::
+
+:::de
+- Alle Listen gleich wahrscheinlich: Die Masse von $`k` ist die Anzahl der Listen mit $`k`-mal
+  `true`, geteilt durch die Anzahl aller Listen.
 :::
 
 :::en
@@ -1989,107 +2221,195 @@ by the number of all lists.
 :::
 
 :::en
-*Level 12.* *The balls of a colour not in a list.* Those of colour `b`, but those in `l`.
+*Level 12.* *The balls of a colour not in a list.*
 :::
 
 :::de
-*Level 12.* *Die Kugeln einer Farbe, die nicht in einer Liste sind.* Die der Farbe `b`, bis auf die in `l`.
+*Level 12.* *Die Kugeln einer Farbe, die nicht in einer Liste sind.*
 :::
 
 :::en
-*Level 13.* *The balls left of a colour.* After a list `l` with the colours `c`, the balls of colour `b` not in
-`l`: all of that colour, but as many as `b` in `c`.
+- Those of colour `b`, but those in `l`.
 :::
 
 :::de
-*Level 13.* *Die übrigen Kugeln einer Farbe.* Nach einer Liste `l` mit den Farben `c` die Kugeln der Farbe
-`b`, die nicht in `l` sind: alle dieser Farbe, bis auf so viele wie `b` in `c`.
+- Die der Farbe `b`, bis auf die in `l`.
 :::
 
 :::en
-*Level 14.* *One colour more in front, counted.* A list with the colours `b :: c`: a list `l` with the colours
-`c`, and in front a ball of `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, of colour `b` and not yet in `l`.
-As in *One draw more, counted*.
+*Level 13.* *The balls left of a colour.*
 :::
 
 :::de
-*Level 14.* *Eine Farbe mehr vorne, gezählt.* Eine Liste mit den Farben `b :: c`: eine Liste `l` mit den Farben
-`c`, und vorne eine Kugel aus `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, der Farbe `b` und noch nicht in
-`l`. Wie in *Ein Zug mehr, gezählt*.
+*Level 13.* *Die übrigen Kugeln einer Farbe.*
 :::
 
 :::en
-*Level 15.* *One ball more.* For each list with the colours `c`, the same number of balls of colour `b` left.
+- After a list `l` with the colours `c`, the balls of colour `b` not in
+  `l`: all of that colour, but as many as `b` in `c`.
 :::
 
 :::de
-*Level 15.* *Eine Kugel mehr.* Für jede Liste mit den Farben `c` dieselbe Anzahl übriger Kugeln der Farbe `b`.
+- Nach einer Liste `l` mit den Farben `c` die Kugeln der Farbe
+  `b`, die nicht in `l` sind: alle dieser Farbe, bis auf so viele wie `b` in `c`.
 :::
 
 :::en
-*Level 16.* *Mid-boss: count the numbered lists.* With the colours `c`, $`k` times `true` and $`m` times `false`:
-$`t (t - 1) \cdots` for the `true` balls, $`k` factors, times $`f (f - 1) \cdots`, $`m` factors.
+*Level 14.* *One colour more in front, counted.*
 :::
 
 :::de
-*Level 16.* *Zwischenboss: die nummerierten Listen zählen.* Mit den Farben `c`, $`k`-mal `true` und $`m`-mal
-`false`: $`t (t - 1) \cdots` für die `true`-Kugeln, $`k` Faktoren, mal $`f (f - 1) \cdots`, $`m`
-Faktoren.
+*Level 14.* *Eine Farbe mehr vorne, gezählt.*
 :::
 
 :::en
-*Level 17.* *By colours.* The lists with $`k` times `true`, by their colours `c`: a list has only one list of
-colours, so no list is counted twice.
+- A list with the colours `b :: c`: a list `l` with the colours
+  `c`, and in front a ball of `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, of colour `b` and not yet in `l`.
+  As in *One draw more, counted*.
 :::
 
 :::de
-*Level 17.* *Nach Farben.* Die Listen mit $`k`-mal `true`, nach ihren Farben `c`: Eine Liste hat nur eine Liste von
-Farben, also wird keine Liste doppelt gezählt.
+- Eine Liste mit den Farben `b :: c`: eine Liste `l` mit den Farben
+  `c`, und vorne eine Kugel aus `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, der Farbe `b` und noch nicht in
+  `l`. Wie in *Ein Zug mehr, gezählt*.
 :::
 
 :::en
-*Level 18.* *A sum of equal terms.* As `sum_lists` in *Binomial*, for numbers: over the lists with $`k` times
-`true` of $`n`, all terms are `x`.
+*Level 15.* *One ball more.*
 :::
 
 :::de
-*Level 18.* *Eine Summe gleicher Summanden.* Wie `sum_lists` in *Binomial*, für Zahlen: Über die Listen mit
-$`k`-mal `true` von $`n` sind alle Summanden `x`.
+*Level 15.* *Eine Kugel mehr.*
 :::
 
 :::en
-*Level 19.* *$`k` times `true`.* The lists with $`k` times `true`, by their colours `c`: for each `c` with $`k`
-times `true` of $`k + m`, `[t]_k * [f]_m` lists; and `(k + m).choose k` such `c`, as in *Binomial*.
+- For each list with the colours `c`, the same number of balls of colour `b` left.
 :::
 
 :::de
-*Level 19.* *$`k`-mal `true`.* Die Listen mit $`k`-mal `true`, nach ihren Farben `c`: für jedes `c` mit $`k`-mal
-`true` von $`k + m` sind es `[t]_k * [f]_m` Listen; und es gibt `(k + m).choose k` solche `c`, wie in
-*Binomial*.
+- Für jede Liste mit den Farben `c` dieselbe Anzahl übriger Kugeln der Farbe `b`.
 :::
 
 :::en
-*Level 20.* *As in Binomial.* Counting, and the lists with $`k` times `true`.
+*Level 16.* *Mid-boss: count the numbered lists.*
 :::
 
 :::de
-*Level 20.* *Wie in Binomial.* Zählen, und die Listen mit $`k`-mal `true`.
+*Level 16.* *Zwischenboss: die nummerierten Listen zählen.*
 :::
 
 :::en
-*Level 21.* *Factorials.* $`\binom{k + m}{k} k! \, m! = (k + m)!`.
+- With the colours `c`, $`k` times `true` and $`m` times `false`:
+  $`t (t - 1) \cdots` for the `true` balls, $`k` factors, times $`f (f - 1) \cdots`, $`m` factors.
 :::
 
 :::de
-*Level 21.* *Fakultäten.* $`\binom{k + m}{k} k! \, m! = (k + m)!`.
+- Mit den Farben `c`, $`k`-mal `true` und $`m`-mal
+  `false`: $`t (t - 1) \cdots` für die `true`-Kugeln, $`k` Faktoren, mal $`f (f - 1) \cdots`, $`m`
+  Faktoren.
 :::
 
 :::en
-*Level 22.* *Boss: the hypergeometric formula.* $`k` `true` and $`m` `false` balls among $`k + m` drawn: the chance
-is $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
+*Level 17.* *By colours.*
 :::
 
 :::de
-*Level 22.* *Endgegner: die hypergeometrische Formel.* $`k` `true`- und $`m` `false`-Kugeln unter $`k + m`
-gezogenen: Die Chance ist $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
+*Level 17.* *Nach Farben.*
+:::
+
+:::en
+- The lists with $`k` times `true`, by their colours `c`: a list has only one list of
+  colours, so no list is counted twice.
+:::
+
+:::de
+- Die Listen mit $`k`-mal `true`, nach ihren Farben `c`: Eine Liste hat nur eine Liste von
+  Farben, also wird keine Liste doppelt gezählt.
+:::
+
+:::en
+*Level 18.* *A sum of equal terms.*
+:::
+
+:::de
+*Level 18.* *Eine Summe gleicher Summanden.*
+:::
+
+:::en
+- As `sum_lists` in *Binomial*, for numbers: over the lists with $`k` times
+  `true` of $`n`, all terms are `x`.
+:::
+
+:::de
+- Wie `sum_lists` in *Binomial*, für Zahlen: Über die Listen mit
+  $`k`-mal `true` von $`n` sind alle Summanden `x`.
+:::
+
+:::en
+*Level 19.* *$`k` times `true`.*
+:::
+
+:::de
+*Level 19.* *$`k`-mal `true`.*
+:::
+
+:::en
+- The lists with $`k` times `true`, by their colours `c`: for each `c` with $`k`
+  times `true` of $`k + m`, `[t]_k * [f]_m` lists; and `(k + m).choose k` such `c`, as in *Binomial*.
+:::
+
+:::de
+- Die Listen mit $`k`-mal `true`, nach ihren Farben `c`: für jedes `c` mit $`k`-mal
+  `true` von $`k + m` sind es `[t]_k * [f]_m` Listen; und es gibt `(k + m).choose k` solche `c`, wie in
+  *Binomial*.
+:::
+
+:::en
+*Level 20.* *As in Binomial.*
+:::
+
+:::de
+*Level 20.* *Wie in Binomial.*
+:::
+
+:::en
+- Counting, and the lists with $`k` times `true`.
+:::
+
+:::de
+- Zählen, und die Listen mit $`k`-mal `true`.
+:::
+
+:::en
+*Level 21.* *Factorials.*
+:::
+
+:::de
+*Level 21.* *Fakultäten.*
+:::
+
+:::en
+- $`\binom{k + m}{k} k! \, m! = (k + m)!`.
+:::
+
+:::de
+- $`\binom{k + m}{k} k! \, m! = (k + m)!`.
+:::
+
+:::en
+*Level 22.* *Boss: the hypergeometric formula.*
+:::
+
+:::de
+*Level 22.* *Endgegner: die hypergeometrische Formel.*
+:::
+
+:::en
+- $`k` `true` and $`m` `false` balls among $`k + m` drawn: the chance
+  is $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
+:::
+
+:::de
+- $`k` `true`- und $`m` `false`-Kugeln unter $`k + m`
+  gezogenen: Die Chance ist $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
 :::

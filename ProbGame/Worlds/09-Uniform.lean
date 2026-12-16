@@ -68,15 +68,25 @@ Die Gleichverteilung auf einer endlichen Menge: zuerst als Summe von Diracs, dar
 in `T`, dann die Regel von Laplace, *günstige durch mögliche*, für eine Abbildung. Nur in Lean.
 :::
 
-::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) : uniformOn S = (#S : ℝ≥0∞)⁻¹ • ∑ a ∈ S, dirac a") (lemma := "uniformOn_eq_sum") (new := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset") (group := "chance.count.hyper") (uses := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset, count_false_eq, List.length_nil, List.length_cons, count_add, rw")
+:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) : uniformOn S = (#S : ℝ≥0∞)⁻¹ • ∑ a ∈ S, dirac a") (lemma := "uniformOn_eq_sum") (new := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset") (group := "chance.count.hyper") (uses := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset, count_false_eq, List.length_nil, List.length_cons, count_add, rw")
+::::hint (anchor := "statement")
 :::en
-*A sum of diracs.* The uniform distribution on `S : Finset α`: a `dirac` at each point of `S`, each with the
+The uniform distribution on `S : Finset α`: a `dirac` at each point of `S`, each with the
 weight $`1 / \#S`.
 :::
 
 :::de
-*Eine Summe von Diracs.* Die Gleichverteilung auf `S : Finset α`: ein `dirac` in jedem Punkt von `S`, jeder mit
+Die Gleichverteilung auf `S : Finset α`: ein `dirac` in jedem Punkt von `S`, jeder mit
 dem Gewicht $`1 / \#S`.
+:::
+::::
+
+:::en
+*A sum of diracs.*
+:::
+
+:::de
+*Eine Summe von Diracs.*
 :::
 
 :::solution
@@ -84,7 +94,7 @@ dem Gewicht $`1 / \#S`.
 rw [uniformOn_def, Measure.count_apply_finset, count_restrict_finset]
 ```
 :::
-::::
+:::::
 
 :::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (a : α) (T : Finset α) : dirac a T = if a ∈ T then 1 else 0") (lemma := "dirac_apply_finset") (new := "Measure.dirac_apply, Set.indicator_apply, Pi.one_apply, Finset.mem_coe") (group := "chance.count.hyper") (uses := "Measure.dirac_apply, Set.indicator_apply, Finset.mem_coe, Pi.one_apply, uniformOn_eq_sum, uniformOn_def, Measure.count_apply_finset, count_restrict_finset, rw, simp_rw")
 ::::hint (anchor := "statement")
@@ -113,13 +123,23 @@ simp_rw [Finset.mem_coe, Pi.one_apply]
 :::
 :::::
 
-::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) T = #(S ∩ T)") (lemma := "sum_dirac_apply") (new := "sum_apply, Finset.sum_boole, Finset.filter_mem_eq_inter") (group := "chance.count.hyper") (uses := "sum_apply, dirac_apply_finset, Finset.sum_boole, Finset.filter_mem_eq_inter, uniformOn_eq_sum, sum_lists, sum_lists_zero_zero, sum_lists_zero_succ, rw, simp_rw")
+:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) T = #(S ∩ T)") (lemma := "sum_dirac_apply") (new := "sum_apply, Finset.sum_boole, Finset.filter_mem_eq_inter") (group := "chance.count.hyper") (uses := "sum_apply, dirac_apply_finset, Finset.sum_boole, Finset.filter_mem_eq_inter, uniformOn_eq_sum, sum_lists, sum_lists_zero_zero, sum_lists_zero_succ, rw, simp_rw")
+::::hint (anchor := "statement")
 :::en
-*Diracs count.* The sum of the diracs of `S : Finset α`, at `T : Finset α`: one for each point of `S` in `T`.
+The sum of the diracs of `S : Finset α`, at `T : Finset α`: one for each point of `S` in `T`.
 :::
 
 :::de
-*Diracs zählen.* Die Summe der Diracs von `S : Finset α`, bei `T : Finset α`: eins für jeden Punkt von `S` in `T`.
+Die Summe der Diracs von `S : Finset α`, bei `T : Finset α`: eins für jeden Punkt von `S` in `T`.
+:::
+::::
+
+:::en
+*Diracs count.*
+:::
+
+:::de
+*Diracs zählen.*
 :::
 
 :::solution
@@ -129,18 +149,28 @@ simp_rw [dirac_apply_finset]
 rw [Finset.sum_boole, Finset.filter_mem_eq_inter]
 ```
 :::
-::::
+:::::
 
-::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : uniformOn S (T : Set α) = #(S ∩ T) / #S") (lemma := "uniformOn_apply_finset") (new := "ENNReal.div_eq_inv_mul") (group := "chance.count.hyper") (uses := "uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul, sum_apply, sum_lists, sum_lists_zero_zero, sum_lists_zero_succ, rw")
+:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : uniformOn S (T : Set α) = #(S ∩ T) / #S") (lemma := "uniformOn_apply_finset") (new := "ENNReal.div_eq_inv_mul") (group := "chance.count.hyper") (uses := "uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul, sum_apply, sum_lists, sum_lists_zero_zero, sum_lists_zero_succ, rw")
+::::hint (anchor := "statement")
 :::en
-*The share of `S` in `T`.* Mathlib's rule for the uniform distribution on a finite set `S : Finset α`,
+Mathlib's rule for the uniform distribution on a finite set `S : Finset α`,
 now proved by you: the number of points of `S` in `T : Finset α`, divided by the number of points of `S`.
 :::
 
 :::de
-*Der Anteil von `S` in `T`.* Die Regel von Mathlib für die Gleichverteilung auf einer endlichen Menge
+Die Regel von Mathlib für die Gleichverteilung auf einer endlichen Menge
 `S : Finset α`, jetzt von dir bewiesen: die Anzahl der Punkte von `S` in `T : Finset α`, geteilt durch die Anzahl der Punkte von
 `S`.
+:::
+::::
+
+:::en
+*The share of `S` in `T`.*
+:::
+
+:::de
+*Der Anteil von `S` in `T`.*
 :::
 
 :::solution
@@ -148,7 +178,7 @@ now proved by you: the number of points of `S` in `T : Finset α`, divided by th
 rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul]
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn S {b} = 1 / #S") (lemma := "uniformOn_apply_singleton") (new := "Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one, uniformOn_eq_sum, sum_dirac_apply, uniformOn_def, Nat.choose_zero_right, rw")
 :::solution
@@ -158,15 +188,25 @@ rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [decα : DecidableEq α] (S : Finset α) (p : α → Prop) [decp : DecidablePred p] : S ∩ {a ∈ S | p a} = {a ∈ S | p a}") (lemma := "inter_filter_self") (new := "Finset.inter_filter, Finset.inter_self") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_self, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
+:::::leanonly (proof := "{α : Type} [decα : DecidableEq α] (S : Finset α) (p : α → Prop) [decp : DecidablePred p] : S ∩ {a ∈ S | p a} = {a ∈ S | p a}") (lemma := "inter_filter_self") (new := "Finset.inter_filter, Finset.inter_self") (group := "chance.count.hyper") (uses := "Finset.inter_filter, Finset.inter_self, uniformOn_apply_singleton, uniformOn_apply_finset, Finset.coe_singleton, Finset.inter_singleton_of_mem, rw")
+::::hint (anchor := "statement")
 :::en
-*With a property.* `{a ∈ S | p a}` are the points of `S` with the property `p : α → Prop`. Those of
+`{a ∈ S | p a}` are the points of `S` with the property `p : α → Prop`. Those of
 them that lie in `S`: all of them.
 :::
 
 :::de
-*Mit einer Eigenschaft.* `{a ∈ S | p a}` sind die Punkte von `S` mit der Eigenschaft `p : α → Prop`.
+`{a ∈ S | p a}` sind die Punkte von `S` mit der Eigenschaft `p : α → Prop`.
 Die davon, die in `S` liegen: alle.
+:::
+::::
+
+:::en
+*With a property.*
+:::
+
+:::de
+*Mit einer Eigenschaft.*
 :::
 
 :::solution
@@ -174,20 +214,30 @@ Die davon, die in `S` liegen: alle.
 rw [Finset.inter_filter, Finset.inter_self]
 ```
 :::
-::::
+:::::
 
-::::leanonly (proof := "{α β : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] [mβ : MeasurableSpace β] [sβ : MeasurableSingletonClass β] [decβ : DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniformOn_bind_dirac_apply") (new := "map_uniformOn_apply_singleton") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
+:::::leanonly (proof := "{α β : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] [mβ : MeasurableSpace β] [sβ : MeasurableSingletonClass β] [decβ : DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniformOn_bind_dirac_apply") (new := "map_uniformOn_apply_singleton") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_add, rw")
+::::hint (anchor := "statement")
 :::en
-*Boss: Laplace for a map.* Draw a point `a` of `S : Finset α` uniformly and look at `g a`, for `g : α → β`. To `b` come the
+Draw a point `a` of `S : Finset α` uniformly and look at `g a`, for `g : α → β`. To `b` come the
 points of `S` that `g` sends to `b`, `{a ∈ S | g a = b}` (`map_uniformOn_apply_singleton`). So the
 chance of `b` is their number, divided by the number of points of `S`.
 :::
 
 :::de
-*Endgegner: Laplace für eine Abbildung.* Zieh einen Punkt `a` von `S : Finset α` gleichverteilt und schau auf
+Zieh einen Punkt `a` von `S : Finset α` gleichverteilt und schau auf
 `g a`, für `g : α → β`. Zu `b` kommen die Punkte von `S`,
 die `g` nach `b` schickt, `{a ∈ S | g a = b}` (`map_uniformOn_apply_singleton`). Also ist die Chance
 von `b` ihre Anzahl, geteilt durch die Anzahl der Punkte von `S`.
+:::
+::::
+
+:::en
+*Boss: Laplace for a map.*
+:::
+
+:::de
+*Endgegner: Laplace für eine Abbildung.*
 :::
 
 :::solution
@@ -195,4 +245,4 @@ von `b` ihre Anzahl, geteilt durch die Anzahl der Punkte von `S`.
 rw [bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self]
 ```
 :::
-::::
+:::::

@@ -63,17 +63,27 @@ rw [add_comm b a, zero_add]
 :::
 ::::
 
-::::leanonly (proof := "(a : ℝ≥0∞) : a + 0 = ⟦a ‖ a, 0⟧") (lemma := "add_zero") (uses := "add_comm, zero_add, add_assoc, rw")
+:::::leanonly (proof := "(a : ℝ≥0∞) : a + 0 = ⟦a ‖ a, 0⟧") (lemma := "add_zero") (uses := "add_comm, zero_add, add_assoc, rw")
 :::hint (anchor := "none")
 :::
 
+::::hint (anchor := "statement")
 :::en
-*Zero on the right.* You have `zero_add : 0 + a = a`, with the zero on the left. Here it stands on
+You have `zero_add : 0 + a = a`, with the zero on the left. Here it stands on
 the right.
 :::
 
 :::de
-*Null rechts.* Du hast `zero_add : 0 + a = a`, mit der Null links. Hier steht sie rechts.
+Du hast `zero_add : 0 + a = a`, mit der Null links. Hier steht sie rechts.
+:::
+::::
+
+:::en
+*Zero on the right.*
+:::
+
+:::de
+*Null rechts.*
 :::
 
 :::solution
@@ -87,7 +97,7 @@ rw [add_comm]
 rw [zero_add]
 ```
 :::
-::::
+:::::
 
 :::::leanonly (proof := "(a b c : ℝ≥0∞) : a + (b + c) = c + (a + b)") (uses := "add_assoc, add_comm, zero_add, add_zero, rw")
 :::hint (anchor := "none")
@@ -178,16 +188,27 @@ rw [mul_zero]
 :::
 ::::
 
-::::leanonly (proof := "(a b c d : ℝ≥0∞) : (a + b) * (c + d) = a * c + a * d + (b * c + b * d)") (uses := "add_mul, mul_add, add_assoc, add_comm, add_zero, zero_add, mul_one, mul_zero, rw")
+:::::leanonly (proof := "(a b c d : ℝ≥0∞) : (a + b) * (c + d) = a * c + a * d + (b * c + b * d)") (uses := "add_mul, mul_add, add_assoc, add_comm, add_zero, zero_add, mul_one, mul_zero, rw")
+::::hint (anchor := "statement")
 :::en
-*Multiplying out.* Recall that `add_mul : (a + b) * c = a * c + b * c` and
+Recall that `add_mul : (a + b) * c = a * c + b * c` and
 `mul_add : a * (b + c) = a * b + a * c`.
 :::
 
 :::de
-*Ausmultiplizieren.* Erinnere dich: `add_mul : (a + b) * c = a * c + b * c` und
+Erinnere dich: `add_mul : (a + b) * c = a * c + b * c` und
 `mul_add : a * (b + c) = a * b + a * c`.
 :::
+::::
+
+:::en
+*Multiplying out.*
+:::
+
+:::de
+*Ausmultiplizieren.*
+:::
+
 :::solution
 ```
 rw [add_mul, mul_add, mul_add]
@@ -206,19 +227,29 @@ rw [mul_add, add_mul, add_mul]
 rw [add_assoc, ← add_assoc (b * c), add_comm (b * c), add_assoc, ← add_assoc]
 ```
 :::
-::::
+:::::
 
 :::::leanonly (proof := "(a b : ℝ≥0∞) : ⟦a - a + b ‖ a + b - a, b - a + a, a - a + b⟧ = b") (new := "tsub_self, tsub_zero, ENNReal.add_sub_cancel_left, ENNReal.add_sub_cancel_right, add_tsub_cancel_of_le, ENNReal.sub_sub_cancel") (uses := "tsub_self, zero_add, tsub_zero, add_zero, add_comm, add_assoc, one_mul, zero_mul, rw")
+::::hint (anchor := "statement")
 :::en
-*Subtracting masses.* In Lean, masses are numbers in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Adding is as
+In Lean, masses are numbers in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Adding is as
 usual, with `a + ∞ = ∞`. But `a - b : ℝ≥0∞` cannot be negative: `a - b = 0` when `b > a`. And with
 `∞`: `∞ - b = ∞` for a finite `b`, `a - ∞ = 0`, in particular `∞ - ∞ = 0`.
 :::
 
 :::de
-*Massen abziehen.* In Lean sind Massen Zahlen in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Addieren geht wie
+In Lean sind Massen Zahlen in `ℝ≥0∞ = [0, ∞]` (`ENNReal`). Addieren geht wie
 gewohnt, mit `a + ∞ = ∞`. Aber `a - b : ℝ≥0∞` kann nicht negativ sein: `a - b = 0`, wenn `b > a`. Und
 mit `∞`: `∞ - b = ∞` für ein endliches `b`, `a - ∞ = 0`, insbesondere `∞ - ∞ = 0`.
+:::
+::::
+
+:::en
+*Subtracting masses.*
+:::
+
+:::de
+*Massen abziehen.*
 :::
 
 ::::hint (anchor := "wrong:a + b - a")
@@ -297,12 +328,22 @@ rw [add_comm, ENNReal.add_sub_cancel_right h]
 :::::
 
 :::::leanonly (proof := "(a b : ℝ≥0∞) : a ≤ b + a") (new := "le_self_add, top_add, add_top, ne_top_of_le_ne_top, ENNReal.one_ne_top") (uses := "add_comm, le_self_add, add_assoc, add_zero, zero_add, one_mul, zero_mul, exact, rw")
+::::hint (anchor := "statement")
 :::en
-*At most.* `≤` on masses: a summand is at most the sum. New rules about `≤` and `∞` are in your inventory.
+`≤` on masses: a summand is at most the sum. New rules about `≤` and `∞` are in your inventory.
 :::
 
 :::de
-*Höchstens.* `≤` bei Massen: Ein Summand ist höchstens die Summe. Neue Regeln zu `≤` und `∞` sind in deinem Inventar.
+`≤` bei Massen: Ein Summand ist höchstens die Summe. Neue Regeln zu `≤` und `∞` sind in deinem Inventar.
+:::
+::::
+
+:::en
+*At most.*
+:::
+
+:::de
+*Höchstens.*
 :::
 
 :::solution
@@ -371,13 +412,23 @@ Eine Regel mit Bedingung geht auch ohne ihr Argument in `rw`: Dann fragt Lean di
 :::
 ::::
 
+::::hint (anchor := "statement")
 :::en
-*Boss.* Compute, take back, at most: the rules of this world together. What may be taken back here?
+Compute, take back, at most: the rules of this world together. What may be taken back here?
 :::
 
 :::de
-*Endgegner.* Rechnen, zurücknehmen, höchstens: die Regeln dieser Welt zusammen. Was darf man hier
+Rechnen, zurücknehmen, höchstens: die Regeln dieser Welt zusammen. Was darf man hier
 zurücknehmen?
+:::
+::::
+
+:::en
+*Boss.*
+:::
+
+:::de
+*Endgegner.*
 :::
 
 :::solution

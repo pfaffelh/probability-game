@@ -347,17 +347,28 @@ cases b <;> constructor <;> rfl
 :::
 :::::
 
-::::leanonly (proof := "(b : Bool) : dirac b {b} = 1") (lemma := "dirac_self") (uses := "dirac_apply, beq_self_eq_true, Bool.cond_true, dirac_false, dirac_true, Bool.cond_false, beq_true, Bool.true_beq, beq_false, bool_ext, cases, rfl, rw")
+:::::leanonly (proof := "(b : Bool) : dirac b {b} = 1") (lemma := "dirac_self") (uses := "dirac_apply, beq_self_eq_true, Bool.cond_true, dirac_false, dirac_true, Bool.cond_false, beq_true, Bool.true_beq, beq_false, bool_ext, cases, rfl, rw")
 :::hint (anchor := "none")
 :::
 
+::::hint (anchor := "statement")
 :::en
-*At its point.* A point mass has mass one at its point.
+A point mass has mass one at its point.
 :::
 
 :::de
-*An ihrem Punkt.* Eine Punktmasse hat an ihrem Punkt die Masse eins.
+Eine Punktmasse hat an ihrem Punkt die Masse eins.
 :::
+::::
+
+:::en
+*At its point.*
+:::
+
+:::de
+*An ihrem Punkt.*
+:::
+
 :::solution
 ```
 rw [dirac_apply, beq_self_eq_true, Bool.cond_true]
@@ -378,19 +389,29 @@ rw [dirac_true]
 rfl
 ```
 :::
-::::
+:::::
 
 :::::leanonly (proof := "(f : Bool → Bool) (P : Measure Bool) (b : Bool) : (P.map f) {b} = (bif f true == b then ⟦P {true} ‖ P {true}, P {false}, P {b}, f true⟧ else 0) + (bif f false == b then ⟦P {false} ‖ P {true}, P {false}, P {b}, f false⟧ else 0)") (new := "map_apply, sum_with") (lemma := "map_bool") (board := "maps") (uses := "map_apply, sum_with, Fintype.sum_bool, dirac_self, dirac_true, dirac_false, dirac_apply, rw")
+::::hint (anchor := "statement")
 :::en
-*Where the mass goes.* For a probability measure `P` and a map `f`, `P.map f` describes: draw a random variable `x` from
+For a probability measure `P` and a map `f`, `P.map f` describes: draw a random variable `x` from
 `P` and apply `f`. The result `f x` is a random variable, and its distribution is called `P.map f`
 (the image measure). The dot is short: `P.map f` is `Measure.map f P`.
 :::
 
 :::de
-*Wohin die Masse geht.* Für ein Wahrscheinlichkeitsmaß `P` und eine Abbildung `f` beschreibt `P.map f`: Ziehe eine
+Für ein Wahrscheinlichkeitsmaß `P` und eine Abbildung `f` beschreibt `P.map f`: Ziehe eine
 Zufallsvariable `x` aus `P` und wende `f` an. Das Ergebnis `f x` ist eine Zufallsvariable, und ihre
 Verteilung heißt `P.map f` (das Bildmaß). Der Punkt kürzt ab: `P.map f` ist `Measure.map f P`.
+:::
+::::
+
+:::en
+*Where the mass goes.*
+:::
+
+:::de
+*Wohin die Masse geht.*
 :::
 
 :::solution
@@ -695,18 +716,28 @@ rfl
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) (κ : Bool → Measure Bool) : (do_draw let x ← P; κ x) {true} = P {true} * κ true {true} + P {false} * κ false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, map_map, map_const, map_not_true, map_id, exact, rw, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) (κ : Bool → Measure Bool) : (do_draw let x ← P; κ x) {true} = P {true} * κ true {true} + P {false} * κ false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, map_map, map_const, map_not_true, map_id, exact, rw, simp_rw")
+::::hint (anchor := "statement")
 :::en
-*Two ways to true.* A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
+A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
 shows `true`,
 a second trial is drawn, the one at `T`; if it shows `false`, the one at `F`. What is the
 probability that the second trial shows `true`?
 :::
 
 :::de
-*Zwei Wege zu true.* Ein zweistufiges Experiment: zuerst ein Zug aus `P`, mit Masse $`p` bei `true`. Zeigt er
+Ein zweistufiges Experiment: zuerst ein Zug aus `P`, mit Masse $`p` bei `true`. Zeigt er
 `true`, wird ein zweiter Versuch gezogen, der bei `T`; zeigt er `false`, der bei `F`. Wie groß ist
 die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
+:::
+::::
+
+:::en
+*Two ways to true.*
+:::
+
+:::de
+*Zwei Wege zu true.*
 :::
 
 :::solution
@@ -725,7 +756,7 @@ rw [bind_apply]
 exact Fintype.sum_bool _
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] : (do_draw let x ← P; dirac x) = ⟦P ‖ P, dirac true, P.map not⟧") (lemma := "bind_dirac") (uses := "bool_ext, bind_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, bind_apply, Fintype.sum_bool, dirac_false, one_mul, zero_mul, zero_add, map_map, dirac_self, dirac_apply, add_comm, <;>, apply, cases, ext, rw, simp, +Fintype.sum_bool")
 :::hint (anchor := "none")
@@ -860,12 +891,22 @@ ring
 :::
 ::::
 
+::::hint (anchor := "statement")
 :::en
-*A sure draw.* Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
+Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
 :::
 
 :::de
-*Eine sichere Ziehung.* Aus der Punktmasse `dirac b` ziehen gibt sicher `b`: Die Ziehung kann weg.
+Aus der Punktmasse `dirac b` ziehen gibt sicher `b`: Die Ziehung kann weg.
+:::
+::::
+
+:::en
+*A sure draw.*
+:::
+
+:::de
+*Eine sichere Ziehung.*
 :::
 
 :::solution

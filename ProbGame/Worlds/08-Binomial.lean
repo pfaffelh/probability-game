@@ -121,12 +121,22 @@ Das Ziel der nächsten Level ist die Faltungseigenschaft der Binomialverteilung:
 :::
 ::::
 
+::::hint (anchor := "statement")
 :::en
-*One trial, counted.* `binomial p 1` counts the `true` of one trial: the move `toNat` from *Bernoulli*.
+`binomial p 1` counts the `true` of one trial: the move `toNat` from *Bernoulli*.
 :::
 
 :::de
-*Ein Versuch, gezählt.* `binomial p 1` zählt die `true` eines Versuchs: der Zug `toNat` aus *Bernoulli*.
+`binomial p 1` zählt die `true` eines Versuchs: der Zug `toNat` aus *Bernoulli*.
+:::
+::::
+
+:::en
+*One trial, counted.*
+:::
+
+:::de
+*Ein Versuch, gezählt.*
 :::
 
 :::solution
@@ -326,19 +336,29 @@ inductive List (α : Type) where
 :::
 ::::
 
+::::hint (anchor := "statement")
 :::en
-*One trial, as a list.* `iidSequence n P` draws $`n` times from `P`, independently, and gives the
+`iidSequence n P` draws $`n` times from `P`, independently, and gives the
 results as a list: a distribution on lists (iid: *independent and identically distributed*). Two rules
 say what it is: `iidSequence_zero`, no draw is the empty list `[]`; `iidSequence_succ`, one draw `y` in front, then the
 list `l` of the other $`n`, together `y :: l`.
 :::
 
 :::de
-*Ein Versuch, als Liste.* `iidSequence n P` zieht $`n`-mal aus `P`, unabhängig, und gibt die
+`iidSequence n P` zieht $`n`-mal aus `P`, unabhängig, und gibt die
 Ergebnisse als Liste: eine Verteilung auf Listen (iid: *independent and identically distributed*,
 unabhängig und identisch verteilt). Zwei Regeln sagen, was das ist: `iidSequence_zero`, kein Ziehen ist die
 leere Liste `[]`; `iidSequence_succ`, ein Ziehen `y` vorne, dann die Liste `l` der anderen $`n`, zusammen
 `y :: l`.
+:::
+::::
+
+:::en
+*One trial, as a list.*
+:::
+
+:::de
+*Ein Versuch, als Liste.*
 :::
 
 :::solution
@@ -367,13 +387,24 @@ simp [iidSequence_succ, iidSequence_zero]
 :::::
 
 :::::leanonly (proof := "(p : I) (n : ℕ) : binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binomial_eq_count") (new := "count_true_cons, List.count_nil") (group := "chance.count") (uses := "iidSequence_zero, map_dirac, binomial_zero, binomial_succ, iidSequence_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, bind_dirac, binomial_add, binomial_one, map_add, map_smul, induction', rfl, rw, simp, simp_rw")
+::::hint (anchor := "statement")
 :::en
-*Mid-boss: binomial counts.* `binomial p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
+`binomial p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
 :::
 
 :::de
-*Zwischenboss: binomial zählt.* `binomial p n` war durch Rekursion definiert, ein Versuch und dann der Rest. Es ist, was man denkt: Zieh $`n` Versuche und zähl die `true`.
+`binomial p n` war durch Rekursion definiert, ein Versuch und dann der Rest. Es ist, was man denkt: Zieh $`n` Versuche und zähl die `true`.
 :::
+::::
+
+:::en
+*Mid-boss: binomial counts.*
+:::
+
+:::de
+*Zwischenboss: binomial zählt.*
+:::
+
 :::solution
 ```
 induction' n with n ih
@@ -425,12 +456,22 @@ Summe der Massen der Listen mit $`k`-mal `true`; jede davon hat die Masse $`p^k 
 gibt $`\binom{k + m}{k}` davon.
 :::
 ::::
+::::hint (anchor := "statement")
 :::en
-*One more in front.* One more trial `y` in front of the list `l`: its mass `Ber p {y}` is one factor more, $`p` or $`1 - p`.
+One more trial `y` in front of the list `l`: its mass `Ber p {y}` is one factor more, $`p` or $`1 - p`.
 :::
 
 :::de
-*Einer mehr vorne.* Ein Versuch `y` mehr vor der Liste `l`: Seine Masse `Ber p {y}` ist ein Faktor mehr, $`p` oder $`1 - p`.
+Ein Versuch `y` mehr vor der Liste `l`: Seine Masse `Ber p {y}` ist ein Faktor mehr, $`p` oder $`1 - p`.
+:::
+::::
+
+:::en
+*One more in front.*
+:::
+
+:::de
+*Einer mehr vorne.*
 :::
 
 :::solution
@@ -613,14 +654,24 @@ def lists : ℕ → ℕ → Finset (List Bool)
 Beachte hier das Schlüsselwort `Finset`, das nichts anderes als eine endliche Menge ist. Auf `Finset`s kommen wir später zurück, bei den Gleichverteilungen.
 :::
 ::::
+::::hint (anchor := "statement")
 :::en
-*Which lists?* `lists n k` are the lists of $`n` trials with $`k` times `true`. Which are the lists of
+`lists n k` are the lists of $`n` trials with $`k` times `true`. Which are the lists of
 two trials with one `true`?
 :::
 
 :::de
-*Welche Listen?* `lists n k` sind die Listen von $`n` Versuchen mit $`k`-mal `true`. Welche sind die
+`lists n k` sind die Listen von $`n` Versuchen mit $`k`-mal `true`. Welche sind die
 Listen von zwei Versuchen mit einem `true`?
+:::
+::::
+
+:::en
+*Which lists?*
+:::
+
+:::de
+*Welche Listen?*
 :::
 
 :::solution
@@ -649,14 +700,24 @@ Beweist man eine Aussage `P n k` mit `induction' n with n ih generalizing k`, da
 gilt, muss sie im Beweis aber auch für alle `k` zugleich zeigen.
 :::
 ::::
+::::hint (anchor := "statement")
 :::en
-*Counting.* $`\binom{n}{k}` lists of $`n` trials have $`k` times `true`: choose the $`k` places of the
+$`\binom{n}{k}` lists of $`n` trials have $`k` times `true`: choose the $`k` places of the
 `true`.
 :::
 
 :::de
-*Abzählen.* $`\binom{n}{k}` Listen von $`n` Versuchen haben $`k`-mal `true`: Wähle die $`k` Stellen
+$`\binom{n}{k}` Listen von $`n` Versuchen haben $`k`-mal `true`: Wähle die $`k` Stellen
 der `true`.
+:::
+::::
+
+:::en
+*Counting.*
+:::
+
+:::de
+*Abzählen.*
 :::
 
 :::solution
@@ -761,13 +822,24 @@ $`k`-mal `true` hat dieselbe Masse, und es gibt $`\binom{k + m}{k}` davon. Jeden
 geprüft. Danke fürs Spielen!
 :::
 ::::
+::::hint (anchor := "statement")
 :::en
-*Boss: the binomial formula.* $`k` times `true` and $`m` times `false` in $`k + m` trials has the mass $`p^k (1 - p)^m \binom{k + m}{k}`. (Written with $`k + m` trials, there is no $`n - k`.)
+$`k` times `true` and $`m` times `false` in $`k + m` trials has the mass $`p^k (1 - p)^m \binom{k + m}{k}`. (Written with $`k + m` trials, there is no $`n - k`.)
 :::
 
 :::de
-*Endgegner: die Binomialformel.* $`k`-mal `true` und $`m`-mal `false` in $`k + m` Versuchen hat die Masse $`p^k (1 - p)^m \binom{k + m}{k}`. (Mit $`k + m` Versuchen geschrieben, gibt es kein $`n - k`.)
+$`k`-mal `true` und $`m`-mal `false` in $`k + m` Versuchen hat die Masse $`p^k (1 - p)^m \binom{k + m}{k}`. (Mit $`k + m` Versuchen geschrieben, gibt es kein $`n - k`.)
 :::
+::::
+
+:::en
+*Boss: the binomial formula.*
+:::
+
+:::de
+*Endgegner: die Binomialformel.*
+:::
+
 :::solution
 ```
 rw [binomial_eq_count, iidSequence_map_count_apply, sum_lists (mass_of_count p k m), card_lists]
