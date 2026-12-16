@@ -2022,7 +2022,7 @@
     a.className = 'pg-home'; a.href = '/'
     a.title = LANG === 'de' ? 'Alle Spiele. Dein Spielstand bleibt erhalten.' : 'All games. Your progress is kept.'
     a.setAttribute('aria-label', a.title)
-    a.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="12" fill="#fdfaf3" stroke="#2b3a55" stroke-width="4"/>'
+    a.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="12" fill="#f9f6fa" stroke="#2b3a55" stroke-width="4"/>'
       + '<g fill="#2b3a55"><circle cx="19" cy="19" r="6"/><circle cx="45" cy="19" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="19" cy="45" r="6"/><circle cx="45" cy="45" r="6"/></g></svg>'
     spot.append(a)
   }
@@ -4051,7 +4051,7 @@
       <line x1="40" y1="130" x2="320" y2="130" stroke="#3a1f42" stroke-width="4"/>
       <line x1="40" y1="118" x2="40" y2="142" stroke="#3a1f42" stroke-width="3"/><line x1="320" y1="118" x2="320" y2="142" stroke="#3a1f42" stroke-width="3"/>
       <text x="40" y="166" text-anchor="middle" class="pg-art-num">0</text><text x="320" y="166" text-anchor="middle" class="pg-art-num">1</text>
-      <line x1="180" y1="70" x2="180" y2="190" stroke="#8f7a55" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <line x1="180" y1="70" x2="180" y2="190" stroke="#805c88" stroke-width="1.5" stroke-dasharray="4 5"/>
       <circle cx="124" cy="130" r="8" fill="#2e6fb8"/><text x="124" y="166" text-anchor="middle" class="pg-art-label">p</text>
       <circle cx="236" cy="130" r="8" fill="#6d3f78"/><text x="236" y="166" text-anchor="middle" class="pg-art-label">σ p</text>
       <path d="M130,112 C150,70 210,70 230,112" fill="none" stroke="#4f2b58" stroke-width="2.5" marker-end="url(#pg-ah)"/>
@@ -7264,7 +7264,7 @@
       // the funnel, the bins and the pegs
       g.strokeStyle = '#2b3a55'; g.lineWidth = 2
       g.beginPath(); g.moveTo(cx - 24, 1); g.lineTo(cx - 6, 14); g.moveTo(cx + 24, 1); g.lineTo(cx + 6, 14); g.stroke()
-      g.strokeStyle = '#c9b48a'; g.lineWidth = 1.5; g.beginPath()
+      g.strokeStyle = '#b892c1'; g.lineWidth = 1.5; g.beginPath()
       for (let k = 0; k <= N + 1; k++) { const x = binX(k) - dx / 2; g.moveTo(x, binsTop); g.lineTo(x, floor) }
       g.moveTo(binX(0) - dx / 2, floor); g.lineTo(binX(N) + dx / 2, floor); g.stroke()
       g.fillStyle = '#2b3a55'
