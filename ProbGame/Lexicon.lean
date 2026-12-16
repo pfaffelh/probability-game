@@ -1613,11 +1613,11 @@ der `true`.
 :::
 
 :::en
-*Level 14.* *All the same.* Every list with $`k` times `true` and $`m` times `false` has the same mass.
+*Level 14.* *All the same.*
 :::
 
 :::de
-*Level 14.* *Alle gleich.* Jede Liste mit $`k`-mal `true` und $`m`-mal `false` hat dieselbe Masse.
+*Level 14.* *Alle gleich.*
 :::
 
 :::en

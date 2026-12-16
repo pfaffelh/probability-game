@@ -685,11 +685,11 @@ rw [card_lists_succ_succ, ih k, ih (k + 1), Nat.choose_succ_succ']
 
 ::::leanonly (proof := "(p : I) (k m : ℕ) (l : List Bool) (h1 : l.length = k + m) (h2 : l.count true = k) : iidSequence (k + m) (Ber p) {l} = ↑p ^ k * ↑(σ p) ^ m") (lemma := "mass_of_count") (group := "chance.count") (uses := "iidSequence_Ber_apply, count_false_eq, Nat.add_sub_cancel_left, iidSequence_zero_apply_nil, card_lists, iidSequence_succ_apply_cons, List.length_nil, rw")
 :::en
-*All the same.* Every list with $`k` times `true` and $`m` times `false` has the same mass.
+*All the same.*
 :::
 
 :::de
-*Alle gleich.* Jede Liste mit $`k`-mal `true` und $`m`-mal `false` hat dieselbe Masse.
+*Alle gleich.*
 :::
 
 :::solution
