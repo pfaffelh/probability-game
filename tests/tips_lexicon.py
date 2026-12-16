@@ -93,7 +93,27 @@ def world(f, de):
     return out
 
 
+def long_code_lines(limit=72):
+    """Lines of the code boxes in the texts longer than `limit` characters (the user, 2026-12-16: the
+    boxes must not run over); solutions are not shown, so they do not count."""
+    for f in sorted(WORLDS.glob('*.lean')):
+        lines, i, sol = f.read_text().split('\n'), 0, False
+        while i < len(lines):
+            if lines[i] == ':::solution':
+                sol = True
+            if lines[i].startswith('```'):
+                j = next(k for k in range(i + 1, len(lines)) if lines[k].startswith('```'))
+                if not sol:
+                    for k in range(i + 1, j):
+                        if len(lines[k]) > limit:
+                            print(f'code box line too long ({len(lines[k])} > {limit}): {f.name}:{k + 1}')
+                sol, i = False, j + 1
+                continue
+            i += 1
+
+
 def main():
+    long_code_lines()
     de = de_titles()
     s = LEXICON.read_text()
     assert s.count(MARK) == 1, 'the mark ::::lexicon of ProbGame/Lexicon.lean'

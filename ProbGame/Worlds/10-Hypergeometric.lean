@@ -38,6 +38,7 @@ on `S` with no duplicates. -/
 def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
+-- (f '' s is the image of the set s under the map f)
 
 /-- Choose a list in `nodupLists (urn t f) n` uniformly at random;
 this gives the distribution of the number of `true` balls. -/
