@@ -14,6 +14,8 @@ right, so that the player picks what is needed):
    c. of a family the solutions use (FAMILIES: `dirac_…`, `map_…`, the rules of `+`, …), the latest first;
    d. shown in the level before (in this world);
 4. by hand: `+name` in `uses` (kept, like `-name`, which takes a theorem or tactic away).
+5. in the worlds of KEEP_PROVED: every lemma the player proved in a level before in this world, so that the
+   inventory of the world does not shrink (the user, 2026-12-16, for Bool).
 A level whose `uses` was set by hand keeps it: mark it with `(uses := "!…")`.
     python3 tests/uses.py            (all worlds, in the order of ProbGame.lean)"""
 import re, pathlib
@@ -22,6 +24,8 @@ js = (root / 'ProbGame/game.js').read_text()
 tactics = set(re.findall(r"\{ name: '([^']+)', kind: 'tactic'", js)) | set(re.findall(r'\{ name: "([^"]+)", kind: \'tactic\'', js))
 theorems = set(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)'", js)) | set(re.findall(r'\{ name: "([^"]+)", kind: \'(?:rule|lemma)\'', js))
 EXTRA = 4
+# Worlds in which what the player proved stays in the inventory for all later levels of the world
+KEEP_PROVED = {'01-Bool'}
 # Not shown as extras in a world (the user, 2026-12-11: the theorems on iidSequence are no help in Hypergeometric)
 sigs = dict(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)', sig: '((?:[^'\\]|\\.)*)'", js))
 _seq = {t for t, g in sigs.items() if 'iidSequence' in g}
@@ -127,6 +131,10 @@ for n, L in enumerate(levels):
             return (r, -earned[t])
         extra = sorted((t for t in cand if rank(t) is not None), key=rank)[:EXTRA]
         shown += extra
+        if w in KEEP_PROVED:
+            for l in levels[:n]:
+                if l['world'] == w:
+                    shown += [x for x in l['lemma'] if x in theorems and x not in shown and x not in taken]
         tacs = [t for t in sorted(tactics) if (t in text if t == '<;>' else re.search(r"(?<![\w.'])" + re.escape(t) + r"(?![\w.'])", text))]
         out = shown + tacs + ['-' + x for x in taken] + ['+' + x for x in hand]
         prev_shown[w] = set(shown) | set(hand)
