@@ -2,7 +2,7 @@
 // what the input holds, the choice offered, the keys, the goal and an error.
 //   node tests/taps.mjs <World-path> <level> <action>…
 //   actions: chip:NAME (an item of the inventory), key:LABEL (a key under the input),
-//            opt:LABEL (an option of the open choice), run (the button Run), type:TEXT (typed: a line
+//            opt:LABEL (an option of the open choice), tab:LABEL (Board or Lean), run (the button Run), type:TEXT (typed: a line
 //            not to be tested)
 //   BASE, BACKEND as in shot.mjs; W, H the window (below 700 a phone); SHOT=out.png a picture at the end; QUIET=1 prints only the state after the last action and after each run.
 import { chromium } from 'playwright-core'
@@ -51,6 +51,7 @@ for (const [i, a] of acts.entries()) {
     else if (kind === 'key') await page.locator('.pg-key:visible').filter({ hasText: new RegExp(`^${arg.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}$`) }).first().click({ timeout: 5000 })
     else if (kind === 'opt') await page.locator('.pg-chip-choice:visible').filter({ hasText: new RegExp(`^${arg.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}$`) }).first().click({ timeout: 5000 })
     else if (kind === 'type') await idle(), await page.locator('.pg-proof-foot textarea:visible').first().evaluate((t, x) => { t.value = x; t.dispatchEvent(new Event('input', { bubbles: true })) }, arg)
+    else if (kind === 'tab') { await page.locator('.pg-tab:visible').filter({ hasText: arg }).first().click({ timeout: 5000 }); await page.waitForTimeout(1500); await idle() }
     else if (kind === 'run') { await page.locator('.pg-proof-foot .pg-check:visible').first().click(); await page.waitForTimeout(500); await idle() }
   } catch (e) { await page.screenshot({ path: '/tmp/claude-1000/-home-pfaffelh-Code-lean-verso-game/6e812652-7953-46c1-b7bc-e1b75c39c61d/scratchpad/taps-fail.png' }); console.log(`\n### ${a}: NOT POSSIBLE (${e.message.split('\n').slice(0, 12).join(' / ')})`); show(a, await state()); break }
   await page.waitForTimeout(250)
