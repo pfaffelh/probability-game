@@ -1968,6 +1968,18 @@
       localStorage.setItem('pg:moved:hyper-mem3b', '1')
     }
   } catch {}
+  // (2026-12-16: Binomial 9, the mass of a list, is the mid-boss of level 11 now; 10 and 11 move to 9
+  // and 10; the levels are counted from 0 in the keys)
+  try {
+    if (!localStorage.getItem('pg:moved:binom-midboss3')) {
+      const re = /^pg:(\/[^/]+\/Binomial\/):(\d+)((?::.*)?)$/, to = { 8: 10, 9: 8, 10: 9 }
+      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) in to)
+      const vals = keys.map(([k, m]) => [`pg:${m[1]}:${to[Number(m[2])]}${m[3]}`, localStorage.getItem(k)])
+      for (const [k] of keys) localStorage.removeItem(k)
+      for (const [k, v] of vals) localStorage.setItem(k, v)
+      localStorage.setItem('pg:moved:binom-midboss3', '1')
+    }
+  } catch {}
   const DE = {     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
     Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
     

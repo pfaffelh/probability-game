@@ -1575,6 +1575,7 @@ def lists : ℕ → ℕ → Finset (List Bool)
   | n + 1, 0 => (lists n 0).image (false :: ·)
   | n + 1, k + 1 => (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
 ```
+Note the keyword `Finset` here, which is nothing but a finite set. We will come back to `Finset`s later, when we discuss uniform distributions.
 :::
 
 :::de
@@ -1586,6 +1587,7 @@ def lists : ℕ → ℕ → Finset (List Bool)
   | n + 1, 0 => (lists n 0).image (false :: ·)
   | n + 1, k + 1 => (lists n k).image (true :: ·) ∪ (lists n (k + 1)).image (false :: ·)
 ```
+Beachte hier das Schlüsselwort `Finset`, das nichts anderes als eine endliche Menge ist. Auf `Finset`s kommen wir später zurück, bei den Gleichverteilungen.
 :::
 
 :::en
