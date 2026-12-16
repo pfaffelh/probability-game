@@ -196,9 +196,9 @@ noncomputable instance : CoeTC I ENNReal := ⟨mass⟩
 `1 - p` (Mathlib's `bernoulliMeasure true false p`). -/
 noncomputable abbrev Ber (p : I) : Measure Bool := bernoulliMeasure true false p
 
-/-- The discrete measure with the masses `w`: mass `w a` at each point `a`, that is
-`∑ a, w a • dirac a` (`discreteMeasure w id` of Mathlib's PR #34138; the game uses it only with `id`).
--/
+/-- The discrete measure with the masses `w`: `w : α → ℝ≥0∞` gives each point `a` its mass
+`w a` (a number in `ℝ≥0∞`, not in `ℝ`), and `Discrete w = ∑' a, w a • dirac a`
+(`discreteMeasure w id` of Mathlib's PR #34138; the game uses it only with `id`). -/
 noncomputable abbrev Discrete {α : Type} [MeasurableSpace α] (w : α → ℝ≥0∞) : Measure α :=
   Measure.discreteMeasure w id
 

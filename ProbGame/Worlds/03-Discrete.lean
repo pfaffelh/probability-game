@@ -13,22 +13,26 @@ number := false
 
 ::::hint (anchor := "intro")
 :::en
-A distribution is a measure: `P : Measure α` gives every set `A` of points a mass `P A` in
-`ℝ≥0∞`. A discrete one is fixed by its masses at the points: `Discrete w` has mass `w a` at each
-point `a`, a sum of point masses `dirac a`. It is a probability measure when the masses add up to
-one. In Lean (Mathlib):
+A distribution is a measure: `P : Measure α` gives every set `A` of points a mass `P A`.
+**Masses are numbers in `ℝ≥0∞`**, not in `ℝ`: from `0` up to `∞`, never negative, `∞` included
+(computing in `ℝ≥0∞` was the world ENNReal). A discrete distribution is fixed by its masses at the
+points: `Discrete w` has mass `w a` at each point `a`. It is a probability measure when the masses
+add up to one. In Lean (Mathlib):
 :::
 
 :::de
-Eine Verteilung ist ein Maß: `P : Measure α` gibt jeder Menge `A` von Punkten eine Masse `P A` in
-`ℝ≥0∞`. Ein diskretes ist durch seine Massen an den Punkten festgelegt: `Discrete w` hat die Masse
-`w a` an jedem Punkt `a`, eine Summe von Punktmassen `dirac a`. Es ist ein Wahrscheinlichkeitsmaß,
-wenn sich die Massen zu eins addieren. In Lean (Mathlib):
+Eine Verteilung ist ein Maß: `P : Measure α` gibt jeder Menge `A` von Punkten eine Masse `P A`.
+**Massen sind Zahlen in `ℝ≥0∞`**, nicht in `ℝ`: von `0` bis `∞`, nie negativ, `∞` eingeschlossen
+(das Rechnen in `ℝ≥0∞` war die Welt ENNReal). Eine diskrete Verteilung ist durch ihre Massen an den
+Punkten festgelegt: `Discrete w` hat die Masse `w a` an jedem Punkt `a`. Sie ist ein
+Wahrscheinlichkeitsmaß, wenn sich die Massen zu eins addieren. In Lean (Mathlib):
 :::
 
 ```
--- discreteMeasure w id, the masses w a at the points a
-Discrete w = ∑' a, w a • dirac a
+/-- The discrete measure with the masses `w`: mass `w a` at each point `a`
+(Mathlib: `discreteMeasure w id`). -/
+def Discrete (w : α → ℝ≥0∞) : Measure α :=
+  ∑' a, w a • dirac a
 
 IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 ```
