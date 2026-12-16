@@ -12,8 +12,6 @@ credit under the picture, linked to the file's page on Commons.
 | de-moivre.jpg | Abraham de Moivre | Joseph Highmore, 1736 | public domain | https://commons.wikimedia.org/wiki/File:Abraham_de_Moivre_by_Joseph_Highmore.jpg |
 | markov.jpg | Andrey Markov | unknown, photo 1886 (cropped: without its printed caption) | public domain (PD-old) | https://commons.wikimedia.org/wiki/File:Andrei_Markov.jpg |
 | pascal-signature.png | signature of Blaise Pascal | Blaise Pascal | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_signature.svg |
-| lovelace.jpg | Ada Lovelace | Alfred Edward Chalon, c. 1840 | public domain | https://commons.wikimedia.org/wiki/File:Ada_Lovelace_portrait.jpg |
-| lovelace-signature.png | signature of Ada Lovelace | Ada Lovelace | public domain | https://commons.wikimedia.org/wiki/File:A._A._Lovelace_autograph.svg |
 | laplace.jpg | Pierre-Simon Laplace | Paulin Jean-Baptiste Guérin, 1838 | public domain | https://commons.wikimedia.org/wiki/File:Pierre-Simon_Laplace.jpg |
 | laplace-signature.png | signature of Pierre-Simon Laplace | Pierre-Simon Laplace | public domain | https://commons.wikimedia.org/wiki/File:Pierre-Simon_Laplace_signature.svg |
 | huygens.jpg | Christiaan Huygens | Caspar Netscher, 1671 | public domain | https://commons.wikimedia.org/wiki/File:Caspar_Netscher_-_Christiaan_Huygens,_the_astronomer,_1671.jpg |
