@@ -141,16 +141,6 @@ exact add_symm_eq_one p
 ::::
 
 :::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = Ber ⟦p ‖ p, σ p⟧") (lemma := "eq_Ber") (uses := "bool_ext, Ber_true, Ber_false, Ber_apply_true, Ber_apply_false, Ber_def, Ber_total, apply, exact, rw, simp")
-::::hint (anchor := "item:bool_ext")
-:::en
-`apply bool_ext` uses your lemma from its end: what is left to show is its condition, the mass at `true`.
-:::
-
-:::de
-`apply bool_ext` benutzt dein Lemma von seinem Ende her: Zu zeigen bleibt seine Bedingung, die Masse bei `true`.
-:::
-::::
-
 :::en
 *Every distribution is a `Ber`.* A distribution on `Bool` with mass `p` at `true` is `Ber p`.
 So the Bernoulli distributions are all there is on `Bool`.
