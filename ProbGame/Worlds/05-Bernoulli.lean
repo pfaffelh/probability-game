@@ -52,20 +52,6 @@ $`1 - p` bei `false`.
 :::
 ::::
 
-::::hint (anchor := "statement")
-:::en
-`σ p` is $`1 - p`.
-
-Only the type differs: `σ p : I`, but `1 - ↑p : ℝ≥0∞`.
-:::
-
-:::de
-`σ p` ist $`1 - p`.
-
-Nur der Typ ist ein anderer: `σ p : I`, aber `1 - ↑p : ℝ≥0∞`.
-:::
-::::
-
 :::solution
 ```
 ext b
