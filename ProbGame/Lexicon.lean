@@ -1312,16 +1312,22 @@ und $`0` für `false`, und addiert zählen sie.
 :::
 
 :::en
-`binomial p n`: the number of `true` in $`n` trials `Ber p`, built one trial after the other. First
-mid-boss: the sum of independent binomials is binomial (`binomial_add`). Then the $`n` trials as a list:
+`binomial p n` is defined recursively: `binomial p 0 = dirac 0` (certainly no success in zero
+trials), and `binomial p (n + 1)` is the distribution of the sum of `Ber p` (where `false` ↦ `0` and
+`true` ↦ `1`) and `binomial p n`.
+
+First mid-boss: the sum of independent binomials is binomial (`binomial_add`). Then the $`n` trials as a list:
 its mass depends only on how many `true` and `false` it has. Second mid-boss: `binomial p n` counts the
 `true` in it (`binomial_eq_count`). Then the boss, the binomial formula, by counting: all lists with
 $`k` times `true` have the same mass, and there are $`\binom{n}{k}` of them. In Lean:
 :::
 
 :::de
-`binomial p n`: die Anzahl der `true` in $`n` Versuchen `Ber p`, Versuch für Versuch gebaut. Erster
-Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binomial_add`). Dann die $`n`
+`binomial p n` ist rekursiv definiert: `binomial p 0 = dirac 0` (sicher kein Erfolg in null
+Versuchen), und `binomial p (n + 1)` ist die Verteilung der Summe von `Ber p` (mit `false` ↦ `0` und
+`true` ↦ `1`) und `binomial p n`.
+
+Erster Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binomial_add`). Dann die $`n`
 Versuche als Liste: Ihre Masse hängt nur davon ab, wie viele `true` und `false` sie hat. Zweiter
 Zwischenboss: `binomial p n` zählt die `true` darin (`binomial_eq_count`). Dann der Boss, die
 Binomialformel, durch Abzählen: Alle Listen mit $`k`-mal `true` haben dieselbe Masse, und es gibt
@@ -1424,11 +1430,11 @@ sie. Die Summe unabhängiger Zufallszahlen hat die *Faltung* $`*` ihrer Verteilu
 :::
 
 :::en
-- Rules can be given their arguments: `binomial_succ p n` is the rule for this `n` only.
+- A rule can be given its arguments: `rw [binomial_succ p n]` rewrites only `binomial p (n + 1)`. Without them, `rw [binomial_succ]` rewrites the first `binomial p (_ + 1)` it finds.
 :::
 
 :::de
-- Regeln kann man ihre Argumente mitgeben: `binomial_succ p n` ist die Regel nur für dieses `n`.
+- Einer Regel kann man ihre Argumente mitgeben: `rw [binomial_succ p n]` schreibt nur `binomial p (n + 1)` um. Ohne sie schreibt `rw [binomial_succ]` das erste `binomial p (_ + 1)` um, das es findet.
 :::
 
 :::en
