@@ -363,29 +363,29 @@ theorem map_not_true (P : Measure Bool) : (P.map not) {true} = P {false} := by
   rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 
 /-- The definition of a bind, as the game writes it for a finite first step: the mass of
-`do_draw let a ← P; f a` at `b` is the sum over the first steps `a` of the mass `P {a}` times the
-mass of `f a` at `b`. -/
+`do_draw let a ← P; κ a` at `b` is the sum over the first steps `a` of the mass `P {a}` times the
+mass of `κ a` at `b`. -/
 theorem bind_apply {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
-    [MeasurableSpace β] [MeasurableSingletonClass β] (P : Measure α) (f : α → Measure β) (b : β) :
-    (do_draw let a ← P; f a) {b} = ∑ a, P {a} * f a {b} := by
+    [MeasurableSpace β] [MeasurableSingletonClass β] (P : Measure α) (κ : α → Measure β) (b : β) :
+    (do_draw let a ← P; κ a) {b} = ∑ a, P {a} * κ a {b} := by
   rw [Measure.bind_apply_singleton, tsum_fintype]
 
 /-- The mass of a bind at `true`: through `true` and through `false` (Building with coins). -/
-theorem bind_true (P : Measure Bool) (f : Bool → Measure Bool) :
-    (do_draw let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true} := by
+theorem bind_true (P : Measure Bool) (κ : Bool → Measure Bool) :
+    (do_draw let x ← P; κ x) {true} = P {true} * κ true {true} + P {false} * κ false {true} := by
   rw [bind_apply, Fintype.sum_bool]
 
 /-- The mass of a bind at `false`: through `true` and through `false`. -/
-theorem bind_false (P : Measure Bool) (f : Bool → Measure Bool) :
-    (do_draw let x ← P; f x) {false} = P {true} * f true {false} + P {false} * f false {false} := by
+theorem bind_false (P : Measure Bool) (κ : Bool → Measure Bool) :
+    (do_draw let x ← P; κ x) {false} = P {true} * κ true {false} + P {false} * κ false {false} := by
   rw [bind_apply, Fintype.sum_bool]
 
 /-- Two draws in a row give a probability measure (proved by the player in *Coins*). -/
-theorem prob_bind (P : Measure Bool) (f : Bool → Measure Bool) [IsProbabilityMeasure P]
-    [IsProbabilityMeasure (f true)] [IsProbabilityMeasure (f false)] :
-    IsProbabilityMeasure (do_draw let x ← P; f x) := by
+theorem prob_bind (P : Measure Bool) (κ : Bool → Measure Bool) [IsProbabilityMeasure P]
+    [IsProbabilityMeasure (κ true)] [IsProbabilityMeasure (κ false)] :
+    IsProbabilityMeasure (do_draw let x ← P; κ x) := by
   rw [prob_bool, bind_true, bind_false, add_add_add_comm, ← mul_add, ← mul_add,
-    mass_total (f true), mass_total (f false), mul_one, mul_one, mass_total P]
+    mass_total (κ true), mass_total (κ false), mul_one, mul_one, mass_total P]
 
 /-- A draw whose outcome is not used changes nothing. -/
 theorem prob_unused {α β : Type} [MeasurableSpace α] [MeasurableSpace β] (P : Measure α)
@@ -406,8 +406,8 @@ variable {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [Me
   [MeasurableSpace γ]
 
 /-- A draw from a point mass is no draw. -/
-theorem dirac_bind (a : α) (f : α → Measure β) : (do_draw let x ← dirac a; f x) = f a :=
-  Measure.dirac_bind' a f
+theorem dirac_bind (a : α) (κ : α → Measure β) : (do_draw let x ← dirac a; κ x) = κ a :=
+  Measure.dirac_bind' a κ
 
 /-- Drawing and returning what was drawn changes nothing. (Written with `bind`: `do_draw` itself
 already makes `let x ← P; dirac x` into `P`.) -/
@@ -415,9 +415,9 @@ theorem bind_dirac (P : Measure α) : P.bind (fun x => dirac x) = P :=
   Measure.bind_dirac
 
 /-- A `do_draw` block in a `do_draw` block is one `do_draw` block. -/
-theorem bind_bind [DiscreteMeasurableSpace β] (P : Measure α) (f : α → Measure β) (g : β → Measure γ) :
-    (do_draw let y ← (do_draw let x ← P; f x); g y) = (do_draw let x ← P; let y ← f x; g y) :=
-  Measure.bind_bind' P f g
+theorem bind_bind [DiscreteMeasurableSpace β] (P : Measure α) (κ : α → Measure β) (η : β → Measure γ) :
+    (do_draw let y ← (do_draw let x ← P; κ x); η y) = (do_draw let x ← P; let y ← κ x; η y) :=
+  Measure.bind_bind' P κ η
 
 /-- A move is a draw and then a point mass. -/
 theorem bind_dirac_eq_map (P : Measure α) (f : α → β) : (do_draw let x ← P; dirac (f x)) = P.map f :=
@@ -444,20 +444,20 @@ theorem map_smul (c : ℝ≥0∞) (P : Measure α) (f : α → β) : (c • P).m
   Measure.map_smul c (Measurable.of_discrete.aemeasurable)
 
 /-- A move after a draw goes into it. -/
-theorem map_bind [DiscreteMeasurableSpace β] (P : Measure α) (g : α → Measure β) (f : β → γ) :
-    (do_draw let x ← P; g x).map f = (do_draw let x ← P; (g x).map f) :=
-  Measure.map_bind' P g f
+theorem map_bind [DiscreteMeasurableSpace β] (P : Measure α) (κ : α → Measure β) (f : β → γ) :
+    (do_draw let x ← P; κ x).map f = (do_draw let x ← P; (κ x).map f) :=
+  Measure.map_bind' P κ f
 
 /-- A move on a draw goes into what follows. -/
-theorem bind_map [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g : β → Measure γ) :
-    (do_draw let x ← P.map f; g x) = (do_draw let x ← P; g (f x)) :=
-  Measure.bind_map' P f g
+theorem bind_map [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (κ : β → Measure γ) :
+    (do_draw let x ← P.map f; κ x) = (do_draw let x ← P; κ (f x)) :=
+  Measure.bind_map' P f κ
 
 /-- Independence: the order of two independent draws does not matter. -/
 theorem bind_comm [Countable α] [Countable β] [MeasurableSingletonClass β] [Countable γ] [MeasurableSingletonClass γ]
-    (P : Measure α) (Q : Measure β) (f : α → β → Measure γ) :
-    (do_draw let x ← P; let y ← Q; f x y) = (do_draw let y ← Q; let x ← P; f x y) :=
-  Measure.bind_comm' P Q f
+    (P : Measure α) (Q : Measure β) (κ : α → β → Measure γ) :
+    (do_draw let x ← P; let y ← Q; κ x y) = (do_draw let y ← Q; let x ← P; κ x y) :=
+  Measure.bind_comm' P Q κ
 
 end laws
 
@@ -547,8 +547,8 @@ theorem mass_mul (p q : I) : ((p * q : I) : ENNReal) = (p : ENNReal) * (q : ENNR
 
 /-- The mass of a draw that starts with a Ber, at any point: through `true` and through `false`. -/
 theorem Ber_bind_apply {β : Type} [MeasurableSpace β] [MeasurableSingletonClass β] (p : I)
-    (f : Bool → Measure β) (x : β) :
-    (do_draw let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x} := by
+    (κ : Bool → Measure β) (x : β) :
+    (do_draw let b ← Ber p; κ b) {x} = ↑p * κ true {x} + ↑(σ p) * κ false {x} := by
   rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false]
 
 /-- A point mass at its point. -/
@@ -593,8 +593,8 @@ theorem Ber_bind_binomial (p q : I) :
     simp only [dirac_bind, add_zero]
 
 /-- The same, with something after it. -/
-theorem Ber_bind_binomial' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) :
-    (do_draw let C ← Ber p; let U ← binomial q C.toNat; f U) = (do_draw let B ← Ber (p * q); f B.toNat) := by
+theorem Ber_bind_binomial' {β : Type} [MeasurableSpace β] (p q : I) (κ : ℕ → Measure β) :
+    (do_draw let C ← Ber p; let U ← binomial q C.toNat; κ U) = (do_draw let B ← Ber (p * q); κ B.toNat) := by
   rw [← bind_bind, Ber_bind_binomial, bind_bind]
   exact congrArg _ (funext fun x => dirac_bind _ _)
 

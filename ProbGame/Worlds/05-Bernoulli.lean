@@ -142,13 +142,11 @@ exact add_symm_eq_one p
 
 :::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = Ber ⟦p ‖ p, σ p⟧") (lemma := "eq_Ber") (uses := "bool_ext, Ber_true, Ber_false, Ber_apply_true, Ber_apply_false, Ber_def, Ber_total, apply, exact, rw, simp")
 :::en
-*Every distribution is a `Ber`.* A distribution on `Bool` with mass `p` at `true` is `Ber p`.
-So the Bernoulli distributions are all there is on `Bool`.
+*Every distribution is a `Ber`.*
 :::
 
 :::de
-*Jede Verteilung ist ein `Ber`.* Eine Verteilung auf `Bool` mit Masse `p` bei `true` ist
-`Ber p`. Mehr als Bernoulli-Verteilungen gibt es auf `Bool` also nicht.
+*Jede Verteilung ist ein `Ber`.*
 :::
 
 :::solution
@@ -341,16 +339,13 @@ cases 1 == n <;> cases 0 == n <;> simp
 :::
 ::::
 
-::::leanonly (proof := "{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_draw let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}") (lemma := "Ber_bind_apply") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_stays, Ber_unused, Ber_def, bind_bind, rw, simp")
+::::leanonly (proof := "{β : Type} (p : I) (κ : Bool → Measure β) (x : β) : (do_draw let b ← Ber p; κ b) {x} = ↑p * κ true {x} + ↑(σ p) * κ false {x}") (lemma := "Ber_bind_apply") (uses := "bind_apply, Fintype.sum_bool, Ber_true, Ber_false, Ber_stays, Ber_unused, Ber_def, bind_bind, rw, simp")
 :::en
-*`Ber p` first.* A draw that starts with `Ber p`: the mass at any point `x` comes through `true`
-(mass $`p`) and through `false` (mass $`1 - p`). That is `bind_true` again, now at any point.
+*`Ber p` first.*
 :::
 
 :::de
-*Erst `Ber p`.* Ein Ziehen, das mit `Ber p` beginnt: Die Masse an jedem Punkt `x` kommt
-über `true` (Masse $`p`) und über `false` (Masse $`1 - p`). Das ist wieder `bind_true`, jetzt an jedem
-Punkt.
+*Erst `Ber p`.*
 :::
 
 :::solution

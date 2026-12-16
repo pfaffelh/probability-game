@@ -695,7 +695,7 @@ rfl
 :::
 :::::
 
-::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_draw let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, map_map, map_const, map_not_true, map_id, exact, rw, simp_rw")
+::::leanonly (proof := "(P : Measure Bool) (κ : Bool → Measure Bool) : (do_draw let x ← P; κ x) {true} = P {true} * κ true {true} + P {false} * κ false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, map_map, map_const, map_not_true, map_id, exact, rw, simp_rw")
 :::en
 *Two ways to true.* A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
 shows `true`,
@@ -849,14 +849,14 @@ ring
 :::
 ::::
 
-:::::leanonly (proof := "(b : Bool) (f : Bool → Measure Bool) [hf : ∀ x, IsProbabilityMeasure (f x)] : (do_draw let x ← dirac b; f x) = ⟦f b ‖ f b, f true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_zero, mul_one, bind_dirac_eq_map, bind_dirac, dirac_self, dirac_apply, <;>, apply, cases, ext, rw, simp")
+:::::leanonly (proof := "(b : Bool) (κ : Bool → Measure Bool) [hκ : ∀ x, IsProbabilityMeasure (κ x)] : (do_draw let x ← dirac b; κ x) = ⟦κ b ‖ κ b, κ true, dirac b⟧") (lemma := "dirac_bind") (uses := "bool_ext, bind_true, dirac_true, dirac_false, Bool.cond_false, zero_mul, one_mul, zero_add, Bool.cond_true, add_zero, bind_apply, Fintype.sum_bool, mul_zero, mul_one, bind_dirac_eq_map, bind_dirac, dirac_self, dirac_apply, <;>, apply, cases, ext, rw, simp")
 ::::hint (anchor := "word:IsProbabilityMeasure")
 :::en
-`hf : ∀ x, IsProbabilityMeasure (f x)` says that every `f x` is a distribution: `bool_ext` needs that.
+`hκ : ∀ x, IsProbabilityMeasure (κ x)` says that every `κ x` is a distribution: `bool_ext` needs that.
 :::
 
 :::de
-`hf : ∀ x, IsProbabilityMeasure (f x)` sagt, dass jedes `f x` eine Verteilung ist: `bool_ext` braucht das.
+`hκ : ∀ x, IsProbabilityMeasure (κ x)` sagt, dass jedes `κ x` eine Verteilung ist: `bool_ext` braucht das.
 :::
 ::::
 
@@ -915,7 +915,7 @@ cases b <;> simp [bind_apply, Fintype.sum_bool]
 :::
 :::::
 
-:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p-p^2 false:1-p+p^2") (start := "a=not@240,140; x>a.0; a>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (f : Bool → Bool) (g : Bool → Measure Bool) [hg : ∀ x, IsProbabilityMeasure (g x)] : (do_draw let x ← P.map f; g x) = (do_draw let x ← P; ⟦g (f x) ‖ g (f x), g x, (g x).map f⟧)") (play := "y.T=p; y.F=0") (lemma := "bind_map") (uses := "bool_ext, bind_true, map_bool, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, dirac_bind, map_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
+:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p-p^2 false:1-p+p^2") (start := "a=not@240,140; x>a.0; a>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (f : Bool → Bool) (κ : Bool → Measure Bool) [hκ : ∀ x, IsProbabilityMeasure (κ x)] : (do_draw let x ← P.map f; κ x) = (do_draw let x ← P; ⟦κ (f x) ‖ κ (f x), κ x, (κ x).map f⟧)") (play := "y.T=p; y.F=0") (lemma := "bind_map") (uses := "bool_ext, bind_true, map_bool, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, dirac_bind, map_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -944,7 +944,7 @@ cases f true <;> cases f false <;> simp <;> ring
 :::
 :::::
 
-:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-p^2 false:p^2") (start := "a=not@240,310; x>y.0; y>a.0; a>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (g : Bool → Measure Bool) [hg : ∀ x, IsProbabilityMeasure (g x)] (f : Bool → Bool) : (do_draw let x ← P; g x).map f = (do_draw let x ← P; ⟦(g x).map f ‖ (g x).map f, g (f x), g x⟧)") (play := "y.T=p; y.F=0") (lemma := "map_bind") (uses := "bool_ext, map_bool, bind_true, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, map_map, bind_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
+:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-p^2 false:p^2") (start := "a=not@240,310; x>y.0; y>a.0; a>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (κ : Bool → Measure Bool) [hκ : ∀ x, IsProbabilityMeasure (κ x)] (f : Bool → Bool) : (do_draw let x ← P; κ x).map f = (do_draw let x ← P; ⟦(κ x).map f ‖ (κ x).map f, κ (f x), κ x⟧)") (play := "y.T=p; y.F=0") (lemma := "map_bind") (uses := "bool_ext, map_bool, bind_true, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, map_map, bind_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -973,7 +973,7 @@ cases f true <;> cases f false <;> cases b <;> simp <;> ring
 ```
 :::
 :::::
-::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:p(1-p+p^2) false:(1-p)(1+p^2)") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (f g : Bool → Measure Bool) [hf : ∀ x, IsProbabilityMeasure (f x)] [hg : ∀ x, IsProbabilityMeasure (g x)] : (do_draw let y ← (do_draw let x ← P; f x); g y) = (do_draw let x ← P; let y ← f x; ⟦g y ‖ g y, g x, f y⟧)") (play := "y.T=p; y.F=1; z.T=p; z.F=0") (lemma := "bind_bind") (uses := "bool_ext, bind_apply, Fintype.sum_bool, bind_true, bind_map, bind_dirac_eq_map, bind_dirac, map_bind, apply, ext, ring, rw, simp, simp_rw")
+::::circuit (inputs := "x y z") (gates := "") (coins := "p ?|? ?|?") (target := "bool true:p(1-p+p^2) false:(1-p)(1+p^2)") (start := "x>y.0; y>z.0; z>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (κ η : Bool → Measure Bool) [hκ : ∀ x, IsProbabilityMeasure (κ x)] [hη : ∀ x, IsProbabilityMeasure (η x)] : (do_draw let y ← (do_draw let x ← P; κ x); η y) = (do_draw let x ← P; let y ← κ x; ⟦η y ‖ η y, η x, κ y⟧)") (play := "y.T=p; y.F=1; z.T=p; z.F=0") (lemma := "bind_bind") (uses := "bool_ext, bind_apply, Fintype.sum_bool, bind_true, bind_map, bind_dirac_eq_map, bind_dirac, map_bind, apply, ext, ring, rw, simp, simp_rw")
 :::hint (anchor := "none")
 :::
 
