@@ -3997,8 +3997,10 @@
   // (the switch ↑: of the tool bar: Lean writes the type at every arrow, (↑p : ℝ≥0∞) or (↑p : ℝ); the
   // statement goes to Lean with the option, and the goals come back with it. From [0, 1] on, where the
   // numbers of I become masses (back since 2026-12-08, the user))
-  const TYPES_WORLDS = new Set(['ProbGame.Worlds.04-UnitInterval', 'ProbGame.Worlds.05-Bernoulli', 'ProbGame.Worlds.06-MultiStage',
-    'ProbGame.Worlds.08-Binomial', 'ProbGame.Worlds.09-Hypergeometric', 'ProbGame.Worlds.11-Drawing'])
+  // (the files of the worlds as they are now: since 2026-12-11 Uniform and Hypergeometric had lost it by
+  // their new names; also where hovering over a goal is on, 2026-12-16, the user: only where it is needed)
+  const TYPES_WORLDS = new Set(['ProbGame.Worlds.04-UnitInterval', 'ProbGame.Worlds.05-Bernoulli',
+    'ProbGame.Worlds.08-Binomial', 'ProbGame.Worlds.09-Uniform', 'ProbGame.Worlds.10-Hypergeometric'])
   const typesHere = () => TYPES_WORLDS.has(document.querySelector('.pg-level')?.dataset.world)
   const typesOn = () => { if (!typesHere()) return false; try { return localStorage.getItem('pg:types') === '1' } catch { return false } }
   const leanStatement = s => `${typesOn() ? 'set_option pp.coercions.types true in\n' : ''}example ${s}`
@@ -5373,7 +5375,8 @@
           this.session = r.session; this.typesAt = typesOn(); this.goals = r.state.goals.map(cleanGoal)
           // (what hovering over the names of the statement shows: the hovers of the goal before the
           // first line, asked once; see hoverWords)
-          try { const h0 = await this.post('/check', { session: this.session, proof: '', hovers: true }); this.stmtHover = h0.steps?.[h0.steps.length - 1]?.hovers ?? null } catch { this.stmtHover = null }
+          this.stmtHover = null
+          if (typesHere()) try { const h0 = await this.post('/check', { session: this.session, proof: '', hovers: true }); this.stmtHover = h0.steps?.[h0.steps.length - 1]?.hovers ?? null } catch { this.stmtHover = null }
           await this.check(this.lines, true)
         }
       } catch (e) { this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
@@ -5394,13 +5397,13 @@
     // Lean on the proof `lines`: on success they become the proof, else the error is shown
     async check(lines, quiet = false) {
       const sent = lines.map(l => this.toLean(l)).join('\n')
-      let r = await this.post('/check', { session: this.session, proof: sent, hovers: true })
+      let r = await this.post('/check', { session: this.session, proof: sent, hovers: typesHere() })
       // (Lean on the server has forgotten the proof, after a restart: start it anew and ask once more)
       if (r.error?.kind === 'session') {
         const s = await this.post('/start', { context: this.context, statement: leanStatement(this.statement) })
         if (s.error) { this.error = s.error.message; return false }
         this.session = s.session
-        r = await this.post('/check', { session: this.session, proof: sent, hovers: true })
+        r = await this.post('/check', { session: this.session, proof: sent, hovers: typesHere() })
       }
       if (r.error) { this.error = r.error.message; return false }
       // (the goals of the last step with what hovering over their parts shows; see hoverPre)
