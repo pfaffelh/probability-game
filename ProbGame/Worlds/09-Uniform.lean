@@ -86,13 +86,23 @@ rw [uniformOn_def, Measure.count_apply_finset, count_restrict_finset]
 :::
 ::::
 
-::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (a : α) (T : Finset α) : dirac a T = if a ∈ T then 1 else 0") (lemma := "dirac_apply_finset") (new := "Measure.dirac_apply, Set.indicator_apply, Pi.one_apply, Finset.mem_coe") (group := "chance.count.hyper") (uses := "Measure.dirac_apply, Set.indicator_apply, Finset.mem_coe, Pi.one_apply, uniformOn_eq_sum, uniformOn_def, Measure.count_apply_finset, count_restrict_finset, rw, simp_rw")
+:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (a : α) (T : Finset α) : dirac a T = if a ∈ T then 1 else 0") (lemma := "dirac_apply_finset") (new := "Measure.dirac_apply, Set.indicator_apply, Pi.one_apply, Finset.mem_coe") (group := "chance.count.hyper") (uses := "Measure.dirac_apply, Set.indicator_apply, Finset.mem_coe, Pi.one_apply, uniformOn_eq_sum, uniformOn_def, Measure.count_apply_finset, count_restrict_finset, rw, simp_rw")
+::::hint (anchor := "statement")
 :::en
-*A dirac at a set.* For `a : α`, `dirac a` gives a set `T : Finset α` the mass one if `a` lies in `T`, else zero.
+For `a : α`, `dirac a` gives a set `T : Finset α` the mass one if `a` lies in `T`, else zero.
 :::
 
 :::de
-*Ein Dirac bei einer Menge.* Für `a : α` gibt `dirac a` einer Menge `T : Finset α` die Masse eins, wenn `a` in `T` liegt, sonst null.
+Für `a : α` gibt `dirac a` einer Menge `T : Finset α` die Masse eins, wenn `a` in `T` liegt, sonst null.
+:::
+::::
+
+:::en
+*A dirac at a set.*
+:::
+
+:::de
+*Ein Dirac bei einer Menge.*
 :::
 
 :::solution
@@ -101,7 +111,7 @@ rw [Measure.dirac_apply, Set.indicator_apply]
 simp_rw [Finset.mem_coe, Pi.one_apply]
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) T = #(S ∩ T)") (lemma := "sum_dirac_apply") (new := "sum_apply, Finset.sum_boole, Finset.filter_mem_eq_inter") (group := "chance.count.hyper") (uses := "sum_apply, dirac_apply_finset, Finset.sum_boole, Finset.filter_mem_eq_inter, uniformOn_eq_sum, sum_lists, sum_lists_zero_zero, sum_lists_zero_succ, rw, simp_rw")
 :::en

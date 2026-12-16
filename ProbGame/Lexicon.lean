@@ -1715,11 +1715,19 @@ dem Gewicht $`1 / \#S`.
 :::
 
 :::en
-*Level 2.* *A dirac at a set.* For `a : α`, `dirac a` gives a set `T : Finset α` the mass one if `a` lies in `T`, else zero.
+*Level 2.* *A dirac at a set.*
 :::
 
 :::de
-*Level 2.* *Ein Dirac bei einer Menge.* Für `a : α` gibt `dirac a` einer Menge `T : Finset α` die Masse eins, wenn `a` in `T` liegt, sonst null.
+*Level 2.* *Ein Dirac bei einer Menge.*
+:::
+
+:::en
+- For `a : α`, `dirac a` gives a set `T : Finset α` the mass one if `a` lies in `T`, else zero.
+:::
+
+:::de
+- Für `a : α` gibt `dirac a` einer Menge `T : Finset α` die Masse eins, wenn `a` in `T` liegt, sonst null.
 :::
 
 :::en
