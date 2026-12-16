@@ -2276,33 +2276,11 @@ Nat.add_right_cancel_iff : m + n = k + n ↔ m = k
 :::
 
 :::en
-- After a list `l` with the colours `c`, the balls of colour `b` not in
-  `l`: all of that colour, but as many as `b` in `c`.
-:::
-
-:::de
-- Nach einer Liste `l` mit den Farben `c` die Kugeln der Farbe
-  `b`, die nicht in `l` sind: alle dieser Farbe, bis auf so viele wie `b` in `c`.
-:::
-
-:::en
 *Level 14.* *One colour more in front, counted.*
 :::
 
 :::de
 *Level 14.* *Eine Farbe mehr vorne, gezählt.*
-:::
-
-:::en
-- A list with the colours `b :: c`: a list `l` with the colours
-  `c`, and in front a ball of `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, of colour `b` and not yet in `l`.
-  As in *One draw more, counted*.
-:::
-
-:::de
-- Eine Liste mit den Farben `b :: c`: eine Liste `l` mit den Farben
-  `c`, und vorne eine Kugel aus `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, der Farbe `b` und noch nicht in
-  `l`. Wie in *Ein Zug mehr, gezählt*.
 :::
 
 :::en
@@ -2314,30 +2292,11 @@ Nat.add_right_cancel_iff : m + n = k + n ↔ m = k
 :::
 
 :::en
-- For each list with the colours `c`, the same number of balls of colour `b` left.
-:::
-
-:::de
-- Für jede Liste mit den Farben `c` dieselbe Anzahl übriger Kugeln der Farbe `b`.
-:::
-
-:::en
 *Level 16.* *Mid-boss: count the numbered lists.*
 :::
 
 :::de
 *Level 16.* *Zwischenboss: die nummerierten Listen zählen.*
-:::
-
-:::en
-- With the colours `c`, $`k` times `true` and $`m` times `false`:
-  $`t (t - 1) \cdots` for the `true` balls, $`k` factors, times $`f (f - 1) \cdots`, $`m` factors.
-:::
-
-:::de
-- Mit den Farben `c`, $`k`-mal `true` und $`m`-mal
-  `false`: $`t (t - 1) \cdots` für die `true`-Kugeln, $`k` Faktoren, mal $`f (f - 1) \cdots`, $`m`
-  Faktoren.
 :::
 
 :::en
@@ -2349,31 +2308,11 @@ Nat.add_right_cancel_iff : m + n = k + n ↔ m = k
 :::
 
 :::en
-- The lists with $`k` times `true`, by their colours `c`: a list has only one list of
-  colours, so no list is counted twice.
-:::
-
-:::de
-- Die Listen mit $`k`-mal `true`, nach ihren Farben `c`: Eine Liste hat nur eine Liste von
-  Farben, also wird keine Liste doppelt gezählt.
-:::
-
-:::en
 *Level 18.* *A sum of equal terms.*
 :::
 
 :::de
 *Level 18.* *Eine Summe gleicher Summanden.*
-:::
-
-:::en
-- As `sum_lists` in *Binomial*, for numbers: over the lists with $`k` times
-  `true` of $`n`, all terms are `x`.
-:::
-
-:::de
-- Wie `sum_lists` in *Binomial*, für Zahlen: Über die Listen mit
-  $`k`-mal `true` von $`n` sind alle Summanden `x`.
 :::
 
 :::en
@@ -2385,30 +2324,11 @@ Nat.add_right_cancel_iff : m + n = k + n ↔ m = k
 :::
 
 :::en
-- The lists with $`k` times `true`, by their colours `c`: for each `c` with $`k`
-  times `true` of $`k + m`, `[t]_k * [f]_m` lists; and `(k + m).choose k` such `c`, as in *Binomial*.
-:::
-
-:::de
-- Die Listen mit $`k`-mal `true`, nach ihren Farben `c`: für jedes `c` mit $`k`-mal
-  `true` von $`k + m` sind es `[t]_k * [f]_m` Listen; und es gibt `(k + m).choose k` solche `c`, wie in
-  *Binomial*.
-:::
-
-:::en
 *Level 20.* *As in Binomial.*
 :::
 
 :::de
 *Level 20.* *Wie in Binomial.*
-:::
-
-:::en
-- Counting, and the lists with $`k` times `true`.
-:::
-
-:::de
-- Zählen, und die Listen mit $`k`-mal `true`.
 :::
 
 :::en
@@ -2420,27 +2340,9 @@ Nat.add_right_cancel_iff : m + n = k + n ↔ m = k
 :::
 
 :::en
-- $`\binom{k + m}{k} k! \, m! = (k + m)!`.
-:::
-
-:::de
-- $`\binom{k + m}{k} k! \, m! = (k + m)!`.
-:::
-
-:::en
 *Level 22.* *Boss: the hypergeometric formula.*
 :::
 
 :::de
 *Level 22.* *Endgegner: die hypergeometrische Formel.*
-:::
-
-:::en
-- $`k` `true` and $`m` `false` balls among $`k + m` drawn: the chance
-  is $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
-:::
-
-:::de
-- $`k` `true`- und $`m` `false`-Kugeln unter $`k + m`
-  gezogenen: Die Chance ist $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
 :::

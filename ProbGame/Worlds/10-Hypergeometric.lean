@@ -541,18 +541,6 @@ rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not, Finse
 :::
 :::::
 :::::leanonly (proof := "{t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b") (lemma := "card_isLeft_notMem_eq_sub_count") (new := "Finset.mem_filter") (group := "chance.count.hyper") (uses := "Finset.mem_filter, card_isLeft_notMem, card_isLeft_mem, nodup_of_mem_nodupLists, card_nodupLists, card_nodupLists_succ, card_urn, card_lists_zero_zero, obtain, rfl, rw, +nodup_of_mem_nodupLists, +mem_of_mem_nodupLists, +length_of_mem_nodupLists, +simp")
-::::hint (anchor := "statement")
-:::en
-After a list `l` with the colours `c`, the balls of colour `b` not in
-`l`: all of that colour, but as many as `b` in `c`.
-:::
-
-:::de
-Nach einer Liste `l` mit den Farben `c` die Kugeln der Farbe
-`b`, die nicht in `l` sind: alle dieser Farbe, bis auf so viele wie `b` in `c`.
-:::
-::::
-
 :::en
 *The balls left of a colour.*
 :::
@@ -577,20 +565,6 @@ rw [card_isLeft_notMem, card_isLeft_mem (nodup_of_mem_nodupLists hl1), hl2]
 :::
 :::::
 :::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = ∑ l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}") (lemma := "card_map_isLeft_eq_cons_eq_sum") (new := "map_isLeft_eq_cons") (group := "chance.count.hyper") (uses := "map_isLeft_eq_cons, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons.injEq, Function.onFun, Finset.disjoint_left, Finset.mem_image, card_isLeft_notMem_eq_sub_count, card_isLeft_notMem, card_isLeft_mem_cons, List.map_cons, apply, exact, intro, obtain, rfl, rw, +nodup_of_mem_nodupLists, +mem_of_mem_nodupLists, +length_of_mem_nodupLists, +simp")
-::::hint (anchor := "statement")
-:::en
-A list with the colours `b :: c`: a list `l` with the colours
-`c`, and in front a ball of `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, of colour `b` and not yet in `l`.
-As in *One draw more, counted*.
-:::
-
-:::de
-Eine Liste mit den Farben `b :: c`: eine Liste `l` mit den Farben
-`c`, und vorne eine Kugel aus `{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}`, der Farbe `b` und noch nicht in
-`l`. Wie in *Ein Zug mehr, gezählt*.
-:::
-::::
-
 :::en
 *One colour more in front, counted.*
 :::
@@ -641,16 +615,6 @@ exact hll h.2.symm
 :::
 :::::
 :::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = (#{a ∈ urn t f | a.isLeft = b} - c.count b) * #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}") (lemma := "card_map_isLeft_eq_cons") (new := "Finset.sum_const") (group := "chance.count.hyper") (uses := "card_map_isLeft_eq_cons_eq_sum, mul_comm, Finset.sum_const_nat, card_isLeft_notMem_eq_sub_count, Finset.sum_congr, Finset.sum_const, smul_eq_mul, card_isLeft_notMem, Finset.card_sdiff_of_subset, Finset.filter_subset, card_isLeft_mem, apply, exact, intro, rfl, rw, +simp")
-::::hint (anchor := "statement")
-:::en
-For each list with the colours `c`, the same number of balls of colour `b` left.
-:::
-
-:::de
-Für jede Liste mit den Farben `c` dieselbe Anzahl übriger Kugeln der Farbe `b`.
-:::
-::::
-
 :::en
 *One ball more.*
 :::
@@ -682,19 +646,6 @@ rw [card_map_isLeft_eq_cons_eq_sum, Finset.sum_congr rfl (fun l hl => card_isLef
 :::
 :::::
 :::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} = [t]_(c.count true) * [f]_(c.count false)") (lemma := "card_map_isLeft_eq") (new := "card_isLeft_false, Bool.not_false, Nat.descFactorial_succ, mul_left_comm, card_isLeft_true, Bool.not_true, mul_assoc") (group := "chance.count.hyper") (uses := "List.length_nil, map_isLeft_eq_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_map_isLeft_eq_cons, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_isLeft_true, Bool.not_true, mul_assoc, add_zero, add_assoc, mul_comm, card_map_isLeft_eq_cons_eq_sum, card_isLeft_notMem, card_isLeft_mem, map_isLeft_eq_cons, cases, induction', ring, rw, simp, +simp")
-::::hint (anchor := "statement")
-:::en
-With the colours `c`, $`k` times `true` and $`m` times `false`:
-$`t (t - 1) \cdots` for the `true` balls, $`k` factors, times $`f (f - 1) \cdots`, $`m` factors.
-:::
-
-:::de
-Mit den Farben `c`, $`k`-mal `true` und $`m`-mal
-`false`: $`t (t - 1) \cdots` für die `true`-Kugeln, $`k` Faktoren, mal $`f (f - 1) \cdots`, $`m`
-Faktoren.
-:::
-::::
-
 :::en
 *Mid-boss: count the numbered lists.*
 :::
@@ -727,18 +678,6 @@ ring
 :::
 :::::
 :::::leanonly (proof := "(t f n k : ℕ) : #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ∑ c ∈ lists n k, #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}") (lemma := "card_count_eq_sum_card_map_isLeft_eq") (new := "filter_count_eq_biUnion") (group := "chance.count.hyper") (uses := "filter_count_eq_biUnion, Finset.card_biUnion, Function.onFun, Finset.disjoint_left, Finset.mem_filter, card_map_isLeft_eq_cons, map_isLeft_eq_cons, List.length_nil, count_false_cons, apply, exact, intro, obtain, rfl, rw, +nodup_of_mem_nodupLists, +mem_of_mem_nodupLists, +length_of_mem_nodupLists, +simp")
-::::hint (anchor := "statement")
-:::en
-The lists with $`k` times `true`, by their colours `c`: a list has only one list of
-colours, so no list is counted twice.
-:::
-
-:::de
-Die Listen mit $`k`-mal `true`, nach ihren Farben `c`: Eine Liste hat nur eine Liste von
-Farben, also wird keine Liste doppelt gezählt.
-:::
-::::
-
 :::en
 *By colours.*
 :::
@@ -775,18 +714,6 @@ exact h2'
 :::
 :::::
 :::::leanonly (proof := "{n k : ℕ} {g : List Bool → ℕ} {x : ℕ} (h : ∀ l : List Bool, l.length = n → l.count true = k → g l = x) : ∑ l ∈ lists n k, g l = #(lists n k) * x") (lemma := "sum_lists_nat") (new := "mem_lists_iff") (group := "chance.count.hyper") (uses := "smul_eq_mul, Finset.sum_const, Finset.sum_congr, mem_lists_iff, mem_of_mem_nodupLists, card_count_eq_sum_card_map_isLeft_eq, card_map_isLeft_eq, mem_urn, apply, exact, intro, obtain, rfl, rw, +simp")
-::::hint (anchor := "statement")
-:::en
-As `sum_lists` in *Binomial*, for numbers: over the lists with $`k` times
-`true` of $`n`, all terms are `x`.
-:::
-
-:::de
-Wie `sum_lists` in *Binomial*, für Zahlen: Über die Listen mit
-$`k`-mal `true` von $`n` sind alle Summanden `x`.
-:::
-::::
-
 :::en
 *A sum of equal terms.*
 :::
@@ -819,19 +746,6 @@ exact h l h1 h2
 :::
 :::::
 :::::leanonly (proof := "(t f k m : ℕ) : #{l ∈ nodupLists (urn t f) (k + m) | (l.map isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)") (lemma := "card_count_eq_choose_mul") (new := "") (group := "chance.count.hyper") (uses := "card_count_eq_sum_card_map_isLeft_eq, card_lists, sum_lists_nat, card_map_isLeft_eq, count_false_eq, Nat.add_sub_cancel_left, filter_count_eq_biUnion, card_isLeft_false, card_isLeft_true, card_map_isLeft_eq_cons, apply, intro, rw, +simp")
-::::hint (anchor := "statement")
-:::en
-The lists with $`k` times `true`, by their colours `c`: for each `c` with $`k`
-times `true` of $`k + m`, `[t]_k * [f]_m` lists; and `(k + m).choose k` such `c`, as in *Binomial*.
-:::
-
-:::de
-Die Listen mit $`k`-mal `true`, nach ihren Farben `c`: für jedes `c` mit $`k`-mal
-`true` von $`k + m` sind es `[t]_k * [f]_m` Listen; und es gibt `(k + m).choose k` solche `c`, wie in
-*Binomial*.
-:::
-::::
-
 :::en
 *$`k` times `true`.*
 :::
@@ -850,16 +764,6 @@ rw [card_map_isLeft_eq, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
 :::
 :::::
 :::::leanonly (proof := "(t f k m : ℕ) : hypergeometric t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))") (lemma := "hypergeometric_apply_eq_descFactorial") (new := "Nat.cast_mul, mul_div_assoc") (group := "chance.count.hyper") (uses := "hypergeometric_apply, card_count_eq_choose_mul, Nat.cast_mul, mul_div_assoc, filter_count_eq_biUnion, card_count_eq_sum_card_map_isLeft_eq, card_map_isLeft_eq_cons, count_false_eq, rw, +simp")
-::::hint (anchor := "statement")
-:::en
-Counting, and the lists with $`k` times `true`.
-:::
-
-:::de
-Zählen, und die Listen mit $`k`-mal `true`.
-:::
-::::
-
 :::en
 *As in Binomial.*
 :::
@@ -875,16 +779,6 @@ rw [hypergeometric_apply, card_count_eq_choose_mul, Nat.cast_mul, mul_div_assoc]
 :::
 :::::
 :::::leanonly (proof := "(k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)") (lemma := "add_choose_mul_factorials") (new := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right") (group := "chance.count.hyper") (uses := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.add_sub_cancel_left, Nat.cast_mul, hypergeometric_apply_eq_descFactorial, card_count_eq_choose_mul, Nat.descFactorial_succ, ring, rw, +simp")
-::::hint (anchor := "statement")
-:::en
-$`\binom{k + m}{k} k! \, m! = (k + m)!`.
-:::
-
-:::de
-$`\binom{k + m}{k} k! \, m! = (k + m)!`.
-:::
-::::
-
 :::en
 *Factorials.*
 :::
@@ -901,18 +795,6 @@ ring
 :::
 :::::
 :::::leanonly (proof := "(t f k m : ℕ) : hypergeometric t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)") (lemma := "hypergeometric_formula") (new := "Nat.descFactorial_eq_factorial_mul_choose, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top") (group := "chance.count.hyper") (uses := "hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, add_choose_mul_factorials, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_succ, mul_left_comm, exact, push_cast, rw, +simp")
-::::hint (anchor := "statement")
-:::en
-$`k` `true` and $`m` `false` balls among $`k + m` drawn: the chance
-is $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
-:::
-
-:::de
-$`k` `true`- und $`m` `false`-Kugeln unter $`k + m`
-gezogenen: Die Chance ist $`\binom{t}{k} \binom{f}{m} / \binom{t + f}{k + m}`.
-:::
-::::
-
 :::en
 *Boss: the hypergeometric formula.*
 :::
