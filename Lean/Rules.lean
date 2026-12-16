@@ -3,7 +3,7 @@
 
 The context in which the levels are proved (base: the unbundled discrete measures of the journal,
 `import Journal.Notes.RandDoUnbundled`: a distribution is a plain `Measure`, as in Mathlib). The
-player sees `Ber p`, `binomial p n`, `dirac`, `draw` blocks and `P.map f`, and the mass of `P` at a
+player sees `Ber p`, `binomial p n`, `dirac`, `do_draw` blocks and `P.map f`, and the mass of `P` at a
 point `b` as the measure of the set `{b}`, `P {b}`. The rules below are stated in these forms, with
 Mathlib's names for the laws of `dirac`, `bind` and `map` (`dirac_bind`, `bind_dirac`, `bind_bind`,
 `map_dirac`, `bind_map`, `map_bind`, `map_map`, `bind_dirac_eq_map`), here without the side
@@ -23,14 +23,14 @@ open scoped ENNReal NNReal DiscreteFallback Finset
 -- (the colour of a ball, `isLeft`, and `inl`, `inr` without `Sum.`: the goals read `l.map isLeft`)
 open Sum (isLeft inl inr)
 
-/-- `draw`: the game's name for the journal's `do_rand`, do-notation for `Measure` (`let x ← P` is
+/-- `do_draw`: the game's name for the journal's `do_rand`, do-notation for `Measure` (`let x ← P` is
 `P.bind`, a last line `dirac e` returns `e`). -/
-syntax (name := ProbGame.drawBlock) "draw " doSeq : term
+syntax (name := ProbGame.drawBlock) "do_draw " doSeq : term
 macro_rules (kind := ProbGame.drawBlock)
-  | `(draw $s) => `(do_rand $s)
+  | `(do_draw $s) => `(do_rand $s)
 
 open Lean Elab Term Meta in
-/-- `draw` as the game writes it: a `Measure` also where nothing else says so (`(draw …) {b}`),
+/-- `do_draw` as the game writes it: a `Measure` also where nothing else says so (`(do_draw …) {b}`),
 and its last line as it stands, not drawn once more (`let r ← Q; dirac r` is `Q`). -/
 @[term_elab doRand] def ProbGame.elabDoRand : TermElab := fun stx et? => do
   let measure := do elabType (← `(MeasureTheory.Measure _))
@@ -66,10 +66,10 @@ partial def ProbGame.namesIn : Lean.Syntax → List Lean.Name
   | _ => []
 
 open Lean in
-/-- A bind is printed as the game writes it, as a `draw` block (not Mathlib's `f ∘ₘ P`):
-`let x ← P`, then what follows; a `draw` block there is spliced in (`dirac e` at its end stays
+/-- A bind is printed as the game writes it, as a `do_draw` block (not Mathlib's `f ∘ₘ P`):
+`let x ← P`, then what follows; a `do_draw` block there is spliced in (`dirac e` at its end stays
 `dirac e`: the game writes `dirac`, not `return`). Where the function after it is not written out (`P.bind f`, or a hole `?f` in a message
-of Lean), it stays `P.bind f`, as Mathlib writes it: so `(draw let x ← P; f x) = P.bind f` shows
+of Lean), it stays `P.bind f`, as Mathlib writes it: so `(do_draw let x ← P; f x) = P.bind f` shows
 both ways of writing. -/
 @[app_unexpander MeasureTheory.Measure.bind]
 def ProbGame.unexpandBind : PrettyPrinter.Unexpander
@@ -89,9 +89,9 @@ def ProbGame.unexpandBind : PrettyPrinter.Unexpander
       | _ => throw ()
     let first ← `(Parser.Term.doSeqItem| let $x:ident ← $m:term)
     let rest : Array (TSyntax ``Parser.Term.doSeqItem) ← match body with
-      | `(draw $[$items]*) => pure items
+      | `(do_draw $[$items]*) => pure items
       | _ => pure #[← `(Parser.Term.doSeqItem| $body:term)]
-    `(draw $first $rest*)
+    `(do_draw $first $rest*)
   | _ => throw ()
 
 
@@ -363,38 +363,38 @@ theorem map_not_true (P : Measure Bool) : (P.map not) {true} = P {false} := by
   rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 
 /-- The definition of a bind, as the game writes it for a finite first step: the mass of
-`draw let a ← P; f a` at `b` is the sum over the first steps `a` of the mass `P {a}` times the
+`do_draw let a ← P; f a` at `b` is the sum over the first steps `a` of the mass `P {a}` times the
 mass of `f a` at `b`. -/
 theorem bind_apply {α β : Type} [Fintype α] [MeasurableSpace α] [DiscreteMeasurableSpace α]
     [MeasurableSpace β] [MeasurableSingletonClass β] (P : Measure α) (f : α → Measure β) (b : β) :
-    (draw let a ← P; f a) {b} = ∑ a, P {a} * f a {b} := by
+    (do_draw let a ← P; f a) {b} = ∑ a, P {a} * f a {b} := by
   rw [Measure.bind_apply_singleton, tsum_fintype]
 
 /-- The mass of a bind at `true`: through `true` and through `false` (Building with coins). -/
 theorem bind_true (P : Measure Bool) (f : Bool → Measure Bool) :
-    (draw let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true} := by
+    (do_draw let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true} := by
   rw [bind_apply, Fintype.sum_bool]
 
 /-- The mass of a bind at `false`: through `true` and through `false`. -/
 theorem bind_false (P : Measure Bool) (f : Bool → Measure Bool) :
-    (draw let x ← P; f x) {false} = P {true} * f true {false} + P {false} * f false {false} := by
+    (do_draw let x ← P; f x) {false} = P {true} * f true {false} + P {false} * f false {false} := by
   rw [bind_apply, Fintype.sum_bool]
 
 /-- Two draws in a row give a probability measure (proved by the player in *Coins*). -/
 theorem prob_bind (P : Measure Bool) (f : Bool → Measure Bool) [IsProbabilityMeasure P]
     [IsProbabilityMeasure (f true)] [IsProbabilityMeasure (f false)] :
-    IsProbabilityMeasure (draw let x ← P; f x) := by
+    IsProbabilityMeasure (do_draw let x ← P; f x) := by
   rw [prob_bool, bind_true, bind_false, add_add_add_comm, ← mul_add, ← mul_add,
     mass_total (f true), mass_total (f false), mul_one, mul_one, mass_total P]
 
 /-- A draw whose outcome is not used changes nothing. -/
 theorem prob_unused {α β : Type} [MeasurableSpace α] [MeasurableSpace β] (P : Measure α)
-    [IsProbabilityMeasure P] (Q : Measure β) : (draw let _ ← P; Q) = Q :=
+    [IsProbabilityMeasure P] (Q : Measure β) : (do_draw let _ ← P; Q) = Q :=
   Measure.bind_const' P Q
 
 /-- A Ber whose result is not used changes nothing. -/
 theorem Ber_unused {β : Type} [MeasurableSpace β] (p : I) (Q : Measure β) :
-    (draw let _ ← Ber p; Q) = Q :=
+    (do_draw let _ ← Ber p; Q) = Q :=
   prob_unused (Ber p) Q
 
 /-! The laws of `dirac`, `bind` and `map`, with Mathlib's names; on a discrete space without the
@@ -406,21 +406,21 @@ variable {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [Me
   [MeasurableSpace γ]
 
 /-- A draw from a point mass is no draw. -/
-theorem dirac_bind (a : α) (f : α → Measure β) : (draw let x ← dirac a; f x) = f a :=
+theorem dirac_bind (a : α) (f : α → Measure β) : (do_draw let x ← dirac a; f x) = f a :=
   Measure.dirac_bind' a f
 
-/-- Drawing and returning what was drawn changes nothing. (Written with `bind`: `draw` itself
+/-- Drawing and returning what was drawn changes nothing. (Written with `bind`: `do_draw` itself
 already makes `let x ← P; dirac x` into `P`.) -/
 theorem bind_dirac (P : Measure α) : P.bind (fun x => dirac x) = P :=
   Measure.bind_dirac
 
-/-- A `draw` block in a `draw` block is one `draw` block. -/
+/-- A `do_draw` block in a `do_draw` block is one `do_draw` block. -/
 theorem bind_bind [DiscreteMeasurableSpace β] (P : Measure α) (f : α → Measure β) (g : β → Measure γ) :
-    (draw let y ← (draw let x ← P; f x); g y) = (draw let x ← P; let y ← f x; g y) :=
+    (do_draw let y ← (do_draw let x ← P; f x); g y) = (do_draw let x ← P; let y ← f x; g y) :=
   Measure.bind_bind' P f g
 
 /-- A move is a draw and then a point mass. -/
-theorem bind_dirac_eq_map (P : Measure α) (f : α → β) : (draw let x ← P; dirac (f x)) = P.map f :=
+theorem bind_dirac_eq_map (P : Measure α) (f : α → β) : (do_draw let x ← P; dirac (f x)) = P.map f :=
   Measure.bind_dirac' P f
 
 /-- A move that does nothing: the measure stays. -/
@@ -445,25 +445,25 @@ theorem map_smul (c : ℝ≥0∞) (P : Measure α) (f : α → β) : (c • P).m
 
 /-- A move after a draw goes into it. -/
 theorem map_bind [DiscreteMeasurableSpace β] (P : Measure α) (g : α → Measure β) (f : β → γ) :
-    (draw let x ← P; g x).map f = (draw let x ← P; (g x).map f) :=
+    (do_draw let x ← P; g x).map f = (do_draw let x ← P; (g x).map f) :=
   Measure.map_bind' P g f
 
 /-- A move on a draw goes into what follows. -/
 theorem bind_map [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g : β → Measure γ) :
-    (draw let x ← P.map f; g x) = (draw let x ← P; g (f x)) :=
+    (do_draw let x ← P.map f; g x) = (do_draw let x ← P; g (f x)) :=
   Measure.bind_map' P f g
 
 /-- Independence: the order of two independent draws does not matter. -/
 theorem bind_comm [Countable α] [Countable β] [MeasurableSingletonClass β] [Countable γ] [MeasurableSingletonClass γ]
     (P : Measure α) (Q : Measure β) (f : α → β → Measure γ) :
-    (draw let x ← P; let y ← Q; f x y) = (draw let y ← Q; let x ← P; f x y) :=
+    (do_draw let x ← P; let y ← Q; f x y) = (do_draw let y ← Q; let x ← P; f x y) :=
   Measure.bind_comm' P Q f
 
 end laws
 
 /-- Independence: two coins, both `true`, is a Ber `p * q`. -/
 theorem Ber_and (p q : I) :
-    (draw let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q) :=
+    (do_draw let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q) :=
   Measure.twoCoins_and_eq_coin p q
 
 /-- De Morgan. -/
@@ -473,7 +473,7 @@ theorem or_eq (x y : Bool) : (x || y) = !(!x && !y) := by cases x <;> cases y <;
 trial in front of the others. -/
 noncomputable def binomial (p : I) : ℕ → Measure ℕ
   | 0 => dirac 0
-  | n + 1 => draw
+  | n + 1 => do_draw
     let X ← Ber p
     let Y ← binomial p n
     dirac (X.toNat + Y)
@@ -483,7 +483,7 @@ theorem binomial_zero (p : I) : binomial p 0 = dirac 0 := rfl
 
 /-- The binomial distribution, by its definition: one throw more. -/
 theorem binomial_succ (p : I) (n : ℕ) :
-    binomial p (n + 1) = (draw let X ← Ber p; let Y ← binomial p n; dirac (X.toNat + Y)) := rfl
+    binomial p (n + 1) = (do_draw let X ← Ber p; let Y ← binomial p n; dirac (X.toNat + Y)) := rfl
 
 /-! The lemmas the player proves; the game unlocks each after its level. -/
 
@@ -520,7 +520,7 @@ theorem Ber_not (p : I) : (Ber p).map not = Ber (σ p) := by
 
 /-- Building with Coins, *A new building block*: one throw more, at the end. -/
 theorem binomial_succ' (p : I) (n : ℕ) :
-    (draw let X ← binomial p n; let Y ← Ber p; dirac (X + Y.toNat)) = binomial p (n + 1) := by
+    (do_draw let X ← binomial p n; let Y ← Ber p; dirac (X + Y.toNat)) = binomial p (n + 1) := by
   induction n with
   | zero =>
     rw [binomial_zero, binomial_succ, binomial_zero]
@@ -531,7 +531,7 @@ theorem binomial_succ' (p : I) (n : ℕ) :
 
 /-- Building with Coins, *B(2, p) * B(2, p) = B(4, p)*: the sum of independent binomials. -/
 theorem binomial_add (p : I) (n m : ℕ) :
-    (draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m) := by
+    (do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m) := by
   induction m with
   | zero =>
     rw [binomial_zero]
@@ -548,7 +548,7 @@ theorem mass_mul (p q : I) : ((p * q : I) : ENNReal) = (p : ENNReal) * (q : ENNR
 /-- The mass of a draw that starts with a Ber, at any point: through `true` and through `false`. -/
 theorem Ber_bind_apply {β : Type} [MeasurableSpace β] [MeasurableSingletonClass β] (p : I)
     (f : Bool → Measure β) (x : β) :
-    (draw let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x} := by
+    (do_draw let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x} := by
   rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false]
 
 /-- A point mass at its point. -/
@@ -560,14 +560,14 @@ theorem dirac_zero_succ (k : ℕ) : dirac 0 {k + 1} = 0 := by
   rw [dirac_apply]; rfl
 
 /-- One more: the mass at `k + 1` is the old mass at `k`. -/
-theorem shift_succ (P : Measure ℕ) (k : ℕ) : (draw let Y ← P; dirac (1 + Y)) {k + 1} = P {k} := by
+theorem shift_succ (P : Measure ℕ) (k : ℕ) : (do_draw let Y ← P; dirac (1 + Y)) {k + 1} = P {k} := by
   rw [Measure.bind_apply_singleton, tsum_eq_single k]
   · rw [add_comm 1 k, dirac_self, mul_one]
   · intro b hb
     rw [dirac_apply]; simp; omega
 
 /-- One more is never `0`. -/
-theorem shift_zero (P : Measure ℕ) : (draw let Y ← P; dirac (1 + Y)) {0} = 0 := by
+theorem shift_zero (P : Measure ℕ) : (do_draw let Y ← P; dirac (1 + Y)) {0} = 0 := by
   rw [Measure.bind_apply_singleton]
   apply ENNReal.tsum_eq_zero.mpr
   intro b
@@ -575,14 +575,14 @@ theorem shift_zero (P : Measure ℕ) : (draw let Y ← P; dirac (1 + Y)) {0} = 0
 
 /-- Thinning, *Keeping with probability q*: a Ber `p`, and on `true` a Ber `q`. -/
 theorem Ber_thin (p q : I) :
-    (draw let x ← Ber p; bif x then Ber q else dirac false) = Ber (p * q) := by
+    (do_draw let x ← Ber p; bif x then Ber q else dirac false) = Ber (p * q) := by
   apply bool_ext
   rw [bind_true, Bool.cond_true, Bool.cond_false, dirac_true, Bool.cond_false, mul_zero, add_zero,
     Ber_true, Ber_true, Ber_true, mass_mul]
 
 /-- Binomial: a Ber `p`, then as many coins `q` as it shows. -/
 theorem Ber_bind_binomial (p q : I) :
-    (draw let C ← Ber p; binomial q C.toNat) = (draw let B ← Ber (p * q); dirac B.toNat) := by
+    (do_draw let C ← Ber p; binomial q C.toNat) = (do_draw let B ← Ber (p * q); dirac B.toNat) := by
   rw [← Ber_thin]
   simp only [bind_bind]
   congr 1
@@ -594,7 +594,7 @@ theorem Ber_bind_binomial (p q : I) :
 
 /-- The same, with something after it. -/
 theorem Ber_bind_binomial' {β : Type} [MeasurableSpace β] (p q : I) (f : ℕ → Measure β) :
-    (draw let C ← Ber p; let U ← binomial q C.toNat; f U) = (draw let B ← Ber (p * q); f B.toNat) := by
+    (do_draw let C ← Ber p; let U ← binomial q C.toNat; f U) = (do_draw let B ← Ber (p * q); f B.toNat) := by
   rw [← bind_bind, Ber_bind_binomial, bind_bind]
   exact congrArg _ (funext fun x => dirac_bind _ _)
 
@@ -645,7 +645,7 @@ theorem binomial_eq_binom (p : I) : ∀ n, binomial p n = Measure.binom p n
   | n + 1 => by rw [binomial_succ, binomial_eq_binom p n]; rfl
 
 /-- Binomial, thinning: of `binomial p n` successes each is kept with probability `q`. -/
-theorem binomial_thin (p q : I) (n : ℕ) : (draw let X ← binomial p n; binomial q X) = binomial (p * q) n := by
+theorem binomial_thin (p q : I) (n : ℕ) : (do_draw let X ← binomial p n; binomial q X) = binomial (p * q) n := by
   simp only [binomial_eq_binom]
   simpa only [Measure.bind_dirac] using Measure.binom_thin p q n
 
@@ -654,7 +654,7 @@ theorem binomial_thin (p q : I) (n : ℕ) : (draw let X ← binomial p n; binomi
 /-- `n` independent draws from `P`, as a list: one draw in front of the others. -/
 noncomputable def iidSequence {α : Type} [MeasurableSpace α] : ℕ → Measure α → Measure (List α)
   | 0, _ => dirac []
-  | n + 1, P => draw
+  | n + 1, P => do_draw
     let y ← P
     let l ← iidSequence n P
     dirac (y :: l)
@@ -662,7 +662,7 @@ noncomputable def iidSequence {α : Type} [MeasurableSpace α] : ℕ → Measure
 theorem iidSequence_zero {α : Type} [MeasurableSpace α] (P : Measure α) : iidSequence 0 P = dirac [] := rfl
 
 theorem iidSequence_succ {α : Type} [MeasurableSpace α] (P : Measure α) (n : ℕ) :
-    iidSequence (n + 1) P = (draw let y ← P; let l ← iidSequence n P; dirac (y :: l)) := rfl
+    iidSequence (n + 1) P = (do_draw let y ← P; let l ← iidSequence n P; dirac (y :: l)) := rfl
 
 /-- (the game's `iidSequence` is the journal's, step by step) -/
 theorem iidSequence_eq {α : Type} [MeasurableSpace α] (P : Measure α) : ∀ n, iidSequence n P = Measure.iidSequence n P
@@ -758,7 +758,7 @@ theorem mass_I_le_one (p : I) : (↑p : ENNReal) ≤ 1 := by
 
 /-- Bernoulli: a Ber that stays, from the balance of what flows (as masses). -/
 theorem Ber_stays (p q r : I) (h : (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ q)) :
-    (draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p := by
+    (do_draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p := by
   apply bool_ext
   rw [bind_true, Bool.cond_true, Bool.cond_false]
   rw [Ber_true, Ber_true, Ber_true, Ber_false]
@@ -987,7 +987,7 @@ for lists. -/
 theorem uniformOn_bind_dirac_apply {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
     [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β]
     (S : Finset α) (g : α → β) (b : β) :
-    (draw let a ← uniformOn (S : Set α); return g a) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
+    (do_draw let a ← uniformOn (S : Set α); return g a) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
   rw [bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self]
 
 
@@ -1173,12 +1173,12 @@ theorem sum_lists_nat {n k : ℕ} {g : List Bool → ℕ} {x : ℕ}
 /-- The hypergeometric distribution: from an urn with `t` `true` balls (`Fin t`) and `f` `false`
 balls (`Fin f`), `n` balls drawn without putting back, all lists alike; the number of `true` balls
 among them. -/
-noncomputable def hypergeometric (t f n : ℕ) : Measure ℕ := draw
+noncomputable def hypergeometric (t f n : ℕ) : Measure ℕ := do_draw
   let l ← uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))
   return (l.map isLeft).count true
 
 /-- Given: the definition of `hypergeometric`, unfolded. -/
-theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n = draw
+theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n = do_draw
     let l ← uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))
     return (l.map isLeft).count true := rfl
 

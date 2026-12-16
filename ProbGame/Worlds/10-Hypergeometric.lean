@@ -40,7 +40,7 @@ def nodupLists (S : Finset α) : ℕ → Finset (List α)
 
 /-- Choose a list in `nodupLists (urn t f) n` uniformly at random; this gives the distribution of
 the number of `true` balls. -/
-def hypergeometric (t f n : ℕ) : Measure ℕ := draw
+def hypergeometric (t f n : ℕ) : Measure ℕ := do_draw
   let l ← uniformOn (nodupLists (urn t f) n)
   return (l.map isLeft).count true
 

@@ -299,24 +299,24 @@ exactly that sum
 
 ### Discrete 17. Two steps: `bind`
 
-- **Content.** board + Lean. Statement: `(P : Measure Bool) (f : Bool → Measure Bool) : (draw let x ← P; f x) = P.bind f`.
+- **Content.** board + Lean. Statement: `(P : Measure Bool) (f : Bool → Measure Bool) : (do_draw let x ← P; f x) = P.bind f`.
 - **Depends on.** Bool 1 (`rfl`).
 
 ### Discrete 18. Two ways to true
 
-- **Content.** fill board + Lean. Statement: `(P : Measure Bool) (f : Bool → Measure Bool) : (draw let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}`. Proves `bind_true`. New: `bind_apply`.
+- **Content.** fill board + Lean. Statement: `(P : Measure Bool) (f : Bool → Measure Bool) : (do_draw let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}`. Proves `bind_true`. New: `bind_apply`.
 - **Depends on.** Bool 3 (`rw`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 8 (`exact`); Discrete 11 (`simp_rw`).
 - **Needed by.** `bind_true`: Discrete 19, Discrete 20, Discrete 22, Discrete 23, Discrete 24, Discrete 25, Bernoulli 6, Bernoulli 7; `bind_apply`: Discrete 19, Discrete 20, Discrete 22, Discrete 23, Discrete 24, Discrete 25, Bernoulli 5, Bernoulli 8, Bernoulli 9.
 
 ### Discrete 19. Draw and give back
 
-- **Content.** Lean only. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] : (draw let x ← P; dirac x) = (P)`. Proves `bind_dirac`.
+- **Content.** Lean only. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] : (do_draw let x ← P; dirac x) = (P)`. Proves `bind_dirac`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_false`, `Bool.cond_true`); Bool 6 (`<;>`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 1 (`mul_one`, `mul_zero`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`, `ext`); Discrete 7 (`dirac_true`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`, `bind_true`).
 - **Needed by.** `bind_dirac`: Binomial 5.
 
-### Discrete 20. A move `P.map f` is a `draw` block
+### Discrete 20. A move `P.map f` is a `do_draw` block
 
-- **Content.** Lean only. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (draw let x ← P; (dirac (f x))) = P.map f`. Proves `bind_dirac_eq_map`.
+- **Content.** Lean only. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) : (do_draw let x ← P; (dirac (f x))) = P.map f`. Proves `bind_dirac_eq_map`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_false`, `Bool.cond_true`); Bool 6 (`<;>`); Bool 11 (`beq_true`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 1 (`mul_one`, `mul_zero`, `zero_add`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`, `ext`); Discrete 7 (`dirac_apply`, `dirac_true`); Discrete 9 (`map_bool`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`, `bind_true`).
 - **Needed by.** `bind_dirac_eq_map`: Bernoulli 8, Binomial 3, Binomial 4, Binomial 7, Uniform 7, Hypergeometric 9.
 
@@ -328,25 +328,25 @@ exactly that sum
 
 ### Discrete 22. `[∀ x, IsProbabilityMeasure (f x)]` says that every `f x` is a distribution
 
-- **Content.** Lean only. Statement: `(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (draw let x ← dirac b; f x) = (f b)`. Proves `dirac_bind`.
+- **Content.** Lean only. Statement: `(b : Bool) (f : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] : (do_draw let x ← dirac b; f x) = (f b)`. Proves `dirac_bind`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 5 (`Bool.cond_false`, `Bool.cond_true`); Bool 6 (`<;>`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 1 (`zero_add`); ℝ≥0∞ 2 (`add_zero`); ℝ≥0∞ 5 (`one_mul`, `zero_mul`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`, `ext`); Discrete 7 (`dirac_false`, `dirac_true`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`, `bind_true`).
 - **Needed by.** `dirac_bind`: Binomial 3, Binomial 4, Binomial 5, Binomial 6, Binomial 7.
 
 ### Discrete 23. First move with `f`, then go on with `g`
 
-- **Content.** board + Lean. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] : (draw let x ← P.map f; g x) = (draw let x ← P; (g (f x)))`. Proves `bind_map`.
+- **Content.** board + Lean. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] (f : Bool → Bool) (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] : (do_draw let x ← P.map f; g x) = (do_draw let x ← P; (g (f x)))`. Proves `bind_map`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`, `ext`); Discrete 9 (`map_bool`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`, `bind_true`); Discrete 21 (`ring`).
 - **Needed by.** `bind_map`: Binomial 4, Binomial 7.
 
 ### Discrete 24. A move after the whole draw
 
-- **Content.** board + Lean. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] (f : Bool → Bool) : (draw let x ← P; g x).map f = (draw let x ← P; ((g x).map f))`. Proves `map_bind`.
+- **Content.** board + Lean. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] (g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (g x)] (f : Bool → Bool) : (do_draw let x ← P; g x).map f = (do_draw let x ← P; ((g x).map f))`. Proves `map_bind`.
 - **Depends on.** Bool 3 (`cases`, `rw`); Bool 6 (`<;>`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`, `ext`); Discrete 9 (`map_bool`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`, `bind_true`); Discrete 21 (`ring`).
 - **Needed by.** `map_bind`: Binomial 7.
 
-### Discrete 25. Boss: a `draw` block in a `draw` block
+### Discrete 25. Boss: a `do_draw` block in a `do_draw` block
 
-- **Content.** board + Lean. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] [∀ x, IsProbabilityMeasure (g x)] : (draw let y ← (draw let x ← P; f x); g y) = (draw let x ← P; let y ← f x; (g y))`. Proves `bind_bind`.
+- **Content.** board + Lean. Statement: `(P : Measure Bool) [IsProbabilityMeasure P] (f g : Bool → Measure Bool) [∀ x, IsProbabilityMeasure (f x)] [∀ x, IsProbabilityMeasure (g x)] : (do_draw let y ← (do_draw let x ← P; f x); g y) = (do_draw let x ← P; let y ← f x; (g y))`. Proves `bind_bind`.
 - **Depends on.** Bool 3 (`rw`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`, `ext`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`, `bind_true`); Discrete 21 (`ring`).
 - **Needed by.** `bind_bind`: Binomial 4, Binomial 5, Binomial 7.
 
@@ -424,19 +424,19 @@ exactly that sum
 
 ### Bernoulli 5. The outcome of the trial is not used (`_`)
 
-- **Content.** Lean only. Statement: `(p : I) (Q : Measure Bool) : (draw let _ ← Ber p; Q) = (Q)`. Proves `Ber_unused`.
+- **Content.** Lean only. Statement: `(p : I) (Q : Measure Bool) : (do_draw let _ ← Ber p; Q) = (Q)`. Proves `Ber_unused`.
 - **Depends on.** Bool 3 (`rw`); Bool 12 (`Fintype.sum_bool`); ℝ≥0∞ 1 (`add_mul`, `mul_add`, `mul_comm`, `mul_one`); ℝ≥0∞ 5 (`one_mul`); Discrete 1 (`mass_total`); Discrete 6 (`ext`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`); [0, 1] 6 (`add_symm_eq_one`); Bernoulli 2 (`Ber_false`, `Ber_true`); Bernoulli 3 (`Ber_total`).
 - **Needed by.** `Ber_unused`: nothing.
 
 ### Bernoulli 6. A `Ber` that stays
 
-- **Content.** Lean only. Statement: `(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p`. Proves `Ber_stays`.
+- **Content.** Lean only. Statement: `(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p`. Proves `Ber_stays`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`mul_add`, `mul_one`); ℝ≥0∞ 10 (`apply`); Discrete 6 (`bool_ext`); Discrete 12 (`simp`); Discrete 18 (`bind_true`); [0, 1] 6 (`add_symm_eq_one`); Bernoulli 4 (`eq_Ber`).
 - **Needed by.** `Ber_stays`: nothing.
 
 ### Bernoulli 7. The majority of three
 
-- **Content.** board + Lean. Statement: `(p : I) : (draw let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) {true} = (↑p ^ 2 + 2 * ↑p ^ 2 * ↑(σ p) : ℝ≥0∞)`.
+- **Content.** board + Lean. Statement: `(p : I) : (do_draw let x ← Ber p; let y ← Ber p; let z ← Ber p; dirac ((x && y) || (x && z) || (y && z))) {true} = (↑p ^ 2 + 2 * ↑p ^ 2 * ↑(σ p) : ℝ≥0∞)`.
 - **Depends on.** Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 18 (`bind_true`); Discrete 21 (`ring`).
 
 ### Bernoulli 8. From sides to numbers
@@ -447,13 +447,13 @@ exactly that sum
 
 ### Bernoulli 9. `Ber p` first
 
-- **Content.** Lean only. Statement: `{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (draw let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}`. Proves `Ber_bind_apply`.
+- **Content.** Lean only. Statement: `{β : Type} (p : I) (f : Bool → Measure β) (x : β) : (do_draw let b ← Ber p; f b) {x} = ↑p * f true {x} + ↑(σ p) * f false {x}`. Proves `Ber_bind_apply`.
 - **Depends on.** Bool 3 (`rw`); Bool 12 (`Fintype.sum_bool`); Discrete 12 (`simp`); Discrete 18 (`bind_apply`); Bernoulli 2 (`Ber_false`, `Ber_true`).
 - **Needed by.** `Ber_bind_apply`: Bernoulli 10.
 
 ### Bernoulli 10. `ring` takes the point masses `dirac k {n}` as unknowns
 
-- **Content.** board + Lean. Statement: `(p q : I) : (draw let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) = (σ p * σ q : ℝ≥0∞) • dirac 0 + (p * σ q + σ p * q : ℝ≥0∞) • dirac 1 + (p * q : ℝ≥0∞) • dirac 2`.
+- **Content.** board + Lean. Statement: `(p q : I) : (do_draw let x ← Ber p; let y ← Ber q; dirac (x.toNat + y.toNat)) = (σ p * σ q : ℝ≥0∞) • dirac 0 + (p * σ q + σ p * q : ℝ≥0∞) • dirac 1 + (p * q : ℝ≥0∞) • dirac 2`.
 - **Depends on.** Bool 3 (`rw`); Discrete 6 (`ext`); Discrete 7 (`dirac_apply`); Discrete 12 (`simp`); Discrete 21 (`ring`); Bernoulli 1 (`add_apply`, `smul_apply`, `smul_eq_mul`); Bernoulli 8 (`Bool.toNat_false`, `Bool.toNat_true`); Bernoulli 9 (`Ber_bind_apply`).
 
 
@@ -467,7 +467,7 @@ exactly that sum
 
 ### Binomial 2. One trial more
 
-- **Content.** Lean only. Statement: `(p : I) (n : ℕ) : binomial p (n + 1) = (draw let X ← Ber p; let Y ← binomial p n; dirac (X.toNat + Y))`. Proves `binomial_succ`.
+- **Content.** Lean only. Statement: `(p : I) (n : ℕ) : binomial p (n + 1) = (do_draw let X ← Ber p; let Y ← binomial p n; dirac (X.toNat + Y))`. Proves `binomial_succ`.
 - **Depends on.** Bool 1 (`rfl`).
 - **Needed by.** `binomial_succ`: Binomial 3, Binomial 4, Binomial 5, Binomial 7.
 
@@ -479,19 +479,19 @@ exactly that sum
 
 ### Binomial 4. The number of `true`
 
-- **Content.** board + Lean. Statement: `(p : I) : (draw let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binomial p 2`.
+- **Content.** board + Lean. Statement: `(p : I) : (do_draw let x ← Ber p; let y ← Ber p; dirac (x.toNat + y.toNat)) = binomial p 2`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 2 (`add_zero`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 20 (`bind_dirac_eq_map`); Discrete 22 (`dirac_bind`); Discrete 23 (`bind_map`); Discrete 25 (`bind_bind`); Binomial 1 (`binomial_zero`); Binomial 2 (`binomial_succ`); Binomial 3 (`binomial_one`).
 
 ### Binomial 5. `induction' n with n ih` splits the goal
 
-- **Content.** board + Lean. Statement: `(p : I) (n m : ℕ) : (draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)`. Proves `binomial_add`. New: `induction'`, `add_right_comm`.
+- **Content.** board + Lean. Statement: `(p : I) (n m : ℕ) : (do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)`. Proves `binomial_add`. New: `induction'`, `add_right_comm`.
 - **Depends on.** Bool 3 (`rw`); ℝ≥0∞ 1 (`add_assoc`, `add_comm`, `zero_add`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 19 (`bind_dirac`); Discrete 22 (`dirac_bind`); Discrete 25 (`bind_bind`); Binomial 1 (`binomial_zero`); Binomial 2 (`binomial_succ`).
 - **Needed by.** `binomial_add`: nothing; `induction'`: Binomial 7, Binomial 9, Binomial 10, Binomial 13, Hypergeometric 3, Hypergeometric 5, Hypergeometric 6, Hypergeometric 7, Hypergeometric 8, Hypergeometric 11, Hypergeometric 16; `add_right_comm`: nothing.
 
 ### Binomial 6. In the next few levels, we will show that `binomial p n` arises via the number of `true` in a sequence
 of independent `Ber p` trials
 
-- **Content.** Lean only. Statement: `(p : I) : iidSequence 1 (Ber p) = (draw let y ← Ber p; dirac [y])`. New: `iidSequence_zero`, `iidSequence_succ`.
+- **Content.** Lean only. Statement: `(p : I) : iidSequence 1 (Ber p) = (do_draw let y ← Ber p; dirac [y])`. New: `iidSequence_zero`, `iidSequence_succ`.
 - **Depends on.** Bool 3 (`rw`); Discrete 11 (`simp_rw`); Discrete 12 (`simp`); Discrete 22 (`dirac_bind`).
 - **Needed by.** `iidSequence_zero`: Binomial 7, Binomial 9; `iidSequence_succ`: Binomial 7.
 
@@ -590,7 +590,7 @@ using induction on the statement `∀ k, P n k`, i.e
 
 ### Uniform 7. Boss: Laplace for a map
 
-- **Content.** Lean only. Statement: `{α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S`. Proves `uniformOn_bind_dirac_apply`. New: `map_uniformOn_apply_singleton`.
+- **Content.** Lean only. Statement: `{α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_draw let a ← uniformOn S; return g a) {b} = #{a ∈ S | g a = b} / #S`. Proves `uniformOn_bind_dirac_apply`. New: `map_uniformOn_apply_singleton`.
 - **Depends on.** Bool 3 (`rw`); Discrete 20 (`bind_dirac_eq_map`); Uniform 4 (`uniformOn_apply_finset`); Uniform 6 (`inter_filter_self`).
 - **Needed by.** `uniformOn_bind_dirac_apply`: Hypergeometric 9; `map_uniformOn_apply_singleton`: Hypergeometric 9.
 
