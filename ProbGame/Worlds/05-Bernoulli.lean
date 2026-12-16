@@ -10,26 +10,6 @@ open ProbGame
 htmlSplit := .never
 %%%
 
-::::hint (anchor := "intro")
-:::en
-Every distribution on `Bool` is a Bernoulli distribution: `Ber p` has mass $`p` at `true` and
-$`1 - p` at `false`. Then several of them, independent of each other, and the `true` among them counted.
-:::
-
-:::de
-Jede Verteilung auf `Bool` ist eine Bernoulli-Verteilung: `Ber p` hat Masse $`p` bei `true` und
-$`1 - p` bei `false`. Dann mehrere davon, unabhängig voneinander, und die `true` unter ihnen gezählt.
-:::
-
-```
--- Mathlib: mass p at x, mass 1 - p at y
-def bernoulliMeasure (x y : X) (p : I) : Measure X :=
-  toNNReal p • dirac x + toNNReal (σ p) • dirac y
-
-abbrev Ber (p : I) : Measure Bool := bernoulliMeasure true false p
-```
-::::
-
 :::::circuit (height := "400") (inputs := "x") (gates := "") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : Ber p = (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false") (lemma := "Ber_def") (play := "x>out") (new := "Ber_apply_true, Ber_apply_false, add_apply, smul_apply, smul_eq_mul") (uses := "add_apply, smul_apply, smul_eq_mul, dirac_false, Bool.cond_true, Bool.cond_false, mul_zero, mul_one, zero_add, Ber_apply_false, dirac_true, add_zero, Ber_apply_true, zero_mul, one_mul, add_symm_eq_one, dirac_bind, dirac_self, dirac_apply, cases, exact, ext, rw, simp")
 :::en
 *Two point masses.*
