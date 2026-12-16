@@ -641,31 +641,59 @@ cases f true <;> cases f false <;> cases g true <;> cases g false <;> cases b <;
 :::
 :::::
 
-::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_draw let x ← P; f x) = P.bind f") (play := "y.T=p; y.F=0") (uses := "map_map, map_const, map_not_true, map_id, rfl")
+:::::circuit (height := "480") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:p^2 false:1-p^2") (start := "x>y.0; y>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) (κ : Bool → Measure Bool) : (do_draw let x ← P; κ x) = P.bind κ") (play := "y.T=p; y.F=0") (uses := "map_map, map_const, map_not_true, map_id, rfl")
 :::en
-*Two steps: `bind`.* For probability measures `P`, `f true` and `f false`, this describes a two-step
-experiment: first, draw a random variable from `P`. If it shows `true`, draw a second random
-variable from `f true`; if it shows `false`, draw it from `f false`. The result is a random
-variable, and its distribution is called `P.bind f`, or `do_draw let x ← P; f x`. On the board, `P`
+*Two steps: `bind`.*
+:::
+
+:::de
+*Zwei Schritte: `bind`.*
+:::
+
+::::hint (anchor := "input")
+:::en
+*A two-step experiment.* For probability measures `P`, `κ true` and `κ false`, this describes a
+two-step experiment: first, draw a random variable from `P`. If it shows `true`, draw a second
+random variable from `κ true`; if it shows `false`, draw it from `κ false`. The result is a random
+variable, and its distribution is called `P.bind κ`, or `do_draw let x ← P; κ x`. On the board, `P`
 has mass $`p` at `true`, and the second trial waits for the first: at `T` the trial for `true`, at
 `F` the one for `false`.
 :::
 
 :::de
-*Zwei Schritte: `bind`.* Für Wahrscheinlichkeitsmaße `P`, `f true` und `f false` beschreibt das ein
-zweistufiges Experiment: Zuerst ziehst du eine Zufallsvariable aus `P`. Zeigt sie `true`, ziehst du
-eine zweite Zufallsvariable aus `f true`; zeigt sie `false`, aus `f false`. Das Ergebnis ist eine
-Zufallsvariable, und ihre Verteilung heißt `P.bind f`, oder `do_draw let x ← P; f x`. Auf dem
-Spielfeld hat `P` die Masse $`p` bei `true`, und der zweite Versuch wartet auf den ersten: bei `T`
-der Versuch für `true`, bei `F` der für `false`.
+*Ein zweistufiges Experiment.* Für Wahrscheinlichkeitsmaße `P`, `κ true` und `κ false` beschreibt
+das ein zweistufiges Experiment: Zuerst ziehst du eine Zufallsvariable aus `P`. Zeigt sie `true`,
+ziehst du eine zweite Zufallsvariable aus `κ true`; zeigt sie `false`, aus `κ false`. Das Ergebnis
+ist eine Zufallsvariable, und ihre Verteilung heißt `P.bind κ`, oder `do_draw let x ← P; κ x`. Auf
+dem Spielfeld hat `P` die Masse $`p` bei `true`, und der zweite Versuch wartet auf den ersten: bei
+`T` der Versuch für `true`, bei `F` der für `false`.
 :::
+::::
+
+::::hint (anchor := "word:do_draw")
+:::en
+In Lean: picking a random `X : Bool` from `P : Measure Bool` and then picking `Y` from
+`κ X : Measure Bool` is written as `P.bind κ`, but note that this describes only the distribution
+of `Y`, not `Y` itself. In Lean, `P.bind κ` equals `do_draw let x ← P; κ x`, so the latter is a
+distribution, too. This is just another notation, but the `do_draw` notation is much easier to
+read, which is why we will use it in later levels.
+:::
+
+:::de
+In Lean: Eine zufällige `X : Bool` aus `P : Measure Bool` ziehen und dann `Y` aus
+`κ X : Measure Bool` ziehen, das schreibt man `P.bind κ`; beachte aber, dass das nur die Verteilung
+von `Y` beschreibt, nicht `Y` selbst. In Lean ist `P.bind κ` gleich `do_draw let x ← P; κ x`, also
+ist auch Letzteres eine Verteilung. Das ist nur eine andere Schreibweise, aber die
+`do_draw`-Schreibweise ist viel leichter zu lesen, darum benutzen wir sie in späteren Leveln.
+:::
+::::
 
 :::solution
 ```
 rfl
 ```
 :::
-::::
+:::::
 
 ::::leanonly (proof := "(P : Measure Bool) (f : Bool → Measure Bool) : (do_draw let x ← P; f x) {true} = P {true} * f true {true} + P {false} * f false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, map_map, map_const, map_not_true, map_id, exact, rw, simp_rw")
 :::en
