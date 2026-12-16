@@ -48,6 +48,10 @@ $L/probability-game/server/build-sites.sh $L/sites main uniform_hyper
 ln -sfn uniform_hyper $L/sites/hyper
 # (the game is served at /pg/ since 2026-12-14; the site of main)
 ln -sfn main $L/sites/pg
+# (the start page at /, with the cover of nng4 for its tile)
+rm -rf $L/sites/home.new && cp -r $L/probability-game/server/home $L/sites/home.new
+cp $L/nng-repl/nng4/images/cover.png $L/sites/home.new/nng-cover.png 2>/dev/null || true
+rm -rf $L/sites/home && mv $L/sites/home.new $L/sites/home
 cp $L/sites/allowed.txt $L/allowed.txt
 rm -rf $L/contexts && mv $L/sites/contexts $L/contexts
 mkdir -p $L/nginx/tmp && ln -sfn $L/sites $L/nginx/sites

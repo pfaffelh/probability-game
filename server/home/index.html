@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- The start page of the site (served at /, deploy.sh copies this folder to sites/home): the three games
+     as tiles. It loads nothing from elsewhere and stores only the chosen language (in this browser, for the games too). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean Games</title>
+<meta name="description" content="Games for learning mathematics with the proof assistant Lean, in the browser.">
+<link rel="icon" href="/pg/img/app/icon.svg" type="image/svg+xml">
+<style>
+  :root { --navy: #2b3a55; --gold: #b0782a; --gold-dark: #8a5a16; --tan: #e3d5bb; --paper: #fffdf8; --text: #1f2937; --muted: #5b6472; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--text); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1em; max-width: 1180px; margin: 0 auto; padding: 1.4em 16px 0.4em; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--navy); }
+  .lead { max-width: 1180px; margin: 0 auto; padding: 0 16px 1.2em; color: var(--muted); }
+  .langs { display: inline-flex; border: 1px solid var(--gold); border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+  .langs button { font: inherit; font-size: 0.85em; padding: 0.15rem 0.7rem; border: none; background: white; color: var(--gold-dark); cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: var(--gold); color: white; }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 16px 2em; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 960px) { main { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { main { grid-template-columns: 1fr; } }
+  a.tile { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: white; border: 1px solid var(--tan);
+           border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(43, 58, 85, 0.08); transition: transform 0.15s, box-shadow 0.15s; }
+  a.tile:hover, a.tile:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(43, 58, 85, 0.16); }
+  a.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .tile img { display: block; width: 100%; aspect-ratio: 5 / 2; object-fit: cover; background: #fdf8ee; border-bottom: 1px solid var(--tan); }
+  .tile .body { padding: 0.9em 1.1em 1.1em; display: flex; flex-direction: column; gap: 0.35em; flex: 1; }
+  .tile h2 { margin: 0; font-size: 1.3rem; color: var(--navy); }
+  .tile p { margin: 0; color: var(--muted); }
+  .tile .go { margin-top: auto; padding-top: 0.5em; color: var(--gold-dark); font-weight: 600; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 1em 16px 2em; font-size: 0.85em; color: var(--muted); border-top: 1px solid var(--tan); }
+  footer details { display: inline-block; margin-right: 1.2em; vertical-align: top; }
+  footer summary { cursor: pointer; color: var(--gold-dark); }
+  footer details p { margin: 0.5em 0; }
+  footer a { color: var(--gold-dark); }
+  .credit { margin-top: 0.8em; }
+  [data-lang] { display: none; }
+  html[lang="en"] [data-lang="en"], html[lang="de"] [data-lang="de"] { display: revert; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span data-lang="en">Lean Games</span><span data-lang="de">Lean-Spiele</span></h1>
+  <div class="langs" role="group" aria-label="Language / Sprache">
+    <button type="button" data-set="en">EN</button><button type="button" data-set="de">DE</button>
+  </div>
+</header>
+<p class="lead">
+  <span data-lang="en">Learn mathematics with the proof assistant Lean, in your browser, without installing anything.</span>
+  <span data-lang="de">Mathematik lernen mit dem Beweisassistenten Lean, im Browser, ohne etwas zu installieren.</span>
+</p>
+<main>
+  <a class="tile" href="/pg/">
+    <img src="/pg/img/pg-image.webp" alt="">
+    <div class="body">
+      <h2><span data-lang="en">The Probability Game</span><span data-lang="de">Das Wahrscheinlichkeitsspiel</span></h2>
+      <p><span data-lang="en">Basics of probability theory, implemented in Lean.</span><span data-lang="de">Grundlagen der Wahrscheinlichkeitstheorie, umgesetzt in Lean.</span></p>
+      <span class="go"><span data-lang="en">Play ▶</span><span data-lang="de">Spielen ▶</span></span>
+    </div>
+  </a>
+  <a class="tile" href="/fg/">
+    <img src="/fg/img/fg-image.svg" alt="">
+    <div class="body">
+      <h2><span data-lang="en">The Filter Game</span><span data-lang="de">Das Filterspiel</span></h2>
+      <p><span data-lang="en">Filters, the language in which Mathlib speaks about limits.</span><span data-lang="de">Filter, die Sprache, in der Mathlib über Grenzwerte spricht.</span></p>
+      <span class="go"><span data-lang="en">Play ▶</span><span data-lang="de">Spielen ▶</span></span>
+    </div>
+  </a>
+  <a class="tile" href="/nng-repl/">
+    <img src="/home/nng-cover.png" alt="">
+    <div class="body">
+      <h2><span data-lang="en">Natural Number Game</span><span data-lang="de">Natural Number Game</span></h2>
+      <p><span data-lang="en">The classic by Kevin Buzzard and Jon Eugster: the natural numbers from scratch.</span><span data-lang="de">Der Klassiker von Kevin Buzzard und Jon Eugster: die natürlichen Zahlen von Grund auf.</span></p>
+      <span class="go"><span data-lang="en">Play ▶</span><span data-lang="de">Spielen ▶</span></span>
+    </div>
+  </a>
+</main>
+<footer>
+  <details>
+    <summary><span data-lang="en">Legal notice</span><span data-lang="de">Impressum</span></summary>
+    <p><strong><span data-lang="en">Provider</span><span data-lang="de">Anbieter</span></strong><br>Peter Pfaffelhuber<br>Albert-Ludwigs-Universität Freiburg<br>Abteilung für Mathematische Stochastik<br>Ernst-Zermelo-Str. 1, 79104 Freiburg</p>
+  </details>
+  <details>
+    <summary><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span></summary>
+    <p><a href="mailto:Peter.pfaffelhuber@stochastik.uni-freiburg.de">Peter.pfaffelhuber@stochastik.uni-freiburg.de</a><br>
+      <span data-lang="en">Feedback is always welcome.</span><span data-lang="de">Rückmeldungen sind immer willkommen.</span></p>
+  </details>
+  <div class="credit">
+    <span data-lang="en">The picture of the Natural Number Game is its cover in</span><span data-lang="de">Das Bild des Natural Number Game ist sein Titelbild in</span>
+    <a href="https://github.com/leanprover-community/nng4">nng4</a> (Apache 2.0).
+  </div>
+</footer>
+<script>
+  // the language: the one chosen here before, else the browser's (German or English); a choice here
+  // also goes to the three games (the same site, their keys in this browser)
+  const set = lang => {
+    document.documentElement.lang = lang
+    document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === lang)))
+    document.title = lang === 'de' ? 'Lean-Spiele' : 'Lean Games'
+  }
+  let lang = null
+  try { lang = localStorage.getItem('home:lang') } catch {}
+  set(lang === 'de' || lang === 'en' ? lang : (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en')
+  document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => {
+    set(b.dataset.set)
+    try { for (const k of ['home:lang', 'pg:lang', 'fg:lang', 'nng:lang']) localStorage.setItem(k, b.dataset.set) } catch {}
+  }))
+</script>
+</body>
+</html>
