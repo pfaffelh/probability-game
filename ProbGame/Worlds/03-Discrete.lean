@@ -305,16 +305,6 @@ rw [h]
 :::
 ::::
 
-::::hint (anchor := "item:dirac_apply")
-:::en
-`rw [dirac_apply]` writes the mass of `dirac b` at `true` as `bif b == true then 1 else 0`.
-:::
-
-:::de
-`rw [dirac_apply]` schreibt die Masse von `dirac b` bei `true` als `bif b == true then 1 else 0`.
-:::
-::::
-
 :::en
 *Surely `b`.*
 :::
