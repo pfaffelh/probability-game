@@ -4153,7 +4153,9 @@
     box.append(pic, text)
     return [box]
   }
-  const theoremHead = lemma => lemma.includes(',') ? 'example' : `${SIMP.has(lemma) ? '@[simp] ' : ''}theorem ${lemma}`
+  // (a level that proves two lemmas at once, A ∧ B: their names in a comment over `example`, so that the
+  // player sees where Ber_true and Ber_false come from, the user)
+  const theoremHead = lemma => lemma.includes(',') ? `-- ${lemma.split(',').map(x => x.trim()).join(', ')}\nexample` : `${SIMP.has(lemma) ? '@[simp] ' : ''}theorem ${lemma}`
   // the rules of the game's simp with the inventory `inv`, without those new in the level (`newHere`)
   // (and without those a world keeps out of simp, SIMP_WITHOUT: they stay in the inventory, for rw)
   const simpRulesOf = (inv, newHere, world) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n)), ].filter(n => !newHere.has(n) && !SIMP_WITHOUT[world]?.includes(n)).concat((SIMP_WORLD[world] ?? []).filter(n => n.startsWith('↓') || inv.has(n)))
@@ -4520,7 +4522,7 @@
       const b = s.slice(i + 1, j), open = s[i]; i = j + 1
       if (open !== '(') continue
       const k = b.indexOf(' : '), type = b.slice(k + 3)
-      for (const n of b.slice(0, k).split(' ')) out.push({ name: n, prop: /[=≠≤<↔∧∨¬∈∉⊆∀∃→]|IsProbabilityMeasure|\.Nodup\b/.test(type) })
+      for (const n of b.slice(0, k).split(' ')) out.push({ name: n, type, prop: /[=≠≤<↔∧∨¬∈∉⊆∀∃→]|IsProbabilityMeasure|\.Nodup\b/.test(type) })
     }
     return out
   }
@@ -4608,8 +4610,6 @@
     { name: 'add_comm', kind: 'rule', sig: 'a + b = b + a', en: 'The order of a sum does not matter.', de: 'Die Reihenfolge einer Summe ist egal.' },
     { name: 'mass_not', kind: 'lemma', measure: true, point: true, sig: 'mass_not P [IsProbabilityMeasure P] b : P {b} = 1 - P {!b}', en: 'Proved by you in Discrete: what is not at b lies at !b.', de: 'Von dir bewiesen in „Discrete“: Was nicht bei b liegt, liegt bei !b.' },
     { name: 'bool_ext', kind: 'lemma', sig: 'bool_ext P Q [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {true}) : P = Q', en: 'Proved by you in Discrete: two distributions on Bool (total mass one, [IsProbabilityMeasure P]) are the same when they have the same mass at true. Not for any measure on Bool: there the mass at false is free.', de: 'Von dir bewiesen in „Discrete“: Zwei Verteilungen auf Bool (Gesamtmasse eins, [IsProbabilityMeasure P]) sind gleich, wenn sie bei true dieselbe Masse haben. Nicht für irgendein Maß auf Bool: Dort ist die Masse bei false frei.' },
-    { name: 'Ber_apply_true', kind: 'rule', sig: 'Ber_apply_true p : Ber p {true} = ENNReal.ofReal p', en: 'Given, from Mathlib: the mass of Ber p at true. ENNReal.ofReal p is the mass ↑p.', de: 'Gegeben, aus Mathlib: die Masse von Ber p bei true. ENNReal.ofReal p ist die Masse ↑p.' },
-    { name: 'Ber_apply_false', kind: 'rule', sig: 'Ber_apply_false p : Ber p {false} = ENNReal.ofReal (σ p)', en: 'Given, from Mathlib: the mass of Ber p at false.', de: 'Gegeben, aus Mathlib: die Masse von Ber p bei false.' },
     { name: 'Ber_true', kind: 'lemma', sig: 'Ber p {true} = (↑p : ℝ≥0∞)', en: 'Proved by you in Bernoulli: the mass of Ber p at true.', de: 'Von dir bewiesen in „Bernoulli“: die Masse von Ber p bei true.' },
     { name: 'Ber_def', kind: 'lemma', sig: 'Ber p = (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false', en: 'Proved by you in Bernoulli: Ber p is two point masses, p at true and σ p at false.', de: 'Von dir bewiesen in „Bernoulli“: Ber p ist zwei Punktmassen, p bei true und σ p bei false.' },
     { name: 'Ber_false', kind: 'lemma', sig: 'Ber p {false} = (↑(σ p) : ℝ≥0∞)', en: 'Proved by you in Bernoulli: the mass of Ber p at false.', de: 'Von dir bewiesen in „Bernoulli“: die Masse von Ber p bei false.' },
@@ -5837,6 +5837,32 @@
       const cs = [...(i < 0 ? '' : goal.slice(i)).matchAll(/\bBer (\w+|\([^()]*\))/g)].map(m => `(Ber ${m[1]})`)
       return [...new Set([...vs, ...cs])]
     }
+    // (a rule whose argument the rewrite cannot find on the side it starts from, rw [← add_symm_eq_one]:
+    // the 1 has no p, and Lean leaves a hole ?m in the goal; the rule with the names of the goal of that
+    // type, add_symm_eq_one p, the arguments it can find as _, the user; null when nothing is missing)
+    fills(name, back) {
+      const full = LEAN_SIGS[name], args = explicitArgs(name)
+      if (!full || !args?.length) return null
+      const s = full.replace(/^theorem\s+\S+\s*/, ''), k = topColon(s)
+      if (k < 0) return null
+      const body = s.slice(k + 3), eq = topSplit(body, '=') ?? topSplit(body, '↔')
+      if (!eq) return null
+      const from = back ? eq[1] : eq[0]
+      const word = x => new RegExp(`(?<![\\w'.₀-₉])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w'₀-₉])`)
+      const missing = a => !a.prop && !word(a.name).test(from)
+      const last = args.reduce((j, a, i) => missing(a) ? i : j, -1)
+      if (last < 0) return null
+      const norm = t => t.replace(/\bENNReal\b/g, 'ℝ≥0∞').replace(/\bNat\b/g, 'ℕ').replace(/^↑/, '').trim()
+      const vs = this.vars()
+      let combos = [[]]
+      for (const a of args.slice(0, last + 1)) {
+        if (!missing(a)) { combos = combos.map(c => [...c, '_']); continue }
+        const c = vs.filter(x => usable(x.name) && norm(x.type) === norm(a.type)).map(x => x.name)
+        if (!c.length) return null
+        combos = combos.flatMap(x => c.map(y => [...x, y])).slice(0, 6)
+      }
+      return combos.map(c => `${name} ${c.join(' ')}`)
+    }
     tapRule(it) {
       const v = this.input?.value ?? '', n = it.name, t = v.replace(/\s+$/, '')
       // (the caret inside the line, as in the brackets of an argument (Nat.le_add_right k ▏)): the name there)
@@ -5898,11 +5924,15 @@
         }
         if (withs.length) names = withs
       }
+      // (the rule alone, no other choice: with the arguments a rewrite cannot find, see fills)
+      const plain = names.length === 1 && names[0] === n && !hv
+      const fill = back => (plain && this.fills(n, back)) || names
       const set = make => {
         if (names.length > 1) { this.choice = { from: n, options: names.map(x => ({ label: x, text: make(x), set: true })) }; return this.render() }
         this.input.value = this.typed = make(names[0]); this.render()
       }
       if (/\[[^\]]*$/.test(v)) {
+        if (/^\s*(rw|simp_rw|rewrite)\b/.test(t.replace(/^.*<;>\s*/, ''))) names = fill(t.endsWith('←'))
         if (/[\[←]$/.test(t)) return set(x => t + (t.endsWith('←') ? ' ' : '') + x)
         if (/,$/.test(t)) return set(x => t + ' ' + x)
         if (/ $/.test(v)) return set(x => v + x)
@@ -5942,7 +5972,10 @@
       { const j = ways.findIndex(([k]) => k === 'simp')
         if (j >= 0) ways.splice(j + 1, 0, ...this.vars().filter(v => usable(v.name) && isFact(v.type)).map(f => [`simp at ${f.name}`, x => `simp [${x}] at ${f.name}`])) }
       // (first the tactic, then, for a theorem about a distribution, which one)
-      const opt = ([label, make]) => names.length > 1 ? { label, next: names.map(x => ({ label: x, text: make(x) })) } : { label, text: make(names[0]) }
+      const opt = ([label, make]) => {
+        const nm = /^(rw|simp_rw)\b/.test(label) ? fill(/ ←$/.test(label)) : names
+        return nm.length > 1 ? { label, next: nm.map(x => ({ label: x, text: make(x) })) } : { label, text: make(nm[0]) }
+      }
       if (ways.length > 1) { this.choice = { from: n, options: ways.map(opt) }; return this.render() }
       const o = opt(ways[0] ?? ['rw', x => `rw [${x}]`])
       if (o.next) { this.choice = { from: n, options: o.next }; return this.render() }

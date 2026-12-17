@@ -82,7 +82,7 @@ constructor <;> simp [add_apply, smul_apply, smul_eq_mul, dirac_true, dirac_fals
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (new := "Ber_apply_true, Ber_apply_false") (uses := "prob_iff, Fintype.sum_bool, Ber_true, Ber_false, add_symm_eq_one, Ber_apply_true, Ber_apply_false, add_apply, Ber_def, add_zero, zero_add, exact, rw, simp")
+::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (uses := "prob_iff, Fintype.sum_bool, Ber_true, Ber_false, add_symm_eq_one, add_apply, Ber_def, add_zero, zero_add, exact, rw, simp")
 :::hint (anchor := "none")
 :::
 
@@ -112,15 +112,9 @@ rw [prob_iff, Fintype.sum_bool]
 simp
 ```
 :::
-:::solution
-```
-rw [prob_iff, Fintype.sum_bool, Ber_apply_true, Ber_apply_false]
-exact add_symm_eq_one p
-```
-:::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = Ber ⟦p ‖ p, σ p⟧") (lemma := "eq_Ber") (uses := "bool_ext, Ber_true, Ber_false, Ber_apply_true, Ber_apply_false, Ber_def, Ber_total, apply, exact, rw, simp")
+:::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (p : I) (h : P {true} = p) : P = Ber ⟦p ‖ p, σ p⟧") (lemma := "eq_Ber") (uses := "bool_ext, Ber_true, Ber_false, Ber_def, Ber_total, prob_Ber, add_apply, apply, exact, rw, simp")
 :::en
 *Every distribution is a `Ber`.*
 :::
@@ -156,7 +150,7 @@ simp [h]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_draw let _ ← Ber p; Q) = ⟦Q ‖ Q, Ber p, dirac true⟧") (lemma := "Ber_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, Ber_total, one_mul, mass_total, Ber_true, Ber_false, add_symm_eq_one, mul_comm, mul_add, mul_one, Ber_apply_true, Ber_apply_false, Ber_def, eq_Ber, ext, rw, simp")
+:::::leanonly (proof := "(p : I) (Q : Measure Bool) : (do_draw let _ ← Ber p; Q) = ⟦Q ‖ Q, Ber p, dirac true⟧") (lemma := "Ber_unused") (uses := "bind_apply, Fintype.sum_bool, add_mul, Ber_total, one_mul, mass_total, Ber_true, Ber_false, add_symm_eq_one, mul_comm, mul_add, mul_one, add_apply, Ber_def, eq_Ber, prob_Ber, ext, rw, simp")
 ::::hint (anchor := "none")
 ::::
 
@@ -218,7 +212,7 @@ rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, mul_comm, mul_comm (↑(�
 :::
 :::::
 
-:::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, add_mul, one_mul, bind_apply, mul_comm, Ber_unused, add_apply, apply, rw, simp")
+:::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, add_mul, one_mul, add_apply, bind_apply, mul_comm, Ber_unused, apply, rw, simp")
 ::::hint (anchor := "statement")
 :::en
 First `Ber p`; after `true` a second trial `Ber q`, after `false` `Ber r`. When
