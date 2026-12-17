@@ -13,12 +13,12 @@ htmlSplit := .never
 ::::hint (anchor := "intro")
 :::en
 Every distribution on `Bool` is a Bernoulli distribution: `Ber p` has mass $`p` at `true` and
-$`1 - p` at `false`. Then several of them, independent of each other, and the `true` among them counted.
+$`1 - p` at `false`.
 :::
 
 :::de
 Jede Verteilung auf `Bool` ist eine Bernoulli-Verteilung: `Ber p` hat Masse $`p` bei `true` und
-$`1 - p` bei `false`. Dann mehrere davon, unabhängig voneinander, und die `true` unter ihnen gezählt.
+$`1 - p` bei `false`.
 :::
 
 ```
