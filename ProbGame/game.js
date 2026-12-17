@@ -4977,10 +4977,30 @@
   // (obtain: the patterns for an assumption ∃ x ∈ s, … or A ∧ B: a name for each point and each part,
   // ⟨x, hx, h⟩; and for a part that is an equation with a name on one side, rfl in its place, which puts
   // the other side for that name everywhere: obtain ⟨x, hx, rfl⟩ := hl, the user, as rw with its choices)
-  const obtainPatterns = (type, taken) => {
+  // (a name not yet used, the first free one of `want`, else in ASCII with a number, h1, h2, …: a name
+  // with a subscript, h₁, a mouse-only player could not tap, an agent who played it through)
+  const freshIn = (used, ...want) => {
+    let n = want.find(w => !used.has(w))
+    if (n === undefined) { const base = want[0].replace(/[\d₀-₉']+$/, '') || 'h'; for (let k = 1; used.has(n = base + k); k++); }
+    used.add(n); return n
+  }
+  // (a name that can be typed, and so tapped: h, h1, h₁, hx', not h✝ or a✝, which Lean hides)
+  const usable = n => /^[\p{L}_][\p{L}\p{N}_'!?]*$/u.test(n) && !/^inst/.test(n)
+  const obtainPatterns = (type, taken, own) => {
     const used = new Set(taken), names = [], bound = []
-    const pick = (...want) => { const n = want.find(w => !used.has(w)) ?? want[0] + '₁'; used.add(n); return n }
+    const pick = (...want) => freshIn(used, ...want)
     let t = type.trim()
+    // (an ∨: one case each, obtain h | h := h, the assumption's own name for both; an equation with a name
+    // on one side also rfl, as in obtain rfl | hx := hx, the agent who played it through)
+    const or = topSplit(t, '∨')
+    if (or && !/^∃/.test(t)) {
+      const n = own ?? pick('h'), local = new Set(taken)
+      const isName = e => /^[^\s()⟨⟩\[\]{}.,]+$/.test(e.trim()) && local.has(e.trim())
+      const parts = [or[0]]; for (let rest = or[1], q; rest !== null;) { q = topSplit(rest, '∨'); if (q) { parts.push(q[0]); rest = q[1] } else { parts.push(rest); rest = null } }
+      const out = [parts.map(() => n).join(' | ')]
+      parts.forEach((p, i) => { const eq = topSplit(p, '='); if (eq && (isName(eq[0]) || isName(eq[1]))) out.push(parts.map((_, j) => j === i ? 'rfl' : n).join(' | ')) })
+      return out
+    }
     for (let m; (m = /^∃\s*\(?([^,]*?)\)?\s*,\s*/.exec(t)); t = t.slice(m[0].length).trim()) {
       const b = m[1].trim(), mem = /^(\S+)\s*∈/.exec(b)
       // (Lean's a_1 for a name taken: x, y, z read better)
@@ -5008,7 +5028,7 @@
   // intro should take all it can)
   const introNames = (tgt, taken) => {
     const used = new Set(taken), names = []
-    const pick = (...want) => { const n = want.find(w => !used.has(w)) ?? want[0] + '₁'; used.add(n); return n }
+    const pick = (...want) => freshIn(used, ...want)
     // (the first top-level position of a character, before any binder at the top)
     const top = (t, ch) => {
       let d = 0
@@ -5034,16 +5054,17 @@
         }
         continue
       }
-      if (/^\S*\.PairwiseDisjoint\b|^Set\.PairwiseDisjoint\b/.test(t)) {
-        const a = pick('a', 'a₁'), b = pick('b', 'b₁')
+      // (also (↑{l ∈ … | …}).PairwiseDisjoint f, a set in brackets, an agent who played it through)
+      if (/^\S*\.PairwiseDisjoint\b|^\(.*\)\.PairwiseDisjoint\b|^Set\.PairwiseDisjoint\b/.test(t)) {
+        const a = pick('a', 'a1', 'a2'), b = pick('b', 'b1', 'b2')
         names.push(a, pick('h' + a), b, pick('h' + b), pick('hab', 'h' + a + b)); break
       }
-      if (/^Function\.Injective\b/.test(t)) { names.push(pick('a', 'a₁'), pick('b', 'b₁'), pick('h', 'h2')); break }
+      if (/^Function\.Injective\b/.test(t)) { names.push(pick('a', 'a1', 'a2'), pick('b', 'b1', 'b2'), pick('h', 'h2')); break }
       const arrow = top(t, '→')
       if (arrow > 0) { names.push(pick('h', 'h2', 'h3', 'h4')); t = t.slice(arrow + 1).trim(); continue }
       if (/^¬/.test(t) || top(t, '≠') > 0) { names.push(pick('h', 'h2', 'h3', 'h4')); break }
       const sub = top(t, '⊆')
-      if (sub > 0) { const a = pick('a', 'x', 'a₁'); names.push(a, pick('h' + a)); break }
+      if (sub > 0) { const a = pick('a', 'x', 'a1'); names.push(a, pick('h' + a)); break }
       break
     }
     return names
@@ -5691,7 +5712,7 @@
       return out
     }
     // a name not yet taken in the goal
-    fresh(...want) { const taken = new Set(this.vars().map(v => v.name)); return want.find(n => !taken.has(n)) ?? want[0] + '₁' }
+    fresh(...want) { return freshIn(new Set(this.vars().map(v => v.name)), ...want) }
     // a line put together by taps, into the input (it runs with Run or Enter, as a typed one):
     // after `t <;>` it goes on that line, else it takes the place of what is there
     // (`base`: the line before the tap, `cases f true <;> `, kept over a choice in two steps)
@@ -5701,7 +5722,7 @@
       this.input.value = this.typed = (base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')) + text
       this.render(); this.input?.focus({ preventScroll: true })
       // (a tactic that needs nothing more, rfl, decide, ring, simp, push_cast: it runs right away)
-      if (/^(rfl|decide|ring|simp|push_cast|simp at [A-Za-z]\w*'?)$/.test(text)) this.run()
+      if (/^(rfl|decide|ring|simp|push_cast)$/.test(text) || /^simp at \S+$/.test(text)) this.run()
     }
     // (a tactic with nothing to work on here: said so, nothing in the input)
     nothing(text) { this.choice = null; this.error = text; this.render() }
@@ -5714,13 +5735,22 @@
       switch (it.name) {
         case '<;>': this.input.value = this.typed = v.replace(/\s*$/, '') + ' <;> '; this.choice = null; this.render(); this.input.focus({ preventScroll: true }); return
         case 'cases': {
-          const vs = this.vars(), b = vs.filter(x => /^(Bool|ℕ|Nat)$/.test(x.type))
-          const pick = (b.length ? b : vs.filter(x => !/[→:]/.test(x.type) || /=/.test(x.type))).map(x => `cases ${x.name}`)
+          // (the Bool and ℕ variables and the assumptions to split, always: with a number in the goal the
+          // assumptions were missing, an agent who played it through; an assumption A ∨ B as obtain h | h := h,
+          // since cases would leave both cases with a hidden name h✝)
+          const vs = this.vars().filter(x => usable(x.name)), b = vs.filter(x => /^(Bool|ℕ|Nat)$/.test(x.type))
+          const ob = INVENTORY.find(i => i.name === 'obtain'), hasObtain = ob && this.available(ob)
+          // (an assumption cases can split: ∨, ∧, ↔, ∃, an equation, x ∈ [], False; not x ∈ S for a Finset)
+          const flat = t => t.replace(/\([^()]*\)/g, '()')
+          const facts = vs.filter(x => isFact(x.type) && !/^[∀¬]/.test(x.type.trim()) && !/[→≠]/.test(flat(x.type)) && /[∨∧↔∃]|(?<![≤≥<>!])=|∈ \[\]|^False$/.test(flat(x.type)))
+          const split = x => { const or = topSplit(x.type, '∨'); return or && hasObtain ? obtainPatterns(x.type, vs.map(v => v.name), x.name).map(p => `obtain ${p} := ${x.name}`)[0] : `cases ${x.name}` }
+          const pick = [...b.map(x => `cases ${x.name}`), ...facts.map(split)]
           // (a map f : Bool → …: its value at a point is a Bool too, `cases f true`; first f, then the point)
           const fs = vs.filter(x => /^Bool → Bool$/.test(x.type)).map(x => ({ text: `cases ${x.name}`, label: x.name,
             next: ['true', 'false'].map(v => ({ text: `cases ${x.name} ${v}`, label: v })) }))
-          if (fs.length) { this.choice = { from: it.name, options: [...pick.map(o => ({ text: o, label: o.replace(/^cases /, '') })), ...fs] }; return this.render() }
-          return pick.length ? ask(pick, o => o.replace(/^cases /, '')) : this.nothing(tr('No variable in this goal to split with cases.'))
+          if (fs.length) { this.choice = { from: it.name, options: [...pick.map(o => ({ text: o, label: o.startsWith('obtain ') ? o : o.replace(/^cases /, '') })), ...fs] }; return this.render() }
+          const lab = o => o.startsWith('obtain ') ? o : o.replace(/^cases /, '')
+          return pick.length ? ask(pick, lab) : this.nothing(tr('No variable in this goal to split with cases.'))
         }
         case "induction'": {
           // (over a number n: 0 and n + 1; over a list l: [] and y :: l, a new name y for the entry in front)
@@ -5750,8 +5780,8 @@
           // (the assumptions to take apart, ∃ … or A ∧ B; the pattern from its type, the player chooses
           // with or without rfl; several assumptions: first which, then the pattern)
           const vs = this.vars(), taken = vs.map(v => v.name)
-          const hyps = vs.map(v => ({ v, pats: obtainPatterns(v.type, taken) })).filter(x => x.pats.length)
-          if (!hyps.length) return this.nothing(tr('No assumption ∃ … or A ∧ B to take apart.'))
+          const hyps = vs.filter(v => usable(v.name)).map(v => ({ v, pats: obtainPatterns(v.type, taken, v.name) })).filter(x => x.pats.length)
+          if (!hyps.length) return this.nothing(tr('No assumption ∃ …, A ∧ B or A ∨ B to take apart.'))
           // (the user: say which assumption; each choice is the whole line, obtain ⟨…⟩ := hl, and with several
           // assumptions the first step shows each with its type)
           const opts = ({ v, pats }) => pats.map(q => ({ text: `obtain ${q} := ${v.name}`, label: `obtain ${q} := ${v.name}` }))
@@ -5783,7 +5813,7 @@
         // (simp on the goal, or on an assumption that is a statement, `simp at h`: one choice each, as
         // for a theorem with rw at h; typed, simp at h always went, the user 2026-12-14)
         case 'simp': {
-          const facts = this.vars().filter(f => /^[A-Za-z]\w*'?$/.test(f.name) && isFact(f.type))
+          const facts = this.vars().filter(f => usable(f.name) && isFact(f.type))
           return ask(['simp', ...facts.map(f => `simp at ${f.name}`)])
         }
         case 'apply': case 'exists': return this.put(it.name + ' ')
@@ -5809,7 +5839,19 @@
     }
     tapRule(it) {
       const v = this.input?.value ?? '', n = it.name, t = v.replace(/\s+$/, '')
+      // (the caret inside the line, as in the brackets of an argument (Nat.le_add_right k ▏)): the name there)
+      // (only a name of the goal, ih hl' hx: a rule of the inventory goes on at the end, rw [… (…), next])
+      if (this.caret != null && this.caret < v.length && v.trim() && this.vars().some(x => x.name === n)) return this.putTerm(n)
       this.choice = null; this.caret = null
+      // (after ␣ in a line with a rule: the tapped rule is an argument of the one before, in parentheses,
+      // with the caret inside for its own arguments, rw [← Nat.choose_mul_factorial_mul_factorial
+      // (Nat.le_add_right k m)], exact Finset.mem_of_mem_erase (ih hl' hx); the agent who played it through)
+      const arg = (head, tail) => { this.around(`${head} (${n}`, `)${tail}`) }
+      if (/ $/.test(v) && t) {
+        const closed = /^(.*\S)\s*\]$/.exec(t)
+        if (closed && /\[[^\]]*\S/.test(t) && !/[\[,←]$/.test(closed[1])) return arg(closed[1], ']')
+        if (/^(apply|exact|have\b.*:=|exists)\s+\S/.test(t.replace(/^.*<;>\s*/, '')) && !/:=$/.test(t)) return arg(t, '')
+      }
       // (a theorem about a distribution, `measure: true`: the name alone, or with one of them)
       const ms = it.measure ? this.measures() : []
       let names = [n, ...ms.map(m => `${n} ${m}`)]
@@ -5893,12 +5935,12 @@
       // (rw at an assumption of the goal, `rw [prob_bool] at h`: one way for each named assumption that
       // is a statement, not a thing such as `P : Measure Bool`)
       if (ways.some(([k]) => k === 'rw')) {
-        const facts = this.vars().filter(v => /^[A-Za-z]\w*'?$/.test(v.name) && isFact(v.type))
+        const facts = this.vars().filter(v => usable(v.name) && isFact(v.type))
         ways.splice(1, 0, ...facts.map(f => [`rw at ${f.name}`, x => `rw [${x}] at ${f.name}`]))
       }
       // (and simp [x] at h, right after simp [x], the same way)
       { const j = ways.findIndex(([k]) => k === 'simp')
-        if (j >= 0) ways.splice(j + 1, 0, ...this.vars().filter(v => /^[A-Za-z]\w*'?$/.test(v.name) && isFact(v.type)).map(f => [`simp at ${f.name}`, x => `simp [${x}] at ${f.name}`])) }
+        if (j >= 0) ways.splice(j + 1, 0, ...this.vars().filter(v => usable(v.name) && isFact(v.type)).map(f => [`simp at ${f.name}`, x => `simp [${x}] at ${f.name}`])) }
       // (first the tactic, then, for a theorem about a distribution, which one)
       const opt = ([label, make]) => names.length > 1 ? { label, next: names.map(x => ({ label: x, text: make(x) })) } : { label, text: make(names[0]) }
       if (ways.length > 1) { this.choice = { from: n, options: ways.map(opt) }; return this.render() }
@@ -5981,7 +6023,7 @@
         if (TOUCH()) key('⌨', tr(KEYBOARD ? 'No keyboard' : 'Keyboard'), () => { KEYBOARD = !KEYBOARD; this.render(); if (KEYBOARD) this.input?.focus() }, ' pg-key-op' + (KEYBOARD ? ' pg-on' : ''))
         return box
       }
-      const names = [...new Set(this.vars().map(v => v.name).filter(n => !/^inst/.test(n) && !/†/.test(n)))]
+      const names = [...new Set(this.vars().map(v => v.name).filter(usable))]
       // (true and false only where the goal is about Bool: a coin, a map on Bool, …)
       const bool = /\b(Bool|true|false|Ber)\b/.test(String(this.goals?.[0] ?? this.statement ?? ''))
       // (in the real numbers: the numbers of the goal and ×, for a factor as in linear_combination 2 * h)
