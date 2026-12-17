@@ -654,23 +654,6 @@ def ENNReal := WithTop ℝ≥0
 :::
 
 :::en
-- A rule with a condition also goes into `rw` without its argument: Lean then asks for the condition afterwards, as a goal of its own.
-:::
-
-:::de
-- Eine Regel mit Bedingung geht auch ohne ihr Argument in `rw`: Dann fragt Lean die Bedingung danach ab, als eigenes Ziel.
-:::
-
-:::en
-- Compute, take back, at most: the rules of this world together. What may be taken back here?
-:::
-
-:::de
-- Rechnen, zurücknehmen, höchstens: die Regeln dieser Welt zusammen. Was darf man hier
-  zurücknehmen?
-:::
-
-:::en
 *World Discrete*
 :::
 
@@ -826,14 +809,6 @@ IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 :::de
 - `dirac b` beschreibt ein Experiment mit sicherem Ausgang: Es zeigt immer `b`. Seine Verteilung,
   `dirac b : Measure Bool`, legt Masse `1` auf `b` und `0` auf den anderen Punkt.
-:::
-
-:::en
-- `rw [dirac_apply]` writes the mass of `dirac b` at `true` as `bif b == true then 1 else 0`.
-:::
-
-:::de
-- `rw [dirac_apply]` schreibt die Masse von `dirac b` bei `true` als `bif b == true then 1 else 0`.
 :::
 
 :::en
@@ -997,19 +972,6 @@ IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 :::
 
 :::en
-- A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
-  shows `true`,
-  a second trial is drawn, the one at `T`; if it shows `false`, the one at `F`. What is the
-  probability that the second trial shows `true`?
-:::
-
-:::de
-- Ein zweistufiges Experiment: zuerst ein Zug aus `P`, mit Masse $`p` bei `true`. Zeigt er
-  `true`, wird ein zweiter Versuch gezogen, der bei `T`; zeigt er `false`, der bei `F`. Wie groß ist
-  die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
-:::
-
-:::en
 *Level 19.* *Draw and give back.*
 :::
 
@@ -1055,14 +1017,6 @@ IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 
 :::de
 - `hκ : ∀ x, IsProbabilityMeasure (κ x)` sagt, dass jedes `κ x` eine Verteilung ist: `bool_ext` braucht das.
-:::
-
-:::en
-- Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
-:::
-
-:::de
-- Aus der Punktmasse `dirac b` ziehen gibt sicher `b`: Die Ziehung kann weg.
 :::
 
 :::en
@@ -1276,20 +1230,17 @@ def unitInterval.symm : I → I :=
 
 :::en
 Every distribution on `Bool` is a Bernoulli distribution: `Ber p` has mass $`p` at `true` and
-$`1 - p` at `false`. Then several of them, independent of each other, and the `true` among them counted.
+$`1 - p` at `false`.
 :::
 
 :::de
 Jede Verteilung auf `Bool` ist eine Bernoulli-Verteilung: `Ber p` hat Masse $`p` bei `true` und
-$`1 - p` bei `false`. Dann mehrere davon, unabhängig voneinander, und die `true` unter ihnen gezählt.
+$`1 - p` bei `false`.
 :::
 
 ```
--- Mathlib: mass p at x, mass 1 - p at y
-def bernoulliMeasure (x y : X) (p : I) : Measure X :=
-  toNNReal p • dirac x + toNNReal (σ p) • dirac y
-
-abbrev Ber (p : I) : Measure Bool := bernoulliMeasure true false p
+-- mass p at true, mass 1 - p at false
+def Ber (p : I) : Measure Bool := ↑p • dirac true + ↑(σ p) • dirac false
 ```
 
 :::en

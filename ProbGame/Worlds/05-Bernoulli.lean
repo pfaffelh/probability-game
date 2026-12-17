@@ -22,15 +22,12 @@ $`1 - p` bei `false`.
 :::
 
 ```
--- Mathlib: mass p at x, mass 1 - p at y
-def bernoulliMeasure (x y : X) (p : I) : Measure X :=
-  toNNReal p • dirac x + toNNReal (σ p) • dirac y
-
-abbrev Ber (p : I) : Measure Bool := bernoulliMeasure true false p
+-- mass p at true, mass 1 - p at false
+def Ber (p : I) : Measure Bool := ↑p • dirac true + ↑(σ p) • dirac false
 ```
 ::::
 
-:::::circuit (height := "400") (inputs := "x") (gates := "") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : Ber p = (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false") (lemma := "Ber_def") (play := "x>out") (new := "Ber_apply_true, Ber_apply_false, add_apply, smul_apply, smul_eq_mul") (uses := "add_apply, smul_apply, smul_eq_mul, dirac_false, Bool.cond_true, Bool.cond_false, mul_zero, mul_one, zero_add, Ber_apply_false, dirac_true, add_zero, Ber_apply_true, zero_mul, one_mul, add_symm_eq_one, dirac_bind, dirac_self, dirac_apply, cases, exact, ext, rw, simp")
+:::::circuit (height := "400") (inputs := "x") (gates := "") (coins := "p") (target := "bool true:p false:1-p") (context := "Lean/Rules.lean") (proof := "(p : I) : Ber p = (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false") (lemma := "Ber_def") (play := "x>out") (new := "add_apply, smul_apply, smul_eq_mul") (uses := "rfl")
 :::en
 *Two point masses.*
 :::
@@ -54,29 +51,12 @@ $`1 - p` bei `false`.
 
 :::solution
 ```
-ext b
-cases b
-rw [add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, dirac_false, dirac_false]
-rw [Bool.cond_true, Bool.cond_false, mul_zero, mul_one, zero_add]
-exact Ber_apply_false p
-rw [add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, dirac_true, dirac_true]
-rw [Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero]
-exact Ber_apply_true p
-```
-:::
-:::solution
-```
-ext b
-cases b
-simp [add_apply, smul_apply, smul_eq_mul, dirac_false]
-exact Ber_apply_false p
-simp [add_apply, smul_apply, smul_eq_mul, dirac_true]
-exact Ber_apply_true p
+rfl
 ```
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) : Ber p {true} = p ∧ Ber p {false} = σ p") (lemma := "Ber_true, Ber_false") (uses := "Ber_def, add_apply, smul_apply, smul_eq_mul, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, dirac_false, zero_add, one_mul, zero_mul, add_symm_eq_one, dirac_bind, dirac_self, dirac_apply, <;>, constructor, rw, simp, -Ber_apply_true, -Ber_apply_false")
+:::::leanonly (proof := "(p : I) : Ber p {true} = p ∧ Ber p {false} = σ p") (lemma := "Ber_true, Ber_false") (uses := "Ber_def, add_apply, smul_apply, smul_eq_mul, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero, dirac_false, zero_add, one_mul, zero_mul, add_symm_eq_one, dirac_bind, dirac_self, dirac_apply, <;>, constructor, rw, simp")
 :::en
 *The masses at true and at false.*
 :::
@@ -102,7 +82,7 @@ constructor <;> simp [add_apply, smul_apply, smul_eq_mul, dirac_true, dirac_fals
 :::
 :::::
 
-::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (uses := "prob_iff, Fintype.sum_bool, Ber_true, Ber_false, add_symm_eq_one, Ber_apply_true, Ber_apply_false, add_apply, Ber_def, add_zero, zero_add, exact, rw, simp")
+::::leanonly (proof := "(p : I) : IsProbabilityMeasure (Ber p)") (lemma := "Ber_total, prob_Ber") (new := "Ber_apply_true, Ber_apply_false") (uses := "prob_iff, Fintype.sum_bool, Ber_true, Ber_false, add_symm_eq_one, Ber_apply_true, Ber_apply_false, add_apply, Ber_def, add_zero, zero_add, exact, rw, simp")
 :::hint (anchor := "none")
 :::
 

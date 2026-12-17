@@ -193,8 +193,22 @@ namespace ProbGame
 noncomputable instance : CoeTC I ENNReal := ⟨mass⟩
 
 /-- The Bernoulli distribution on `Bool`: `true` with probability `p`, `false` with probability
-`1 - p` (Mathlib's `bernoulliMeasure true false p`). -/
-noncomputable abbrev Ber (p : I) : Measure Bool := bernoulliMeasure true false p
+`1 - p`, as two point masses (so that *Bernoulli 1*, `Ber_def`, is `rfl`; Mathlib's
+`bernoulliMeasure true false p` is the same measure, `Ber_eq_bernoulliMeasure`). -/
+noncomputable def Ber (p : I) : Measure Bool := (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false
+
+/-- `Ber p` is Mathlib's `bernoulliMeasure true false p`. -/
+theorem Ber_eq_bernoulliMeasure (p : I) : Ber p = bernoulliMeasure true false p := by
+  rw [Measure.ext_iff_singleton]
+  intro b
+  cases b
+  · rw [show bernoulliMeasure true false p = Measure.coin p from rfl, Measure.coin_apply_false]
+    simp [Ber, mass]
+  · rw [show bernoulliMeasure true false p = Measure.coin p from rfl, Measure.coin_apply_true]
+    simp [Ber, mass]
+
+instance (p : I) : IsProbabilityMeasure (Ber p) := by
+  rw [Ber_eq_bernoulliMeasure]; infer_instance
 
 /-- The discrete measure with the masses `w`: `w : α → ℝ≥0∞` gives each point `a` its mass
 `w a` (a number in `ℝ≥0∞`, not in `ℝ`), and `Discrete w = ∑' a, w a • dirac a`
@@ -203,10 +217,12 @@ noncomputable abbrev Discrete {α : Type} [MeasurableSpace α] (w : α → ℝ�
   Measure.discreteMeasure w id
 
 /-- Given, from Mathlib: the mass of `Ber p` at `true`. -/
-theorem Ber_apply_true (p : I) : Ber p {true} = ENNReal.ofReal p := Measure.coin_apply_true p
+theorem Ber_apply_true (p : I) : Ber p {true} = ENNReal.ofReal p := by
+  rw [Ber_eq_bernoulliMeasure]; exact Measure.coin_apply_true p
 
 /-- Given, from Mathlib: the mass of `Ber p` at `false`. -/
-theorem Ber_apply_false (p : I) : Ber p {false} = ENNReal.ofReal (σ p) := Measure.coin_apply_false p
+theorem Ber_apply_false (p : I) : Ber p {false} = ENNReal.ofReal (σ p) := by
+  rw [Ber_eq_bernoulliMeasure]; exact Measure.coin_apply_false p
 
 instance {α : Type} [MeasurableSpace α] (c : Bool) (P Q : Measure α) [h : IsProbabilityMeasure P]
     [h' : IsProbabilityMeasure Q] : IsProbabilityMeasure (bif c then P else Q) := by
@@ -215,10 +231,10 @@ instance {α : Type} [MeasurableSpace α] (c : Bool) (P Q : Measure α) [h : IsP
   · exact h
 
 /-- The mass of a Ber at `true`. -/
-theorem Ber_true (p : I) : Ber p {true} = p := Measure.coin_apply_true p
+theorem Ber_true (p : I) : Ber p {true} = p := Ber_apply_true p
 
 /-- The mass of a Ber at `false`. -/
-theorem Ber_false (p : I) : Ber p {false} = σ p := Measure.coin_apply_false p
+theorem Ber_false (p : I) : Ber p {false} = σ p := Ber_apply_false p
 
 /-- The masses of a measure on `Bool`, at its two points, add up to its total mass. -/
 theorem mass_univ (P : Measure Bool) : P {true} + P {false} = P Set.univ := by
@@ -296,15 +312,7 @@ theorem mass_not (P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P {b} 
   Measure.ext_iff_singleton.mpr h
 
 /-- A Ber is two point masses, `p` at `true` and `σ p` at `false` (proved by the player in *Bernoulli*). -/
-theorem Ber_def (p : I) : Ber p = (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false := by
-  ext b
-  cases b
-  · rw [add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, dirac_false, dirac_false, Bool.cond_true,
-      Bool.cond_false, mul_zero, mul_one, zero_add]
-    exact Ber_apply_false p
-  · rw [add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, dirac_true, dirac_true, Bool.cond_true,
-      Bool.cond_false, mul_one, mul_zero, add_zero]
-    exact Ber_apply_true p
+theorem Ber_def (p : I) : Ber p = (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false := rfl
 
 /-- One Coin, *One bar is enough*: two probability measures on `Bool` are the same when they have
 the same mass at `true`. -/
@@ -463,8 +471,8 @@ end laws
 
 /-- Independence: two coins, both `true`, is a Ber `p * q`. -/
 theorem Ber_and (p q : I) :
-    (do_draw let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q) :=
-  Measure.twoCoins_and_eq_coin p q
+    (do_draw let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q) := by
+  simp only [Ber_eq_bernoulliMeasure]; exact Measure.twoCoins_and_eq_coin p q
 
 /-- De Morgan. -/
 theorem or_eq (x y : Bool) : (x || y) = !(!x && !y) := by cases x <;> cases y <;> rfl
@@ -642,7 +650,7 @@ theorem binomial_formula (p : I) (k m : ℕ) :
 /-- (the game's `binomial` is the journal's `binom`, step by step) -/
 theorem binomial_eq_binom (p : I) : ∀ n, binomial p n = Measure.binom p n
   | 0 => rfl
-  | n + 1 => by rw [binomial_succ, binomial_eq_binom p n]; rfl
+  | n + 1 => by rw [binomial_succ, binomial_eq_binom p n, Ber_eq_bernoulliMeasure]; rfl
 
 /-- Binomial, thinning: of `binomial p n` successes each is kept with probability `q`. -/
 theorem binomial_thin (p q : I) (n : ℕ) : (do_draw let X ← binomial p n; binomial q X) = binomial (p * q) n := by
