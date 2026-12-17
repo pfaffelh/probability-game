@@ -866,16 +866,6 @@ ring
 :::
 ::::
 
-::::hint (anchor := "statement")
-:::en
-Drawing from the point mass `dirac b` gives `b`, for sure: the draw can be left out.
-:::
-
-:::de
-Aus der Punktmasse `dirac b` ziehen gibt sicher `b`: Die Ziehung kann weg.
-:::
-::::
-
 :::en
 *A sure draw.*
 :::
