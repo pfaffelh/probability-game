@@ -6034,8 +6034,20 @@
       const facts = new Set(this.vars().filter(v => isFact(v.type)).map(v => v.name))
       for (const n of [...names, ...(bool ? ['true', 'false'] : []), ...nums, ...(nums.length ? ['*'] : [])]) {
         if (!facts.has(n)) { key(n, n, () => this.putTerm(n), ' pg-key-name'); continue }
-        key(n, n, () => this.tapRule({ name: n }), ' pg-key-name pg-key-fact')
-        if (this.choice?.from === n) box.append(this.choicePop())
+        const kb = key(n, n, () => this.tapRule({ name: n }), ' pg-key-name pg-key-fact')
+        // (its choice: on a phone a line of its own under the keys; else over what is below, as at an item
+        // of the inventory, so that nothing moves, an agent who played it through by mouse)
+        if (this.choice?.from === n) {
+          const pop = this.choicePop(); box.append(pop)
+          if (!PHONE()) {
+            pop.classList.add('pg-chip-pop-above')
+            requestAnimationFrame(() => {
+              pop.style.left = `${Math.max(0, Math.min(kb.offsetLeft, box.clientWidth - pop.offsetWidth))}px`
+              pop.style.top = `${kb.offsetTop + kb.offsetHeight + 4}px`
+              pop.style.visibility = 'visible'
+            })
+          }
+        }
       }
       key('←', tr('backwards (in rw)'), () => this.putTerm('←'), ' pg-key-name pg-key-back')
       key('␣', tr('a space: what comes next is an argument'), () => this.putTerm(' '), ' pg-key-name')
@@ -6043,6 +6055,10 @@
       key('✕', tr('Clear the input'), () => { this.choice = null; this.input.value = this.typed = ''; this.render() }, ' pg-key-op')
       // (the keyboard: on a touch screen only; elsewhere one types anyway)
       if (TOUCH()) key('⌨', tr(KEYBOARD ? 'No keyboard' : 'Keyboard'), () => { KEYBOARD = !KEYBOARD; this.render(); if (KEYBOARD) this.input?.focus() }, ' pg-key-op' + (KEYBOARD ? ' pg-on' : ''))
+      // (the keys never get lower in a level: when a line takes a name away, the inventory under them
+      // stays where it is, and a click meant for an item hits it; an agent who played it through by mouse)
+      if (this.keysH) box.style.minHeight = `${this.keysH}px`
+      requestAnimationFrame(() => { if (box.isConnected && !box.querySelector(':scope > .pg-chip-pop:not(.pg-chip-pop-above)')) this.keysH = Math.max(this.keysH ?? 0, box.offsetHeight) })
       return box
     }
 

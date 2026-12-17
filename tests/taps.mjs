@@ -41,9 +41,11 @@ const state = async () => page.evaluate(() => {
     error: q('[class*="pg-error"], .pg-proof-error, .pg-coutput').filter(vis).map(e => e.innerText).join(' | ').slice(0, 400),
     lines: q('.pg-step').length,
     note: q('.pg-offpath').find(vis)?.innerText,
+    // (where the inventory begins: it should not move while a level is played, by mouse)
+    inv: Math.round(q('.pg-inventory').find(vis)?.getBoundingClientRect().top ?? -1),
   }
 })
-const show = (a, s) => console.log(`\n### ${a}\ninput: ${JSON.stringify(s.input)}\nchoice: ${JSON.stringify(s.choice)}\nkeys: ${s.keys}\n${s.error ? 'ERROR: ' + s.error + '\n' : ''}${s.note ? 'NOTE: ' + s.note + '\n' : ''}goal:\n${s.goal}`)
+const show = (a, s) => console.log(`\n### ${a}\ninput: ${JSON.stringify(s.input)}\nchoice: ${JSON.stringify(s.choice)}\nkeys: ${s.keys}\ninventory at y = ${s.inv}\n${s.error ? 'ERROR: ' + s.error + '\n' : ''}${s.note ? 'NOTE: ' + s.note + '\n' : ''}goal:\n${s.goal}`)
 for (const [i, a] of acts.entries()) {
   const [kind, ...r] = a.split(':'), arg = r.join(':')
   try {
