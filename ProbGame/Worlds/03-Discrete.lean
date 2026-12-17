@@ -707,21 +707,6 @@ rfl
 :::::
 
 :::::leanonly (proof := "(P : Measure Bool) (κ : Bool → Measure Bool) : (do_draw let x ← P; κ x) {true} = P {true} * κ true {true} + P {false} * κ false {true}") (new := "bind_apply") (lemma := "bind_true") (board := "bind") (uses := "bind_apply, Fintype.sum_bool, map_map, map_const, map_not_true, map_id, exact, rw, simp_rw")
-::::hint (anchor := "statement")
-:::en
-A two-stage experiment: first a draw from `P`, with mass $`p` at `true`. If it
-shows `true`,
-a second trial is drawn, the one at `T`; if it shows `false`, the one at `F`. What is the
-probability that the second trial shows `true`?
-:::
-
-:::de
-Ein zweistufiges Experiment: zuerst ein Zug aus `P`, mit Masse $`p` bei `true`. Zeigt er
-`true`, wird ein zweiter Versuch gezogen, der bei `T`; zeigt er `false`, der bei `F`. Wie groß ist
-die Wahrscheinlichkeit, dass der zweite Versuch `true` zeigt?
-:::
-::::
-
 :::en
 *Two ways to true.*
 :::
