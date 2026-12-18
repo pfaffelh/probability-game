@@ -44,7 +44,7 @@ def nodupLists (S : Finset α) : ℕ → Finset (List α)
 this gives the distribution of the number of `true` balls. -/
 def hypergeometric (t f n : ℕ) : Measure ℕ := do_draw
   let l ← uniformOn (nodupLists (urn t f) n)
-  return (l.map isLeft).count true
+  dirac ((l.map isLeft).count true)
 
 theorem hypergeometric_formula (t f k m : ℕ) :
     hypergeometric t f (k + m) {k}

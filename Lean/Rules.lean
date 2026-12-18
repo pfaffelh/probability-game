@@ -1050,7 +1050,7 @@ for lists. -/
 theorem uniformOn_bind_dirac_apply {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α]
     [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β]
     (S : Finset α) (g : α → β) (b : β) :
-    (do_draw let a ← uniformOn (S : Set α); return g a) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
+    (do_draw let a ← uniformOn (S : Set α); dirac (g a)) {b} = (#{a ∈ S | g a = b} : ℝ≥0∞) / #S := by
   rw [bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self]
 
 
@@ -1238,12 +1238,12 @@ balls (`Fin f`), `n` balls drawn without putting back, all lists alike; the numb
 among them. -/
 noncomputable def hypergeometric (t f n : ℕ) : Measure ℕ := do_draw
   let l ← uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))
-  return (l.map isLeft).count true
+  dirac ((l.map isLeft).count true)
 
 /-- Given: the definition of `hypergeometric`, unfolded. -/
-theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n = do_draw
+theorem hypergeometric_def (t f n : ℕ) : hypergeometric t f n = (do_draw
     let l ← uniformOn (nodupLists (urn t f) n : Set (List (Fin t ⊕ Fin f)))
-    return (l.map isLeft).count true := rfl
+    dirac ((l.map isLeft).count true)) := rfl
 
 /-- Hypergeometric 6: counting (proved by the player). -/
 theorem hypergeometric_apply (t f n k : ℕ) :
