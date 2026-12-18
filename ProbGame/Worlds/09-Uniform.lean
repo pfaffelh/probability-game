@@ -216,7 +216,7 @@ rw [Finset.inter_filter, Finset.inter_self]
 :::
 :::::
 
-:::::leanonly (proof := "{α β : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [mβ : MeasurableSpace β] [sβ : MeasurableSingletonClass β] [decβ : DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (uniformOn (S : Set α)).map g {b} = uniformOn (S : Set α) ↑{a ∈ S | g a = b}") (lemma := "map_uniformOn_apply_singleton") (new := "map_apply_preimage, uniformOn_inter_finset, Finset.coe_filter, Set.inter_def, Set.mem_preimage, Set.mem_singleton_iff") (group := "chance.count.hyper") (uses := "map_apply_preimage, uniformOn_inter_finset, Finset.coe_filter, Set.inter_def, Set.mem_preimage, Set.mem_singleton_iff, Finset.mem_coe, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_one_add_apply_succ, rw, simp_rw, -inter_filter_self, +uniformOn_apply_finset")
+:::::leanonly (proof := "{α β : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [mβ : MeasurableSpace β] [sβ : MeasurableSingletonClass β] [decβ : DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (uniformOn (S : Set α)).map g {b} = uniformOn (S : Set α) ↑{a ∈ S | g a = b}") (lemma := "map_uniformOn_apply_singleton") (new := "map_apply_preimage, Set.preimage_singleton, uniformOn_inter_finset, Set.inter_ofPred_eq_sep, Finset.coe_filter") (group := "chance.count.hyper") (uses := "map_apply_preimage, Set.preimage_singleton, uniformOn_inter_finset, Set.inter_ofPred_eq_sep, Finset.coe_filter, Finset.mem_coe, uniformOn_apply_singleton, uniformOn_def, uniformOn_eq_sum, map_one_add_apply_succ, rw, simp_rw, -inter_filter_self, +uniformOn_apply_finset")
 ::::hint (anchor := "statement")
 :::en
 The map `g` sends to `b` the mass of the points it sends to `b`, the preimage `g ⁻¹' {b}`. The uniform
@@ -239,16 +239,16 @@ Die Abbildung `g` schickt nach `b` die Masse der Punkte, die sie nach `b` schick
 
 :::solution
 ```
-rw [map_apply_preimage, ← uniformOn_inter_finset, Finset.coe_filter, Set.inter_def]
-simp_rw [Set.mem_preimage, Set.mem_singleton_iff, Finset.mem_coe]
+rw [map_apply_preimage, Set.preimage_singleton, ← uniformOn_inter_finset, Set.inter_ofPred_eq_sep, Finset.coe_filter]
+simp_rw [Finset.mem_coe]
 ```
 :::
 :::solution
 ```
-rw [map_apply_preimage]
-rw [← uniformOn_inter_finset]
-rw [Finset.coe_filter, Set.inter_def]
-simp_rw [Finset.mem_coe, Set.mem_preimage, Set.mem_singleton_iff]
+rw [map_apply_preimage, Set.preimage_singleton]
+rw [← uniformOn_inter_finset, Set.inter_ofPred_eq_sep]
+rw [Finset.coe_filter]
+simp_rw [Finset.mem_coe]
 ```
 :::
 :::::
