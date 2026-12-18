@@ -388,7 +388,7 @@ simp [iidSequence_succ, iidSequence_zero]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (n : ℕ) : binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binomial_eq_count") (new := "count_true_cons, List.count_nil") (group := "chance.count") (uses := "iidSequence_zero, map_dirac, binomial_zero, binomial_succ, iidSequence_succ, map_bind, bind_map, count_true_cons, List.count_nil, bind_dirac_eq_map, bind_bind, dirac_bind, bind_dirac, binomial_add, binomial_one, map_add, map_smul, induction', rfl, rw, simp, simp_rw")
+:::::leanonly (proof := "(p : I) (n : ℕ) : binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)") (lemma := "binomial_eq_count") (new := "count_true_cons, List.count_nil") (group := "chance.count") (uses := "iidSequence_zero, map_dirac, binomial_zero, binomial_succ, iidSequence_succ, map_bind, bind_map, count_true_cons, bind_dirac_eq_map, map_map, List.count_nil, bind_bind, dirac_bind, bind_dirac, binomial_add, binomial_one, map_add, map_smul, induction', rfl, rw, simp, simp_rw")
 ::::hint (anchor := "statement")
 :::en
 `binomial p n` was defined by recursion, one trial and then the rest. It is what one thinks: draw $`n` trials and count the `true`.
@@ -414,6 +414,15 @@ rw [iidSequence_zero, map_dirac, binomial_zero]
 rfl
 rw [binomial_succ, iidSequence_succ, ih]
 simp_rw [map_bind, map_dirac, bind_map, count_true_cons]
+```
+:::
+:::solution
+```
+induction' n with n ih
+rw [iidSequence_zero, map_dirac, binomial_zero]
+rfl
+rw [binomial_succ, iidSequence_succ, ih, map_bind]
+simp_rw [bind_dirac_eq_map, map_map, count_true_cons]
 ```
 :::
 :::solution
