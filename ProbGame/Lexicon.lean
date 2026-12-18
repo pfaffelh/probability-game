@@ -1690,16 +1690,6 @@ Beachte hier das Schlüsselwort `Finset`, das nichts anderes als eine endliche M
 :::
 
 :::en
-- `lists n k` are the lists of $`n` trials with $`k` times `true`. Which are the lists of
-  two trials with one `true`?
-:::
-
-:::de
-- `lists n k` sind die Listen von $`n` Versuchen mit $`k`-mal `true`. Welche sind die
-  Listen von zwei Versuchen mit einem `true`?
-:::
-
-:::en
 *Level 13.* *Counting.*
 :::
 

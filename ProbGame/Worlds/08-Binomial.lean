@@ -677,17 +677,6 @@ def lists : ℕ → ℕ → Finset (List Bool)
 Beachte hier das Schlüsselwort `Finset`, das nichts anderes als eine endliche Menge ist. Auf `Finset`s kommen wir später zurück, bei den Gleichverteilungen.
 :::
 ::::
-::::hint (anchor := "statement")
-:::en
-`lists n k` are the lists of $`n` trials with $`k` times `true`. Which are the lists of
-two trials with one `true`?
-:::
-
-:::de
-`lists n k` sind die Listen von $`n` Versuchen mit $`k`-mal `true`. Welche sind die
-Listen von zwei Versuchen mit einem `true`?
-:::
-::::
 
 :::en
 *Which lists?*
