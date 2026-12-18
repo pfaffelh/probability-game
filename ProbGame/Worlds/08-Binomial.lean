@@ -779,7 +779,7 @@ rw [Nat.add_sub_cancel_left]
 ::::
 
 
-:::::leanonly (proof := "(p : I) (n k : ℕ) : (iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}") (lemma := "iidSequence_map_count_apply") (new := "sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, Finset.mul_sum, binomial_succ_zero, binomial_succ_succ, dirac_zero_succ") (group := "chance.count") (uses := "binomial_eq_count, binomial_zero, dirac_self, sum_lists_zero_zero, iidSequence_zero_apply_nil, dirac_zero_succ, sum_lists_zero_succ, binomial_succ_zero, sum_lists_succ_zero, Finset.mul_sum, iidSequence_succ_apply_cons, Ber_false, binomial_succ_succ, sum_lists_succ_succ, Ber_true, binomial_succ, iidSequence_Ber_apply, count_false_eq, List.length_nil, mass_of_count, induction', rw, simp_rw")
+:::::leanonly (proof := "(p : I) (n k : ℕ) : (iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}") (lemma := "iidSequence_map_count_apply") (new := "sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, Finset.mul_sum, dirac_zero_succ, map_one_add_apply_zero, map_one_add_apply_succ") (group := "chance.count") (uses := "sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero, map_dirac, List.count_nil, dirac_self, sum_lists_zero_succ, dirac_zero_succ, sum_lists_succ_zero, iidSequence_succ_apply_cons, Ber_false, Finset.mul_sum, iidSequence_succ, map_bind, Ber_bind_apply, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map, map_one_add_apply_zero, mul_zero, sum_lists_succ_succ, Ber_true, map_one_add_apply_succ, List.length_nil, bind_map, count_false_cons, add_zero, zero_mul, iidSequence_Ber_apply, count_false_eq, mass_of_count, card_lists, induction', rw, simp_rw")
 :::en
 *Adding up.*
 :::
@@ -790,30 +790,41 @@ rw [Nat.add_sub_cancel_left]
 
 :::solution
 ```
-rw [← binomial_eq_count]
 induction' n with n ih generalizing k
 induction' k with k ih2
-rw [binomial_zero, dirac_self, sum_lists_zero_zero, iidSequence_zero_apply_nil]
-rw [binomial_zero, dirac_zero_succ, sum_lists_zero_succ]
+rw [sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero, map_dirac, List.count_nil, dirac_self]
+rw [sum_lists_zero_succ, iidSequence_zero, map_dirac, List.count_nil, dirac_zero_succ]
 induction' k with k ih2
-rw [binomial_succ_zero, ih, sum_lists_succ_zero, Finset.mul_sum]
+rw [sum_lists_succ_zero]
 simp_rw [iidSequence_succ_apply_cons, Ber_false]
-rw [binomial_succ_succ, ih, ih, sum_lists_succ_succ, Finset.mul_sum, Finset.mul_sum]
+rw [← Finset.mul_sum, ← ih, iidSequence_succ, map_bind, Ber_bind_apply]
+simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
+rw [map_one_add_apply_zero, mul_zero, zero_add]
+rw [sum_lists_succ_succ]
 simp_rw [iidSequence_succ_apply_cons, Ber_true, Ber_false]
+rw [← Finset.mul_sum, ← Finset.mul_sum, ← ih, ← ih, iidSequence_succ, map_bind, Ber_bind_apply]
+simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
+rw [map_one_add_apply_succ]
 ```
 :::
 :::solution
 ```
-rw [← binomial_eq_count]
 induction' n with n ih generalizing k
 induction' k with k ih2
-rw [binomial_zero, dirac_self, sum_lists_zero_zero, iidSequence_zero_apply_nil]
-rw [binomial_zero, dirac_zero_succ, sum_lists_zero_succ]
+rw [sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero, map_dirac, List.count_nil, dirac_self]
+rw [sum_lists_zero_succ, iidSequence_zero, map_dirac, List.count_nil, dirac_zero_succ]
 induction' k with k ih2
-rw [binomial_succ_zero, ih, sum_lists_succ_zero, Finset.mul_sum]
+rw [sum_lists_succ_zero]
 simp_rw [iidSequence_succ_apply_cons, Ber_false]
-rw [binomial_succ_succ, ih k, ih (k + 1), sum_lists_succ_succ, Finset.mul_sum, Finset.mul_sum]
+rw [← Finset.mul_sum, ← ih, iidSequence_succ, map_bind, Ber_bind_apply]
+simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
+rw [map_one_add_apply_zero, mul_zero, zero_add]
+rw [sum_lists_succ_succ]
 simp_rw [iidSequence_succ_apply_cons, Ber_true, Ber_false]
+rw [← Finset.mul_sum, ← Finset.mul_sum, ← ih k, ← ih (k + 1)]
+rw [iidSequence_succ, map_bind, Ber_bind_apply]
+simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
+rw [map_one_add_apply_succ]
 ```
 :::
 :::::

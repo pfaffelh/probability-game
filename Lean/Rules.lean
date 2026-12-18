@@ -581,6 +581,19 @@ theorem shift_zero (P : Measure ℕ) : (do_draw let Y ← P; dirac (1 + Y)) {0} 
   intro b
   rw [dirac_apply]; simp
 
+/-- Given in *Binomial*: one more, as a move: the mass at `k + 1` is the old mass at `k`. -/
+theorem map_one_add_apply_succ {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] (P : Measure α)
+    (f : α → ℕ) (k : ℕ) : P.map (fun x => 1 + f x) {k + 1} = P.map f {k} := by
+  rw [Measure.map_apply .of_discrete (measurableSet_singleton _),
+    Measure.map_apply .of_discrete (measurableSet_singleton _)]
+  congr 1; ext x; simp; omega
+
+/-- Given in *Binomial*: one more is never `0`, as a move. -/
+theorem map_one_add_apply_zero {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] (P : Measure α)
+    (f : α → ℕ) : P.map (fun x => 1 + f x) {0} = 0 := by
+  rw [Measure.map_apply .of_discrete (measurableSet_singleton _)]
+  convert measure_empty (μ := P); ext x; simp
+
 /-- Thinning, *Keeping with probability q*: a Ber `p`, and on `true` a Ber `q`. -/
 theorem Ber_thin (p q : I) :
     (do_draw let x ← Ber p; bif x then Ber q else dirac false) = Ber (p * q) := by
