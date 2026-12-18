@@ -832,17 +832,24 @@ rw [map_one_add_apply_succ]
 :::::leanonly (proof := "(p : I) (k m : ℕ) : binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binomial_formula") (new := "sum_lists") (group := "chance.count") (uses := "binomial_eq_count, iidSequence_map_count_apply, sum_lists, mass_of_count, card_lists, sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, ring, rw, +iidSequence_Ber_apply")
 ::::hint (anchor := "solved")
 :::en
-*The end, for now.* You have seen what `binomial p n` is: $`n` independent Bernoulli trials, and the
+*Congratulations!* You have seen what `binomial p n` is: $`n` independent Bernoulli trials, and the
 number of `true` among them. And you computed its masses by counting: every list with $`k` times
 `true` has the same mass, and there are $`\binom{k + m}{k}` of them. Every step was checked by Lean.
-Thank you for playing!
+
+Two worlds are still ahead. *Uniform*: every outcome of a finite set equally likely, and probabilities
+as counts. *Hypergeometric*: drawing from an urn without putting back, up to the formula of the
+hypergeometric distribution.
 :::
 
 :::de
-*Das Ende, fürs Erste.* Du hast gesehen, was `binomial p n` ist: $`n` unabhängige Bernoulli-Versuche,
+*Glückwunsch!* Du hast gesehen, was `binomial p n` ist: $`n` unabhängige Bernoulli-Versuche,
 und die Anzahl der `true` darunter. Und du hast seine Massen durch Abzählen berechnet: Jede Liste mit
 $`k`-mal `true` hat dieselbe Masse, und es gibt $`\binom{k + m}{k}` davon. Jeden Schritt hat Lean
-geprüft. Danke fürs Spielen!
+geprüft.
+
+Zwei Welten liegen noch vor dir. *Gleichverteilung*: Jeder Ausgang einer endlichen Menge ist gleich
+wahrscheinlich, und Wahrscheinlichkeiten werden zu Anzahlen. *Hypergeometrisch*: Ziehen aus einer Urne
+ohne Zurücklegen, bis zur Formel der hypergeometrischen Verteilung.
 :::
 ::::
 ::::hint (anchor := "statement")
