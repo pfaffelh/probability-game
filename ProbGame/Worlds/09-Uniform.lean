@@ -68,7 +68,7 @@ Die Gleichverteilung auf einer endlichen Menge: zuerst als Summe von Diracs, dar
 in `T`, dann die Regel von Laplace, *günstige durch mögliche*, für eine Abbildung. Nur in Lean.
 :::
 
-:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) : uniformOn S = (#S : ℝ≥0∞)⁻¹ • ∑ a ∈ S, dirac a") (lemma := "uniformOn_eq_sum") (new := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset") (group := "chance.count.hyper") (uses := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset, count_false_eq, List.length_nil, List.length_cons, count_add, rw")
+:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) : uniformOn S = (#S : ℝ≥0∞)⁻¹ • ∑ a ∈ S, dirac a") (lemma := "uniformOn_eq_sum") (new := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset") (group := "chance.count.hyper") (uses := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset, rw")
 ::::hint (anchor := "statement")
 :::en
 The uniform distribution on `S : Finset α`: a `dirac` at each point of `S`, each with the
@@ -123,7 +123,7 @@ simp_rw [Finset.mem_coe, Pi.one_apply]
 :::
 :::::
 
-:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) T = #(S ∩ T)") (lemma := "sum_dirac_apply") (new := "sum_apply, Finset.sum_boole, Finset.filter_mem_eq_inter") (group := "chance.count.hyper") (uses := "sum_apply, dirac_apply_finset, Finset.sum_boole, Finset.filter_mem_eq_inter, uniformOn_eq_sum, sum_lists, sum_lists_zero_zero, sum_lists_zero_succ, rw, simp_rw")
+:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) T = #(S ∩ T)") (lemma := "sum_dirac_apply") (new := "sum_apply, Finset.sum_boole, Finset.filter_mem_eq_inter") (group := "chance.count.hyper") (uses := "sum_apply, dirac_apply_finset, Finset.sum_boole, Finset.filter_mem_eq_inter, uniformOn_eq_sum, dirac_zero_succ, dirac_bind, sum_with, rw, simp_rw")
 ::::hint (anchor := "statement")
 :::en
 The sum of the diracs of `S : Finset α`, at `T : Finset α`: one for each point of `S` in `T`.
@@ -151,7 +151,7 @@ rw [Finset.sum_boole, Finset.filter_mem_eq_inter]
 :::
 :::::
 
-:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : uniformOn S (T : Set α) = #(S ∩ T) / #S") (lemma := "uniformOn_apply_finset") (new := "ENNReal.div_eq_inv_mul") (group := "chance.count.hyper") (uses := "uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul, sum_apply, sum_lists, sum_lists_zero_zero, sum_lists_zero_succ, rw")
+:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : uniformOn S (T : Set α) = #(S ∩ T) / #S") (lemma := "uniformOn_apply_finset") (new := "ENNReal.div_eq_inv_mul") (group := "chance.count.hyper") (uses := "uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul, sum_apply, sum_with, dirac_apply_finset, uniformOn_def, rw")
 ::::hint (anchor := "statement")
 :::en
 Mathlib's rule for the uniform distribution on a finite set `S : Finset α`,
@@ -180,7 +180,7 @@ rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_i
 :::
 :::::
 
-::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn S {b} = 1 / #S") (lemma := "uniformOn_apply_singleton") (new := "Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one, uniformOn_eq_sum, sum_dirac_apply, uniformOn_def, Nat.choose_zero_right, rw")
+::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : uniformOn S {b} = 1 / #S") (lemma := "uniformOn_apply_singleton") (new := "Finset.coe_singleton, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one") (group := "chance.count.hyper") (uses := "Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem, Finset.card_singleton, Nat.cast_one, uniformOn_def, uniformOn_eq_sum, sum_dirac_apply, Nat.choose_zero_right, rw")
 :::solution
 ```
 rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton, Nat.cast_one]
