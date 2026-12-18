@@ -917,6 +917,23 @@ theorem sum_lists_succ_succ (f : List Bool → ℝ≥0∞) (n k : ℕ) :
   rw [lists, Finset.sum_union (lists_disjoint n k), Finset.sum_image (fun a _ b _ h => List.cons_injective h),
     Finset.sum_image (fun a _ b _ h => List.cons_injective h)]
 
+/-- Given in *Binomial*: one trial more, no `true`: the first is `false`. -/
+theorem iidSequence_map_count_succ_zero (p : I) (n : ℕ) :
+    (iidSequence (n + 1) (Ber p)).map (fun l => l.count true) {0} =
+      ↑(σ p) * (iidSequence n (Ber p)).map (fun l => l.count true) {0} := by
+  rw [iidSequence_succ, map_bind, Ber_bind_apply]
+  simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
+  rw [map_one_add_apply_zero, mul_zero, zero_add]
+
+/-- One trial more: the first `true` or `false` (proved by the player in *Binomial*). -/
+theorem iidSequence_map_count_succ_succ (p : I) (n k : ℕ) :
+    (iidSequence (n + 1) (Ber p)).map (fun l => l.count true) {k + 1} =
+      ↑p * (iidSequence n (Ber p)).map (fun l => l.count true) {k} +
+        ↑(σ p) * (iidSequence n (Ber p)).map (fun l => l.count true) {k + 1} := by
+  rw [iidSequence_succ, map_bind, Ber_bind_apply]
+  simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
+  rw [map_one_add_apply_succ]
+
 /-- The mass of `k` times `true`: the sum of the masses of the lists with `k` times `true` (proved by the
 player in *Binomial*). -/
 theorem iidSequence_map_count_apply (p : I) (n k : ℕ) :

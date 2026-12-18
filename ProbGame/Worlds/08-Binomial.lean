@@ -779,7 +779,25 @@ rw [Nat.add_sub_cancel_left]
 ::::
 
 
-:::::leanonly (proof := "(p : I) (n k : ℕ) : (iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}") (lemma := "iidSequence_map_count_apply") (new := "sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, Finset.mul_sum, dirac_zero_succ, map_one_add_apply_zero, map_one_add_apply_succ") (group := "chance.count") (uses := "sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero, map_dirac, List.count_nil, dirac_self, sum_lists_zero_succ, dirac_zero_succ, sum_lists_succ_zero, iidSequence_succ_apply_cons, Ber_false, Finset.mul_sum, iidSequence_succ, map_bind, Ber_bind_apply, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map, map_one_add_apply_zero, mul_zero, sum_lists_succ_succ, Ber_true, map_one_add_apply_succ, List.length_nil, bind_map, count_false_cons, add_zero, zero_mul, iidSequence_Ber_apply, count_false_eq, mass_of_count, card_lists, induction', rw, simp_rw")
+:::::leanonly (proof := "(p : I) (n k : ℕ) : (iidSequence (n + 1) (Ber p)).map (fun l => l.count true) {k + 1} = ↑p * (iidSequence n (Ber p)).map (fun l => l.count true) {k} + ↑(σ p) * (iidSequence n (Ber p)).map (fun l => l.count true) {k + 1}") (lemma := "iidSequence_map_count_succ_succ") (new := "map_one_add_apply_succ") (group := "chance.count") (uses := "iidSequence_succ, map_bind, Ber_bind_apply, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map, map_one_add_apply_succ, iidSequence_zero, bind_map, count_false_cons, add_zero, iidSequence_zero_apply_nil, iidSequence_succ_apply_cons, iidSequence_Ber_apply, count_false_eq, rw, simp_rw")
+:::en
+*One trial more.*
+:::
+
+:::de
+*Ein Versuch mehr.*
+:::
+
+:::solution
+```
+rw [iidSequence_succ, map_bind, Ber_bind_apply]
+simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
+rw [map_one_add_apply_succ]
+```
+:::
+:::::
+
+:::::leanonly (proof := "(p : I) (n k : ℕ) : (iidSequence n (Ber p)).map (fun l => l.count true) {k} = ∑ l ∈ lists n k, iidSequence n (Ber p) {l}") (lemma := "iidSequence_map_count_apply") (new := "sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, Finset.mul_sum, dirac_zero_succ, iidSequence_map_count_succ_zero") (group := "chance.count") (uses := "sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero, map_dirac, List.count_nil, dirac_self, sum_lists_zero_succ, dirac_zero_succ, sum_lists_succ_zero, iidSequence_map_count_succ_zero, Finset.mul_sum, iidSequence_succ_apply_cons, Ber_false, sum_lists_succ_succ, iidSequence_map_count_succ_succ, Ber_true, iidSequence_succ, List.length_nil, map_one_add_apply_succ, count_false_eq, count_false_cons, count_true_cons, induction', rw, simp_rw, -iidSequence_Ber_apply")
 :::en
 *Adding up.*
 :::
@@ -795,16 +813,10 @@ induction' k with k ih2
 rw [sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero, map_dirac, List.count_nil, dirac_self]
 rw [sum_lists_zero_succ, iidSequence_zero, map_dirac, List.count_nil, dirac_zero_succ]
 induction' k with k ih2
-rw [sum_lists_succ_zero]
+rw [sum_lists_succ_zero, iidSequence_map_count_succ_zero, ih, Finset.mul_sum]
 simp_rw [iidSequence_succ_apply_cons, Ber_false]
-rw [← Finset.mul_sum, ← ih, iidSequence_succ, map_bind, Ber_bind_apply]
-simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
-rw [map_one_add_apply_zero, mul_zero, zero_add]
-rw [sum_lists_succ_succ]
+rw [sum_lists_succ_succ, iidSequence_map_count_succ_succ, ih, ih, Finset.mul_sum, Finset.mul_sum]
 simp_rw [iidSequence_succ_apply_cons, Ber_true, Ber_false]
-rw [← Finset.mul_sum, ← Finset.mul_sum, ← ih, ← ih, iidSequence_succ, map_bind, Ber_bind_apply]
-simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
-rw [map_one_add_apply_succ]
 ```
 :::
 :::solution
@@ -814,22 +826,15 @@ induction' k with k ih2
 rw [sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero, map_dirac, List.count_nil, dirac_self]
 rw [sum_lists_zero_succ, iidSequence_zero, map_dirac, List.count_nil, dirac_zero_succ]
 induction' k with k ih2
-rw [sum_lists_succ_zero]
+rw [sum_lists_succ_zero, iidSequence_map_count_succ_zero, ih, Finset.mul_sum]
 simp_rw [iidSequence_succ_apply_cons, Ber_false]
-rw [← Finset.mul_sum, ← ih, iidSequence_succ, map_bind, Ber_bind_apply]
-simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
-rw [map_one_add_apply_zero, mul_zero, zero_add]
-rw [sum_lists_succ_succ]
+rw [sum_lists_succ_succ, iidSequence_map_count_succ_succ, ih k, ih (k + 1), Finset.mul_sum, Finset.mul_sum]
 simp_rw [iidSequence_succ_apply_cons, Ber_true, Ber_false]
-rw [← Finset.mul_sum, ← Finset.mul_sum, ← ih k, ← ih (k + 1)]
-rw [iidSequence_succ, map_bind, Ber_bind_apply]
-simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
-rw [map_one_add_apply_succ]
 ```
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (k m : ℕ) : binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binomial_formula") (new := "sum_lists") (group := "chance.count") (uses := "binomial_eq_count, iidSequence_map_count_apply, sum_lists, mass_of_count, card_lists, sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, ring, rw, +iidSequence_Ber_apply")
+:::::leanonly (proof := "(p : I) (k m : ℕ) : binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binomial_formula") (new := "sum_lists") (group := "chance.count") (uses := "binomial_eq_count, iidSequence_map_count_apply, sum_lists, mass_of_count, card_lists, sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, ring, rw")
 ::::hint (anchor := "solved")
 :::en
 *Congratulations!* You have seen what `binomial p n` is: $`n` independent Bernoulli trials, and the
