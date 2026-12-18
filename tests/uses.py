@@ -31,7 +31,9 @@ sigs = dict(re.findall(r"\{ name: '([^']+)', kind: '(?:rule|lemma)', sig: '((?:[
 _seq = {t for t, g in sigs.items() if 'iidSequence' in g}
 # (and in Uniform no lists either: Binomial's lists, counts of true and List rules do not come up there, the user)
 _lists = {t for t in re.findall(r"\{ name: '([^']+)'", js) if re.search(r'\blists\b|\bList\b|List\.|\.count (true|false)|::', sigs.get(t, '')) or re.match(r'(List\.|count_(?:add|true|false)|sum_lists|card_lists|mass_of_count|mass_cons)', t)}
-NOT_EXTRA = {'09-Uniform': _seq | _lists, '10-Hypergeometric': _seq}
+# (nor Bool: coins, Ber, true/false and bif belong to the worlds before, the user)
+_bool = {t for t in re.findall(r"\{ name: '([^']+)'", js) if re.search(r'\bBool\b|\btrue\b|\bfalse\b|\bbif\b|\bBer\b', sigs.get(t, '')) or re.match(r'(Bool\.|Ber)', t)}
+NOT_EXTRA = {'09-Uniform': _seq | _lists | _bool, '10-Hypergeometric': _seq}
 # The natural partners of a theorem: shown with it (when earned)
 PAIRS = [('Ber_true', 'Ber_false'), ('Ber_apply_true', 'Ber_apply_false'), ('dirac_true', 'dirac_false'),
          ('Bool.cond_true', 'Bool.cond_false'), ('Bool.not_true', 'Bool.not_false'), ('beq_true', 'beq_false'),

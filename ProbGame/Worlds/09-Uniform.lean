@@ -123,7 +123,7 @@ simp_rw [Finset.mem_coe, Pi.one_apply]
 :::
 :::::
 
-:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) T = #(S ∩ T)") (lemma := "sum_dirac_apply") (new := "sum_apply, Finset.sum_boole, Finset.filter_mem_eq_inter") (group := "chance.count.hyper") (uses := "sum_apply, dirac_apply_finset, Finset.sum_boole, Finset.filter_mem_eq_inter, uniformOn_eq_sum, dirac_zero_succ, dirac_bind, sum_with, rw, simp_rw")
+:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : (∑ a ∈ S, dirac a) T = #(S ∩ T)") (lemma := "sum_dirac_apply") (new := "sum_apply, Finset.sum_boole, Finset.filter_mem_eq_inter") (group := "chance.count.hyper") (uses := "sum_apply, dirac_apply_finset, Finset.sum_boole, Finset.filter_mem_eq_inter, uniformOn_eq_sum, dirac_zero_succ, dirac_bind, dirac_self, rw, simp_rw")
 ::::hint (anchor := "statement")
 :::en
 The sum of the diracs of `S : Finset α`, at `T : Finset α`: one for each point of `S` in `T`.
@@ -151,7 +151,7 @@ rw [Finset.sum_boole, Finset.filter_mem_eq_inter]
 :::
 :::::
 
-:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : uniformOn S (T : Set α) = #(S ∩ T) / #S") (lemma := "uniformOn_apply_finset") (new := "ENNReal.div_eq_inv_mul") (group := "chance.count.hyper") (uses := "uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul, sum_apply, sum_with, dirac_apply_finset, uniformOn_def, rw")
+:::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S T : Finset α) : uniformOn S (T : Set α) = #(S ∩ T) / #S") (lemma := "uniformOn_apply_finset") (new := "ENNReal.div_eq_inv_mul") (group := "chance.count.hyper") (uses := "uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul, sum_apply, dirac_apply_finset, uniformOn_def, Finset.sum_boole, rw")
 ::::hint (anchor := "statement")
 :::en
 Mathlib's rule for the uniform distribution on a finite set `S : Finset α`,

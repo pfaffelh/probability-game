@@ -4983,7 +4983,7 @@
     '{x} you have, but this level does not offer it: its inventory shows only what fits here.': '{x} hast du schon, aber dieses Level bietet es nicht an: Sein Inventar zeigt nur, was hier passt.',
     '{x} is not in your inventory.': '{x} ist nicht in deinem Inventar.',
     'This tactic is not in your inventory: {x}': 'Diese Taktik ist nicht in deinem Inventar: {x}',
-    'Statement': 'Aussage', 'a tactic, e.g. rw [Ber_true]': 'eine Taktik, z. B. rw [Ber_true]', 'a tactic, e.g. rfl': 'eine Taktik, z. B. rfl', 
+    'Statement': 'Aussage', 'a tactic, e.g. rw [Ber_true]': 'eine Taktik, z. B. rw [Ber_true]', 'a tactic, e.g. rw [uniformOn_def]': 'eine Taktik, z. B. rw [uniformOn_def]', 'a tactic, e.g. rfl': 'eine Taktik, z. B. rfl', 
     
   })
   // Lean's messages, as the player sees the goals: short names, I for the unit interval; and in front of
@@ -6272,7 +6272,7 @@
       const row = el('div', 'pg-proof-input')
       // (a text field that grows with what is typed, so that all of it stays in sight; Enter runs it)
       this.input = el('textarea'); this.input.rows = 1; this.input.spellcheck = false; this.input.autocapitalize = 'off'; this.input.autocomplete = 'off'; this.input.enterKeyHint = 'go'; this.input.setAttribute('autocorrect', 'off')
-      this.input.placeholder = this.gapsOpen ? (this.gapChoices ? tr('what goes into ▢: choose it above') : tr('what goes into ▢, e.g. p')) : this.worldB ? tr('a tactic, e.g. rfl') : tr('a tactic, e.g. rw [Ber_true]')
+      this.input.placeholder = this.gapsOpen ? (this.gapChoices ? tr('what goes into ▢: choose it above') : tr('what goes into ▢, e.g. p')) : this.worldB ? tr('a tactic, e.g. rfl') : this.world === 'ProbGame.Worlds.09-Uniform' ? tr('a tactic, e.g. rw [uniformOn_def]') : tr('a tactic, e.g. rw [Ber_true]')
       this.input.value = this.typed ?? ''
       // (the caret where it was: the chips put their word there)
       if (this.caret != null && this.caret < this.input.value.length) { const c = this.caret, i = this.input; i.setSelectionRange(c, c); requestAnimationFrame(() => { if (i === this.input) i.setSelectionRange(c, c) }) } else this.caret = null
