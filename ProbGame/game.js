@@ -4062,7 +4062,32 @@
   const TYPE_CLASSES = 'Fintype|DecidableEq|MeasurableSpace|DiscreteMeasurableSpace|MeasurableSingletonClass|DecidablePred'
   const HIDDEN_INST = new RegExp(`\\s*\\[(?:[^\\s:\\[\\]]+ : )?(?:${TYPE_CLASSES}) [^\\[\\]]*\\]`, 'g')
   const TYPE_INST_LINE = new RegExp(`^[^\\s:]+(?: [^\\s:]+)* : (?:${TYPE_CLASSES}) .*\\n`, 'gm')
-  const cleanGoal = g => g.replace(/^inst✝\S* : .*\n/gm, '').replace(TYPE_INST_LINE, '').replace(/\(↑(\w+) : Type\)/g, '↑$1').replace(/\(([a-zA-Z]\w*(?: (?:↑?\w+|↑?\([^()]*\)))+)\) (\{|↑)/g, '$1 $2')
+  // (a do_draw block broken over lines: Lean indents it from where it stands, inside `(…).map f` two
+  // more than as the left side of =; here its lines always start two after its bracket, the user;
+  // only spaces are taken away, so that the hovers still match, see hoverPre)
+  const doIndent = g => {
+    const ls = g.split('\n'), ind = s => /^ */.exec(s)[0].length
+    for (let i = 0; i + 1 < ls.length; i++) {
+      const m = /^(.*?)(\(?)do_draw\s*$/.exec(ls[i])
+      if (!m) continue
+      const want = m[1].length + 2, have = ind(ls[i + 1]), d = have - want
+      if (d <= 0) continue
+      // (the block: up to its closing bracket, or, without one, as long as the lines are indented as it)
+      let depth = 1
+      for (let j = i + 1; j < ls.length; j++) {
+        if (m[2] ? depth <= 0 : ind(ls[j]) < have || !ls[j].trim()) break
+        ls[j] = ls[j].slice(Math.min(d, ind(ls[j])))
+        if (m[2]) for (const ch of ls[j]) depth += ch === '(' ? 1 : ch === ')' ? -1 : 0
+      }
+    }
+    // (`….map` at the end of a line and its `fun` on the next: one line, where it fits, so that the fun
+    // does not look like a line of the block above)
+    for (let i = 0; i + 1 < ls.length; i++)
+      if (/\.\w+$/.test(ls[i]) && /^\s*fun /.test(ls[i + 1]) && ls[i].length + 1 + ls[i + 1].trim().length <= 72)
+        ls.splice(i, 2, `${ls[i]} ${ls[i + 1].trim()}`)
+    return ls.join('\n')
+  }
+  const cleanGoal = g => doIndent(g.replace(/^inst✝\S* : .*\n/gm, '').replace(TYPE_INST_LINE, '').replace(/\(↑(\w+) : Type\)/g, '↑$1').replace(/\(([a-zA-Z]\w*(?: (?:↑?\w+|↑?\([^()]*\)))+)\) (\{|↑)/g, '$1 $2'))
   // (the pictures of the worlds' intros: beside the text on a large screen, above it on a phone)
   const ARROW = '<defs><marker id="pg-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b3b58"/></marker></defs>'
   const WORLD_ART = {
