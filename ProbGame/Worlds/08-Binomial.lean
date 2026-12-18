@@ -829,7 +829,7 @@ rw [map_one_add_apply_succ]
 :::
 :::::
 
-:::::leanonly (proof := "(p : I) (k m : ℕ) : binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binomial_formula") (new := "sum_lists") (group := "chance.count") (uses := "binomial_eq_count, iidSequence_map_count_apply, sum_lists, mass_of_count, card_lists, sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, ring, rw")
+:::::leanonly (proof := "(p : I) (k m : ℕ) : binomial p (k + m) {k} = ↑p ^ k * ↑(σ p) ^ m * ((k + m).choose k : ℝ≥0∞)") (lemma := "binomial_formula") (new := "sum_lists") (group := "chance.count") (uses := "binomial_eq_count, iidSequence_map_count_apply, sum_lists, mass_of_count, card_lists, sum_lists_zero_zero, sum_lists_zero_succ, sum_lists_succ_zero, sum_lists_succ_succ, ring, rw, +iidSequence_Ber_apply")
 ::::hint (anchor := "solved")
 :::en
 *The end, for now.* You have seen what `binomial p n` is: $`n` independent Bernoulli trials, and the
