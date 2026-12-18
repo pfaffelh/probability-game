@@ -579,7 +579,7 @@ rw [← count_add, Nat.add_sub_cancel_left]
 :::
 ::::
 
-:::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "iidSequence_Ber_apply") (new := "iidSequence_zero_apply_nil, pow_zero, iidSequence_succ_apply_cons") (group := "chance.count") (uses := "List.length_nil, iidSequence_zero_apply_nil, List.count_nil, List.length_cons, iidSequence_succ_apply_cons, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, iidSequence_zero, one_mul, iidSequence_succ, count_add, count_false_eq, binomial_eq_count, mass_pow, <;>, cases, induction', ring, rw, simp")
+:::::leanonly (proof := "(p : I) (l : List Bool) : iidSequence l.length (Ber p) {l} = ↑p ^ l.count true * ↑(σ p) ^ l.count false") (lemma := "iidSequence_Ber_apply") (new := "iidSequence_zero_apply_nil, pow_zero, iidSequence_succ_apply_cons") (group := "chance.count") (uses := "List.length_nil, iidSequence_zero_apply_nil, List.count_nil, List.length_cons, iidSequence_succ_apply_cons, mass_cons, pow_zero, mul_one, count_true_cons, count_false_cons, iidSequence_zero, dirac_self, one_mul, iidSequence_succ, count_add, count_false_eq, binomial_eq_count, mass_pow, <;>, cases, induction', ring, rw, simp")
 ::::hint (anchor := "item:induction'")
 :::en
 Induction over the list: `induction' l with y l ih` splits the goal, first for the empty list `[]`, then for `y :: l`, one trial `y` in front of `l`, with the hypothesis `ih` for `l`.
@@ -634,6 +634,14 @@ cases y <;> simp <;> ring
 induction' l with y l ih
 rw [List.length_nil, iidSequence_zero, List.count_nil, List.count_nil]
 simp [pow_zero]
+rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
+```
+:::
+:::solution
+```
+induction' l with y l ih
+rw [List.length_nil, iidSequence_zero, dirac_self, List.count_nil, List.count_nil]
+ring
 rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 ```
 :::
