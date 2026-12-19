@@ -2164,13 +2164,13 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-- The plan: first we count, for given colours `c : List Bool`, the lists with these colours,
+- The plan: first we count, for given Bools `c : List Bool`, the lists with these Bools,
   `{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}`. Then we sum over all `c` with
   `c.count true = k`: that is the number in `hypergeometric_apply`.
 :::
 
 :::de
-- Der Plan: Zuerst zählen wir für gegebene Farben `c : List Bool` die Listen mit diesen Farben,
+- Der Plan: Zuerst zählen wir für gegebene Bools `c : List Bool` die Listen mit diesen Bools,
   `{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}`. Dann summieren wir über alle `c` mit
   `c.count true = k`: Das ist die Anzahl in `hypergeometric_apply`.
 :::
@@ -2184,27 +2184,27 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-*Level 13.* *The balls of a colour not in a list.*
+*Level 13.* *The balls with Bool `b` not in a list.*
 :::
 
 :::de
-*Level 13.* *Die Kugeln einer Farbe, die nicht in einer Liste sind.*
+*Level 13.* *Die Kugeln mit Bool `b`, die nicht in einer Liste sind.*
 :::
 
 :::en
-*Level 14.* *The balls left of a colour.*
+*Level 14.* *The balls left with Bool `b`.*
 :::
 
 :::de
-*Level 14.* *Die übrigen Kugeln einer Farbe.*
+*Level 14.* *Die übrigen Kugeln mit Bool `b`.*
 :::
 
 :::en
-*Level 15.* *One colour more in front, counted.*
+*Level 15.* *One Bool more in front, counted.*
 :::
 
 :::de
-*Level 15.* *Eine Farbe mehr vorne, gezählt.*
+*Level 15.* *Ein Bool mehr vorne, gezählt.*
 :::
 
 :::en
@@ -2224,11 +2224,11 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-*Level 18.* *By colours.*
+*Level 18.* *By Bools.*
 :::
 
 :::de
-*Level 18.* *Nach Farben.*
+*Level 18.* *Nach Bools.*
 :::
 
 :::en
