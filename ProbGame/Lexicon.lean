@@ -1998,8 +1998,8 @@ def Sum.isLeft : α ⊕ β → Bool
   | inl _ => true
   | inr _ => false
 
-/-- `nodupLists S n` is the (finite, recursively defined) set of lists
-on `S` with no duplicates. -/
+/-- `nodupLists S n` is the (recursively defined) set of lists
+on `S` of length n with no duplicates. -/
 def nodupLists (S : Finset α) : ℕ → Finset (List α)
   | 0 => {[]}
   | n + 1 => ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n
