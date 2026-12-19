@@ -391,7 +391,25 @@ exact Finset.mem_of_mem_erase (ih hl' hx)
 ```
 :::
 ::::
-::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup") (lemma := "nodup_of_mem_nodupLists") (new := "Finset.notMem_erase, List.nodup_nil, List.nodup_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.nodup_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.nodup_cons, Finset.notMem_erase, mem_of_mem_nodupLists, List.mem_cons, List.not_mem_nil, List.length_nil, List.length_cons, constructor, exact, induction', intro, obtain, rfl, rw, +simp")
+::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup") (lemma := "nodup_of_mem_nodupLists") (new := "Finset.notMem_erase, List.nodup_nil, List.nodup_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.nodup_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.nodup_cons, Finset.notMem_erase, mem_of_mem_nodupLists, List.mem_cons, List.not_mem_nil, List.length_nil, List.length_cons, apply, constructor, exact, induction', intro, obtain, rfl, rw, +simp")
+:::solution
+```
+induction' n with n ih generalizing S l
+rw [nodupLists_zero, Finset.mem_singleton] at h
+rw [h]
+exact List.nodup_nil
+rw [nodupLists_succ, Finset.mem_biUnion] at h
+obtain ⟨a, ha, h⟩ := h
+rw [Finset.mem_image] at h
+obtain ⟨l', hl', rfl⟩ := h
+rw [List.nodup_cons]
+constructor
+intro h
+apply Finset.notMem_erase a S
+exact mem_of_mem_nodupLists hl' h
+exact ih hl'
+```
+:::
 :::solution
 ```
 induction' n with n ih generalizing S l
