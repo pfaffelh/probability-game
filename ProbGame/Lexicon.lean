@@ -2122,11 +2122,13 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-*Level 7.*
+*Level 7.* *Nothing in the empty list.* From a contradiction everything follows. Note that `a ∉ []` means
+`a ∈ [] → False`.
 :::
 
 :::de
-*Level 7.*
+*Level 7.* *Nichts in der leeren Liste.* Aus einem Widerspruch folgt alles. Dabei bedeutet `a ∉ []` dasselbe
+wie `a ∈ [] → False`.
 :::
 
 :::en
@@ -2138,11 +2140,19 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-*Level 9.* *Mid-boss: counting.*
+*Level 9.*
 :::
 
 :::de
-*Level 9.* *Zwischenboss: Zählen.*
+*Level 9.*
+:::
+
+:::en
+*Level 10.* *Mid-boss: counting.*
+:::
+
+:::de
+*Level 10.* *Zwischenboss: Zählen.*
 :::
 
 :::en
@@ -2156,11 +2166,11 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-*Level 10.*
+*Level 11.*
 :::
 
 :::de
-*Level 10.*
+*Level 11.*
 :::
 
 :::en
@@ -2176,97 +2186,97 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-*Level 11.*
+*Level 12.*
 :::
 
 :::de
-*Level 11.*
+*Level 12.*
 :::
 
 :::en
-*Level 12.* *The balls of a colour not in a list.*
+*Level 13.* *The balls of a colour not in a list.*
 :::
 
 :::de
-*Level 12.* *Die Kugeln einer Farbe, die nicht in einer Liste sind.*
+*Level 13.* *Die Kugeln einer Farbe, die nicht in einer Liste sind.*
 :::
 
 :::en
-*Level 13.* *The balls left of a colour.*
+*Level 14.* *The balls left of a colour.*
 :::
 
 :::de
-*Level 13.* *Die übrigen Kugeln einer Farbe.*
+*Level 14.* *Die übrigen Kugeln einer Farbe.*
 :::
 
 :::en
-*Level 14.* *One colour more in front, counted.*
+*Level 15.* *One colour more in front, counted.*
 :::
 
 :::de
-*Level 14.* *Eine Farbe mehr vorne, gezählt.*
+*Level 15.* *Eine Farbe mehr vorne, gezählt.*
 :::
 
 :::en
-*Level 15.* *One ball more.*
+*Level 16.* *One ball more.*
 :::
 
 :::de
-*Level 15.* *Eine Kugel mehr.*
+*Level 16.* *Eine Kugel mehr.*
 :::
 
 :::en
-*Level 16.* *Mid-boss: count the numbered lists.*
+*Level 17.* *Mid-boss: count the numbered lists.*
 :::
 
 :::de
-*Level 16.* *Zwischenboss: die nummerierten Listen zählen.*
+*Level 17.* *Zwischenboss: die nummerierten Listen zählen.*
 :::
 
 :::en
-*Level 17.* *By colours.*
+*Level 18.* *By colours.*
 :::
 
 :::de
-*Level 17.* *Nach Farben.*
+*Level 18.* *Nach Farben.*
 :::
 
 :::en
-*Level 18.* *A sum of equal terms.*
+*Level 19.* *A sum of equal terms.*
 :::
 
 :::de
-*Level 18.* *Eine Summe gleicher Summanden.*
+*Level 19.* *Eine Summe gleicher Summanden.*
 :::
 
 :::en
-*Level 19.* *$`k` times `true`.*
+*Level 20.* *$`k` times `true`.*
 :::
 
 :::de
-*Level 19.* *$`k`-mal `true`.*
+*Level 20.* *$`k`-mal `true`.*
 :::
 
 :::en
-*Level 20.* *As in Binomial.*
+*Level 21.* *As in Binomial.*
 :::
 
 :::de
-*Level 20.* *Wie in Binomial.*
+*Level 21.* *Wie in Binomial.*
 :::
 
 :::en
-*Level 21.* *Factorials.*
+*Level 22.* *Factorials.*
 :::
 
 :::de
-*Level 21.* *Fakultäten.*
+*Level 22.* *Fakultäten.*
 :::
 
 :::en
-*Level 22.* *Boss: the hypergeometric formula.*
+*Level 23.* *Boss: the hypergeometric formula.*
 :::
 
 :::de
-*Level 22.* *Endgegner: die hypergeometrische Formel.*
+*Level 23.* *Endgegner: die hypergeometrische Formel.*
 :::

@@ -318,13 +318,36 @@ simp [ih hl']
 ```
 :::
 :::::
-::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S") (lemma := "mem_of_mem_nodupLists") (new := "Finset.mem_of_mem_erase, List.mem_cons, List.not_mem_nil") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.mem_cons, Finset.mem_of_mem_erase, List.not_mem_nil, List.length_nil, List.length_cons, List.count_nil, length_of_mem_nodupLists, cases, exact, induction', obtain, rfl, rw, simp, +simp")
+::::leanonly (proof := "{α : Type} {x : α} (S : Finset α) (hx : x ∈ ([] : List α)) : x ∈ S") (new := "exfalso, List.not_mem_nil") (group := "chance.count.hyper") (uses := "List.not_mem_nil, List.length_nil, List.length_cons, List.count_nil, length_of_mem_nodupLists, exact, exfalso, simp")
+:::en
+*Nothing in the empty list.* From a contradiction everything follows. Note that `a ∉ []` means
+`a ∈ [] → False`.
+:::
+
+:::de
+*Nichts in der leeren Liste.* Aus einem Widerspruch folgt alles. Dabei bedeutet `a ∉ []` dasselbe
+wie `a ∈ [] → False`.
+:::
+:::solution
+```
+exfalso
+exact List.not_mem_nil hx
+```
+:::
+:::solution
+```
+simp at hx
+```
+:::
+::::
+::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S") (lemma := "mem_of_mem_nodupLists") (new := "Finset.mem_of_mem_erase, List.mem_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.not_mem_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.mem_cons, Finset.mem_of_mem_erase, List.length_nil, List.length_cons, List.count_nil, length_of_mem_nodupLists, cases, exact, exfalso, induction', obtain, rfl, rw, simp, +simp")
 :::solution
 ```
 induction' n with n ih generalizing S l
 rw [nodupLists_zero, Finset.mem_singleton] at h
 rw [h] at hx
-cases hx
+exfalso
+exact List.not_mem_nil hx
 rw [nodupLists_succ, Finset.mem_biUnion] at h
 obtain ⟨a, ha, h⟩ := h
 rw [Finset.mem_image] at h

@@ -4708,6 +4708,8 @@
       en: 'Two cases: one goal with h : P, one with h : ¬P.', de: 'Zwei Fälle: ein Ziel mit h : P, eines mit h : ¬P.' },
     { name: 'intro', kind: 'tactic', insert: 'intro ', sig: 'intro x h',
       en: 'For a goal ∀ x, A x → B x (or Set.MapsTo g A B, which says this): takes a point x and the assumption h : A x, and leaves the goal B x.', de: 'Für ein Ziel ∀ x, A x → B x (oder Set.MapsTo g A B, das dies sagt): nimmt einen Punkt x und die Annahme h : A x und lässt das Ziel B x.' },
+    { name: 'exfalso', kind: 'tactic', insert: 'exfalso', sig: 'exfalso',
+      en: 'Turns the goal into False: from a contradiction everything follows.', de: 'Macht aus dem Ziel False: Aus einem Widerspruch folgt alles.' },
     { name: 'constructor', kind: 'tactic', insert: 'constructor', sig: 'constructor',
       en: 'For a goal A ∧ B: the two goals A and B, one after the other.', de: 'Für ein Ziel A ∧ B: die zwei Ziele A und B, eines nach dem anderen.' },
     { name: 'ring', kind: 'tactic', insert: 'ring', sig: 'ring', en: 'Proves an equation that holds by computing with + and * alone (commutative, associative, distributive, powers), whatever the letters are.', de: 'Beweist eine Gleichung, die allein durch Rechnen mit + und * gilt (kommutativ, assoziativ, distributiv, Potenzen), was auch immer die Buchstaben sind.' },
@@ -6003,14 +6005,15 @@
       // is a statement, not a thing such as `P : Measure Bool`)
       if (ways.some(([k]) => k === 'rw')) {
         const facts = this.vars().filter(v => usable(v.name) && isFact(v.type))
-        ways.splice(1, 0, ...facts.map(f => [`rw at ${f.name}`, x => `rw [${x}] at ${f.name}`]))
+        // (and backwards, rw [← h] at h2, right after each, the user; not at the tapped fact itself)
+        ways.splice(1, 0, ...facts.filter(f => f.name !== n).flatMap(f => [[`rw at ${f.name}`, x => `rw [${x}] at ${f.name}`], [`rw ← at ${f.name}`, x => `rw [← ${x}] at ${f.name}`]]))
       }
       // (and simp [x] at h, right after simp [x], the same way)
       { const j = ways.findIndex(([k]) => k === 'simp')
         if (j >= 0) ways.splice(j + 1, 0, ...this.vars().filter(v => usable(v.name) && isFact(v.type)).map(f => [`simp at ${f.name}`, x => `simp [${x}] at ${f.name}`])) }
       // (first the tactic, then, for a theorem about a distribution, which one)
       const opt = ([label, make]) => {
-        const nm = /^(rw|simp_rw)\b/.test(label) ? fill(/ ←$/.test(label)) : names
+        const nm = /^(rw|simp_rw)\b/.test(label) ? fill(/ ←(\s|$)/.test(label)) : names
         return nm.length > 1 ? { label, next: nm.map(x => ({ label: x, text: make(x) })) } : { label, text: make(nm[0]) }
       }
       if (ways.length > 1) { this.choice = { from: n, options: ways.map(opt) }; return this.render() }
