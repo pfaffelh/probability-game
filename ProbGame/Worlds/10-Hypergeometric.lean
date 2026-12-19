@@ -429,18 +429,6 @@ exact ih hl'
 :::
 ::::
 :::::leanonly (proof := "(t f n k : ℕ) : hypergeometric t f n {k} = #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} / [t + f]_n") (lemma := "hypergeometric_apply") (new := "hypergeometric_def") (group := "chance.count.hyper") (uses := "hypergeometric_def, uniformOn_bind_dirac_apply, card_nodupLists, card_urn, bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, nodup_of_mem_nodupLists, mem_of_mem_nodupLists, card_nodupLists_succ, map_apply_preimage, rw, +simp")
-::::hint (anchor := "statement")
-:::en
-All lists alike: the mass of $`k` is the number of lists with $`k` times `true`, divided
-by the number of all lists.
-:::
-
-:::de
-Alle Listen gleich wahrscheinlich: Die Masse von $`k` ist die Anzahl der Listen mit $`k`-mal
-`true`, geteilt durch die Anzahl aller Listen.
-:::
-::::
-
 :::en
 *Mid-boss: counting.*
 :::

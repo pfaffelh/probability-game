@@ -2156,16 +2156,6 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-- All lists alike: the mass of $`k` is the number of lists with $`k` times `true`, divided
-  by the number of all lists.
-:::
-
-:::de
-- Alle Listen gleich wahrscheinlich: Die Masse von $`k` ist die Anzahl der Listen mit $`k`-mal
-  `true`, geteilt durch die Anzahl aller Listen.
-:::
-
-:::en
 *Level 11.*
 :::
 
