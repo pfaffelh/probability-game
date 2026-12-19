@@ -5932,7 +5932,8 @@
       const v = this.input?.value ?? '', n = it.name, t = v.replace(/\s+$/, '')
       // (the caret inside the line, as in the brackets of an argument (Nat.le_add_right k ▏)): the name there)
       // (only a name of the goal, ih hl' hx: a rule of the inventory goes on at the end, rw [… (…), next])
-      if (this.caret != null && this.caret < v.length && v.trim() && this.vars().some(x => x.name === n)) return this.putTerm(n)
+      // (and any rule when the caret stands in open parentheses, rw [foo (▏)], from the key (…))
+      if (this.caret != null && this.caret < v.length && v.trim() && (this.vars().some(x => x.name === n) || /\([^()]*$/.test(v.slice(0, this.caret)))) return this.putTerm(n)
       this.choice = null; this.caret = null
       // (after ␣ in a line with a rule: the tapped rule is an argument of the one before, in parentheses,
       // with the caret inside for its own arguments, rw [← Nat.choose_mul_factorial_mul_factorial
@@ -6095,6 +6096,17 @@
       this.input.value = this.typed = head + glue + tail; this.caret = tail ? head.length : null
       this.render(); if (tail) this.input?.focus({ preventScroll: true })
     }
+    // (the key (…): parentheses for an argument after the last rule, rw [foo (▏)], exact foo (▏), the caret
+    // inside, so that what is tapped next goes in there; it replaced ␣, whose parentheses came only with
+    // a rule tapped after it, the user 2026-12-19)
+    openArg() {
+      const [v, tail] = this.atCaret(), r = v.replace(/\s+$/, '')
+      this.choice = null
+      if (!r) return
+      const closed = !tail && /^(.*\S)\s*\]$/.exec(r)
+      if (closed && /\[[^\]]*\S/.test(r) && !/[\[,←]$/.test(closed[1])) return this.around(`${closed[1]} (`, ')]')
+      this.around(`${r} (`, `)${tail}`)
+    }
     putTerm(t) {
       const [v, tail] = this.atCaret(), r = v.replace(/\s+$/, '')
       this.choice = null
@@ -6160,7 +6172,7 @@
         }
       }
       key('←', tr('backwards (in rw)'), () => this.putTerm('←'), ' pg-key-name pg-key-back')
-      key('␣', tr('a space: what comes next is an argument'), () => this.putTerm(' '), ' pg-key-name')
+      key('(…)', tr('An argument in parentheses'), () => this.openArg(), ' pg-key-name')
       key('⌫', tr('Delete the last word'), () => this.erase(), ' pg-key-op')
       key('✕', tr('Clear the input'), () => { this.choice = null; this.input.value = this.typed = ''; this.render() }, ' pg-key-op')
       // (the keyboard: on a touch screen only; elsewhere one types anyway)
@@ -6520,7 +6532,7 @@
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',
-    'backwards (in rw)': 'rückwärts (in rw)', 'a space: what comes next is an argument': 'ein Leerzeichen: was danach kommt, ist ein Argument', 'Delete the last word': 'Das letzte Wort löschen', 'Clear the input': 'Die Eingabe leeren',
+    'backwards (in rw)': 'rückwärts (in rw)', 'An argument in parentheses': 'Ein Argument in Klammern', 'Delete the last word': 'Das letzte Wort löschen', 'Clear the input': 'Die Eingabe leeren',
     'Keyboard': 'Tastatur', 'No keyboard': 'Keine Tastatur',
     'Zoom in': 'Vergrößern', 'Zoom out': 'Verkleinern', 'Whole board': 'Ganzes Spielfeld',
     'To prove': 'Zu zeigen', 'Fill the gap ▢ in the statement first.': 'Erst die Lücke ▢ in der Aussage füllen.', 'First, fill in the gaps in the statement.': 'Fülle zuerst die Lücken in der Aussage.', 'Fill the gaps anew': 'Lücken neu füllen',
