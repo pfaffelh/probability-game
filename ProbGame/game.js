@@ -6881,7 +6881,9 @@
     // (a text that is only the name of the level, `*At most one.*`, is no tip)
     const nameOnly = k => {
       const t = [...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang:not(.pg-proof-text)')].find(e => e.lang === LANG)
-      return !!t && !!levelName(k) && t.textContent.trim().replace(/[.:]$/, '') === levelName(k)
+      // (without the hidden copy of the maths, as in levelName: `*$k$ times true.*`, the user 2026-12-19)
+      const c = t?.cloneNode(true); c?.querySelectorAll('.katex-mathml, annotation').forEach(e => e.remove())
+      return !!c && !!levelName(k) && c.textContent.trim().replace(/[.:]$/, '') === levelName(k)
     }
     const levelText = k => nameOnly(k) ? [] : clone([...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang:not(.pg-proof-text)')])
     const worldText = () => clone([...world.childNodes].filter(n => !n.classList?.contains('pg-hint')))
