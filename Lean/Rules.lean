@@ -1267,7 +1267,7 @@ theorem mem_map_isLeft_eq {t f : ℕ} (c : List Bool) (l : List (Fin t ⊕ Fin f
     rw [← h.2, List.length_map]
 
 /-- Given: the balls of colour `b` in `x :: l`, with `x` not in `l`: those in `l`, and `x` if it has
-colour `b`. -/
+Bool `b`. -/
 theorem card_isLeft_mem_cons {t f : ℕ} {x : Fin t ⊕ Fin f} {l : List (Fin t ⊕ Fin f)} (hx : x ∉ l) (b : Bool) :
     #{a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} + if x.isLeft = b then 1 else 0 := by
   by_cases h : x.isLeft = b
@@ -1317,7 +1317,7 @@ theorem card_isLeft_notMem_eq_sub_count {t f : ℕ} {c : List Bool} {l : List (F
   rw [card_isLeft_notMem, card_isLeft_mem hn b]
 
 /-- Given: the lists with the colours `b :: c`: in front of each list `l` with the colours `c` a ball
-of colour `b`, not yet in `l`. -/
+with Bool `b`, not yet in `l`. -/
 theorem map_isLeft_eq_cons {t f : ℕ} (b : Bool) (c : List Bool) :
     {l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} =
       ({l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}).biUnion (fun l => {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}.image (· :: l)) := by
