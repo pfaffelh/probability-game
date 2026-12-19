@@ -6591,7 +6591,10 @@
       // (a tip in the proof, at an item, the gap or the statement: right at it, on a phone too)
       const near = has && !!a.closest('.pg-proof')
       // (the strip: where the bubble goes when it is one)
-      if (stage && (!has || (!WIDE.matches && !near))) {
+      // (an item of the inventory or a key on a large screen: the tip in the left column too, the item lit;
+      // beside it, the bubble lay over the input line, the user 2026-12-19, Hypergeometric 13)
+      const side = has && WIDE.matches && !!a.closest('.pg-inventory, .pg-keys')
+      if (stage && (!has || side || (!WIDE.matches && !near))) {
         // (on a large screen: on top of the left column, the proof or the board, so that the right one, the
         // keys and the inventory, stays where it is, the user; elsewhere below the title and the dots)
         const left = WIDE.matches ? [...stage.querySelectorAll('.pg-level:not([hidden]) .pg-proof-main, .pg-level:not([hidden]) .pg-main')].find(shown) : null
@@ -6632,6 +6635,9 @@
           Object.assign(card.style, { left: `${col.left + 8}px`, top: `${top}px`, maxWidth: `${col.width - 16}px`, width: `${col.width - 16}px`, maxHeight: `${Math.max(160, above ? above - ctop : max)}px` })
           if (above) card.style.top = `${Math.max(ctop, above - card.offsetHeight)}px`
           tail.hidden = true
+          const r = side ? a.getBoundingClientRect() : null
+          spot.hidden = !(r && r.width > 0 && r.bottom > 0 && r.top < innerHeight)
+          if (!spot.hidden) Object.assign(spot.style, { left: `${r.left - PAD}px`, top: `${r.top - PAD}px`, width: `${r.width + 2 * PAD}px`, height: `${r.height + 2 * PAD}px` })
           return
         }
         card.classList.remove('pg-tip-float'); card.style.width = ''
