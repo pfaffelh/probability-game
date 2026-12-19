@@ -6390,18 +6390,15 @@
             group.append(pk)
           }
           // its choice, right at it: x or y
-          // (above the item, so that the box of its statement, below it on hover, covers nothing)
+          // (below the item: the items are mostly high up, and above them the bubble went out of view, the
+          // user 2026-12-19; then scrolled into view, so that the choice is always seen)
           if (this.choice?.from === item.name && !this.done) {
             const pop = this.choicePop(); pop.classList.add('pg-chip-pop-above'); group.append(pop)
             requestAnimationFrame(() => {
               pop.style.left = `${Math.max(0, Math.min(b.offsetLeft, group.clientWidth - pop.offsetWidth))}px`
-              pop.style.top = `${b.offsetTop - pop.offsetHeight - 4}px`
-              // (no room above it in the scrolled inventory, as right under the input on a phone: below
-              // it; and then scrolled into view, so that the choice is always seen)
+              pop.style.top = `${b.offsetTop + b.offsetHeight + 4}px`
               let sc = pop.parentElement; while (sc && sc !== document.body && getComputedStyle(sc).overflowY === 'visible') sc = sc.parentElement
               if (sc === document.body) sc = null
-              const r = pop.getBoundingClientRect()
-              if (sc && r.top < sc.getBoundingClientRect().top) pop.style.top = `${b.offsetTop + b.offsetHeight + 4}px`
               pop.style.visibility = 'visible'
               if (sc) { const p = pop.getBoundingClientRect(), q = sc.getBoundingClientRect(); if (p.bottom > q.bottom) sc.scrollTop += p.bottom - q.bottom + 4; else if (p.top < q.top) sc.scrollTop -= q.top - p.top + 4 }
             })
