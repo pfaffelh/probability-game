@@ -20,8 +20,6 @@ const fail = what => { fails++; console.log('  FAIL', what) }
 await page.goto(base)
 await page.evaluate(b => { localStorage.clear(); localStorage.setItem('pg:tips', 'off'); if (b) localStorage.setItem('pg:backend', b) }, backend)
 await page.reload()
-const edition = await page.evaluate(() => document.querySelector('meta[name="pg-edition"]')?.content)
-const withProofs = edition !== 'show'
 let paths = process.argv.slice(2)
 if (!paths.length) paths = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map(a => /^([^/#?.]+)\/#/.exec(a.getAttribute('href'))?.[1]).filter(Boolean))].filter(p => p !== 'Lexicon'))
 const L = '.pg-level:not([hidden]) '
@@ -86,7 +84,7 @@ async function prove(lines, where) {
 for (const path of paths) {
   await page.goto(base + path + '/'); await page.waitForTimeout(800)
   const world = await page.evaluate(() => document.querySelector('.pg-level')?.dataset.world)
-  const levels = (sources[world] ?? []).filter(l => !l.edition || l.edition === (withProofs ? 'main' : 'show')).filter(l => withProofs || l.kind !== 'leanonly')
+  const levels = sources[world] ?? []
   const n = await page.locator('.pg-level').count()
   console.log(`${path}: ${n} levels (${levels.length} in the source)`)
   if (n !== levels.length) fail(`${path}: ${n} levels on the page, ${levels.length} in the source`)
@@ -144,7 +142,7 @@ for (const path of paths) {
       fail(`${path} level ${i + 1}: kind ${lv.kind} not played by this script`)
     }
     let proof = 'none'
-    if (withProofs && lv.proof) {
+    if (lv.proof) {
       if (lv.kind !== 'leanonly' || lv.board) { await page.locator('.pg-next-button').click(); await page.waitForTimeout(400) }
       const r = await prove([...(lv.gaps ?? []), ...lv.solution], `${path} level ${i + 1}`)  // (the gaps of the statement first)
       proof = r ? `NOT: ${r}` : 'ok'

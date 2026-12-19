@@ -5,16 +5,15 @@ import VersoManual
 
 The directives of a world's page: `::::circuit` (a board of gates and coins, with the proof of its
 statement), `::::leanonly` (a proof alone, or with a board of maps to fill in: `board := "maps"`),
-`::::quiz` (which statements does a tactic prove?), and inside a level `:::en`, `:::de`,
-`:::proofen`, `:::proofde`, `:::hint` and `:::solution`; `::::lexicon` on its page. `game.js` plays
-them.
+`::::quiz` (which statements does a tactic prove?), and inside a level `:::en`, `:::de`, `:::hint`
+and `:::solution`; `::::lexicon` on its page. `game.js` plays them.
 
 ````
 ::::leanonly (proof := "(p : I) (b : Bool) : (coin p).map (fun _ => b) = pure b") (lemma := "coin_const")
-:::proofen
+:::en
 Always `b`: the coin is not needed.
 :::
-:::proofde
+:::de
 Immer `b`: Die Münze wird nicht gebraucht.
 :::
 :::solution
@@ -313,32 +312,6 @@ block_extension Block.lang (lang : String) where
     let lang := data.getStr?.toOption.getD "en"
     pure <| .element "div" #[("class", s!"pg-lang pg-lang-{lang}"), ("lang", lang)] (← content.mapM goB)
   toTeX := none
-
--- The text of the proof of a level, in one language: `:::proofen` and `:::proofde` (inside the
--- level); `game.js` shows it in the proof, below the board.
-block_extension Block.proofLang (lang : String) where
-  data := Json.str lang
-  traverse _ _ _ := pure none
-  extraJs := {JS.mk gameJs}
-  extraCss := {CSS.mk gameCss}
-  toHtml := some fun _ goB _ data content => do
-    let lang := data.getStr?.toOption.getD "en"
-    pure <| .element "div" #[("class", s!"pg-proof-text pg-lang pg-lang-{lang}"), ("lang", lang)] (← content.mapM goB)
-  toTeX := none
-
-/-- The English text of the proof of a level. -/
-@[directive]
-def proofen : DirectiveExpanderOf Unit
-  | (), contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other (Block.proofLang "en") #[$blocks,*])
-
-/-- The German text of the proof of a level. -/
-@[directive]
-def proofde : DirectiveExpanderOf Unit
-  | (), contents => do
-    let blocks ← contents.mapM elabBlock
-    ``(Verso.Doc.Block.other (Block.proofLang "de") #[$blocks,*])
 
 /-- English text; see `de`. -/
 @[directive]

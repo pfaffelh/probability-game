@@ -12,9 +12,6 @@ GET  /health                                             → {"repls", "of", "se
 
 POST /start {"context": "open ProbGame", "statement": "example (p : I) : … = …"}
                                                          → {"session", "state": {"id", "goals", "solved"}}
-POST /simp  {"context", "open": "DiscreteMeasure", "vars": "(p : unitInterval)", "rules": "coin_not', …", "expr": "(coin p).map not"}
-                                                         → {"result": "coin (σ p)"}: the normal form of `expr`
-                                                           by `#simp only [rules]`
 POST /event {"id", "ev", "world", "level", …}             → 204: what a player did (game.js, track), appended to EVENTS
                                                           with `pref`, the browser's first language (only `fr` of
                                                           `fr-CH,fr;q=0.9`), as the statistics of lean4game have it
@@ -552,21 +549,6 @@ COMMAND = None
 UNREADABLE = set()  # (context, tail): tails a context does not have
 workers = []
 sessions = {}
-forms = {}  # (context, vars, rules, expr, open) → the answer
-
-
-def normal_form(req):
-    """The normal form of an expression by `#simp only [rules]`, in a context (elaborated once)."""
-    key = (req.get('context', ''), req.get('vars', ''), req.get('rules', ''), req['expr'], req.get('open', ''))
-    if key not in forms:
-        with worker().use() as w:
-            cmd = (f"open {key[4]} in\n" if key[4] else '') + (f"variable {key[1]} in\n" if key[1] else '') + f"#simp only [{key[2]}] => {key[3]}"
-            r = w.ask({'cmd': cmd, 'env': w.context(key[0])})
-        infos = [m['data'] for m in r.get('messages', []) if m.get('severity') == 'info']
-        if len(forms) > 100_000:
-            forms.clear()
-        forms[key] = {'error': {'kind': 'lean', 'message': '\n'.join(errors_of(r))}} if errors_of(r) or not infos else {'result': infos[-1].strip()}
-    return forms[key]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -647,7 +629,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             req = json.loads(raw)
-            self.what = f"{self.path} {req.get('statement', '')[:50] or req.get('expr', '')[:70] or (req.get('tactic') or (req.get('proof') or '').strip().replace(chr(10), '; '))[:60]}"
+            self.what = f"{self.path} {req.get('statement', '')[:50] or (req.get('proof') or '').strip().replace(chr(10), '; ')[:60]}"
 
             if self.path == '/start':
                 if len(sessions) >= SESSIONS:
@@ -656,8 +638,6 @@ class Handler(BaseHTTPRequestHandler):
                 sid = uuid.uuid4().hex[:12]
                 sessions[sid] = Session(req.get('context', ''), req['statement'])
                 return self.answer({'session': sid, 'state': sessions[sid].start})
-            if self.path == '/simp':
-                return self.answer(normal_form(req))
             s = sessions.get(req.get('session'))
             if not s:
                 return self.answer({'error': {'kind': 'session', 'message': 'unknown session'}}, 404)

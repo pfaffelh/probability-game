@@ -11,17 +11,14 @@ import html, json, re, sys, urllib.request
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from levels import worlds, here
+import gamesimp
 
-SLUG = {'01-Bool': 'Circuits', '02-ENNReal': 'ENNReal', '03-Discrete': 'Discrete', '04-UnitInterval': 'Unit-Interval',
-        '05-Bernoulli': 'Bernoulli', '06-MultiStage': 'Multi-Stage-Experiments',
+SLUG = {'01-Bool': 'Bool', '02-ENNReal': 'ENNReal', '03-Discrete': 'Discrete', '04-UnitInterval': 'Unit-Interval',
+        '05-Bernoulli': 'Bernoulli',
         '08-Binomial': 'Binomial', '09-Uniform': 'Uniform', '10-Hypergeometric': 'Hypergeometric'}
 js = (here / 'ProbGame/game.js').read_text()
 names = re.findall(r"""\{ name: (?:'([^']+)'|"([^"]+)"), kind: '(tactic|rule|lemma)'""", js)
 KIND = {a or b: k for a, b, k in names}
-def strlist(name):
-    m = re.search(r'const ' + name + r' = \[(.*?)\]', js, re.S)
-    return re.findall(r"'([^']+)'", m.group(1))
-SIMP_ALWAYS, SIMP_ITEMS = strlist('SIMP_ALWAYS'), strlist('SIMP_ITEMS')
 bridge = sys.argv[2] if len(sys.argv) > 2 else 'http://127.0.0.1:8091'
 W = worlds()
 
@@ -59,28 +56,15 @@ def world_tactics(world):
 
 
 def check(world, n, proof):
-    levels = [l for l in W['ProbGame.Worlds.' + world] if not l['edition'] or l['edition'] == 'main']
-    l = levels[n - 1]
+    l = W['ProbGame.Worlds.' + world][n - 1]
     pl = page_levels(world)
     inv, new, shown, inv_all = pl[n - 1] if n - 1 < len(pl) and pl[n - 1] else (set(), set(), None, set())
     h_uses = [x.strip() for x in (re.findall(r'\(uses := "([^"]*)"\)', [h for h in (here / f'ProbGame/Worlds/{world}.lean').read_text().split('\n') if re.match(r'^::::+(circuit|leanonly|quiz) ', h)][n - 1]) or [''])[0].split(',')]
-    # (as game.js simpRulesOf: the whole earned inventory, also what the level takes away with -x, without
-    # what is new here and what the world keeps out of simp)
-    without = {k.split('.')[-1]: v for k, v in re.findall(r"'(ProbGame\.Worlds\.[^']+)': \[([^\]]*)\]", re.search(r'const SIMP_WITHOUT = \{(.*?)\}\n', js).group(1))}
-    out = re.findall(r"'([^']+)'", without.get(world, ''))
-    rules = [r for r in SIMP_ALWAYS + [x for x in SIMP_ITEMS if x in inv_all] if r not in new and r not in out]
-    # (as game.js simpToLean: simp only with the rules and Nat.reduceAdd, Nat.reduceBEq; constructor as apply
-    # And.intro; push_cast closing x = x)
-    def to_lean(p):
-        p = re.sub(r'^(\s*)simp(?:\s*\[(.*)\])?(\s+at\s.*?)?\s*$', lambda m: f"{m.group(1)}simp only [{', '.join(rules + ([m.group(2)] if m.group(2) else []) + ['Nat.reduceAdd', 'Nat.reduceBEq'])}]{m.group(3) or ''} ", p)
-        p = re.sub(r'^(\s*)constructor\s*$', r'\1apply And.intro ', p)
-        return re.sub(r'^(\s*)push_cast\s*$', r'\1push_cast [eq_self_iff_true] ', p)
-    lean = ['<;>'.join(to_lean(p) for p in line.split('<;>')) for line in proof.split('\n')]
-    # (as game.js Proof.toLean: in the worlds that normalise, after each line ENNReal.ofReal ↑p back to ↑p)
-    norm = re.search(r"const NORM_WORLDS = new Set\(\[([^\]]*)\]\)", js).group(1)
-    if f"'ProbGame.Worlds.{world}'" in norm and '-norm' not in h_uses:
-        lean = [re.sub(r'^(\s*(?:·\s*)?)(.*)$', r'\1(\2) <;> try (repeat rw [← mass_eq_ofReal])', l) if l.strip() else l for l in lean]
-    lean = '\n'.join(lean)
+    # (as game.js simpRulesOf and Proof.toLean, see tests/gamesimp.py: the whole earned inventory, also what
+    # the level takes away with -x, without what is new here; `-norm` in uses: no normal form after a line)
+    module = 'ProbGame.Worlds.' + world
+    rules = gamesimp.rules(module, new, inv_all)
+    lean = '\n'.join(gamesimp.to_lean(line, rules, None if '-norm' in h_uses else module) for line in proof.split('\n'))
     # what the proof uses that the inventory there does not have
     toks = set(re.findall(r"[A-Za-z_][\w.']*", proof)) | ({'<;>'} if '<;>' in proof else set())
     missing = sorted(t for t in toks if t in KIND and t not in inv)

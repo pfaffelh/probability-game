@@ -1,6 +1,6 @@
 // A screenshot of a level as a new player sees it (fresh storage, its tips open).
 //   node tests/shot.mjs <World-path> <level> <out.png> [width height]
-//   BASE=http://127.0.0.1:8004/hyper/ BACKEND=http://127.0.0.1:8091
+//   BASE=http://127.0.0.1:8004/main/ BACKEND=http://127.0.0.1:8091
 import { chromium } from 'playwright-core'
 const [world, level, out, w = '1400', h = '850'] = process.argv.slice(2)
 const base = (process.env.BASE ?? 'http://127.0.0.1:8004/main/').replace(/\/?$/, '/')

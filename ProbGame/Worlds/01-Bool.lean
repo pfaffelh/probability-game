@@ -8,7 +8,7 @@ open ProbGame
 
 %%%
 htmlSplit := .never
-file := "Circuits"
+file := "Bool"
 number := false
 %%%
 

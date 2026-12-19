@@ -1,0 +1,9 @@
+{
+  "name": "probability-game-tests",
+  "private": true,
+  "type": "module",
+  "description": "The browser tests of the Probability Game (they use the installed Chrome, /usr/bin/google-chrome).",
+  "dependencies": {
+    "playwright-core": "^1.48.2"
+  }
+}

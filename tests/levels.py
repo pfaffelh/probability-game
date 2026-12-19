@@ -1,6 +1,6 @@
 """The levels of the game, read from their sources (`ProbGame/Worlds/*.lean`), for the tests: for
 each world (its module, as in `data-world` of its levels) its levels in order, each with its kind,
-the edition it is for (`main`, `show`, or none: both), the moves that solve its board (`play`), its
+the moves that solve its board (`play`), its
 statement (`proof`), its solution (`:::solution`, line by line) and the file of its rules.
 
     python3 -I tests/levels.py          (JSON on stdout)
@@ -21,15 +21,11 @@ def attr(line, k):
 
 
 def levels_of(path):
-    lines, out, edition = path.read_text().split('\n'), [], None
+    lines, out = path.read_text().split('\n'), []
     i = 0
     while i < len(lines):
         l = lines[i]
-        if l.startswith(':::::only'):
-            edition = attr(l, 'edition')
-        elif l == ':::::':
-            edition = None
-        elif HEAD.match(l):
+        if HEAD.match(l):
             fence, kind = HEAD.match(l).groups()
             end = next(j for j in range(i + 1, len(lines)) if lines[j] == fence)
             body = lines[i + 1:end]
@@ -41,7 +37,7 @@ def levels_of(path):
                     solutions.append(body[k:body.index('```', k)])
             solution = solutions[0] if solutions else []
             key, default = CONTEXT[kind]
-            out.append({'kind': kind, 'edition': edition, 'play': attr(l, 'play') or '', 'start': attr(l, 'start') or '',
+            out.append({'kind': kind, 'play': attr(l, 'play') or '', 'start': attr(l, 'start') or '',
                         # (gaps ⟦…⟧: Lean gets the statement filled as meant; the filling, for the playthrough)
                         # (⟦!x ‖ x, !x, false⟧: what is meant, before ‖)
                         'proof': re.sub(r'⟦([^⟧‖]*)(‖[^⟧]*)?⟧', lambda m: '(' + m.group(1).strip() + ')', attr(l, 'proof')) if attr(l, 'proof') else None,

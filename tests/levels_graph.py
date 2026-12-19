@@ -20,7 +20,7 @@ TACTICS = set(re.findall(r"\{ name: '([^']+)', kind: 'tactic'", js)) | {
     'field_simp', 'push_cast', 'simp_rw', 'congr', 'funext', 'revert', 'intro'}
 ORDER = ['Bool', 'ℝ≥0∞', 'Discrete', '[0, 1]', 'Bernoulli', 'Binomial', 'Uniform', 'Hypergeometric']
 COL = {'Bool': '#4e79a7', 'ℝ≥0∞': '#f28e2b', 'Discrete': '#59a14f', '[0, 1]': '#b07aa1', 'Bernoulli': '#e15759',
-       'Binomial': '#9c755f', 'Multi-Stage': '#ff9da7', 'Uniform': '#edc948', 'Hypergeometric': '#6bbd5b', 'Sequences': '#8c8c8c'}
+       'Binomial': '#76b7b2', 'Uniform': '#edc948', 'Hypergeometric': '#6bbd5b'}
 
 # the levels and their dependencies
 heads = list(re.finditer(r'^### (.+?) (\d+)\. (.*)$', L, re.M))

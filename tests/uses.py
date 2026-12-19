@@ -43,12 +43,11 @@ PAIRS = [('Ber_true', 'Ber_false'), ('Ber_apply_true', 'Ber_apply_false'), ('dir
          ('zero_add', 'add_zero'), ('mul_one', 'one_mul'), ('mul_zero', 'zero_mul'), ('add_mul', 'mul_add'),
          ('add_comm', 'add_assoc'), ('add_assoc', 'add_right_comm'), ('mul_comm', 'mul_assoc'),
          ('add_top', 'top_add'), ('tsub_self', 'tsub_zero'), ('ENNReal.add_sub_cancel_left', 'ENNReal.add_sub_cancel_right'),
-         ('pow_zero', 'pow_succ'), ('shift_succ', 'shift_zero'), ('binomial_zero', 'binomial_succ'),
-         ('binomial_succ_zero', 'binomial_succ_succ'), ('binomial_all_false', 'binomial_diag'), ('iidSequence_zero', 'iidSequence_succ'),
+         ('binomial_zero', 'binomial_succ'),
+         ('binomial_succ_zero', 'binomial_succ_succ'), ('iidSequence_zero', 'iidSequence_succ'),
          ('count_true_cons', 'count_false_cons'), ('List.length_nil', 'List.count_nil'),
          ('hypergeometric_zero', 'hypergeometric_succ'), ('hypergeometric_false', 'hypergeometric_true'), ('hypergeometric_one_one', 'hypergeometric_one_zero'),
-         ('frac_zero', 'frac_true'), ('Ber_zero', 'Ber_one'), ('mass_total', 'Ber_total'),
-         ('Nat.choose_self', 'Nat.choose_zero_right'), ('Nat.cast_add', 'Nat.cast_one')]
+         ('frac_zero', 'frac_true'), ('mass_total', 'Ber_total')]
 partners = {}
 for a, b in PAIRS: partners.setdefault(a, []).append(b); partners.setdefault(b, []).append(a)
 # The families: statements about the same thing (the first pattern that matches)

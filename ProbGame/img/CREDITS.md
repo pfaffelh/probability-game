@@ -9,8 +9,6 @@ credit under the picture, linked to the file's page on Commons.
 | kolmogorov.jpg | Andrey Kolmogorov | Konrad Jacobs (Archives of the Mathematisches Forschungsinstitut Oberwolfach) | CC BY-SA 2.0 de | https://commons.wikimedia.org/wiki/File:Andrej_Nikolajewitsch_Kolmogorov.jpg |
 | bernoulli.jpg | Jakob Bernoulli | Niklaus Bernoulli, 1687 | public domain | https://commons.wikimedia.org/wiki/File:Jakob_Bernoulli.jpg |
 | pascal.jpg | Blaise Pascal | unknown, after François II Quesnel | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG |
-| de-moivre.jpg | Abraham de Moivre | Joseph Highmore, 1736 | public domain | https://commons.wikimedia.org/wiki/File:Abraham_de_Moivre_by_Joseph_Highmore.jpg |
-| markov.jpg | Andrey Markov | unknown, photo 1886 (cropped: without its printed caption) | public domain (PD-old) | https://commons.wikimedia.org/wiki/File:Andrei_Markov.jpg |
 | pascal-signature.png | signature of Blaise Pascal | Blaise Pascal | public domain | https://commons.wikimedia.org/wiki/File:Blaise_Pascal_signature.svg |
 | laplace.jpg | Pierre-Simon Laplace | Paulin Jean-Baptiste Guérin, 1838 | public domain | https://commons.wikimedia.org/wiki/File:Pierre-Simon_Laplace.jpg |
 | laplace-signature.png | signature of Pierre-Simon Laplace | Pierre-Simon Laplace | public domain | https://commons.wikimedia.org/wiki/File:Pierre-Simon_Laplace_signature.svg |

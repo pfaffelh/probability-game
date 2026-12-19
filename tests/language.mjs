@@ -4,7 +4,7 @@
 // The pages are the front page and the worlds of its table of contents.
 // Usage: node tests/language.mjs   (BASE=https://lean.mathematik.uni-freiburg.de/pg/ for the server)
 import { chromium } from 'playwright-core'
-const base = (process.env.BASE ?? 'http://127.0.0.1:8004/').replace(/\/?$/, '/')
+const base = (process.env.BASE ?? 'http://127.0.0.1:8004/main/').replace(/\/?$/, '/')
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'de-DE' })).newPage()
 page.on('pageerror', e => console.log('PAGEERROR', e.message))

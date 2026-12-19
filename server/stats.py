@@ -32,7 +32,9 @@ import argparse, csv, json, statistics, sys, time
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
-ORDER = ['Circuits', 'ENNReal', 'Discrete', 'Unit-Interval', 'Bernoulli', 'Binomial', 'Multi-Stage-Experiments', 'Hypergeometric']
+ORDER = ['Bool', 'ENNReal', 'Discrete', 'Unit-Interval', 'Bernoulli', 'Binomial', 'Uniform', 'Hypergeometric']
+# (the address of a world in old events)
+OLD = {'Circuits': 'Bool'}
 
 
 def main():
@@ -58,6 +60,7 @@ def main():
             e = json.loads(raw)
         except ValueError:
             continue
+        e['world'] = OLD.get(e.get('world'), e.get('world'))
         if e.get('t', 0) < t0 or (a.world and e.get('world') != a.world):
             continue
         key = (e['world'], e['level'])
@@ -141,6 +144,7 @@ def lean4game(file, t0, world, as_csv):
             e = json.loads(raw)
         except ValueError:
             continue
+        e['world'] = OLD.get(e.get('world'), e.get('world'))
         if e.get('t', 0) >= t0 and (not world or e.get('world') == world) and 'id' in e:
             per[e['id']].append(e)
     rows = defaultdict(Counter)

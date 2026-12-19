@@ -21,1997 +21,32 @@
   try { LANG = (['pg:lang', 'home:lang', 'pg:lang', 'fg:lang', 'nng:lang'].map(k => localStorage.getItem(k)).find(v => v === 'de' || v === 'en') ?? ((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en')) } catch {}
   // (the width of the inventory column beside the proof, as the player dragged the line; the user)
   try { const w = localStorage.getItem('pg:sidew'); if (w) document.documentElement.style.setProperty('--pg-sidew', w + 'px') } catch {}
-  // (the world *Coins that Wait* is called *Multi-Stage Experiments* since 2026-11-26: its progress moves along)
+  // Progress is kept in the browser under the address of a world and the name of a level (`levelId`),
+  // since 2026-12-20; until then under the number of the level, which moved whenever a level was put in
+  // before it, with a migration each time. Those are gone; the last one (`moveKeys`) names what it finds.
+  // (the world Bool was at /Circuits/ until then: its progress moves along)
   try {
-    const o = '/Coins-that-Wait/', n = '/Multi-Stage-Experiments/'
+    const o = '/Circuits/', n = '/Bool/'
     for (const k of Object.keys(localStorage)) {
+      if (!k.startsWith('pg:')) continue
       const v = localStorage.getItem(k)
-      if (!k.startsWith('pg:') || !(k.includes(o) || v?.includes(o))) continue
-      const k2 = k.split(o).join(n)
-      if (k2 === k || localStorage.getItem(k2) === null) localStorage.setItem(k2, v.split(o).join(n))
-      if (k2 !== k) localStorage.removeItem(k)
+      if (!k.includes(o) && !(k.startsWith('pg:last:') && v?.includes(o))) continue
+      localStorage.removeItem(k)
+      localStorage.setItem(k.split(o).join(n), k.startsWith('pg:last:') ? v.split(o).join(n) : v)
     }
   } catch {}
-  // (the game is at /pg/ since 2026-12-14, before at /main/: the progress moves along, once; the old
-  // entries stay)
-  try {
-    if (location.pathname.startsWith('/pg/') && !localStorage.getItem('pg:moved:site-pg')) {
-      for (const k of Object.keys(localStorage)) {
-        if (!k.startsWith('pg:') || !k.includes('/main/')) continue
-        const k2 = k.split('/main/').join('/pg/'), v = localStorage.getItem(k)
-        if (k2 !== k && localStorage.getItem(k2) === null) localStorage.setItem(k2, v.split('/main/').join('/pg/'))
-      }
-      localStorage.setItem('pg:moved:site-pg', '1')
-    }
-  } catch {}
-  // (*Masses* has a new level 8, `map_bool`, since 2026-11-27: the progress of the levels from 8 on moves one up)
-  try {
-    if (!localStorage.getItem('pg:moved:masses-map-bool')) {
-      const re = /^pg:(\/[^/]+\/Masses\/):(\d+)((?::.*)?)$/
-      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 7)
-      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${Number(m[2]) + 1}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
-      localStorage.setItem('pg:moved:masses-map-bool', '1')
-    }
-  } catch {}
-  // (*Bool* has a new level 12, `(b == b) = true`, since 2026-11-27: the progress of the levels from 12 on moves one up)
-  try {
-    if (!localStorage.getItem('pg:moved:bool-beq')) {
-      const re = /^pg:(\/[^/]+\/Circuits\/):(\d+)((?::.*)?)$/
-      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 11)
-      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${Number(m[2]) + 1}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
-      localStorage.setItem('pg:moved:bool-beq', '1')
-    }
-  } catch {}
-  // (since 2026-11-28: the rules that simp and the later worlds use are proved first. New levels in Bool
-  // (four truth tables after `cond_false`, De Morgan `Bool.not_and` before `or_eq`), One Coin (`add_zero`), Two Coins
-  // (`one_mul`, `zero_mul`), Laws of do (`dirac_bind`, `bind_bind`, and `eq_symm_of_add` before the boss);
-  // Counting loses its levels 5 to 7 and 10, which brought these rules. Per world: [from, by] moves the progress
-  // of the levels from `from` on (counted from 0) by `by`; by null drops it.)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-28')) {
-      const MOVES = { Circuits: [[10, 4], [13, 1]], 'One-Coin': [[3, 1]], 'Two-Coins': [[3, 2]], 'Laws-of--do': [[3, 2], [12, 1]],
-        Counting: [[4, null], [5, null], [6, null], [7, -3], [9, null], [10, -1]] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), mv = m && MOVES[m[2]]
-        if (!mv) continue
-        const i = Number(m[3]); let j = i, drop = false
-        for (const [from, by] of mv) if (by === null ? i === from : i >= from) { if (by === null) drop = true; else j += by }
-        moved.push([k, drop ? null : `pg:${m[1]}${m[2]}/:${j}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-28', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: the tests `beq_true`, `Bool.true_beq` (Masses 6, 7) and `Bool.false_beq` (a rule in
-  // Maps) are levels in Bool, after `beq_self_eq_true`)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29')) {
-      const MOVES = { Circuits: [[16, 3]], Masses: [[5, null], [6, null], [7, -2]] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), mv = m && MOVES[m[2]]
-        if (!mv) continue
-        const i = Number(m[3]); let j = i, drop = false
-        for (const [from, by] of mv) if (by === null ? i === from : i >= from) { if (by === null) drop = true; else j += by }
-        moved.push([k, drop ? null : `pg:${m[1]}${m[2]}/:${j}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: `p + σ p = 1` is a rule, given in Masses 3, where the player proves `Ber_total`
-  // with it; the level `add_symm_eq_one` in One Coin (8) is gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29b')) {
-      const MOVES = { Masses: [[2, 1]], 'One-Coin': [[7, null], [8, -1]] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), mv = m && MOVES[m[2]]
-        if (!mv) continue
-        const i = Number(m[3]); let j = i, drop = false
-        for (const [from, by] of mv) if (by === null ? i === from : i >= from) { if (by === null) drop = true; else j += by }
-        moved.push([k, drop ? null : `pg:${m[1]}${m[2]}/:${j}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29b', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Masses 9 (`map_true` for always true) and 11 (`mass_total` after a move) are gone,
-  // special cases of the level before; `exact` comes in `mass_le_one`)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29c')) {
-      const MOVES = { Masses: [[8, null], [9, -1], [10, null], [11, -1]] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), mv = m && MOVES[m[2]]
-        if (!mv) continue
-        const i = Number(m[3]); let j = i, drop = false
-        for (const [from, by] of mv) if (by === null ? i === from : i >= from) { if (by === null) drop = true; else j += by }
-        moved.push([k, drop ? null : `pg:${m[1]}${m[2]}/:${j}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29c', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Masses is DiscreteMeasure, about any P with [Prob P], with pure; everything about
-  // coins is in One Coin. Each old level [world, index] goes to its new place; null: the level is gone.)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29d')) {
-      const M = 'DiscreteMeasure', C = 'One-Coin'
-      const TO = {
-        Masses: [[C, 0], [C, 1], [C, 2], [C, 3], null, [M, 2], [M, 11], [M, 12], [M, 3], [M, 5], [M, 6], [C, 7]],
-        'One-Coin': [[M, 4], [M, 7], null, [M, 8], [M, 9], [M, 10], [C, 4], [M, 0], null, [M, 1], null, [M, 13], [C, 6], [C, 8]] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const t = to[Number(m[3])]
-        moved.push([k, t ? `pg:${m[1]}${t[0]}/:${t[1]}${m[4]}` : null, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29d', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: the sums over Bool (`Fintype.sum_bool`, new: `tsum_bool`) are in Bool, after
-  // `Bool.false_beq`; DiscreteMeasure starts with `mass_total`, the levels of `pure` come after `bool_ext`)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29e')) {
-      const M = 'DiscreteMeasure', B = 'Circuits'
-      const TO = { DiscreteMeasure: [[M, 8], [M, 9], [B, 19], [M, 0], [M, 1], [M, 2], [M, 3], [M, 4], [M, 5], [M, 6], [M, 7], [M, 10], [M, 11], [M, 12], [M, 13]] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const i = Number(m[3])
-        let t = null
-        if (m[2] === 'Circuits') { if (i < 19) continue; t = [B, i + 2] }
-        else if (TO[m[2]]) t = TO[m[2]][i] ?? null
-        else continue
-        moved.push([k, t ? `pg:${m[1]}${t[0]}/:${t[1]}${m[4]}` : null, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29e', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: a world ENNReal, between Bool and DiscreteMeasure, for computing with masses; it
-  // takes `tsub_self`/`tsub_zero` and `add_zero` from DiscreteMeasure, `one_mul` and `zero_mul` from Two Coins)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29f')) {
-      const E = 'ENNReal', M = 'DiscreteMeasure', T = 'Two-Coins'
-      const TO = {
-        DiscreteMeasure: [[M, 0], [M, 1], [M, 2], [M, 3], [E, 6], [E, 1], [M, 4], [M, 5], [M, 6], [M, 7], [M, 8], [M, 9], [M, 10], [M, 11]],
-        'Two-Coins': [[T, 0], [T, 1], [T, 2], [E, 3], [E, 4], [T, 3], [T, 4], [T, 5], [T, 6], [T, 7]] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const t = to[Number(m[3])]
-        moved.push([k, t ? `pg:${m[1]}${t[0]}/:${t[1]}${m[4]}` : null, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29f', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: ENNReal 8, `∞ + b - ∞ = 0`, is gone; `top_add` comes with the next level)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29g')) {
-      const MOVES = { ENNReal: [[7, null], [8, -1]] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), mv = m && MOVES[m[2]]
-        if (!mv) continue
-        const i = Number(m[3]); let j = i, drop = false
-        for (const [from, by] of mv) if (by === null ? i === from : i >= from) { if (by === null) drop = true; else j += by }
-        moved.push([k, drop ? null : `pg:${m[1]}${m[2]}/:${j}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29g', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: `map_id` (Maps 3) is in DiscreteMeasure, after `map_true`; `map_dirac` is the boss there)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29h')) {
-      const M = 'DiscreteMeasure', A = 'Maps'
-      const TO = { DiscreteMeasure: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 11].map(j => [M, j]), Maps: [[A, 0], [A, 1], [M, 10], [A, 2], [A, 3], [A, 4], [A, 5], [A, 6]] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const t = to[Number(m[3])]
-        moved.push([k, t ? `pg:${m[1]}${t[0]}/:${t[1]}${m[4]}` : null, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29h', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: ENNReal has a level for `add_symm_eq_one` and `mass_one` (before from One Coin), before its boss)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29i')) {
-      const re = /^pg:(\/[^/]+\/)ENNReal\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (m && Number(m[2]) >= 10) moved.push([k, `pg:${m[1]}ENNReal/:${Number(m[2]) + 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29i', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: One Coin 4, both masses with `∧`, is gone; `constructor` comes in Binomial 2)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29j')) {
-      const re = /^pg:(\/[^/]+\/)One-Coin\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 3) moved.push([k, i === 3 ? null : `pg:${m[1]}One-Coin/:${i - 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29j', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: One Coin 7, `Ber_not_true` on the board, is gone; the boss `Ber_not` has its board)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29k')) {
-      const re = /^pg:(\/[^/]+\/)One-Coin\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 6) moved.push([k, i === 6 ? null : `pg:${m[1]}One-Coin/:${i - 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29k', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Bool has two levels of composition after the sums: always true after f, f after always true)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29l')) {
-      const re = /^pg:(\/[^/]+\/)Circuits\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (m && Number(m[2]) >= 21) moved.push([k, `pg:${m[1]}Circuits/:${Number(m[2]) + 2}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29l', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Maps 1, `Bool.apply_apply_apply` with `revert` and `decide`, is in Bool after the two
-  // levels of composition)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29m')) {
-      const re = /^pg:(\/[^/]+\/)(Circuits|Maps)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const i = Number(m[3])
-        if (m[2] === 'Circuits' && i >= 23) moved.push([k, `pg:${m[1]}Circuits/:${i + 1}${m[4]}`, localStorage.getItem(k)])
-        if (m[2] === 'Maps') moved.push([k, i === 0 ? `pg:${m[1]}Circuits/:23${m[4]}` : `pg:${m[1]}Maps/:${i - 1}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29m', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Maps 4 and 5, a test `f true` with `cases f true` and `cond_add_cond`, are in Bool
-  // (on Bool and on ℕ) after `Bool.apply_apply_apply`)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29n')) {
-      const re = /^pg:(\/[^/]+\/)(Circuits|Maps)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const i = Number(m[3])
-        if (m[2] === 'Circuits' && i >= 24) moved.push([k, `pg:${m[1]}Circuits/:${i + 2}${m[4]}`, localStorage.getItem(k)])
-        if (m[2] === 'Maps' && i >= 3) moved.push([k, i <= 4 ? `pg:${m[1]}Circuits/:${i + 21}${m[4]}` : `pg:${m[1]}Maps/:${i - 2}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29n', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Maps 1, the quiz for every map with `revert f b; decide`, is in Bool after `Bool.apply_apply_apply`)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29o')) {
-      const re = /^pg:(\/[^/]+\/)(Circuits|Maps)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const i = Number(m[3])
-        if (m[2] === 'Circuits' && i >= 24) moved.push([k, `pg:${m[1]}Circuits/:${i + 1}${m[4]}`, localStorage.getItem(k)])
-        if (m[2] === 'Maps') moved.push([k, i === 0 ? `pg:${m[1]}Circuits/:24${m[4]}` : `pg:${m[1]}Maps/:${i - 1}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29o', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: the world Maps is gone; its rw quiz, simp_rw and map_map are in DiscreteMeasure,
-  // before and after map_not_true and map_dirac, with a new boss: three times the same move)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29p')) {
-      const M = 'DiscreteMeasure'
-      const TO = { DiscreteMeasure: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14], Maps: [11, 12, 15] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const j = to[Number(m[3])]
-        moved.push([k, j === undefined ? null : `pg:${m[1]}${M}/:${j}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29p', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: One Coin and Two Coins are one world, Coins; Laws of do 2 and 3 (bind_dirac_eq_map and its
-  // board) are in it, after the quiz of simp)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29q')) {
-      const C = 'Coins', L = 'Laws-of--do'
-      const TO = { 'One-Coin': [0, 1, 2, 3, 4, 5, 6].map(j => [C, j]), 'Two-Coins': [7, 8, 9, 10, 11, 14, 15, 16].map(j => [C, j]),
-        'Laws-of--do': [[L, 0], [C, 12], [C, 13], ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(j => [L, j - 2])] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const t = to[Number(m[3])]
-        moved.push([k, t ? `pg:${m[1]}${t[0]}/:${t[1]}${m[4]}` : null, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29q', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: ENNReal ends with probabilities: mass_mul and mass_zero, symm_twice and one_sub_symm,
-  // mass_finite, and a new boss with I)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29r')) {
-      const re = /^pg:(\/[^/]+\/)ENNReal\/:11((?::.*)?)$/
-      for (const k of Object.keys(localStorage)) { const m = re.exec(k); if (m) localStorage.removeItem(k) }
-      localStorage.setItem('pg:moved:2026-11-29r', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: quizzes in Bool (rfl), ENNReal (rw [add_comm]) and DiscreteMeasure (exact mass_total _);
-  // the two levels of ∘ gone from Bool; cond_add_cond back in DiscreteMeasure on masses; map_map is its boss)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29s')) {
-      const B = 'Circuits', E = 'ENNReal', M = 'DiscreteMeasure'
-      const bool = i => i < 14 ? [B, i] : i <= 20 ? [B, i + 1] : i <= 22 ? null : i <= 25 ? [B, i - 1] : i === 26 ? [M, 16] : [B, i - 2]
-      const TO = { Circuits: bool, ENNReal: i => [E, i < 3 ? i : i + 1], DiscreteMeasure: i => i === 0 ? [M, 0] : i <= 14 ? [M, i + 1] : i === 15 ? [M, 17] : null }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const t = to(Number(m[3]))
-        moved.push([k, t ? `pg:${m[1]}${t[0]}/:${t[1]}${m[4]}` : null, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29s', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Balance 5 proves the rule add_symm_eq_one with real numbers)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29t')) {
-      const re = /^pg:(\/[^/]+\/)Balance\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (m && Number(m[2]) >= 4) moved.push([k, `pg:${m[1]}Balance/:${Number(m[2]) + 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29t', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Laws of do and Multi-Stage Experiments are one world, Multi-Stage Experiments: first the
-  // laws, then the stages (without its levels 2 and 3); Counting comes after it)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29u')) {
-      const M = 'Multi-Stage-Experiments'
-      const TO = { 'Laws-of--do': i => i, 'Multi-Stage-Experiments': i => i === 0 ? 14 : i <= 2 ? null : i + 12 }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const j = to(Number(m[3]))
-        moved.push([k, j === null ? null : `pg:${m[1]}${M}/:${j}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29u', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Balance is the training world Real Numbers (no number, beside ENNReal); its boss
-  // Ber_stays is in Multi-Stage Experiments, after the coin that stays)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29v')) {
-      const M = 'Multi-Stage-Experiments', R = 'Real-Numbers'
-      const TO = { [M]: i => [M, i < 24 ? i : i + 1], Balance: i => i < 10 ? [R, i] : i === 10 ? [M, 24] : null }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const t = to(Number(m[3]))
-        moved.push([k, t ? `pg:${m[1]}${t[0]}/:${t[1]}${m[4]}` : null, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29v', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Multi-Stage Experiments 25 (Ber_stays) is back, after a short time without it:
-  // its levels from 25 on move up again where they had moved down; Bool 25 (a test is true or false) is gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29y')) {
-      const back = !!localStorage.getItem('pg:moved:2026-11-29w')
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[3])
-        if (back && m[2] === 'Multi-Stage-Experiments' && i >= 24) moved.push([k, `pg:${m[1]}${m[2]}/:${i + 1}${m[4]}`, localStorage.getItem(k)])
-        if (m[2] === 'Circuits' && i >= 24) moved.push([k, i === 24 ? null : `pg:${m[1]}${m[2]}/:${i - 1}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29y', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: conditioning in the distributions: von Neumann in Conditioning (before Bayes),
-  // memoryless in Geometric (before its boss), rejection at the end of Uniform)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29x')) {
-      const TO = { Conditioning: 7, Geometric: 10 }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), at = m && TO[m[2]]
-        if (at === undefined || at === null || Number(m[3]) < at) continue
-        moved.push([k, `pg:${m[1]}${m[2]}/:${Number(m[3]) + 1}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29x', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Bool, eight levels fewer: not true and not false, bif true and bif false, the four
-  // rules of && and ||, the four tests == are one level each, with several gaps)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29z')) {
-      const TO = [0, 1, 1, 2, 3, 4, 5, 6, 7, 5, 8, 8, 8, 8, 9, 10, 11, 11, 11, 11]
-      const re = /^pg:(\/[^/]+\/)Circuits\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[2]), j = i < TO.length ? TO[i] : i - 8
-        moved.push([k, `pg:${m[1]}Circuits/:${j}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29z', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Bool 3 (not twice on true) gone, rw comes with not_not; ENNReal 12 gone,
-  // add_symm_eq_one is proved in Real Numbers, push_cast and mass_one come in ENNReal 12)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29aa')) {
-      const TO = { Circuits: 2, ENNReal: 11 }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), at = m && TO[m[2]]
-        if (at === undefined || at === null) continue
-        const i = Number(m[3])
-        if (i >= at) moved.push([k, i === at ? null : `pg:${m[1]}${m[2]}/:${i - 1}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29aa', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Bool 18, or from and (or_eq), gone; De Morgan, Bool 17, is a board)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ab')) {
-      const re = /^pg:(\/[^/]+\/)Circuits\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 17) moved.push([k, i === 17 ? null : `pg:${m[1]}Circuits/:${i - 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ab', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Conditioning on sets and finite spaces; its levels on Bool (conditioned on true) gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ac')) {
-      const TO = [0, 1, 2, null, null, 4, 5, 6, 7]
-      const re = /^pg:(\/[^/]+\/)Conditioning\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const j = TO[Number(m[2])]
-        moved.push([k, j === null || j === undefined ? null : `pg:${m[1]}Conditioning/:${j}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ac', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: pairs of levels are one level with a tuple: ENNReal 5+6, DiscreteMeasure 8+9,
-  // Multi-Stage Experiments 22+23, Sequences 3+4, Geometric 1+2 and 3+4, Hypergeometric 3+4 and 6+8)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ad')) {
-      const pair = j => i => i < j ? i : i - 1
-      const TO = { ENNReal: pair(5), DiscreteMeasure: pair(8), 'Multi-Stage-Experiments': pair(22), Sequences: pair(3),
-        Geometric: i => [0, 0, 1, 1][i] ?? i - 2, Hypergeometric: i => [0, 1, 2, 2, 3, 4, 5, 4][i] ?? i - 2 }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        moved.push([k, `pg:${m[1]}${m[2]}/:${to(Number(m[3]))}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ad', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: a world [0, 1] (Unit-Interval) after ℝ, before Coins: the levels with I from ℝ≥0∞
-  // (12–14 and its boss) and from ℝ (1–5); ℝ≥0∞ has a boss without I, ℝ a first level with ring)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ae')) {
-      const U = 'Unit-Interval'
-      const TO = { ENNReal: i => i < 10 ? ['ENNReal', i] : i <= 12 ? [U, i - 10] : i === 13 ? [U, 8] : null,
-        'Real-Numbers': i => i < 5 ? [U, i + 3] : ['Real-Numbers', i - 4] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const w = to(Number(m[3]))
-        moved.push([k, w ? `pg:${m[1]}${w[0]}/:${w[1]}${m[4]}` : null, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ae', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: [0, 1] has the statements about I that the game needs: mass_symm and
-  // one_sub_symm, eq_symm_of_add (from Multi-Stage Experiments 13), mass_mul_div; its levels in a new order)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29af')) {
-      const U = 'Unit-Interval', M = 'Multi-Stage-Experiments'
-      const TO = { [U]: i => [U, [0, 9, 1, 2, 3, 4, 5, 6, 11][i]], [M]: i => i < 12 ? [M, i] : i === 12 ? [U, 8] : [M, i - 1] }
-      const re = /^pg:(\/[^/]+\/)([^/]+)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), to = m && TO[m[2]]
-        if (!to) continue
-        const w = to(Number(m[3]))
-        moved.push([k, w && w[1] !== undefined ? `pg:${m[1]}${w[0]}/:${w[1]}${m[4]}` : null, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29af', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: ℝ shows the way from ℝ≥0∞: three levels after ring)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ag')) {
-      const re = /^pg:(\/[^/]+\/)Real-Numbers\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 1) moved.push([k, `pg:${m[1]}Real-Numbers/:${i + 3}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ag', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: ℝ 4 is ENNReal.ofReal_sub)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ah')) {
-      const re = /^pg:(\/[^/]+\/)Real-Numbers\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 3) moved.push([k, `pg:${m[1]}Real-Numbers/:${i + 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ah', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: [0, 1] 3 is lift)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ai')) {
-      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 2) moved.push([k, `pg:${m[1]}Unit-Interval/:${i + 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ai', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: ℝ≥0∞ 11 is lift)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29aj')) {
-      const re = /^pg:(\/[^/]+\/)ENNReal\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 10) moved.push([k, `pg:${m[1]}ENNReal/:${i + 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29aj', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: the lift level goes from ℝ≥0∞ 11 to ℝ 11)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ak')) {
-      const re = /^pg:(\/[^/]+\/)ENNReal\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i === 10) moved.push([k, `pg:${m[1]}Real-Numbers/:10${m[3]}`, localStorage.getItem(k)])
-        else if (m && i > 10) moved.push([k, `pg:${m[1]}ENNReal/:${i - 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ak', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: lift is gone again, ℝ 11 and [0, 1] 3)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29al')) {
-      const re = /^pg:(\/[^/]+\/)(Real-Numbers|Unit-Interval)\/:(\d+)((?::.*)?)$/
-      const gone = [], moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[3]), at = m && (m[2] === 'Real-Numbers' ? 10 : 2)
-        if (m && i === at) gone.push(k)
-        else if (m && i > at) moved.push([k, `pg:${m[1]}${m[2]}/:${i - 1}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const k of gone) localStorage.removeItem(k)
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29al', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: [0, 1] proves p + σ p = 1 from the definitions; kept: the levels that stay)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29am')) {
-      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
-      const to = { 0: 0, 3: 7, 4: 8, 8: 9, 9: 10, 10: 11, 11: 12 }
-      const all = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (m) all.push([k, m, localStorage.getItem(k)])
-      }
-      for (const [k] of all) localStorage.removeItem(k)
-      for (const [, m, v] of all) if (to[m[2]] !== undefined) localStorage.setItem(`pg:${m[1]}Unit-Interval/:${to[m[2]]}${m[3]}`, v)
-      localStorage.setItem('pg:moved:2026-11-29am', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: ℝ 6 is a quiz, what ring proves)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29an')) {
-      const re = /^pg:(\/[^/]+\/)Real-Numbers\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 5) moved.push([k, `pg:${m[1]}Real-Numbers/:${i + 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29an', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: [0, 1] 3 is 0 ≤ p ∧ p ≤ 1 in I)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ao')) {
-      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m && Number(m[2])
-        if (m && i >= 2) moved.push([k, `pg:${m[1]}Unit-Interval/:${i + 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ao', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Bool 9, the quiz on which side && and || look at, is gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ap')) {
-      const re = /^pg:(\/[^/]+\/)Circuits\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[2])
-        if (i >= 8) moved.push([k, i === 8 ? null : `pg:${m[1]}Circuits/:${i - 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ap', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: Bool 12, the sum ∑' over Bool (tsum_bool), is gone: DiscreteMeasure 1 takes prob_iff, a ∑)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29aq')) {
-      const re = /^pg:(\/[^/]+\/)Circuits\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[2])
-        if (i >= 11) moved.push([k, i === 11 ? null : `pg:${m[1]}Circuits/:${i - 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29aq', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: ℝ 7, linear_combination, is gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29ar')) {
-      const re = /^pg:(\/[^/]+\/)Real-Numbers\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[2])
-        if (i >= 6) moved.push([k, i === 6 ? null : `pg:${m[1]}Real-Numbers/:${i - 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29ar', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: balance is proved in Multi-Stage Experiments, right before Ber_stays (its level 23);
-  // ℝ 7 is an example in its place)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29as')) {
-      const re = /^pg:(\/[^/]+\/)(Real-Numbers|Multi-Stage-Experiments)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[3])
-        if (m[2] === 'Real-Numbers' && i === 6) moved.push([k, null, null])
-        if (m[2] === 'Multi-Stage-Experiments' && i >= 22) moved.push([k, `pg:${m[1]}${m[2]}/:${i + 1}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29as', '1')
-    }
-  } catch {}
-  // (since 2026-11-29: [0, 1] 4, the same as 3 in ℝ, is gone: 3 unlocks real_nonneg and real_le_one too)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-29at')) {
-      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[2])
-        if (i >= 3) moved.push([k, i === 3 ? null : `pg:${m[1]}Unit-Interval/:${i - 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-29at', '1')
-    }
-  } catch {}
-  // (since 2026-11-30: [0, 1] leads up to its boss, p + σ p = 1 and 1 - σ p = p, two levels at the end;
-  // the levels in a new order, the rest of the rest without one_sub_symm)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-11-30a')) {
-      const TO = [0, 1, 3, 6, 7, 8, null, 4, 5, 9, null, 10, 11]
-      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const j = TO[Number(m[2])]
-        moved.push([k, j === null || j === undefined ? null : `pg:${m[1]}Unit-Interval/:${j}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-30a', '1')
-    }
-    if (!localStorage.getItem('pg:moved:2026-11-30b')) {
-      // [0, 1] 3 now proves symm_twice: progress on the old level 3 is dropped
-      for (const k of Object.keys(localStorage)) if (/^pg:\/[^/]+\/Unit-Interval\/:2(:.*)?$/.test(k)) localStorage.removeItem(k)
-      localStorage.setItem('pg:moved:2026-11-30b', '1')
-    }
-    if (!localStorage.getItem('pg:moved:2026-11-30c')) {
-      // [0, 1] 12 (taking back with a condition) removed: 12 is dropped, 13 and 14 move up
-      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[2]); if (i < 11) continue
-        moved.push([k, i === 11 ? null : `pg:${m[1]}Unit-Interval/:${i - 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-11-30c', '1')
-    }
-    if (!localStorage.getItem('pg:moved:2026-12-01a')) {
-      // [0, 1]: 5 now proves mass_mul_real (its progress is dropped), a new 7 (ofReal_eq_mass): 7 and later move down
-      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[2]); if (i < 4 || i === 5) continue
-        moved.push([k, i === 4 ? null : `pg:${m[1]}Unit-Interval/:${i + 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-12-01a', '1')
-    }
-    if (!localStorage.getItem('pg:moved:2026-12-01b')) {
-      // [0, 1] 3 (σ (σ p) = p) and 4 (p.2) removed, their lemmas are given: 3 and 4 are dropped, the rest moves up two
-      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[2]); if (i < 2) continue
-        moved.push([k, i < 4 ? null : `pg:${m[1]}Unit-Interval/:${i - 2}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-12-01b', '1')
-    }
-    if (!localStorage.getItem('pg:moved:2026-12-01c')) {
-      // [0, 1] stays in ℝ≥0∞: the levels through ℝ (2-6, 8) are gone, their facts given; 7, 9-12 become 2-6
-      const TO = [0, null, null, null, null, null, 1, null, 2, 3, 4, 5]
-      const re = /^pg:(\/[^/]+\/)Unit-Interval\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const j = TO[Number(m[2])]
-        moved.push([k, j === null || j === undefined ? null : `pg:${m[1]}Unit-Interval/:${j}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-12-01c', '1')
-    }
-    if (!localStorage.getItem('pg:moved:2026-12-01d')) {
-      // Multi-Stage 23 (balance, in ℝ) gone: Ber_stays asks for the balance of the masses; Hypergeometric
-      // has a new 12 (balance_of_real): its 12 and later move down one
-      const re = /^pg:(\/[^/]+\/)(Multi-Stage-Experiments|Hypergeometric)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[3])
-        if (m[2] === 'Multi-Stage-Experiments' && i >= 22) moved.push([k, i === 22 ? null : `pg:${m[1]}${m[2]}/:${i - 1}${m[4]}`, localStorage.getItem(k)])
-        if (m[2] === 'Hypergeometric' && i >= 11) moved.push([k, `pg:${m[1]}${m[2]}/:${i + 1}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-12-01d', '1')
-    }
-    if (!localStorage.getItem('pg:moved:2026-12-01e')) {
-      // Counting has a new 8 (majority_count, instead of congr, which Lean now takes too long for): 8 and later move down one
-      const re = /^pg:(\/[^/]+\/)Counting\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[2]); if (i >= 7) moved.push([k, `pg:${m[1]}Counting/:${i + 1}${m[3]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-12-01e', '1')
-    }
-    if (!localStorage.getItem('pg:moved:2026-12-03a')) {
-      // DiscreteMeasure starts with prob_bool (Prob P ↔ two masses), then mass_total; new: prob_dirac after pure,
-      // prob_map after simp_rw (which comes before map_id now); Coins: prob_Ber after Ber_total, prob_bind after bind_true
-      const DM = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 15, 12, 13, 16, 17, 18, 19]
-      const re = /^pg:(\/[^/]+\/)(DiscreteMeasure|Coins)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k); if (!m) continue
-        const i = Number(m[3])
-        const j = m[2] === 'DiscreteMeasure' ? DM[i] : i <= 2 ? i : i <= 9 ? i + 1 : i + 2
-        if (j !== undefined && j !== i) moved.push([k, `pg:${m[1]}${m[2]}/:${j}${m[4]}`, localStorage.getItem(k)])
-      }
-      for (const [k] of moved) localStorage.removeItem(k)
-      for (const [, k, v] of moved) if (k) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-12-03a', '1')
-    }
-  } catch {}
-  // (since 2026-12-04: the world Coins is Bernoulli, its page /Bernoulli/: what was solved there goes along)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04b')) {
-      for (const k of Object.keys(localStorage)) {
-        const n = k.replace(/^(pg:(?:last:)?\/(?:[^/]+\/)*)Coins\//, '$1Bernoulli/')
-        if (n !== k && localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k))
-      }
-      localStorage.setItem('pg:moved:2026-12-04b', '1')
-    }
-  } catch {}
-  // (since 2026-12-04: the world DiscreteMeasure is Discrete, its page /Discrete/)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04d')) {
-      for (const k of Object.keys(localStorage)) {
-        const n = k.replace(/^(pg:(?:last:)?\/(?:[^/]+\/)*)DiscreteMeasure\//, '$1Discrete/')
-        if (n !== k && localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k))
-      }
-      localStorage.setItem('pg:moved:2026-12-04d', '1')
-    }
-  } catch {}
-  // (since 2026-12-04: Discrete 13, the quiz of rw under fun, is gone; map_id (16) comes before the
-  // double negation (14), which now ends in P with it; numbers from 0: 15 -> 12, 12 gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04f')) {
-      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Discrete\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || (m[2] !== '12' && m[2] !== '15')) continue
-        if (m[2] === '15') moved.push([m[1] + '12' + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-12-04f', '1')
-    }
-  } catch {}
-  // (since 2026-12-04: cond_add, two sums behind one test, is Discrete 15, before prob_map; cond_add_cond
-  // (18) is gone, the boss uses cond_add; numbers from 0: 14 -> 15, 15 -> 16, 16 -> 17, 17 gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04g')) {
-      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Discrete\/:)(\d+)((?::.*)?)$/, TO = { 14: 15, 15: 16, 16: 17 }
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || !['14', '15', '16', '17'].includes(m[2])) continue
-        if (TO[m[2]] !== undefined) moved.push([m[1] + TO[m[2]] + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:2026-12-04g', '1')
-    }
-  } catch {}
-  // (since 2026-12-04: cond_add (Discrete 15) is gone, simp comes in prob_map; numbers from 0: 14 gone, 15..17 -> 14..16)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04i')) {
-      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Discrete\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || +m[2] < 14) continue
-        if (+m[2] > 14) moved.push([m[1] + (+m[2] - 1) + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && +m[1] >= 16) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] - 1}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:2026-12-04i', '1')
-    }
-  } catch {}
-  // (since 2026-12-04, after the one above: Discrete 15 introduces simp alone; numbers from 0: 14..17 -> 15..18)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04j')) {
-      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Discrete\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || +m[2] < 14) continue
-        moved.push([m[1] + (+m[2] + 1) + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && +m[1] >= 15) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:2026-12-04j', '1')
-    }
-  } catch {}
-  // (since 2026-12-04: Bernoulli 3 (Ber_total) and 4 (prob_Ber) are one level, 3; numbers from 0: 3 gone, 4..18 -> 3..17)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04k')) {
-      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Bernoulli\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || +m[2] < 3) continue
-        if (+m[2] > 3) moved.push([m[1] + (+m[2] - 1) + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && +m[1] >= 5) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] - 1}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:2026-12-04k', '1')
-    }
-  } catch {}
-  // (since 2026-12-04: map_const is Discrete 19, before the boss; numbers from 0: 18 -> 19)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04l')) {
-      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Discrete\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || +m[2] < 18) continue
-        moved.push([m[1] + (+m[2] + 1) + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && +m[1] >= 19) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:2026-12-04l', '1')
-    }
-  } catch {}
-  // (since 2026-12-04: Multi-Stage 1 (flipped twice) is Bernoulli 8; numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04m')) {
-      const B = 'Bernoulli', M = 'Multi-Stage-Experiments'
-      const to = (w, i) => w === B ? [B, i >= 7 ? i + 1 : i] : i === 0 ? [B, 7] : [M, i - 1]
-      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*?)(Bernoulli|Multi-Stage-Experiments)(\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const [w, i] = to(m[2], +m[4])
-        moved.push([m[1] + w + m[3] + i + m[5], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Bernoulli|Multi-Stage-Experiments)\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const [w, i] = to(m[1], +m[2] - 1)
-        l.href = l.href.replace(/[^/]+\/#level-\d+$/, `${w}/#level-${i + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-04m', '1')
-    }
-  } catch {}
-  // (since 2026-12-04: Bool.cond_not is Bool 10, after Bool.cond_self; numbers from 0: 9..15 -> 10..16)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-04h')) {
-      const re = /^(pg:(?:last:)?\/(?:[^/]+\/)*Circuits\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || +m[2] < 9) continue
-        moved.push([m[1] + (+m[2] + 1) + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      // (the level last played, as a link: #level-10 and on, one further)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Circuits\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && +m[1] >= 10) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:2026-12-04h', '1')
-    }
-  } catch {}
-  // (since 2026-12-05: Bernoulli in a new order, the user: the moves (map), then draw = bind with
-  // bind_dirac proved on Bool (a new level 12), then moves as do_draw blocks, then circuits of several
-  // draws; numbers from 0, old -> new)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-05b')) {
-      const TO = [0, 1, 2, 3, 4, 5, 6, 7, 14, 8, 9, 10, 15, 16, 12, 13, 17, 18, 19]
-      const re = /^(pg:\/(?:[^/]+\/)*Bernoulli\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || TO[+m[2]] === undefined || TO[+m[2]] === +m[2]) continue
-        moved.push([m[1] + TO[+m[2]] + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      // (the level last played, as a link)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && TO[+m[1] - 1] !== undefined) { l.href = l.href.replace(/#level-\d+$/, `#level-${TO[+m[1] - 1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:2026-12-05b', '1')
-    }
-  } catch {}
-  // (since 2026-12-05: Bernoulli 6 and 7 swapped, the user: the flip (Ber_not) before the sure false)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-05c')) {
-      const TO = { 5: 6, 6: 5 }
-      const re = /^(pg:\/(?:[^/]+\/)*Bernoulli\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || TO[+m[2]] === undefined) continue
-        moved.push([m[1] + TO[+m[2]] + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && TO[+m[1] - 1] !== undefined) { l.href = l.href.replace(/#level-\d+$/, `#level-${TO[+m[1] - 1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:2026-12-05c', '1')
-    }
-  } catch {}
-  // (since 2026-12-05: Bernoulli 14 (a gate is a draw, the same as Ber_not) gone, and the three levels of
-  // the bind gate on Bool back, before the bind of trials, the user; numbers from 0, old -> new, null gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-05d')) {
-      const TO = [0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, null, 16, 17, 18, 19, 20, 21]
-      const re = /^(pg:\/(?:[^/]+\/)*Bernoulli\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k), i = m ? +m[2] : -1
-        if (!m || i >= TO.length || TO[i] === i) continue
-        if (TO[i] !== null) moved.push([m[1] + TO[i] + m[3], localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && TO[+m[1] - 1] !== undefined) { l.href = l.href.replace(/#level-\d+$/, `#level-${(TO[+m[1] - 1] ?? 15) + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:2026-12-05d', '1')
-    }
-  } catch {}
-  // (since 2026-12-05: Bernoulli is one trial and its moves; a new world Several Trials (independent
-  // draws, draw, the laws that Counting needs) after it; Multi-Stage Experiments (the dependent case)
-  // a side way; levels that repeated others gone. Numbers from 0: old -> [world, new], null gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-05e')) {
-      const B = 'Bernoulli', T = 'Several-Trials', M = 'Multi-Stage-Experiments'
-      const TO = {
-        [B]: [[B, 0], [B, 1], [B, 2], [B, 3], [B, 4], [B, 5], [B, 6], [B, 7], null, [M, 0], null, [M, 1], [T, 1], null, [T, 2], [T, 3], null, [T, 4], [T, 5], [T, 6], [T, 7], [T, 15]],
-        [M]: [[T, 8], [T, 9], [T, 10], null, [T, 11], null, [T, 12], [T, 13], null, [T, 14], null, null, null, [M, 2], null, [M, 3], [M, 4], [M, 5], null, [M, 6], [M, 7], null, [M, 8], null, [M, 9]] }
-      const re = /^pg:(\/(?:[^/]+\/)*?)(Bernoulli|Multi-Stage-Experiments)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = TO[m[2]][+m[3]]
-        if (t) moved.push([`pg:${m[1]}${t[0]}/:${t[1]}${m[4]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Bernoulli|Multi-Stage-Experiments)\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = TO[m[1]][+m[2] - 1] ?? [m[1] === B ? T : M, 0]
-        l.href = l.href.replace(/[^/]+\/#level-\d+$/, `${t[0]}/#level-${t[1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-05e', '1')
-    }
-  } catch {}
-  // (since 2026-12-05: Binomial and Sequences are one world, Binomial: first the lists (Sequences 1-7),
-  // then the masses, the formula at the end; numbers from 0: old -> new, null gone)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-05f')) {
-      const TO = { Sequences: [0, 1, 2, 3, 4, 5, 6], Binomial: [10, 7, 8, 9, 11, 12, 13, 14, 15, null, 16, null, 17, null] }
-      const re = /^pg:(\/(?:[^/]+\/)*?)(Binomial|Sequences)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = TO[m[2]][+m[3]]
-        if (t !== null && t !== undefined) moved.push([`pg:${m[1]}Binomial/:${t}${m[4]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Binomial|Sequences)\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = TO[m[1]][+m[2] - 1] ?? 17
-        l.href = l.href.replace(/[^/]+\/#level-\d+$/, `Binomial/#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-05f', '1')
-    }
-  } catch {}
-  // (since 2026-12-05: Multi-Stage Experiments 9, a balance that stays (Ber_stays), is back for
-  // Hypergeometric; numbers from 0: 8 and on one further)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-05g')) {
-      const re = /^(pg:\/(?:[^/]+\/)*?Multi-Stage-Experiments\/:)(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || +m[2] < 8) continue
-        moved.push([m[1] + (+m[2] + 1) + m[3], localStorage.getItem(k)]); localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Multi-Stage-Experiments\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && +m[1] >= 9) { l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:2026-12-05g', '1')
-    }
-  } catch {}
-  // (since 2026-12-06: Counting only with Ber; what has binomial goes to Binomial, whose definition opens
-  // it; the lists of Binomial are a side world, Sequences. Numbers from 0: old -> [world, new])
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-06a')) {
-      const C = 'Counting', B = 'Binomial', S = 'Sequences'
-      const TO = { Counting: [[C, 0], [C, 1], [B, 0], [B, 1], [B, 2], [B, 3], [B, 4], [C, 5], [B, 5], [B, 6], [B, 7], [B, 8]],
-        Binomial: [[S, 0], [S, 1], [S, 2], [S, 3], [S, 4], [S, 5], [S, 6], [B, 9], [B, 10], [B, 11], [C, 2], [B, 12], [B, 13], [B, 14], [B, 15], [B, 16], [B, 17], [B, 18]] }
-      const re = /^pg:(\/(?:[^/]+\/)*?)(Counting|Binomial)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = TO[m[2]][+m[3]]
-        if (t) moved.push([`pg:${m[1]}${t[0]}/:${t[1]}${m[4]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Counting|Binomial)\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = TO[m[1]][+m[2] - 1] ?? [m[1], 0]
-        l.href = l.href.replace(/[^/]+\/#level-\d+$/, `${t[0]}/#level-${t[1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-06a', '1')
-    }
-  } catch {}
-  // (since 2026-12-06: the majority of three, its mass without binomial, is in Several Trials before the
-  // boss; Binomial 6, the majority with binomial, is gone. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-06b')) {
-      const re = /^pg:(\/(?:[^/]+\/)*?)(Several-Trials|Binomial)\/:(\d+)((?::.*)?)$/
-      const to = (w, i) => (w === 'Several-Trials' ? (i >= 15 ? i + 1 : i) : i === 5 ? null : i > 5 ? i - 1 : i)
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(m[2], +m[3])
-        if (t === +m[3]) continue
-        if (t !== null) moved.push([`pg:${m[1]}${m[2]}/:${t}${m[4]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Several-Trials|Binomial)\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(m[1], +m[2] - 1) ?? 5
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-06b', '1')
-    }
-  } catch {}
-  // (since 2026-12-07: the world Several Trials is gone, the user: Discrete takes its levels without
-  // Ber (1–4, 15 with any P, 8–12; 12 map_bind is the boss), Bernoulli the ones with Ber (5, 6, 7, 13, 14,
-  // 16, 17) after its own 8. Numbers from 0; Discrete had 20 levels)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07a')) {
-      const TO = { 0: ['Discrete', 20], 1: ['Discrete', 21], 2: ['Discrete', 22], 3: ['Discrete', 23], 14: ['Discrete', 24],
-        7: ['Discrete', 25], 8: ['Discrete', 26], 9: ['Discrete', 27], 10: ['Discrete', 28], 11: ['Discrete', 29],
-        4: ['Bernoulli', 8], 5: ['Bernoulli', 9], 6: ['Bernoulli', 10], 12: ['Bernoulli', 11], 13: ['Bernoulli', 12],
-        15: ['Bernoulli', 13], 16: ['Bernoulli', 14] }
-      const re = /^pg:(\/(?:[^/]+\/)*?)Several-Trials\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = TO[+m[2]]
-        if (t) moved.push([`pg:${m[1]}${t[0]}/:${t[1]}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Several-Trials\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = TO[+m[1] - 1] ?? ['Discrete', 20]
-        l.href = l.href.replace(/Several-Trials\/#level-\d+$/, `${t[0]}/#level-${t[1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07a', '1')
-    }
-  } catch {}
-  // (since 2026-12-07: the world Counting is gone, the user: its levels 1-4 (toNat, surely zero,
-  // Ber_bind_apply, two coins counted) are in Bernoulli before its boss, 5-8 (three coins, the majority)
-  // in Binomial after "three times Ber p". Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07b')) {
-      const to = (w, i) => w === 'Counting' ? (i < 4 ? ['Bernoulli', 14 + i] : ['Binomial', 1 + i])
-        : w === 'Bernoulli' ? [w, i >= 14 ? i + 4 : i] : [w, i >= 5 ? i + 4 : i]
-      const re = /^pg:(\/(?:[^/]+\/)*?)(Counting|Bernoulli|Binomial)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const [w, t] = to(m[2], +m[3])
-        if (w === m[2] && t === +m[3]) continue
-        moved.push([`pg:${m[1]}${w}/:${t}${m[4]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Counting|Bernoulli|Binomial)\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const [w, t] = to(m[1], +m[2] - 1)
-        l.href = l.href.replace(/(Counting|Bernoulli|Binomial)\/#level-\d+$/, `${w}/#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07b', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Binomial 4-9 are gone, the user: the quiz of binomial, three
-  // times Ber p, and the four levels from Counting (three coins, the majority). Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07c')) {
-      const to = i => i < 3 ? i : i <= 8 ? null : i - 6
-      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 3
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07c', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Binomial 4, `Ber 0` never shows true, is gone; the circuit
-  // binomial_succ' after it brings induction' now. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07d')) {
-      const to = i => i < 3 ? i : i === 3 ? null : i - 1
-      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 3
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07d', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Bernoulli 6-10, 13, 16 and 19 are gone, the user: the flip,
-  // surely false, flipped twice, at least one true, the quiz, one Ber p too many, surely zero, the old
-  // boss; two coins counted is the boss. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07e')) {
-      const cut = [5, 6, 7, 8, 9, 12, 15, 18]
-      const below = i => cut.filter(c => c < i).length
-      const to = i => cut.includes(i) ? null : i - below(i)
-      const re = /^pg:(\/(?:[^/]+\/)*?)Bernoulli\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Bernoulli/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const i = +m[1] - 1, t = to(i) ?? Math.min(i - below(i), 10)
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07e', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Discrete 4, nothing at true, is gone. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07f')) {
-      const to = i => i < 3 ? i : i === 3 ? null : i - 1
-      const re = /^pg:(\/(?:[^/]+\/)*?)Discrete\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Discrete/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 3
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07f', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Hypergeometric without Binomial, the user: dirac_self is
-  // Discrete 9 (Binomial 6 gone), shift_succ is Hypergeometric 4. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07g')) {
-      const to = (w, i) => w === 'Discrete' ? (i >= 8 ? i + 1 : i)
-        : w === 'Binomial' ? (i < 5 ? i : i === 5 ? null : i - 1) : (i >= 3 ? i + 1 : i)
-      const re = /^pg:(\/(?:[^/]+\/)*?)(Discrete|Binomial|Hypergeometric)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(m[2], +m[3])
-        if (t === +m[3]) continue
-        if (t !== null) moved.push([`pg:${m[1]}${m[2]}/:${t}${m[4]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Discrete|Binomial|Hypergeometric)\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(m[1], +m[2] - 1) ?? 5
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07g', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Sequences is in Binomial, after binomial_add (Binomial 5), the
-  // user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07h')) {
-      const to = (w, i) => w === 'Sequences' ? 5 + i : i >= 5 ? i + 7 : i
-      const re = /^pg:(\/(?:[^/]+\/)*?)(Binomial|Sequences)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(m[2], +m[3])
-        if (m[2] === 'Binomial' && t === +m[3]) continue
-        moved.push([`pg:${m[1]}Binomial/:${t}${m[4]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Binomial|Sequences)\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(m[1], +m[2] - 1)
-        l.href = l.href.replace(/(Binomial|Sequences)\/#level-\d+$/, `Binomial/#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07h', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: prob_bool is gone, the user: Discrete 1 proves mass_total
-  // with prob_iff, the old 2 is gone. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07i')) {
-      const to = i => i === 0 ? null : i - 1
-      const re = /^pg:(\/(?:[^/]+\/)*?)Discrete\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage).sort()) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t !== null) moved.push([`pg:${m[1]}Discrete/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 0
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07i', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Discrete 9 (prob_dirac) and 15 (prob_map) are gone, the
-  // user: the world is too long. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07j')) {
-      const to = i => i < 8 ? i : i === 8 ? null : i < 14 ? i - 1 : i === 14 ? null : i - 2
-      const re = /^pg:(\/(?:[^/]+\/)*?)Discrete\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Discrete/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const i = +m[1] - 1, t = to(i) ?? (i === 8 ? 8 : 13)
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07j', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Discrete 10 (map_true, a part of map_bool) is gone, the
-  // user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07k')) {
-      const to = i => i < 9 ? i : i === 9 ? null : i - 1
-      const re = /^pg:(\/(?:[^/]+\/)*?)Discrete\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Discrete/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 9
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07k', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Multi-Stage 2, bind on the board, is Discrete 17 (in place
-  // of the same statement in Lean only), the user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07l')) {
-      const re = /^pg:(\/(?:[^/]+\/)*?)Multi-Stage-Experiments\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || +m[2] < 1) continue
-        if (+m[2] === 1) moved.push([`pg:${m[1]}Discrete/:16${m[3]}`, localStorage.getItem(k)])
-        else moved.push([`pg:${m[1]}Multi-Stage-Experiments/:${+m[2] - 1}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Multi-Stage-Experiments\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m || +m[1] < 2) continue
-        l.href = l.href.replace(/#level-\d+$/, `#level-${Math.max(1, +m[1] - 1)}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07l', '1')
-    }
-  } catch {}
-  // (since 2026-12-07, after the one above: Discrete 21, the same P with two results, is gone, the
-  // user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-07m')) {
-      const to = i => i < 20 ? i : i === 20 ? null : i - 1
-      const re = /^pg:(\/(?:[^/]+\/)*?)Discrete\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Discrete/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 20
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-07m', '1')
-    }
-  } catch {}
-  // (since 2026-12-08, after the one above: in Discrete, bind_bind is the boss, at the end; bind_map
-  // and map_bind move up one, the user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-08a')) {
-      const to = i => i === 22 ? 24 : i === 23 ? 22 : i === 24 ? 23 : i
-      const re = /^pg:(\/(?:[^/]+\/)*?)Discrete\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        moved.push([`pg:${m[1]}Discrete/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Discrete\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1)
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-08a', '1')
-    }
-  } catch {}
-  // (since 2026-12-08: Bernoulli 5 (Ber_one, now given in Hypergeometric) and 6 (Ber_and, used
-  // nowhere) are gone, the user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-08b')) {
-      const to = i => i < 4 ? i : i < 6 ? null : i - 2
-      const re = /^pg:(\/(?:[^/]+\/)*?)Bernoulli\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Bernoulli/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Bernoulli\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 4
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-08b', '1')
-    }
-  } catch {}
-  // (since 2026-12-08, after the one above: Binomial 3 is new (binomial_one), the levels from 3 on move
-  // up one, the user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-08c')) {
-      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || +m[2] < 2) continue
-        moved.push([`pg:${m[1]}Binomial/:${+m[2] + 1}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m || +m[1] < 3) continue
-        l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-08c', '1')
-    }
-  } catch {}
-  // (since 2026-12-09: Binomial 5, binomial_succ', is gone; binomial_add after it brings induction' now,
-  // by induction over n, the user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-09a')) {
-      const to = i => i < 4 ? i : i === 4 ? null : i - 1
-      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 4
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-09a', '1')
-    }
-  } catch {}
-  // (since 2026-12-09, after the one above: Binomial 7 and 8, the mass of [true, false] and counting
-  // in a list, are gone (their rules come new later), the user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-09b')) {
-      const to = i => i < 6 ? i : i < 8 ? null : i - 2
-      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 6
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-09b', '1')
-    }
-  } catch {}
-  // (since 2026-12-09, after the one above: Binomial 7, the empty list, is gone (its rules come new in
-  // iidSequence_Ber_apply), the user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-09c')) {
-      const to = i => i < 6 ? i : i === 6 ? null : i - 1
-      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 6
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-09c', '1')
-    }
-  } catch {}
-  // (since 2026-12-09, after the one above: Binomial 10-17, Pascal's triangle for masses, are gone;
-  // the boss is proved by counting, after five new levels (count_add, count_false_eq, lists,
-  // card_lists, mass_of_count), the user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-09d')) {
-      const to = i => i < 9 ? i : i < 17 ? null : i - 3
-      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        if (t !== null) moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const t = to(+m[1] - 1) ?? 9
-        l.href = l.href.replace(/#level-\d+$/, `#level-${t + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-09d', '1')
-    }
-  } catch {}
-  // (since 2026-12-09, after the one above: binomial_eq_count (mid-boss 2) comes before mass_cons and
-  // iidSequence_Ber_apply, which lead to the boss now, the user. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-09e')) {
-      const to = i => i === 6 ? 7 : i === 7 ? 8 : i === 8 ? 6 : i
-      const re = /^pg:(\/(?:[^/]+\/)*?)Binomial\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const t = to(+m[2])
-        if (t === +m[2]) continue
-        moved.push([`pg:${m[1]}Binomial/:${t}${m[3]}`, localStorage.getItem(k)])
-        localStorage.removeItem(k)
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Binomial\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        l.href = l.href.replace(/#level-\d+$/, `#level-${to(+m[1] - 1) + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-09e', '1')
-    }
-  } catch {}
-  // (since 2026-12-10: Multi-Stage Experiments after Binomial, with new Lean levels, the user: a sure
-  // step (not_dirac) is 5, the chain that forgets 7, chain_succ 11, chain_stays 12, three tries 13 (a
-  // chain), n tries the boss 14. Old 3, 5 and 10 prove something else now: their proofs go. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-10a')) {
-      const TO = [0, 1, 2, 3, 5, 7, 8, 9, 6, 12], NEW = new Set([2, 4, 9])
-      const re = /^pg:(\/(?:[^/]+\/)*?)Multi-Stage-Experiments\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m || TO[+m[2]] === undefined) continue
-        const v = localStorage.getItem(k)
-        localStorage.removeItem(k)
-        if (NEW.has(+m[2]) && m[3].startsWith(':proof')) continue
-        moved.push([`pg:${m[1]}Multi-Stage-Experiments/:${TO[+m[2]]}${m[3]}`, v])
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Multi-Stage-Experiments\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m || TO[+m[1] - 1] === undefined) continue
-        l.href = l.href.replace(/#level-\d+$/, `#level-${TO[+m[1] - 1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-10a', '1')
-    }
-  } catch {}
-  // (since 2026-12-10, after the one above: Multi-Stage Experiments is gone, the user; its balance that
-  // stays (Ber_stays, 9) is Bernoulli 5, after Ber_unused, and Bernoulli 5 and on go one further; the
-  // rest of its progress goes. Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-10b')) {
-      const re = /^pg:(\/(?:[^/]+\/)*?)(Bernoulli|Multi-Stage-Experiments)\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage)) {
-        const m = re.exec(k)
-        if (!m) continue
-        const i = +m[3]
-        if (m[2] === 'Bernoulli' && i < 5) continue
-        const v = localStorage.getItem(k)
-        localStorage.removeItem(k)
-        if (m[2] === 'Bernoulli') moved.push([`pg:${m[1]}Bernoulli/:${i + 1}${m[4]}`, v])
-        else if (i === 9) moved.push([`pg:${m[1]}Bernoulli/:5${m[4]}`, v])
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/(Bernoulli|Multi-Stage-Experiments)\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m) continue
-        const i = +m[2] - 1
-        const to = m[1] === 'Bernoulli' ? ['Bernoulli', i < 5 ? i : i + 1] : i === 9 ? ['Bernoulli', 5] : ['Hypergeometric', 0]
-        l.href = l.href.replace(/[^/]+\/#level-\d+$/, `${to[0]}/#level-${to[1] + 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-10b', '1')
-    }
-  } catch {}
-  // (since 2026-12-10, after the ones above: Hypergeometric 3, *One more*, is gone (the user: no point with
-  // shift_succ and shift_zero given; they come in *One of each* now); the levels after it go one back.
-  // Numbers from 0)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-10c')) {
-      const re = /^pg:(\/(?:[^/]+\/)*?)Hypergeometric\/:(\d+)((?::.*)?)$/
-      const moved = []
-      for (const k of Object.keys(localStorage).sort((a, b) => +(re.exec(a)?.[2] ?? 0) - +(re.exec(b)?.[2] ?? 0))) {
-        const m = re.exec(k)
-        if (!m || +m[2] < 3) continue
-        const v = localStorage.getItem(k)
-        localStorage.removeItem(k)
-        if (+m[2] > 3) moved.push([`pg:${m[1]}Hypergeometric/:${+m[2] - 1}${m[3]}`, v])
-      }
-      for (const [k, v] of moved) localStorage.setItem(k, v)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Hypergeometric\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (!m || +m[1] <= 4) continue
-        l.href = l.href.replace(/#level-\d+$/, `#level-${+m[1] - 1}`); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-10c', '1')
-    }
-  } catch {}
-  // (since 2026-12-10, after the ones above: Hypergeometric rebuilt straight to the formula, the user; its
-  // levels are others, so its progress goes, and its last place is level 1)
-  try {
-    if (!localStorage.getItem('pg:moved:2026-12-10d')) {
-      for (const k of Object.keys(localStorage)) if (/^pg:\/(?:[^/]+\/)*?Hypergeometric\/:\d+/.test(k)) localStorage.removeItem(k)
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null')
-        if (!/\/Hypergeometric\/#level-\d+$/.test(l?.href ?? '')) continue
-        l.href = l.href.replace(/#level-\d+$/, '#level-1'); localStorage.setItem(k, JSON.stringify(l))
-      }
-      localStorage.setItem('pg:moved:2026-12-10d', '1')
-    }
-  } catch {}
-  // (since 2026-12-13, after the ones above: *Hypergeometric* has 20 levels, the given statements proved in levels of their own:
-  // the progress of the 10 levels before moves to their new places)
-  try {
-    if (!localStorage.getItem('pg:moved:hyper-20')) {
-      const to = [4, 5, 7, 10, 12, 13, 16, 17, 18, 19]
-      const re = /^pg:(\/[^/]+\/Hypergeometric\/):(\d+)((?::.*)?)$/
-      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) < to.length)
-      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${to[Number(m[2])]}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
-      localStorage.setItem('pg:moved:hyper-20', '1')
-    }
-  } catch {}
-  // (2026-12-13: Hypergeometric 8, mem_map_isLeft_eq, is gone (the user: mem_nodupLists does it); the
-  // levels after it move down one)
-  try {
-    if (!localStorage.getItem('pg:moved:hyper-no8')) {
-      const re = /^pg:(\/[^/]+\/Hypergeometric\/):(\d+)((?::.*)?)$/
-      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 7)
-      for (const [k, m] of keys.sort((a, b) => a[1][2] - b[1][2])) { const i = Number(m[2]); if (i > 7) localStorage.setItem(`pg:${m[1]}:${i - 1}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
-      localStorage.setItem('pg:moved:hyper-no8', '1')
-    }
-  } catch {}
-  // (2026-12-13: three levels for mem_nodupLists after Hypergeometric 5; the levels after it move up three)
-  try {
-    if (!localStorage.getItem('pg:moved:hyper-mem3')) {
-      const re = /^pg:(\/[^/]+\/Hypergeometric\/):(\d+)((?::.*)?)$/
-      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 5)
-      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${Number(m[2]) + 3}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
-      for (const k of Object.keys(localStorage).filter(k => k.startsWith('pg:last:'))) {
-        const l = JSON.parse(localStorage.getItem(k) ?? 'null'), m = /\/Hypergeometric\/#level-(\d+)$/.exec(l?.href ?? '')
-        if (m && Number(m[1]) >= 6) { l.href = l.href.replace(/#level-\d+$/, `#level-${Number(m[1]) + 3}`); localStorage.setItem(k, JSON.stringify(l)) }
-      }
-      localStorage.setItem('pg:moved:hyper-mem3', '1')
-    }
-  } catch {}
-  // (2026-12-13, later: Hypergeometric 6-8 are now length/mem/nodup of a list of nodupLists, by induction;
-  // the progress of the three before (nil, cons, mem_nodupLists) goes)
-  try {
-    if (!localStorage.getItem('pg:moved:hyper-mem3b')) {
-      for (const k of Object.keys(localStorage)) if (/^pg:\/[^/]+\/Hypergeometric\/:[567](?::.*)?$/.test(k)) localStorage.removeItem(k)
-      localStorage.setItem('pg:moved:hyper-mem3b', '1')
-    }
-  } catch {}
-  // (2026-12-16: Binomial 9, the mass of a list, is the mid-boss of level 11 now; 10 and 11 move to 9
-  // and 10; the levels are counted from 0 in the keys)
-  try {
-    if (!localStorage.getItem('pg:moved:binom-midboss3')) {
-      const re = /^pg:(\/[^/]+\/Binomial\/):(\d+)((?::.*)?)$/, to = { 8: 10, 9: 8, 10: 9 }
-      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) in to)
-      const vals = keys.map(([k, m]) => [`pg:${m[1]}:${to[Number(m[2])]}${m[3]}`, localStorage.getItem(k)])
-      for (const [k] of keys) localStorage.removeItem(k)
-      for (const [k, v] of vals) localStorage.setItem(k, v)
-      localStorage.setItem('pg:moved:binom-midboss3', '1')
-    }
-  } catch {}
-  // (2026-12-16: a level before the Binomial boss, the sum over the lists; the boss moves from 15 to 16)
-  try {
-    if (!localStorage.getItem('pg:moved:binom-sum')) {
-      const re = /^pg:(\/[^/]+\/Binomial\/):(\d+)((?::.*)?)$/
-      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 14)
-      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${Number(m[2]) + 1}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
-      localStorage.setItem('pg:moved:binom-sum', '1')
-    }
-  } catch {}
-  // (2026-12-16: a level before the Uniform boss, where the points go; the boss moves from 7 to 8)
-  try {
-    if (!localStorage.getItem('pg:moved:unif-map')) {
-      const re = /^pg:(\/[^/]+\/Uniform\/):(\d+)((?::.*)?)$/
-      const keys = Object.keys(localStorage).map(k => [k, re.exec(k)]).filter(([, m]) => m && Number(m[2]) >= 6)
-      for (const [k, m] of keys.sort((a, b) => b[1][2] - a[1][2])) { localStorage.setItem(`pg:${m[1]}:${Number(m[2]) + 1}${m[3]}`, localStorage.getItem(k)); localStorage.removeItem(k) }
-      localStorage.setItem('pg:moved:unif-map', '1')
-    }
-  } catch {}
-  const DE = {     Moves: 'Züge', Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen', 'Next level ›': 'Nächstes Level ›',
-    Target: 'Ziel', 'In Lean, for every p:': 'In Lean, für jedes p:', 'proved': 'bewiesen',
+  const DE = {     Undo: 'Zurück', 'Add a gate': 'Baustein hinzufügen', Gate: 'Baustein', 'Start over': 'Neu anfangen',
+    Target: 'Ziel',
     
     
     'Level {i} of {n}': 'Level {i} von {n}', 
     
-    'always true': 'immer true', 
-    
-    'the start': 'der Anfang', 'Lean:': 'Lean:',
     
     
     
     
-    'the picture for p =': 'das Bild für p =', '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)', '(only an example; the masses hold for every q)': '(nur ein Beispiel; die Massen gelten für jedes q)', 'Drag to change the width of the inventory': 'Ziehen ändert die Breite des Inventars',
+    
+    '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)', '(only an example; the masses hold for every q)': '(nur ein Beispiel; die Massen gelten für jedes q)', 'Drag to change the width of the inventory': 'Ziehen ändert die Breite des Inventars',
   }
   // a screen large enough for the stage's two columns (as in game.css)
   // (the last world of the game: its last level ends the game, with a big 🎉)
@@ -2025,7 +60,7 @@
   // Headings of the site, which come from Verso.
   const DE_TITLES = {
     'The Probability Game': 'Das Wahrscheinlichkeits\u00ADspiel',  // (a soft hyphen, for phones)
-    'Sequences': 'Folgen', 'Binomial': 'Binomial', 'Counting': 'Zählen', 'Multi-Stage Experiments': 'Mehrstufige Experimente', 'Several Trials': 'Mehrere Versuche', 'Hypergeometric': 'Hypergeometrisch', 'The i-th Draw': 'Der i-te Zug', 'Uniform': 'Gleichverteilung', 'Drawing One by One': 'Ziehen nacheinander', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
+    'Discrete': 'Diskret', 'Uniform': 'Gleichverteilung', 'Hypergeometric': 'Hypergeometrisch', 'Lexicon': 'Lexikon', 'Table of Contents': 'Inhalt', 'Contents': 'Inhalt',
   }
   function translatePage() {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -2033,8 +68,6 @@
       if (n.parentElement?.closest('.pg-level, .pg-lang')) continue
       if (LANG === 'de')
         for (const [en, de] of Object.entries(DE_TITLES)) if (n.nodeValue.includes(en)) n.nodeValue = n.nodeValue.replace(en, de)
-      // The worlds are numbered anyway (1. …): "1. World 1: One Coin" is shown as "1. One Coin".
-      n.nodeValue = n.nodeValue.replace(/(World|Welt) \d+: /g, '')
     }
     if (LANG === 'de') {
       for (const [en, de] of Object.entries(DE_TITLES)) document.title = document.title.replace(en, de.replace('\u00AD', ''))
@@ -2137,7 +170,6 @@
       this.n = n / g; this.d = d / g
     }
     add(o) { return new Q(this.n * o.d + o.n * this.d, this.d * o.d) }
-    eq(o) { return this.n === o.n && this.d === o.d }
     get zero() { return this.n === 0 }
     get value() { return this.n / this.d }
     toString() { return this.d === 1 ? String(this.n) : `${this.n}/${this.d}` }
@@ -2151,15 +183,14 @@
     constructor(c) {
       this.t = new Map()
       if (c instanceof Map) { for (const [k, v] of c) if (!v.zero) this.t.set(k, v) }
-      else c.forEach((v, i) => { if (!v.zero) this.t.set(`${i},0,0`, v) })
+      else c.forEach((v, i) => { if (!v.zero) this.t.set(`${i},0`, v) })
     }
-    get hasQ() { return [...this.t.keys()].some(k => !k.endsWith(',0,0')) }
+    get hasQ() { return [...this.t.keys()].some(k => !k.endsWith(',0')) }
     // (the coefficients in p, for a mass without q)
     get c() {
       const n = Math.max(-1, ...[...this.t.keys()].map(k => Number(k.split(',')[0])))
-      return Array.from({ length: n + 1 }, (_, i) => this.t.get(`${i},0,0`) ?? new Q(0))
+      return Array.from({ length: n + 1 }, (_, i) => this.t.get(`${i},0`) ?? new Q(0))
     }
-    coef(i) { return this.t.get(`${i},0,0`) ?? new Q(0) }
     plain() { return new Poly(this.t) }
     add(o) { const m = new Map(this.t); for (const [k, v] of o.t) m.set(k, (m.get(k) ?? new Q(0)).add(v)); return new Poly(m) }
     neg() { return new Poly(new Map([...this.t].map(([k, v]) => [k, neg(v)]))) }
@@ -2167,14 +198,14 @@
     mul(o) {
       const m = new Map()
       for (const [a, x] of this.t) for (const [b, y] of o.t) {
-        const [i, j, h] = a.split(',').map(Number), [k, l, g] = b.split(',').map(Number), key = `${i + k},${j + l},${h + g}`
+        const [i, j] = a.split(',').map(Number), [k, l] = b.split(',').map(Number), key = `${i + k},${j + l}`
         m.set(key, (m.get(key) ?? new Q(0)).add(new Q(x.n * y.n, x.d * y.d)))
       }
       return new Poly(m)
     }
     eq(o) { return this.sub(o).zero }
     get zero() { return this.t.size === 0 }
-    value(p, q = QV, r = RV) { let s = 0; for (const [k, v] of this.t) { const [i, j, h] = k.split(',').map(Number); s += v.value * p ** i * q ** j * r ** h } return s }
+    value(p, q = QV) { let s = 0; for (const [k, v] of this.t) { const [i, j] = k.split(',').map(Number); s += v.value * p ** i * q ** j } return s }
     toString() { return this.text ?? showPoly(this) }
   }
   const SUP = n => (n === 1 ? '' : String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]))
@@ -2196,10 +227,10 @@
   // c·p^i·(1 − p)^j, when the mass is of this form (as in the binomial masses); else as a sum
   function showPolyPQ(m) {
     const mono = (k, q) => {
-      const [i, j, h] = k.split(',').map(Number), a = new Q(Math.abs(q.n), q.d), vars = `${i ? 'p' + SUP(i) : ''}${j ? 'q' + SUP(j) : ''}${h ? 'r' + SUP(h) : ''}`
+      const [i, j] = k.split(',').map(Number), a = new Q(Math.abs(q.n), q.d), vars = `${i ? 'p' + SUP(i) : ''}${j ? 'q' + SUP(j) : ''}`
       return vars ? `${a.n === a.d ? '' : a.d === 1 ? String(a) : a + '·'}${vars}` : String(a)
     }
-    const terms = t => [...t].sort(([a], [b]) => { const [i, j, h] = a.split(',').map(Number), [k, l, g] = b.split(',').map(Number); return (i + j + h) - (k + l + g) || k - i || l - j })
+    const terms = t => [...t].sort(([a], [b]) => { const [i, j] = a.split(',').map(Number), [k, l] = b.split(',').map(Number); return (i + j) - (k + l) || k - i || l - j })
     const sum = t => terms(t).reduce((out, [k, q]) => out ? `${out} ${q.n < 0 ? '−' : '+'} ${mono(k, q)}` : (q.n < 0 ? '−' : '') + mono(k, q), '')
     const r = ONE.sub(m)
     if (m.t.size > 1 && r.t.size === 1) return `1 − ${sum(r.t)}`
@@ -2235,11 +266,11 @@
   function parsePoly(str) {
     const r = parsePoly1(str)
     r.text = str.replace(/\s/g, '').replace(/\^(\d+)/g, (_, n) => SUP(Number(n))).replace(/\*/g, '·')
-      .replace(/(?<=[\dpqr)²³⁴⁵⁶⁷⁸⁹])-/g, ' − ').replace(/\+/g, ' + ').replace(/-/g, '−')
+      .replace(/(?<=[\dpq)²³⁴⁵⁶⁷⁸⁹])-/g, ' − ').replace(/\+/g, ' + ').replace(/-/g, '−')
     return r
   }
   function parsePoly1(str) {
-    const t = str.replace(/\s/g, '').match(/\d+|[pqr+\-*/^()]/g) ?? []
+    const t = str.replace(/\s/g, '').match(/\d+|[pq+\-*/^()]/g) ?? []
     let i = 0
     const peek = () => t[i], take = () => t[i++]
     const expr = () => {
@@ -2252,7 +283,7 @@
       for (;;) {
         if (peek() === '*') { take(); r = r.mul(factor()) }
         else if (peek() === '/') { take(); const d = factor(); r = r.mul(new Poly([new Q(d.c[0].d, d.c[0].n)])) }
-        else if (peek() !== undefined && /^(\d+|p|q|r|\()$/.test(peek())) r = r.mul(factor())
+        else if (peek() !== undefined && /^(\d+|p|q|\()$/.test(peek())) r = r.mul(factor())
         else return r
       }
     }
@@ -2261,8 +292,7 @@
       let b
       const x = take()
       if (x === 'p') b = new Poly([new Q(0), new Q(1)])
-      else if (x === 'q') b = new Poly(new Map([['0,1,0', new Q(1)]]))
-      else if (x === 'r') b = new Poly(new Map([['0,0,1', new Q(1)]]))
+      else if (x === 'q') b = new Poly(new Map([['0,1', new Q(1)]]))
       else if (x === '(') { b = expr(); take() }
       else b = new Poly([new Q(Number(x))])
       if (peek() === '^') { take(); const n = Number(take()); let r = ONE; for (let k = 0; k < n; k++) r = r.mul(b); b = r }
@@ -2277,8 +307,6 @@
   try { P = Number(localStorage.getItem('pg:p') ?? 0.3) || 0.3 } catch {}
   // (and the example q, for a board with a trial Ber q)
   let QV = 0.6
-  // (a third coin Ber r, in Counting: drawn with a fixed r)
-  const RV = 0.3
   try { QV = Number(localStorage.getItem('pg:q') ?? 0.6) || 0.6 } catch {}
 
   // ---------------------------------------------------------------- distributions
@@ -2299,7 +327,6 @@
   // and 1 on the numbers, so that renaming moves nothing sideways); numbers in their order
   const axis = (space, keys) => space === 'bool' ? ['false', 'true']
     : [...new Set(keys)].sort((x, y) => Number(x) - Number(y))
-  const pointName = (space, k) => k
   const spaceName = s => ({ bool: 'Bool', nat: 'ℕ', int: 'ℤ' })[s]
 
 
@@ -2323,45 +350,11 @@
     if (v === undefined) return
     // the faces bear T and F, as heads and tails; a token its number
     const t = String(v), face = { true: 'T', false: 'F' }[t] ?? t, text = g.firstChild.lastChild
-    g.setAttribute('class', 'pg-coin ' + ({ true: 'pg-coin-true', false: 'pg-coin-false', '?': 'pg-coin-q' }[t] ?? 'pg-coin-num') + ['pg-run-coin', 'pg-start-coin', 'pg-who-0', 'pg-who-1'].filter(c => g.classList.contains(c)).map(c => ' ' + c).join(''))
+    g.setAttribute('class', 'pg-coin ' + ({ true: 'pg-coin-true', false: 'pg-coin-false', '?': 'pg-coin-q' }[t] ?? 'pg-coin-num'))
     text.textContent = face
     text.setAttribute('font-size', Math.round(Number(g.dataset.r) * (face.length === 1 ? 0.95 : face.length === 2 ? 0.7 : 0.5)))
   }
-  // an animation: its parts one after the other, each { T: ms, f: t => ⋯ } with t from 0 to 1
-  function run(parts, done) {
-    const T = matchMedia?.('(prefers-reduced-motion: reduce)').matches ? () => 1 : p => p.T
-    let i = 0, t0 = performance.now()
-    const frame = now => {
-      const t = Math.min(1, (now - t0) / T(parts[i]))
-      parts[i].f(t)
-      if (t >= 1) { i++; t0 = now; if (i === parts.length) { done(); return } }
-      requestAnimationFrame(frame)
-    }
-    if (parts.length) requestAnimationFrame(frame); else done()
-  }
 
-  // The target, small, beside the board: a chart of each distribution (one, or one per row, for b = …).
-  function targetChart(charts, title = tr('Target'), cls = '') {
-    const t0 = charts[0].dist, ks = axis(t0.space, charts.flatMap(c => [...c.dist.mass.keys()]))
-    const gap = Math.max(46, ...charts.flatMap(c => ks.map(k => String(c.dist.mass.get(k) ?? ZERO).length * 7 + 8)))
-    const w = Math.max(200, gap * ks.length + 16), x0 = w / 2 - (gap * (ks.length - 1)) / 2, bw = Math.min(40, gap - 10)
-    const one = charts.length === 1, bh = one ? 95 : 60, base = j => (one ? 120 : 108 + 118 * j)
-    const g = svg('svg', { viewBox: `0 0 ${w} ${base(charts.length - 1) + 30}`, class: 'pg-target-svg' + (cls ? ' ' + cls : ''), width: w })
-    g.append(svg('text', { x: 6, y: 16, class: 'pg-target-title' }, title))
-    g.append(svg('text', { x: w - 8, y: 16, 'text-anchor': 'end', class: 'pg-space' }, spaceName(t0.space)))
-    charts.forEach((c, j) => {
-      const b = base(j)
-      if (c.label) g.append(svg('text', { x: 6, y: b - bh - 18, class: 'pg-target-point' }, c.label))
-      g.append(svg('line', { x1: 6, x2: w - 6, y1: b, y2: b, class: 'pg-axis' }))
-      ks.forEach((k, i) => {
-        const m = c.dist.mass.get(k) ?? ZERO, x = x0 + i * gap, hh = m.value(P) * bh
-        if (hh > 0) g.append(svg('rect', { class: 'pg-target-mass', x: x - bw / 2, y: b - hh, width: bw, height: hh, rx: 3 }))
-        g.append(svg('text', { x, y: b - hh - 5, 'text-anchor': 'middle', class: 'pg-target-mass' }, m.toString()))
-        g.append(svg('text', { x, y: b + 16, 'text-anchor': 'middle', class: 'pg-target-point' }, pointName(t0.space, k)))
-      })
-    })
-    return g
-  }
 
   // ---------------------------------------------------------------- circuits
 
@@ -2380,33 +373,17 @@
     not: { n: 1, f: ([a]) => !a, lean: ([a]) => `!${arg(a)}`, sym: '¬', label: 'not' },
     and: { n: 2, f: ([a, b]) => a && b, lean: ([a, b]) => `${arg(a)} && ${arg(b)}`, sym: '∧', label: 'and' },
     or: { n: 2, f: ([a, b]) => a || b, lean: ([a, b]) => `${arg(a)} || ${arg(b)}`, sym: '∨', label: 'or' },
-    xor: { n: 2, f: ([a, b]) => a !== b, lean: ([a, b]) => `${arg(a)} ^^ ${arg(b)}`, sym: '⊕', label: 'xor' },
-    // a gate built of two maps Bool → Bool: `c` chooses the map (the one for true or the one for
-    // false), and `v` goes through it: `if c then f v else g v`; the maps are put into its two fields
-    // (its inputs: c on top decides which field; v at the right side goes into both)
-    bind: { n: 2, inPos: [[0, 0], [51, 42, 'right']], h: 104, slots: 2, sym: 'bind', label: 'bind',
-      f: ([c, v], gate) => { const m = gate?.maps?.[c ? 0 : 1]; return m ? MAPS[m].f(v) : null },
-      lean: ([c, v], gate) => `bif ${c} then ${gate?.maps?.[0] ? MAPS[gate.maps[0]].lean(v) : '?'} else ${gate?.maps?.[1] ? MAPS[gate.maps[1]].lean(v) : '?'}` },
-    // an unknown map f: one field for one of the four maps, the same in every f on the board
-    f: { n: 1, h: 84, slots: 1, shared: true, sym: 'f', label: 'f',
-      f: ([v], gate) => { const m = gate?.maps?.[0]; return m ? MAPS[m].f(v) : null }, lean: ([v]) => `f ${arg(v)}` },
-    // the constant maps (the moves heads and tails of a coin): whatever comes in, the same comes out
-    alwaysT: { n: 1, f: () => true, lean: () => 'true', sym: 'T', label: 'always T' },
-    alwaysF: { n: 1, f: () => false, lean: () => 'false', sym: 'F', label: 'always F' },
     // counting: a coin becomes a number, numbers are added (wires of numbers are blue)
     toNat: { n: 1, ins: ['bool'], out: 'nat', f: ([a]) => (a ? 1 : 0), lean: ([a]) => `${arg(a)}.toNat`, sym: '#', label: 'toNat' },
     plus: { n: 2, ins: ['nat', 'nat'], out: 'nat', f: ([a, b]) => a + b, lean: ([a, b]) => `${a} + ${b}`, sym: '+', label: 'plus' },
-    // (and back from a number to a trial: is the count at least 2? the majority of three, counted)
-    atLeast2: { n: 1, ins: ['nat'], f: ([a]) => a >= 2, lean: ([a]) => `decide (2 ≤ ${a})`, sym: '≥2', label: 'at least 2' },
   }
-  // the four maps Bool → Bool, for the fields of bind
+  // the four maps Bool → Bool (the boards with P.map f)
   const MAPS = {
-    id: { f: v => v, lean: v => v, label: 'id' },
-    not: { f: v => !v, lean: v => `!${arg(v)}`, label: 'not' },
-    true: { f: () => true, lean: () => 'true', label: 'always T' },
-    false: { f: () => false, lean: () => 'false', label: 'always F' },
+    id: { f: v => v, label: 'id' },
+    not: { f: v => !v, label: 'not' },
+    true: { f: () => true, label: 'always T' },
+    false: { f: () => false, label: 'always F' },
   }
-  const MAP_ORDER = ['id', 'not', 'true', 'false']
   // a map Bool → Bool as a small picture in a box at (x, y) of width w, height h: F and T above,
   // F and T below, a line from each value to its image (not: crossed)
   function mapGlyph(m, x, y, w, h) {
@@ -2416,23 +393,18 @@
     return g
   }
   // the kind of what a port carries: a coin (bool) or a number (nat); the output takes either
-  const gateH = kind => GATES[kind]?.h ?? GH2
   const gateIn = (kind, i) => (GATES[kind].ins?.[i] === 'nat' ? 'nat' : 'bool')
   const gateOut = kind => GATES[kind].out ?? 'bool'
   Object.assign(DE, {
-    'and': 'und', 'or': 'oder', 'xor': 'xor', 'plus': 'plus', 'at least 2': 'ab 2',
+    'and': 'und', 'or': 'oder', 'plus': 'plus',
     'A number does not fit into an input for a trial.': 'Eine Zahl passt nicht in einen Eingang für einen Bernoulli-Versuch.', 'A trial does not fit into an input for a number (first toNat).': 'Ein Bernoulli-Versuch passt nicht in einen Eingang für eine Zahl (erst toNat).', 'Output': 'Ausgang', 'Gates': 'Bausteine',
     'An input of a gate is still open.': 'Ein Eingang eines Bausteins ist noch offen.',
     '{k} of {n} rows are right.': '{k} von {n} Zeilen stimmen.', 
     
     'That would go round in a circle.': 'Das ginge im Kreis.', 'always T': 'immer T', 'always F': 'immer F',
-    'Fill bind: a map into the field true, one into false (drag it in, or tap the field).': 'Füll bind: eine Abbildung ins Feld true, eine ins Feld false (hineinziehen, oder das Feld antippen).',
-    'Drop the map into a field of bind (true or false).': 'Leg die Abbildung in ein Feld von bind (true oder false).',
-    'First take an f; its field takes the map.': 'Nimm erst ein f; sein Feld nimmt die Abbildung.', 'Choose f: drag a map into f, or tap its field.': 'Wähle f: zieh eine Abbildung in f, oder tippe sein Feld an.',
-            'First take a bind; its fields take the maps.': 'Nimm erst ein bind; seine Felder nehmen die Abbildungen.', 'value': 'Wert',
+            'value': 'Wert',
     'The trial {y} can only depend on the trials drawn before it.': 'Der Versuch {y} kann nur von Versuchen abhängen, die vor ihm gezogen werden.',
     'Wire the trial {y}: which trial it is depends on a wire into it, from a trial above or a gate.': 'Verdrahte den Versuch {y}: welcher Versuch es ist, hängt von einem Draht in ihn hinein ab, von einem Versuch oben oder einem Baustein.',
-    'hide': 'ausblenden',
     
     'Now tap where it goes: a gate, or Output.': 'Tippe jetzt an, wohin es geht: einen Baustein oder den Ausgang.',
     'Now tap where it comes from: a trial above, or a gate.': 'Tippe jetzt an, woher es kommt: einen Versuch oben oder einen Baustein.',
@@ -2441,8 +413,7 @@
     
 
     'Task: build a circuit whose output has the distribution of the target.': 'Aufgabe: Bau eine Schaltung, deren Ausgang die Verteilung des Ziels hat.',
-    'Tap a row to see its trials on the board.': 'Tippe eine Zeile an, um ihre Versuche auf dem Spielfeld zu sehen.', 'Drag the trial into a field, T or F.': 'Zieh den Versuch in ein Feld, T oder F.', 'Fill {y}: drag a trial into the field T and one into F (or tap a field).': 'Füll {y}: zieh einen Versuch ins Feld T und einen ins Feld F (oder tippe ein Feld an).',
-    'P(row)': 'P(Zeile)', 'Ber: true with probability': 'Ber: true mit Wahrscheinlichkeit', 'The mass of each output: the sum of P over its rows.': 'Die Masse jedes Ausgangs: die Summe von P über seine Zeilen.',
+    'Drag the trial into a field, T or F.': 'Zieh den Versuch in ein Feld, T oder F.', 'Fill {y}: drag a trial into the field T and one into F (or tap a field).': 'Füll {y}: zieh einen Versuch ins Feld T und einen ins Feld F (oder tippe ein Feld an).',
   })
   // the bin: one for the page, shown while a gate is dragged
   const trashCan = () => document.querySelector('body > .pg-bin') ?? document.body.appendChild(el('div', 'pg-bin', '🗑'))
@@ -2455,7 +426,7 @@
   // board of map_bool; no Ber (σ p) among the blocks)
   const MU_PAGE = (() => { try { return /\/Discrete\/?$/.test(location.pathname) } catch { return false } })()
   const DISTS = MU_PAGE ? ['p', '1', '0'] : ['p', '1-p', '1', '0']
-  const distName = c => c === 'p' ? (MU_PAGE ? 'P' : 'Ber p') : c === '1-p' ? (MU_PAGE ? 'P.map not' : 'Ber (σ p)') : c === 'q' ? 'Ber q' : c === '1-q' ? 'Ber (σ q)' : c === 'r' ? 'Ber r' : c === '1-r' ? 'Ber (σ r)' : c === '0' ? 'dirac false' : c === '1' ? 'dirac true' : `Ber (${c})`
+  const distName = c => c === 'p' ? (MU_PAGE ? 'P' : 'Ber p') : c === '1-p' ? (MU_PAGE ? 'P.map not' : 'Ber (σ p)') : c === 'q' ? 'Ber q' : c === '1-q' ? 'Ber (σ q)' : c === '0' ? 'dirac false' : c === '1' ? 'dirac true' : `Ber (${c})`
   function distGlyph(c, x0, y0, w, h) {
     const g = svg('g', { class: 'pg-dglyph' })
     if (c === null || c === undefined) { g.append(svg('text', { class: 'pg-cfield pg-cfield-empty', x: x0 + w / 2, y: y0 + h / 2 + 4, 'text-anchor': 'middle' }, '?')); return g }
@@ -2473,51 +444,13 @@
       s.append(svg('rect', { class: 'pg-cslot pg-cslot-full', x: 2, y: 2, width: 68, height: 46, rx: 6 }), distGlyph(c, 2, 2, 68, 46))
       return s
     }
-    if (kind.startsWith('map:')) {
-      const m = kind.slice(4), s = svg('svg', { viewBox: '0 0 64 58', class: 'pg-gate-icon pg-map-icon' })
-      s.append(svg('rect', { class: 'pg-cslot pg-cslot-full', x: 7, y: 2, width: 50, height: 34, rx: 6 }), mapGlyph(m, 7, 2, 50, 34))
-      s.append(svg('text', { class: 'pg-clabel', x: 32, y: 52, 'text-anchor': 'middle' }, tr(MAPS[m].label)))
-      return s
-    }
-    const G = GATES[kind], H = gateH(kind), s = svg('svg', { viewBox: `${-GW / 2 - 3} ${-H / 2 - 11} ${GW + 6} ${H + 20}`, class: 'pg-gate-icon' + (G.slots ? ' pg-gate-icon-tall' : '') })
+    const G = GATES[kind], H = GH2, s = svg('svg', { viewBox: `${-GW / 2 - 3} ${-H / 2 - 11} ${GW + 6} ${H + 20}`, class: 'pg-gate-icon' })
     const g = svg('g', { class: 'pg-cblock' })
     g.append(svg('rect', { x: -GW / 2, y: -H / 2, width: GW, height: H, rx: 12 }))
-    if (G.slots) g.append(bindInside(null, 0, 0, kind))
-    else { const pic = gatePicture(kind); pic.setAttribute('transform', 'translate(-14,-2)'); g.append(pic) }
-    for (let i = 0; i < G.n; i++) g.append(svg('circle', { class: 'pg-cport' + (gateIn(kind, i) === 'nat' ? ' pg-cport-nat' : ''), cx: G.inPos?.[i][0] ?? -GW / 2 + GW * (i + 1) / (G.n + 1), cy: -H / 2 + (G.inPos?.[i][1] ?? 0), r: 9 }))
+    const pic = gatePicture(kind); pic.setAttribute('transform', 'translate(-14,-2)'); g.append(pic)
+    for (let i = 0; i < G.n; i++) g.append(svg('circle', { class: 'pg-cport' + (gateIn(kind, i) === 'nat' ? ' pg-cport-nat' : ''), cx: -GW / 2 + GW * (i + 1) / (G.n + 1), cy: -H / 2, r: 9 }))
     g.append(svg('circle', { class: 'pg-cport' + (gateOut(kind) === 'nat' ? ' pg-cport-nat' : ''), 'data-kind': 'out', cx: 0, cy: H / 2, r: 7 }))
     s.append(g); return s
-  }
-  // the inside of bind (centre x, y): its two fields, `true` and `false`, each with its map (or empty)
-  function bindInside(maps, x, y, kind = 'bind', on = null) {
-    if (kind === 'f') {
-      const g = svg('g'), H = GATES.f.h, x0 = x - 24, y0 = y - H / 2 + 14, m = maps?.[0] ?? null
-      g.append(svg('rect', { class: 'pg-cslot' + (m ? ' pg-cslot-full' : ''), x: x0, y: y0, width: 48, height: 32, rx: 6, 'data-slot': 0 }))
-      g.append(mapGlyph(m, x0, y0, 48, 32))
-      g.append(svg('text', { class: 'pg-csym pg-csym-f', x, y: y + H / 2 - 12, 'text-anchor': 'middle' }, 'f'))
-      return g
-    }
-    // read from top to bottom: c (on top) chooses, a blue fork with an arrow down into each field,
-    // T and F; v comes in on the right side, at the F field, and again at the T field (the same value:
-    // a line below the fields joins the two circles). The field chosen applies its map to v. In the row
-    // shown (`on`: the value of c) the field not used and its lines fade.
-    const g = svg('g'), H = GATES.bind.h, top = y - H / 2
-    const off = i => on !== null && on !== undefined && (on ? 1 : 0) === i
-    const cx = i => x + (i ? 23 : -33), vx = i => x + (i ? 51 : -5), yf = top + 26, yv = yf + 16, yl = top + 68
-    g.append(svg('path', { class: 'pg-cbr pg-cbr-c', d: `M ${x} ${top} V ${top + 10}` }))
-    ;[0, 1].forEach(i => {
-      g.append(svg('path', { class: 'pg-cbr pg-cbr-c' + (off(i) ? ' pg-cbr-off' : ''), d: `M ${x} ${top + 10} H ${cx(i)} V ${yf} M ${cx(i) - 4} ${yf - 5} L ${cx(i)} ${yf} L ${cx(i) + 4} ${yf - 5}` }))
-      g.append(svg('text', { class: 'pg-cbr-label' + (off(i) ? ' pg-cbr-off' : ''), x: cx(i) + (i ? 10 : -10), y: top + 22, 'text-anchor': 'middle' }, i ? 'F' : 'T'))
-      const x0 = cx(i) - 19, m = maps?.[i] ?? null
-      g.append(svg('rect', { class: 'pg-cslot' + (m ? ' pg-cslot-full' : '') + (off(i) ? ' pg-cbr-off' : ''), x: x0, y: yf, width: 38, height: 32, rx: 6, 'data-slot': i }))
-      g.append(mapGlyph(m, x0, yf, 38, 32))
-    })
-    // (v: the line below the fields from the input at F to its copy at T)
-    g.append(svg('path', { class: 'pg-cbr pg-cbr-v', d: `M ${vx(1)} ${yv + 9} V ${yl} H ${x + 8}` }))
-    g.append(svg('path', { class: 'pg-cbr pg-cbr-v' + (off(0) ? ' pg-cbr-off' : ''), d: `M ${x + 8} ${yl} H ${vx(0)} V ${yv + 8}` }))
-    g.append(svg('circle', { class: 'pg-cport-ghost' + (off(0) ? ' pg-cbr-off' : ''), cx: vx(0), cy: yv, r: 8 }))
-    g.append(svg('text', { class: 'pg-clabel', x, y: y + H / 2 - 8, 'text-anchor': 'middle' }, 'bind'))
-    return g
   }
   // the picture of a gate: its sign, its name below
   function gatePicture(kind) {
@@ -2541,7 +474,6 @@
   // browser, so no window asks for consent; the user), sent with each event to the bridge (POST /event),
   // which writes it to a file. Not from a browser driven by a program (the tests).
   const PLAYER = (() => {
-    try { localStorage.removeItem('pg:id') } catch {}  // (kept in the browser until 2026-12-05)
     if (navigator.webdriver) return null
     return [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('')
   })()
@@ -2605,8 +537,33 @@
     }
     return out
   }
+  // The name of a level, under which its progress is kept: the first lemma it proves, else a short
+  // hash of what it asks (its statement, its quiz, its board). A second level of that name in a world
+  // gets a number.
+  const levelId = r => {
+    const text = r.dataset.proof || r.dataset.statements || ['target', 'goal', 'table', 'inputs', 'gates', 'board'].map(k => r.dataset[k] ?? '').join('|')
+    let h = 5381
+    for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0
+    return (r.dataset.lemma ?? '').split(',')[0].trim() || '~' + h.toString(36)
+  }
+  const levelIds = roots => { const seen = {}; return roots.map(r => { const id = levelId(r), n = seen[id] = (seen[id] ?? 0) + 1; return n > 1 ? `${id}~${n}` : id }) }
+  // (the last migration, 2026-12-20: what is kept under the number of a level moves to its name, once per world)
+  const moveKeys = (path, ids) => {
+    try {
+      const flag = `pg:named:${path}`, head = `pg:${path}:`
+      if (localStorage.getItem(flag)) return
+      for (const k of Object.keys(localStorage)) {
+        const m = k.startsWith(head) && /^(\d+)((?::.*)?)$/.exec(k.slice(head.length))
+        if (!m) continue
+        if (ids[+m[1]] != null) localStorage.setItem(head + ids[+m[1]] + m[2], localStorage.getItem(k))
+        localStorage.removeItem(k)
+      }
+      localStorage.setItem(flag, '1')
+    } catch {}
+  }
+  const keyOf = root => `pg:${location.pathname}:${root.dataset.id}`
   class LeanOnly {
-    constructor(root, index) { this.root = root; this.index = index; this.board = root.querySelector('.pg-board'); this.picture = null; this.key = `pg:${location.pathname}:${index}` }
+    constructor(root, index) { this.root = root; this.index = index; this.board = root.querySelector('.pg-board'); this.key = keyOf(root) }
     get solved() { return true }
     get done() { return !!this.proof?.done }
     get canUndo() { return false }
@@ -2630,8 +587,8 @@
       // (t₁; t₂: two lines for Lean, which takes one tactic per line)
         .replace(/(?<!<)\s*;\s*(?!>)/g, '\n')
       this.answer = new Set((d.answer || '').split(',').map(s => Number(s.trim()) - 1).filter(i => i >= 0))
-      this.board = root.querySelector('.pg-board'); this.picture = null
-      this.key = `pg:${location.pathname}:${index}`
+      this.board = root.querySelector('.pg-board')
+      this.key = keyOf(root)
       this.picked = new Set(); this.verdicts = null; this.msg = ''; this.busy = false; this.wrong = false
       try { for (const i of JSON.parse(localStorage.getItem(this.key + ':picked') ?? '[]')) this.picked.add(i) } catch {}
       this.render()
@@ -2722,7 +679,7 @@
       for (const part of this.tactic.split(/([A-Za-z_][\w.']*)/)) {
         const item = part && INVENTORY.find(i => i.name === part)
         if (!item) { code.append(part); continue }
-        const full = (LEAN_SIGS[item.name] && !/>>=|<\$>|Monad m/.test(LEAN_SIGS[item.name]) && LEAN_SIGS[item.name]) || item.sig || item.name
+        const full = LEAN_SIGS[item.name] || item.sig || item.name
         const text = (LANG === 'de' ? item.de : item.en) ?? ''
         const s = el('span', 'pg-quiz-name' + (this.peek === item.name ? ' pg-on' : ''), part)
         s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hoverShow(s, full, text) })
@@ -2779,7 +736,6 @@
   }
   Object.assign(DE, { 'Tap a field of an output to fill in its mass at true.': 'Tippe ein Feld eines Ausgangs an, um seine Masse bei true einzutragen.',
     'Task: fill in the mass at true after each map.': 'Aufgabe: Trag nach jeder Abbildung die Masse bei true ein.',
-    'Task: fill in the mass at true after each second trial.': 'Aufgabe: Trag nach jedem zweiten Versuch die Masse bei true ein.',
     'Task: connect each experiment with the probability that its second trial shows true.': 'Aufgabe: Verbinde jedes Experiment mit der Wahrscheinlichkeit, dass sein zweiter Versuch true zeigt.',
     'Connect each output with its result: tap the output, then the result.': 'Verbinde jeden Ausgang mit seinem Ergebnis: Tippe den Ausgang an, dann das Ergebnis.',
     'Now tap its result below.': 'Jetzt sein Ergebnis unten antippen.', 'Now tap the output it belongs to.': 'Jetzt den Ausgang antippen, zu dem es gehört.',
@@ -2791,8 +747,8 @@
     constructor(root, index, onSolved) {
       this.root = root; this.index = index; this.onSolved = onSolved
       this.spec = FILL_BOARDS[root.dataset.board] ?? FILL_BOARDS.maps
-      this.board = root.querySelector('.pg-board'); this.picture = null
-      this.key = `pg:${location.pathname}:${index}`
+      this.board = root.querySelector('.pg-board')
+      this.key = keyOf(root)
       // (the values chosen: per output, one per field)
       this.picks = this.empty()
       try { const p = JSON.parse(localStorage.getItem(this.key + ':fill') ?? 'null'); if (Array.isArray(p) && p.length === this.picks.length && p.every((c, k) => Array.isArray(c) && c.length === this.picks[k].length && c.every(v => v === null || (this.spec.cards ?? FILL_VALUES).includes(v)))) this.picks = p } catch {}
@@ -2905,7 +861,7 @@
         const x = xs[k]
         if (bind) s.append(this.kernBlock(col.kern, x, gy, gw, gh))
         else {
-          // the map: a block with its picture, as in the fields of bind, and its name
+          // the map: a block with its picture and its name
           const g = svg('g', { class: 'pg-cblock pg-cblock-fixed pg-fill-map' })
           g.append(svg('rect', { x: x - gw / 2, y: gy - gh / 2, width: gw, height: gh, rx: 12 }))
           g.append(svg('rect', { class: 'pg-cslot pg-cslot-full', x: x - 25, y: gy - gh / 2 + 8, width: 50, height: 34, rx: 6 }), mapGlyph(col.map, x - 25, gy - gh / 2 + 8, 50, 34))
@@ -2962,7 +918,6 @@
       s.addEventListener('click', () => { if (this.open || this.sel) { this.open = null; this.sel = null; this.render() } })
       const task = el('div', 'pg-task'); task.append(el('b', '', tr(bind ? 'Task: connect each experiment with the probability that its second trial shows true.' : 'Task: fill in the mass at true after each map.')))
       const wrap = el('div', 'pg-fill-wrap'); wrap.append(s)
-      this.picture = wrap
       showBoard(this, [task, wrap, ...(this.wrong ? [el('div', 'pg-quiz-warn', '✗ ' + tr('Not quite: at least one mass is wrong.'))] : [])])
       // (the whole board in sight, as a circuit: no wider than its height allows, on a phone too)
       const fitFill = () => {
@@ -3003,18 +958,15 @@
       this.big = d.size === 'big'; this.CW = this.big ? 760 : CW; this.CH = this.big ? 700 : CH
       // (`height := "420"`: the height of the board of this level, the width stays)
       if (Number(d.height) > 0) this.CH = Math.max(300, Number(d.height))
-      // (an input `y:*|0` depends on a wire: `y ∈ if c then {F, T} else {F}`; rows without it fall away)
       const ins = d.inputs.split(/\s+/).filter(Boolean)
-      this.names = ins.map(t => t.split(':')[0])
+      this.names = ins
       this.gates = d.gates.split(',').map(g => g.trim()).filter(g => GATES[g])
       // the target: a value per row, `0`/`1` for false/true, or numbers after `nat` (`nat 0112`)
       this.natOut = /^nat\s/.test(d.table ?? '')
       this.table = (d.table ?? '').replace(/^nat\s+/, '').replace(/\s+/g, '')
       this.goal = d.goal ?? ''
-      // (an unknown map f: the circuit must be `shape`)
+      // (`shape`: the circuit as the statement of the level has it, `x || !x`)
       this.shape = d.shape ?? ''
-      // (the maps there are for the fields: all four)
-      this.allowed = MAP_ORDER
       // (what lies on the board from the start and cannot be removed: `a=not; x>a.0`, gates and wires as in `play`)
       this.fixedGates = []; this.fixedWires = []
       for (const t of (d.start ?? '').split(';').map(t => t.trim()).filter(Boolean)) {
@@ -3029,14 +981,12 @@
       // a coin thrown after others, which coin depending on a wire (bind): `q|r` is
       // `if c then coin q else coin r`, with `c` what the player wires into it (`0`, `1`: pure false, true)
       // (`?|?`: the fields are open, the player puts a distribution into each)
-      this.ctl0 = this.random ? this.coins.map(c => (c.includes('|') ? c.split('|') : null)) : ins.map(t => (t.includes(':') ? t.split(':')[1].split('|') : null))
+      this.ctl0 = this.random ? this.coins.map(c => (c.includes('|') ? c.split('|') : null)) : ins.map(() => null)
       this.binds = this.ctl0.some(Boolean)
       this.openFields = this.ctl0.some(c => c?.includes('?'))
-      // (`target := "f bernoulli p"`: the target is the distribution pushed through the map in `f`)
-      this.targetF = this.random && /^f\s/.test(d.target)
-      this.target0 = this.random ? parseDist(d.target.replace(/^f\s+/, '')) : null
+      this.target = this.random ? parseDist(d.target) : null
       this.board = root.querySelector('.pg-board')
-      this.key = `pg:${location.pathname}:${index}`
+      this.key = keyOf(root)
       this.row = null; this.sel = null; this.selWire = null; this.selBlock = null
       this.history = []
       this.load()
@@ -3045,25 +995,10 @@
     get solved() { try { return localStorage.getItem(this.key) === '1' } catch { return false } }
 
     // ---- the circuit: the fixed blocks (inputs, output) and the gates and wires of the player
-    // what lies beside the board: the gates, and with bind the four maps for its fields
     // the coins of a waiting coin: as the level says, or as the player chose (null: still open)
     get ctl() { return this.ctl0.map((c, k) => c && c.map((v, i) => (v === '?' ? (this.picks?.[k]?.[i] ?? null) : v))) }
-    get paletteKinds() {
-      if (this.openFields) return [...this.gates, ...DISTS.map(d => 'dist:' + d)]
-      return this.gates.some(k => GATES[k].slots) || this.fixedGates.some(f => GATES[f.kind].slots) ? [...this.gates, ...this.allowed.map(m => 'map:' + m)] : this.gates }
-    // the map in f (the same in every f)
-    get target() {
-      const t = this.target0, m = this.fmap
-      if (!this.targetF || !t || !m) return t
-      const mass = new Map()
-      for (const [k, q] of t.mass) { const k2 = String(MAPS[m].f(k === 'true')); mass.set(k2, (mass.get(k2) ?? ZERO).add(q)) }
-      return { space: t.space, mass }
-    }
-    get fmap() { return this.gatesOn.find(g => GATES[g.kind].shared)?.maps?.[0] ?? null }
-    setMap(id, i, m) {
-      const g = this.block(id)
-      for (const h of GATES[g.kind].shared ? this.gatesOn.filter(h => h.kind === g.kind) : [g]) { h.maps = [...(h.maps ?? [null, null])]; h.maps[i] = m }
-    }
+    // what lies beside the board: the gates, and with open fields the distributions for them
+    get paletteKinds() { return this.openFields ? [...this.gates, ...DISTS.map(d => 'dist:' + d)] : this.gates }
     load() {
       let saved = null
       try { saved = JSON.parse(localStorage.getItem(this.key + ':circuit') ?? 'null') } catch {}
@@ -3083,8 +1018,7 @@
     }
     save() { try { localStorage.setItem(this.key + ':circuit', JSON.stringify({ gates: this.gatesOn, wires: this.wires, seq: this.seq, picks: this.picks })) } catch {} }
     inputAt(k) {
-      // (a coin thrown after others, which coin depending on a wire: on the left, one below the other)
-      // (with coins: below the coin it waits on, when that is a coin of the top row and has a column of its
+      // (a coin thrown after others, which coin depending on a wire: below the coin it waits on, when that is a coin of the top row and has a column of its
       // own, as in `p ?|? p ?|?`; else in the middle, one below the other)
       if (this.ctl0?.[k] && this.random) {
         const tops = this.names.filter((_, j) => !this.ctl0[j]), from = this.wires?.find(w => w.to === this.names[k])?.from
@@ -3096,11 +1030,9 @@
         const gated = this.fixedWires.some(w => this.fixedGates.some(g => g.id === w.from) && this.ctl0[this.names.indexOf(w.to)])
         return { x: this.CW / 2, y: 185 + (gated ? 90 : 0) + 140 * this.ctl0.slice(0, k).filter(Boolean).length }
       }
-      if (this.ctl0?.[k]) return { x: 110, y: 170 + 115 * this.ctl.slice(0, k).filter(Boolean).length }
       const top = this.names.map((_, j) => j).filter(j => !this.ctl?.[j]), r = top.indexOf(k)
       return { x: this.CW * (r + 1) / (top.length + 1), y: 48 }
     }
-    get outAt() { return { x: this.CW / 2, y: this.CH - 46 } }
     // the output box: with a truth table as target, the target drawn in it (a column per row)
     outBox() {
       if (this.random) {
@@ -3159,9 +1091,7 @@
       if (k >= 0) { const a = this.inputAt(k); return kind === 'in' ? { x: a.x, y: a.y - 30 } : { x: a.x, y: a.y + 30 } }
       if (id === 'out') { const b = this.outBox(); return { x: b.x, y: b.top } }
       const g = this.block(id), n = GATES[g.kind].n
-      const H = gateH(g.kind)
-      const P = GATES[g.kind].inPos?.[i]
-      if (kind !== 'out' && P) return { x: g.x + P[0], y: g.y - H / 2 + P[1], side: P[2] }
+      const H = GH2
       return kind === 'out' ? { x: g.x, y: g.y + H / 2 } : { x: g.x - GW / 2 + GW * (i + 1) / (n + 1), y: g.y - H / 2 }
     }
     inputsOf(id) { const k = this.names.indexOf(id); return id === 'out' ? 1 : k >= 0 ? (this.ctl[k] ? 1 : 0) : GATES[this.block(id).kind].n }
@@ -3188,7 +1118,7 @@
     }
     undo() { const h = this.history.pop(); if (!h) return; const o = JSON.parse(h); this.gatesOn = o.gates; this.wires = o.wires; this.seq = o.seq; this.picks = o.picks ?? {}; this.save(); this.render(); this.check() }
     // (something on the board beyond what the level starts with: also after a reload, with no history)
-    get canReset() { return this.gatesOn.length > this.fixedGates.length || this.wires.length > this.fixedWires.length || this.gatesOn.some(g => g.maps?.some(Boolean)) || Object.values(this.picks ?? {}).some(p => p.some(Boolean)) }
+    get canReset() { return this.gatesOn.length > this.fixedGates.length || this.wires.length > this.fixedWires.length || Object.values(this.picks ?? {}).some(p => p.some(Boolean)) }
     // (the level from scratch: what is stored of it goes too, also that it was solved)
     reset() {
       if (!this.canReset) return
@@ -3199,7 +1129,6 @@
     get canUndo() { return this.history.length > 0 }
     // a gate: where it is dropped, or in the first free place
     addGate(kind, at) {
-      if (kind.startsWith('map:')) return this.putMap(kind.slice(4), at)
       if (kind.startsWith('dist:')) return this.putDist(kind.slice(5), at)
       if (!at) {
         const spots = []
@@ -3207,13 +1136,12 @@
         for (const x of this.big ? [this.CW / 2, this.CW / 2 - 220, this.CW / 2 + 220] : [this.CW / 2, this.CW / 2 - 135, this.CW / 2 + 135]) for (const y of this.binds ? [265, 345, 420, 500, 580] : this.big ? [170, 280, 385, 490] : [160, 260, 360]) spots.push({ x, y })
         // (not on a coin that waits, nor right below it: its output stays free)
         const boxes = this.random ? this.names.map((_, k) => k).filter(k => this.ctl0[k]).map(k => this.inputAt(k)) : []
-        const clear = s => !boxes.some(b => Math.abs(b.x - s.x) < (CTLW + GW) / 2 + 10 && s.y - gateH(kind) / 2 < b.y + CTLH / 2 + 40 && s.y + gateH(kind) / 2 > b.y - CTLH / 2 - 10)
-        at = spots.filter(s => s.y + gateH(kind) / 2 + 30 <= this.outBox().top && clear(s)).find(s => !this.gatesOn.some(g => Math.abs(g.x - s.x) < GW && Math.abs(g.y - s.y) < (gateH(g.kind) + gateH(kind)) / 2 + 20)) ?? { x: this.CW / 2, y: this.CH / 2 }
+        const clear = s => !boxes.some(b => Math.abs(b.x - s.x) < (CTLW + GW) / 2 + 10 && s.y - GH2 / 2 < b.y + CTLH / 2 + 40 && s.y + GH2 / 2 > b.y - CTLH / 2 - 10)
+        at = spots.filter(s => s.y + GH2 / 2 + 30 <= this.outBox().top && clear(s)).find(s => !this.gatesOn.some(g => Math.abs(g.x - s.x) < GW && Math.abs(g.y - s.y) < GH2 + 20)) ?? { x: this.CW / 2, y: this.CH / 2 }
       }
-      const c = this.clamp(at, kind)
-      this.change(() => { this.gatesOn.push({ id: `g${this.seq++}`, kind, x: c.x, y: c.y, ...(GATES[kind].slots ? { maps: GATES[kind].shared ? [this.fmap] : [null, null] } : {}) }) })
+      const c = this.clamp(at)
+      this.change(() => { this.gatesOn.push({ id: `g${this.seq++}`, kind, x: c.x, y: c.y }) })
     }
-    // a map into a field of bind: where it is dropped (the field on that side), or a tap: the first empty field
     // a distribution into an open field of a waiting coin: where it is dropped, or a tap: the first empty one
     putDist(c, at) {
       const ks = this.names.map((_, k) => k).filter(k => this.ctl0[k]?.includes('?'))
@@ -3230,24 +1158,7 @@
     cycleField(k, i) {
       this.change(() => { const p = [...(this.picks[k] ?? [null, null])]; p[i] = DISTS[(DISTS.indexOf(p[i]) + 1) % DISTS.length]; this.picks = { ...this.picks, [k]: p } })
     }
-    putMap(m, at) {
-      const binds = this.gatesOn.filter(g => GATES[g.kind].slots)
-      let gate = null, i = 0
-      if (at) {
-        gate = binds.find(g => Math.abs(at.x - g.x) <= GW / 2 + 10 && Math.abs(at.y - g.y) <= gateH(g.kind) / 2 + 10)
-        i = gate && GATES[gate.kind].slots > 1 && at.x > gate.x ? 1 : 0
-      } else {
-        gate = [...binds].reverse().find(g => [...Array(GATES[g.kind].slots).keys()].some(i => !g.maps?.[i])); if (gate) i = gate.maps?.[0] ? 1 : 0
-      }
-      if (!gate && binds.some(g => GATES[g.kind].shared)) gate = binds.find(g => GATES[g.kind].shared)
-      if (!gate) { this.flash(tr(binds.length ? 'Drop the map into a field of bind (true or false).' : this.gates.includes('f') ? 'First take an f; its field takes the map.' : 'First take a bind; its fields take the maps.')); return }
-      this.change(() => this.setMap(gate.id, i, m))
-    }
-    // a tap on a field: the next of the four maps
-    cycleSlot(id, i) {
-      this.change(() => { const g = this.block(id); this.setMap(id, i, this.allowed[(this.allowed.indexOf(g.maps?.[i] ?? null) + 1) % this.allowed.length]) })
-    }
-    clamp(a, kind) { const H = kind ? gateH(kind) : GH2; return { x: Math.max(GW / 2 + 6, Math.min(this.CW - GW / 2 - 6, a.x)), y: Math.max(90 + H / 2, Math.min(this.outBox().top - H / 2 - 30, a.y)) } }
+    clamp(a) { const H = GH2; return { x: Math.max(GW / 2 + 6, Math.min(this.CW - GW / 2 - 6, a.x)), y: Math.max(90 + H / 2, Math.min(this.outBox().top - H / 2 - 30, a.y)) } }
     connect(from, to, i) {
       const kc = this.names.indexOf(to)
       if (kc >= 0 && [...this.deps(from)].some(d => this.names.indexOf(d) >= kc)) { this.flash(tr('The trial {y} can only depend on the trials drawn before it.', { y: to })); this.sel = null; this.render(); return }
@@ -3303,7 +1214,7 @@
         if (k >= 0) return (memo[id] = row[k])
         const n = this.inputsOf(id), ins = [...Array(n).keys()].map(i => { const w = this.wireTo(id, i); return w ? val(w.from) : null })
         if (ins.some(v => v === null)) return (memo[id] = null)
-        return (memo[id] = id === 'out' ? ins[0] : GATES[this.block(id).kind].f(ins, this.block(id)))
+        return (memo[id] = id === 'out' ? ins[0] : GATES[this.block(id).kind].f(ins))
       }
       for (const g of this.gatesOn) val(g.id)
       for (const w of this.wires) if (this.names.includes(w.to)) val(w.from)
@@ -3332,45 +1243,15 @@
       return { space: nat ? 'nat' : 'bool', mass }
     }
     want(k) {
-      // (`f`: the target is f itself, for the map now in f)
-      if (this.table === 'f') { const m = this.fmap; return m ? MAPS[m].f(this.rows[k][0]) : null }
       const c = this.table[this.table.length - 1 - k]; return c === '-' ? null : this.natOut ? Number(c) : c === '1'
     }
-    // (without coins) whether a row is there: a dependent input takes only the values its wire allows
-    // (null while a dependent input is not wired)
-    present(row) {
-      if (!this.binds) return true
-      const vals = this.values(row)
-      for (let k = 0; k < row.length; k++) {
-        if (!this.ctl[k]) continue
-        const w = this.wireTo(this.names[k], 0), c = w ? vals[w.from] : null
-        if (c === null || c === undefined) return null
-        const a = this.ctl[k][c ? 0 : 1]
-        if (a !== '*' && (a === '1') !== row[k]) return false
-      }
-      return true
-    }
-    rowOk(k, outs) {
-      const there = this.present(this.rows[k]), want = this.want(k)
-      if (there === null) return false
-      if (!there) return want === null
-      // (without dependent inputs `-` is a row that does not count)
-      if (want === null) return !this.binds && this.table !== 'f'
-      return outs[k] === want
-    }
-    // the circuit as it has to be (with f), every field filled, and right in every row
-    get right() {
-      const outs = this.outputs()
-      if (outs.some(o => o === null)) return false
-      if (this.gatesOn.some(g => GATES[g.kind].slots && [...Array(GATES[g.kind].slots).keys()].some(i => !g.maps?.[i]))) return false
-      return outs.every((o, k) => this.rowOk(k, outs))
-    }
+    // (`-` in the table: a row that does not count)
+    rowOk(k, outs) { const want = this.want(k); return want === null || outs[k] === want }
     // (the circuit of the statement: brackets around a single !x do not count)
     get shapeOk() { const n = s => s.replace(/\s+/g, ' ').replace(/\((!\w+)\)/g, '$1'); return !this.shape || n(this.leanExpr()) === n(this.shape) }
     get done() {
       const outs = this.outputs()
       if (outs.some(o => o === null)) return false
-      if (this.gatesOn.some(g => GATES[g.kind].slots && [...Array(GATES[g.kind].slots).keys()].some(i => !g.maps?.[i]))) return false
       // (every circuit with the right table or distribution solves the board, `!!x && !x` too; the
       // statement in Lean stays the level's, and the status names it when the circuit is another)
       if (this.random) { const d = this.dist(); return !!d && sameDist(d, this.target) }
@@ -3380,41 +1261,12 @@
     leanExpr(id = 'out') {
       if (this.names.includes(id)) return id
       const n = this.inputsOf(id), ins = [...Array(n).keys()].map(i => { const w = this.wireTo(id, i); return w ? this.leanExpr(w.from) : '?' })
-      return id === 'out' ? ins[0] : GATES[this.block(id).kind].lean(ins, this.block(id))
+      return id === 'out' ? ins[0] : GATES[this.block(id).kind].lean(ins)
     }
-    leanCoin(c) { return c === null || c === undefined ? '?' : distName(c) }
-    // a dependent input without coins: the values it may take, `if c then {F, T} else {F}`
-    setOf(k) {
-      const w = this.wireTo(this.names[k], 0), set = a => (a === '*' ? '{F, T}' : a === '1' ? '{T}' : '{F}')
-      return `if ${w ? this.leanExpr(w.from) : '?'} then ${set(this.ctl[k][0])} else ${set(this.ctl[k][1])}`
-    }
-    // the coin of input k in Lean: with a wire into it, `if c then ⋯ else …`
-    leanCoinOf(k) {
-      if (!this.ctl[k]) return this.leanCoin(this.coins[k])
-      const w = this.wireTo(this.names[k], 0)
-      return `bif ${w ? this.leanExpr(w.from) : '?'} then ${this.leanCoin(this.ctl[k][0])} else ${this.leanCoin(this.ctl[k][1])}`
-    }
-    leanState() {
-      const e = this.leanExpr()
-      if (!this.random) return `fun ${this.names.join(' ')} => ${e}`
-      return `do_draw ${this.names.map((x, k) => `let ${x} ← ${this.leanCoinOf(k)}`).join('; ')}; dirac (${e})`
-    }
-    // the target table as a decision by cases, input after input: `bif x then (bif y then true else
-    // false) else …` (null with a row that does not count). (Not `fun | ⋯ => …`: its auxiliary
-    // definition is unknown to the proof states of the REPL.)
-    tableFn() {
-      const ws = this.rows.map((r, k) => this.want(k))
-      if (ws.some(w => w === null)) return null
-      const n = this.names.length
-      const tree = (k, row) => k === n ? String(ws[this.rows.findIndex(r => r.every((v, j) => v === row[j]))])
-        : `(bif ${this.names[k]} then ${tree(k + 1, [...row, true])} else ${tree(k + 1, [...row, false])})`
-      return tree(0, [])
-    }
-    // the statement of a circuit: it is the target table, `(x && y) = (bif x then ⋯ else …)`
-    // (the level's own statement, `(x : Bool) : (x || !x) = true`, with the circuit built on the side
-    // that is not the goal: the goal may stand left, `(x || y) = !(!x && !y)`; else circuit = goal, or table)
+    // the statement of a circuit: the level's own, `(x : Bool) : (x || !x) = true`, with the circuit built
+    // on the side that is not the goal (the goal may stand left, `(x || y) = !(!x && !y)`); else circuit = goal
     statement() {
-      const t = this.tableFn(), xs = this.names.join(' '), e = this.leanExpr()
+      const xs = this.names.join(' '), e = this.leanExpr()
       const own = this.sides(this.root.dataset.proof ?? ''), bare = x => {
         // (without whitespace, and without outer brackets that enclose all of it)
         x = x.replace(/\s+/g, ' ').trim()
@@ -3426,7 +1278,7 @@
         if (bare(r) === g) return `${b}: (${e}) = ${r}`
         if (bare(l) === g) return `${b}: ${l} = (${e})`
       }
-      return `(${xs} : Bool) : (${e}) = ${this.goal ? `(${this.goal})` : t}`
+      return `(${xs} : Bool) : (${e}) = (${this.goal})`
     }
     // binders, left side, right side of a statement `binders : l = r` (null with gaps or no top-level =)
     sides(p) {
@@ -3455,8 +1307,6 @@
       // (an empty board: nothing to say; how to take a gate is known from the hints of the first levels)
       if (!this.gatesOn.length && !this.wires.length) return ''
       const open = this.gatesOn.find(g => [...Array(GATES[g.kind].n).keys()].some(i => !this.wireTo(g.id, i)))
-      const empty = this.gatesOn.find(g => GATES[g.kind].slots && [...Array(GATES[g.kind].slots).keys()].some(i => !g.maps?.[i]))
-      if (empty && !open) return tr(empty.kind === 'f' ? 'Choose f: drag a map into f, or tap its field.' : 'Fill bind: a map into the field true, one into false (drag it in, or tap the field).')
       if (open) return tr('Wire {g}: tap a trial above (or a gate), then {g}. Wires run from a dot ● down to a circle ○.', { g: tr(GATES[open.kind].label) })
       if (!this.wireTo('out', 0)) return ''
       const outs = this.outputs()
@@ -3479,10 +1329,10 @@
       this.render()
       this.onSolved?.(first)
     }
-    // (the circuit of the statement up to the order of the inputs of and, or, xor, `!x && x` for
+    // (the circuit of the statement up to the order of the inputs of and, or, `!x && x` for
     // `x && !x`: their wires swapped, so that the board is the statement as it stands)
     commute() {
-      const sym = this.gatesOn.filter(g => ['and', 'or', 'xor'].includes(g.kind) && ![0, 1].some(i => this.wireTo(g.id, i)?.fixed))
+      const sym = this.gatesOn.filter(g => ['and', 'or'].includes(g.kind) && ![0, 1].some(i => this.wireTo(g.id, i)?.fixed))
       if (!sym.length || sym.length > 8) return
       const n = s => s.replace(/\s+/g, ' ').replace(/\((!\w+)\)/g, '$1')
       const flip = m => sym.forEach((g, j) => { if (m >> j & 1) this.wires.forEach(w => { if (w.to === g.id && w.i < 2) w.i = 1 - w.i }) })
@@ -3565,11 +1415,11 @@
         const up = e => {
           g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up)
           if (this.pinched) return
-          if (!moved) { if (e.type === 'pointerup') { const f = ev.target.closest?.('[data-slot]'); if (f && !this.sel) this.cycleSlot(gate.id, Number(f.dataset.slot)); else this.tapGate(gate.id) } return }
+          if (!moved) { if (e.type === 'pointerup') this.tapGate(gate.id); return }
           const hot = bin.classList.contains('pg-bin-hot') && e.type === 'pointerup' && !gate.fixed
           bin.classList.remove('pg-bin-shown', 'pg-bin-hot')
           if (hot) return this.change(() => { this.gatesOn = this.gatesOn.filter(x => x.id !== gate.id); this.wires = this.wires.filter(w => w.from !== gate.id && w.to !== gate.id) })
-          const c = this.clamp({ x: gate.x + d.x, y: gate.y + d.y }, gate.kind)
+          const c = this.clamp({ x: gate.x + d.x, y: gate.y + d.y })
           this.change(() => { const x = this.block(gate.id); x.x = c.x; x.y = c.y })
         }
         g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up)
@@ -3675,33 +1525,30 @@
           g.addEventListener('click', ev => { if (!ev.target.closest('.pg-cport')) this.tapOut(x) })
           s.append(g); return
         }
-        if (this.ctl[k]) g.append(svg('text', { class: 'pg-cname', x: a.x + 30, y: a.y + 5 }, this.random ? `${x} ← ${this.leanCoinOf(k)}` : `${x} ∈ ${this.setOf(k)}`))
-        else g.append(svg('text', { class: 'pg-cname', x: a.x, y: a.y - (this.random && this.names.filter((_, j) => !this.ctl[j]).length < 3 ? 26 : 19), 'text-anchor': 'middle' }, this.random && this.names.filter((_, j) => !this.ctl[j]).length < 3 ? `${x} ← ${this.leanCoin(this.coins[k])}` : x))
+        g.append(svg('text', { class: 'pg-cname', x: a.x, y: a.y - 19, 'text-anchor': 'middle' }, x))
         // (as in the table below: a circle of the same size with ?, and in the row shown its value, T or F)
         g.append(svg('circle', { class: 'pg-cinput-hit', cx: a.x, cy: a.y, r: 22 }))
-        const r = this.random ? 12 : this.outBox().rh <= 20 ? 9 : 12, v = shown ? row[k] : x === 'true' ? true : x === 'false' ? false : null
+        const r = this.outBox().rh <= 20 ? 9 : 12, v = shown ? row[k] : x === 'true' ? true : x === 'false' ? false : null
         const chip = svg('g', { class: 'pg-gchip pg-cinput-chip ' + (v === null ? 'pg-cinput-empty' : 'pg-gchip-' + v) })
         chip.append(svg('circle', { cx: a.x, cy: a.y, r }))
         chip.append(svg('text', { class: r > 9 ? 'pg-gchip-big' : '', x: a.x, y: a.y + (r > 9 ? 4.5 : 3.5), 'text-anchor': 'middle' }, v === null ? '?' : v ? 'T' : 'F'))
         g.append(chip)
         g.append(svg('line', { class: 'pg-cinput-stem', x1: a.x, y1: a.y + r, x2: a.x, y2: a.y + 30 }))
         addPort(g, x, 'out')
-        if (this.ctl[k]) addPort(g, x, 'in', 0)
         g.addEventListener('click', ev => { if (!ev.target.closest('.pg-cport')) this.tapOut(x) })
         s.append(g)
       })
       // the gates
       for (const gate of this.gatesOn) {
         const G = GATES[gate.kind], g = svg('g', { class: 'pg-cblock' + (this.selBlock === gate.id ? ' pg-cblock-sel' : '') + (gate.fixed ? ' pg-cblock-fixed' : ''), 'data-id': gate.id, 'data-kind': gate.kind })
-        const H = gateH(gate.kind)
+        const H = GH2
         g.append(svg('rect', { x: gate.x - GW / 2, y: gate.y - H / 2, width: GW, height: H, rx: 12 }))
-        if (G.slots) g.append(bindInside(gate.maps, gate.x, gate.y, gate.kind, shown && gate.kind === 'bind' ? vals[this.wireTo(gate.id, 0)?.from] : null))
-        else { const pic = gatePicture(gate.kind); pic.setAttribute('transform', `translate(${gate.x - 14},${gate.y - 2})`); g.append(pic) }
+        const pic = gatePicture(gate.kind); pic.setAttribute('transform', `translate(${gate.x - 14},${gate.y - 2})`); g.append(pic)
         for (let i = 0; i < G.n; i++) addPort(g, gate.id, 'in', i)
         addPort(g, gate.id, 'out')
         // the coin at its output, in the row shown
         const v = vals[gate.id]
-        if (v !== null && v !== undefined) { const c = coin(v, 13); pose(c, gate.x + GW / 2 - (G.slots ? 18 : 24), G.slots ? gate.y + H / 2 - 16 : gate.y, 1, v); c.classList.add('pg-cval'); g.append(c) }
+        if (v !== null && v !== undefined) { const c = coin(v, 13); pose(c, gate.x + GW / 2 - 24, gate.y, 1, v); c.classList.add('pg-cval'); g.append(c) }
         if (this.selBlock === gate.id) {
           const x = svg('g', { class: 'pg-cx' })
           x.append(svg('circle', { cx: gate.x + GW / 2 + 4, cy: gate.y - H / 2 - 4, r: 13 }), svg('text', { x: gate.x + GW / 2 + 4, y: gate.y - H / 2 + 1, 'text-anchor': 'middle' }, '✕'))
@@ -3710,14 +1557,13 @@
           g.append(x)
         }
         this.makeGateDraggable(g, gate)
-        for (const r of g.querySelectorAll('[data-slot]')) keyed(r, `slot:${gate.id}:${r.dataset.slot}`, tr('Field {t} of {x}', { t: Number(r.dataset.slot) + 1, x: nameOf(gate.id) }), () => { if (!this.sel) this.cycleSlot(gate.id, Number(r.dataset.slot)) })
         keyed(g, `gate:${gate.id}`, nameOf(gate.id), () => this.tapGate(gate.id),
           gate.fixed ? null : () => this.change(() => { this.gatesOn = this.gatesOn.filter(y => y.id !== gate.id); this.wires = this.wires.filter(w => w.from !== gate.id && w.to !== gate.id) }),
-          (dx, dy) => this.change(() => { const x = this.block(gate.id), c = this.clamp({ x: x.x + 20 * dx, y: x.y + 20 * dy }, gate.kind); x.x = c.x; x.y = c.y }))
+          (dx, dy) => this.change(() => { const x = this.block(gate.id), c = this.clamp({ x: x.x + 20 * dx, y: x.y + 20 * dy }); x.x = c.x; x.y = c.y }))
         s.append(g)
       }
       // the output
-      const o = this.outAt, og = svg('g', { class: 'pg-coutput' })
+      const og = svg('g', { class: 'pg-coutput' })
       if (this.random) {
         const b = this.outBox(), x0 = b.x - b.w / 2, t = this.target, d = this.dist(), { cw, rh } = b
         og.append(svg('rect', { class: 'pg-cbox', x: x0, y: b.top, width: b.w, height: b.h, rx: 14 }))
@@ -3769,18 +1615,14 @@
           if (v !== null) c.append(svg('text', { class: r > 9 ? 'pg-gchip-big' : '', x, y: y + (r > 9 ? 4.5 : 3.5), 'text-anchor': 'middle' }, typeof v === 'number' ? String(v) : v ? 'T' : 'F'))
           og.append(c)
         }
-        // (a row not in the target: a dash; a row that falls away by the wires: faded, no output)
+        // (a row not in the target: a dash)
         const dash = (x, y, cls = '') => og.append(svg('text', { class: 'pg-gdash ' + cls, x, y: y + 5, 'text-anchor': 'middle' }, '–'))
-        const there = this.rows.map(r => this.present(r))
-        this.names.forEach((nm, i) => { label(yIn(i), nm); this.rows.forEach((r, k) => chip(cx(k), yIn(i), r[i], there[k] === false ? 'pg-gchip-gone' : '')) })
+        this.names.forEach((nm, i) => { label(yIn(i), nm); this.rows.forEach((r, k) => chip(cx(k), yIn(i), r[i])) })
         og.append(svg('line', { class: 'pg-gsep', x1: x0 + 8, y1: ySep, x2: x0 + b.w - 8, y2: ySep }))
         label(yT, tr('Target'), 'pg-tlabel-target')
         this.rows.forEach((r, k) => { const w = this.want(k); if (w === null) dash(cx(k), yT, 'pg-gdash-target'); else chip(cx(k), yT, w) })
         label(yO, tr('Output'))
-        this.rows.forEach((r, k) => {
-          const ok = outs[k] === null || there[k] === null ? '' : this.rowOk(k, outs) ? 'pg-gchip-ok' : 'pg-gchip-bad'
-          if (there[k] === false) dash(cx(k), yO, ok); else chip(cx(k), yO, outs[k], ok)
-        })
+        this.rows.forEach((r, k) => chip(cx(k), yO, outs[k], outs[k] === null ? '' : this.rowOk(k, outs) ? 'pg-gchip-ok' : 'pg-gchip-bad'))
         // (tap a column: its values on the board; again: hidden)
         this.rows.forEach((r, k) => {
           const hit = svg('rect', { class: 'pg-ccol-hit', x: cx(k) - cw / 2, y: b.top + 6, width: cw, height: b.h - 12 })
@@ -3794,101 +1636,29 @@
       og.addEventListener('click', ev => { if (!ev.target.closest('.pg-cport')) this.tapIn('out', 0) })
       s.append(og)
 
-      // the truth table (and with coins: the mass of each row, and the distribution)
-      const outs = this.outputs()
-      const table = el('table', 'pg-truth')
-      const head = el('tr')
-      for (const x of this.names) head.append(el('th', '', x))
-      if (this.random) head.append(el('th', '', tr('P(row)')))
-      if (!this.random) head.append(el('th', 'pg-truth-target', tr('Target')))
-      head.append(el('th', '', tr('Output')))
-      table.append(head)
-      const chip = v => el('span', 'pg-tf pg-tf-' + (v === null ? 'none' : typeof v === 'number' ? 'num' : v), v === null ? '·' : typeof v === 'number' ? String(v) : v ? 'T' : 'F')
-      this.rows.forEach((r, k) => {
-        const want = this.want(k), got = outs[k]
-        const tr_ = el('tr', (k === this.row ? 'pg-truth-sel ' : '') + (this.random ? (got ? 'pg-truth-true' : '') : got === null ? '' : got === want ? 'pg-truth-ok' : 'pg-truth-bad'))
-        for (const v of r) { const td = el('td'); td.append(chip(v)); tr_.append(td) }
-        if (this.random) tr_.append(el('td', 'pg-truth-p', String(this.mass(r) ?? '?')))
-        if (!this.random) { const td = el('td', 'pg-truth-target'); td.append(chip(want)); tr_.append(td) }
-        const td = el('td'); td.append(chip(got)); tr_.append(td)
-        tr_.addEventListener('click', () => { this.row = this.row === k ? null : k; this.render() })
-        table.append(tr_)
-      })
-      // (the side: the table, and the target; one above the other beside the board, side by side below it)
-      // (below the board, closed at first: the board, with the target at its bottom, is what counts —
-      // the user)
-      const side = el('details', 'pg-cside'), sideA = el('div', 'pg-cside-a'), sideB = el('div', 'pg-cside-b')
-      side.open = !!this.sideOpen
-      side.addEventListener('toggle', () => { this.sideOpen = side.open; this.fit() })
-      const sideBody = el('div', 'pg-cside-body'); sideBody.append(sideA, sideB)
-      side.append(el('summary', '', tr('Rows and masses')), sideBody)
-      // (the values on the board: tap a row of the table, or a column of the output box)
-      if (this.random) sideA.append(table, el('div', 'pg-truth-note', tr('Tap a row to see its trials on the board.')))
-      if (this.random) {
-        const d = this.dist()
-        if (d) {
-          // the mass at true: the masses of the rows where the output is true, added up
-          // (for each point of the output: the masses of its rows, added up)
-          for (const k of axis(d.space, [...d.mass.keys()]).filter(k => d.space === 'bool' ? k === 'true' : true)) {
-            const terms = this.rows.filter((r, j) => String(outs[j]) === k).map(r => String(this.mass(r)))
-            sideB.append(el('div', 'pg-truth-sum', `P(${tr('Output')} = ${k}) = ${terms.length ? terms.join(' + ') : '0'}${terms.length > 1 ? ' = ' + (d.mass.get(k) ?? ZERO).plain() : ''}`))
-          }
-          sideB.append(targetChart([{ dist: d }], tr('Output'), 'pg-out-svg'))
-        }
-        sideB.append(targetChart([{ dist: this.target }]), el('div', 'pg-truth-note', tr('The mass of each output: the sum of P over its rows.')))
-        const slider = el('label', 'pg-slider'), input = el('input')
-        input.type = 'range'; input.min = '0.05'; input.max = '0.95'; input.step = '0.05'; input.value = String(P)
-        input.addEventListener('input', () => { P = Number(input.value); try { localStorage.setItem('pg:p', input.value) } catch {}; this.render() })
-        slider.append(`${tr('the picture for p =')} ${P.toFixed(2)} `, input)
-        sideB.append(slider)
-      }
+      // (no table of rows and masses beside it, the user; the slider for p is in the tool bar)
       const rowEl = el('div', 'pg-row pg-crow')
       const zoomed = this.zoomBox(s)
-      // (on the stage: no table of rows and masses, the user; the slider for p is in the tool bar)
-      if (this.random) rowEl.append(zoomed, ...(STAGE ? [] : [side]))
+      if (this.random) rowEl.append(zoomed)
       else { const col = el('div', 'pg-cboard-col'); col.append(zoomed); rowEl.append(col) }
       this.fitting = { s: zoomed, box: this.random ? zoomed : rowEl.firstChild, bar: null }
 
       const moves = el('div', 'pg-moves')
       for (const kind of this.paletteKinds) {
         const b = el('button', 'pg-move pg-gate-item')
-        b.append(gateIcon(kind)); b.title = kind.startsWith('dist:') ? distName(kind.slice(5)) : tr(kind.startsWith('map:') ? MAPS[kind.slice(4)].label : GATES[kind].label)
+        b.append(gateIcon(kind)); b.title = kind.startsWith('dist:') ? distName(kind.slice(5)) : tr(GATES[kind].label)
         b.type = 'button'; b.dataset.move = kind; b.dataset.fk = `move:${kind}`; b.setAttribute('aria-label', b.title)
         this.makePaletteDraggable(b, kind)
         moves.append(b)
       }
-      const tools = el('div', 'pg-tools')
-      const undo = el('button', 'pg-tool', '↶ ' + tr('Undo')), reset = el('button', 'pg-tool', '⟲ ' + tr('Start over'))
-      undo.type = reset.type = 'button'
-      undo.disabled = !this.canUndo; reset.disabled = !this.gatesOn.length && !this.wires.length
-      undo.addEventListener('click', () => this.undo()); reset.addEventListener('click', () => this.reset())
-      tools.append(undo, reset)
       this.info = el('div', 'pg-info', '')
       if (this.flashed && Date.now() - this.flashed.at < 1500) this.flash(this.flashed.text, true)
-      const ln = el('div', 'pg-lean-state')
-      ln.append(el('span', 'pg-lean-label', tr('Lean:') + ' '), el('code', '', this.leanState()))
       // (with coins: what the target is, a distribution; without: the hint at the game piece says it)
       const task = el('div', 'pg-task')
       if (this.random) task.append(el('b', '', tr('Task: build a circuit whose output has the distribution of the target.')))
-      this.picture = rowEl
-      const parts = [...(this.random ? [task] : []), rowEl, this.info, ln, el('div', 'pg-moves-head', tr('Gates')), moves, tools]
+      const parts = [...(this.random ? [task] : []), rowEl, this.info, el('div', 'pg-moves-head', tr('Gates')), moves]
       // the proof is about the circuit built (without coins)
       if (done && !this.random && this.proof && !this.shape) this.proof.setStatement(this.statement())
-      // (on the stage the status line, the green frame and Next say it: nothing new below the board, so
-      // that nothing moves when the level is solved)
-      if (done && !STAGE) {
-        const box = el('div', 'pg-solved')
-        box.append(el('div', 'pg-solved-head', tr('goals accomplished 🎉')))
-        {
-          box.append(el('div', 'pg-solved-lean-head', tr(this.random ? 'In Lean, for every p:' : 'In Lean:')))
-          box.append(el('pre', 'pg-lean', this.random ? `${this.leanState()}\n  -- ${tr('Ber: true with probability')} ${(this.target.mass.get('true') ?? ZERO).plain()}` : `${this.proof?.lemma ? theoremHead(this.proof.lemma) : 'example'} ${this.shape ? this.root.dataset.proof.replace(/⟦[^⟧]*⟧/g, '▢') : this.statement()}`))
-        }
-        const next = el('button', 'pg-next', tr('Next ›'))
-        next.type = 'button'
-        next.addEventListener('click', () => this.onNext?.())
-        box.append(next)
-        parts.push(box)
-      }
       showBoard(this, parts)
       // (zoomed in: where the board was scrolled to stays)
       if (this.zoomWrap && this.zoomAt) { this.zoomWrap.scrollLeft = this.zoomAt.x; this.zoomWrap.scrollTop = this.zoomAt.y }
@@ -3968,30 +1738,19 @@
       const wrap = f.s.querySelector('.pg-czoom')
       if (PHONE() && wrap) {
         const W = f.s.clientWidth || this.CW
-        const sum = f.s.parentElement?.querySelector(':scope > .pg-cside > summary')?.offsetHeight ?? 0
-        const h = Math.max(120, Math.min(avail - (sum ? sum + 34 : 0), W * this.CH / this.CW))
+        const h = Math.max(120, Math.min(avail, W * this.CH / this.CW))
         wrap.style.aspectRatio = 'auto'; wrap.style.height = `${Math.floor(h)}px`
         wrap.style.setProperty('--pg-boardw', `${Math.min(W, Math.floor(h * this.CW / this.CH))}px`)
         f.s.style.setProperty('--pg-fitw', '100%')
       } else {
         if (wrap) { wrap.style.aspectRatio = `${this.CW} / ${this.CH}`; wrap.style.height = ''; wrap.style.removeProperty('--pg-boardw') }
         f.s.style.setProperty('--pg-fitw', `${w}px`)
-        // (the expandable below the board: its first line stays on the screen, below the target)
-        const side = f.s.parentElement?.querySelector(':scope > .pg-cside')
-        if (side) {
-          const sum = side.querySelector('summary')?.offsetHeight ?? 0
-          const w2 = Math.max(180, Math.min(cap, Math.floor((avail - sum - 24) * this.CW / this.CH)))
-          f.box.style.maxWidth = `${w2}px`; f.s.style.setProperty('--pg-fitw', `${w2}px`)
-        }
       }
     }
   }
   // a wire, from an output (above) to an input (below)
   const wirePath = (a, b) => {
     const dy = Math.max(30, Math.abs(b.y - a.y) / 2)
-    // (into an input at the left side of a gate: from the left)
-    if (b.side === 'left') { const dx = Math.max(40, Math.abs(b.x - a.x) / 2); return `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x - dx},${b.y} ${b.x},${b.y}` }
-    if (b.side === 'right') { const dx = Math.max(40, Math.abs(b.x - a.x) / 2); return `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x + dx},${b.y} ${b.x},${b.y}` }
     return `M${a.x},${a.y} C${a.x},${a.y + dy} ${b.x},${b.y - dy} ${b.x},${b.y}`
   }
 
@@ -4017,36 +1776,31 @@
   // the worlds where a proof is normalised after each line (Proof.toLean)
   // (in Hypergeometric, after `intro`, Lean's `(fun s => (s.toLeft, s.toRight)) s` reads `(s.toLeft, s.toRight)`,
   // and its `.1` `s.toLeft`: `dsimp only` reduces them)
-  const NORM_WORLDS = new Map([['ProbGame.Worlds.06-MultiStage', 'try (repeat rw [← mass_eq_ofReal])'], ['ProbGame.Worlds.10-Hypergeometric', 'try dsimp only']])
+  const NORM_WORLDS = new Map([['ProbGame.Worlds.10-Hypergeometric', 'try dsimp only']])
   // (theorems that a world always shows, once earned, whatever its solutions use: in Discrete and Bernoulli,
   // bool_ext, as it is so often about two distributions being equal, the user)
   // (Binomial: the monad laws in every level, once earned, the user)
   const MONAD_LAWS = ['dirac_bind', 'bind_dirac', 'bind_bind', 'map_dirac', 'bind_dirac_eq_map', 'map_bind', 'bind_map']
   const WORLD_ALWAYS = { 'ProbGame.Worlds.03-Discrete': new Set(['bool_ext']), 'ProbGame.Worlds.05-Bernoulli': new Set(['bool_ext']),
     'ProbGame.Worlds.08-Binomial': new Set(MONAD_LAWS) }
-  // (the rules a world keeps out of the game's simp: in Multi-Stage Experiments, Ber_bind_apply (proved in
-  // Bernoulli) would do every level by itself, without the split by the first trial with bind_true that the
-  // world teaches; as a rule for rw it stays)
-  const SIMP_WITHOUT = { 'ProbGame.Worlds.06-MultiStage': ['Ber_bind_apply'] }
   // (rules of the game's simp in one world only: Hypergeometric, its bookkeeping of lists; Binomial has
   // the same list rules for rw; a name with ↓ is a simproc of Lean, always there; these are in simp even
   // in the level that brings them: the user 2026-12-14, simp for the bookkeeping)
   const SIMP_WORLD = { 'ProbGame.Worlds.10-Hypergeometric': ['List.length_nil', 'List.length_cons', 'List.map_nil', 'List.map_cons', 'List.count_nil', 'count_true_cons', 'count_false_cons', 'List.not_mem_nil', 'and_false', 'Finset.filter_false', 'Finset.filter_singleton', 'Finset.card_empty', 'Finset.card_singleton', 'Finset.mem_singleton', 'Finset.mem_filter', 'nodupLists_zero', 'Nat.descFactorial_zero', 'List.nodup_nil', 'List.nodup_cons', 'List.mem_cons', 'beq_iff_eq', 'mem_urn', 'Nat.add_right_cancel_iff', '↓reduceIte'] }
   const SIMP_ITEMS = ['Ber_true', 'Ber_false', 'dirac_true', 'dirac_false', 'add_symm_eq_one', 'tsub_self', 'Bool.not_true', 'Bool.not_false', 'Bool.not_not', 'Bool.and_self',
     'Bool.true_beq', 'Bool.false_beq', 'beq_true', 'beq_false', 'beq_self_eq_true', 'Bool.cond_true', 'Bool.cond_false', 'Bool.cond_self', 'bind_dirac', 'dirac_bind', 'Bool.and_not_self',
-    'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_self', 'Nat.choose_zero_right', 'Nat.cast_add',
-    'Nat.cast_one', 'Ber_bind_apply', 'dirac_self', 'dirac_zero_succ', 'shift_succ', 'shift_zero',
+    'Bool.or_not_self', 'ENNReal.one_ne_top', 'Bool.toNat_true', 'Bool.toNat_false', 'pow_zero', 'Nat.choose_zero_right',
+    'Nat.cast_one', 'Ber_bind_apply', 'dirac_self', 'dirac_zero_succ',
     'zero_add', 'add_zero', 'mul_one', 'one_mul', 'mul_zero', 'zero_mul', 'Bool.true_and', 'Bool.false_and', 'Bool.true_or', 'Bool.false_or',
     'tsub_zero', 'mass_zero']
   // (and_self, and_true, true_and: a review of 2026-12-11 had `True ∧ True` left over after simp, with
   // neither constructor nor trivial at hand; Lean's simp closes it)
-  const SIMP_ALWAYS = ['Function.comp_apply', 'id_eq', 'Nat.bodd_succ', 'and_self', 'and_true', 'true_and']
+  const SIMP_ALWAYS = ['Function.comp_apply', 'id_eq', 'and_self', 'and_true', 'true_and']
   const SIMP = new Set([...SIMP_ITEMS, ...SIMP_ALWAYS])
   // the head of a level's lemma: `@[simp] theorem` for a lemma that later goes into the game's simp
-  // the tactic a part of a line starts with: one of the inventory's (`simp only` and `norm_num` are
-  // named only to be refused: they are not in it)
+  // the tactic a part of a line starts with: one of the inventory's
   let TACTIC_RE = null
-  const TACTIC_HEAD = () => TACTIC_RE ??= new RegExp(`^(${['simp only', 'norm_num', ...INVENTORY.filter(i => i.kind === 'tactic' && i.name !== '<;>').map(i => i.name)]
+  const TACTIC_HEAD = () => TACTIC_RE ??= new RegExp(`^(${INVENTORY.filter(i => i.kind === 'tactic' && i.name !== '<;>').map(i => i.name)
     .sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=\\s|\\[|$)`)
   // (the switch ↑: of the tool bar: Lean writes the type at every arrow, (↑p : ℝ≥0∞) or (↑p : ℝ); the
   // statement goes to Lean with the option, and the goals come back with it. From [0, 1] on, where the
@@ -4128,7 +1882,7 @@
   const C = 'https://commons.wikimedia.org/wiki/File:'
   const PD = { en: 'public domain', de: 'gemeinfrei' }
   const PORTRAITS = {
-    'Circuits': { img: 'boole.jpg', name: 'George Boole', life: '1815–1864',
+    'Bool': { img: 'boole.jpg', name: 'George Boole', life: '1815–1864',
       en: { at: 'Born in Lincoln, from 1849 professor in Cork, died near Cork.' },
       de: { at: 'Geboren in Lincoln, ab 1849 Professor in Cork, gestorben bei Cork.' },
       by: 'engraving, c. 1865', lic: PD, src: C + 'George_Boole.jpg' },
@@ -4140,14 +1894,6 @@
       en: { at: 'Born and died in Basel, professor of mathematics in Basel; travels to France, the Netherlands and England.', world: 'Ber p is a Bernoulli trial: true with probability p. In his Ars Conjectandi (1713) he proved that, when a Bernoulli trial is repeated successively and independently a large number of times, the share of true comes close to p.' },
       de: { at: 'Geboren und gestorben in Basel, Professor der Mathematik in Basel; Reisen nach Frankreich, in die Niederlande und nach England.', world: 'Ber p ist ein Bernoulli-Versuch: true mit Wahrscheinlichkeit p. In seiner Ars Conjectandi (1713) bewies er, dass der Anteil der true nahe an p kommt, wenn man einen Bernoulli-Versuch sehr oft unabhängig hintereinander wiederholt.' },
       by: 'Niklaus Bernoulli, 1687', lic: PD, src: C + 'Jakob_Bernoulli.jpg' },
-    'Multi-Stage-Experiments': { img: 'de-moivre.jpg', name: 'Abraham de Moivre', life: '1667–1754',
-      en: { at: 'Born in Vitry-le-François in Champagne; as a Huguenot he fled to London in 1688, where he died.', world: 'In The Doctrine of Chances (1718) he multiplied along the stages: the chance of the second event given the first. That is the do-block of this world.' },
-      de: { at: 'Geboren in Vitry-le-François in der Champagne; als Hugenotte floh er 1688 nach London, wo er starb.', world: 'In The Doctrine of Chances (1718) multiplizierte er entlang der Stufen: die Chance des zweiten Ereignisses, wenn das erste eingetreten ist. Das ist der do-Block dieser Welt.' },
-      by: 'Joseph Highmore, 1736', lic: PD, src: C + 'Abraham_de_Moivre_by_Joseph_Highmore.jpg' },
-    'Several-Trials': { img: 'markov.jpg', name: 'Andrey Markov', life: '1856–1922',
-      en: { at: 'Born in Ryazan, professor in St. Petersburg, died in Petrograd.', world: 'Markov chains bear his name (1906): trials one after the other, where each one depends only on the one before.' },
-      de: { at: 'Geboren in Rjasan, Professor in Sankt Petersburg, gestorben in Petrograd.', world: 'Nach ihm sind die Markov-Ketten benannt (1906): Versuche nacheinander, von denen jeder nur vom vorigen abhängt.' },
-      by: 'photo, 1886', lic: PD, src: C + 'Andrei_Markov.jpg' },
     'Binomial': { img: 'pascal.jpg', sig: 'pascal-signature.png', sigSrc: C + 'Blaise_Pascal_signature.svg', name: 'Blaise Pascal', life: '1623–1662',
       en: { at: 'Born in Clermont in Auvergne, lived in Rouen and Paris, died in Paris.', world: 'His Traité du triangle arithmétique (1654) is the triangle of this world, and with Fermat he founded the calculus of chances in the same year.' },
       de: { at: 'Geboren in Clermont in der Auvergne, lebte in Rouen und Paris, gestorben in Paris.', world: 'Sein Traité du triangle arithmétique (1654) ist das Dreieck dieser Welt, und mit Fermat begründete er im selben Jahr die Wahrscheinlichkeitsrechnung.' },
@@ -4190,8 +1936,7 @@
   // player sees where Ber_true and Ber_false come from, the user)
   const theoremHead = lemma => lemma.includes(',') ? `-- ${lemma.split(',').map(x => x.trim()).join(', ')}\nexample` : `${SIMP.has(lemma) ? '@[simp] ' : ''}theorem ${lemma}`
   // the rules of the game's simp with the inventory `inv`, without those new in the level (`newHere`)
-  // (and without those a world keeps out of simp, SIMP_WITHOUT: they stay in the inventory, for rw)
-  const simpRulesOf = (inv, newHere, world) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n)), ].filter(n => !newHere.has(n) && !SIMP_WITHOUT[world]?.includes(n)).concat((SIMP_WORLD[world] ?? []).filter(n => n.startsWith('↓') || inv.has(n)))
+  const simpRulesOf = (inv, newHere, world) => [...SIMP_ALWAYS, ...SIMP_ITEMS.filter(n => inv.has(n)), ].filter(n => !newHere.has(n)).concat((SIMP_WORLD[world] ?? []).filter(n => n.startsWith('↓') || inv.has(n)))
   // a line as Lean gets it: the game's simp as simp only with its rules
   // (and the game's push_cast closes a goal that became x = x, as simp does; Mathlib's leaves it open)
   // (and the game's constructor as apply And.intro: Lean's constructor also closes a = a, by Eq.refl, as rfl
@@ -4262,7 +2007,6 @@
     "add_symm_eq_one": "theorem add_symm_eq_one (p : I) : (↑p : ℝ≥0∞) + (↑(σ p) : ℝ≥0∞) = 1",
     "eq_Ber": "theorem eq_Ber (P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true} = (↑p : ℝ≥0∞)) : P = Ber p",
     "mass_one": "theorem mass_one : (↑1 : ℝ≥0∞) = 1",
-    "Ber_one": "theorem Ber_one : Ber 1 = dirac true",
     "dirac_true": "theorem dirac_true (b : Bool) : (dirac b) {true} = bif b then 1 else 0",
     "dirac_false": "theorem dirac_false (b : Bool) : (dirac b) {false} = bif b then 0 else 1",
     "map_const": "theorem map_const (P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : (P.map fun x => b) = dirac b",
@@ -4272,7 +2016,6 @@
     "map_map": "theorem map_map {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (g : β → γ) : (P.map f).map g = P.map fun x => g (f x)",
     "Bool.cond_not": "theorem Bool.cond_not {α : Sort u_1} (b : Bool) (t e : α) : (bif !b then t else e) = bif b then e else t",
     "bind_map": "theorem bind_map {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (κ : β → Measure γ) : (do_draw let x ← P.map f; κ x) = do_draw let x ← P; κ (f x)",
-    "add_add_add_comm": "theorem add_add_add_comm {G : Type u_3} [AddCommSemigroup G] (a b c d : G) : a + b + (c + d) = a + c + (b + d)",
     "add_mul": "theorem add_mul {R : Type v} [Mul R] [Add R] [RightDistribClass R] (a b c : R) : (a + b) * c = a * c + b * c",
     "mul_add": "theorem mul_add {R : Type v} [Mul R] [Add R] [LeftDistribClass R] (a b c : R) : a * (b + c) = a * b + a * c",
     "eq_symm_of_add": "theorem eq_symm_of_add (a : ℝ≥0∞) (p : I) (h : a + (↑p : ℝ≥0∞) = 1) : a = (↑(σ p) : ℝ≥0∞)",
@@ -4296,11 +2039,9 @@
     "beq_self_eq_true": "theorem beq_self_eq_true {α : Type u_1} [BEq α] [ReflBEq α] (a : α) : (a == a) = true",
     "dirac_self": "theorem dirac_self {α : Type} [MeasurableSpace α] [MeasurableSingletonClass α] (a : α) : (dirac a) {a} = 1",
     "dirac_zero_succ": "theorem dirac_zero_succ (k : ℕ) : (dirac 0) {k + 1} = 0",
-    "shift_succ": "theorem shift_succ (P : Measure ℕ) (k : ℕ) : (do_draw let Y ← P; dirac (1 + Y) : Set ℕ → ℝ≥0∞) {k + 1} = P {k}",
     "map_one_add_apply_succ": "theorem map_one_add_apply_succ {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] (P : Measure α) (f : α → ℕ) (k : ℕ) : (P.map fun x => 1 + f x) {k + 1} = (P.map f) {k}",
     "iidSequence_map_count_succ_succ": "theorem iidSequence_map_count_succ_succ (p : I) (n k : ℕ) : ((iidSequence (n + 1) (Ber p)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {k + 1} = (↑p : ℝ≥0∞) * ((iidSequence n (Ber p)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {k} + (↑(σ p) : ℝ≥0∞) * ((iidSequence n (Ber p)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {k + 1}",
     "iidSequence_map_count_succ_zero": "theorem iidSequence_map_count_succ_zero (p : I) (n : ℕ) : ((iidSequence (n + 1) (Ber p)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {0} = (↑(σ p) : ℝ≥0∞) * ((iidSequence n (Ber p)).map fun l => l.count true : Set ℕ → ℝ≥0∞) {0}",
-    "shift_zero": "theorem shift_zero (P : Measure ℕ) : (do_draw let Y ← P; dirac (1 + Y) : Set ℕ → ℝ≥0∞) {0} = 0",
     "Bool.toNat_true": "theorem Bool.toNat_true : true.toNat = 1",
     "Bool.toNat_false": "theorem Bool.toNat_false : false.toNat = 0",
     "add_apply": "theorem add_apply {F : Type u_1} {α : outParam (Type u_2)} {β : outParam (Type u_3)} {inst✝ : FunLike F α β} {inst✝¹ : Add β} {inst✝² : Add F} [self : IsAddApply F] (f g : F) (x : α) : (f + g : α → β) x = (f : α → β) x + (g : α → β) x",
@@ -4309,14 +2050,11 @@
     "map_smul": "theorem map_smul {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] (c : ℝ≥0∞) (P : Measure α) (f : α → β) : (c • P).map f = c • P.map f",
     "smul_eq_mul": "theorem smul_eq_mul {α : Type u_9} [Mul α] (a b : α) : a • b = a * b",
     "pow_zero": "theorem pow_zero {M : Type u_2} [Monoid M] (a : M) : a ^ 0 = 1",
-    "pow_succ": "theorem pow_succ {M : Type u_2} [Monoid M] (a : M) (n : ℕ) : a ^ (n + 1) = a ^ n * a",
     "mul_comm": "theorem mul_comm {G : Type u_1} [CommMagma G] (a b : G) : a * b = b * a",
     "one_mul": "theorem one_mul {M : Type u_2} [MulOneClass M] (a : M) : 1 * a = a",
     "zero_mul": "theorem zero_mul {M₀ : Type u} [self : MulZeroClass M₀] (a : M₀) : 0 * a = 0",
     "add_right_comm": "theorem add_right_comm {G : Type u_3} [AddCommSemigroup G] (a b c : G) : a + b + c = a + c + b",
-    "Nat.choose_self": "theorem Nat.choose_self (n : ℕ) : n.choose n = 1",
     "Nat.choose_zero_right": "theorem Nat.choose_zero_right (n : ℕ) : n.choose 0 = 1",
-    "Nat.cast_add": "theorem Nat.cast_add {R : Type u_1} [AddMonoidWithOne R] (m n : ℕ) : (↑(m + n) : R) = (↑m : R) + (↑n : R)",
     "Nat.cast_one": "theorem Nat.cast_one {R : Type u_1} [AddMonoidWithOne R] : (↑1 : R) = 1",
     "iidSequence_zero": "theorem iidSequence_zero {α : Type} [MeasurableSpace α] (P : Measure α) : iidSequence 0 P = dirac []",
     "iidSequence_succ": "theorem iidSequence_succ {α : Type} [MeasurableSpace α] (P : Measure α) (n : ℕ) : iidSequence (n + 1) P = do_draw let y ← P; let l ← iidSequence n P; dirac (y :: l)",
@@ -4330,27 +2068,11 @@
     "mass_cons": "theorem mass_cons (p : I) (y : Bool) (l : List Bool) : (Ber p) {y} * ((↑p : ℝ≥0∞) ^ l.count true * (↑(σ p) : ℝ≥0∞) ^ l.count false) = (↑p : ℝ≥0∞) ^ (y :: l).count true * (↑(σ p) : ℝ≥0∞) ^ (y :: l).count false",
     "iidSequence_Ber_apply": "theorem iidSequence_Ber_apply (p : I) (l : List Bool) : (iidSequence l.length (Ber p) : Set (List Bool) → ℝ≥0∞) {l} = (↑p : ℝ≥0∞) ^ l.count true * (↑(σ p) : ℝ≥0∞) ^ l.count false",
     "binomial_eq_count": "theorem binomial_eq_count (p : I) (n : ℕ) : binomial p n = (iidSequence n (Ber p)).map fun l => l.count true",
-    "symm_one": "theorem symm_one : σ 1 = 0",
     "Nat.cast_mul": "theorem Nat.cast_mul {α : Type u_1} [NonAssocSemiring α] (m n : ℕ) : (↑(m * n) : α) = (↑m : α) * (↑n : α)",
-    "mul_mul_mul_comm": "theorem mul_mul_mul_comm {G : Type u_3} [CommSemigroup G] (a b c d : G) : a * b * (c * d) = a * c * (b * d)",
     "mul_left_comm": "theorem mul_left_comm {G : Type u_3} [CommSemigroup G] (a b c : G) : a * (b * c) = b * (a * c)",
     "Finset.mem_univ": "theorem Finset.mem_univ {α : Type u_1} [Fintype α] (x : α) : x ∈ univ",
     "Finset.sum_const": "theorem Finset.sum_const {ι : Type u_1} {M : Type u_4} {s : Finset ι} [AddCommMonoid M] (b : M) : ∑ _x ∈ s, b = #s • b",
-    "Fintype.card_embedding_eq": "theorem Fintype.card_embedding_eq {α : Type u_1} {β : Type u_2} [Fintype α] [Fintype β] [emb : Fintype (α ↪ β)] : #(α ↪ β) = [#β]_#α",
-    "Function.Embedding.trans_apply": "theorem Function.Embedding.trans_apply {α : Sort u_1} {β : Sort u_2} {γ : Sort u_3} (f : α ↪ β) (g : β ↪ γ) (a✝ : α) : (f.trans g : α → γ) a✝ = (g : β → γ) ((f : α → β) a✝)",
-    "Equiv.toEmbedding_apply": "theorem Equiv.toEmbedding_apply {α : Sort u} {β : Sort v} (f : α ≃ β) (a : α) : (f.toEmbedding : α → β) a = (f : α → β) a",
-    "Equiv.swap": "theorem Equiv.swap {α : Sort u_1} [DecidableEq α] (a b : α) : Equiv.Perm α",
-    "Equiv.swap_apply_self": "theorem Equiv.swap_apply_self {α : Sort u_1} [DecidableEq α] (i j a : α) : (Equiv.swap i j : α → α) ((Equiv.swap i j : α → α) a) = a",
-    "Equiv.swap_apply_left": "theorem Equiv.swap_apply_left {α : Sort u_1} [DecidableEq α] (a b : α) : (Equiv.swap a b : α → α) a = b",
-    "Equiv.swap_comm": "theorem Equiv.swap_comm {α : Sort u_1} [DecidableEq α] (a b : α) : Equiv.swap a b = Equiv.swap b a",
-    "left_ne_zero_of_mul": "theorem left_ne_zero_of_mul {M₀ : Type u_1} [MulZeroClass M₀] {a b : M₀} : a * b ≠ 0 → a ≠ 0",
-    "Ne": "theorem Ne {α : Sort u} (a b : α) : Prop",
-    "Nat.descFactorial_eq_zero_iff_lt": "theorem Nat.descFactorial_eq_zero_iff_lt {n k : ℕ} : [n]_k = 0 ↔ n < k",
-    "not_lt": "theorem not_lt {α : Type u_1} [LinearOrder α] {a b : α} : ¬a < b ↔ b ≤ a",
-    "Measure.ext_iff_singleton": "theorem Measure.ext_iff_singleton {α : Type u_1} [MeasurableSpace α] [Countable α] {μ ν : Measure α} : μ = ν ↔ ∀ (a : α), μ {a} = ν {a}",
-    "Finset.univ_inter": "theorem Finset.univ_inter {α : Type u_1} [Fintype α] [DecidableEq α] (s : Finset α) : univ ∩ s = s",
     "Finset.coe_singleton": "theorem Finset.coe_singleton {α : Type u_1} (a : α) : (↑{a} : Set α) = {a}",
-    "self_div_mul": "theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ∞) : a / (a * b) = 1 / b",
     "uniformOn_def": "theorem uniformOn_def {α : Type} [MeasurableSpace α] (s : Set α) : uniformOn s = (Measure.count s)⁻¹ • Measure.count.restrict s",
     "Measure.count_apply_finset": "theorem Measure.count_apply_finset {α : Type u_1} [MeasurableSpace α] [MeasurableSingletonClass α] (s : Finset α) : Measure.count (↑s : Set α) = (↑(#s) : ℝ≥0∞)",
     "count_restrict_finset": "theorem count_restrict_finset {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) : Measure.count.restrict (↑S : Set α) = ∑ a ∈ S, dirac a",
@@ -4366,7 +2088,6 @@
     "ENNReal.div_eq_inv_mul": "theorem ENNReal.div_eq_inv_mul {a b : ℝ≥0∞} : a / b = b⁻¹ * a",
     "uniformOn_apply_singleton": "theorem uniformOn_apply_singleton {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] (S : Finset α) (b : α) (hb : b ∈ S) : (uniformOn (↑S : Set α) : Set α → ℝ≥0∞) {b} = 1 / (↑(#S) : ℝ≥0∞)",
     "uniformOn_apply_finset": "theorem uniformOn_apply_finset {Ω : Type u_1} [MeasurableSpace Ω] [MeasurableSingletonClass Ω] [DecidableEq Ω] {s t : Finset Ω} : (uniformOn (↑s : Set Ω) : Set Ω → ℝ≥0∞) (↑t : Set Ω) = (↑(#(s ∩ t)) : ℝ≥0∞) / (↑(#s) : ℝ≥0∞)",
-    "Finset.inter_univ": "theorem Finset.inter_univ {α : Type u_1} [Fintype α] [DecidableEq α] (s : Finset α) : s ∩ univ = s",
     "Finset.inter_self": "theorem Finset.inter_self {α : Type u_1} [DecidableEq α] (s : Finset α) : s ∩ s = s",
     "Finset.card_singleton": "theorem Finset.card_singleton {α : Type u_1} (a : α) : #{a} = 1",
     "Finset.card_univ": "theorem Finset.card_univ {α : Type u_1} [Fintype α] : #univ = #α",
@@ -4383,29 +2104,17 @@
     "Set.inter_ofPred_eq_sep": "theorem Set.inter_ofPred_eq_sep {α : Type u} (s : Set α) (p : α → Prop) : s ∩ {a | p a} = {a | a ∈ s ∧ p a}",
     "inter_filter_self": "theorem inter_filter_self {α : Type} [DecidableEq α] (S : Finset α) (p : α → Prop) [DecidablePred p] : S ∩ {a ∈ S | p a} = {a ∈ S | p a}",
     "uniformOn_bind_dirac_apply": "theorem uniformOn_bind_dirac_apply {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [DecidableEq α] [MeasurableSpace β] [MeasurableSingletonClass β] [DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_draw let a ← uniformOn (↑S : Set α); dirac (g a) : Set β → ℝ≥0∞) {b} = (↑(#({a ∈ S | g a = b})) : ℝ≥0∞) / (↑(#S) : ℝ≥0∞)",
-    "ENNReal.eq_div_iff": "theorem ENNReal.eq_div_iff {a b c : ℝ≥0∞} (ha : a ≠ 0) (ha' : a ≠ ∞) : b = c / a ↔ a * b = c",
-    "Fintype.card": "theorem Fintype.card (α : Type u_3) [Fintype α] : ℕ",
     "Finset.inter_singleton_of_mem": "theorem Finset.inter_singleton_of_mem {α : Type u_1} [DecidableEq α] {a : α} {s : Finset α} (h : a ∈ s) : s ∩ {a} = {a}",
-    "Finset.inter_singleton_of_notMem": "theorem Finset.inter_singleton_of_notMem {α : Type u_1} [DecidableEq α] {a : α} {s : Finset α} (h : a ∉ s) : s ∩ {a} = ∅",
     "Finset.card_sdiff_of_subset": "theorem Finset.card_sdiff_of_subset {α : Type u_1} {s t : Finset α} [DecidableEq α] (h : s ⊆ t) : #(t \\ s) = #t - #s",
-    "List.toFinset_card_of_nodup": "theorem List.toFinset_card_of_nodup {α : Type u_1} [DecidableEq α] {l : List α} (h : l.Nodup) : #l.toFinset = l.length",
-    "Finset.mem_sdiff": "theorem Finset.mem_sdiff {α : Type u_1} [DecidableEq α] {s t : Finset α} {a : α} : a ∈ s \\ t ↔ a ∈ s ∧ a ∉ t",
-    "List.mem_toFinset": "theorem List.mem_toFinset {α : Type u_1} [DecidableEq α] {l : List α} {a : α} : a ∈ l.toFinset ↔ a ∈ l",
     "List.nodup_cons": "theorem List.nodup_cons {α : Type u_1} {a : α} {l : List α} : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup",
     "Nat.descFactorial_succ": "theorem Nat.descFactorial_succ (n k : ℕ) : [n]_(k + 1) = (n - k) * [n]_k",
-    "div_one": "theorem div_one {G : Type u_3} [DivInvOneMonoid G] (a : G) : a / 1 = a",
-    "one_div_mul_one_div_nat": "theorem one_div_mul_one_div_nat (a b : ℕ) : 1 / (↑a : ℝ≥0∞) * (1 / (↑b : ℝ≥0∞)) = 1 / (↑(a * b) : ℝ≥0∞)",
-    "mul_one_div": "theorem mul_one_div {G : Type u_3} [DivInvMonoid G] (x y : G) : x * (1 / y) = x / y",
-    "Finset.sum_eq_zero": "theorem Finset.sum_eq_zero {ι : Type u_1} {M : Type u_4} {s : Finset ι} [AddCommMonoid M] {f : ι → M} (h : ∀ x ∈ s, f x = 0) : ∑ x ∈ s, f x = 0",
     "Nat.descFactorial_eq_factorial_mul_choose": "theorem Nat.descFactorial_eq_factorial_mul_choose (n k : ℕ) : [n]_k = k.factorial * n.choose k",
     "Nat.factorial_ne_zero": "theorem Nat.factorial_ne_zero (n : ℕ) : n.factorial ≠ 0",
     "Finset.card_empty": "theorem Finset.card_empty {α : Type u_1} : #∅ = 0",
-    "ENNReal.zero_div": "theorem ENNReal.zero_div {a : ℝ≥0∞} : 0 / a = 0",
     "nodupLists_zero": "theorem nodupLists_zero {α : Type} [DecidableEq α] (S : Finset α) : nodupLists S 0 = {[]}",
     "disjoint_image_cons": "theorem disjoint_image_cons {α : Type} [DecidableEq α] {s t : Finset (List α)} {a b : α} (hab : a ≠ b) : Disjoint ((fun x => a :: x) '' s) ((fun x => b :: x) '' t)",
     "disjoint_filter_eq": "theorem disjoint_filter_eq {β γ : Type} [DecidableEq γ] {s t : Finset β} {g : β → γ} {c c' : γ} (h : c ≠ c') : Disjoint ({x ∈ s | g x = c}) ({x ∈ t | g x = c'})",
     "card_nodupLists_succ": "theorem card_nodupLists_succ {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)",
-    "mem_nodupLists": "theorem mem_nodupLists {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) (l : List α) : l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n",
     "length_of_mem_nodupLists": "theorem length_of_mem_nodupLists {α : Type} [DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.length = n",
     "mem_of_mem_nodupLists": "theorem mem_of_mem_nodupLists {α : Type} [DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S",
     "nodup_of_mem_nodupLists": "theorem nodup_of_mem_nodupLists {α : Type} [DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup",
@@ -4414,20 +2123,15 @@
     "Finset.notMem_erase": "theorem Finset.notMem_erase {α : Type u_1} [DecidableEq α] (a : α) (s : Finset α) : a ∉ s.erase a",
     "Finset.mem_biUnion": "theorem Finset.mem_biUnion {α : Type u_1} {β : Type u_2} {s : Finset α} {t : α → Finset β} [DecidableEq β] {b : β} : b ∈ s.biUnion t ↔ ∃ a ∈ s, b ∈ t a",
     "Finset.mem_singleton": "theorem Finset.mem_singleton {α : Type u_1} {a b : α} : b ∈ {a} ↔ b = a",
-    "Finset.mem_image_of_mem": "theorem Finset.mem_image_of_mem {α : Type u_1} {β : Type u_2} [DecidableEq β] {s : Finset α} (f : α → β) {a : α} (h : a ∈ s) : f a ∈ f '' s",
     "List.nodup_nil": "theorem List.nodup_nil {α : Type u_1} : [].Nodup",
-    "List.forall_mem_cons": "theorem List.forall_mem_cons {α : Type u_1} {p : α → Prop} {a : α} {l : List α} : (∀ x ∈ a :: l, p x) ↔ p a ∧ ∀ x ∈ l, p x",
     "Nat.add_right_cancel_iff": "theorem Nat.add_right_cancel_iff {m k n : ℕ} : m + n = k + n ↔ m = k",
     "urn_def": "theorem urn_def (t f : ℕ) : urn t f = univ",
     "nodupLists_succ": "theorem nodupLists_succ {α : Type} [DecidableEq α] (S : Finset α) (n : ℕ) : nodupLists S (n + 1) = ⋃ a ∈ S, (fun x => a :: x) '' nodupLists (S.erase a) n",
     "card_isLeft_mem_cons": "theorem card_isLeft_mem_cons {t f : ℕ} {x : Fin t ⊕ Fin f} {l : List (Fin t ⊕ Fin f)} (hx : x ∉ l) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l}) = #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l}) + if x.isLeft = b then 1 else 0",
-    "List.map_eq_nil_iff": "theorem List.map_eq_nil_iff {α : Type u_1} {β : Type u_2} {f : α → β} {l : List α} : l.map f = [] ↔ l = []",
-    "List.map_eq_cons_iff": "theorem List.map_eq_cons_iff {α : Type u_1} {β : Type u_2} {b : β} {l₂ : List β} {f : α → β} {l : List α} : l.map f = b :: l₂ ↔ ∃ a l₁, l = a :: l₁ ∧ f a = b ∧ l₁.map f = l₂",
     "map_isLeft_eq_cons": "theorem map_isLeft_eq_cons {t f : ℕ} (b : Bool) (c : List Bool) : {l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = ⋃ l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}, (fun x => x :: l) '' {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}",
     "filter_count_eq_biUnion": "theorem filter_count_eq_biUnion (t f n k : ℕ) : {l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ⋃ c ∈ lists n k, {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}",
     "mem_lists_iff": "theorem mem_lists_iff {n k : ℕ} {l : List Bool} : l ∈ lists n k ↔ l.length = n ∧ l.count true = k",
     "Finset.card_biUnion": "theorem Finset.card_biUnion {ι : Type u_1} {M : Type u_4} {s : Finset ι} [DecidableEq M] {t : ι → Finset M} (h : (↑s : Set ι).PairwiseDisjoint t) : #(s.biUnion t) = ∑ u ∈ s, #(t u)",
-    "Function.onFun": "theorem Function.onFun {α : Sort u₁} {β : Sort u₂} {φ : Sort u₃} (f : β → β → φ) (g : α → β) : α → α → φ",
     "Finset.disjoint_left": "theorem Finset.disjoint_left {α : Type u_2} {s t : Finset α} : Disjoint s t ↔ ∀ ⦃a : α⦄, a ∈ s → a ∉ t",
     "Finset.mem_image": "theorem Finset.mem_image {α : Type u_1} {β : Type u_2} [DecidableEq β] {f : α → β} {s : Finset α} {b : β} : b ∈ f '' s ↔ ∃ a ∈ s, f a = b",
     "List.cons.injEq": "theorem List.cons.injEq {α : Type u} (head : α) (tail : List α) (head✝ : α) (tail✝ : List α) : (head :: tail = head✝ :: tail✝) = (head = head✝ ∧ tail = tail✝)",
@@ -4457,23 +2161,8 @@
     "card_count_eq_choose_mul": "theorem card_count_eq_choose_mul (t f k m : ℕ) : #({l ∈ nodupLists (urn t f) (k + m) | (l.map isLeft).count true = k}) = (k + m).choose k * ([t]_k * [f]_m)",
     "descFactorial_succ_eq_mul": "theorem descFactorial_succ_eq_mul (n k : ℕ) : [n]_(k + 1) = n * [n - 1]_k",
     "Finset.card_erase_of_mem": "theorem Finset.card_erase_of_mem {α : Type u_1} {s : Finset α} {a : α} [DecidableEq α] : a ∈ s → #(s.erase a) = #s - 1",
-    "Finset.mem_erase": "theorem Finset.mem_erase {α : Type u_1} [DecidableEq α] {a b : α} {s : Finset α} : a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s",
-    "List.mem_cons_self": "theorem List.mem_cons_self {α : Type u_1} {a : α} {l : List α} : a ∈ a :: l",
-    "List.mem_cons_of_mem": "theorem List.mem_cons_of_mem {α : Type u_1} (y : α) {a : α} {l : List α} : a ∈ l → a ∈ y :: l",
-    "Finset.card_powersetCard": "theorem Finset.card_powersetCard {α : Type u_1} (n : ℕ) (s : Finset α) : #(powersetCard n s) = (#s).choose n",
-    "Finset.card_toLeft_add_card_toRight": "theorem Finset.card_toLeft_add_card_toRight {α : Type u_1} {β : Type u_2} {u : Finset (α ⊕ β)} : #u.toLeft + #u.toRight = #u",
-    "Nat.add_left_cancel": "theorem Nat.add_left_cancel {n m k : ℕ} : n + m = n + k → m = k",
     "Finset.mem_coe": "theorem Finset.mem_coe {α : Type u_1} {a : α} {s : Finset α} : a ∈ (↑s : Set α) ↔ a ∈ s",
     "Finset.mem_filter": "theorem Finset.mem_filter {α : Type u_1} {p : α → Prop} [DecidablePred p] {s : Finset α} {a : α} : a ∈ {a ∈ s | p a} ↔ a ∈ s ∧ p a",
-    "Finset.mem_powersetCard": "theorem Finset.mem_powersetCard {α : Type u_1} {n : ℕ} {s t : Finset α} : s ∈ powersetCard n t ↔ s ⊆ t ∧ #s = n",
-    "Finset.mem_product": "theorem Finset.mem_product {α : Type u_1} {β : Type u_2} {s : Finset α} {t : Finset β} {p : α × β} : p ∈ s ×ˢ t ↔ p.1 ∈ s ∧ p.2 ∈ t",
-    "Finset.subset_univ": "theorem Finset.subset_univ {α : Type u_1} [Fintype α] (s : Finset α) : s ⊆ univ",
-    "Finset.card_disjSum": "theorem Finset.card_disjSum {α : Type u_1} {β : Type u_2} (s : Finset α) (t : Finset β) : #(s.disjSum t) = #s + #t",
-    "Finset.toLeft_disjSum": "theorem Finset.toLeft_disjSum {α : Type u_1} {β : Type u_2} {s : Finset α} {t : Finset β} : (s.disjSum t).toLeft = s",
-    "Finset.toRight_disjSum": "theorem Finset.toRight_disjSum {α : Type u_1} {β : Type u_2} {s : Finset α} {t : Finset β} : (s.disjSum t).toRight = t",
-    "Finset.card_product": "theorem Finset.card_product {α : Type u_1} {β : Type u_2} (s : Finset α) (t : Finset β) : #(s ×ˢ t) = #s * #t",
-    "Finset.toLeft_disjSum_toRight": "theorem Finset.toLeft_disjSum_toRight {α : Type u_1} {β : Type u_2} {u : Finset (α ⊕ β)} : u.toLeft.disjSum u.toRight = u",
-    "Finset.card_sdiff": "theorem Finset.card_sdiff {α : Type u_1} {s t : Finset α} [DecidableEq α] : #(t \\ s) = #t - #(s ∩ t)",
     "card_isLeft_notMem": "theorem card_isLeft_notMem {t f : ℕ} (l : List (Fin t ⊕ Fin f)) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∉ l}) = #({a ∈ urn t f | a.isLeft = b}) - #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l})",
     "card_isLeft_mem": "theorem card_isLeft_mem {t f : ℕ} {l : List (Fin t ⊕ Fin f)} (hn : l.Nodup) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∈ l}) = (l.map isLeft).count b",
     "card_map_isLeft_eq_cons_eq_sum": "theorem card_map_isLeft_eq_cons_eq_sum {t f : ℕ} (b : Bool) (c : List Bool) : #({l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c}) = ∑ l ∈ nodupLists (urn t f) c.length with l.map isLeft = c, #({a ∈ urn t f | a.isLeft = b ∧ a ∉ l})",
@@ -4482,10 +2171,8 @@
     "map_isLeft_eq_nil": "theorem map_isLeft_eq_nil (t f : ℕ) : {l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]}",
     "card_isLeft_true": "theorem card_isLeft_true (t f : ℕ) : #({a ∈ urn t f | a.isLeft = true}) = t",
     "card_isLeft_false": "theorem card_isLeft_false (t f : ℕ) : #({a ∈ urn t f | a.isLeft = false}) = f",
-    "List.length_map": "theorem List.length_map {α : Type u_1} {β : Type u_2} {as : List α} (f : α → β) : (as.map f).length = as.length",
     "Nat.choose_mul_factorial_mul_factorial": "theorem Nat.choose_mul_factorial_mul_factorial {n k : ℕ} : k ≤ n → n.choose k * k.factorial * (n - k).factorial = n.factorial",
     "Nat.le_add_right": "theorem Nat.le_add_right (n k : ℕ) : n ≤ n + k",
-    "mul_div_assoc": "theorem mul_div_assoc {G : Type u_1} [DivInvMonoid G] (a b c : G) : a * b / c = a * (b / c)",
     "ENNReal.mul_div_mul_left": "theorem ENNReal.mul_div_mul_left {c : ℝ≥0∞} (a b : ℝ≥0∞) (hc : c ≠ 0) (hc' : c ≠ ∞) : c * a / (c * b) = a / b",
     "card_isLeft_notMem_eq_sub_count": "theorem card_isLeft_notMem_eq_sub_count {t f : ℕ} {c : List Bool} {l : List (Fin t ⊕ Fin f)} (hl : l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}) (b : Bool) : #({a ∈ urn t f | a.isLeft = b ∧ a ∉ l}) = #({a ∈ urn t f | a.isLeft = b}) - c.count b",
     "card_map_isLeft_eq_cons": "theorem card_map_isLeft_eq_cons {t f : ℕ} (b : Bool) (c : List Bool) : #({l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c}) = (#({a ∈ urn t f | a.isLeft = b}) - c.count b) * #({l ∈ nodupLists (urn t f) c.length | l.map isLeft = c})",
@@ -4493,13 +2180,9 @@
     "hypergeometric_apply_eq_descFactorial": "theorem hypergeometric_apply_eq_descFactorial (t f k m : ℕ) : (hypergeometric t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑((k + m).choose k * ([t]_k * [f]_m)) : ℝ≥0∞) / (↑[t + f]_(k + m) : ℝ≥0∞)",
     "add_choose_mul_factorials": "theorem add_choose_mul_factorials (k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)",
     "cast_mul_div_cast_mul": "theorem cast_mul_div_cast_mul {a : ℕ} (ha : a ≠ 0) (b c : ℕ) : (↑(a * b) : ℝ≥0∞) / (↑(a * c) : ℝ≥0∞) = (↑b : ℝ≥0∞) / (↑c : ℝ≥0∞)",
-    "hypergeometric_formula": "theorem hypergeometric_formula (t f k m : ℕ) : (hypergeometric t f (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑(t.choose k) : ℝ≥0∞) * (↑(f.choose m) : ℝ≥0∞) / (↑((t + f).choose (k + m)) : ℝ≥0∞)",
-    "Nat.choose_ne_zero": "theorem Nat.choose_ne_zero {n k : ℕ} (h : k ≤ n) : n.choose k ≠ 0",
-    "Finset.sum_mul": "theorem Finset.sum_mul {ι : Type u_1} {R : Type u_4} [NonUnitalNonAssocSemiring R] (s : Finset ι) (f : ι → R) (a : R) : (∑ i ∈ s, f i) * a = ∑ i ∈ s, f i * a",
     "Nat.descFactorial_zero": "theorem Nat.descFactorial_zero (n : ℕ) : [n]_0 = 1",
     "Nat.zero_descFactorial_succ": "theorem Nat.zero_descFactorial_succ (k : ℕ) : [0]_(k + 1) = 0",
     "Nat.succ_descFactorial_succ": "theorem Nat.succ_descFactorial_succ (n k : ℕ) : [n + 1]_(k + 1) = (n + 1) * [n]_k",
-    "Nat.cast_zero": "theorem Nat.cast_zero {R : Type u_1} [AddMonoidWithOne R] : (↑0 : R) = 0",
     "count_add": "theorem count_add (l : List Bool) : l.count true + l.count false = l.length",
     "count_false_eq": "theorem count_false_eq (l : List Bool) : l.count false = l.length - l.count true",
     "card_lists_zero_zero": "theorem card_lists_zero_zero : #(lists 0 0) = 1",
@@ -4517,13 +2200,10 @@
     "sum_lists": "theorem sum_lists {n k : ℕ} {f : List Bool → ℝ≥0∞} {c : ℝ≥0∞} (h : ∀ (l : List Bool), l.length = n → l.count true = k → f l = c) : ∑ l ∈ lists n k, f l = (↑(#(lists n k)) : ℝ≥0∞) * c",
     "Nat.choose_zero_succ": "theorem Nat.choose_zero_succ (k : ℕ) : Nat.choose 0 k.succ = 0",
     "Nat.add_sub_cancel_left": "theorem Nat.add_sub_cancel_left (n m : ℕ) : n + m - n = m",
-    "Ber_zero": "theorem Ber_zero : Ber 0 = dirac false",
     "Bool.and_not_self": "theorem Bool.and_not_self (x : Bool) : (x && !x) = false",
     "Bool.or_not_self": "theorem Bool.or_not_self (x : Bool) : (x || !x) = true",
     "binomial_add": "theorem binomial_add (p : I) (n m : ℕ) : (do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)",
-    "binomial_symm": "theorem binomial_symm (p : I) (k m : ℕ) : (binomial (σ p) (k + m) : Set ℕ → ℝ≥0∞) {m} = (binomial p (k + m) : Set ℕ → ℝ≥0∞) {k}",
     "symm_twice": "theorem symm_twice (p : I) : σ (σ p) = p",
-    "Nat.choose_symm_add": "theorem Nat.choose_symm_add {a b : ℕ} : (a + b).choose a = (a + b).choose b",
     "mul_assoc": "theorem mul_assoc {G : Type u_1} [Semigroup G] (a b c : G) : a * b * c = a * (b * c)",
     "one_sub_symm": "theorem one_sub_symm (p : I) : 1 - (↑(σ p) : ℝ≥0∞) = (↑p : ℝ≥0∞)",
     "mass_symm": "theorem mass_symm (p : I) : (↑(σ p) : ℝ≥0∞) = 1 - (↑p : ℝ≥0∞)",
@@ -4540,15 +2220,9 @@
     "ENNReal.sub_sub_cancel": "theorem ENNReal.sub_sub_cancel {a b : ℝ≥0∞} (h : a ≠ ∞) (h2 : b ≤ a) : a - (a - b) = b",
     "Ber_stays": "theorem Ber_stays (p q r : I) (h : (↑(σ p) : ℝ≥0∞) * (↑r : ℝ≥0∞) = (↑p : ℝ≥0∞) * (↑(σ q) : ℝ≥0∞)) : (do_draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p",
     "Nat.add_sub_cancel": "theorem Nat.add_sub_cancel (n m : ℕ) : n + m - m = n",
-    "binomial_all_false": "theorem binomial_all_false (p : I) (n : ℕ) : (binomial p n) {0} = (↑(σ p) : ℝ≥0∞) ^ n",
-    "binomial_above": "theorem binomial_above (p : I) (n k : ℕ) : (binomial p n) {n + k + 1} = 0",
-    "binomial_diag": "theorem binomial_diag (p : I) (n : ℕ) : (binomial p n) {n} = (↑p : ℝ≥0∞) ^ n",
     "binomial_formula": "theorem binomial_formula (p : I) (k m : ℕ) : (binomial p (k + m) : Set ℕ → ℝ≥0∞) {k} = (↑p : ℝ≥0∞) ^ k * (↑(σ p) : ℝ≥0∞) ^ m * (↑((k + m).choose k) : ℝ≥0∞)",
     "Nat.choose_succ_succ'": "theorem Nat.choose_succ_succ' (n k : ℕ) : (n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)",
-    "disjoint_image_cons'": "theorem disjoint_image_cons' {α : Type} [DecidableEq α] {s t : Finset α} {l l' : List α} (hll : l ≠ l') : Disjoint ((fun x => x :: l) '' s) ((fun x => x :: l') '' t)",
-    "Finset.card_nbij'": "theorem Finset.card_nbij' {α : Type u_1} {β : Type u_2} {s : Finset α} {t : Finset β} (i : α → β) (j : β → α) (hi : Set.MapsTo i (↑s : Set α) (↑t : Set β)) (hj : Set.MapsTo j (↑t : Set β) (↑s : Set α)) (left_inv : Set.LeftInvOn j i (↑s : Set α)) (right_inv : Set.RightInvOn j i (↑t : Set β)) : #s = #t",
-    "Ber_bind_binomial'": "theorem Ber_bind_binomial' {β : Type} [MeasurableSpace β] (p q : I) (κ : ℕ → Measure β) : (do_draw let C ← Ber p; let U ← binomial q C.toNat; κ U) = do_draw let B ← Ber (p * q); κ B.toNat",
-    "pow_succ'": "theorem pow_succ' {M : Type u_2} [Monoid M] (a : M) (n : ℕ) : a ^ (n + 1) = a * a ^ n"
+    "disjoint_image_cons'": "theorem disjoint_image_cons' {α : Type} [DecidableEq α] {s t : Finset α} {l l' : List α} (hll : l ≠ l') : Disjoint ((fun x => x :: l) '' s) ((fun x => x :: l') '' t)"
     }
   // LEAN_SIGS end
   // (no inherited keys: LEAN_SIGS['constructor'] was Object's function, shown at the tactic constructor)
@@ -4643,31 +2317,31 @@
     { name: 'prob_iff', kind: 'rule', sig: 'prob_iff P : IsProbabilityMeasure P ↔ ∑ a, P {a} = 1', en: 'What IsProbabilityMeasure P says, on a finite space (Bool, Fin n): the masses of P, summed over all points (∑), give one.', de: 'Was IsProbabilityMeasure P sagt, auf einem endlichen Raum (Bool, Fin n): Die Massen von P, über alle Punkte summiert (∑), ergeben eins.' },
     { name: 'prob_Ber', kind: 'lemma', sig: 'prob_Ber p : IsProbabilityMeasure (Ber p)', en: 'Proved by you in Bernoulli: Ber p is a distribution.', de: 'Von dir bewiesen in „Bernoulli“: Ber p ist eine Verteilung.' },
     { name: 'prob_bind', kind: 'lemma', sig: 'prob_bind P κ [IsProbabilityMeasure P] [IsProbabilityMeasure (κ true)] [IsProbabilityMeasure (κ false)] : IsProbabilityMeasure (do_draw let x ← P; κ x)', en: 'Proved by you in Bernoulli: two draws of distributions in a row give a distribution.', de: 'Von dir bewiesen in „Bernoulli“: Zwei Züge von Verteilungen nacheinander ergeben eine Verteilung.' },
-    { name: 'mass_total', kind: 'lemma', measure: true, sig: 'mass_total P [IsProbabilityMeasure P] : P {true} + P {false} = 1', en: 'Proved by you in Discrete: a distribution on Bool has total mass one.', de: 'Von dir bewiesen in „Discrete“: Eine Verteilung auf Bool hat die Gesamtmasse eins.' },
+    { name: 'mass_total', kind: 'lemma', measure: true, sig: 'mass_total P [IsProbabilityMeasure P] : P {true} + P {false} = 1', en: 'Proved by you in Discrete: a distribution on Bool has total mass one.', de: 'Von dir bewiesen in „Diskret“: Eine Verteilung auf Bool hat die Gesamtmasse eins.' },
     { name: 'le_self_add', kind: 'rule', sig: 'le_self_add : a ≤ a + c', en: 'A sum of masses is at least its first summand.', de: 'Eine Summe von Massen ist mindestens ihr erster Summand.' },
-    { name: 'mass_le_one', kind: 'lemma', measure: true, sig: 'mass_le_one P [IsProbabilityMeasure P] b : P {b} ≤ 1', en: 'Proved by you in Discrete: a mass of a distribution is at most one.', de: 'Von dir bewiesen in „Discrete“: Eine Masse einer Verteilung ist höchstens eins.' },
+    { name: 'mass_le_one', kind: 'lemma', measure: true, sig: 'mass_le_one P [IsProbabilityMeasure P] b : P {b} ≤ 1', en: 'Proved by you in Discrete: a mass of a distribution is at most one.', de: 'Von dir bewiesen in „Diskret“: Eine Masse einer Verteilung ist höchstens eins.' },
     { name: 'ne_top_of_le_ne_top', kind: 'rule', sig: 'ne_top_of_le_ne_top : b ≠ ∞ → a ≤ b → a ≠ ∞', en: 'Below something finite is finite.', de: 'Unter etwas Endlichem ist endlich.' },
     { name: 'ENNReal.one_ne_top', kind: 'rule', sig: 'ENNReal.one_ne_top : 1 ≠ ∞', en: 'One is finite.', de: 'Eins ist endlich.' },
-    { name: 'mass_ne_top', kind: 'lemma', sig: 'mass_ne_top [IsProbabilityMeasure P] : P {b} ≠ ∞', en: 'Proved by you in Discrete: a mass of a distribution is finite (masses are numbers in [0, ∞], and ⊤ is ∞).', de: 'Von dir bewiesen in „Discrete“: Eine Masse einer Verteilung ist endlich (Massen sind Zahlen in [0, ∞], und ⊤ ist ∞).' },
+    { name: 'mass_ne_top', kind: 'lemma', sig: 'mass_ne_top [IsProbabilityMeasure P] : P {b} ≠ ∞', en: 'Proved by you in Discrete: a mass of a distribution is finite (masses are numbers in [0, ∞], and ⊤ is ∞).', de: 'Von dir bewiesen in „Diskret“: Eine Masse einer Verteilung ist endlich (Massen sind Zahlen in [0, ∞], und ⊤ ist ∞).' },
     { name: 'tsub_zero', kind: 'rule', sig: 'a - 0 = a', en: 'Taking 0 away changes nothing.', de: '0 abziehen ändert nichts.' },
     { name: 'tsub_self', kind: 'rule', sig: 'tsub_self a : a - a = 0', en: 'Taking a away from itself leaves 0, for every a in [0, ∞], also ∞.', de: 'a von sich selbst abgezogen lässt 0, für jedes a in [0, ∞], auch ∞.' },
     { name: 'add_top', kind: 'rule', sig: 'a + ∞ = ∞', en: '∞ swallows, also from the right.', de: '∞ verschluckt, auch von rechts.' },
     { name: 'top_add', kind: 'rule', sig: '∞ + a = ∞', en: '∞ swallows what is added to it.', de: '∞ verschluckt, was dazukommt.' },
     { name: 'ENNReal.add_sub_cancel_left', kind: 'rule', sig: 'ENNReal.add_sub_cancel_left (h : a ≠ ∞) : a + b - a = b', en: 'Adding a and taking it away again: for a finite a.', de: 'a dazu und wieder weg: für ein endliches a.' },
     { name: 'bind_apply', kind: 'rule', sig: '(do_draw let a ← P; κ a) {b} = ∑ a, P {a} * κ a {b}', en: 'The definition of a bind: the mass at b is the sum over the first steps a of the mass of a times the mass of κ a at b.', de: 'Die Definition eines bind: Die Masse bei b ist die Summe über die ersten Schritte a von der Masse von a mal der Masse von κ a bei b.' },
-    { name: 'bind_true', kind: 'lemma', sig: '(do_draw let x ← P; κ x) {true} = P {true} * κ true true + P {false} * κ false true', en: 'Proved by you in Discrete: the mass of a bind at true, the way through true (mass P {true}, then κ true {true}) and the way through false.', de: 'Von dir bewiesen in „Discrete“: die Masse eines bind bei true, der Weg über true (Masse P {true}, dann κ true {true}) und der Weg über false.' },
+    { name: 'bind_true', kind: 'lemma', sig: '(do_draw let x ← P; κ x) {true} = P {true} * κ true true + P {false} * κ false true', en: 'Proved by you in Discrete: the mass of a bind at true, the way through true (mass P {true}, then κ true {true}) and the way through false.', de: 'Von dir bewiesen in „Diskret“: die Masse eines bind bei true, der Weg über true (Masse P {true}, dann κ true {true}) und der Weg über false.' },
     { name: 'mul_one', kind: 'rule', sig: 'a * 1 = a', en: 'Times one.', de: 'Mal eins.' },
     { name: 'mul_zero', kind: 'rule', sig: 'a * 0 = 0', en: 'Times zero.', de: 'Mal null.' },
     { name: 'add_comm', kind: 'rule', sig: 'a + b = b + a', en: 'The order of a sum does not matter.', de: 'Die Reihenfolge einer Summe ist egal.' },
-    { name: 'mass_not', kind: 'lemma', measure: true, point: true, sig: 'mass_not P [IsProbabilityMeasure P] b : P {b} = 1 - P {!b}', en: 'Proved by you in Discrete: what is not at b lies at !b.', de: 'Von dir bewiesen in „Discrete“: Was nicht bei b liegt, liegt bei !b.' },
-    { name: 'bool_ext', kind: 'lemma', sig: 'bool_ext P Q [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {true}) : P = Q', en: 'Proved by you in Discrete: two distributions on Bool (total mass one, [IsProbabilityMeasure P]) are the same when they have the same mass at true. Not for any measure on Bool: there the mass at false is free.', de: 'Von dir bewiesen in „Discrete“: Zwei Verteilungen auf Bool (Gesamtmasse eins, [IsProbabilityMeasure P]) sind gleich, wenn sie bei true dieselbe Masse haben. Nicht für irgendein Maß auf Bool: Dort ist die Masse bei false frei.' },
+    { name: 'mass_not', kind: 'lemma', measure: true, point: true, sig: 'mass_not P [IsProbabilityMeasure P] b : P {b} = 1 - P {!b}', en: 'Proved by you in Discrete: what is not at b lies at !b.', de: 'Von dir bewiesen in „Diskret“: Was nicht bei b liegt, liegt bei !b.' },
+    { name: 'bool_ext', kind: 'lemma', sig: 'bool_ext P Q [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (h : P {true} = Q {true}) : P = Q', en: 'Proved by you in Discrete: two distributions on Bool (total mass one, [IsProbabilityMeasure P]) are the same when they have the same mass at true. Not for any measure on Bool: there the mass at false is free.', de: 'Von dir bewiesen in „Diskret“: Zwei Verteilungen auf Bool (Gesamtmasse eins, [IsProbabilityMeasure P]) sind gleich, wenn sie bei true dieselbe Masse haben. Nicht für irgendein Maß auf Bool: Dort ist die Masse bei false frei.' },
     { name: 'Ber_true', kind: 'lemma', sig: 'Ber p {true} = (↑p : ℝ≥0∞)', en: 'Proved by you in Bernoulli: the mass of Ber p at true.', de: 'Von dir bewiesen in „Bernoulli“: die Masse von Ber p bei true.' },
     { name: 'Ber_def', kind: 'lemma', sig: 'Ber p = (↑p : ℝ≥0∞) • dirac true + (↑(σ p) : ℝ≥0∞) • dirac false', en: 'Proved by you in Bernoulli: Ber p is two point masses, p at true and σ p at false.', de: 'Von dir bewiesen in „Bernoulli“: Ber p ist zwei Punktmassen, p bei true und σ p bei false.' },
     { name: 'Ber_false', kind: 'lemma', sig: 'Ber p {false} = (↑(σ p) : ℝ≥0∞)', en: 'Proved by you in Bernoulli: the mass of Ber p at false.', de: 'Von dir bewiesen in „Bernoulli“: die Masse von Ber p bei false.' },
-    { name: 'map_not_true', kind: 'lemma', sig: '(P.map not) {true} = P {false}', en: 'Proved by you in Discrete: not brings the mass at false to true.', de: 'Von dir bewiesen in „Discrete“: not bringt die Masse bei false nach true.' },
+    { name: 'map_not_true', kind: 'lemma', sig: '(P.map not) {true} = P {false}', en: 'Proved by you in Discrete: not brings the mass at false to true.', de: 'Von dir bewiesen in „Diskret“: not bringt die Masse bei false nach true.' },
     { name: 'map_apply', kind: 'rule', sig: '(P.map f) {b} = ∑ a with f a = b, P {a}', en: 'The definition of a move: the mass at b is the sum of the masses of the points a with f a = b.', de: 'Die Definition eines Zuges: Die Masse bei b ist die Summe der Massen der Punkte a mit f a = b.' },
     { name: 'sum_with', kind: 'rule', sig: '(∑ a with f a = b, g a) = ∑ a, (bif f a == b then g a else 0)', en: 'A sum over the points with f a = b, as a sum over all points with a test.', de: 'Eine Summe über die Punkte mit f a = b, als Summe über alle Punkte mit einem Test.' },
-    { name: 'map_bool', kind: 'lemma', sig: '(P.map f) {b} = (bif f true == b then P {true} else 0) + (bif f false == b then P {false} else 0)', en: 'Proved by you in Discrete: a move on Bool, written out.', de: 'Von dir bewiesen in „Discrete“: ein Zug auf Bool, ausgeschrieben.' },
+    { name: 'map_bool', kind: 'lemma', sig: '(P.map f) {b} = (bif f true == b then P {true} else 0) + (bif f false == b then P {false} else 0)', en: 'Proved by you in Discrete: a move on Bool, written out.', de: 'Von dir bewiesen in „Diskret“: ein Zug auf Bool, ausgeschrieben.' },
     { name: 'Fintype.sum_bool', kind: 'rule', sig: '∑ a, g a = g true + g false', en: 'A sum over Bool: its two summands.', de: 'Eine Summe über Bool: ihre zwei Summanden.' },
     { name: 'Bool.true_beq', kind: 'lemma', sig: '(true == b) = b', en: 'Proved by you in Bool: testing true against b gives b itself.', de: 'Von dir bewiesen in „Bool“: Der Test von true gegen b gibt b selbst.' },
     { name: 'beq_false', kind: 'lemma', sig: '(c == false) = !c', en: 'Proved by you in Bool: testing for false gives !c.', de: 'Von dir bewiesen in „Bool“: Der Test auf false ergibt !c.' },
@@ -4689,33 +2363,31 @@
     { name: 'add_symm_eq_one', kind: 'lemma', sig: 'add_symm_eq_one p : (↑p : ℝ≥0∞) + ↑(σ p) = 1', en: 'Proved by you in [0, 1]: σ p is the rest of p to one, so the two masses of Ber p add up to one.', de: 'Von dir bewiesen in „[0, 1]“: σ p ist der Rest von p bis eins, also ergeben die zwei Massen von Ber p zusammen eins.' },
     { name: 'eq_Ber', kind: 'lemma', sig: 'eq_Ber P [IsProbabilityMeasure P] p (h : P {true} = p) : P = Ber p', en: 'Proved by you in Bernoulli: a distribution on Bool with mass p at true is Ber p.', de: 'Von dir bewiesen in „Bernoulli“: Eine Verteilung auf Bool mit Masse p bei true ist Ber p.' },
     { name: 'mass_one', kind: 'rule', sig: '(↑(1 : I) : ℝ≥0∞) = 1', en: 'The number 1, as a mass.', de: 'Die Zahl 1, als Masse.' },
-    { name: 'Ber_one', kind: 'rule', sig: 'Ber 1 = dirac true', en: 'Ber 1 is surely true.', de: 'Ber 1 ist sicher true.' },
-    { name: 'dirac_true', kind: 'lemma', sig: '(dirac b) {true} = bif b then 1 else 0', en: 'Proved by you in Discrete: the mass of a point mass at true.', de: 'Von dir bewiesen in „Discrete“: die Masse einer Punktmasse bei true.' },
-    { name: 'dirac_false', kind: 'lemma', sig: '(dirac b) {false} = bif b then 0 else 1', en: 'Proved by you in Discrete: the mass of a point mass at false.', de: 'Von dir bewiesen in „Discrete“: die Masse einer Punktmasse bei false.' },
-    { name: 'map_const', kind: 'lemma', measure: true, sig: 'map_const P [IsProbabilityMeasure P] b : P.map (fun _ => b) = dirac b', en: 'Proved by you in Discrete: a constant move sends all the mass to one point.', de: 'Von dir bewiesen in „Discrete“: Ein konstanter Zug schickt die ganze Masse auf einen Punkt.' },
-    { name: 'map_dirac', kind: 'lemma', sig: '(dirac a).map f = dirac (f a)', en: 'Proved by you in Discrete, for Bool; it holds for every type: a move on a point mass moves the point.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein Zug auf einer Punktmasse verschiebt den Punkt.' },
-    { name: 'map_id', kind: 'lemma', measure: true, sig: 'map_id P : P.map (fun x => x) = P', en: 'Proved by you in Discrete, for Bool; it holds for every type: a move that does nothing.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: ein Zug, der nichts tut.' },
+    { name: 'dirac_true', kind: 'lemma', sig: '(dirac b) {true} = bif b then 1 else 0', en: 'Proved by you in Discrete: the mass of a point mass at true.', de: 'Von dir bewiesen in „Diskret“: die Masse einer Punktmasse bei true.' },
+    { name: 'dirac_false', kind: 'lemma', sig: '(dirac b) {false} = bif b then 0 else 1', en: 'Proved by you in Discrete: the mass of a point mass at false.', de: 'Von dir bewiesen in „Diskret“: die Masse einer Punktmasse bei false.' },
+    { name: 'map_const', kind: 'lemma', measure: true, sig: 'map_const P [IsProbabilityMeasure P] b : P.map (fun _ => b) = dirac b', en: 'Proved by you in Discrete: a constant move sends all the mass to one point.', de: 'Von dir bewiesen in „Diskret“: Ein konstanter Zug schickt die ganze Masse auf einen Punkt.' },
+    { name: 'map_dirac', kind: 'lemma', sig: '(dirac a).map f = dirac (f a)', en: 'Proved by you in Discrete, for Bool; it holds for every type: a move on a point mass moves the point.', de: 'Von dir bewiesen in „Diskret“, für Bool; es gilt für jeden Typ: Ein Zug auf einer Punktmasse verschiebt den Punkt.' },
+    { name: 'map_id', kind: 'lemma', measure: true, sig: 'map_id P : P.map (fun x => x) = P', en: 'Proved by you in Discrete, for Bool; it holds for every type: a move that does nothing.', de: 'Von dir bewiesen in „Diskret“, für Bool; es gilt für jeden Typ: ein Zug, der nichts tut.' },
     { name: 'Bool.false_beq', kind: 'lemma', sig: '(false == b) = !b', en: 'Proved by you in Bool: testing false against b gives !b.', de: 'Von dir bewiesen in „Bool“: Der Test von false gegen b gibt !b.' },
-    { name: 'map_map', kind: 'lemma', sig: '(P.map f).map g = P.map (fun x => g (f x))', en: 'Proved by you in Discrete, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
+    { name: 'map_map', kind: 'lemma', sig: '(P.map f).map g = P.map (fun x => g (f x))', en: 'Proved by you in Discrete, for Bool; it holds for every type: two moves are one move.', de: 'Von dir bewiesen in „Diskret“, für Bool; es gilt für jeden Typ: Zwei Züge sind ein Zug.' },
     { name: 'Bool.cond_not', kind: 'lemma', sig: '(bif !c then a else b) = bif c then b else a', en: 'Proved by you in Bool, for Bool; it holds for every type: a test of !c, the two cases swap.', de: 'Von dir bewiesen in „Bool“, für Bool; es gilt für jeden Typ: ein Test auf !c, die beiden Fälle tauschen.' },
-    { name: 'bind_map', kind: 'lemma', sig: '(do_draw let x ← P.map f; κ x) = (do_draw let x ← P; κ (f x))', en: 'Proved by you in Discrete, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
-    { name: 'add_add_add_comm', kind: 'rule', sig: 'a + b + (c + d) = a + c + (b + d)', en: 'Two sums of two, regrouped.', de: 'Zwei Summen aus zwei, umgruppiert.' },
+    { name: 'bind_map', kind: 'lemma', sig: '(do_draw let x ← P.map f; κ x) = (do_draw let x ← P; κ (f x))', en: 'Proved by you in Discrete, for Bool; it holds for every type: a move on a throw goes into the result.', de: 'Von dir bewiesen in „Diskret“, für Bool; es gilt für jeden Typ: Ein Zug auf einem Wurf wandert ins Ergebnis.' },
     { name: 'add_mul', kind: 'rule', sig: '(a + b) * c = a * c + b * c', en: 'Multiplying out a sum.', de: 'Eine Summe ausmultiplizieren.' },
     { name: 'mul_add', kind: 'rule', sig: 'a * (b + c) = a * b + a * c', en: 'Multiplying out, from the left.', de: 'Ausmultiplizieren, von links.' },
     { name: 'eq_symm_of_add', kind: 'lemma', sig: '(h : a + (↑p : ℝ≥0∞) = 1) : a = ↑(σ p)', en: 'Proved by you in [0, 1]: what is left to one.', de: 'Von dir bewiesen in „[0, 1]“: was zu eins fehlt.' },
-    { name: 'map_bind', kind: 'lemma', sig: '(do_draw let x ← P; κ x).map f = (do_draw let x ← P; (κ x).map f)', en: 'Proved by you in Discrete, for Bool; it holds for every type: A move after a do_draw block goes into it.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do_draw-Block wandert in ihn hinein.' },
+    { name: 'map_bind', kind: 'lemma', sig: '(do_draw let x ← P; κ x).map f = (do_draw let x ← P; (κ x).map f)', en: 'Proved by you in Discrete, for Bool; it holds for every type: A move after a do_draw block goes into it.', de: 'Von dir bewiesen in „Diskret“, für Bool; es gilt für jeden Typ: Ein Zug nach einem do_draw-Block wandert in ihn hinein.' },
     { name: 'Ber_unused', kind: 'lemma', sig: '(do_draw let _ ← Ber p; Q) = Q', en: 'Proved by you in Bernoulli: A trial whose result is not used changes nothing.', de: 'Von dir bewiesen in „Bernoulli“: Ein Versuch, dessen Ergebnis nicht benutzt wird, ändert nichts.' },
     { name: 'binomial_zero', kind: 'lemma', sig: 'binomial p 0 = dirac 0', en: 'Proved by you in Binomial: no throw, surely 0.', de: 'Von dir bewiesen in „Binomial“: kein Wurf, sicher 0.' },
     { name: 'binomial_one', kind: 'lemma', sig: 'binomial p 1 = (Ber p).map Bool.toNat', en: 'Proved by you in Binomial: one trial, counted.', de: 'Von dir bewiesen in „Binomial“: ein Versuch, gezählt.' },
     { name: 'binomial_succ', kind: 'lemma', binom: true, sig: 'binomial p (n + 1) = do_draw let X ← Ber p; let Y ← binomial p n; dirac (X.toNat + Y)', en: 'Proved by you in Binomial: one throw more.', de: 'Von dir bewiesen in „Binomial“: ein Wurf mehr.' },
-    { name: 'bind_bind', kind: 'lemma', sig: '(do_draw let y ← (do_draw let x ← P; κ x); η y) = (do_draw let x ← P; let y ← κ x; η y)', en: 'Proved by you in Discrete, for Bool; it holds for every type: a do_draw block in a do_draw block is one do_draw block.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein do_draw-Block in einem do_draw-Block ist ein do_draw-Block.' },
+    { name: 'bind_bind', kind: 'lemma', sig: '(do_draw let y ← (do_draw let x ← P; κ x); η y) = (do_draw let x ← P; let y ← κ x; η y)', en: 'Proved by you in Discrete, for Bool; it holds for every type: a do_draw block in a do_draw block is one do_draw block.', de: 'Von dir bewiesen in „Diskret“, für Bool; es gilt für jeden Typ: Ein do_draw-Block in einem do_draw-Block ist ein do_draw-Block.' },
     { name: 'dirac_bind', kind: 'lemma', sig: '(do_draw let x ← dirac a; κ x) = κ a',
-      en: 'Proved by you in Discrete, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
+      en: 'Proved by you in Discrete, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Diskret“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
     { name: 'add_zero', kind: 'lemma', sig: 'a + 0 = a', en: 'Proved by you in ℝ≥0∞: adding zero.', de: 'Von dir bewiesen in „ℝ≥0∞“: Null addieren.' },
     { name: 'add_assoc', kind: 'rule', sig: 'a + b + c = a + (b + c)', en: 'Brackets in sums.', de: 'Klammern in Summen.' },
     { name: 'bind_dirac_eq_map', kind: 'lemma', sig: '(do_draw let x ← P; dirac (f x)) = P.map f',
-      en: 'Proved by you in Discrete, for Bool; it holds for every type: a move as a do_draw block.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: ein Zug als do_draw-Block.' },
-    { name: 'bind_dirac', kind: 'lemma', sig: '(do_draw let x ← P; dirac x) = P', en: 'Proved by you in Discrete, for Bool; it holds for every type: draw and give back, that is P itself.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: ziehen und zurückgeben, das ist P selbst.' },
+      en: 'Proved by you in Discrete, for Bool; it holds for every type: a move as a do_draw block.', de: 'Von dir bewiesen in „Diskret“, für Bool; es gilt für jeden Typ: ein Zug als do_draw-Block.' },
+    { name: 'bind_dirac', kind: 'lemma', sig: '(do_draw let x ← P; dirac x) = P', en: 'Proved by you in Discrete, for Bool; it holds for every type: draw and give back, that is P itself.', de: 'Von dir bewiesen in „Diskret“, für Bool; es gilt für jeden Typ: ziehen und zurückgeben, das ist P selbst.' },
     // the first world only
     { name: 'Bool.and_self', kind: 'lemma', sig: '(x && x) = x', en: 'Proved by you in Bool: x and x is x.', de: 'Von dir bewiesen in „Bool“: x und x ist x.' },
     { name: 'Bool.not_not', kind: 'lemma', sig: '(!(!b)) = b', en: 'Proved by you in Bool: flipped twice is not flipped.', de: 'Von dir bewiesen in „Bool“: Zweimal umgedreht ist nicht umgedreht.' },
@@ -4734,13 +2406,11 @@
     { name: 'mass_mul', kind: 'rule', sig: '(↑(p * q) : ℝ≥0∞) = ↑p * ↑q', en: 'A product of numbers in [0, 1], as a mass.', de: 'Ein Produkt von Zahlen in [0, 1], als Masse.' },
     { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_draw let b ← Ber p; κ b) {x} = (↑p : ℝ≥0∞) * κ true {x} + ↑(σ p) * κ false {x}', en: 'Proved by you in Bernoulli: a draw that starts with Ber p, at any point, through true and through false.', de: 'Von dir bewiesen in „Bernoulli“: ein Ziehen, das mit Ber p beginnt, an jedem Punkt, über true und über false.' },
     { name: 'beq_self_eq_true', kind: 'lemma', sig: '(a == a) = true', en: 'Proved by you in Bool: a point tested against itself (on Bool; it holds for every type with ==).', de: 'Von dir bewiesen in „Bool“: ein Punkt, mit sich selbst verglichen (auf Bool; es gilt für jeden Typ mit ==).' },
-    { name: 'dirac_self', kind: 'lemma', sig: '(dirac a) {a} = 1', en: 'Proved by you in Discrete: a point mass at its point (on Bool; it holds for every type).', de: 'Von dir bewiesen in „Discrete“: eine Punktmasse an ihrem Punkt (auf Bool; es gilt für jeden Typ).' },
+    { name: 'dirac_self', kind: 'lemma', sig: '(dirac a) {a} = 1', en: 'Proved by you in Discrete: a point mass at its point (on Bool; it holds for every type).', de: 'Von dir bewiesen in „Diskret“: eine Punktmasse an ihrem Punkt (auf Bool; es gilt für jeden Typ).' },
     { name: 'dirac_zero_succ', kind: 'rule', sig: '(dirac 0) {k + 1} = 0', en: 'The point mass at 0 has nothing at k + 1.', de: 'Die Punktmasse bei 0 hat bei k + 1 nichts.' },
-    { name: 'shift_succ', kind: 'rule', sig: '(do_draw let Y ← P; dirac (1 + Y)) {k + 1} = P {k}', en: 'One more: the mass at k + 1 is the old mass at k.', de: 'Eins mehr: Die Masse bei k + 1 ist die alte Masse bei k.' },
     { name: 'map_one_add_apply_succ', kind: 'rule', sig: '(P.map fun x => 1 + f x) {k + 1} = (P.map f) {k}', en: 'One more: after the move 1 + f, the mass at k + 1 is the mass of f at k.', de: 'Eins mehr: Nach dem Zug 1 + f ist die Masse bei k + 1 die Masse von f bei k.' },
     { name: 'iidSequence_map_count_succ_succ', kind: 'lemma', sig: '(iidSequence (n + 1) (Ber p)).map count {k + 1} = ↑p * (iidSequence n (Ber p)).map count {k} + ↑(σ p) * (iidSequence n (Ber p)).map count {k + 1}', en: 'Proved by you: one trial more, the first true or false.', de: 'Von dir bewiesen: ein Versuch mehr, der erste true oder false.' },
     { name: 'iidSequence_map_count_succ_zero', kind: 'rule', sig: '(iidSequence (n + 1) (Ber p)).map count {0} = ↑(σ p) * (iidSequence n (Ber p)).map count {0}', en: 'One trial more, no true: the first is false (as the level before, with 0).', de: 'Ein Versuch mehr, kein true: Der erste ist false (wie das Level davor, mit 0).' },
-    { name: 'shift_zero', kind: 'rule', sig: '(do_draw let Y ← P; dirac (1 + Y)) {0} = 0', en: 'One more is never 0.', de: 'Eins mehr ist nie 0.' },
     { name: 'Bool.toNat_true', kind: 'rule', sig: 'true.toNat = 1', en: 'true counts 1.', de: 'true zählt 1.' },
     { name: 'Bool.toNat_false', kind: 'rule', sig: 'false.toNat = 0', en: 'false counts 0.', de: 'false zählt 0.' },
     { name: 'add_apply', kind: 'rule', sig: '(P + Q) {b} = P {b} + Q {b}', en: 'Two measures added: their masses add up (from Mathlib).', de: 'Zwei Maße addiert: Ihre Massen addieren sich (aus Mathlib).' },
@@ -4749,15 +2419,12 @@
     { name: 'map_smul', kind: 'rule', sig: '(c • P).map f = c • P.map f', en: 'A move of a multiple is the multiple of the move (from Mathlib).', de: 'Ein Zug eines Vielfachen ist das Vielfache des Zuges (aus Mathlib).' },
     { name: 'smul_eq_mul', kind: 'rule', sig: 'a • b = a * b', en: 'Between two numbers, • is the product (from Mathlib).', de: 'Zwischen zwei Zahlen ist • das Produkt (aus Mathlib).' },
     { name: 'pow_zero', kind: 'rule', sig: 'a ^ 0 = 1', en: 'The zeroth power.', de: 'Die nullte Potenz.' },
-    { name: 'pow_succ', kind: 'rule', sig: 'a ^ (n + 1) = a ^ n * a', en: 'One factor more, at the end.', de: 'Ein Faktor mehr, am Ende.' },
     { name: 'mul_comm', kind: 'rule', sig: 'a * b = b * a', en: 'Turning a product round.', de: 'Ein Produkt umdrehen.' },
     { name: 'one_mul', kind: 'lemma', sig: '1 * a = a', en: 'Proved by you in ℝ≥0∞: one times.', de: 'Von dir bewiesen in „ℝ≥0∞“: Eins mal.' },
     { name: 'zero_mul', kind: 'lemma', sig: '0 * a = 0', en: 'Proved by you in ℝ≥0∞: zero times.', de: 'Von dir bewiesen in „ℝ≥0∞“: Null mal.' },
     { name: 'add_right_comm', kind: 'rule', sig: 'a + b + c = a + c + b', en: 'The last two summands swapped.', de: 'Die letzten beiden Summanden getauscht.' },
-    { name: 'Nat.choose_self', kind: 'rule', sig: 'n.choose n = 1', en: 'All of n: one way.', de: 'Alle aus n: eine Möglichkeit.' },
     { name: 'Nat.choose_zero_right', kind: 'rule', sig: 'n.choose 0 = 1', en: 'None of n: one way.', de: 'Keins aus n: eine Möglichkeit.' },
     { name: "Nat.choose_succ_succ'", kind: 'rule', sig: '(n + 1).choose (k + 1) = n.choose k + n.choose (k + 1)', en: "Pascal's triangle.", de: 'Das Pascalsche Dreieck.' },
-    { name: 'Nat.cast_add', kind: 'rule', sig: '↑(a + b) = ↑a + ↑b   (a b : ℕ, into ℝ≥0∞ or ℝ)', en: 'A sum of natural numbers, as a mass.', de: 'Eine Summe natürlicher Zahlen, als Masse.' },
     { name: 'Nat.cast_one', kind: 'rule', sig: '↑(1 : ℕ) = 1   (into ℝ≥0∞ or ℝ)', en: 'One, as a mass.', de: 'Eins, als Masse.' },
     { name: 'iidSequence_zero', kind: 'rule', sig: 'iidSequence 0 P = dirac []', en: 'No draw: the empty list.', de: 'Kein Ziehen: die leere Liste.' },
     { name: 'iidSequence_succ', kind: 'rule', sig: 'iidSequence (n + 1) P = do_draw let y ← P; let l ← iidSequence n P; dirac (y :: l)', en: 'One draw in front, then n more.', de: 'Ein Ziehen vorne, dann n weitere.' },
@@ -4771,27 +2438,11 @@
     { name: 'mass_cons', kind: 'lemma', sig: 'Ber p {y} * ((↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false) = ↑p ^ (y :: l).count true * ↑(σ p) ^ (y :: l).count false', en: 'Proved by you in Binomial: one more in front, one more factor.', de: 'Von dir bewiesen in „Binomial“: einer mehr vorne, ein Faktor mehr.' },
     { name: 'iidSequence_Ber_apply', kind: 'lemma', sig: 'iidSequence l.length (Ber p) {l} = (↑p : ℝ≥0∞) ^ l.count true * ↑(σ p) ^ l.count false', en: 'Proved by you in Binomial: the mass of a list.', de: 'Von dir bewiesen in „Binomial“: die Masse einer Liste.' },
     { name: 'binomial_eq_count', kind: 'lemma', sig: 'binomial p n = (iidSequence n (Ber p)).map (fun l => l.count true)', en: 'Proved by you in Binomial: binomial counts the true in n trials.', de: 'Von dir bewiesen in „Binomial“: binomial zählt die true in n Versuchen.' },
-    { name: 'symm_one', kind: 'rule', sig: 'σ 1 = 0', en: 'The rest of 1 is 0.', de: 'Der Rest von 1 ist 0.' },
     { name: 'Nat.cast_mul', kind: 'rule', sig: '↑(m * n) = ↑m * ↑n', en: 'A product of natural numbers, as a number of ℝ≥0∞.', de: 'Ein Produkt natürlicher Zahlen, als Zahl in ℝ≥0∞.' },
-    { name: 'mul_mul_mul_comm', kind: 'rule', sig: 'a * b * (c * d) = a * c * (b * d)', en: 'Two factors swap places.', de: 'Zwei Faktoren tauschen die Plätze.' },
     { name: 'mul_left_comm', kind: 'rule', sig: 'a * (b * c) = b * (a * c)', en: 'The first two factors swap.', de: 'Die ersten zwei Faktoren tauschen.' },
     { name: 'Finset.mem_univ', kind: 'rule', sig: 'a ∈ univ', en: 'Every point lies in univ.', de: 'Jeder Punkt liegt in univ.' },
     { name: 'Finset.sum_const', kind: 'rule', sig: '∑ x ∈ s, c = #s • c', en: 'A sum of the same: the number of terms times it.', de: 'Eine Summe aus Gleichem: die Anzahl der Summanden mal es.' },
-    { name: 'Fintype.card_embedding_eq', kind: 'rule', sig: '‖α ↪ β‖ = ‖β‖.descFactorial ‖α‖', en: 'From Mathlib: the injective maps from α to β, counted.', de: 'Aus Mathlib: die injektiven Abbildungen von α nach β, gezählt.' },
-    { name: 'Function.Embedding.trans_apply', kind: 'rule', sig: '(e.trans g) j = g (e j)', en: 'First e, then g.', de: 'Erst e, dann g.' },
-    { name: 'Equiv.toEmbedding_apply', kind: 'rule', sig: 's.toEmbedding x = s x', en: 'A bijection as an embedding: the same map.', de: 'Eine Bijektion als Einbettung: dieselbe Abbildung.' },
-    { name: 'Equiv.swap', kind: 'rule', sig: 'Equiv.swap b c : α ≃ α', en: 'From Mathlib: swaps b and c, leaves the other points.', de: 'Aus Mathlib: vertauscht b und c, lässt die anderen Punkte.' },
-    { name: 'Equiv.swap_apply_self', kind: 'rule', sig: 'swap b c (swap b c x) = x', en: 'Swapped twice: back.', de: 'Zweimal vertauscht: zurück.' },
-    { name: 'Equiv.swap_apply_left', kind: 'rule', sig: 'swap b c b = c', en: 'Swapping b and c sends b to c.', de: 'Vertauschen von b und c bringt b nach c.' },
-    { name: 'Equiv.swap_comm', kind: 'rule', sig: 'swap b c = swap c b', en: 'Swapping b and c is swapping c and b.', de: 'b und c vertauschen ist c und b vertauschen.' },
-    { name: 'left_ne_zero_of_mul', kind: 'rule', sig: 'a * b ≠ 0 → a ≠ 0', en: 'A product that is not zero: its factors are not zero.', de: 'Ein Produkt, das nicht null ist: Seine Faktoren sind nicht null.' },
-    { name: 'Ne', kind: 'rule', sig: '(a ≠ b) = ¬ a = b', en: '≠ written out.', de: '≠ ausgeschrieben.' },
-    { name: 'Nat.descFactorial_eq_zero_iff_lt', kind: 'rule', sig: '[n]_k = 0 ↔ n < k', en: 'No way to draw k of n in order: k is more than n.', de: 'Keine Art, k von n der Reihe nach zu ziehen: k ist mehr als n.' },
-    { name: 'not_lt', kind: 'rule', sig: '¬ a < b ↔ b ≤ a', en: 'Not less: at least.', de: 'Nicht kleiner: mindestens.' },
-    { name: 'Measure.ext_iff_singleton', kind: 'rule', sig: 'P = Q ↔ ∀ a, P {a} = Q {a}', en: 'From Mathlib: on a countable space, two measures are equal when they agree at each point.', de: 'Aus Mathlib: Auf einem abzählbaren Raum sind zwei Maße gleich, wenn sie in jedem Punkt übereinstimmen.' },
-    { name: 'Finset.univ_inter', kind: 'rule', sig: 'univ ∩ s = s', en: 'All points, in s: s.', de: 'Alle Punkte, in s: s.' },
     { name: 'Finset.coe_singleton', kind: 'rule', sig: '↑{a} = {a}', en: 'One point: as a Finset made a set, or as a set.', de: 'Ein Punkt: als Finset zur Menge gemacht, oder als Menge.' },
-    { name: 'self_div_mul', kind: 'rule', sig: 'a ≠ 0 → a ≠ ∞ → a / (a * b) = 1 / b', en: 'Given: a cancelled.', de: 'Gegeben: a gekürzt.' },
     { name: 'uniformOn_def', kind: 'rule', sig: 'uniformOn s = (count s)⁻¹ • count.restrict s', en: 'Given, from Mathlib: the definition of the uniform distribution, the counting measure conditioned on s.', de: 'Gegeben, aus Mathlib: die Definition der Gleichverteilung, das Zählmaß bedingt auf s.' },
     { name: 'Measure.count_apply_finset', kind: 'rule', sig: 'count ↑S = ↑#S', en: 'From Mathlib: the counting measure counts the points of a Finset.', de: 'Aus Mathlib: Das Zählmaß zählt die Punkte eines Finset.' },
     { name: 'count_restrict_finset', kind: 'rule', sig: 'count.restrict ↑S = ∑ a ∈ S, dirac a', en: 'Given: the counting measure on a finite set S is a dirac at each point of S.', de: 'Gegeben: Das Zählmaß auf einer endlichen Menge S ist ein dirac in jedem Punkt von S.' },
@@ -4807,7 +2458,6 @@
     { name: 'ENNReal.div_eq_inv_mul', kind: 'rule', sig: 'a / b = b⁻¹ * a', en: 'Dividing is multiplying by the inverse.', de: 'Teilen ist mit dem Kehrwert malnehmen.' },
     { name: 'uniformOn_apply_singleton', kind: 'lemma', sig: 'b ∈ S → uniformOn ↑S {b} = 1 / ↑#S', en: 'Proved by you in Uniform: one point of S.', de: 'Von dir bewiesen in „Gleichverteilung“: ein Punkt von S.' },
     { name: 'uniformOn_apply_finset', kind: 'lemma', sig: 'uniformOn ↑S ↑T = ↑#(S ∩ T) / ↑#S', en: 'Proved by you in Uniform (Mathlib has it under this name): the uniform distribution on a finite set S, at T: the share of S in T.', de: 'Von dir bewiesen in „Gleichverteilung“ (Mathlib hat es unter diesem Namen): die Gleichverteilung auf einer endlichen Menge S, bei T: der Anteil von S in T.' },
-    { name: 'Finset.inter_univ', kind: 'rule', sig: 's ∩ univ = s', en: 'The points of s, and all: those of s.', de: 'Die Punkte von s, und alle: die von s.' },
     { name: 'Finset.inter_self', kind: 'rule', sig: 's ∩ s = s', en: 'The points of s and of s: those of s.', de: 'Die Punkte von s und von s: die von s.' },
     { name: 'Finset.card_singleton', kind: 'rule', sig: '#{a} = 1', en: 'A set of one point.', de: 'Eine Menge mit einem Punkt.' },
     { name: 'Finset.card_univ', kind: 'rule', sig: '#(univ : Finset α) = #α', en: 'All points of a finite type: as many as the type has.', de: 'Alle Punkte eines endlichen Typs: so viele, wie der Typ hat.' },
@@ -4824,30 +2474,18 @@
     { name: 'Set.inter_ofPred_eq_sep', kind: 'rule', sig: 's ∩ {a | p a} = {a | a ∈ s ∧ p a}', en: 'The points of s with the property p.', de: 'Die Punkte von s mit der Eigenschaft p.' },
     { name: 'inter_filter_self', kind: 'lemma', sig: 'S ∩ {a ∈ S | p a} = {a ∈ S | p a}', en: 'Proved by you in Uniform: the points of S with the property p lie in S.', de: 'Von dir bewiesen in „Gleichverteilung“: die Punkte von S mit der Eigenschaft p liegen in S.' },
     { name: 'uniformOn_bind_dirac_apply', kind: 'lemma', sig: '(do_draw let a ← uniformOn ↑S; dirac (g a)) {b} = ↑#{a ∈ S | g a = b} / ↑#S', en: 'Proved by you in Uniform: Laplace for a map.', de: 'Von dir bewiesen in „Gleichverteilung“: Laplace für eine Abbildung.' },
-    { name: 'ENNReal.eq_div_iff', kind: 'rule', sig: 'c ≠ 0 → c ≠ ∞ → (b = a / c ↔ c * b = a)', en: 'A division multiplied out, when c is neither 0 nor ∞.', de: 'Eine Division ausmultipliziert, wenn c weder 0 noch ∞ ist.' },
-    { name: 'Fintype.card', kind: 'rule', sig: '#α', en: 'The number of points of a finite type α.', de: 'Die Anzahl der Punkte eines endlichen Typs α.' },
     { name: 'Finset.inter_singleton_of_mem', kind: 'rule', sig: 'a ∈ s → s ∩ {a} = {a}', en: 'A point of s: in s, it stays.', de: 'Ein Punkt von s: in s bleibt er.' },
-    { name: 'Finset.inter_singleton_of_notMem', kind: 'rule', sig: 'a ∉ s → s ∩ {a} = ∅', en: 'A point not in s: nothing stays.', de: 'Ein Punkt nicht in s: nichts bleibt.' },
     { name: 'Finset.card_sdiff_of_subset', kind: 'rule', sig: 's ⊆ t → #(t \\ s) = #t - #s', en: 'The points of t without those of s, counted.', de: 'Die Punkte von t ohne die von s, gezählt.' },
-    { name: 'List.toFinset_card_of_nodup', kind: 'rule', sig: 'l.Nodup → #l.toFinset = l.length', en: 'A list without repetition: as many points as entries.', de: 'Eine Liste ohne Wiederholung: so viele Punkte wie Einträge.' },
-    { name: 'Finset.mem_sdiff', kind: 'rule', sig: 'a ∈ s \\ t ↔ a ∈ s ∧ a ∉ t', en: 'In s, not in t.', de: 'In s, nicht in t.' },
-    { name: 'List.mem_toFinset', kind: 'rule', sig: 'a ∈ l.toFinset ↔ a ∈ l', en: 'A point of the list, as a set: the same.', de: 'Ein Punkt der Liste, als Menge: dasselbe.' },
     { name: 'List.nodup_cons', kind: 'rule', sig: '(a :: l).Nodup ↔ a ∉ l ∧ l.Nodup', en: 'No repetition in a :: l: a is not in l, and no repetition in l.', de: 'Keine Wiederholung in a :: l: a ist nicht in l, und keine Wiederholung in l.' },
     { name: 'Nat.descFactorial_succ', kind: 'rule', sig: '[n]_(k + 1) = (n - k) * [n]_k', en: 'One draw more: one factor more.', de: 'Ein Zug mehr: ein Faktor mehr.' },
-    { name: 'div_one', kind: 'rule', sig: 'a / 1 = a', en: 'Divided by one.', de: 'Durch eins geteilt.' },
-    { name: 'one_div_mul_one_div_nat', kind: 'rule', sig: '1 / ↑a * (1 / ↑b) = 1 / ↑(a * b)', en: 'Given: one over a, times one over b.', de: 'Gegeben: eins durch a, mal eins durch b.' },
-    { name: 'mul_one_div', kind: 'rule', sig: 'a * (1 / b) = a / b', en: 'Times one over b: divided by b.', de: 'Mal eins durch b: durch b geteilt.' },
-    { name: 'Finset.sum_eq_zero', kind: 'rule', sig: '(∀ i ∈ s, f i = 0) → ∑ i ∈ s, f i = 0', en: 'A sum of zeros.', de: 'Eine Summe aus Nullen.' },
     { name: 'Nat.descFactorial_eq_factorial_mul_choose', kind: 'rule', sig: '[n]_k = k ! * n.choose k', en: 'Ordered: k! orders of each choice.', de: 'Geordnet: k! Reihenfolgen jeder Auswahl.' },
     { name: 'Nat.factorial_ne_zero', kind: 'rule', sig: 'n ! ≠ 0', en: 'A factorial is not zero.', de: 'Eine Fakultät ist nicht null.' },
     { name: 'Finset.card_empty', kind: 'rule', sig: '#∅ = 0', en: 'Nothing: no points.', de: 'Nichts: keine Punkte.' },
-    { name: 'ENNReal.zero_div', kind: 'rule', sig: '0 / a = 0', en: 'Zero divided.', de: 'Null geteilt.' },
     { name: 'nodupLists_zero', kind: 'rule', sig: 'nodupLists S 0 = {[]}', en: 'Given: no draw, one list, the empty one.', de: 'Gegeben: kein Zug, eine Liste, die leere.' },
     { name: 'disjoint_image_cons', kind: 'lemma', sig: 'a ≠ b → Disjoint (s.image (a :: ·)) (t.image (b :: ·))', en: 'Proved by you in Hypergeometric: lists with different first entries are different.', de: 'Von dir bewiesen in „Hypergeometrisch“: Listen mit verschiedenen ersten Einträgen sind verschieden.' },
     { name: "disjoint_image_cons'", kind: 'lemma', sig: "l ≠ l' → Disjoint (s.image (· :: l)) (t.image (· :: l'))", en: 'Proved by you in Hypergeometric: lists with different rests are different.', de: 'Von dir bewiesen in „Hypergeometrisch“: Listen mit verschiedenen Resten sind verschieden.' },
     { name: 'disjoint_filter_eq', kind: 'rule', sig: "c ≠ c' → Disjoint {x ∈ s | g x = c} {x ∈ t | g x = c'}", en: "Given: the points where g is c and those where g is c' are apart, for c ≠ c'.", de: "Gegeben: Die Punkte, an denen g gleich c ist, und die, an denen g gleich c' ist, sind getrennt, für c ≠ c'." },
     { name: 'card_nodupLists_succ', kind: 'lemma', sig: '#(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)', en: 'Proved by you in Hypergeometric: one draw more, counted: for each ball a in front, the lists from the urn without it.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Zug mehr, gezählt: für jede Kugel a vorne die Listen aus der Urne ohne sie.' },
-    { name: 'mem_nodupLists', kind: 'rule', sig: 'l ∈ nodupLists S n ↔ l.Nodup ∧ (∀ x ∈ l, x ∈ S) ∧ l.length = n', en: 'Given: the lists that can come: no ball twice, all from S, n of them.', de: 'Gegeben: die Listen, die kommen können: keine Kugel zweimal, alle aus S, n Stück.' },
     { name: 'length_of_mem_nodupLists', kind: 'lemma', sig: 'l ∈ nodupLists S n → l.length = n', en: 'Proved by you in Hypergeometric: n balls.', de: 'Von dir bewiesen in „Hypergeometrisch“: n Kugeln.' },
     { name: 'mem_of_mem_nodupLists', kind: 'lemma', sig: 'l ∈ nodupLists S n → x ∈ l → x ∈ S', en: 'Proved by you in Hypergeometric: the balls of the list are in S.', de: 'Von dir bewiesen in „Hypergeometrisch“: Die Kugeln der Liste liegen in S.' },
     { name: 'nodup_of_mem_nodupLists', kind: 'lemma', sig: 'l ∈ nodupLists S n → l.Nodup', en: 'Proved by you in Hypergeometric: no ball twice.', de: 'Von dir bewiesen in „Hypergeometrisch“: keine Kugel zweimal.' },
@@ -4856,21 +2494,16 @@
     { name: 'Finset.notMem_erase', kind: 'rule', sig: 'a ∉ s.erase a', en: 'a is not in s without a.', de: 'a ist nicht in s ohne a.' },
     { name: 'Finset.mem_biUnion', kind: 'rule', sig: 'b ∈ (⋃ a ∈ s, t a) ↔ ∃ a ∈ s, b ∈ t a', en: 'In a union: in one of its sets.', de: 'In einer Vereinigung: in einer ihrer Mengen.' },
     { name: 'Finset.mem_singleton', kind: 'rule', sig: 'a ∈ {b} ↔ a = b', en: 'In {b}: equal to b.', de: 'In {b}: gleich b.' },
-    { name: 'Finset.mem_image_of_mem', kind: 'rule', sig: 'a ∈ s → f a ∈ f \'\' s', en: 'A point of s: its image is in the image.', de: 'Ein Punkt von s: Sein Bild liegt im Bild.' },
     { name: 'List.nodup_nil', kind: 'rule', sig: '[].Nodup', en: 'The empty list has nothing twice.', de: 'Die leere Liste hat nichts doppelt.' },
-    { name: 'List.forall_mem_cons', kind: 'rule', sig: '(∀ x ∈ a :: l, p x) ↔ p a ∧ ∀ x ∈ l, p x', en: 'All of a :: l: a, and all of l.', de: 'Alles aus a :: l: a, und alles aus l.' },
     { name: 'Nat.add_right_cancel_iff', kind: 'rule', sig: 'm + n = k + n ↔ m = k', en: 'The same added on both sides: away.', de: 'Dasselbe auf beiden Seiten addiert: weg.' },
     { name: 'obtain', kind: 'tactic', insert: 'obtain ⟨⟩ := ', sig: 'obtain ⟨x, hx, h⟩ := h', en: 'Takes an assumption apart: h : ∃ x ∈ s, P x gives a point x, hx : x ∈ s and P x; h : A ∧ B gives A and B. rfl in place of a name for an equation x = e puts e for x everywhere.', de: 'Nimmt eine Annahme auseinander: h : ∃ x ∈ s, P x gibt einen Punkt x, hx : x ∈ s und P x; h : A ∧ B gibt A und B. rfl statt eines Namens für eine Gleichung x = e setzt überall e für x ein.' },
     { name: 'urn_def', kind: 'rule', sig: 'urn t f = univ', en: 'Given: the definition of urn: all balls.', de: 'Gegeben: die Definition von urn: alle Kugeln.' },
     { name: 'nodupLists_succ', kind: 'rule', sig: "nodupLists S (n + 1) = ⋃ a ∈ S, (a :: ·) '' nodupLists (S.erase a) n", en: 'Given: the definition of nodupLists, one draw more: a ball a of S in front, then a list from the urn without it.', de: 'Gegeben: die Definition von nodupLists, ein Zug mehr: vorne eine Kugel a aus S, dann eine Liste aus der Urne ohne sie.' },
     { name: 'card_isLeft_mem_cons', kind: 'rule', sig: 'x ∉ l → #{a ∈ urn t f | a.isLeft = b ∧ a ∈ x :: l} = #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} + if x.isLeft = b then 1 else 0', en: 'Given: the balls with Bool b in x :: l: those in l, and x if it has Bool b.', de: 'Gegeben: die Kugeln mit Bool b in x :: l: die in l, und x, wenn es Bool b hat.' },
-    { name: 'List.map_eq_nil_iff', kind: 'rule', sig: 'l.map f = [] ↔ l = []', en: 'A list mapped is empty exactly when the list is.', de: 'Eine abgebildete Liste ist genau dann leer, wenn die Liste es ist.' },
-    { name: 'List.map_eq_cons_iff', kind: 'rule', sig: "l.map f = b :: c ↔ ∃ a l', l = a :: l' ∧ f a = b ∧ l'.map f = c", en: 'A list mapped starts with b: the list starts with an a with f a = b.', de: 'Eine abgebildete Liste beginnt mit b: Die Liste beginnt mit einem a mit f a = b.' },
     { name: 'map_isLeft_eq_cons', kind: 'rule', sig: "{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = ⋃ l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}, (· :: l) '' {a ∈ urn t f | a.isLeft = b ∧ a ∉ l}", en: 'Given: the lists with the Bools b :: c: in front of each list l with the Bools c a ball with Bool b, not yet in l.', de: 'Gegeben: die Listen mit den Bools b :: c: vor jede Liste l mit den Bools c eine Kugel mit Bool b, noch nicht in l.' },
     { name: 'filter_count_eq_biUnion', kind: 'rule', sig: '{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ⋃ c ∈ lists n k, {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}', en: 'Given: the lists with k times true, by their Bools c.', de: 'Gegeben: die Listen mit k-mal true, nach ihren Bools c.' },
     { name: 'mem_lists_iff', kind: 'rule', sig: 'l ∈ lists n k ↔ l.length = n ∧ l.count true = k', en: 'Given: the lists of lists n k: of length n, with k times true.', de: 'Gegeben: die Listen aus lists n k: der Länge n, mit k-mal true.' },
     { name: 'Finset.card_biUnion', kind: 'rule', sig: '(↑s).PairwiseDisjoint t → #(⋃ x ∈ s, t x) = ∑ x ∈ s, #(t x)', en: 'A union of sets, no two with a point in common: their points added.', de: 'Eine Vereinigung von Mengen, keine zwei mit einem gemeinsamen Punkt: ihre Punkte addiert.' },
-    { name: 'Function.onFun', kind: 'rule', sig: '(f on g) a b = f (g a) (g b)', en: 'f on g: f of the values of g.', de: 'f on g: f der Werte von g.' },
     { name: 'Finset.disjoint_left', kind: 'rule', sig: 'Disjoint s t ↔ ∀ a ∈ s, a ∉ t', en: 'No point in common: what is in s is not in t.', de: 'Kein gemeinsamer Punkt: Was in s ist, ist nicht in t.' },
     { name: 'Finset.mem_image', kind: 'rule', sig: "b ∈ f '' s ↔ ∃ a ∈ s, f a = b", en: 'In the image of s: the value of a point of s.', de: 'Im Bild von s: der Wert eines Punktes von s.' },
     { name: 'List.cons.injEq', kind: 'rule', sig: '(a :: l = b :: l\') = (a = b ∧ l = l\')', en: 'Two lists with an entry in front are equal: the entries in front and the rest are.', de: 'Zwei Listen mit einem Eintrag vorne sind gleich: die Einträge vorne und der Rest sind es.' },
@@ -4900,24 +2533,8 @@
     { name: 'card_count_eq_choose_mul', kind: 'lemma', sig: '#{l ∈ nodupLists (urn t f) (k + m) | (l.map isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)', en: 'Proved by you in Hypergeometric: the lists with k times true.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Listen mit k-mal true.' },
     { name: 'descFactorial_succ_eq_mul', kind: 'lemma', sig: '[n]_(k + 1) = n * [n - 1]_k', en: 'Proved by you in Hypergeometric: the first factor of the falling factorial.', de: 'Von dir bewiesen in „Hypergeometrisch“: der erste Faktor der fallenden Fakultät.' },
     { name: 'Finset.card_erase_of_mem', kind: 'rule', sig: 'a ∈ s → #(s.erase a) = #s - 1', en: 'One point taken out of s.', de: 'Ein Punkt aus s herausgenommen.' },
-    { name: 'Finset.mem_erase', kind: 'rule', sig: 'a ∈ s.erase b ↔ a ≠ b ∧ a ∈ s', en: 'In s without b: not b, and in s.', de: 'In s ohne b: nicht b, und in s.' },
-    { name: 'List.mem_cons_self', kind: 'rule', sig: 'a ∈ a :: l', en: 'The first entry is in the list.', de: 'Der erste Eintrag ist in der Liste.' },
-    { name: 'List.mem_cons_of_mem', kind: 'rule', sig: 'a ∈ l → a ∈ y :: l', en: 'In l, so also in y :: l.', de: 'In l, also auch in y :: l.' },
-    { name: 'Finset.card_powersetCard', kind: 'rule', sig: '#(powersetCard n s) = (#s).choose n', en: 'The choices of n points of s: (#s choose n).', de: 'Die Auswahlen von n Punkten aus s: (#s über n).' },
-    { name: 'Finset.card_toLeft_add_card_toRight', kind: 'rule', sig: '#s.toLeft + #s.toRight = #s', en: 'The `true` and the `false` balls of s: all of them.', de: 'Die `true`- und die `false`-Kugeln von s: alle.' },
-    { name: 'Nat.add_left_cancel', kind: 'rule', sig: 'n + a = n + b → a = b', en: 'The same added on the left: away with it.', de: 'Dasselbe links dazu: weg damit.' },
     { name: 'Finset.mem_coe', kind: 'rule', sig: 'a ∈ ↑s ↔ a ∈ s', en: 'A point of a Finset, as a set: the same.', de: 'Ein Punkt eines Finset, als Menge: dasselbe.' },
     { name: 'Finset.mem_filter', kind: 'rule', sig: 'a ∈ {x ∈ s | p x} ↔ a ∈ s ∧ p a', en: 'In s, with the property p.', de: 'In s, mit der Eigenschaft p.' },
-    { name: 'Finset.mem_powersetCard', kind: 'rule', sig: 's ∈ powersetCard n t ↔ s ⊆ t ∧ #s = n', en: 'A choice of n points of t: a part of t with n points.', de: 'Eine Auswahl von n Punkten aus t: ein Teil von t mit n Punkten.' },
-    { name: 'Finset.mem_product', kind: 'rule', sig: 'p ∈ s ×ˢ t ↔ p.1 ∈ s ∧ p.2 ∈ t', en: 'A pair of all pairs: its first in s, its second in t.', de: 'Ein Paar aus allen Paaren: sein erstes in s, sein zweites in t.' },
-    { name: 'Finset.subset_univ', kind: 'rule', sig: 's ⊆ univ', en: 'Every set is part of all points.', de: 'Jede Menge ist Teil aller Punkte.' },
-    { name: 'Finset.card_disjSum', kind: 'rule', sig: '#(a.disjSum b) = #a + #b', en: 'Two parts put together: their points added.', de: 'Zwei Teile zusammengelegt: ihre Punkte addiert.' },
-    { name: 'Finset.toLeft_disjSum', kind: 'rule', sig: '(a.disjSum b).toLeft = a', en: 'The `true` part of a and b put together: a.', de: 'Der `true`-Teil von a und b zusammen: a.' },
-    { name: 'Finset.toRight_disjSum', kind: 'rule', sig: '(a.disjSum b).toRight = b', en: 'The `false` part of a and b put together: b.', de: 'Der `false`-Teil von a und b zusammen: b.' },
-    { name: 'Finset.card_product', kind: 'rule', sig: '#(s ×ˢ t) = #s * #t', en: 'All pairs: the points of s times those of t.', de: 'Alle Paare: die Punkte von s mal die von t.' },
-    { name: "Finset.card_nbij'", kind: 'rule', sig: 'Finset.card_nbij\' i j : Set.MapsTo i s t → Set.MapsTo j t s → Set.LeftInvOn j i s → Set.RightInvOn j i t → #s = #t', en: 'Maps there and back, each undoing the other: as many points here as there.', de: 'Abbildungen hin und zurück, die sich gegenseitig aufheben: hier so viele Punkte wie dort.' },
-    { name: 'Finset.toLeft_disjSum_toRight', kind: 'rule', sig: 's.toLeft.disjSum s.toRight = s', en: 'Split and put together again: s.', de: 'Geteilt und wieder zusammengelegt: s.' },
-    { name: 'Finset.card_sdiff', kind: 'rule', sig: '#(t \\ s) = #t - #(s ∩ t)', en: 'The points of t without those of s, counted.', de: 'Die Punkte von t ohne die von s, gezählt.' },
     { name: 'card_isLeft_notMem', kind: 'lemma', sig: '#{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l}', en: 'Proved by you in Hypergeometric: the balls with Bool b not in l: those with Bool b, but those in l.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Kugeln mit Bool b, die nicht in l sind: die mit Bool b, bis auf die in l.' },
     { name: 'card_isLeft_mem', kind: 'lemma', sig: 'l.Nodup → #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = (l.map isLeft).count b', en: 'Proved by you in Hypergeometric: the balls with Bool b in a list without repeats: as many as b among its Bools.', de: 'Von dir bewiesen in „Hypergeometrisch“: die Kugeln mit Bool b in einer Liste ohne Wiederholung: so viele wie b unter ihren Bools.' },
     { name: 'card_map_isLeft_eq_cons_eq_sum', kind: 'lemma', sig: '#{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = ∑ l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}', en: 'Proved by you in Hypergeometric: one Bool more in front, counted: a ball with that Bool, not yet in the list.', de: 'Von dir bewiesen in „Hypergeometrisch“: ein Bool mehr vorne, gezählt: eine Kugel mit diesem Bool, noch nicht in der Liste.' },
@@ -4926,10 +2543,8 @@
     { name: 'map_isLeft_eq_nil', kind: 'lemma', sig: '{l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]}', en: 'Proved by you in Hypergeometric: no Bools, one list, the empty one.', de: 'Von dir bewiesen in „Hypergeometrisch“: keine Bools, eine Liste, die leere.' },
     { name: 'card_isLeft_true', kind: 'rule', sig: '#{a ∈ urn t f | a.isLeft = true} = t', en: 'Given: t balls are true.', de: 'Gegeben: t Kugeln sind true.' },
     { name: 'card_isLeft_false', kind: 'rule', sig: '#{a ∈ urn t f | a.isLeft = false} = f', en: 'Given: f balls are false.', de: 'Gegeben: f Kugeln sind false.' },
-    { name: 'List.length_map', kind: 'rule', sig: '(l.map g).length = l.length', en: 'Mapped, as long.', de: 'Abgebildet, genauso lang.' },
     { name: 'Nat.choose_mul_factorial_mul_factorial', kind: 'rule', sig: 'k ≤ n → n.choose k * k ! * (n - k)! = n !', en: 'From Mathlib: choices times orders.', de: 'Aus Mathlib: Auswahlen mal Reihenfolgen.' },
     { name: 'Nat.le_add_right', kind: 'rule', sig: 'n ≤ n + k', en: 'n is at most n + k.', de: 'n ist höchstens n + k.' },
-    { name: 'mul_div_assoc', kind: 'rule', sig: 'a * b / c = a * (b / c)', en: 'Multiplied, then divided.', de: 'Malgenommen, dann geteilt.' },
     { name: 'ENNReal.mul_div_mul_left', kind: 'rule', sig: 'c ≠ 0 → c ≠ ∞ → c * a / (c * b) = a / b', en: 'A factor cancelled, when it is neither 0 nor ∞.', de: 'Ein Faktor gekürzt, wenn er weder 0 noch ∞ ist.' },
     { name: 'card_isLeft_notMem_eq_sub_count', kind: 'lemma', sig: 'l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} → #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l} = #{a ∈ urn t f | a.isLeft = b} - c.count b', en: 'Proved by you in Hypergeometric: the balls left with Bool b.', de: 'Von dir bewiesen in „Hypergeometrisch“: die übrigen Kugeln mit Bool b.' },
     { name: 'card_map_isLeft_eq_cons', kind: 'lemma', sig: '#{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = (#{a ∈ urn t f | a.isLeft = b} - c.count b) * #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}', en: 'Proved by you in Hypergeometric: one ball more.', de: 'Von dir bewiesen in „Hypergeometrisch“: eine Kugel mehr.' },
@@ -4937,13 +2552,9 @@
     { name: 'hypergeometric_apply_eq_descFactorial', kind: 'lemma', sig: 'hypergeometric t f (k + m) {k} = ↑((k + m).choose k * ([t]_k * [f]_m)) / ↑[t + f]_(k + m)', en: 'Proved by you in Hypergeometric: as in Binomial.', de: 'Von dir bewiesen in „Hypergeometrisch“: wie in Binomial.' },
     { name: 'add_choose_mul_factorials', kind: 'lemma', sig: '(k + m).choose k * (k ! * a * (m ! * b)) = (k + m)! * (a * b)', en: 'Proved by you in Hypergeometric: choices times orders, with factors a and b.', de: 'Von dir bewiesen in „Hypergeometrisch“: Auswahlen mal Reihenfolgen, mit Faktoren a und b.' },
     { name: 'cast_mul_div_cast_mul', kind: 'lemma', sig: 'a ≠ 0 → ↑(a * b) / ↑(a * c) = ↑b / ↑c', en: 'Proved by you in Hypergeometric: a factor a ≠ 0 cancels.', de: 'Von dir bewiesen in „Hypergeometrisch“: Ein Faktor a ≠ 0 kürzt sich.' },
-    { name: 'hypergeometric_formula', kind: 'lemma', sig: 'hypergeometric t f (k + m) {k} = ↑(t.choose k) * ↑(f.choose m) / ↑((t + f).choose (k + m))', en: 'Proved by you in Hypergeometric: the hypergeometric formula.', de: 'Von dir bewiesen in „Hypergeometrisch“: die hypergeometrische Formel.' },
-    { name: 'Nat.choose_ne_zero', kind: 'rule', sig: 'k ≤ n → n.choose k ≠ 0', en: 'There is a choice of k of n, when k ≤ n.', de: 'Es gibt eine Auswahl von k aus n, wenn k ≤ n.' },
-    { name: 'Finset.sum_mul', kind: 'rule', sig: '(∑ i ∈ s, f i) * a = ∑ i ∈ s, f i * a', en: 'A factor into the sum.', de: 'Ein Faktor in die Summe.' },
     { name: 'Nat.descFactorial_zero', kind: 'rule', sig: '[n]_0 = 1', en: 'No ball drawn: one way.', de: 'Keine Kugel gezogen: eine Möglichkeit.' },
     { name: 'Nat.zero_descFactorial_succ', kind: 'rule', sig: '[0]_(k + 1) = 0', en: 'Drawing from nothing: no way.', de: 'Aus nichts ziehen: keine Möglichkeit.' },
     { name: 'Nat.succ_descFactorial_succ', kind: 'rule', sig: '[n + 1]_(k + 1) = (n + 1) * [n]_k', en: 'The first draw out of n + 1, then k more out of n.', de: 'Der erste Zug aus n + 1, dann k weitere aus n.' },
-    { name: 'Nat.cast_zero', kind: 'rule', sig: '↑(0 : ℕ) = 0', en: 'Zero stays zero.', de: 'Null bleibt Null.' },
     { name: 'count_add', kind: 'lemma', sig: 'l.count true + l.count false = l.length', en: 'Proved by you in Binomial: each trial is true or false.', de: 'Von dir bewiesen in „Binomial“: Jeder Versuch ist true oder false.' },
     { name: 'count_false_eq', kind: 'lemma', sig: 'l.count false = l.length - l.count true', en: 'Proved by you in Binomial: the rest is false.', de: 'Von dir bewiesen in „Binomial“: Der Rest ist false.' },
     { name: 'card_lists_zero_zero', kind: 'rule', sig: '(lists 0 0).card = 1', en: 'No trial: one list, the empty one.', de: 'Kein Versuch: eine Liste, die leere.' },
@@ -4961,15 +2572,10 @@
     { name: 'sum_lists', kind: 'rule', withArg: [['mass_of_count', ['I', 'ℕ', 'ℕ']]], sig: '(∀ l, l.length = n → l.count true = k → f l = c) → ∑ l ∈ lists n k, f l = (lists n k).card * c', en: 'A sum of equal terms: their number times the term.', de: 'Eine Summe gleicher Summanden: ihre Anzahl mal den Summanden.' },
     { name: 'Nat.choose_zero_succ', kind: 'rule', sig: '(0).choose (k + 1) = 0', en: 'Something out of nothing: no way.', de: 'Etwas aus nichts: keine Möglichkeit.' },
     { name: 'Nat.add_sub_cancel_left', kind: 'rule', sig: 'n + m - n = m', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
-    { name: 'Ber_zero', kind: 'rule', sig: 'Ber 0 = dirac false', en: 'Ber 0 is surely false.', de: 'Ber 0 ist sicher false.' },
     { name: 'Bool.and_not_self', kind: 'lemma', sig: '(x && !x) = false', en: 'Proved by you in Bool: x and not x is never true.', de: 'Von dir bewiesen in „Bool“: x und nicht x ist nie true.' },
     { name: 'Bool.or_not_self', kind: 'lemma', sig: '(x || !x) = true', en: 'Proved by you in Bool: x or not x is always true.', de: 'Von dir bewiesen in „Bool“: x oder nicht x ist immer true.' },
     { name: 'binomial_add', kind: 'lemma', sig: '(do_draw let X ← binomial p n; let Y ← binomial p m; dirac (X + Y)) = binomial p (n + m)', en: 'Proved by you in Binomial.', de: 'Von dir bewiesen in „Binomial“.' },
-    { name: "Ber_bind_binomial'", kind: 'lemma', sig: '(do_draw let C ← Ber p; let U ← binomial q C.toNat; κ U) = (do_draw let B ← Ber (p * q); κ B.toNat)', en: 'Proved by you in Thinning: the same, with something after it.', de: 'Von dir bewiesen in „Ausdünnen“: dasselbe, mit etwas danach.' },
-    { name: 'binomial_symm', kind: 'lemma', sig: 'binomial (σ p) (k + m) {m} = binomial p (k + m) {k}', en: 'Proved by you in Binomial: true and false swapped.', de: 'Von dir bewiesen in „Binomial“: true und false getauscht.' },
     { name: 'symm_twice', kind: 'rule', sig: 'σ (σ p) = p', en: 'Given: the rest of the rest, 1 - (1 - p) = p.', de: 'Gegeben: der Rest vom Rest, 1 - (1 - p) = p.' },
-    { name: 'Nat.choose_symm_add', kind: 'rule', sig: '(m + k).choose m = (m + k).choose k', en: 'Choosing m of m + k is leaving out k.', de: 'm aus m + k wählen heißt k weglassen.' },
-    { name: "pow_succ'", kind: 'rule', sig: 'a ^ (n + 1) = a * a ^ n', en: 'One factor more, at the front.', de: 'Ein Faktor mehr, vorne.' },
     { name: 'mul_assoc', kind: 'rule', sig: 'a * b * c = a * (b * c)', en: 'Brackets in a product.', de: 'Klammern in einem Produkt.' },
     { name: 'one_sub_symm', kind: 'lemma', sig: '1 - (↑(σ p) : ℝ≥0∞) = ↑p', en: 'Proved by you in [0, 1]: the rest of the rest, as a mass.', de: 'Von dir bewiesen in „[0, 1]“: der Rest vom Rest, als Masse.' },
     { name: 'mass_symm', kind: 'rule', sig: '(↑(σ p) : ℝ≥0∞) = 1 - ↑p', en: 'Given: the rest of p to one, as a mass.', de: 'Gegeben: der Rest von p bis eins, als Masse.' },
@@ -4989,19 +2595,15 @@
     // (Hypergeometric, back on 2026-12-05)
     { name: 'Nat.add_sub_cancel', kind: 'rule', sig: 'n + m - m = n', en: 'Adding and taking away.', de: 'Dazu und wieder weg.' },
     { name: 'field_simp', kind: 'tactic', insert: 'field_simp', sig: 'field_simp', en: 'Multiplies an equation between fractions by its denominators (it sees by itself that they are not 0). What is left is for ring.', de: 'Multipliziert eine Gleichung zwischen Brüchen mit ihren Nennern (dass sie nicht 0 sind, sieht sie selbst). Was übrig bleibt, ist für ring.' },
-    { name: 'binomial_all_false', kind: 'lemma', sig: 'binomial p n {0} = (↑(σ p) : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all false.', de: 'Von dir bewiesen in „Binomial“: alle false.' },
-    { name: 'binomial_above', kind: 'lemma', sig: 'binomial p n {n + k + 1} = 0', en: 'Proved by you in Binomial: never more true than throws.', de: 'Von dir bewiesen in „Binomial“: nie mehr true als Würfe.' },
-    { name: 'binomial_diag', kind: 'lemma', sig: 'binomial p n {n} = (↑p : ℝ≥0∞) ^ n', en: 'Proved by you in Binomial: all true.', de: 'Von dir bewiesen in „Binomial“: alle true.' },
     { name: 'binomial_formula', kind: 'lemma', sig: 'binomial p (k + m) {k} = (↑p : ℝ≥0∞) ^ k * ↑(σ p) ^ m * ↑((k + m).choose k)', en: 'Proved by you in Binomial: the binomial formula.', de: 'Von dir bewiesen in „Binomial“: die Binomialformel.' },
   ]
   Object.assign(DE, {
     'without generalizing': 'ohne generalizing', Proof: 'Beweis', 'Run': 'Ausführen', 'Inventory': 'Inventar', Tactics: 'Taktiken', Theorems: 'Sätze',
-    'Goal': 'Ziel', 'goal {i} of {n}': 'Ziel {i} von {n}', 'Lean is thinking …': 'Lean denkt …',
+    'goal {i} of {n}': 'Ziel {i} von {n}', 'Lean is thinking …': 'Lean denkt …',
     'Lean did not take this line. The message says why. Change the line and send it again; the lines before stay.': 'Lean hat diese Zeile nicht angenommen. Die Meldung sagt, warum. Ändere die Zeile und schick sie noch einmal; die Zeilen davor bleiben.',
     'Your lemma {x} is now in your inventory.': 'Dein Lemma {x} ist jetzt in deinem Inventar.',
     'In Lean: {s}.': 'In Lean: {s}.',
     'Your lemmas {x} are now in your inventory.': 'Deine Lemmas {x} sind jetzt in deinem Inventar.',
-    'Remove the last line': 'Letzte Zeile entfernen',
     'The proof needs Lean: open the game with ?backend=… (the address of a bridge).': 'Der Beweis braucht Lean: Öffne das Spiel mit ?backend=… (der Adresse einer Bridge).',
     'Lean cannot be reached: {e}': 'Lean ist nicht erreichbar: {e}',
     'The game was updated on the server: please reload the page (↻ Reload on the map).': 'Das Spiel wurde auf dem Server erneuert: Bitte die Seite neu laden (↻ Neu laden auf der Karte).',
@@ -5010,7 +2612,7 @@
     '{x} you have, but this level does not offer it: its inventory shows only what fits here.': '{x} hast du schon, aber dieses Level bietet es nicht an: Sein Inventar zeigt nur, was hier passt.',
     '{x} is not in your inventory.': '{x} ist nicht in deinem Inventar.',
     'This tactic is not in your inventory: {x}': 'Diese Taktik ist nicht in deinem Inventar: {x}',
-    'Statement': 'Aussage', 'a tactic, e.g. {t}': 'eine Taktik, z. B. {t}', 
+    'a tactic, e.g. {t}': 'eine Taktik, z. B. {t}',
     
   })
   // Lean's messages, as the player sees the goals: short names, I for the unit interval; and in front of
@@ -5143,7 +2745,7 @@
     return out
   }
   const isFact = type => /[=≠≤≥<>↔∧∨¬∃∀∈∉⊆]|\bTrue\b|\bFalse\b|^IsProbabilityMeasure\b|\.Nodup\b/.test(String(type).replace(/ℝ≥0∞?/g, ''))
-  const leanText = m => m.replace(/MeasureTheory\.(?:DiscreteMeasure\.|Measure\.)?/g, '').replace(/ProbGame\./g, '').replace(/↑I/g, 'I')
+  const leanText = m => m.replace(/MeasureTheory\.(?:Measure\.)?/g, '').replace(/ProbGame\./g, '').replace(/↑I/g, 'I')
   // Hovering over a part of a goal (or tapping it) shows what Lean knows about it, as in VS Code: its
   // type, its form with the implicit arguments, and the docstring of its constant. The bridge sends the
   // goals of the last step as tagged text with these hovers (`hovers` of /check, by the tactic
@@ -5306,7 +2908,6 @@
       'Die linke Seite der Regel kommt im Ziel so nicht vor.'],
     [/motive is not type correct/, 'rw cannot rewrite here: another part of the goal depends on this one. simp_rw can rewrite there.', 'rw kann hier nicht umschreiben: Ein anderer Teil des Ziels hängt von diesem ab. simp_rw kann dort umschreiben.'],
     [/simp made no progress/, 'simp found nothing to rewrite.', 'simp hat nichts gefunden, was es umschreiben kann.'],
-    [/could not unify the conclusion of `@funext`/, 'funext needs a goal g = h between functions.', 'funext braucht ein Ziel g = h zwischen Funktionen.'],
     [/must not contain free variables/, 'decide computes only statements without variables: split the variables first, with cases.', 'decide rechnet nur Aussagen ohne Variablen aus: Teile die Variablen erst auf, mit cases.'],
     [/Tactic `decide` proved that the proposition/, 'The statement is false, at least in one case.', 'Die Aussage ist falsch, mindestens in einem Fall.'],
     [/Tactic `rfl` failed/, 'The two sides are not the same, not even after computing.', 'Die beiden Seiten sind nicht gleich, auch nicht nach Ausrechnen.'],
@@ -5324,7 +2925,7 @@
     [/unexpected token|unexpected end of input|^expected /, 'Lean cannot read this line: a typo?', 'Lean kann diese Zeile nicht lesen: ein Tippfehler?'],
   ]
   const advice = m => { const a = ADVICE.find(([r]) => r.test(m)); return a ? (LANG === 'de' ? a[2] : a[1]) : '' }
-  Object.assign(DE, { 'What Lean says': 'Was Lean sagt', 'Rows and masses': 'Zeilen und Massen' })
+  Object.assign(DE, { 'What Lean says': 'Was Lean sagt' })
 
   // On a phone the proof is played without the keyboard (it would cover the screen): the input line is
   // put together by taps (inventory, names of the goal, ⌫), unless the player asks for the keyboard (⌨).
@@ -5366,25 +2967,14 @@
       try { this.lines = JSON.parse(localStorage.getItem(this.key) ?? '[]') } catch {}
       // Gaps: a part of the statement marked ⟦…⟧ is open; the player fills it first and then proves the
       // statement as filled. A wrong filling is no stop: its proof just never comes to an end.
-      this.template = this.statement; this.levelRoot = root
+      this.template = this.statement
       this.gapCount = (this.template.match(/⟦[^⟧]*⟧/g) ?? []).length
       this.fill = []
       try { this.fill = JSON.parse(localStorage.getItem(this.key + ':gaps') ?? '[]').slice(0, this.gapCount) } catch {}
       this.statement = this.filledStatement()
-      this.goals = null; this.error = ''; this.busy = false; this.session = null; this.picked = null
+      this.goals = null; this.error = ''; this.busy = false; this.session = null
       this.box = el('section', 'pg-proof')
       this.box.hidden = true
-      this.texts = [...root.querySelectorAll(':scope > .pg-text > .pg-proof-text, :scope .pg-proof-text')]
-      for (const t of this.texts) {
-        // a paragraph that begins with “Tip.” is folded
-        t.querySelectorAll('p').forEach(p => {
-          const first = p.firstElementChild
-          if (first && p.textContent.trimStart().startsWith(first.textContent) && /^(Tip|Tipp)\.$/.test(first.textContent.trim())) {
-            const d = el('details', 'pg-tip'), s = el('summary', '', first.textContent.replace('.', ''))
-            first.remove(); p.before(d); d.append(s, p)
-          }
-        })
-      }
       root.append(this.box)
     }
 
@@ -5411,7 +3001,7 @@
       const meant = (this.template.match(/⟦[^⟧]*⟧/g) ?? []).map(g => g.slice(1, -1).split('‖')[0].trim())
       for (const [k, f] of this.fill.entries()) {
         if (f === meant[k]) continue
-        const h = [...this.levelRoot.querySelectorAll('.pg-hint')].find(h => h.dataset.at === `wrong:${f}`)
+        const h = [...this.root.querySelectorAll('.pg-hint')].find(h => h.dataset.at === `wrong:${f}`)
         if (h) return h
       }
       return null
@@ -5514,7 +3104,7 @@
         // (a gap filled with something of a wrong type: Lean cannot even read the statement)
         if (r.error?.kind === 'statement' && this.gapCount) {
           this.error = 'the statement: ' + r.error.message; this.goals = null
-          track('line', this.levelRoot, { tac: `gaps: ${this.fill.join(' | ')}`.slice(0, 120), ok: false, msg: r.error.message.slice(0, 200) })
+          track('line', this.root, { tac: `gaps: ${this.fill.join(' | ')}`.slice(0, 120), ok: false, msg: r.error.message.slice(0, 200) })
         }
         else if (r.error) { this.error = r.error.message; this.goals = null }
         else {
@@ -5531,12 +3121,10 @@
     // the rules of the game's simp in this level (see SIMP_ITEMS)
     simpRules() { return simpRulesOf(this.inventory, this.newHere, this.world) }
     // a line as Lean gets it: the game's simp as simp only with its rules
-    // (in the worlds where ℝ and ℝ≥0∞ meet, the game normalises after each line: `ENNReal.ofReal ↑p` is
-    // written back as the mass `↑p`, one form for one mass; `-norm` in `uses` switches it off)
-    get normalises() { return NORM_WORLDS.has(this.world) && !this.without.has('norm') }
+    // (in the worlds of NORM_WORLDS the game normalises after each line)
     toLean(line) {
-      let l = simpToLean(line, this.simpRules())
-      if (!this.normalises || !l.trim()) return l
+      const l = simpToLean(line, this.simpRules())
+      if (!NORM_WORLDS.has(this.world) || !l.trim()) return l
       const m = /^(\s*(?:·\s*)?)(.*)$/.exec(l)
       return `${m[1]}(${m[2]}) <;> ${NORM_WORLDS.get(this.world)}`
     }
@@ -5588,7 +3176,7 @@
     // the game's rules for a line: only tactics and theorems of the inventory
     refuse(line) {
       const local = new Set((this.goals ?? []).join('\n').split('\n').flatMap(l => (/^([^⊢:][^:]*?) :/.exec(l.trim())?.[1] ?? '').split(/\s+/)).filter(Boolean))
-      if (/sorry|\?|DiscreteMeasure|MeasureTheory|ProbGame\./.test(line)) return tr('{x} is not in your inventory.', { x: line })
+      if (/sorry|\?|MeasureTheory|ProbGame\./.test(line)) return tr('{x} is not in your inventory.', { x: line })
       // (one tactic a line: what stands after `;` or `<|>`, or in a term after `by`, would reach Lean
       // without being checked against the inventory)
       if (/\n|(?<!<);(?!>)|<\|>|\bby\b/.test(line)) return tr('One tactic a line, from your inventory: no ";", no "<|>", no "by".')
@@ -5602,12 +3190,12 @@
         // (the game's simp: `simp`, `simp [rules]`, each also `at h`; in no other form, as with options,
         // which would be Lean's own simp)
         if (tac === 'simp' && !/^simp(\s*\[.*\])?(\s+at\s+[^\[\]()]+)?$/.test(t)) return tr('This tactic is not in your inventory: {x}', { x: t })
-        // the rules: in brackets, or the term of `exact`, `apply` and `have h := rule args`, with its arguments
-        const inside = tac === 'have' ? /:=(.*)$/.exec(t)?.[1]?.trim() : tac === 'apply' || tac === 'exact' ? t.slice(5).trim() : /\[(.*)\]/.exec(t)?.[1]
-        if ((tac === 'rw' || tac === 'simp_rw' || tac === 'simp only') && inside === undefined) return tr('This tactic is not in your inventory: {x}', { x: t })
+        // the rules: in brackets, or the term of `exact` and `apply`, with its arguments
+        const inside = tac === 'apply' || tac === 'exact' ? t.slice(5).trim() : /\[(.*)\]/.exec(t)?.[1]
+        if ((tac === 'rw' || tac === 'simp_rw') && inside === undefined) return tr('This tactic is not in your inventory: {x}', { x: t })
         // each rule: its name is in the inventory (or a hypothesis of the goal, as ih), and so are the
         // names in its arguments
-        const term = tac === 'have' || tac === 'apply' || tac === 'exact'
+        const term = tac === 'apply' || tac === 'exact'
         for (const arg of (term ? [inside ?? ''] : (inside ?? '').split(',')).map(a => a.replace('←', '').trim()).filter(Boolean)) {
           // (`[t + f]_c.length`, the game's falling factorial: `_c` is no name)
           const ids = arg.replace(/\]_/g, '] ').match(/[A-Za-z_][\w.']*/g) ?? []
@@ -5685,13 +3273,13 @@
       const no = this.refuse(line)
       // (a line that is refused, or that Lean does not take, leaves the input: it is shown with the error)
       this.failed = null
-      if (no) { this.error = no; this.failed = line; this.typed = ''; this.render(); track('line', this.levelRoot, { tac: line.slice(0, 120), ok: false, msg: no.slice(0, 200) }); return }
+      if (no) { this.error = no; this.failed = line; this.typed = ''; this.render(); track('line', this.root, { tac: line.slice(0, 120), ok: false, msg: no.slice(0, 200) }); return }
       this.busy = true; this.render()
       let ok = false
       let reached = true
       const before = this.goals?.length ?? 0
       try { ok = await this.check([...this.lines, line]); if (!ok) this.failed = line; this.typed = '' } catch (e) { reached = false; this.error = tr('Lean cannot be reached: {e}', { e: e?.message ?? String(e) }) }
-      if (reached) track('line', this.levelRoot, { tac: line.slice(0, 120), ok, ...(ok ? {} : { msg: String(this.error).slice(0, 200) }) })
+      if (reached) track('line', this.root, { tac: line.slice(0, 120), ok, ...(ok ? {} : { msg: String(this.error).slice(0, 200) }) })
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true }); this.reveal()
       // (a goal closed and others still open: said for a moment over the goals, the user; the whole
       // proof done has its own message)
@@ -5730,17 +3318,8 @@
       this.busy = false; this.render(); this.input?.focus({ preventScroll: true }); this.reveal()
     }
     atStart() { return !this.lines.length && !this.error && !this.failed && !this.done }
-    // the tactic a line starts with (the longest name: simp only before simp)
-    tacticOf(line) {
-      const l = String(line).trim()
-      return INVENTORY.filter(i => i.kind === 'tactic' && (l === i.name || l.startsWith(i.name + ' ') || l.startsWith(i.name + '['))).map(i => i.name).sort((a, b) => b.length - a.length)[0]
-    }
     // (the goals now and the input in view, below the steps that grow)
-    reveal() {
-      if (STAGE) { const m = this.box.querySelector('.pg-proof-scroll'); if (m) m.scrollTop = this.atStart() ? 0 : m.scrollHeight; return }
-      const to = this.input?.isConnected ? this.input.closest('.pg-proof-input') : this.box.querySelector('.pg-proof-done')
-      to?.scrollIntoView({ block: 'nearest' })
-    }
+    reveal() { const m = this.box.querySelector('.pg-proof-scroll'); if (m) m.scrollTop = this.atStart() ? 0 : m.scrollHeight }
     // The steps of the proof, as in the Natural Number Game: each line with the goal after it (the
     // goal only, folded; a tap shows the whole state there). Each line is indented as in Lean: after a
     // line that splits the goal (cases), the lines on each new goal one step further in, the first of
@@ -5876,7 +3455,6 @@
           const ns = this.vars().map(x => x.name).filter(usable)
           return ns.length ? this.put(`revert ${ns.join(' ')}`) : this.nothing(tr('No variable in this goal to revert.'))
         }
-        case 'funext': return this.put(`funext ${this.fresh('x', 'y', 'z', 'b')}`)
         case 'ext': return this.put(`ext ${this.fresh('x', 'b', 'y')}`)
         case 'exact': return this.put('exact ')
         case 'intro': {
@@ -5885,24 +3463,21 @@
           const ns = introNames(tgt, this.vars().map(v => v.name))
           return this.put(`intro ${ns.length ? ns.join(' ') : this.fresh('h', 'h2', 'h3')}`)
         }
-        case 'have': return this.put(`have ${this.fresh('h2', 'h3', 'h4')} := `)
         case 'rw': return this.put('rw [')
-        case 'simp only': return this.put('simp only [')
         case 'simp_rw': return this.put('simp_rw [')
-        case 'norm_num': return this.put('norm_num')
         // (simp on the goal, or on an assumption that is a statement, `simp at h`: one choice each, as
         // for a theorem with rw at h; typed, simp at h always went, the user 2026-12-14)
         case 'simp': {
           const facts = this.vars().filter(f => usable(f.name) && isFact(f.type))
           return ask(['simp', ...facts.map(f => `simp at ${f.name}`)])
         }
-        case 'apply': case 'exists': return this.put(it.name + ' ')
+        case 'apply': return this.put('apply ')
         default: return this.put(it.insert.trim())
       }
     }
-    // A tapped rule. In open brackets (rw [, simp only [, norm_num [): right after [ or ←, after a comma
+    // A tapped rule. In open brackets (rw [, simp_rw [, simp [): right after [ or ←, after a comma
     // with a space, after a space (␣: an argument of the rule before) right there, else as the next rule
-    // with a comma. After apply, exact or have: there, or as an argument. After rw [a]: into its brackets.
+    // with a comma. After apply or exact: there, or as an argument. After rw [a]: into its brackets.
     // Else it starts a line: with which tactic, the player chooses (a bubble at the rule: rw, simp_rw,
     // apply, exact, those of the inventory), since that is what is to be learnt; with rw alone, rw [rule].
     // (the distributions a theorem with a distribution as its first argument can be about: those of the
@@ -5911,9 +3486,9 @@
     // says which, the user)
     measures() {
       const goal = String(this.goals?.[0] ?? ''), i = goal.indexOf('⊢')
-      const vs = this.vars().filter(x => /^(Measure|DiscreteMeasure)\b/.test(x.type)).map(x => x.name)
+      const vs = this.vars().filter(x => /^Measure\b/.test(x.type)).map(x => x.name)
       // (a kernel f : Bool → Measure Bool: its two measures, f true and f false)
-      for (const x of this.vars()) if (/^Bool → (Measure|DiscreteMeasure)\b/.test(x.type)) vs.push(`(${x.name} true)`, `(${x.name} false)`)
+      for (const x of this.vars()) if (/^Bool → Measure\b/.test(x.type)) vs.push(`(${x.name} true)`, `(${x.name} false)`)
       const cs = [...(i < 0 ? '' : goal.slice(i)).matchAll(/\bBer (\w+|\([^()]*\))/g)].map(m => `(Ber ${m[1]})`)
       return [...new Set([...vs, ...cs])]
     }
@@ -6033,7 +3608,7 @@
       // ENNReal.natCast_ne_top failed, the n missing, while apply worked, a bot 2026-12-19)
       const holes = x => { const a = x === n && explicitArgs(n); return a?.length && !a.some(y => y.prop) ? ' _'.repeat(a.length) : '' }
       if (/^(apply|exact)$/.test(seg)) return set(x => `${t} ${x}${seg === 'exact' ? holes(x) : ''}`)
-      if (/^(norm_num|simp)$/.test(seg)) return this.put(`${t} [${n}]`, '')
+      if (seg === 'simp') return this.put(`${t} [${n}]`, '')
       if (/\[[^\]]*\S[^\]]*\]$/.test(t)) {
         // (an assumption, hl: an argument of the rule before, rw [card_isLeft_mem hl], or a rule of its
         // own, rw [x, h] with h : a = b; the player chooses, the user)
@@ -6044,7 +3619,7 @@
         }
         return set(x => t.replace(/\s*\]$/, `, ${x}]`))
       }
-      if (/:=$/.test(t) || /^exists$/.test(seg) || /^(apply|exact|have|exists)\b/.test(seg)) return set(x => t + ' ' + x)
+      if (/:=$/.test(t) || /^(apply|exact)\b/.test(seg)) return set(x => t + ' ' + x)
       // (simp [rule]: here, since a tapped simp runs right away)
       const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ['simp', x => `simp [${x}]`], ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}${holes(x)}`]]
         .filter(([k]) => { const i = INVENTORY.find(x => x.name === k); return i && this.available(i) })
@@ -6132,9 +3707,8 @@
         if (/\]$/.test(r)) return set(r.replace(/\s*\]$/, ', ← '))
         return
       }
-      if (t === ' ') return set(r + ' ')
       // (after rw [x] or simp_rw [x], put together by taps: an argument of x, inside the brackets)
-      if (!tail && /^(rw|simp_rw|simp only|simp|norm_num|nth_rewrite \d+) \[[^\]]*\S\]$/.test(r)) return set(r.replace(/\]$/, ` ${t}]`))
+      if (!tail && /^(rw|simp_rw|simp) \[[^\]]*\S\]$/.test(r)) return set(r.replace(/\]$/, ` ${t}]`))
       set(/(^|[\[(]|←)$/.test(r) ? r + (r.endsWith('←') ? ' ' : '') + t : /,$/.test(r) ? r + ' ' + t : r + ' ' + t)
     }
     // the last word (or sign) of the input away
@@ -6207,8 +3781,8 @@
       stmt.dataset.label = tr('To prove')
       // (the gaps: filled ones marked, the one to fill now ringed; a tap on a filled one opens it again)
       let gi = 0
-      // (the words of the statement that a tip points at, `:::hint (anchor := "word:DiscreteMeasure")`)
-      const words = [...(this.levelRoot?.querySelectorAll(':scope > .pg-text > .pg-hint') ?? [])].map(h => h.dataset.at).filter(a => a?.startsWith('word:')).map(a => a.slice(5))
+      // (the words of the statement that a tip points at, `:::hint (anchor := "word:do_draw")`)
+      const words = [...(this.root.querySelectorAll(':scope > .pg-text > .pg-hint') ?? [])].map(h => h.dataset.at).filter(a => a?.startsWith('word:')).map(a => a.slice(5))
       const plain = part => {
         part = part.replace(HIDDEN_INST, '')
         if (!words.length) { stmt.append(part); return }
@@ -6228,12 +3802,12 @@
       if (!this.gapsOpen && this.stmtHover) hoverWords(stmt, this.stmtHover)
       // (on a phone: the statement in two lines, a tap shows all of it; the goal below says it anyway,
       // and the room is for the goal, the user)
-      if (STAGE && PHONE() && !this.gapsOpen) {
+      if (PHONE() && !this.gapsOpen) {
         if (!this.stmtOpen) stmt.classList.add('pg-clamp')
         stmt.addEventListener('click', e => { if (e.target.closest('.pg-gap, .pg-word')) return; this.stmtOpen = !this.stmtOpen; this.render() })
       }
-      // (in the stage: the statement first, the heading Proof under it, over the lines)
-      const parts = STAGE ? [stmt] : [head, ...this.texts, stmt]
+      // (the statement first, the heading Proof under it, over the lines)
+      const parts = [stmt]
       if (this.gapCount && !this.gapsOpen) {
         const again = el('button', 'pg-tool pg-gap-again', '✎ ' + tr('Fill the gaps anew')); again.type = 'button'; again.disabled = this.busy
         again.addEventListener('click', () => this.reopen(0))
@@ -6243,13 +3817,10 @@
         parts.push(again)
       } else if (this.gapsOpen && this.gapChoices) parts.push(this.gapPop())
       else if (this.gapsOpen) parts.push(el('div', 'pg-info pg-gap-info', tr('What belongs in the gap ▢? Put it together below and take it with Run.')))
-      // (the board's solution is not repeated here: the Board tab at the top shows it)
-      const sol = null
       if (!BACKEND) {
         parts.push(el('div', 'pg-info pg-warn', tr('The proof needs Lean: open the game with ?backend=… (the address of a bridge).')))
-        if (sol) parts.push(sol)
-        if (STAGE) parts.push(head)
-        if (STAGE) { const main = el('div', 'pg-proof-main'); main.append(...parts); this.box.replaceChildren(main) } else this.box.replaceChildren(...parts)
+        parts.push(head)
+        const main = el('div', 'pg-proof-main'); main.append(...parts); this.box.replaceChildren(main)
         return
       }
 
@@ -6303,14 +3874,14 @@
       }
       hideHover()  // (its part is drawn anew)
       const goals = el('div', 'pg-goals')
-      // (on the stage the other goals come below the input: the line works on the one above it)
+      // (the other goals come below the input: the line works on the one above it)
       const later = el('div', 'pg-goals pg-goals-later')
       if (this.done) goals.append(el('div', 'pg-proof-done', tr('goals accomplished 🎉') + (this.lemma ? ' ' + tr(this.lemma.includes(',') ? 'Your lemmas {x} are now in your inventory.' : 'Your lemma {x} is now in your inventory.', { x: this.lemma }) : '')))
       // (once proved: a closing text, `::::hint (anchor := "solved")` in the level, as the end of the game)
       if (this.done) for (const h of this.root.querySelectorAll(':scope > .pg-text > .pg-hint[data-at="solved"]')) {
         const end = el('div', 'pg-quiz-why pg-proof-end'); end.append(...[...h.children].map(c => c.cloneNode(true))); typeset(end); goals.append(end)
       }
-      if (this.done && STAGE) {
+      if (this.done) {
         const next = el('button', 'pg-next', tr('Next ›')); next.type = 'button'
         next.addEventListener('click', () => this.level.onNextLevel?.())
         goals.append(next)
@@ -6320,7 +3891,7 @@
         const box = el(i ? 'details' : 'div', 'pg-goal' + (i ? ' pg-goal-later' : this.goals.length > 1 ? ' pg-goal-now' : ''))
         if (this.goals.length > 1) box.append(el(i ? 'summary' : 'div', 'pg-goal-no', i ? tr('goal {i} of {n}', { i: i + 1, n: this.goals.length }) : tr('goal 1 of {n}: the next line works on this one', { n: this.goals.length })))
         box.append(hoverPre(g, this.hoverInfo, i) ?? el('pre', '', leanText(g)))
-        ;(i && STAGE ? later : goals).append(box)
+        ;(i ? later : goals).append(box)
       })
       if (this.busy) goals.append(el('div', 'pg-info', tr('Lean is thinking …')))
       // (no word when a line uses a tactic that no solution uses: whether it is a detour, the player finds
@@ -6362,17 +3933,11 @@
         this.typed = i.value
         grow()
       })
-      requestAnimationFrame(grow); this.growInput = grow
+      requestAnimationFrame(grow)
       this.input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); this.run() } })
       const run = el('button', 'pg-check', tr('Run')); run.type = 'button'; run.disabled = this.busy || this.done
       run.addEventListener('click', () => this.run())
       row.append(this.input, run)
-      const tools = el('div', 'pg-tools')
-      const back = el('button', 'pg-tool', '↶ ' + tr('Remove the last line')); back.type = 'button'; back.disabled = this.busy || !this.lines.length
-      back.addEventListener('click', () => this.back())
-      const again = el('button', 'pg-tool', '⟲ ' + tr('Start over')); again.type = 'button'; again.disabled = this.busy || !this.lines.length
-      again.addEventListener('click', () => this.restart())
-      tools.append(back, again)
 
       // the inventory
       const inv = el('div', 'pg-inventory')
@@ -6390,13 +3955,12 @@
       const sigOf = item => shownSig(item)
       // (a theorem: its whole statement in Lean, as Lean prints it; a tactic: how it is written)
       // (but where Lean states a monad law for every monad m, as the core of Lean does, the game's own form)
-      const fullOf = item => (LEAN_SIGS[item.name] && !/>>=|<\$>|Monad m/.test(LEAN_SIGS[item.name]) && LEAN_SIGS[item.name]) || sigOf(item)
+      const fullOf = item => LEAN_SIGS[item.name] || sigOf(item)
       const simpOn = this.available(INVENTORY.find(i => i.name === 'simp')), simpNow = new Set(this.simpRules()), isSimp = item => simpOn && simpNow.has(item.name)
       // (a rule of the game's simp that is new here: not yet in it, given by hand; a review of 2026-12-11:
       // "simp did not know Nat.choose_zero_right")
       const simpLater = item => simpOn && SIMP.has(item.name) && !simpNow.has(item.name) && this.newHere.has(item.name)
-      const textOf0 = item => this.worldB && item.enb ? (LANG === 'de' ? item.deb : item.enb) : (LANG === 'de' ? item.de : item.en)
-      const textOf = item => (textOf0(item) ?? '') + (isSimp(item) ? ' ' + tr('simp: the simplifier uses it by itself.') : simpLater(item) ? ' ' + tr('simp: new here, so not yet by itself; give it: simp [{x}].', { x: item.name }) : '')
+      const textOf = item => ((this.worldB && item.enb ? (LANG === 'de' ? item.deb : item.enb) : (LANG === 'de' ? item.de : item.en)) ?? '') + (isSimp(item) ? ' ' + tr('simp: the simplifier uses it by itself.') : simpLater(item) ? ' ' + tr('simp: new here, so not yet by itself; give it: simp [{x}].', { x: item.name }) : '')
       for (const [kind, title] of [['tactic', tr('Tactics')], ['rule', tr('Theorems')]]) {
         const group = el('div', 'pg-inv-group')
         group.append(el('span', 'pg-inv-title', title + ':'))
@@ -6447,74 +4011,60 @@
         }
         inv.append(group)
       }
-      parts.push(...(STAGE ? [head] : []), hist, goals, err)
-      const below = STAGE && PHONE()
+      parts.push(head, hist, goals, err)
+      const below = PHONE()
       if (!this.done && !below) parts.push(row)
-      if (!STAGE) parts.push(tools)
-      // the board's solution below what to do (the statement, the goals, the input)
-      if (sol) parts.push(sol)
-      // on the stage: the proof on the left, the inventory in a column on the right (below on phones)
-      if (STAGE) {
-        // The proof scrolls; the input stays where it is, below it (with the keys on a touch screen):
-        // on a phone below a fixed line, with the inventory under it; else at the foot of the proof.
-        const main = el('div', 'pg-proof-main'), scroll = el('div', 'pg-proof-scroll'), side = el('div', 'pg-proof-side')
-        scroll.append(...parts)
-        const foot = el('div', 'pg-proof-foot')
-        if (!this.done) foot.append(row)
-        if (!this.done && later.childElementCount && !below) foot.append(later)
-        main.append(scroll)
-        // (a phone: only the input stays; the keys scroll with the inventory under it; on a large
-        // screen the keys head the inventory column: the same inventory everywhere, all by clicks)
-        if (below) { const rest = el('div', 'pg-side-scroll'); if (!this.done) { if (later.childElementCount) rest.append(later); rest.append(this.keys()) } rest.append(inv); side.append(foot, rest) }
-        else { if (!this.done) { main.append(foot); side.append(this.keys()) } side.append(inv) }
-        // (where the proof and the inventory were scrolled to stays, after a tap)
-        const top = this.box.querySelector('.pg-proof-scroll')?.scrollTop, oldInv = this.box.querySelector('.pg-side-scroll, .pg-proof-side .pg-inventory')?.scrollTop, oldSide = this.box.querySelector('.pg-proof-side')?.scrollTop
-        // (between the proof and the inventory a line to drag sideways: a wide inventory needs fewer
-        // rows; a double click gives the width back; the user)
-        const gut = el('div', 'pg-gutter')
-        gut.title = tr('Drag to change the width of the inventory')
-        gut.addEventListener('pointerdown', e => {
-          if (e.button !== 0) return
-          e.preventDefault(); gut.setPointerCapture(e.pointerId); gut.classList.add('pg-on')
-          const box = this.box.getBoundingClientRect()
-          let w = side.getBoundingClientRect().width
-          const move = ev => {
-            w = Math.round(Math.max(200, Math.min(box.width - 480, box.right - ev.clientX - 4)))
-            document.documentElement.style.setProperty('--pg-sidew', w + 'px')
-          }
-          const up = () => {
-            gut.classList.remove('pg-on'); gut.removeEventListener('pointermove', move)
-            try { localStorage.setItem('pg:sidew', String(w)) } catch {}
-          }
-          gut.addEventListener('pointermove', move)
-          gut.addEventListener('pointerup', up, { once: true })
-          gut.addEventListener('pointercancel', up, { once: true })
-        })
-        gut.addEventListener('dblclick', () => {
-          document.documentElement.style.removeProperty('--pg-sidew')
-          try { localStorage.removeItem('pg:sidew') } catch {}
-        })
-        this.box.replaceChildren(main, gut, side)
-        // (the proof scrolled to its end, so that the goal now is in view; only a step opened or
-        // closed keeps the place; again when the proof comes into view, or its space changes)
-        // (at the start of a level, nothing played yet: its top, the statement, in view)
-        const end = () => { scroll.scrollTop = this.atStart() ? 0 : scroll.scrollHeight }
-        if (this.keepScroll && top != null) scroll.scrollTop = top; else { end(); requestAnimationFrame(end) }
-        new ResizeObserver(() => { if (scroll.clientHeight && !this.keptAt) end() }).observe(scroll)
-        scroll.addEventListener('scroll', () => { this.keptAt = scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 4 }, { passive: true })
-        this.keptAt = false
-        if (oldInv) (side.querySelector('.pg-side-scroll') ?? inv).scrollTop = oldInv
-        if (oldSide) side.scrollTop = oldSide
-        this.level.onRendered?.()
-        return
-      }
-      parts.push(inv)
-      if (this.done && !STAGE) {
-        const next = el('button', 'pg-next', tr('Next level ›')); next.type = 'button'
-        next.addEventListener('click', () => this.level.onNextLevel?.())
-        parts.push(next)
-      }
-      this.box.replaceChildren(...parts)
+      // the proof on the left, the inventory in a column on the right (below on phones)
+      // The proof scrolls; the input stays where it is, below it (with the keys on a touch screen):
+      // on a phone below a fixed line, with the inventory under it; else at the foot of the proof.
+      const main = el('div', 'pg-proof-main'), scroll = el('div', 'pg-proof-scroll'), side = el('div', 'pg-proof-side')
+      scroll.append(...parts)
+      const foot = el('div', 'pg-proof-foot')
+      if (!this.done) foot.append(row)
+      if (!this.done && later.childElementCount && !below) foot.append(later)
+      main.append(scroll)
+      // (a phone: only the input stays; the keys scroll with the inventory under it; on a large
+      // screen the keys head the inventory column: the same inventory everywhere, all by clicks)
+      if (below) { const rest = el('div', 'pg-side-scroll'); if (!this.done) { if (later.childElementCount) rest.append(later); rest.append(this.keys()) } rest.append(inv); side.append(foot, rest) }
+      else { if (!this.done) { main.append(foot); side.append(this.keys()) } side.append(inv) }
+      // (where the proof and the inventory were scrolled to stays, after a tap)
+      const top = this.box.querySelector('.pg-proof-scroll')?.scrollTop, oldInv = this.box.querySelector('.pg-side-scroll, .pg-proof-side .pg-inventory')?.scrollTop, oldSide = this.box.querySelector('.pg-proof-side')?.scrollTop
+      // (between the proof and the inventory a line to drag sideways: a wide inventory needs fewer
+      // rows; a double click gives the width back; the user)
+      const gut = el('div', 'pg-gutter')
+      gut.title = tr('Drag to change the width of the inventory')
+      gut.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return
+        e.preventDefault(); gut.setPointerCapture(e.pointerId); gut.classList.add('pg-on')
+        const box = this.box.getBoundingClientRect()
+        let w = side.getBoundingClientRect().width
+        const move = ev => {
+          w = Math.round(Math.max(200, Math.min(box.width - 480, box.right - ev.clientX - 4)))
+          document.documentElement.style.setProperty('--pg-sidew', w + 'px')
+        }
+        const up = () => {
+          gut.classList.remove('pg-on'); gut.removeEventListener('pointermove', move)
+          try { localStorage.setItem('pg:sidew', String(w)) } catch {}
+        }
+        gut.addEventListener('pointermove', move)
+        gut.addEventListener('pointerup', up, { once: true })
+        gut.addEventListener('pointercancel', up, { once: true })
+      })
+      gut.addEventListener('dblclick', () => {
+        document.documentElement.style.removeProperty('--pg-sidew')
+        try { localStorage.removeItem('pg:sidew') } catch {}
+      })
+      this.box.replaceChildren(main, gut, side)
+      // (the proof scrolled to its end, so that the goal now is in view; only a step opened or
+      // closed keeps the place; again when the proof comes into view, or its space changes)
+      // (at the start of a level, nothing played yet: its top, the statement, in view)
+      const end = () => { scroll.scrollTop = this.atStart() ? 0 : scroll.scrollHeight }
+      if (this.keepScroll && top != null) scroll.scrollTop = top; else { end(); requestAnimationFrame(end) }
+      new ResizeObserver(() => { if (scroll.clientHeight && !this.keptAt) end() }).observe(scroll)
+      scroll.addEventListener('scroll', () => { this.keptAt = scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 4 }, { passive: true })
+      this.keptAt = false
+      if (oldInv) (side.querySelector('.pg-side-scroll') ?? inv).scrollTop = oldInv
+      if (oldSide) side.scrollTop = oldSide
       this.level.onRendered?.()
     }
   }
@@ -6528,7 +4078,6 @@
   // Next. No text above the board: the texts are under Tips. A level's text appears once, when the
   // level is first played (with the text of the world at the first level), and the text of its proof
   // when the proof is first opened; the moves and rules new in a level come with it.
-  let STAGE = false
   Object.assign(DE, {
     'The distribution lives on {a}, the target on {b}.': 'Die Verteilung lebt auf {a}, das Ziel auf {b}.',
     
@@ -6541,8 +4090,8 @@
     
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
-    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Types': 'Typen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B or A ↔ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B oder A ↔ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'engraving, c. 1865': 'Stich, um 1865', 'photo, 1886': 'Foto, 1886', 'after François Quesnel': 'nach François Quesnel', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
-    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'simp: new here, so not yet by itself; give it: simp [{x}].': 'simp: neu hier, daher noch nicht von selbst; gib es mit: simp [{x}].', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number or list in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl und keine Liste für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', 'No assumption ∃ …, A ∧ B or A ∨ B to take apart.': 'Keine Annahme ∃ …, A ∧ B oder A ∨ B zum Auseinandernehmen.', 'engraving, c. 1865': 'Stich, um 1865', 'after François Quesnel': 'nach François Quesnel', 'photo, 1886': 'Foto, 1886', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
+    'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Types': 'Typen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B or A ↔ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B oder A ↔ B, und nur ein solches.', 'Signature': 'Unterschrift', 'engraving, c. 1865': 'Stich, um 1865', 'after François Quesnel': 'nach François Quesnel', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
+    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'simp: new here, so not yet by itself; give it: simp [{x}].': 'simp: neu hier, daher noch nicht von selbst; gib es mit: simp [{x}].', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number or list in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl und keine Liste für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', 'No assumption ∃ …, A ∧ B or A ∨ B to take apart.': 'Keine Annahme ∃ …, A ∧ B oder A ∨ B zum Auseinandernehmen.', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'Board': 'Spielfeld',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',
@@ -6557,20 +4106,14 @@
     'The probability game is a commissioned work for the Mathlib Initiative. © 2026 Mathlib Initiative.': 'Das Wahrscheinlichkeitsspiel ist eine Auftragsarbeit für die Mathlib Initiative. © 2026 Mathlib Initiative.',
     'What belongs in the gap ▢? Put it together below and take it with Run.': 'Was gehört in die Lücke ▢? Setz es unten zusammen und übernimm es mit Ausführen.',
     'what goes into ▢, e.g. p': 'was in ▢ kommt, z. B. p',
-    'New in this level': 'Neu in diesem Level', 'New in this proof': 'Neu in diesem Beweis', 'Solve the board first.': 'Erst das Spielfeld lösen.',
+    'New in this level': 'Neu in diesem Level', 'New in this proof': 'Neu in diesem Beweis',
   })
   // What the moves and building blocks do, for the tips (by kind of board: level, bool, build, src, walk).
   const MOVE_DOC = {
     'circuit:not': ['One input: true where it is false, and the other way round.', 'Ein Eingang: true, wo er false ist, und umgekehrt.'],
     'circuit:and': ['Two inputs: true when both are true.', 'Zwei Eingänge: true, wenn beide true sind.'],
     'circuit:or': ['Two inputs: true when at least one is true.', 'Zwei Eingänge: true, wenn mindestens einer true ist.'],
-    'circuit:xor': ['Two inputs: true when exactly one is true.', 'Zwei Eingänge: true, wenn genau einer true ist.'],
     'circuit:toNat': ['From a trial to a number: false is 0, true is 1. Numbers run on blue wires.', 'Von einem Versuch zu einer Zahl: false ist 0, true ist 1. Zahlen laufen auf blauen Drähten.'],
-    'circuit:atLeast2': ['From a number back to a trial: true when the number is at least 2.', 'Von einer Zahl zurück zu einem Versuch: true, wenn die Zahl mindestens 2 ist.'],
-    'circuit:alwaysT': ['One input, and whatever it is: true. All the mass goes to true; the result is sure.', 'Ein Eingang, und was auch immer er ist: true. Die ganze Masse geht nach true; das Ergebnis ist sicher.'],
-    'circuit:alwaysF': ['One input, and whatever it is: false. All the mass goes to false.', 'Ein Eingang, und was auch immer er ist: false. Die ganze Masse geht nach false.'],
-    'circuit:bind': ['Two fields for maps Bool → Bool. The input on top chooses the field (T or F); the input on the right goes through the map in that field.', 'Zwei Felder für Abbildungen Bool → Bool. Der Eingang oben wählt das Feld (T oder F); der Eingang rechts geht durch die Abbildung in diesem Feld.'],
-    'circuit:f': ['An unknown map: one field for a map, the same in every f on the board.', 'Eine unbekannte Abbildung: ein Feld für eine Abbildung, dieselbe in jedem f auf dem Spielfeld.'],
     'circuit:plus': ['Two numbers in: their sum.', 'Zwei Zahlen hinein: ihre Summe.'],
   }
   // A picture of a map Bool → …: the two sides on top, arrows to their images below.
@@ -6863,11 +4406,10 @@
     b.append(el('span', 'pg-ico', icon), el('span', 'pg-lbl', label), el('span', 'pg-short', short))
     return b
   }
-  // The parts of a board, on the stage: the moves (or building blocks) in a column of their own, the
-  // rest beside them; Undo and Start over go to the tool bar, what Lean says to the Lean panel.
+  // The parts of a board, on the stage: the gates in a column of their own, the rest beside them.
   function showBoard(level, parts) {
     // drawn anew after each tap: where the board and its parts were scrolled to stays (no jump)
-    const scrolled = [level.board, ...level.board.querySelectorAll('.pg-main, .pg-site, .pg-palette')]
+    const scrolled = [level.board, ...level.board.querySelectorAll('.pg-main, .pg-palette')]
       .map(e => [e === level.board ? null : e.classList[0], e.scrollTop, e.scrollLeft])
     const y = window.scrollY
     // (and the part that has the focus of the keyboard keeps it)
@@ -6877,33 +4419,25 @@
       if (fk) level.board.querySelector(`[data-fk="${CSS.escape(fk)}"]`)?.focus({ preventScroll: true })
       if (window.scrollY !== y) window.scrollTo(window.scrollX, y)
     }
-    if (!STAGE) { level.board.replaceChildren(...parts); keep(); return }
-    const lean = [], main = [], palette = []
-    for (const p of parts) {
-      const c = p.classList
-      if (c?.contains('pg-lean-state') || (p.tagName === 'PRE' && c?.contains('pg-lean'))) lean.push(p)
-      else if (c?.contains('pg-moves-head') || c?.contains('pg-moves') || c?.contains('pg-blocks') || c?.contains('pg-palette-target')) palette.push(p)
-      else if (c?.contains('pg-tools')) { p.querySelectorAll('.pg-tool').forEach(b => b.remove()); if (p.children.length) palette.push(p) }
-      else main.push(p)
-    }
     const m = el('div', 'pg-main'), pal = el('div', 'pg-palette')
-    m.append(...main); pal.append(...palette)
+    for (const p of parts) (p.classList?.contains('pg-moves-head') || p.classList?.contains('pg-moves') ? pal : m).append(p)
     level.board.replaceChildren(m, pal)
     keep()
-    level.leanParts = lean
     level.onRendered?.()
   }
 
   function stage() {
     const roots = [...document.querySelectorAll('.pg-level')]
     if (!roots.length) return
-    STAGE = true
+    const ids = levelIds(roots)
+    roots.forEach((r, i) => { r.dataset.id = ids[i] })
+    moveKeys(location.pathname, ids)
     // (a level whose saved state no longer fits it, after the level changed: started afresh, its state forgotten)
     const make = (r, i) => new (r.classList.contains('pg-circuit') ? Circuit : r.classList.contains('pg-quiz') ? Quiz : r.classList.contains('pg-fill') ? Fill : LeanOnly)(r, i, () => refresh())
     const levels = roots.map((r, i) => {
       try { return make(r, i) } catch (e) {
         console.warn('level', i + 1, 'started afresh:', e)
-        try { const k = `pg:${location.pathname}:${i}`; for (const key of Object.keys(localStorage)) if (key.startsWith(k + ":")) localStorage.removeItem(key) } catch {}
+        try { const k = keyOf(r); for (const key of Object.keys(localStorage)) if (key.startsWith(k + ":")) localStorage.removeItem(key) } catch {}
         r.querySelector('.pg-board')?.replaceChildren()
         return make(r, i)
       }
@@ -6927,10 +4461,10 @@
     const intro = []
     for (let n = stg.previousSibling; n && n !== h1; n = n.previousSibling) intro.unshift(n)
     const world = el('div', 'pg-world-text'); world.append(...intro); world.hidden = true
-    const leanBox = el('div', 'pg-lean-box'), status = el('div', 'pg-status'), bar = el('div', 'pg-toolbar')
+    const status = el('div', 'pg-status'), bar = el('div', 'pg-toolbar')
     // (read out when it changes: what the last tap did, and what comes next)
     status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite')
-    stg.append(top, ...roots, leanBox, status, bar, world)
+    stg.append(top, ...roots, status, bar, world)
     if (h1) h1.hidden = true
     document.documentElement.classList.add('pg-playing')
 
@@ -6947,7 +4481,7 @@
     }
     // the name of a level: the words in italics at the start of its text
     const levelName = k => {
-      const t = [...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang:not(.pg-proof-text)')].find(e => e.lang === LANG)
+      const t = [...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang')].find(e => e.lang === LANG)
       const em = t?.querySelector('p > :is(em, strong):first-child')
       if (!em) return ''
       const c = em.cloneNode(true); c.querySelectorAll('.katex-mathml, annotation').forEach(e => e.remove())
@@ -6956,18 +4490,15 @@
     const clone = nodes => nodes.map(n => n.cloneNode(true))
     // (a text that is only the name of the level, `*At most one.*`, is no tip)
     const nameOnly = k => {
-      const t = [...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang:not(.pg-proof-text)')].find(e => e.lang === LANG)
+      const t = [...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang')].find(e => e.lang === LANG)
       // (without the hidden copy of the maths, as in levelName: `*$k$ times true.*`, the user 2026-12-19)
       const c = t?.cloneNode(true); c?.querySelectorAll('.katex-mathml, annotation').forEach(e => e.remove())
       return !!c && !!levelName(k) && c.textContent.trim().replace(/[.:]$/, '') === levelName(k)
     }
-    const levelText = k => nameOnly(k) ? [] : clone([...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang:not(.pg-proof-text)')])
-    const worldText = () => clone([...world.childNodes].filter(n => !n.classList?.contains('pg-hint')))
-    // the hints (`:::hint`, ProbGame/Level.lean): of the world, the short text of its first tip; of a
-    // level, bubbles at a part of its board
+    const levelText = k => nameOnly(k) ? [] : clone([...roots[k].querySelectorAll(':scope > .pg-text > .pg-lang')])
+    // the hints (`:::hint`, ProbGame/Level.lean): of a level, bubbles at a part of its board
     const HINT_AT = { output: '.pg-coutput', input: '.pg-cinput' }
     const hintText = h => clone([...h.children])
-    const worldHint = () => world.querySelector(':scope > .pg-hint[data-at="world"]')
     // (`:::hint (anchor := "intro")` of a world: its opening text, the first tip of its first level, on the whole screen)
     const introHint = () => world.querySelector(':scope > .pg-hint[data-at="intro"]')
     const introSteps = k => k === 0 && introHint() ? [{ head: worldTitle.textContent, nodes: introNodes(hintText(introHint())), full: true }] : []
@@ -6976,7 +4507,7 @@
     // (`goal`: at the goals; and `lean`: a tip of the proof at nothing, in the middle)
     // (`back`: at the key ←)
     const PROOF_AT = { gap: '.pg-gap-now', keys: '.pg-keys', back: '.pg-key-back', statement: '.pg-proof-statement', goal: '.pg-goals', types: '.pg-types-button', lean: null }
-    // (`word:DiscreteMeasure`: at this word of the statement)
+    // (`word:do_draw`: at this word of the statement)
     const proofHint = h => h.dataset.at.startsWith('item:') || h.dataset.at.startsWith('word:') || h.dataset.at in PROOF_AT
     const boardHints = k => [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint:not([data-at="none"])')].filter(h => !proofHint(h) && !/^(after|old|wrong|hyp|goal):/.test(h.dataset.at) && h.dataset.at !== 'solved')
     // (a hint in between: `after:cases`, once a line of the proof with the tactic cases is taken, at the
@@ -7018,23 +4549,18 @@
         ?? (levels[k] instanceof Circuit ? visible(add) : null)
     }
     const atItem = (k, name) => () => visible([...roots[k].querySelectorAll('.pg-chip[data-item]')].find(b => b.dataset.item === name))
-    // (the first tip of a world, by itself: the short text of the world, when it has one)
-    // (the tip that comes by itself: no text of the level when it has bubbles at the board, never the
-    // text of the world, only its short hint)
-    const boardTip = (k, withWorld, auto = false) => {
+    // (the tip of a board, which comes by itself: no text of the level when it has bubbles at the board,
+    // never the text of the world: `:::hint (anchor := "intro")` is its opening)
+    const boardTip = k => {
       // (`:::hint (anchor := "old:not")`, without text: `not` is not new here, though new on this page)
       const old = [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].map(h => h.dataset.at).filter(a => a.startsWith('old:')).map(a => a.slice(4))
       const hinted = new Set([...boardHints(k).map(h => h.dataset.at).filter(a => a.startsWith('move:')).map(a => a.slice(5)), ...old])
       const at = [...levelHints(k), ...newMoves(k).filter(m => !hinted.has(m[0].slice(m[0].indexOf(':') + 1))).map(m => ({ head: tr('New in this level'), nodes: [moveCard(m)], anchor: atMove(k, m[0]) }))]
-      const first = auto && k === 0 && worldHint() ? [{ nodes: hintText(worldHint()) }]
-        : packed(k) ? []
-        : auto && at.length ? []
-        : [{ nodes: [...levelText(k), ...(withWorld && !auto && !introHint() && worldText().length ? [el('div', 'pg-tip-sub', tr('This world')), ...worldText()] : [])] }]
-      return [...first, ...at]
+      return [...(packed(k) || at.length ? [] : [{ nodes: levelText(k) }]), ...at]
     }
     // (hints at an item of the inventory: `:::hint (anchor := "item:rfl")`; the tip that comes by
     // itself: no text of the proof when it has bubbles at the inventory)
-    const proofTip = (k, auto = false) => {
+    const proofTip = k => {
       const all = [...roots[k].querySelectorAll(':scope > .pg-text > .pg-hint')].filter(proofHint)
       const hints = all.filter(h => h.dataset.at.startsWith('item:')), hinted = new Set(hints.map(h => h.dataset.at.slice(5)))
       const at = h => () => (h.dataset.at.startsWith('word:') ? visible(roots[k].querySelector(`.pg-proof-statement .pg-word[data-word="${CSS.escape(h.dataset.at.slice(5))}"]`)) ?? visible(roots[k].querySelector('.pg-proof-statement'))
@@ -7042,7 +4568,7 @@
       // (a new item with a hint of its own: the hint alone, without the card of the item)
       const steps = [...all.filter(h => !h.dataset.at.startsWith('item:')).map(h => ({ nodes: hintText(h), anchor: at(h) })), ...hints.filter(h => h.children.length).map(h => { const it = INVENTORY.find(i => i.name === h.dataset.at.slice(5)); return { head: it && newItems(k).includes(it) ? tr('New in this proof') : undefined, nodes: hintText(h), anchor: atItem(k, h.dataset.at.slice(5)) } }),
         ...cards(newItems(k).filter(it => !hinted.has(it.name)), k)]
-      return [...(auto && steps.length ? [] : [{ nodes: clone(levels[k].proof?.texts ?? []) }]), ...steps]
+      return steps
     }
     // (the new items as cards, one each; a package of four or more: one card with all of them)
     // (an empty hint at an item, `:::hint (anchor := "item:prob_iff")` with no text: no card for it)
@@ -7062,14 +4588,14 @@
     // only: none at all; in the proof of a board: only its anchored hints, not its text); the button
     // Tips still shows them)
     const quiet = k => !!roots[k].querySelector(':scope > .pg-text > .pg-hint[data-at="none"]')
-    const pointing = k => levels[k] instanceof LeanOnly && !(k === 0 && worldHint()) && proofTip(k, true).some(s => s.anchor)
+    const pointing = k => levels[k] instanceof LeanOnly && proofTip(k).some(s => s.anchor)
     const showBoardTip = k => (quiet(k) || pointing(k)) ? (introSteps(k).length && once(`${levels[k].key}:intro`, mark => tipBox(tr('Tip'), introSteps(k), mark)))
-      : once(`${levels[k].key}:tip`, mark => tipBox(tr('Tip'), [...introSteps(k), ...boardTip(k, k === 0, true)], mark))
-    const showProofTip = k => (quiet(k) && (levels[k] instanceof LeanOnly || !proofTip(k, true).some(s => s.anchor))) || once(`${levels[k].key}:proof-tip`, mark => tipBox(tr('Tip'), proofTip(k, true), mark))
+      : once(`${levels[k].key}:tip`, mark => tipBox(tr('Tip'), [...introSteps(k), ...boardTip(k)], mark))
+    const showProofTip = k => (quiet(k) && (levels[k] instanceof LeanOnly || !proofTip(k).some(s => s.anchor))) || once(`${levels[k].key}:proof-tip`, mark => tipBox(tr('Tip'), proofTip(k), mark))
 
     // the tool bar
     const undo = barButton('pg-undo', '↶', tr('Undo')), restart = barButton('pg-restart', '⟲', tr('Start over'), tr('Restart'))
-    const lean = barButton('pg-lean-button', 'λ', 'Lean'), tips = barButton('pg-tips-button', '💡', tr('Tips'))
+    const tips = barButton('pg-tips-button', '💡', tr('Tips'))
     const next = barButton('pg-next-button', '›', tr('Next ›'), tr('Next'))
     const types = barButton('pg-types-button', '↑:', tr('Types at the arrows'), tr('Types'))
     // (the page after the last world is the Lexicon: no world, and so no Next at the last level, the user 2026-12-19)
@@ -7086,7 +4612,7 @@
       head.append(el('span', 'pg-pop-title', tr('Add a gate')), close)
       for (const kind of l.paletteKinds) {
         const b = el('button', 'pg-move pg-gate-item')
-        b.append(gateIcon(kind)); b.title = kind.startsWith('dist:') ? distName(kind.slice(5)) : tr(kind.startsWith('map:') ? MAPS[kind.slice(4)].label : GATES[kind].label)
+        b.append(gateIcon(kind)); b.title = kind.startsWith('dist:') ? distName(kind.slice(5)) : tr(GATES[kind].label)
         b.type = 'button'; b.dataset.move = kind
         l.makePaletteDraggable(b, kind)
         list.append(b)
@@ -7100,16 +4626,13 @@
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !pop.hidden) closePop() })
     undo.addEventListener('click', () => { const l = levels[current]; if (view() === 'proof') l.proof.back(); else l.undo() })
     restart.addEventListener('click', () => { const l = levels[current]; if (view() === 'proof') l.proof.restart(); else l.reset() })
-    let leanOpen = false
-    try { leanOpen = localStorage.getItem('pg:lean') === '1' } catch {}
     types.addEventListener('click', () => { try { localStorage.setItem('pg:types', typesOn() ? '0' : '1') } catch {}; refresh(); levels[current].proof?.update() })
-    lean.addEventListener('click', () => { leanOpen = !leanOpen; try { localStorage.setItem('pg:lean', leanOpen ? '1' : '0') } catch {}; refresh() })
     // (the button Tips: exactly the tips that come by themselves, in a quiet level too (where none
     // come by themselves); greyed out in a level without any)
     // (exactly what comes by itself, no more, the user: a tip that comes by itself can be had again
     // with the button, and there is no tip that only the button has; a quiet level has none)
-    const autoBoard = k => (quiet(k) || pointing(k)) ? introSteps(k) : [...introSteps(k), ...boardTip(k, k === 0, true)]
-    const autoProof = k => (quiet(k) && (levels[k] instanceof LeanOnly || !proofTip(k, true).some(s => s.anchor))) ? [] : proofTip(k, true)
+    const autoBoard = k => (quiet(k) || pointing(k)) ? introSteps(k) : [...introSteps(k), ...boardTip(k)]
+    const autoProof = k => (quiet(k) && (levels[k] instanceof LeanOnly || !proofTip(k).some(s => s.anchor))) ? [] : proofTip(k)
     const sameTips = k => (view() !== 'proof' ? autoBoard(k)
       : [...(levels[k] instanceof LeanOnly ? autoBoard(k) : []), ...autoProof(k), ...afterTipsNow(k), ...hypTips(k)]).filter(s => s.nodes.length)
     tips.addEventListener('click', () => { const t = sameTips(current); if (t.length) { tipBox(tr('Tips'), t); track('tips', roots[current], { view: view() }) } })
@@ -7169,7 +4692,7 @@
       levelTitle.textContent = levelName(current)
       // (the part shown solved: the status line and the frame of the level green)
       // (what is on the screen now: after Start over no longer, though the level stays solved, ✓)
-      const shownDone = v === 'proof' ? !!l.proof?.done : !!(l.done ?? l.checked?.ok)
+      const shownDone = v === 'proof' ? !!l.proof?.done : !!l.done
       // (a board solved, its proof in Lean still to do: the status says so; a circuit does itself)
       let st = (v === 'proof' ? l.proof.status() : l.status?.()) ?? ''
       if (toLean() && shownDone && !(l instanceof Circuit)) st = `${st} ${tr('Now prove it in Lean.')}`.trim()
@@ -7181,7 +4704,6 @@
       undo.disabled = v === 'proof' ? !l.proof.canUndo : !l.canUndo
       tips.disabled = !sameTips(current).length
       restart.disabled = v === 'proof' ? !l.proof.canUndo : !(l.canReset ?? l.canUndo)
-      lean.hidden = v === 'proof'
       types.hidden = v !== 'proof' || !typesHere(); types.setAttribute('aria-pressed', String(typesOn()))
       add.hidden = !(l instanceof Circuit) || v === 'proof'
       pBox.hidden = !(l instanceof Circuit && l.random) || v === 'proof'
@@ -7189,16 +4711,11 @@
       qBox.hidden = pBox.hidden || !l.coins?.some(c => /q/.test(c))
       qIn.value = String(QV); qVal.textContent = `q = ${QV.toFixed(2)}`
       if (add.hidden || pop.dataset.level !== String(current)) { closePop(); pop.dataset.level = String(current) }
-      lean.setAttribute('aria-pressed', String(leanOpen))
-      leanBox.hidden = true
-      if (!leanBox.hidden) leanBox.replaceChildren(...l.leanParts)
       tabs.hidden = !l.proof || l instanceof LeanOnly
       tabBoard.textContent = `▦ ${tr('Board')}${l.solved ? ' ✓' : ''}`
       tabLean.textContent = `∀ Lean${l.proof?.proved ? ' ✓' : ''}`
       tabBoard.classList.toggle('pg-tab-on', v === 'board'); tabLean.classList.toggle('pg-tab-on', v === 'proof')
       tabBoard.classList.toggle('pg-tab-done', !!l.solved); tabLean.classList.toggle('pg-tab-done', !!l.proof?.proved)
-      tabLean.disabled = false
-      tabLean.title = ''
       const last = current === levels.length - 1, lean2 = toLean()
       next.disabled = last && !nextWorld && !lean2
       next.style.display = next.disabled ? 'none' : ''
@@ -7251,7 +4768,7 @@
       showBoardTip(current)
     }
     levels.forEach((l, k) => {
-      l.onNextLevel = l.onNext = () => { if (levels[current] === l) goNext() }
+      l.onNextLevel = () => { if (levels[current] === l) goNext() }
       if (l.proof) l.proof.onLine = line => {
         const t = tacOf(line), steps = afterTips(k, t)
         if (steps.length && levels[current] === l) once(`${l.key}:after:${t}`, mark => tipBox(tr('Tip'), steps, mark))
@@ -7275,7 +4792,7 @@
       if (ev.key === 'ArrowLeft') { if (view() === 'proof' && !(levels[current] instanceof LeanOnly)) setView('board'); else show(current - 1) }
       if (ev.key === 'ArrowRight' && !next.disabled) goNext()
     })
-    try { localStorage.setItem(levelsKey(location.pathname), JSON.stringify(levels.map(l => l instanceof LeanOnly ? 2 : l.proof ? 1 : 0))) } catch {}
+    try { localStorage.setItem(levelsKey(location.pathname), JSON.stringify(levels.map(l => [l instanceof LeanOnly ? 2 : l.proof ? 1 : 0, l.root.dataset.id]))) } catch {}
     const fromHash = Number(/^#level-(\d+)$/.exec(location.hash)?.[1] ?? 0) - 1
     show(fromHash >= 0 ? fromHash : Math.max(0, levels.findIndex(l => !done(l))))
     // The stage fills the screen below the header; measured again when the window changes, without
@@ -7298,7 +4815,7 @@
   // fetched from its page once otherwise.
   Object.assign(DE, {
     'goals accomplished 🎉': 'Ziele erreicht 🎉', 'Board solved: now prove it in Lean.': 'Spielfeld gelöst: jetzt in Lean beweisen.',
-    'Now prove it in Lean.': 'Jetzt in Lean beweisen.', 'To the proof ›': 'Zum Beweis ›', 'Proof': 'Beweis',
+    'Now prove it in Lean.': 'Jetzt in Lean beweisen.', 'To the proof ›': 'Zum Beweis ›',
     'solved': 'gelöst', 'board solved': 'Spielfeld gelöst', 'no answer in time': 'keine Antwort in der Zeit',
     'One tactic a line, from your inventory: no ";", no "<|>", no "by".': 'Eine Taktik pro Zeile, aus deinem Inventar: kein „;“, kein „<|>“, kein „by“.',
     'Wire from {x} to {y}': 'Leitung von {x} nach {y}', 'Output of {x}': 'Ausgang von {x}', 'Input {i} of {x}': 'Eingang {i} von {x}',
@@ -7312,18 +4829,13 @@
     const a = tr.querySelector('a'); if (!a) return null
     return { a, num: tr.querySelector('.num')?.textContent.trim().replace(/\.$/, '') ?? '', path: new URL(a.href).pathname }
   }).filter(w => w && !/\/Lexicon\/$/.test(w.path))
-  // (the version: when levels move between worlds, the cached shapes are read anew)
-  const levelsKey = path => `pg:levels45:${path}`
+  // (the levels of a world, kept for the map on the other pages: of each its kind and its name; the
+  // version: when levels move between worlds, the cached lists are read anew)
+  const levelsKey = path => `pg:levels46:${path}`
   // the worlds on a side way: which world they come after (not the one above them on the map)
   // The map as a graph, as in verso-nng: each world with the worlds it needs (else the one before it),
   // a branch in a column of its own, the names to the right of the tree.
-  // (Multi-Stage Experiments: a side way (until 2026-12-07 from Several Trials, now part of Discrete and Bernoulli), since 2026-12-05;
-  // since 2026-12-06 after Binomial, and on to Hypergeometric: Binomial first, then Multi-Stage, then Hypergeometric;
-  // since 2026-12-07 after Bernoulli, the user: neither needs Binomial; Hypergeometric after Multi-Stage, since
-  // drawing without putting back is a multi-stage experiment (each draw depends on the ones before). Since
-  // 2026-12-07 (later) Binomial comes first, with Sequences in it; the side way in the middle column under
-  // [0, 1], the user)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Binomial': ['Bernoulli'] }
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Bool', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Binomial': ['Bernoulli'] }
   // (Hypergeometric under Uniform only, the world before it, the user 2026-12-19)
   const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1 }
   const fetched = new Set()
@@ -7335,7 +4847,8 @@
       fetched.add(w.path)
       fetch(w.a.href.replace(/#.*$/, '')).then(r => r.text()).then(html => {
         const doc = new DOMParser().parseFromString(html, 'text/html')
-        const levels = [...doc.querySelectorAll('.pg-level')].map(r => r.classList.contains('pg-leanonly') ? 2 : r.dataset.proof ? 1 : 0)
+        const roots = [...doc.querySelectorAll('.pg-level')], ids = levelIds(roots)
+        const levels = roots.map((r, i) => [r.classList.contains('pg-leanonly') ? 2 : r.dataset.proof ? 1 : 0, ids[i]])
         try { localStorage.setItem(levelsKey(w.path), JSON.stringify(levels)) } catch {}
         worldMap()
       }).catch(() => {})
@@ -7345,7 +4858,8 @@
       const levels = info(w)
       if (!levels) return null
       // (a level in Lean only: solved when its proof is; 2 in the list, 1 a level with a proof, 0 one without)
-      return [levels.filter((kind, i) => (kind === 2 || ls(`pg:${w.path}:${i}`) === '1') && (!kind || ls(`pg:${w.path}:${i}:proofd`) === '1')).length, levels.length]
+      moveKeys(w.path, levels.map(l => l[1]))
+      return [levels.filter(([kind, id]) => (kind === 2 || ls(`pg:${w.path}:${id}`) === '1') && (!kind || ls(`pg:${w.path}:${id}:proofd`) === '1')).length, levels.length]
     }
     const slug = w => /([^/]+)\/$/.exec(w.path)?.[1] ?? ''
     const r = 16, dx = 36, dy = 54, x0 = 22, y0 = 24
@@ -7363,7 +4877,7 @@
         const j = worlds.findIndex(v => slug(v) === p)
         if (j < 0) continue
         // (over more than one row: the S in the first row, then straight down in the column of the world, so
-        // that the way does not touch the worlds in between, e.g. Binomial between Bernoulli and Multi-Stage)
+        // that the way does not touch the worlds in between)
         const a = at(j), b = at(i), m = a.y + dy / 2, e = a.y + dy
         map.append(svg('path', { class: 'pg-map-edge' + (finished(worlds[j]) ? ' pg-map-edge-done' : ''),
           d: a.x === b.x ? `M${a.x},${a.y}L${b.x},${b.y}` : `M${a.x},${a.y}C${a.x},${m} ${b.x},${m} ${b.x},${e}L${b.x},${b.y}` }))
@@ -7380,9 +4894,9 @@
         g.append(svg('path', { d: `M${x},${y - r} A${r},${r} 0 ${frac > 0.5 ? 1 : 0} 1 ${ex},${ey}`, class: 'pg-map-ring' }))
       }
       // (the worlds before chance have no number: a sign of their own)
-      const sign = /Circuits\/$/.test(w.path) ? '∧' : /Discrete\/$/.test(w.path) ? 'P' : /ENNReal\/$/.test(w.path) ? '∞' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
-      // (the worlds of chance: a sign of their own too; a two-stage tree for the stages, a ring for the coin)
-      const SIGNS = { 'Bernoulli': '€', 'Binomial': 'B', 'Hypergeometric': 'H', 'Uniform': 'U', 'Drawing-One-by-One': '⋯', 'The-i-th-Draw': 'i', 'Sequences': '[ ]' }
+      const sign = /Bool\/$/.test(w.path) ? '∧' : /Discrete\/$/.test(w.path) ? 'P' : /ENNReal\/$/.test(w.path) ? '∞' : /Unit-Interval\/$/.test(w.path) ? 'I' : '•'
+      // (the worlds of chance: a sign of their own too; a ring for the coin)
+      const SIGNS = { 'Bernoulli': '€', 'Binomial': 'B', 'Hypergeometric': 'H', 'Uniform': 'U' }
       const ws = slug(w)
       if (ws === 'Bernoulli') g.append(svg('circle', { cx: x, cy: y, r: r - 4, class: 'pg-map-coin' }))
       g.append(svg('text', { x, y: y + 5.5, 'text-anchor': 'middle', class: 'pg-map-n' + (/^Discrete$/.test(ws) ? ' pg-map-bf' : '') }, SIGNS[ws] ?? (/^Discrete$/.test(ws) ? 'P' : w.num || sign)))
@@ -7606,8 +5120,8 @@
     const parts = []
     const group = (title, cards) => { if (cards.length) parts.push(el('h2', '', title), ...cards.map(moveCard)) }
     // the gates of the circuits (all worlds of coins and circuits are played as circuits)
-    group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'xor', 'alwaysT', 'alwaysF', 'toNat', 'plus', 'f']
-      .filter(g => GATES[g]).map(g => ['circuit:' + g, tr(GATES[g].label), gateIcon(g)]))
+    group(tr('Building blocks of the circuits'), ['not', 'and', 'or', 'toNat', 'plus']
+      .map(g => ['circuit:' + g, tr(GATES[g].label), gateIcon(g)]))
     {
       parts.push(el('h2', '', tr('Tactics and rules')))
       // what the levels bring (ProbGame/Level.lean)

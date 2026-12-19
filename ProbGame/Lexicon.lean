@@ -641,7 +641,7 @@ def ENNReal := WithTop ℝ≥0
 :::
 
 :::de
-*Welt Discrete*
+*Welt Diskret*
 :::
 
 :::en

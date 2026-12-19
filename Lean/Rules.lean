@@ -59,12 +59,6 @@ def ProbGame.unexpandMap : Lean.PrettyPrinter.Unexpander
   | `($_ $f $P) => `(($P).$(Lean.mkIdent `map):ident $f)
   | _ => throw ()
 
-/-- The names in a piece of syntax (for `unexpandBind`). -/
-partial def ProbGame.namesIn : Lean.Syntax → List Lean.Name
-  | .ident _ _ n _ => [n]
-  | .node _ _ args => args.toList.flatMap ProbGame.namesIn
-  | _ => []
-
 open Lean in
 /-- A bind is printed as the game writes it, as a `do_draw` block (not Mathlib's `f ∘ₘ P`):
 `let x ← P`, then what follows; a `do_draw` block there is spliced in (`dirac e` at its end stays
@@ -209,12 +203,6 @@ theorem Ber_eq_bernoulliMeasure (p : I) : Ber p = bernoulliMeasure true false p 
 
 instance (p : I) : IsProbabilityMeasure (Ber p) := by
   rw [Ber_eq_bernoulliMeasure]; infer_instance
-
-/-- The discrete measure with the masses `w`: `w : α → ℝ≥0∞` gives each point `a` its mass
-`w a` (a number in `ℝ≥0∞`, not in `ℝ`), and `Discrete w = ∑' a, w a • dirac a`
-(`discreteMeasure w id` of Mathlib's PR #34138; the game uses it only with `id`). -/
-noncomputable abbrev Discrete {α : Type} [MeasurableSpace α] (w : α → ℝ≥0∞) : Measure α :=
-  Measure.discreteMeasure w id
 
 /-- Given, from Mathlib: the mass of `Ber p` at `true`. -/
 theorem Ber_apply_true (p : I) : Ber p {true} = ENNReal.ofReal p := by
@@ -461,21 +449,7 @@ theorem bind_map [DiscreteMeasurableSpace β] (P : Measure α) (f : α → β) (
     (do_draw let x ← P.map f; κ x) = (do_draw let x ← P; κ (f x)) :=
   Measure.bind_map' P f κ
 
-/-- Independence: the order of two independent draws does not matter. -/
-theorem bind_comm [Countable α] [Countable β] [MeasurableSingletonClass β] [Countable γ] [MeasurableSingletonClass γ]
-    (P : Measure α) (Q : Measure β) (κ : α → β → Measure γ) :
-    (do_draw let x ← P; let y ← Q; κ x y) = (do_draw let y ← Q; let x ← P; κ x y) :=
-  Measure.bind_comm' P Q κ
-
 end laws
-
-/-- Independence: two coins, both `true`, is a Ber `p * q`. -/
-theorem Ber_and (p q : I) :
-    (do_draw let x ← Ber p; let y ← Ber q; dirac (x && y)) = Ber (p * q) := by
-  simp only [Ber_eq_bernoulliMeasure]; exact Measure.twoCoins_and_eq_coin p q
-
-/-- De Morgan. -/
-theorem or_eq (x y : Bool) : (x || y) = !(!x && !y) := by cases x <;> cases y <;> rfl
 
 /-- The binomial distribution: the number of successes in `n` independent trials `Ber p`, one
 trial in front of the others. -/
@@ -501,10 +475,6 @@ theorem binomial_one (p : I) : binomial p 1 = (Ber p).map Bool.toNat := by
   simp_rw [dirac_bind, add_zero]
   rw [bind_dirac_eq_map]
 
-/-- One Coin, *Where does the mass go?*: flipped, the Ber has the mass `1 - p` at `true`. -/
-theorem Ber_not_true (p : I) : ((Ber p).map not) {true} = σ p := by
-  rw [map_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add, Ber_false]
-
 /-- Discrete, *Always the same*: a constant move sends all the mass of a distribution to one point
 (Mathlib's `Measure.map_const`, there with the total mass `μ univ` in front). -/
 theorem map_const (P : Measure Bool) [IsProbabilityMeasure P] (b : Bool) : P.map (fun _ => b) = dirac b := by
@@ -520,11 +490,6 @@ theorem eq_Ber (P : Measure Bool) [IsProbabilityMeasure P] (p : I) (h : P {true}
     P = Ber p := by
   apply bool_ext
   rw [Ber_true, h]
-
-/-- World 1, the boss: flipping a Ber swaps the masses `p` and `1 - p`. -/
-theorem Ber_not (p : I) : (Ber p).map not = Ber (σ p) := by
-  apply bool_ext
-  rw [Ber_not_true, Ber_true]
 
 /-- Building with Coins, *A new building block*: one throw more, at the end. -/
 theorem binomial_succ' (p : I) (n : ℕ) :
@@ -594,31 +559,6 @@ theorem map_one_add_apply_zero {α : Type} [MeasurableSpace α] [DiscreteMeasura
   rw [Measure.map_apply .of_discrete (measurableSet_singleton _)]
   convert measure_empty (μ := P); ext x; simp
 
-/-- Thinning, *Keeping with probability q*: a Ber `p`, and on `true` a Ber `q`. -/
-theorem Ber_thin (p q : I) :
-    (do_draw let x ← Ber p; bif x then Ber q else dirac false) = Ber (p * q) := by
-  apply bool_ext
-  rw [bind_true, Bool.cond_true, Bool.cond_false, dirac_true, Bool.cond_false, mul_zero, add_zero,
-    Ber_true, Ber_true, Ber_true, mass_mul]
-
-/-- Binomial: a Ber `p`, then as many coins `q` as it shows. -/
-theorem Ber_bind_binomial (p q : I) :
-    (do_draw let C ← Ber p; binomial q C.toNat) = (do_draw let B ← Ber (p * q); dirac B.toNat) := by
-  rw [← Ber_thin]
-  simp only [bind_bind]
-  congr 1
-  funext x
-  cases x
-  · rw [Bool.toNat_false, binomial_zero, Bool.cond_false, dirac_bind, Bool.toNat_false]
-  · rw [Bool.toNat_true, Bool.cond_true, binomial_succ, binomial_zero]
-    simp only [dirac_bind, add_zero]
-
-/-- The same, with something after it. -/
-theorem Ber_bind_binomial' {β : Type} [MeasurableSpace β] (p q : I) (κ : ℕ → Measure β) :
-    (do_draw let C ← Ber p; let U ← binomial q C.toNat; κ U) = (do_draw let B ← Ber (p * q); κ B.toNat) := by
-  rw [← bind_bind, Ber_bind_binomial, bind_bind]
-  exact congrArg _ (funext fun x => dirac_bind _ _)
-
 theorem binomial_succ_zero (p : I) (n : ℕ) : binomial p (n + 1) {0} = ↑(σ p) * binomial p n {0} := by
   rw [binomial_succ, Ber_bind_apply]
   simp only [Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac]
@@ -659,16 +599,6 @@ theorem binomial_formula (p : I) (k m : ℕ) :
       rw [← add_assoc, binomial_succ_succ, ih (k + 1), add_right_comm k 1 m, add_assoc k m 1, ih2,
         Nat.choose_succ_succ', Nat.cast_add]
       ring
-
-/-- (the game's `binomial` is the journal's `binom`, step by step) -/
-theorem binomial_eq_binom (p : I) : ∀ n, binomial p n = Measure.binom p n
-  | 0 => rfl
-  | n + 1 => by rw [binomial_succ, binomial_eq_binom p n, Ber_eq_bernoulliMeasure]; rfl
-
-/-- Binomial, thinning: of `binomial p n` successes each is kept with probability `q`. -/
-theorem binomial_thin (p q : I) (n : ℕ) : (do_draw let X ← binomial p n; binomial q X) = binomial (p * q) n := by
-  simp only [binomial_eq_binom]
-  simpa only [Measure.bind_dirac] using Measure.binom_thin p q n
 
 /-! Sequences: `iidSequence n P` draws `n` times from `P`, independently, as a list. -/
 
@@ -713,11 +643,6 @@ theorem binomial_eq_count (p : I) (n : ℕ) :
 
 theorem symm_twice (p : I) : σ (σ p) = p := unitInterval.symm_symm p
 
-/-- Binomial, encore: `true` and `false` swapped. -/
-theorem binomial_symm (p : I) (k m : ℕ) : binomial (σ p) (k + m) {m} = binomial p (k + m) {k} := by
-  rw [add_comm k m, binomial_formula, add_comm m k, binomial_formula, symm_twice, Nat.choose_symm_add]
-  ring
-
 /-- `1 - (1 - p) = p`, as masses. -/
 theorem one_sub_symm (p : I) : 1 - (↑(σ p) : ENNReal) = ↑p := by
   rw [← add_symm_eq_one p, ENNReal.add_sub_cancel_right]
@@ -754,16 +679,6 @@ theorem eq_symm_of_add (a : ENNReal) (p : I) (h : a + ↑p = 1) : a = ↑(σ p) 
   rw [← add_symm_eq_one p, add_comm (↑p : ENNReal)] at h
   exact (ENNReal.add_left_inj (mass_finite p)).mp h
 
-theorem Ber_zero : Ber 0 = dirac false := by
-  apply bool_ext; rw [Ber_true, dirac_true, Bool.cond_false]
-  show ENNReal.ofReal 0 = 0
-  simp
-
-theorem Ber_one : Ber 1 = dirac true := by
-  apply bool_ext; rw [Ber_true, dirac_true, Bool.cond_true]
-  show ENNReal.ofReal 1 = 1
-  simp
-
 theorem mass_eq_ofReal (p : I) : (↑p : ENNReal) = ENNReal.ofReal (p : ℝ) := rfl
 
 /-- The order of `I`: a number of `I` is at most one. -/
@@ -784,11 +699,6 @@ theorem Ber_stays (p q r : I) (h : (↑(σ p) * ↑r : ENNReal) = ↑p * ↑(σ 
   rw [bind_true, Bool.cond_true, Bool.cond_false]
   rw [Ber_true, Ber_true, Ber_true, Ber_false]
   rw [h, ← mul_add, add_symm_eq_one, mul_one]
-
-/-- Counting: the majority of three, counted, is the majority with `&&` and `||`. -/
-theorem majority_count (x y z : Bool) :
-    decide (2 ≤ x.toNat + (y.toNat + z.toNat)) = (x && y || x && z || y && z) := by
-  cases x <;> cases y <;> cases z <;> rfl
 
 theorem count_false_cons (y : Bool) (l : List Bool) :
     (y :: l).count false = (!y).toNat + l.count false := by
@@ -1057,14 +967,6 @@ theorem uniformOn_bind_dirac_apply {α β : Type} [MeasurableSpace α] [Discrete
 instance {α β : Type} [MeasurableSpace α] [MeasurableSpace β] [DiscreteMeasurableSpace α]
     [DiscreteMeasurableSpace β] : DiscreteMeasurableSpace (α ⊕ β) :=
   ⟨fun _ => measurableSet_sum_iff.2 ⟨MeasurableSet.of_discrete, MeasurableSet.of_discrete⟩⟩
-
-/-- Given: a number that is neither `0` nor `∞`, divided by itself times `b`. -/
-theorem self_div_mul {a b : ℝ≥0∞} (h0 : a ≠ 0) (hi : a ≠ ⊤) : a / (a * b) = 1 / b := by
-  rw [← ENNReal.mul_div_mul_left 1 b h0 hi, mul_one]
-
-/-- Given: one over a number, times one over a number. -/
-theorem one_div_mul_one_div_nat (a b : ℕ) : 1 / (a : ℝ≥0∞) * (1 / (b : ℝ≥0∞)) = 1 / ((a * b : ℕ) : ℝ≥0∞) := by
-  rw [Nat.cast_mul, one_div, one_div, one_div, ENNReal.mul_inv (by simp) (by simp)]
 
 /-- The urn: all its balls, `t` of colour `true` (`Fin t`) and `f` of colour `false` (`Fin f`). -/
 def urn (t f : ℕ) : Finset (Fin t ⊕ Fin f) := Finset.univ

@@ -69,7 +69,7 @@ block with its picture, and every tactic and rule, of the game.
   ```
   ::::leanonly (proof := "(p : I) (b : Bool) : (Ber p).map (fun _ => b) = dirac b")
       (lemma := "Ber_const") (new := "bool_ext") (uses := "bool_ext, map_true, apply, rw")
-  :::proofen … ::: :::proofde … :::  the texts of the proof (`:::hint` for a tip at a word)
+  :::en … ::: :::de … :::  the texts of the level (`:::hint` for a tip at a word)
   :::solution
   ```
   apply bool_ext
@@ -94,8 +94,8 @@ block with its picture, and every tactic and rule, of the game.
   full name). Texts refer to levels by their names, not by numbers.
 * A world `W` is `ProbGame/Worlds/NN-W.lean` (numbered in the order of the game, module `ProbGame.Worlds.«NN-W»`); its rules are in `Lean/Rules.lean` (with the proved
   lemmas). After a change there: `python3 tests/sigs.py` (the statements in the inventory's popup),
-  and the bridge must accept the new context (`ALLOWED`, see below). `./check-proofs.sh` checks every solution with Lean, `python3 -I tests/proofs.py` plays them
-  through the bridge, `node tests/playthrough.mjs [World …]` plays the site.
+  and the bridge must accept the new context (`ALLOWED`, see below). `./check-proofs.sh` checks every solution with Lean,
+  `node tests/playthrough.mjs [World …]` plays the site.
 
 ## Lean as the referee
 
@@ -130,7 +130,6 @@ Mathlib, and importing only what it needs would make that much smaller.)
 lake build && lake exe probgame          # writes the site to _out/html-multi
 cd _out/html-multi && python3 -m http.server 8004
 ./check-proofs.sh                        # the contexts and all solutions, in the journal
-python3 -I tests/proofs.py               # the solutions through the bridge, line by line
 node tests/language.mjs                  # EN and DE on every page
 BASE=http://127.0.0.1:8004/ node tests/playthrough.mjs <World>   # a world as a player plays it (mouse, stage)
 node tests/stage.mjs                     # the stage: tips, tool bar, nothing to scroll, five screen sizes

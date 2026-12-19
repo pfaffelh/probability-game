@@ -27,7 +27,7 @@ def blocks(lines):
     out, i = [], 0
     while i < len(lines):
         l = lines[i]
-        if l in (':::en', ':::de', ':::proofen', ':::proofde'):
+        if l in (':::en', ':::de'):
             j = lines.index(':::', i + 1)
             out.append((l[-2:], '\n'.join(lines[i + 1:j]).strip()))
             i = j + 1
