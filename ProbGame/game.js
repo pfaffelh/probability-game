@@ -4542,6 +4542,8 @@
     "pow_succ'": "theorem pow_succ' {M : Type u_2} [Monoid M] (a : M) (n : ℕ) : a ^ (n + 1) = a * a ^ n"
     }
   // LEAN_SIGS end
+  // (no inherited keys: LEAN_SIGS['constructor'] was Object's function, shown at the tactic constructor)
+  Object.setPrototypeOf(LEAN_SIGS, null)
   // (a theorem as it is written in a proof, the same way for every one, from a review of 2026-12-11:
   // "mass_le_one P b takes P explicitly, mass_ne_top has P and b implicit; one sees it only in the error"):
   // its name and its explicit arguments in front, `binomial_succ p n : binomial p (n + 1) = …`, the hypotheses
@@ -5289,7 +5291,7 @@
       'rw schreibt nur Teile ohne gebundenen Namen um (das x in fun x => …, ∑ x, …, let x ← P). Deshalb sieht rw einen Teil nicht, auch wenn er dasteht, etwa !!x. simp_rw kann dort umschreiben.'],
     [/Did not find an occurrence of the pattern/, 'The left side of the rule does not occur in the goal as it stands.',
       'Die linke Seite der Regel kommt im Ziel so nicht vor.'],
-    [/motive is not type correct/, 'rw cannot rewrite here; try simp only.', 'rw kann hier nicht umschreiben; versuche simp only.'],
+    [/motive is not type correct/, 'rw cannot rewrite here: another part of the goal depends on this one. simp_rw can rewrite there.', 'rw kann hier nicht umschreiben: Ein anderer Teil des Ziels hängt von diesem ab. simp_rw kann dort umschreiben.'],
     [/simp made no progress/, 'simp found nothing to rewrite.', 'simp hat nichts gefunden, was es umschreiben kann.'],
     [/could not unify the conclusion of `@funext`/, 'funext needs a goal g = h between functions.', 'funext braucht ein Ziel g = h zwischen Funktionen.'],
     [/must not contain free variables/, 'decide computes only statements without variables: split the variables first, with cases.', 'decide rechnet nur Aussagen ohne Variablen aus: Teile die Variablen erst auf, mit cases.'],
@@ -5595,6 +5597,9 @@
           const ids = arg.replace(/\]_/g, '] ').match(/[A-Za-z_][\w.']*/g) ?? []
           // (the names a `fun` in the argument binds: its own, `fun s => (s.toLeft, s.toRight)`)
           const bound = new Set([...arg.matchAll(/\bfun\s+([^=:]+?)\s*(?::[^=]*)?=>/g)].flatMap(m => m[1].replace(/[()]/g, ' ').trim().split(/\s+/)))
+          // (and those of {a ∈ S | a.isLeft = b}, ∑ a ∈ S, ∀ a, ∃ a: the game's own choice mul_comm (#{a ∈ … | a.isLeft = b})
+          // was refused, "a.isLeft is not in your inventory", a bot 2026-12-19)
+          for (const m of arg.matchAll(/(?:\{|[∑∏∀∃]\s*)([A-Za-z_][\w']*)\s*(?=∈|\||:|,)/g)) bound.add(m[1])
           for (const [k, id] of ids.entries()) {
             let it = INVENTORY.find(i => i.name === id)
             // (`Nat.cast_ne_zero.mpr`, `h.trans`: a theorem of the inventory, with what Lean's dot makes of it)
@@ -5794,8 +5799,10 @@
           // (an assumption cases can split: ∨, ∧, ↔, ∃, an equation, x ∈ [], False; not x ∈ S for a Finset)
           const flat = t => t.replace(/\([^()]*\)/g, '()')
           const facts = vs.filter(x => isFact(x.type) && !/^[∀¬]/.test(x.type.trim()) && !/[→≠]/.test(flat(x.type)) && /[∨∧↔∃]|(?<![≤≥<>!])=|∈ \[\]|^False$/.test(flat(x.type)))
-          const split = x => { const or = topSplit(x.type, '∨'); return or && hasObtain ? obtainPatterns(x.type, vs.map(v => v.name), x.name).map(p => `obtain ${p} := ${x.name}`)[0] : `cases ${x.name}` }
-          const pick = [...b.map(x => `cases ${x.name}`), ...facts.map(split)]
+          // (and ∧, ∃ the same way, with names: cases left names hidden, left✝ right✝, a bot 2026-12-19)
+          const split = x => { const ps = hasObtain && !/↔/.test(flat(x.type)) ? obtainPatterns(x.type, vs.map(v => v.name), x.name) : []; return ps.length ? `obtain ${ps[0]} := ${x.name}` : `cases ${x.name}` }
+          // (a number n: 0 and n + 1 with the name n, obtain _ | n := n; cases n leaves n✝, a bot 2026-12-19)
+          const pick = [...b.map(x => /^(ℕ|Nat)$/.test(x.type) && hasObtain ? `obtain _ | ${x.name} := ${x.name}` : `cases ${x.name}`), ...facts.map(split)]
           // (a map f : Bool → …: its value at a point is a Bool too, `cases f true`; first f, then the point)
           const fs = vs.filter(x => /^Bool → Bool$/.test(x.type)).map(x => ({ text: `cases ${x.name}`, label: x.name,
             next: ['true', 'false'].map(v => ({ text: `cases ${x.name} ${v}`, label: v })) }))
@@ -5803,7 +5810,7 @@
           const lab = o => o.startsWith('obtain ') ? o : o.replace(/^cases /, '')
           // (a name in the input first, with its key, then the chip: that one, without a question; a player
           // who tapped n and then cases, 2026-12-19)
-          const typed = pick.find(o => o === `cases ${v.trim()}`)
+          const typed = pick.find(o => o === `cases ${v.trim()}` || (v.trim() && o.endsWith(` := ${v.trim()}`)))
           if (typed) return this.put(typed)
           return pick.length ? ask(pick, lab) : this.nothing(tr('No variable in this goal to split with cases.'))
         }
@@ -6005,7 +6012,10 @@
       }
       // (after `t <;>`: the tactic that follows it counts, as at the start of a line)
       const seg = t.replace(/^.*<;>\s*/, '')
-      if (/^(apply|exact)$/.test(seg)) return set(x => `${t} ${x}`)
+      // (exact with the rule alone: one _ for each explicit argument, when none is a statement; exact
+      // ENNReal.natCast_ne_top failed, the n missing, while apply worked, a bot 2026-12-19)
+      const holes = x => { const a = x === n && explicitArgs(n); return a?.length && !a.some(y => y.prop) ? ' _'.repeat(a.length) : '' }
+      if (/^(apply|exact)$/.test(seg)) return set(x => `${t} ${x}${seg === 'exact' ? holes(x) : ''}`)
       if (/^(norm_num|simp)$/.test(seg)) return this.put(`${t} [${n}]`, '')
       if (/\[[^\]]*\S[^\]]*\]$/.test(t)) {
         // (an assumption, hl: an argument of the rule before, rw [card_isLeft_mem hl], or a rule of its
@@ -6019,7 +6029,7 @@
       }
       if (/:=$/.test(t) || /^exists$/.test(seg) || /^(apply|exact|have|exists)\b/.test(seg)) return set(x => t + ' ' + x)
       // (simp [rule]: here, since a tapped simp runs right away)
-      const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ['simp', x => `simp [${x}]`], ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}`]]
+      const ways = [['rw', x => `rw [${x}]`], ['simp_rw', x => `simp_rw [${x}]`], ['simp', x => `simp [${x}]`], ['apply', x => `apply ${x}`], ['exact', x => `exact ${x}${holes(x)}`]]
         .filter(([k]) => { const i = INVENTORY.find(x => x.name === k); return i && this.available(i) })
       // (and backwards, rw [← x] and simp_rw [← x], right after each: without a keyboard, the key ← only
       // starts a rw, the user)
@@ -6036,7 +6046,7 @@
       }
       // (and simp [x] at h, right after simp [x], the same way)
       { const j = ways.findIndex(([k]) => k === 'simp')
-        if (j >= 0) ways.splice(j + 1, 0, ...this.vars().filter(v => usable(v.name) && isFact(v.type)).map(f => [`simp at ${f.name}`, x => `simp [${x}] at ${f.name}`])) }
+        if (j >= 0) ways.splice(j + 1, 0, ...this.vars().filter(v => usable(v.name) && isFact(v.type)).map(f => [`simp at ${f.name}`, x => f.name === n ? `simp at ${f.name}` : `simp [${x}] at ${f.name}`])) }
       // (first the tactic, then, for a theorem about a distribution, which one)
       const opt = ([label, make]) => {
         const nm = /^(rw|simp_rw)\b/.test(label) ? fill(/ ←(\s|$)/.test(label)) : names
@@ -6272,7 +6282,7 @@
       if (this.done) goals.append(el('div', 'pg-proof-done', tr('goals accomplished 🎉') + (this.lemma ? ' ' + tr(this.lemma.includes(',') ? 'Your lemmas {x} are now in your inventory.' : 'Your lemma {x} is now in your inventory.', { x: this.lemma }) : '')))
       // (once proved: a closing text, `::::hint (anchor := "solved")` in the level, as the end of the game)
       if (this.done) for (const h of this.root.querySelectorAll(':scope > .pg-text > .pg-hint[data-at="solved"]')) {
-        const end = el('div', 'pg-quiz-why pg-proof-end'); end.append(...[...h.children].map(c => c.cloneNode(true))); goals.append(end)
+        const end = el('div', 'pg-quiz-why pg-proof-end'); end.append(...[...h.children].map(c => c.cloneNode(true))); typeset(end); goals.append(end)
       }
       if (this.done && STAGE) {
         const next = el('button', 'pg-next', tr('Next ›')); next.type = 'button'
@@ -6380,6 +6390,8 @@
           b.addEventListener('contextmenu', e => e.preventDefault())
           b.addEventListener('click', () => {
             if (this.pressed) { this.pressed = false; return }
+            // (an open statement box closes with the next tap: it covered half the inventory, a bot 2026-12-19)
+            if (this.peek) this.peek = null
             if (this.gapsOpen) return this.gapFirst()
             if (!this.busy && !this.done) (item.kind === 'tactic' ? this.tapTactic(item) : this.tapRule(item))
           })
@@ -6569,6 +6581,19 @@
   // on a phone; the board makes room for it. ✕ or Escape close them all; Next goes on. (a tip asked
   // for while one is open goes after it: a level in Lean only has its text, then its proof)
   let tour = null
+  // (the maths of a text shown elsewhere, a tip or the end of a level: typeset there, as KaTeX did not
+  // reach it, raw \infty and \#S in tips, a bot 2026-12-19; the class then pg-math, so that KaTeX's own
+  // pass at the start does not typeset it a second time)
+  function typeset(root) {
+    const k = window.katex
+    if (!k) return root
+    for (const m of root.querySelectorAll('.math.inline, .math.display')) {
+      if (m.querySelector('.katex')) continue
+      try { k.render(m.textContent, m, { throwOnError: false, displayMode: m.classList.contains('display') }) } catch {}
+      m.classList.replace('math', 'pg-math')
+    }
+    return root
+  }
   function tipBox(head, steps, done = () => {}) {
     steps = steps.filter(s => s.nodes.length)
     if (!steps.length) { done(); return }
@@ -6733,7 +6758,7 @@
       i = k; moved = false
       const s = steps[i]
       title.textContent = '💡 ' + (s.head ?? head)
-      body.replaceChildren(...s.nodes); body.scrollTop = 0
+      body.replaceChildren(...s.nodes); typeset(body); body.scrollTop = 0
       count.textContent = steps.length > 1 ? `${i + 1} / ${steps.length}` : ''
       ok.textContent = i < steps.length - 1 ? tr('Next ›') : tr('Got it')
       place()

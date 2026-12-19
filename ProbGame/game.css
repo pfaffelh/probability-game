@@ -569,7 +569,7 @@ table.pg-truth { border-collapse: collapse; font-size: 0.95em; }
 .pg-inv-lex { font-weight: normal; font-size: 0.85em; margin-left: 0.5em; color: #2b3b58; }
 /* the choice of a tactic (cases: x or y), right at its chip */
 .pg-inv-group { position: relative; }
-.pg-chip-pop-above { position: absolute; z-index: 60; margin-left: 0; white-space: nowrap; visibility: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+.pg-chip-pop-above { position: absolute; z-index: 60; margin-left: 0; white-space: nowrap; visibility: hidden; box-shadow: 0 0 0 3px rgba(63, 83, 120, 0.25), 0 6px 18px rgba(0, 0, 0, 0.35); }
 /* (wider than the column of the inventory: in two rows, inside it, so that ✕ stays to be seen) */
 .pg-chip-pop.pg-chip-pop-above { flex-wrap: wrap; max-width: 100%; box-sizing: border-box; border-radius: 0.9rem; margin-left: 0; padding: 0.3rem 0.45rem; row-gap: 0.3rem; }
 /* (a touch on a choice is a tap, never the start of a scroll, which would swallow it) */
@@ -957,3 +957,8 @@ header .header-logo-wrapper { display: flex; align-items: center; }
   100% { transform: scale(1.25); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pg-party { animation: pg-party-calm 3s forwards; } }
 @keyframes pg-party-calm { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* the choice bubble at an item: clearly on top */
+.pg-chip-pop.pg-chip-pop-above { border-width: 2px; }
+/* maths typeset by the game itself (in a tip): as KaTeX's own */
+.pg-math.display { display: block; }

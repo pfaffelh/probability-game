@@ -65,6 +65,14 @@ Induktion gezählt; dann wie in *Binomial*: eine Summe über die Listen `c`. Nur
 :::
 
 ::::leanonly (proof := "(t f : ℕ) : #(urn t f) = t + f") (lemma := "card_urn") (new := "urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, rw")
+:::en
+*How many balls.*
+:::
+
+:::de
+*Wie viele Kugeln.*
+:::
+
 :::solution
 ```
 rw [urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
