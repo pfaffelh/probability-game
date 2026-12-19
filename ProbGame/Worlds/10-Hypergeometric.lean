@@ -717,7 +717,7 @@ exact h2'
 ```
 :::
 :::::
-:::::leanonly (proof := "{n k : ℕ} {g : List Bool → ℕ} {x : ℕ} (h : ∀ l : List Bool, l.length = n → l.count true = k → g l = x) : ∑ l ∈ lists n k, g l = #(lists n k) * x") (lemma := "sum_lists_nat") (new := "mem_lists_iff") (group := "chance.count.hyper") (uses := "smul_eq_mul, Finset.sum_const, Finset.sum_congr, mem_lists_iff, mem_of_mem_nodupLists, card_count_eq_sum_card_map_isLeft_eq, card_map_isLeft_eq, mem_urn, apply, exact, intro, obtain, rfl, rw, +simp")
+:::::leanonly (proof := "{n k : ℕ} {g : List Bool → ℕ} {x : ℕ} (h : ∀ l : List Bool, l.length = n → l.count true = k → g l = x) : ∑ l ∈ lists n k, g l = #(lists n k) * x") (lemma := "sum_lists_nat") (new := "mem_lists_iff") (group := "chance.count.hyper") (uses := "Finset.sum_const_nat, mem_lists_iff, smul_eq_mul, Finset.sum_const, Finset.sum_congr, mem_of_mem_nodupLists, card_count_eq_sum_card_map_isLeft_eq, card_map_isLeft_eq, mem_urn, apply, exact, intro, obtain, rfl, rw, +simp")
 :::en
 *A sum of equal terms.*
 :::
@@ -726,6 +726,16 @@ exact h2'
 *Eine Summe gleicher Summanden.*
 :::
 
+:::solution
+```
+apply Finset.sum_const_nat
+intro l hl
+rw [mem_lists_iff] at hl
+apply h
+exact hl.1
+exact hl.2
+```
+:::
 :::solution
 ```
 rw [← smul_eq_mul, ← Finset.sum_const]
