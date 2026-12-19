@@ -4194,6 +4194,8 @@
   let HOVER = null
   function hoverShow(chip, sig, text) {
     hoverHide()
+    // (a choice bubble is open: it stays on top, no statement box over it, the user 2026-12-19)
+    if ([...document.querySelectorAll('.pg-chip-pop')].some(p => p.isConnected && p.offsetParent)) return
     HOVER = document.createElement('div'); HOVER.className = 'pg-chip-peek pg-chip-hover'
     const c = document.createElement('code'); c.className = 'pg-inv-sig'; c.textContent = sig
     const d = document.createElement('div'); d.textContent = text ?? ''
@@ -6049,6 +6051,7 @@
     // the choice of a tapped theorem or fact, right at it: rw, apply, exact, …
     choicePop() {
       if (this.diagFor !== this.choice) { this.diagFor = this.choice; this.diagN = 0 }
+      hoverHide()
       const pop = el('span', 'pg-chip-pop')
       for (const o of this.choice.options) {
         const c = el('button', 'pg-chip pg-chip-choice', o.label); c.type = 'button'; c.title = o.text
