@@ -748,6 +748,17 @@ obtain ⟨h1, h2⟩ := hl
 exact h l h1 h2
 ```
 :::
+:::solution
+```
+rw [← smul_eq_mul, ← Finset.sum_const]
+apply Finset.sum_congr
+intro l hl
+rw [mem_lists_iff] at hl
+apply h
+exact hl.1
+exact hl.2
+```
+:::
 :::::
 :::::leanonly (proof := "(t f k m : ℕ) : #{l ∈ nodupLists (urn t f) (k + m) | (l.map isLeft).count true = k} = (k + m).choose k * ([t]_k * [f]_m)") (lemma := "card_count_eq_choose_mul") (new := "") (group := "chance.count.hyper") (uses := "card_count_eq_sum_card_map_isLeft_eq, card_lists, sum_lists_nat, card_map_isLeft_eq, count_false_eq, Nat.add_sub_cancel_left, filter_count_eq_biUnion, card_isLeft_false, card_isLeft_true, card_map_isLeft_eq_cons, apply, intro, rw, +simp")
 :::en
