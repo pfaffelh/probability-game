@@ -6722,7 +6722,13 @@
     ok.addEventListener('click', () => (i < steps.length - 1 ? show(i + 1) : close()))
     document.addEventListener('keydown', esc); addEventListener('resize', place); document.addEventListener('scroll', place, true)
     // (a new render of the level replaces its columns, and the strip with them: put it back)
-    const back = new MutationObserver(() => { if (!strip.isConnected && card.parentNode === strip) place() })
+    // (and a floating tip follows the column when the goal arrives and moves the input line down; the
+    // user, 2026-12-19: "Der Tip sitzt falsch", it lay over the goal and the input)
+    let queued = false
+    const back = new MutationObserver(() => {
+      if (!strip.isConnected && card.parentNode === strip) place()
+      else if (card.classList.contains('pg-tip-float') && !queued) { queued = true; requestAnimationFrame(() => { queued = false; place() }) }
+    })
     if (stage) back.observe(stage, { childList: true, subtree: true })
     top.append(title, x)
     foot.append(count, ok)
