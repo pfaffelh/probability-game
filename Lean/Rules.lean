@@ -1528,6 +1528,15 @@ open Lean in
   | `($_ $f $s) => pure (TSyntax.mk (ks := `term) (Syntax.node .none ``finImage #[f, Syntax.atom .none " '' ", s]))
   | _ => throw ()
 
+open Lean in
+/-- `{x ∈ s | x ∈ l}` for `Finset.filter (Membership.mem l) s`, which `← Finset.filter_filter` leaves
+(Mathlib shows the set builder only for a `fun`). -/
+@[app_unexpander Finset.filter] def unexpandFilterMem : PrettyPrinter.Unexpander
+  | `($_ $p $s) => match p with
+    | `(Membership.mem $l) => let x := mkIdent `x; `({$x:ident ∈ $s | $x ∈ $l})
+    | _ => throw ()
+  | _ => throw ()
+
 end ProbGame
 
 -- (the game's simp is simp only with a fixed list of rules: some of them are unused in a goal)
