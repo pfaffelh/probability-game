@@ -5799,6 +5799,10 @@
             next: ['true', 'false'].map(v => ({ text: `cases ${x.name} ${v}`, label: v })) }))
           if (fs.length) { this.choice = { from: it.name, options: [...pick.map(o => ({ text: o, label: o.startsWith('obtain ') ? o : o.replace(/^cases /, '') })), ...fs] }; return this.render() }
           const lab = o => o.startsWith('obtain ') ? o : o.replace(/^cases /, '')
+          // (a name in the input first, with its key, then the chip: that one, without a question; a player
+          // who tapped n and then cases, 2026-12-19)
+          const typed = pick.find(o => o === `cases ${v.trim()}`)
+          if (typed) return this.put(typed)
           return pick.length ? ask(pick, lab) : this.nothing(tr('No variable in this goal to split with cases.'))
         }
         case "induction'": {
@@ -5820,6 +5824,8 @@
           const bases = [...nats.map(x => [x, `induction' ${x} with ${x} ih`]),
             ...this.vars().filter(x => /^List\b/.test(x.type)).map(x => [x.name, `induction' ${x.name} with ${this.fresh('y', 'a', 'b')} ${x.name} ih`])]
           if (!bases.length) return this.nothing(tr('No natural number or list in this goal for induction.'))
+          // (a name in the input first, then the chip: only that one, as in cases)
+          { const b = bases.find(([x]) => x === v.trim()); if (b) { this.input.value = this.typed = ''; bases.splice(0, bases.length, b) } }
           const second = ([x, base]) => with_(base, x).map(o => ({ text: o, label: o === base ? tr('without generalizing') : o.slice(base.length + 1) }))
           if (bases.length === 1) { const opts = second(bases[0]); if (opts.length === 1) return this.put(opts[0].text); this.choice = { from: it.name, options: opts }; return this.render() }
           this.choice = { from: it.name, options: bases.map(b => { const opts = second(b); return opts.length > 1 ? { label: b[0], text: b[1], next: opts } : { label: b[0], text: b[1] } }) }
