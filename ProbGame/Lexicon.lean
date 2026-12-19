@@ -1904,11 +1904,11 @@ However, `#` (i.e. the cardinality) only works for `Finset`s, but not for `Set`s
 :::
 
 :::en
-*Level 5.*
+*Level 5.* *One point.*
 :::
 
 :::de
-*Level 5.*
+*Level 5.* *Ein Punkt.*
 :::
 
 :::en
@@ -2017,11 +2017,11 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 ```
 
 :::en
-*Level 1.*
+*Level 1.* *How many balls.*
 :::
 
 :::de
-*Level 1.*
+*Level 1.* *Wie viele Kugeln.*
 :::
 
 :::en
@@ -2059,11 +2059,11 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-*Level 4.*
+*Level 4.* *Different first entries.*
 :::
 
 :::de
-*Level 4.*
+*Level 4.* *Verschiedene erste Einträge.*
 :::
 
 :::en
@@ -2112,6 +2112,14 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
+*Level 7.*
+:::
+
+:::de
+*Level 7.*
+:::
+
+:::en
 - `simp at h` simplifies the hypothesis `h` instead of the goal; `simp [x] at h` takes your rule `x` as
   well.
 :::
@@ -2122,24 +2130,16 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-*Level 7.* *Nothing in the empty list.* From a contradiction everything follows. Note that `a ∉ []` means
+*Level 8.* *Nothing in the empty list.* From a contradiction everything follows. Note that `a ∉ []` means
 `a ∈ [] → False`.
 :::
 
 :::de
-*Level 7.* *Nichts in der leeren Liste.* Aus einem Widerspruch folgt alles. Dabei bedeutet `a ∉ []` dasselbe
+*Level 8.* *Nichts in der leeren Liste.* Aus einem Widerspruch folgt alles. Dabei bedeutet `a ∉ []` dasselbe
 wie `a ∈ [] → False`.
 :::
 
 :::en
-*Level 8.*
-:::
-
-:::de
-*Level 8.*
-:::
-
-:::en
 *Level 9.*
 :::
 
@@ -2148,19 +2148,27 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-*Level 10.* *Mid-boss: counting.*
+*Level 10.*
 :::
 
 :::de
-*Level 10.* *Zwischenboss: Zählen.*
+*Level 10.*
 :::
 
 :::en
-*Level 11.*
+*Level 11.* *Mid-boss: counting.*
 :::
 
 :::de
-*Level 11.*
+*Level 11.* *Zwischenboss: Zählen.*
+:::
+
+:::en
+*Level 12.*
+:::
+
+:::de
+*Level 12.*
 :::
 
 :::en
@@ -2176,107 +2184,115 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-*Level 12.*
+*Level 13.*
 :::
 
 :::de
-*Level 12.*
+*Level 13.*
 :::
 
 :::en
-*Level 13.* *The balls with Bool `b` not in a list.*
+*Level 14.* *The balls with Bool `b` not in a list.*
 :::
 
 :::de
-*Level 13.* *Die Kugeln mit Bool `b`, die nicht in einer Liste sind.*
+*Level 14.* *Die Kugeln mit Bool `b`, die nicht in einer Liste sind.*
 :::
 
 :::en
-*Level 14.* *The balls left with Bool `b`.*
+*Level 15.* *The balls left with Bool `b`.*
 :::
 
 :::de
-*Level 14.* *Die übrigen Kugeln mit Bool `b`.*
+*Level 15.* *Die übrigen Kugeln mit Bool `b`.*
 :::
 
 :::en
-*Level 15.* *One Bool more in front, counted.*
+*Level 16.* *Different rests.* As with different first entries.
 :::
 
 :::de
-*Level 15.* *Ein Bool mehr vorne, gezählt.*
+*Level 16.* *Verschiedene Reste.* Wie bei verschiedenen ersten Einträgen.
 :::
 
 :::en
-*Level 16.* *One ball more.*
+*Level 17.* *One Bool more in front, counted.*
 :::
 
 :::de
-*Level 16.* *Eine Kugel mehr.*
+*Level 17.* *Ein Bool mehr vorne, gezählt.*
 :::
 
 :::en
-*Level 17.* *Mid-boss: count the numbered lists.*
+*Level 18.* *One ball more.*
 :::
 
 :::de
-*Level 17.* *Zwischenboss: die nummerierten Listen zählen.*
+*Level 18.* *Eine Kugel mehr.*
 :::
 
 :::en
-*Level 18.* *By Bools.*
+*Level 19.* *Mid-boss: count the numbered lists.*
 :::
 
 :::de
-*Level 18.* *Nach Bools.*
+*Level 19.* *Zwischenboss: die nummerierten Listen zählen.*
 :::
 
 :::en
-*Level 19.* *A sum of equal terms.*
+*Level 20.* *By Bools.*
 :::
 
 :::de
-*Level 19.* *Eine Summe gleicher Summanden.*
+*Level 20.* *Nach Bools.*
 :::
 
 :::en
-*Level 20.* *$`k` times `true`.*
+*Level 21.* *A sum of equal terms.*
 :::
 
 :::de
-*Level 20.* *$`k`-mal `true`.*
+*Level 21.* *Eine Summe gleicher Summanden.*
 :::
 
 :::en
-*Level 21.* *As in Binomial.*
+*Level 22.* *$`k` times `true`.*
 :::
 
 :::de
-*Level 21.* *Wie in Binomial.*
+*Level 22.* *$`k`-mal `true`.*
 :::
 
 :::en
-*Level 22.* *Factorials.*
+*Level 23.* *As in Binomial.*
 :::
 
 :::de
-*Level 22.* *Fakultäten.*
+*Level 23.* *Wie in Binomial.*
 :::
 
 :::en
-*Level 23.* *Cancel.*
+*Level 24.* *Factorials.*
 :::
 
 :::de
-*Level 23.* *Kürzen.*
+*Level 24.* *Fakultäten.*
 :::
 
 :::en
-*Level 24.* *Boss: the hypergeometric formula.*
+*Level 25.* *Cancel.*
 :::
 
 :::de
-*Level 24.* *Endgegner: die hypergeometrische Formel.*
+*Level 25.* *Kürzen.*
+:::
+
+:::en
+*Level 26.* *Boss: the hypergeometric formula.*
+:::
+
+:::de
+*Level 26.* *Endgegner: die hypergeometrische Formel.*
 :::
 
 :::en

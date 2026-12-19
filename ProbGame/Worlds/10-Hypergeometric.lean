@@ -157,7 +157,7 @@ rw [Nat.succ_descFactorial_succ, Nat.add_sub_cancel]
 ```
 :::
 :::::
-:::::leanonly (proof := "{α : Type} [decα : DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)") (lemma := "card_nodupLists_succ") (new := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, intro, Finset.card_image_of_injective, List.cons_injective, Function.onFun, Finset.disjoint_left, Finset.mem_image, obtain, List.cons.injEq") (group := "chance.count.hyper") (uses := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons_injective, Function.onFun, Finset.disjoint_left, Finset.mem_image, List.cons.injEq, descFactorial_succ_eq_mul, mem_urn, Measure.count_apply_finset, count_restrict_finset, apply, exact, intro, obtain, rfl, rw")
+:::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {s t : Finset (List α)} {a b : α} (hab : a ≠ b) : Disjoint (s.image (a :: ·)) (t.image (b :: ·))") (lemma := "disjoint_image_cons") (new := "intro, Finset.disjoint_left, Finset.mem_image, obtain, List.cons.injEq") (group := "chance.count.hyper") (uses := "Finset.disjoint_left, Finset.mem_image, List.cons.injEq, descFactorial_succ_eq_mul, mem_urn, Measure.count_apply_finset, count_restrict_finset, apply, exact, intro, obtain, rfl, rw")
 ::::hint (anchor := "hyp:∃")
 :::en
 An assumption `hl : ∃ x ∈ s, P x`: `obtain ⟨x, hx, h⟩ := hl` takes it apart, a point `x`, `hx : x ∈ s`
@@ -193,15 +193,17 @@ Das Ziel ist `False`, und du hast `h1 : a ≠ b` und `h2 : a = b`: `a ≠ b` ist
 :::
 ::::
 
+:::en
+*Different first entries.*
+:::
+
+:::de
+*Verschiedene erste Einträge.*
+:::
+
 :::solution
 ```
-rw [nodupLists_succ, Finset.card_biUnion]
-apply Finset.sum_congr rfl
-intro a ha
-apply Finset.card_image_of_injective
-exact List.cons_injective
-intro a ha b hb hab
-rw [Function.onFun, Finset.disjoint_left]
+rw [Finset.disjoint_left]
 intro l hl hl'
 rw [Finset.mem_image] at hl hl'
 obtain ⟨x, hx, rfl⟩ := hl
@@ -214,13 +216,7 @@ rw [h1]
 :::
 :::solution
 ```
-rw [nodupLists_succ, Finset.card_biUnion]
-apply Finset.sum_congr rfl
-intro a ha
-apply Finset.card_image_of_injective
-exact List.cons_injective
-intro a ha b hb hab
-rw [Function.onFun, Finset.disjoint_left]
+rw [Finset.disjoint_left]
 intro l hl hl'
 rw [Finset.mem_image] at hl hl'
 obtain ⟨x, hx, rfl⟩ := hl
@@ -230,7 +226,32 @@ exact hab h.1.symm
 ```
 :::
 :::::
-::::leanonly (proof := "{α : Type} [decα : DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S n) = [#S]_n") (lemma := "card_nodupLists") (new := "nodupLists_zero, Nat.descFactorial_zero, Finset.sum_const_nat, Finset.card_erase_of_mem") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.card_singleton, Nat.descFactorial_zero, card_nodupLists_succ, descFactorial_succ_eq_mul, Finset.sum_const_nat, Finset.card_erase_of_mem, nodupLists_succ, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, card_urn, apply, induction', intro, rfl, rw, simp_rw")
+:::::leanonly (proof := "{α : Type} [decα : DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)") (lemma := "card_nodupLists_succ") (new := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons_injective") (group := "chance.count.hyper") (uses := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons_injective, disjoint_image_cons, List.cons.injEq, Measure.count_apply_finset, count_restrict_finset, descFactorial_succ_eq_mul, apply, exact, intro, rfl, rw")
+:::solution
+```
+rw [nodupLists_succ, Finset.card_biUnion]
+apply Finset.sum_congr rfl
+intro a ha
+apply Finset.card_image_of_injective
+exact List.cons_injective
+intro a ha b hb hab
+exact disjoint_image_cons hab
+```
+:::
+:::solution
+```
+rw [nodupLists_succ, Finset.card_biUnion]
+apply Finset.sum_congr rfl
+intro a ha
+apply Finset.card_image_of_injective
+exact List.cons_injective
+intro a ha b hb hab
+apply disjoint_image_cons
+exact hab
+```
+:::
+:::::
+::::leanonly (proof := "{α : Type} [decα : DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S n) = [#S]_n") (lemma := "card_nodupLists") (new := "nodupLists_zero, Nat.descFactorial_zero, Finset.sum_const_nat, Finset.card_erase_of_mem") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.card_singleton, Nat.descFactorial_zero, card_nodupLists_succ, descFactorial_succ_eq_mul, Finset.sum_const_nat, Finset.card_erase_of_mem, nodupLists_succ, disjoint_image_cons, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, apply, induction', intro, rfl, rw, simp_rw")
 :::solution
 ```
 induction' n with n ih generalizing S
@@ -276,7 +297,7 @@ rw [ih, Finset.card_erase_of_mem ha]
 ```
 :::
 ::::
-:::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.length = n") (lemma := "length_of_mem_nodupLists") (new := "Finset.mem_singleton, Finset.mem_biUnion, Nat.add_right_cancel_iff") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.length_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.length_cons, Nat.add_right_cancel_iff, List.count_nil, Nat.descFactorial_zero, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, card_nodupLists, exact, induction', obtain, rfl, rw, simp, +simp")
+:::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.length = n") (lemma := "length_of_mem_nodupLists") (new := "Finset.mem_singleton, Finset.mem_biUnion, Nat.add_right_cancel_iff") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.length_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.length_cons, Nat.add_right_cancel_iff, List.count_nil, Nat.descFactorial_zero, disjoint_image_cons, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, exact, induction', obtain, rfl, rw, simp, +simp")
 ::::hint (anchor := "statement")
 :::en
 `simp at h` simplifies the hypothesis `h` instead of the goal; `simp [x] at h` takes your rule `x` as
@@ -326,7 +347,7 @@ simp [ih hl']
 ```
 :::
 :::::
-::::leanonly (proof := "{α : Type} {x : α} (S : Finset α) (hx : x ∈ ([] : List α)) : x ∈ S") (new := "exfalso, List.not_mem_nil") (group := "chance.count.hyper") (uses := "List.not_mem_nil, List.length_nil, List.length_cons, List.count_nil, length_of_mem_nodupLists, exact, exfalso, simp")
+::::leanonly (proof := "{α : Type} {x : α} (S : Finset α) (hx : x ∈ ([] : List α)) : x ∈ S") (new := "exfalso, List.not_mem_nil") (group := "chance.count.hyper") (uses := "List.not_mem_nil, disjoint_image_cons, List.length_nil, List.length_cons, List.count_nil, exact, exfalso, simp")
 :::en
 *Nothing in the empty list.* From a contradiction everything follows. Note that `a ∉ []` means
 `a ∈ [] → False`.
@@ -348,7 +369,7 @@ simp at hx
 ```
 :::
 ::::
-::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S") (lemma := "mem_of_mem_nodupLists") (new := "Finset.mem_of_mem_erase, List.mem_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.not_mem_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.mem_cons, Finset.mem_of_mem_erase, List.length_nil, List.length_cons, List.count_nil, length_of_mem_nodupLists, cases, exact, exfalso, induction', obtain, rfl, rw, simp, +simp")
+::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S") (lemma := "mem_of_mem_nodupLists") (new := "Finset.mem_of_mem_erase, List.mem_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.not_mem_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.mem_cons, Finset.mem_of_mem_erase, disjoint_image_cons, List.length_nil, List.length_cons, List.count_nil, cases, exact, exfalso, induction', obtain, rfl, rw, simp, +simp")
 :::solution
 ```
 induction' n with n ih generalizing S l
@@ -399,7 +420,7 @@ exact Finset.mem_of_mem_erase (ih hl' hx)
 ```
 :::
 ::::
-::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup") (lemma := "nodup_of_mem_nodupLists") (new := "Finset.notMem_erase, List.nodup_nil, List.nodup_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.nodup_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.nodup_cons, Finset.notMem_erase, mem_of_mem_nodupLists, List.mem_cons, List.not_mem_nil, List.length_nil, List.length_cons, apply, constructor, exact, induction', intro, obtain, rfl, rw, +simp")
+::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup") (lemma := "nodup_of_mem_nodupLists") (new := "Finset.notMem_erase, List.nodup_nil, List.nodup_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.nodup_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.nodup_cons, Finset.notMem_erase, mem_of_mem_nodupLists, List.mem_cons, List.not_mem_nil, disjoint_image_cons, List.length_nil, apply, constructor, exact, induction', intro, obtain, rfl, rw, +simp")
 :::solution
 ```
 induction' n with n ih generalizing S l
@@ -576,7 +597,41 @@ rw [card_isLeft_notMem, card_isLeft_mem (nodup_of_mem_nodupLists hl1), hl2]
 ```
 :::
 :::::
-:::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = ∑ l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}") (lemma := "card_map_isLeft_eq_cons_eq_sum") (new := "map_isLeft_eq_cons") (group := "chance.count.hyper") (uses := "map_isLeft_eq_cons, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons.injEq, Function.onFun, Finset.disjoint_left, Finset.mem_image, card_isLeft_notMem_eq_sub_count, card_isLeft_notMem, card_isLeft_mem_cons, List.map_cons, apply, exact, intro, obtain, rfl, rw, +nodup_of_mem_nodupLists, +mem_of_mem_nodupLists, +length_of_mem_nodupLists, +simp")
+:::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {s t : Finset α} {l l' : List α} (hll : l ≠ l') : Disjoint (s.image (· :: l)) (t.image (· :: l'))") (lemma := "disjoint_image_cons'") (new := "") (group := "chance.count.hyper") (uses := "Finset.disjoint_left, Finset.mem_image, List.cons.injEq, card_isLeft_notMem_eq_sub_count, card_isLeft_notMem, card_isLeft_mem_cons, List.map_cons, apply, exact, intro, obtain, rfl, rw")
+:::en
+*Different rests.* As with different first entries.
+:::
+
+:::de
+*Verschiedene Reste.* Wie bei verschiedenen ersten Einträgen.
+:::
+
+:::solution
+```
+rw [Finset.disjoint_left]
+intro x hx hx'
+rw [Finset.mem_image] at hx hx'
+obtain ⟨a, ha, rfl⟩ := hx
+obtain ⟨a', ha', h⟩ := hx'
+rw [List.cons.injEq] at h
+obtain ⟨h1, h2⟩ := h
+apply hll
+rw [h2]
+```
+:::
+:::solution
+```
+rw [Finset.disjoint_left]
+intro x hx hx'
+rw [Finset.mem_image] at hx hx'
+obtain ⟨a, ha, rfl⟩ := hx
+obtain ⟨a', ha', h⟩ := hx'
+rw [List.cons.injEq] at h
+exact hll h.2.symm
+```
+:::
+:::::
+:::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = ∑ l ∈ {l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}, #{a ∈ urn t f | a.isLeft = b ∧ a ∉ l}") (lemma := "card_map_isLeft_eq_cons_eq_sum") (new := "map_isLeft_eq_cons") (group := "chance.count.hyper") (uses := "map_isLeft_eq_cons, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons.injEq, disjoint_image_cons', card_isLeft_mem_cons, List.map_cons, card_isLeft_notMem_eq_sub_count, List.count_cons, apply, exact, intro, rfl, rw, +nodup_of_mem_nodupLists, +mem_of_mem_nodupLists, +length_of_mem_nodupLists, +simp")
 :::en
 *One Bool more in front, counted.*
 :::
@@ -595,15 +650,7 @@ intro x y h
 rw [List.cons.injEq] at h
 exact h.1
 intro l hl l' hl' hll
-rw [Function.onFun, Finset.disjoint_left]
-intro x hx hx'
-rw [Finset.mem_image] at hx hx'
-obtain ⟨a, ha, rfl⟩ := hx
-obtain ⟨a', ha', h⟩ := hx'
-rw [List.cons.injEq] at h
-obtain ⟨h1, h2⟩ := h
-apply hll
-rw [h2]
+exact disjoint_image_cons' hll
 ```
 :::
 :::solution
@@ -616,17 +663,12 @@ intro x y h
 rw [List.cons.injEq] at h
 exact h.1
 intro l hl l' hl' hll
-rw [Function.onFun, Finset.disjoint_left]
-intro x hx hx'
-rw [Finset.mem_image] at hx hx'
-obtain ⟨a, ha, rfl⟩ := hx
-obtain ⟨a', ha', h⟩ := hx'
-rw [List.cons.injEq] at h
-exact hll h.2.symm
+apply disjoint_image_cons'
+exact hll
 ```
 :::
 :::::
-:::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = (#{a ∈ urn t f | a.isLeft = b} - c.count b) * #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}") (lemma := "card_map_isLeft_eq_cons") (new := "Finset.sum_const") (group := "chance.count.hyper") (uses := "card_map_isLeft_eq_cons_eq_sum, mul_comm, Finset.sum_const_nat, card_isLeft_notMem_eq_sub_count, Finset.sum_congr, Finset.sum_const, smul_eq_mul, card_isLeft_notMem, Finset.card_sdiff_of_subset, Finset.filter_subset, card_isLeft_mem, apply, exact, intro, rfl, rw, +simp")
+:::::leanonly (proof := "{t f : ℕ} (b : Bool) (c : List Bool) : #{l ∈ nodupLists (urn t f) (b :: c).length | l.map isLeft = b :: c} = (#{a ∈ urn t f | a.isLeft = b} - c.count b) * #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}") (lemma := "card_map_isLeft_eq_cons") (new := "Finset.sum_const") (group := "chance.count.hyper") (uses := "card_map_isLeft_eq_cons_eq_sum, mul_comm, Finset.sum_const_nat, card_isLeft_notMem_eq_sub_count, Finset.sum_congr, Finset.sum_const, smul_eq_mul, disjoint_image_cons', Finset.card_sdiff_of_subset, Finset.filter_subset, card_isLeft_notMem, apply, exact, intro, rfl, rw, +simp")
 :::en
 *One ball more.*
 :::
@@ -657,7 +699,7 @@ rw [card_map_isLeft_eq_cons_eq_sum, Finset.sum_congr rfl (fun l hl => card_isLef
 ```
 :::
 :::::
-:::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} = [t]_(c.count true) * [f]_(c.count false)") (lemma := "card_map_isLeft_eq") (new := "card_isLeft_false, Bool.not_false, Nat.descFactorial_succ, mul_left_comm, card_isLeft_true, Bool.not_true, mul_assoc") (group := "chance.count.hyper") (uses := "List.length_nil, map_isLeft_eq_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_map_isLeft_eq_cons, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_isLeft_true, Bool.not_true, mul_assoc, add_zero, add_assoc, mul_comm, card_map_isLeft_eq_cons_eq_sum, card_isLeft_notMem, card_isLeft_mem, map_isLeft_eq_cons, cases, induction', ring, rw, simp, +simp")
+:::::leanonly (proof := "(t f : ℕ) (c : List Bool) : #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c} = [t]_(c.count true) * [f]_(c.count false)") (lemma := "card_map_isLeft_eq") (new := "card_isLeft_false, Bool.not_false, Nat.descFactorial_succ, mul_left_comm, card_isLeft_true, Bool.not_true, mul_assoc") (group := "chance.count.hyper") (uses := "List.length_nil, map_isLeft_eq_nil, Finset.card_singleton, List.count_nil, Nat.descFactorial_zero, card_map_isLeft_eq_cons, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm, Nat.descFactorial_succ, mul_left_comm, card_isLeft_true, Bool.not_true, mul_assoc, add_zero, add_assoc, mul_comm, card_map_isLeft_eq_cons_eq_sum, card_isLeft_notMem, map_isLeft_eq_cons, card_isLeft_mem_cons, cases, induction', ring, rw, simp, +simp")
 :::en
 *Mid-boss: count the numbered lists.*
 :::
@@ -689,7 +731,7 @@ ring
 ```
 :::
 :::::
-:::::leanonly (proof := "(t f n k : ℕ) : #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ∑ c ∈ lists n k, #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}") (lemma := "card_count_eq_sum_card_map_isLeft_eq") (new := "filter_count_eq_biUnion") (group := "chance.count.hyper") (uses := "filter_count_eq_biUnion, Finset.card_biUnion, Function.onFun, Finset.disjoint_left, Finset.mem_filter, card_map_isLeft_eq_cons, map_isLeft_eq_cons, List.length_nil, count_false_cons, apply, exact, intro, obtain, rfl, rw, +nodup_of_mem_nodupLists, +mem_of_mem_nodupLists, +length_of_mem_nodupLists, +simp")
+:::::leanonly (proof := "(t f n k : ℕ) : #{l ∈ nodupLists (urn t f) n | (l.map isLeft).count true = k} = ∑ c ∈ lists n k, #{l ∈ nodupLists (urn t f) c.length | l.map isLeft = c}") (lemma := "card_count_eq_sum_card_map_isLeft_eq") (new := "filter_count_eq_biUnion, disjoint_filter_eq") (group := "chance.count.hyper") (uses := "filter_count_eq_biUnion, Finset.card_biUnion, disjoint_filter_eq, card_map_isLeft_eq_cons, map_isLeft_eq_cons, card_isLeft_mem_cons, List.length_nil, apply, exact, intro, rw, +nodup_of_mem_nodupLists, +mem_of_mem_nodupLists, +length_of_mem_nodupLists, +simp")
 :::en
 *By Bools.*
 :::
@@ -702,26 +744,15 @@ ring
 ```
 rw [filter_count_eq_biUnion, Finset.card_biUnion]
 intro c hc c' hc' hcc
-rw [Function.onFun, Finset.disjoint_left]
-intro l h h'
-rw [Finset.mem_filter] at h h'
-obtain ⟨h1, h2⟩ := h
-obtain ⟨h1', h2'⟩ := h'
-apply hcc
-rw [← h2, ← h2']
+exact disjoint_filter_eq hcc
 ```
 :::
 :::solution
 ```
 rw [filter_count_eq_biUnion, Finset.card_biUnion]
 intro c hc c' hc' hcc
-rw [Function.onFun, Finset.disjoint_left]
-intro l h h'
-rw [Finset.mem_filter] at h h'
-obtain ⟨h1, rfl⟩ := h
-obtain ⟨h1', h2'⟩ := h'
-apply hcc
-exact h2'
+apply disjoint_filter_eq
+exact hcc
 ```
 :::
 :::::

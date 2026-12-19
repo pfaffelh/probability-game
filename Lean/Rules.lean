@@ -1105,6 +1105,36 @@ theorem descFactorial_succ_eq_mul (n k : ℕ) : n.descFactorial (k + 1) = n * (n
   · rw [Nat.zero_descFactorial_succ, zero_mul]
   · rw [Nat.succ_descFactorial_succ, Nat.add_sub_cancel]
 
+/-- Hypergeometric, before 4: lists with different first entries are different (proved by the player). -/
+theorem disjoint_image_cons {s t : Finset (List α)} {a b : α} (hab : a ≠ b) :
+    Disjoint (s.image (a :: ·)) (t.image (b :: ·)) := by
+  rw [Finset.disjoint_left]
+  intro l hl hl'
+  rw [Finset.mem_image] at hl hl'
+  obtain ⟨x, hx, rfl⟩ := hl
+  obtain ⟨y, hy, h⟩ := hl'
+  rw [List.cons.injEq] at h
+  exact hab h.1.symm
+
+/-- Hypergeometric, before 16: lists with different rests are different (proved by the player). -/
+theorem disjoint_image_cons' {s t : Finset α} {l l' : List α} (hll : l ≠ l') :
+    Disjoint (s.image (· :: l)) (t.image (· :: l')) := by
+  rw [Finset.disjoint_left]
+  intro x hx hx'
+  rw [Finset.mem_image] at hx hx'
+  obtain ⟨a, ha, rfl⟩ := hx
+  obtain ⟨b, hb, h⟩ := hx'
+  rw [List.cons.injEq] at h
+  exact hll h.2.symm
+
+/-- Given: the points where `g` is `c` and those where it is `c'` are apart, for `c ≠ c'`. -/
+theorem disjoint_filter_eq {β γ : Type} [DecidableEq γ] {s t : Finset β} {g : β → γ} {c c' : γ} (h : c ≠ c') :
+    Disjoint {x ∈ s | g x = c} {x ∈ t | g x = c'} := by
+  rw [Finset.disjoint_left]
+  intro x hx hx'
+  rw [Finset.mem_filter] at hx hx'
+  exact h (hx.2.symm.trans hx'.2)
+
 /-- Hypergeometric 4: one draw more, counted (proved by the player). -/
 theorem card_nodupLists_succ (S : Finset α) (n : ℕ) :
     #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n) := by
