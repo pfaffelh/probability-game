@@ -1993,7 +1993,7 @@ nicht `Fin t ⊕ Fin f`, sondern als endliche Menge in `Fin t ⊕ Fin f` definie
 ```
 def urn (t f : ℕ) : Finset (Fin t ⊕ Fin f) := univ
 
-/-- The colour of a ball `a ∈ urn t f`. -/
+/-- The Bool of a ball `a ∈ urn t f`. -/
 def Sum.isLeft : α ⊕ β → Bool
   | inl _ => true
   | inr _ => false

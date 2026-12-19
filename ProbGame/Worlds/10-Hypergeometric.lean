@@ -28,7 +28,7 @@ nicht `Fin t ⊕ Fin f`, sondern als endliche Menge in `Fin t ⊕ Fin f` definie
 ```
 def urn (t f : ℕ) : Finset (Fin t ⊕ Fin f) := univ
 
-/-- The colour of a ball `a ∈ urn t f`. -/
+/-- The Bool of a ball `a ∈ urn t f`. -/
 def Sum.isLeft : α ⊕ β → Bool
   | inl _ => true
   | inr _ => false
@@ -54,14 +54,14 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 
 :::en
 First the urn, and the number of all lists. Since they are alike, `hypergeometric` is then a matter of
-counting: the lists with $`k` times `true`. These by their colours `c`, counted by induction; then as
-in *Binomial*: a sum over the colour lists. In Lean only.
+counting: the lists with $`k` times `true`. These by their Bools `c : List Bool`, counted by induction; then
+as in *Binomial*: a sum over the lists `c`. In Lean only.
 :::
 
 :::de
 Zuerst die Urne und die Anzahl aller Listen. Da sie gleich wahrscheinlich sind, ist `hypergeometric`
-dann eine Sache des Zählens: die Listen mit $`k`-mal `true`. Diese nach ihren Farben `c`, per Induktion
-gezählt; dann wie in *Binomial*: eine Summe über die Farblisten. Nur in Lean.
+dann eine Sache des Zählens: die Listen mit $`k`-mal `true`. Diese nach ihren Bools `c : List Bool`, per
+Induktion gezählt; dann wie in *Binomial*: eine Summe über die Listen `c`. Nur in Lean.
 :::
 
 ::::leanonly (proof := "(t f : ℕ) : #(urn t f) = t + f") (lemma := "card_urn") (new := "urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin") (group := "chance.count.hyper") (uses := "urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, rw")
