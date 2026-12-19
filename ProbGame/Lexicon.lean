@@ -467,28 +467,11 @@ def ENNReal := WithTop ℝ≥0
 :::
 
 :::en
-- You have `zero_add : 0 + a = a`, with the zero on the left. Here it stands on
-  the right.
-:::
-
-:::de
-- Du hast `zero_add : 0 + a = a`, mit der Null links. Hier steht sie rechts.
-:::
-
-:::en
 *Level 3.*
 :::
 
 :::de
 *Level 3.*
-:::
-
-:::en
-- For Lean, `a + b + c` is `(a + b) + c`.
-:::
-
-:::de
-- Für Lean ist `a + b + c` dasselbe wie `(a + b) + c`.
 :::
 
 :::en
@@ -820,14 +803,6 @@ IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 :::
 
 :::en
-- A point mass has mass one at its point.
-:::
-
-:::de
-- Eine Punktmasse hat an ihrem Punkt die Masse eins.
-:::
-
-:::en
 *Level 9.* *Where the mass goes.*
 :::
 
@@ -985,14 +960,6 @@ IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 
 :::de
 *Level 20.* *Ein Zug ist ein `do_draw`-Block.*
-:::
-
-:::en
-- A move `P.map f` is a `do_draw` block: draw `x` from `P`, then `f x` for sure.
-:::
-
-:::de
-- Ein Zug `P.map f` ist ein `do_draw`-Block: `x` aus `P` ziehen, dann sicher `f x`.
 :::
 
 :::en
@@ -1191,33 +1158,11 @@ def unitInterval.symm : I → I :=
 :::
 
 :::en
-- What this world prepared, together: $`p` and its rest $`1 - p` make
-  one. The rest is `1 - ↑p`; adding back what was taken away needs `(↑p : ℝ≥0∞) ≤ 1`:
-  `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
-:::
-
-:::de
-- Was diese Welt vorbereitet hat, zusammen: $`p` und sein Rest
-  $`1 - p` ergeben eins. Der Rest ist `1 - ↑p`; das Abgezogene wieder dazuzuzählen braucht
-  `(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
-:::
-
-:::en
 *Level 7.* *Boss, part 2: the rest of the rest.*
 :::
 
 :::de
 *Level 7.* *Endgegner, Teil 2: der Rest vom Rest.*
-:::
-
-:::en
-- One minus the rest is $`p` again. Taking away twice needs two
-  conditions: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
-:::
-
-:::de
-- Eins minus der Rest ist wieder $`p`. Zweimal abziehen braucht
-  zwei Bedingungen: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
 :::
 
 :::en
@@ -1292,14 +1237,6 @@ def Ber (p : I) : Measure Bool := ↑p • dirac true + ↑(σ p) • dirac fals
 
 :::de
 *Level 5.* *Ein unbenutztes `Ber p`.*
-:::
-
-:::en
-- The outcome of the trial is not used (`_`): what is left?
-:::
-
-:::de
-- Das Ergebnis des Versuchs wird nicht benutzt (`_`): Was bleibt?
 :::
 
 :::en

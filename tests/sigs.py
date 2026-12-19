@@ -36,19 +36,37 @@ first = len(lines) + 1
 lines += ['set_option pp.universes false', 'set_option pp.mvars false', 'set_option pp.coercions.types true'] + [f'#check {n}' for n in names] + [sep + tail]
 with tempfile.NamedTemporaryFile('w', suffix='.lean', delete=False) as f:
     f.write('\n'.join(lines))
-out = subprocess.run(['lake', 'env', 'lean', '--json', f.name], cwd=journal, capture_output=True, text=True).stdout
+run = subprocess.run(['lake', 'env', 'lean', '--json', f.name], cwd=journal, capture_output=True, text=True)
+out = run.stdout
+# (Lean did not run at all, e.g. no journal project there: game.js stays as it is)
+if not out.strip(): sys.exit(f'lake env lean gave nothing (exit {run.returncode}): {run.stderr.strip()[:500]}')
+LET = re.compile(r'^(.*\bdo(_draw)?\s+)?let\s[^←]*←')
+def one_line(ls):
+    """The lines of Lean's answer as one: the lines of a do block with `;` between them, as the inventory
+    writes them; a draw from a block of its own (`let y ←` alone on its line, the block deeper below it)
+    in brackets: do_draw let y ← (do_draw let x ← P; κ x); η y."""
+    ind = lambda l: len(l) - len(l.lstrip())
+    t, i, sep = ls[0].strip(), 1, ('; ' if LET.match(ls[0].strip()) and not ls[0].rstrip().endswith('←') else ' ')
+    prev = ls[0]
+    while i < len(ls):
+        if prev.rstrip().endswith('←') and LET.match(prev.strip()):
+            j = i
+            while j < len(ls) and ind(ls[j]) > ind(prev): j += 1
+            t += ' (' + one_line(ls[i:j]) + ')'
+            prev, i, sep = ls[j - 1], j, '; '
+            continue
+        t += sep + ls[i].strip()
+        prev = ls[i]
+        sep = '; ' if LET.match(prev.strip()) and not prev.rstrip().endswith('←') else ' '
+        i += 1
+    return t
 sigs = {}
 for l in out.splitlines():
     try: m = json.loads(l)
     except ValueError: continue
     i = m['pos']['line'] - first - 3  # (after the three set_option lines)
     if m['severity'] == 'information' and 0 <= i < len(names):
-        # (one line: the lines of a do block with `;` between them, as the inventory writes them)
-        ls = m['data'].split('\n')
-        t = ls[0]
-        for prev, l in zip(ls, ls[1:]):
-            t += ('; ' if re.match(r'^(.*\bdo\s+)?let\s[^←]*←', prev.strip()) else ' ') + l.strip()
-        t = re.sub(r'\s+', ' ', t).strip()
+        t = re.sub(r'\s+', ' ', one_line(m['data'].split('\n'))).strip()
         t = re.sub(r'^ProbGame\.', '', re.sub(r'^(\S+?)\.\{[^}]*\}', r'\1', t))
         # (every arrow with its type, (↑p : ℝ≥0∞); I itself as the goals show it)
         t = t.replace('(↑I : Type)', 'I').replace(': ↑I)', ': I)')

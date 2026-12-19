@@ -2111,18 +2111,20 @@
   // ---------------------------------------------------------------- Lean
 
   // A backend with Lean (server/bridge.py, with the journal's Journal.Notes.RandDoUnbundled as base): on a server,
-  // `/lean` next to the site; else `?backend=http://127.0.0.1:8091` in the address (kept;
+  // `/lean` next to the site; on a local page `?backend=http://127.0.0.1:8091` in the address (kept;
   // `?backend=` switches it off). It checks the proofs line by line.
+  // (only on a local page: on the public site a link with ?backend= would send a visitor's proofs to
+  // another server, or switch Lean off, for good; review 2026-12-19)
   let BACKEND = (() => {
     const local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
     // (the bridge beside the site: /pg/lean/ for the game at /pg/, else /lean/)
     const served = local ? null : location.origin + (location.pathname.startsWith('/pg/') ? '/pg/lean' : '/lean')
+    if (!local) return served
     try {
       const q = new URLSearchParams(location.search).get('backend')
-      if (q !== null) { if (q) localStorage.setItem('pg:backend', q); else localStorage.setItem('pg:backend', '') }
-      const stored = localStorage.getItem('pg:backend')
-      return stored === null ? served : stored || null
-    } catch { return served }
+      if (q !== null) localStorage.setItem('pg:backend', q)
+      return localStorage.getItem('pg:backend') || null
+    } catch { return null }
   })()
 
   // ---------------------------------------------------------------- exact fractions
@@ -2597,7 +2599,9 @@
       const a = t.slice(j, k).trim()
       // (not a cast ↑n: Lean does not know into which type, and add_comm ↑n finds nothing)
       if (!a || /^[∑∏∀∃λ↑]|^fun\b/.test(a)) continue
-      out.push(/\s/.test(a) && !/^\(.*\)$/.test(a) ? `(${a})` : a)
+      // (in brackets as a whole: the bracket that opens it closes at its end, not (a + b) * (c + d))
+      const whole = (() => { if (a[0] !== '(') return false; let d = 0; for (let q = 0; q < a.length; q++) { if (a[q] === '(') d++; if (a[q] === ')' && --d === 0) return q === a.length - 1 } return false })()
+      out.push(/\s/.test(a) && !whole ? `(${a})` : a)
     }
     return out
   }
@@ -3488,7 +3492,8 @@
         flip(m)
       }
     }
-    flash(text) { if (!this.info) return; this.info.textContent = text; this.info.classList.add('pg-warn'); setTimeout(() => this.info.classList.remove('pg-warn'), 1500) }
+    // (kept for the redraw that follows a refused wire: it builds a new info line; review 2026-12-19)
+    flash(text, again = false) { if (!again) this.flashed = { text, at: Date.now() }; if (!this.info) return; this.info.textContent = text; this.info.classList.add('pg-warn'); setTimeout(() => this.info.classList.remove('pg-warn'), 1500) }
 
     // ---- dragging
     toSvg(e) { const pt = this.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(this.svg.getScreenCTM().inverse()) }
@@ -3859,6 +3864,7 @@
       undo.addEventListener('click', () => this.undo()); reset.addEventListener('click', () => this.reset())
       tools.append(undo, reset)
       this.info = el('div', 'pg-info', '')
+      if (this.flashed && Date.now() - this.flashed.at < 1500) this.flash(this.flashed.text, true)
       const ln = el('div', 'pg-lean-state')
       ln.append(el('span', 'pg-lean-label', tr('Lean:') + ' '), el('code', '', this.leanState()))
       // (with coins: what the target is, a distribution; without: the hint at the game piece says it)
@@ -4275,7 +4281,7 @@
     "binomial_zero": "theorem binomial_zero (p : I) : binomial p 0 = dirac 0",
     "binomial_one": "theorem binomial_one (p : I) : binomial p 1 = (Ber p).map Bool.toNat",
     "binomial_succ": "theorem binomial_succ (p : I) (n : ℕ) : binomial p (n + 1) = do_draw let X ← Ber p; let Y ← binomial p n; dirac (X.toNat + Y)",
-    "bind_bind": "theorem bind_bind {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (κ : α → Measure β) (η : β → Measure γ) : (do_draw let y ←; do_draw let x ← P; κ x η y) = do_draw let x ← P; let y ← κ x; η y",
+    "bind_bind": "theorem bind_bind {α β γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [DiscreteMeasurableSpace β] (P : Measure α) (κ : α → Measure β) (η : β → Measure γ) : (do_draw let y ← (do_draw let x ← P; κ x); η y) = do_draw let x ← P; let y ← κ x; η y",
     "dirac_bind": "theorem dirac_bind {α β : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] [MeasurableSpace β] (a : α) (κ : α → Measure β) : (do_draw let x ← dirac a; κ x) = κ a",
     "add_zero": "theorem add_zero {M : Type u_2} [AddZeroClass M] (a : M) : a + 0 = a",
     "add_assoc": "theorem add_assoc {G : Type u_1} [AddSemigroup G] (a b c : G) : a + b + c = a + (b + c)",
@@ -4552,6 +4558,7 @@
   // its name and its explicit arguments in front, `binomial_succ p n : binomial p (n + 1) = …`, the hypotheses
   // as `(h : …)`; the implicit ones ({…}) and the instances ([…]) left out, Lean finds them. The arguments
   // from Lean's own signature (LEAN_SIGS); only where their names are those of the shown statement.)
+  // (an argument `f : α → β` or `κ : α → Measure β` is data, not a hypothesis: map_apply f P b; review 2026-12-19)
   const explicitArgs = name => {
     const full = LEAN_SIGS[name]
     if (!full) return null
@@ -4566,7 +4573,7 @@
       const b = s.slice(i + 1, j), open = s[i]; i = j + 1
       if (open !== '(') continue
       const k = b.indexOf(' : '), type = b.slice(k + 3)
-      for (const n of b.slice(0, k).split(' ')) out.push({ name: n, type, prop: /[=≠≤<↔∧∨¬∈∉⊆∀∃→]|IsProbabilityMeasure|\.Nodup\b/.test(type) })
+      for (const n of b.slice(0, k).split(' ')) out.push({ name: n, type, prop: /[=≠≤<↔∧∨¬∈∉⊆∀∃]|IsProbabilityMeasure|\.Nodup\b/.test(type) })
     }
     return out
   }
@@ -4704,7 +4711,7 @@
     { name: 'bind_bind', kind: 'lemma', sig: '(do_draw let y ← (do_draw let x ← P; κ x); η y) = (do_draw let x ← P; let y ← κ x; η y)', en: 'Proved by you in Discrete, for Bool; it holds for every type: a do_draw block in a do_draw block is one do_draw block.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Ein do_draw-Block in einem do_draw-Block ist ein do_draw-Block.' },
     { name: 'dirac_bind', kind: 'lemma', sig: '(do_draw let x ← dirac a; κ x) = κ a',
       en: 'Proved by you in Discrete, for Bool; it holds for every type: throwing a point mass is no throw.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: Eine Punktmasse zu werfen ist kein Wurf.' },
-    { name: 'add_zero', kind: 'lemma', sig: 'a + 0 = a', en: 'Proved by you in Discrete: adding zero.', de: 'Von dir bewiesen in „Discrete“: Null addieren.' },
+    { name: 'add_zero', kind: 'lemma', sig: 'a + 0 = a', en: 'Proved by you in ℝ≥0∞: adding zero.', de: 'Von dir bewiesen in „ℝ≥0∞“: Null addieren.' },
     { name: 'add_assoc', kind: 'rule', sig: 'a + b + c = a + (b + c)', en: 'Brackets in sums.', de: 'Klammern in Summen.' },
     { name: 'bind_dirac_eq_map', kind: 'lemma', sig: '(do_draw let x ← P; dirac (f x)) = P.map f',
       en: 'Proved by you in Discrete, for Bool; it holds for every type: a move as a do_draw block.', de: 'Von dir bewiesen in „Discrete“, für Bool; es gilt für jeden Typ: ein Zug als do_draw-Block.' },
@@ -4725,7 +4732,7 @@
     { name: 'ring', kind: 'tactic', insert: 'ring', sig: 'ring', en: 'Proves an equation that holds by computing with + and * alone (commutative, associative, distributive, powers), whatever the letters are.', de: 'Beweist eine Gleichung, die allein durch Rechnen mit + und * gilt (kommutativ, assoziativ, distributiv, Potenzen), was auch immer die Buchstaben sind.' },
     { name: 'mass_zero', kind: 'rule', sig: '(↑(0 : I) : ℝ≥0∞) = 0', en: 'The number 0, as a mass.', de: 'Die Zahl 0, als Masse.' },
     { name: 'mass_mul', kind: 'rule', sig: '(↑(p * q) : ℝ≥0∞) = ↑p * ↑q', en: 'A product of numbers in [0, 1], as a mass.', de: 'Ein Produkt von Zahlen in [0, 1], als Masse.' },
-    { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_draw let b ← Ber p; κ b) {x} = (↑p : ℝ≥0∞) * κ true x + ↑(σ p) * κ false x', en: 'Proved by you in Bernoulli: a draw that starts with Ber p, at any point, through true and through false.', de: 'Von dir bewiesen in „Bernoulli“: ein Ziehen, das mit Ber p beginnt, an jedem Punkt, über true und über false.' },
+    { name: 'Ber_bind_apply', kind: 'lemma', sig: '(do_draw let b ← Ber p; κ b) {x} = (↑p : ℝ≥0∞) * κ true {x} + ↑(σ p) * κ false {x}', en: 'Proved by you in Bernoulli: a draw that starts with Ber p, at any point, through true and through false.', de: 'Von dir bewiesen in „Bernoulli“: ein Ziehen, das mit Ber p beginnt, an jedem Punkt, über true und über false.' },
     { name: 'beq_self_eq_true', kind: 'lemma', sig: '(a == a) = true', en: 'Proved by you in Bool: a point tested against itself (on Bool; it holds for every type with ==).', de: 'Von dir bewiesen in „Bool“: ein Punkt, mit sich selbst verglichen (auf Bool; es gilt für jeden Typ mit ==).' },
     { name: 'dirac_self', kind: 'lemma', sig: '(dirac a) {a} = 1', en: 'Proved by you in Discrete: a point mass at its point (on Bool; it holds for every type).', de: 'Von dir bewiesen in „Discrete“: eine Punktmasse an ihrem Punkt (auf Bool; es gilt für jeden Typ).' },
     { name: 'dirac_zero_succ', kind: 'rule', sig: '(dirac 0) {k + 1} = 0', en: 'The point mass at 0 has nothing at k + 1.', de: 'Die Punktmasse bei 0 hat bei k + 1 nichts.' },
@@ -4744,8 +4751,8 @@
     { name: 'pow_zero', kind: 'rule', sig: 'a ^ 0 = 1', en: 'The zeroth power.', de: 'Die nullte Potenz.' },
     { name: 'pow_succ', kind: 'rule', sig: 'a ^ (n + 1) = a ^ n * a', en: 'One factor more, at the end.', de: 'Ein Faktor mehr, am Ende.' },
     { name: 'mul_comm', kind: 'rule', sig: 'a * b = b * a', en: 'Turning a product round.', de: 'Ein Produkt umdrehen.' },
-    { name: 'one_mul', kind: 'lemma', sig: '1 * a = a', en: 'Proved by you in Bernoulli: one times.', de: 'Von dir bewiesen in „Bernoulli“: Eins mal.' },
-    { name: 'zero_mul', kind: 'lemma', sig: '0 * a = 0', en: 'Proved by you in Bernoulli: zero times.', de: 'Von dir bewiesen in „Bernoulli“: Null mal.' },
+    { name: 'one_mul', kind: 'lemma', sig: '1 * a = a', en: 'Proved by you in ℝ≥0∞: one times.', de: 'Von dir bewiesen in „ℝ≥0∞“: Eins mal.' },
+    { name: 'zero_mul', kind: 'lemma', sig: '0 * a = 0', en: 'Proved by you in ℝ≥0∞: zero times.', de: 'Von dir bewiesen in „ℝ≥0∞“: Null mal.' },
     { name: 'add_right_comm', kind: 'rule', sig: 'a + b + c = a + c + b', en: 'The last two summands swapped.', de: 'Die letzten beiden Summanden getauscht.' },
     { name: 'Nat.choose_self', kind: 'rule', sig: 'n.choose n = 1', en: 'All of n: one way.', de: 'Alle aus n: eine Möglichkeit.' },
     { name: 'Nat.choose_zero_right', kind: 'rule', sig: 'n.choose 0 = 1', en: 'None of n: one way.', de: 'Keins aus n: eine Möglichkeit.' },
@@ -5003,7 +5010,7 @@
     '{x} you have, but this level does not offer it: its inventory shows only what fits here.': '{x} hast du schon, aber dieses Level bietet es nicht an: Sein Inventar zeigt nur, was hier passt.',
     '{x} is not in your inventory.': '{x} ist nicht in deinem Inventar.',
     'This tactic is not in your inventory: {x}': 'Diese Taktik ist nicht in deinem Inventar: {x}',
-    'Statement': 'Aussage', 'a tactic, e.g. rw [Ber_true]': 'eine Taktik, z. B. rw [Ber_true]', 'a tactic, e.g. rw [uniformOn_def]': 'eine Taktik, z. B. rw [uniformOn_def]', 'a tactic, e.g. rfl': 'eine Taktik, z. B. rfl', 
+    'Statement': 'Aussage', 'a tactic, e.g. {t}': 'eine Taktik, z. B. {t}', 
     
   })
   // Lean's messages, as the player sees the goals: short names, I for the unit interval; and in front of
@@ -5335,17 +5342,12 @@
       document.addEventListener('keydown', e => { if (e.key === 'Escape') close() })
       // (a press on a choice that something else took, the user: "the choice stays open but is not taken,
       // sometimes": by its place, the choice all the same)
-      // (diagnosis, the user: "the choice stays open, sometimes": while a choice is open, each press and
-      // click, where it went, as an event to the server; at most 12 a choice)
-      const where = e => { const t = e.target, c = t?.closest?.('button, [class]'); return `${t?.tagName?.toLowerCase()}.${(c?.className?.baseVal ?? c?.className ?? '').toString().split(' ').slice(0, 2).join('.')} "${(c?.textContent ?? '').trim().slice(0, 18)}" ${e.pointerType ?? ''} ${Math.round(e.clientX)},${Math.round(e.clientY)}` }
-      this.diag = msg => { if (this.choice && (this.diagN = (this.diagN ?? 0) + 1) <= 12) track('diag', this.levelRoot, { msg: `${this.choice.from}: ${msg}`.slice(0, 200) }) }
-      for (const t of ['pointerdown', 'pointerup', 'click']) document.addEventListener(t, e => { if (this.choice && this.box.contains(e.target) || this.choice && t !== 'pointerup') this.diag(`${t} ${where(e)}`) }, true)
       document.addEventListener('pointerdown', e => {
         if (!this.choice || e.button !== 0 || e.target.closest?.('.pg-chip-pop')) return
         const hit = [...this.box.querySelectorAll('.pg-chip-pop .pg-chip-choice')].find(c => {
           const r = c.getBoundingClientRect(); return r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
         })
-        if (hit) { console.warn('pg: a choice taken by its place; the press went to', e.target); e.preventDefault(); e.stopPropagation(); hit.pgTap?.(e); return }
+        if (hit) { e.preventDefault(); e.stopPropagation(); hit.pgTap?.(e); return }
         if (!e.target.closest?.('.pg-chip, .pg-key, .pg-proof-input')) close()
       }, true)
       this.statement = root.dataset.proof; this.lemma = root.dataset.lemma
@@ -5483,6 +5485,14 @@
     }
     // where an item comes in: world 0 has an inventory of its own (`w0`), the other worlds share one (`at`)
     get worldB() { return this.group === 'bool' }
+    // (the example of the empty input line: a rule this level has, not one of a later world; review 2026-12-19)
+    example() {
+      if (this.worldB || !this.available(INVENTORY.find(i => i.name === 'rw'))) return 'rfl'
+      // (an equation without hypotheses: what rw takes as it stands)
+      const eq = i => { const f = LEAN_SIGS[i.name] ?? '', k = topColon(f); return k > 0 && / = /.test(f.slice(k)) && !/[→↔∀]/.test(f.slice(k)) && !(explicitArgs(i.name) ?? []).some(a => a.prop) }
+      const it = INVENTORY.find(i => (i.kind === 'rule' || i.kind === 'lemma') && /^[\w.']+$/.test(i.name) && eq(i) && this.available(i))
+      return it ? `rw [${it.name}]` : 'rfl'
+    }
 
     // shown once the board is solved, or when the player opens it before (tab ∀ Lean, the user)
     update() {
@@ -5863,7 +5873,7 @@
         case 'decide': return this.put('decide')
         case 'revert': {
           // (all the names of the goal, in their order: the player may take some away)
-          const ns = this.vars().map(x => x.name).filter(n => !/^inst/.test(n) && !/†/.test(n))
+          const ns = this.vars().map(x => x.name).filter(usable)
           return ns.length ? this.put(`revert ${ns.join(' ')}`) : this.nothing(tr('No variable in this goal to revert.'))
         }
         case 'funext': return this.put(`funext ${this.fresh('x', 'y', 'z', 'b')}`)
@@ -6067,14 +6077,12 @@
 
     // the choice of a tapped theorem or fact, right at it: rw, apply, exact, …
     choicePop() {
-      if (this.diagFor !== this.choice) { this.diagFor = this.choice; this.diagN = 0 }
       hoverHide()
       const pop = el('span', 'pg-chip-pop')
       for (const o of this.choice.options) {
         const c = el('button', 'pg-chip pg-chip-choice', o.label); c.type = 'button'; c.title = o.text
         // (an option with a second choice: `f`, then `true` or `false`)
         onTap(c, c.pgTap = () => {
-          this.diag?.(`taken ${o.label}`)
           if (!this.choice) return
           if (o.next) {
             const v = this.input?.value ?? '', base = this.choice.base ?? (/<;>\s*$/.test(v) ? v.replace(/\s*$/, ' ') : '')
@@ -6334,7 +6342,7 @@
       const row = el('div', 'pg-proof-input')
       // (a text field that grows with what is typed, so that all of it stays in sight; Enter runs it)
       this.input = el('textarea'); this.input.rows = 1; this.input.spellcheck = false; this.input.autocapitalize = 'off'; this.input.autocomplete = 'off'; this.input.enterKeyHint = 'go'; this.input.setAttribute('autocorrect', 'off')
-      this.input.placeholder = this.gapsOpen ? (this.gapChoices ? tr('what goes into ▢: choose it above') : tr('what goes into ▢, e.g. p')) : this.worldB ? tr('a tactic, e.g. rfl') : this.world === 'ProbGame.Worlds.09-Uniform' ? tr('a tactic, e.g. rw [uniformOn_def]') : tr('a tactic, e.g. rw [Ber_true]')
+      this.input.placeholder = this.gapsOpen ? (this.gapChoices ? tr('what goes into ▢: choose it above') : tr('what goes into ▢, e.g. p')) : tr('a tactic, e.g. {t}', { t: this.example() })
       this.input.value = this.typed ?? ''
       // (the caret where it was: the chips put their word there)
       if (this.caret != null && this.caret < this.input.value.length) { const c = this.caret, i = this.input; i.setSelectionRange(c, c); requestAnimationFrame(() => { if (i === this.input) i.setSelectionRange(c, c) }) } else this.caret = null
@@ -6403,7 +6411,7 @@
           // a long press shows what it says (a phone has no hover); a tap puts it into the input
           let timer = null
           const stop = () => { clearTimeout(timer); timer = null }
-          b.addEventListener('pointerdown', () => { stop(); timer = setTimeout(() => { timer = null; this.pressed = true; this.peek = this.peek === item.name ? null : item.name; this.render() }, 450) })
+          b.addEventListener('pointerdown', () => { stop(); this.pressed = false; timer = setTimeout(() => { timer = null; this.pressed = true; this.peek = this.peek === item.name ? null : item.name; this.render() }, 450) })
           for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop)
           b.addEventListener('contextmenu', e => e.preventDefault())
           b.addEventListener('click', () => {
@@ -6491,7 +6499,7 @@
         // closed keeps the place; again when the proof comes into view, or its space changes)
         // (at the start of a level, nothing played yet: its top, the statement, in view)
         const end = () => { scroll.scrollTop = this.atStart() ? 0 : scroll.scrollHeight }
-        if (this.keepScroll && top) scroll.scrollTop = top; else { end(); requestAnimationFrame(end) }
+        if (this.keepScroll && top != null) scroll.scrollTop = top; else { end(); requestAnimationFrame(end) }
         new ResizeObserver(() => { if (scroll.clientHeight && !this.keptAt) end() }).observe(scroll)
         scroll.addEventListener('scroll', () => { this.keptAt = scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 4 }, { passive: true })
         this.keptAt = false
@@ -6534,7 +6542,7 @@
     'Lean did not take the line: see why above the input.': 'Lean hat die Zeile nicht genommen: warum, steht über der Eingabe.',
     'Type a tactic, or tap one in the inventory.': 'Tippe eine Taktik ein, oder tippe eine im Inventar an.', 'One goal left.': 'Noch ein Ziel.', '{n} goals left.': 'Noch {n} Ziele.',
     'Tips': 'Tipps', 'Types at the arrows': 'Typen an den Pfeilen', 'Types': 'Typen', 'Picture': 'Bild', 'constructor splits a goal A ∧ B or A ↔ B, and only such a goal.': 'constructor teilt ein Ziel A ∧ B oder A ↔ B, und nur ein solches.', 'Signature': 'Unterschrift', 'unknown': 'unbekannt', 'engraving, c. 1865': 'Stich, um 1865', 'photo, 1886': 'Foto, 1886', 'after François Quesnel': 'nach François Quesnel', 'Tip': 'Tipp', 'Got it': 'Verstanden', 'Close': 'Schließen', 'Restart': 'Neu', 'Next': 'Weiter', 'Next ›': 'Weiter ›',
-    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'simp: new here, so not yet by itself; give it: simp [{x}].': 'simp: neu hier, daher noch nicht von selbst; gib es mit: simp [{x}].', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number or list in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl und keine Liste für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', 'No assumption ∃ … or A ∧ B to take apart.': 'Keine Annahme ∃ … oder A ∧ B zum Auseinandernehmen.', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
+    'Next world ›': 'Nächste Welt ›', 'Show statements': 'Aussagen zeigen', 'simp: the simplifier uses it by itself.': 'simp: der Simplifier benutzt es von selbst.', 'simp: new here, so not yet by itself; give it: simp [{x}].': 'simp: neu hier, daher noch nicht von selbst; gib es mit: simp [{x}].', 'Hide statements': 'Aussagen verbergen', 'Tap {x}, then the Output.': 'Tippe {x} an, dann den Ausgang.', 'No variable in this goal to split with cases.': 'In diesem Ziel gibt es keine Variable, die cases aufteilen könnte.', 'No natural number or list in this goal for induction.': 'In diesem Ziel gibt es keine natürliche Zahl und keine Liste für eine Induktion.',  'No variable in this goal to revert.': 'In diesem Ziel gibt es keine Variable für revert.', 'No assumption ∃ …, A ∧ B or A ∨ B to take apart.': 'Keine Annahme ∃ …, A ∧ B oder A ∨ B zum Auseinandernehmen.', 'engraving, c. 1865': 'Stich, um 1865', 'after François Quesnel': 'nach François Quesnel', 'photo, 1886': 'Foto, 1886', plain: 'ohne', 'This wire belongs to the level; it stays.': 'Diese Leitung gehört zum Level; sie bleibt.', '{x} is wired by the level; it stays so.': '{x} ist vom Level verdrahtet; das bleibt so.', 'World': 'Welt', 'Board': 'Spielfeld', 'Proof ': 'Beweis', 'This world': 'Diese Welt',
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',
@@ -6781,10 +6789,11 @@
       ok.textContent = i < steps.length - 1 ? tr('Next ›') : tr('Got it')
       place()
       s.anchor?.()?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-      place(); requestAnimationFrame(() => place()); setTimeout(place, 250)
+      place(); requestAnimationFrame(() => closed || place()); setTimeout(() => closed || place(), 250)
     }
+    let closed = false
     const close = () => {
-      tour = null; overlay.remove(); back.disconnect(); strip.remove()
+      closed = true; tour = null; overlay.remove(); back.disconnect(); strip.remove()
       document.removeEventListener('keydown', esc); document.removeEventListener('pointerdown', beside, true)
       removeEventListener('resize', place); document.removeEventListener('scroll', place, true)
       dones.forEach(f => f())
@@ -7063,7 +7072,8 @@
     const lean = barButton('pg-lean-button', 'λ', 'Lean'), tips = barButton('pg-tips-button', '💡', tr('Tips'))
     const next = barButton('pg-next-button', '›', tr('Next ›'), tr('Next'))
     const types = barButton('pg-types-button', '↑:', tr('Types at the arrows'), tr('Types'))
-    const nextWorld = document.querySelector('nav.prev-next-buttons a[rel="next"]')
+    // (the page after the last world is the Lexicon: no world, and so no Next at the last level, the user 2026-12-19)
+    const nextWorld = [document.querySelector('nav.prev-next-buttons a[rel="next"]')].find(a => a && !/(^|\/)Lexicon\/?(#.*)?$/.test(a.getAttribute('href')))
     // On phones the gates of a circuit are behind ＋ (as in the IPM): a popover above the tool bar;
     // a tap takes a gate, a finger held on one drags it onto the board.
     const add = barButton('pg-add-button', '＋', tr('Add a gate'), tr('Gate')), pop = el('div', 'pg-popover')
@@ -7191,6 +7201,7 @@
       tabLean.title = ''
       const last = current === levels.length - 1, lean2 = toLean()
       next.disabled = last && !nextWorld && !lean2
+      next.style.display = next.disabled ? 'none' : ''
       // (Next names where it goes: to the proof of the board just solved, else on; and it is green only
       // when this level, or its board, is solved: before, it is a button like the others)
       const nextLabel = tr(lean2 ? 'To the proof ›' : last ? 'Next world ›' : 'Next ›')
@@ -7312,8 +7323,8 @@
   // drawing without putting back is a multi-stage experiment (each draw depends on the ones before). Since
   // 2026-12-07 (later) Binomial comes first, with Sequences in it; the side way in the middle column under
   // [0, 1], the user)
-  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Binomial': ['Bernoulli'], 'Hypergeometric': ['Binomial'] }
-  // (Hypergeometric straight under Binomial since 2026-12-10, the user)
+  const PREDS = { 'ENNReal': [], 'Discrete': ['Circuits', 'ENNReal'], 'Unit-Interval': [], 'Bernoulli': ['Discrete', 'Unit-Interval'], 'Binomial': ['Bernoulli'] }
+  // (Hypergeometric under Uniform only, the world before it, the user 2026-12-19)
   const COLUMN = { 'ENNReal': 1, 'Unit-Interval': 1 }
   const fetched = new Set()
   function worldMap() {
@@ -7475,7 +7486,7 @@
 
   // The front page: one button, which starts at the first world or goes on where one left off.
   function startButton() {
-    if (document.querySelector('.pg-level, .pg-lexicon')) return
+    if (document.querySelector('.pg-level, .pg-lexicon') || location.pathname.replace(/index\.html$/, '') !== siteRoot()) return
     const first = worldLinks()[0], h1 = document.querySelector('main h1')
     if (!first || !h1) return
     let last = null

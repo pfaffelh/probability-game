@@ -154,16 +154,6 @@ simp [h]
 ::::hint (anchor := "none")
 ::::
 
-::::hint (anchor := "gap")
-:::en
-The outcome of the trial is not used (`_`): what is left?
-:::
-
-:::de
-Das Ergebnis des Versuchs wird nicht benutzt (`_`): Was bleibt?
-:::
-::::
-
 :::en
 *An unused `Ber p`.*
 :::

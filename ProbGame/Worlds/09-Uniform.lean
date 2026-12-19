@@ -58,16 +58,6 @@ However, `#` (i.e. the cardinality) only works for `Finset`s, but not for `Set`s
 :::
 ::::
 
-:::en
-The uniform distribution on a finite set: first as a sum of diracs, from it the share of `S` in `T`,
-then the rule of Laplace, *favourable by possible*, for a map. In Lean only.
-:::
-
-:::de
-Die Gleichverteilung auf einer endlichen Menge: zuerst als Summe von Diracs, daraus der Anteil von `S`
-in `T`, dann die Regel von Laplace, *günstige durch mögliche*, für eine Abbildung. Nur in Lean.
-:::
-
 :::::leanonly (proof := "{α : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] (S : Finset α) : uniformOn S = (#S : ℝ≥0∞)⁻¹ • ∑ a ∈ S, dirac a") (lemma := "uniformOn_eq_sum") (new := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset") (group := "chance.count.hyper") (uses := "uniformOn_def, Measure.count_apply_finset, count_restrict_finset, rw")
 ::::hint (anchor := "statement")
 :::en

@@ -67,17 +67,6 @@ rw [add_comm b a, zero_add]
 :::hint (anchor := "none")
 :::
 
-::::hint (anchor := "statement")
-:::en
-You have `zero_add : 0 + a = a`, with the zero on the left. Here it stands on
-the right.
-:::
-
-:::de
-Du hast `zero_add : 0 + a = a`, mit der Null links. Hier steht sie rechts.
-:::
-::::
-
 :::en
 *Zero on the right.*
 :::
@@ -100,19 +89,6 @@ rw [zero_add]
 :::::
 
 :::::leanonly (proof := "(a b c : ℝ≥0∞) : a + (b + c) = c + (a + b)") (uses := "add_assoc, add_comm, zero_add, add_zero, rw")
-:::hint (anchor := "none")
-:::
-
-::::hint (anchor := "word:a + (b + c)")
-:::en
-For Lean, `a + b + c` is `(a + b) + c`.
-:::
-
-:::de
-Für Lean ist `a + b + c` dasselbe wie `(a + b) + c`.
-:::
-::::
-
 ::::hint (anchor := "back")
 :::en
 New: `←`. `rw [← h]` rewrites from right to left: it puts the left side of `h` where its right side

@@ -239,20 +239,6 @@ rw [mul_comm, ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]
 :::hint (anchor := "none")
 :::
 
-::::hint (anchor := "statement")
-:::en
-What this world prepared, together: $`p` and its rest $`1 - p` make
-one. The rest is `1 - ↑p`; adding back what was taken away needs `(↑p : ℝ≥0∞) ≤ 1`:
-`add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
-:::
-
-:::de
-Was diese Welt vorbereitet hat, zusammen: $`p` und sein Rest
-$`1 - p` ergeben eins. Der Rest ist `1 - ↑p`; das Abgezogene wieder dazuzuzählen braucht
-`(↑p : ℝ≥0∞) ≤ 1`: `add_tsub_cancel_of_le (h : a ≤ b) : a + (b - a) = b`.
-:::
-::::
-
 :::en
 *Boss, part 1: p and its rest.*
 :::
@@ -271,18 +257,6 @@ rw [mass_symm, add_tsub_cancel_of_le (mass_I_le_one p)]
 :::::leanonly (proof := "(p : I) : 1 - (↑(σ p) : ℝ≥0∞) = ↑p") (lemma := "one_sub_symm") (uses := "mass_symm, ENNReal.sub_sub_cancel, ENNReal.one_ne_top, mass_I_le_one, add_symm_eq_one, ENNReal.add_sub_cancel_right, mass_finite, ENNReal.add_sub_cancel_left, mass_ne_zero, le_one_I, mass_ne_top, add_tsub_cancel_of_le, rw")
 :::hint (anchor := "none")
 :::
-
-::::hint (anchor := "statement")
-:::en
-One minus the rest is $`p` again. Taking away twice needs two
-conditions: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
-:::
-
-:::de
-Eins minus der Rest ist wieder $`p`. Zweimal abziehen braucht
-zwei Bedingungen: `ENNReal.sub_sub_cancel (hb : b ≠ ∞) (h : a ≤ b) : b - (b - a) = a`.
-:::
-::::
 
 :::en
 *Boss, part 2: the rest of the rest.*

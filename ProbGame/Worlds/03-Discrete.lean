@@ -341,16 +341,6 @@ cases b <;> constructor <;> rfl
 :::hint (anchor := "none")
 :::
 
-::::hint (anchor := "statement")
-:::en
-A point mass has mass one at its point.
-:::
-
-:::de
-Eine Punktmasse hat an ihrem Punkt die Masse eins.
-:::
-::::
-
 :::en
 *At its point.*
 :::
@@ -538,11 +528,6 @@ rw [dirac_false, Bool.cond_true, add_zero]
 rw [map_bool, beq_true, beq_true]
 rw [Bool.not_true, Bool.not_false]
 rw [Bool.cond_false, Bool.cond_true, zero_add]
-```
-:::
-:::solution
-```
-rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
 ```
 :::
 :::solution
@@ -777,16 +762,6 @@ cases c <;> simp
 
 :::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (f : Bool → Bool) : (do_draw let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_bool, beq_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, bind_apply, Fintype.sum_bool, dirac_apply, beq_false, dirac_false, zero_mul, one_mul, map_map, dirac_self, add_comm, bind_dirac, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "none")
-::::
-
-::::hint (anchor := "statement")
-:::en
-A move `P.map f` is a `do_draw` block: draw `x` from `P`, then `f x` for sure.
-:::
-
-:::de
-Ein Zug `P.map f` ist ein `do_draw`-Block: `x` aus `P` ziehen, dann sicher `f x`.
-:::
 ::::
 
 :::en
