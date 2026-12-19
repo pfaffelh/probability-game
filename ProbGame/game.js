@@ -5886,7 +5886,8 @@
       if (k < 0) return null
       const body = s.slice(k + 3), eq = topSplit(body, '=') ?? topSplit(body, '↔')
       if (!eq) return null
-      const from = back ? eq[1] : eq[0]
+      // (`[n]_k`: the k after `]_` is there too, the user, Hypergeometric 23)
+      const from = (back ? eq[1] : eq[0]).replace(/\]_/g, '] ')
       const word = x => new RegExp(`(?<![\\w'.₀-₉])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w'₀-₉])`)
       const missing = a => !a.prop && !word(a.name).test(from)
       const last = args.reduce((j, a, i) => missing(a) ? i : j, -1)
