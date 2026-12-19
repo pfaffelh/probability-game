@@ -268,7 +268,7 @@ rw [ih, Finset.card_erase_of_mem ha]
 ```
 :::
 ::::
-:::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.length = n") (lemma := "length_of_mem_nodupLists") (new := "Finset.mem_singleton, Finset.mem_biUnion, Finset.mem_of_mem_erase, Finset.notMem_erase, List.mem_cons, List.not_mem_nil, List.nodup_nil, List.nodup_cons, Nat.add_right_cancel_iff") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.length_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.length_cons, Nat.add_right_cancel_iff, List.count_nil, Nat.descFactorial_zero, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, card_nodupLists, exact, induction', obtain, rfl, rw, simp, +simp")
+:::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.length = n") (lemma := "length_of_mem_nodupLists") (new := "Finset.mem_singleton, Finset.mem_biUnion, Nat.add_right_cancel_iff") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.length_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.length_cons, Nat.add_right_cancel_iff, List.count_nil, Nat.descFactorial_zero, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, card_nodupLists, exact, induction', obtain, rfl, rw, simp, +simp")
 ::::hint (anchor := "statement")
 :::en
 `simp at h` simplifies the hypothesis `h` instead of the goal; `simp [x] at h` takes your rule `x` as
@@ -278,39 +278,6 @@ well.
 :::de
 `simp at h` vereinfacht die Annahme `h` statt des Ziels; `simp [x] at h` nimmt deine Regel `x`
 dazu.
-:::
-::::
-::::hint (anchor := "item:Finset.mem_biUnion")
-:::en
-New in your inventory, for this level and the next two: rules about being in a finite set or a
-list, and about lists without repetition (`Nodup`).
-```
-Finset.mem_singleton     : a ∈ {b} ↔ a = b
-Finset.mem_biUnion       : b ∈ (⋃ a ∈ s, t a) ↔ ∃ a ∈ s, b ∈ t a
-Finset.mem_of_mem_erase  : b ∈ s.erase a → b ∈ s
-Finset.notMem_erase      : a ∉ s.erase a
-List.mem_cons            : a ∈ b :: l ↔ a = b ∨ a ∈ l
-List.not_mem_nil         : a ∉ []
-List.nodup_nil           : [].Nodup
-List.nodup_cons          : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup
-Nat.add_right_cancel_iff : m + n = k + n ↔ m = k
-```
-:::
-
-:::de
-Neu in deinem Inventar, für dieses Level und die nächsten beiden: Regeln dazu, in einer endlichen
-Menge oder einer Liste zu liegen, und über Listen ohne Wiederholung (`Nodup`).
-```
-Finset.mem_singleton     : a ∈ {b} ↔ a = b
-Finset.mem_biUnion       : b ∈ (⋃ a ∈ s, t a) ↔ ∃ a ∈ s, b ∈ t a
-Finset.mem_of_mem_erase  : b ∈ s.erase a → b ∈ s
-Finset.notMem_erase      : a ∉ s.erase a
-List.mem_cons            : a ∈ b :: l ↔ a = b ∨ a ∈ l
-List.not_mem_nil         : a ∉ []
-List.nodup_nil           : [].Nodup
-List.nodup_cons          : (a :: l).Nodup ↔ a ∉ l ∧ l.Nodup
-Nat.add_right_cancel_iff : m + n = k + n ↔ m = k
-```
 :::
 ::::
 :::solution
@@ -351,7 +318,7 @@ simp [ih hl']
 ```
 :::
 :::::
-::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S") (lemma := "mem_of_mem_nodupLists") (new := "") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.mem_cons, Finset.mem_of_mem_erase, List.not_mem_nil, List.length_nil, List.length_cons, List.count_nil, length_of_mem_nodupLists, cases, exact, induction', obtain, rfl, rw, simp, +simp")
+::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S") (lemma := "mem_of_mem_nodupLists") (new := "Finset.mem_of_mem_erase, List.mem_cons, List.not_mem_nil") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.mem_cons, Finset.mem_of_mem_erase, List.not_mem_nil, List.length_nil, List.length_cons, List.count_nil, length_of_mem_nodupLists, cases, exact, induction', obtain, rfl, rw, simp, +simp")
 :::solution
 ```
 induction' n with n ih generalizing S l
@@ -401,7 +368,7 @@ exact Finset.mem_of_mem_erase (ih hl' hx)
 ```
 :::
 ::::
-::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup") (lemma := "nodup_of_mem_nodupLists") (new := "") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.nodup_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.nodup_cons, Finset.notMem_erase, mem_of_mem_nodupLists, List.mem_cons, List.not_mem_nil, List.length_nil, List.length_cons, constructor, exact, induction', intro, obtain, rfl, rw, +simp")
+::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup") (lemma := "nodup_of_mem_nodupLists") (new := "Finset.notMem_erase, List.nodup_nil, List.nodup_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.nodup_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.nodup_cons, Finset.notMem_erase, mem_of_mem_nodupLists, List.mem_cons, List.not_mem_nil, List.length_nil, List.length_cons, constructor, exact, induction', intro, obtain, rfl, rw, +simp")
 :::solution
 ```
 induction' n with n ih generalizing S l
@@ -452,7 +419,7 @@ rw [hypergeometric_def, bind_dirac_eq_map, map_uniformOn_apply_singleton, unifor
 ```
 :::
 :::::
-:::::leanonly (proof := "(t f : ℕ) : {l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]}") (lemma := "map_isLeft_eq_nil") (new := "Finset.filter_singleton, List.map_nil, ite_eq_left") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left, hypergeometric_apply, nodup_of_mem_nodupLists, List.mem_cons, List.not_mem_nil, rfl, rw, simp, +simp")
+:::::leanonly (proof := "(t f : ℕ) : {l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]}") (lemma := "map_isLeft_eq_nil") (new := "Finset.filter_singleton, List.map_nil, ite_eq_left") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left, hypergeometric_apply, nodup_of_mem_nodupLists, List.nodup_nil, List.nodup_cons, rfl, rw, simp, +simp")
 ::::hint (anchor := "statement")
 :::en
 The plan: first we count, for given colours `c : List Bool`, the lists with these colours,
@@ -484,7 +451,7 @@ simp
 ```
 :::
 :::::
-::::leanonly (proof := "{t f : ℕ} {l : List (Fin t ⊕ Fin f)} (hn : l.Nodup) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = (l.map isLeft).count b") (lemma := "card_isLeft_mem") (new := "and_false, Finset.filter_false, Finset.card_empty, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff") (group := "chance.count.hyper") (uses := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.length_nil, List.mem_cons, map_isLeft_eq_nil, hypergeometric_apply, List.nodup_nil, exact, induction', intro, obtain, rw, simp, simp_rw, +simp")
+::::leanonly (proof := "{t f : ℕ} {l : List (Fin t ⊕ Fin f)} (hn : l.Nodup) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = (l.map isLeft).count b") (lemma := "card_isLeft_mem") (new := "and_false, Finset.filter_false, Finset.card_empty, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff") (group := "chance.count.hyper") (uses := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.length_nil, List.nodup_nil, map_isLeft_eq_nil, hypergeometric_apply, List.mem_cons, exact, induction', intro, obtain, rw, simp, simp_rw, +simp")
 :::solution
 ```
 induction' l with x l ih
