@@ -5951,6 +5951,13 @@
         const at = [...new Set(lefts(tgt, n === 'add_comm' ? '+' : '*'))].slice(0, 5).map(a => `${n} ${a}`)
         if (at.length) names = [n, ...at]
       }
+      // (Nat.choose_mul_factorial_mul_factorial needs k ≤ n: for each (x + y).choose x of the goal, with
+      // (Nat.le_add_right x y), so that rw [← …] can be tapped; the user, Hypergeometric 22)
+      if (n === 'Nat.choose_mul_factorial_mul_factorial' && this.available(INVENTORY.find(i => i.name === 'Nat.le_add_right'))) {
+        const goal = String(this.goals?.[0] ?? ''), i = goal.indexOf('⊢'), tgt = i < 0 ? goal : goal.slice(i + 1)
+        const at = [...tgt.matchAll(/\((\w+) \+ (\w+)\)\.choose (\w+)/g)].filter(m => m[1] === m[3]).map(m => `${n} (Nat.le_add_right ${m[1]} ${m[2]})`)
+        if (at.length) names = [...new Set(at)]
+      }
       // (a theorem that needs a lemma as its argument, `withArg: [lemma, types]`, sum_lists (mass_of_count
       // p k m): with the lemma and the names of the goal of those types; the name alone would leave Lean
       // a hole it cannot fill, the user)
