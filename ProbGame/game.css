@@ -944,3 +944,16 @@ header .header-logo-wrapper { display: flex; align-items: center; }
   header .header-logo-wrapper { display: flex; flex-basis: auto; flex-shrink: 0; padding-left: calc(var(--verso-burger-width, 1.5rem) + 1.6rem); padding-right: 0.4rem; }
   .pg-home { width: 28px; height: 28px; }
 }
+
+/* the end of the game: a big 🎉 that pops up and fades */
+.pg-party { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: min(45vw, 45vh); line-height: 1; pointer-events: none; z-index: 10000;
+  animation: pg-party 3s ease-out forwards; }
+@keyframes pg-party {
+  0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+  15% { transform: scale(1.1) rotate(8deg); opacity: 1; }
+  30% { transform: scale(1) rotate(0deg); }
+  75% { opacity: 1; }
+  100% { transform: scale(1.25); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pg-party { animation: pg-party-calm 3s forwards; } }
+@keyframes pg-party-calm { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }

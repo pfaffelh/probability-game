@@ -2014,6 +2014,8 @@
     'the picture for p =': 'das Bild für p =', '(only an example; the masses hold for every p)': '(nur ein Beispiel; die Massen gelten für jedes p)', '(only an example; the masses hold for every q)': '(nur ein Beispiel; die Massen gelten für jedes q)', 'Drag to change the width of the inventory': 'Ziehen ändert die Breite des Inventars',
   }
   // a screen large enough for the stage's two columns (as in game.css)
+  // (the last world of the game: its last level ends the game, with a big 🎉)
+  const FINAL_WORLD = 'ProbGame.Worlds.10-Hypergeometric'
   const WIDE = window.matchMedia('(min-width: 761px) and (min-height: 501px)')
   const tr = (s, vars = {}) => (LANG === 'de' ? DE[s] ?? s : s).replace(/\{(\w+)\}/g, (_, k) => vars[k])
   const applyLang = () => {
@@ -5550,6 +5552,12 @@
       if (r.completed && !this.proved) {
         try { localStorage.setItem(this.key + 'd', '1') } catch {}
         this.onChange?.()
+      }
+      // (the end of the game, the last level of the last world with its closing text: a big 🎉 on the
+      // screen, the user 2026-12-19)
+      if (r.completed && !this.done && !quiet && this.world === FINAL_WORLD && this.root.querySelector(':scope > .pg-text > .pg-hint[data-at="solved"]')) {
+        const party = el('div', 'pg-party', '🎉'); party.setAttribute('aria-hidden', 'true')
+        document.body.append(party); setTimeout(() => party.remove(), 3200)
       }
       this.done = r.completed
       return true

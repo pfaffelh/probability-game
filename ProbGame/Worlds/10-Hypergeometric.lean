@@ -819,7 +819,27 @@ ring
 ```
 :::
 :::::
-:::::leanonly (proof := "(t f k m : ℕ) : hypergeometric t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)") (lemma := "hypergeometric_formula") (new := "Nat.descFactorial_eq_factorial_mul_choose, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top") (group := "chance.count.hyper") (uses := "hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, add_choose_mul_factorials, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_succ, mul_left_comm, exact, push_cast, rw, +simp")
+:::::leanonly (proof := "(t f k m : ℕ) : hypergeometric t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)") (new := "Nat.descFactorial_eq_factorial_mul_choose, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top") (group := "chance.count.hyper") (uses := "hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, add_choose_mul_factorials, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_succ, mul_left_comm, exact, push_cast, rw, +simp")
+::::hint (anchor := "solved")
+:::en
+*Congratulations!* You have reached the end of the game. You started with `Bool` and the numbers in
+`ℝ≥0∞`, built distributions from coins and computed with them: Bernoulli trials, the binomial
+distribution, the uniform distribution on a finite set, and now drawing from an urn without putting
+back, up to the formula $`\binom{t}{k}\binom{f}{m} / \binom{t+f}{k+m}`. Every step was checked by Lean.
+
+Thank you for playing!
+:::
+
+:::de
+*Glückwunsch!* Du bist am Ende des Spiels angekommen. Du hast mit `Bool` und den Zahlen in `ℝ≥0∞`
+begonnen, Verteilungen aus Münzen gebaut und mit ihnen gerechnet: Bernoulli-Versuche, die
+Binomialverteilung, die Gleichverteilung auf einer endlichen Menge und jetzt das Ziehen aus einer Urne
+ohne Zurücklegen, bis zur Formel $`\binom{t}{k}\binom{f}{m} / \binom{t+f}{k+m}`. Jeden Schritt hat
+Lean geprüft.
+
+Danke fürs Spielen!
+:::
+::::
 :::en
 *Boss: the hypergeometric formula.*
 :::
