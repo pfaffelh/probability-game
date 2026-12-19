@@ -1423,8 +1423,8 @@ theorem card_count_eq_choose_mul (t f k m : ℕ) :
 /-- Hypergeometric 18: the formula with descFactorial (proved by the player). -/
 theorem hypergeometric_apply_eq_descFactorial (t f k m : ℕ) :
     hypergeometric t f (k + m) {k} =
-      ((k + m).choose k : ℝ≥0∞) * ((t.descFactorial k * f.descFactorial m : ℕ) / ((t + f).descFactorial (k + m) : ℕ)) := by
-  rw [hypergeometric_apply, card_count_eq_choose_mul, Nat.cast_mul, mul_div_assoc]
+      ((k + m).choose k * (t.descFactorial k * f.descFactorial m) : ℕ) / ((t + f).descFactorial (k + m) : ℕ) := by
+  rw [hypergeometric_apply, card_count_eq_choose_mul]
 
 /-- Hypergeometric 19 (proved by the player). -/
 theorem add_choose_mul_factorials (k m a b : ℕ) :
@@ -1432,16 +1432,21 @@ theorem add_choose_mul_factorials (k m a b : ℕ) :
   rw [← Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right k m), Nat.add_sub_cancel_left]
   ring
 
+/-- Hypergeometric, before the boss: cancel a factor `a ≠ 0` (proved by the player). -/
+theorem cast_mul_div_cast_mul {a : ℕ} (ha : a ≠ 0) (b c : ℕ) :
+    ((a * b : ℕ) : ℝ≥0∞) / (a * c : ℕ) = b / c := by
+  push_cast
+  rw [ENNReal.mul_div_mul_left]
+  · rw [Nat.cast_ne_zero]
+    exact ha
+  · exact ENNReal.natCast_ne_top _
+
 /-- Hypergeometric, the boss (proved by the player). -/
 theorem hypergeometric_formula (t f k m : ℕ) :
     hypergeometric t f (k + m) {k} = (t.choose k : ℝ≥0∞) * (f.choose m : ℝ≥0∞) / ((t + f).choose (k + m) : ℝ≥0∞) := by
   rw [hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose,
-    Nat.descFactorial_eq_factorial_mul_choose, ← mul_div_assoc, ← Nat.cast_mul, add_choose_mul_factorials]
-  push_cast
-  rw [ENNReal.mul_div_mul_left]
-  · rw [Nat.cast_ne_zero]
-    exact Nat.factorial_ne_zero _
-  · exact ENNReal.natCast_ne_top _
+    Nat.descFactorial_eq_factorial_mul_choose, add_choose_mul_factorials, cast_mul_div_cast_mul (Nat.factorial_ne_zero _),
+    Nat.cast_mul]
 
 
 end ProbGame

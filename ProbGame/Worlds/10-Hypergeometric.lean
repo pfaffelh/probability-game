@@ -788,7 +788,7 @@ rw [card_map_isLeft_eq, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
 ```
 :::
 :::::
-:::::leanonly (proof := "(t f k m : ℕ) : hypergeometric t f (k + m) {k} = (k + m).choose k * (↑([t]_k * [f]_m) / [t + f]_(k + m))") (lemma := "hypergeometric_apply_eq_descFactorial") (new := "Nat.cast_mul, mul_div_assoc") (group := "chance.count.hyper") (uses := "hypergeometric_apply, card_count_eq_choose_mul, Nat.cast_mul, mul_div_assoc, filter_count_eq_biUnion, card_count_eq_sum_card_map_isLeft_eq, card_map_isLeft_eq_cons, count_false_eq, rw, +simp")
+:::::leanonly (proof := "(t f k m : ℕ) : hypergeometric t f (k + m) {k} = ↑((k + m).choose k * ([t]_k * [f]_m)) / ↑[t + f]_(k + m)") (lemma := "hypergeometric_apply_eq_descFactorial") (new := "") (group := "chance.count.hyper") (uses := "hypergeometric_apply, card_count_eq_choose_mul, filter_count_eq_biUnion, card_count_eq_sum_card_map_isLeft_eq, card_map_isLeft_eq_cons, count_false_eq, rw, +simp")
 :::en
 *As in Binomial.*
 :::
@@ -799,11 +799,11 @@ rw [card_map_isLeft_eq, count_false_eq, h1, h2, Nat.add_sub_cancel_left]
 
 :::solution
 ```
-rw [hypergeometric_apply, card_count_eq_choose_mul, Nat.cast_mul, mul_div_assoc]
+rw [hypergeometric_apply, card_count_eq_choose_mul]
 ```
 :::
 :::::
-:::::leanonly (proof := "(k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)") (lemma := "add_choose_mul_factorials") (new := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right") (group := "chance.count.hyper") (uses := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.add_sub_cancel_left, Nat.cast_mul, hypergeometric_apply_eq_descFactorial, card_count_eq_choose_mul, Nat.descFactorial_succ, ring, rw, +simp")
+:::::leanonly (proof := "(k m a b : ℕ) : (k + m).choose k * (k.factorial * a * (m.factorial * b)) = (k + m).factorial * (a * b)") (lemma := "add_choose_mul_factorials") (new := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right") (group := "chance.count.hyper") (uses := "Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.add_sub_cancel_left, hypergeometric_apply_eq_descFactorial, card_count_eq_choose_mul, Nat.descFactorial_succ, card_isLeft_notMem_eq_sub_count, ring, rw, +simp")
 :::en
 *Factorials.*
 :::
@@ -819,7 +819,34 @@ ring
 ```
 :::
 :::::
-:::::leanonly (proof := "(t f k m : ℕ) : hypergeometric t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)") (new := "Nat.descFactorial_eq_factorial_mul_choose, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top") (group := "chance.count.hyper") (uses := "hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, mul_div_assoc, Nat.cast_mul, add_choose_mul_factorials, ENNReal.mul_div_mul_left, Nat.cast_ne_zero, Nat.factorial_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_succ, mul_left_comm, exact, push_cast, rw, +simp")
+:::::leanonly (proof := "{a : ℕ} (ha : a ≠ 0) (b c : ℕ) : (↑(a * b) : ℝ≥0∞) / ↑(a * c) = ↑b / ↑c") (lemma := "cast_mul_div_cast_mul") (new := "ENNReal.mul_div_mul_left, Nat.cast_ne_zero, ENNReal.natCast_ne_top") (group := "chance.count.hyper") (uses := "ENNReal.mul_div_mul_left, Nat.cast_ne_zero, ENNReal.natCast_ne_top, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_succ, add_choose_mul_factorials, exact, push_cast, rw")
+:::en
+*Cancel.*
+:::
+
+:::de
+*Kürzen.*
+:::
+
+:::solution
+```
+push_cast
+rw [ENNReal.mul_div_mul_left]
+rw [Nat.cast_ne_zero]
+exact ha
+exact ENNReal.natCast_ne_top _
+```
+:::
+:::solution
+```
+push_cast
+rw [ENNReal.mul_div_mul_left]
+exact Nat.cast_ne_zero.mpr ha
+exact ENNReal.natCast_ne_top _
+```
+:::
+:::::
+:::::leanonly (proof := "(t f k m : ℕ) : hypergeometric t f (k + m) {k} = t.choose k * f.choose m / (t + f).choose (k + m)") (new := "Nat.descFactorial_eq_factorial_mul_choose, Nat.factorial_ne_zero, Nat.cast_mul") (group := "chance.count.hyper") (uses := "hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, add_choose_mul_factorials, cast_mul_div_cast_mul, Nat.factorial_ne_zero, Nat.cast_mul, Nat.cast_ne_zero, Nat.choose_mul_factorial_mul_factorial, Nat.le_add_right, Nat.descFactorial_succ, rw, +simp")
 ::::hint (anchor := "solved")
 :::en
 *Congratulations!* You have reached the end of the game. You started with `Bool` and the numbers in
@@ -850,21 +877,13 @@ Danke fürs Spielen!
 
 :::solution
 ```
-rw [hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose, ← mul_div_assoc, ← Nat.cast_mul, add_choose_mul_factorials]
-push_cast
-rw [ENNReal.mul_div_mul_left]
-rw [Nat.cast_ne_zero]
-exact Nat.factorial_ne_zero _
-exact ENNReal.natCast_ne_top _
-```
-:::
-:::solution
-```
-rw [hypergeometric_apply_eq_descFactorial, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose, ← mul_div_assoc, ← Nat.cast_mul, add_choose_mul_factorials]
-push_cast
-rw [ENNReal.mul_div_mul_left]
-exact Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-exact ENNReal.natCast_ne_top _
+rw [hypergeometric_apply_eq_descFactorial]
+rw [Nat.descFactorial_eq_factorial_mul_choose]
+rw [Nat.descFactorial_eq_factorial_mul_choose]
+rw [Nat.descFactorial_eq_factorial_mul_choose]
+rw [add_choose_mul_factorials]
+rw [cast_mul_div_cast_mul (Nat.factorial_ne_zero _)]
+rw [Nat.cast_mul]
 ```
 :::
 :::::

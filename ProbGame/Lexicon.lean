@@ -2264,11 +2264,19 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-*Level 23.* *Boss: the hypergeometric formula.*
+*Level 23.* *Cancel.*
 :::
 
 :::de
-*Level 23.* *Endgegner: die hypergeometrische Formel.*
+*Level 23.* *Kürzen.*
+:::
+
+:::en
+*Level 24.* *Boss: the hypergeometric formula.*
+:::
+
+:::de
+*Level 24.* *Endgegner: die hypergeometrische Formel.*
 :::
 
 :::en
