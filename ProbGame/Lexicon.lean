@@ -177,7 +177,7 @@ inductive Bool : Type where
 :::
 
 :::en
-- Click on a game piece or drag it in order to use it!
+- Tap a game piece or drag it onto the board to use it!
 :::
 
 :::de
@@ -314,11 +314,11 @@ schon auf dem Spielfeld und bleibt dort.
 :::
 
 :::en
-*Level 9.*
+*Level 9.* *Both branches the same.*
 :::
 
 :::de
-*Level 9.*
+*Level 9.* *Beide Zweige gleich.*
 :::
 
 :::en
@@ -398,19 +398,19 @@ schon auf dem Spielfeld und bleibt dort.
 :::
 
 :::en
-*Level 16.*
+*Level 16.* *De Morgan.*
 :::
 
 :::de
-*Level 16.*
+*Level 16.* *De Morgan.*
 :::
 
 :::en
-*Level 17.*
+*Level 17.* *Exactly one.*
 :::
 
 :::de
-*Level 17.*
+*Level 17.* *Genau eines.*
 :::
 
 :::en
@@ -467,11 +467,11 @@ def ENNReal := WithTop ℝ≥0
 :::
 
 :::en
-*Level 3.*
+*Level 3.* *Backwards.*
 :::
 
 :::de
-*Level 3.*
+*Level 3.* *Rückwärts.*
 :::
 
 :::en
@@ -505,11 +505,11 @@ def ENNReal := WithTop ℝ≥0
 :::
 
 :::en
-*Level 5.*
+*Level 5.* *One times, zero times.*
 :::
 
 :::de
-*Level 5.*
+*Level 5.* *Eins mal, null mal.*
 :::
 
 :::en
@@ -646,7 +646,7 @@ def ENNReal := WithTop ℝ≥0
 
 :::en
 A distribution is a measure: `P : Measure α` gives every set `A` of points a mass `P A` in `ℝ≥0∞`,
-such that the mass of the total space is `1`. **Masses are numbers in `ℝ≥0∞`**, and we practised
+such that the mass of the total space is `1`. *Masses are numbers in `ℝ≥0∞`*, and we practised
 working with them in the last world. A discrete distribution is fixed by its masses at the points:
 `Discrete w` has mass `w a` at each point `a`.
 
@@ -656,7 +656,7 @@ type `α` is called `Set.univ : Set α` (and not `α` itself). In Lean (Mathlib)
 
 :::de
 Eine Verteilung ist ein Maß: `P : Measure α` gibt jeder Menge `A` von Punkten eine Masse `P A` in
-`ℝ≥0∞`, so dass der ganze Raum die Masse `1` hat. **Massen sind Zahlen in `ℝ≥0∞`**, und mit ihnen
+`ℝ≥0∞`, so dass der ganze Raum die Masse `1` hat. *Massen sind Zahlen in `ℝ≥0∞`*, und mit ihnen
 zu rechnen haben wir in der letzten Welt geübt. Eine diskrete Verteilung ist durch ihre Massen an
 den Punkten festgelegt: `Discrete w` hat die Masse `w a` an jedem Punkt `a`.
 
@@ -1330,7 +1330,7 @@ Versuchen), und `binomial p (n + 1)` ist die Verteilung der Summe von `Ber p` (m
 Erster Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binomial_add`). Zweiter
 Zwischenboss: `binomial p n` zählt die `true` in einer Liste von $`n` Versuchen (`binomial_eq_count`).
 Dritter Zwischenboss: Die Masse einer solchen Liste hängt nur davon ab, wie viele `true` und `false` sie
-hat (`iidSequence_Ber_apply`). Dann der Boss, die
+hat (`iidSequence_Ber_apply`). Dann der Endgegner, die
 Binomialformel, durch Abzählen: Alle Listen mit $`k`-mal `true` haben dieselbe Masse, und es gibt
 $`\binom{n}{k}` davon. In Lean:
 :::
@@ -2033,27 +2033,27 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 :::
 
 :::en
-*Level 5.*
+*Level 5.* *The first ball.*
 :::
 
 :::de
-*Level 5.*
+*Level 5.* *Die erste Kugel.*
 :::
 
 :::en
-*Level 6.*
+*Level 6.* *How many draws.*
 :::
 
 :::de
-*Level 6.*
+*Level 6.* *Wie viele Ziehungen.*
 :::
 
 :::en
-*Level 7.*
+*Level 7.* *The right length.*
 :::
 
 :::de
-*Level 7.*
+*Level 7.* *Die richtige Länge.*
 :::
 
 :::en
@@ -2077,19 +2077,19 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-*Level 9.*
+*Level 9.* *Only points of `S`.*
 :::
 
 :::de
-*Level 9.*
+*Level 9.* *Nur Punkte von `S`.*
 :::
 
 :::en
-*Level 10.*
+*Level 10.* *No ball twice.*
 :::
 
 :::de
-*Level 10.*
+*Level 10.* *Keine Kugel doppelt.*
 :::
 
 :::en
@@ -2101,11 +2101,11 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-*Level 12.*
+*Level 12.* *No draw, no colours.*
 :::
 
 :::de
-*Level 12.*
+*Level 12.* *Keine Ziehung, keine Farben.*
 :::
 
 :::en
@@ -2121,11 +2121,11 @@ wie `a ∈ [] → False`.
 :::
 
 :::en
-*Level 13.*
+*Level 13.* *Counting colours.*
 :::
 
 :::de
-*Level 13.*
+*Level 13.* *Farben zählen.*
 :::
 
 :::en

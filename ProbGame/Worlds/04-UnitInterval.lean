@@ -121,7 +121,8 @@ rw [add_zero, mul_one, mul_comm]
 :::
 :::solution
 ```
-rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one, mul_comm]
+rw [mass_mul, mass_pow, mass_zero, mass_one, add_zero, mul_one]
+rw [mul_comm]
 ```
 :::
 :::solution
@@ -214,7 +215,8 @@ rw [mass_symm, ← h, ENNReal.add_sub_cancel_right (mass_finite p)]
 :::
 :::solution
 ```
-rw [mass_symm, ← h, add_comm, ENNReal.add_sub_cancel_left (mass_finite p)]
+rw [mass_symm, ← h, add_comm]
+rw [ENNReal.add_sub_cancel_left (mass_finite p)]
 ```
 :::
 :::::
@@ -230,7 +232,8 @@ rw [mass_symm, ← h, add_comm, ENNReal.add_sub_cancel_left (mass_finite p)]
 
 :::solution
 ```
-rw [mul_comm, ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]
+rw [mul_comm]
+rw [ENNReal.mul_div_cancel_right (mass_ne_zero h) (mass_finite p)]
 ```
 :::
 ::::
@@ -268,12 +271,14 @@ rw [mass_symm, add_tsub_cancel_of_le (mass_I_le_one p)]
 
 :::solution
 ```
-rw [mass_symm, ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
+rw [mass_symm]
+rw [ENNReal.sub_sub_cancel ENNReal.one_ne_top (mass_I_le_one p)]
 ```
 :::
 :::solution
 ```
-rw [← add_symm_eq_one p, ENNReal.add_sub_cancel_right (mass_finite (σ p))]
+rw [← add_symm_eq_one p]
+rw [ENNReal.add_sub_cancel_right (mass_finite (σ p))]
 ```
 :::
 :::::

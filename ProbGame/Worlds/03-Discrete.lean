@@ -14,7 +14,7 @@ number := false
 ::::hint (anchor := "intro")
 :::en
 A distribution is a measure: `P : Measure α` gives every set `A` of points a mass `P A` in `ℝ≥0∞`,
-such that the mass of the total space is `1`. **Masses are numbers in `ℝ≥0∞`**, and we practised
+such that the mass of the total space is `1`. *Masses are numbers in `ℝ≥0∞`*, and we practised
 working with them in the last world. A discrete distribution is fixed by its masses at the points:
 `Discrete w` has mass `w a` at each point `a`.
 
@@ -24,7 +24,7 @@ type `α` is called `Set.univ : Set α` (and not `α` itself). In Lean (Mathlib)
 
 :::de
 Eine Verteilung ist ein Maß: `P : Measure α` gibt jeder Menge `A` von Punkten eine Masse `P A` in
-`ℝ≥0∞`, so dass der ganze Raum die Masse `1` hat. **Massen sind Zahlen in `ℝ≥0∞`**, und mit ihnen
+`ℝ≥0∞`, so dass der ganze Raum die Masse `1` hat. *Massen sind Zahlen in `ℝ≥0∞`*, und mit ihnen
 zu rechnen haben wir in der letzten Welt geübt. Eine diskrete Verteilung ist durch ihre Massen an
 den Punkten festgelegt: `Discrete w` hat die Masse `w a` an jedem Punkt `a`.
 
@@ -248,8 +248,10 @@ exact mass_ne_top
 :::solution
 ```
 cases b
-rw [Bool.not_false, ← mass_total P, ENNReal.add_sub_cancel_left mass_ne_top]
-rw [Bool.not_true, ← mass_total P, ENNReal.add_sub_cancel_right mass_ne_top]
+rw [Bool.not_false, ← mass_total P]
+rw [ENNReal.add_sub_cancel_left mass_ne_top]
+rw [Bool.not_true, ← mass_total P]
+rw [ENNReal.add_sub_cancel_right mass_ne_top]
 ```
 :::
 :::solution
@@ -432,7 +434,8 @@ rw [Fintype.sum_bool]
 :::solution
 ```
 apply bool_ext
-rw [map_bool, beq_true, beq_true, Bool.cond_true, Bool.cond_false, add_zero]
+rw [map_bool, beq_true, beq_true, Bool.cond_true, Bool.cond_false]
+rw [add_zero]
 ```
 :::
 :::solution
@@ -455,7 +458,8 @@ rw [Bool.not_true, Bool.cond_true, Bool.cond_false, add_comm, zero_add]
 :::solution
 ```
 apply bool_ext
-rw [map_apply, sum_with, Fintype.sum_bool, beq_true, beq_true, Bool.cond_true, Bool.cond_false, add_zero]
+rw [map_apply, sum_with, Fintype.sum_bool, beq_true, beq_true]
+rw [Bool.cond_true, Bool.cond_false, add_zero]
 ```
 :::
 :::::
@@ -532,7 +536,8 @@ rw [Bool.cond_false, Bool.cond_true, zero_add]
 :::
 :::solution
 ```
-rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false, Bool.cond_false, Bool.cond_true, zero_add]
+rw [map_bool, beq_true, beq_true, Bool.not_true, Bool.not_false]
+rw [Bool.cond_false, Bool.cond_true, zero_add]
 ```
 :::
 ::::
@@ -559,9 +564,11 @@ rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_comm, zero_add]
 ```
 cases b
 apply bool_ext
-rw [map_bool, beq_true, beq_true, dirac_true, dirac_false, dirac_true, Bool.cond_false, Bool.cond_false, Bool.cond_self, zero_add]
+rw [map_bool, beq_true, beq_true, dirac_true, dirac_false, dirac_true]
+rw [Bool.cond_false, Bool.cond_false, Bool.cond_self, zero_add]
 apply bool_ext
-rw [map_bool, beq_true, beq_true, dirac_true, dirac_false, dirac_true, Bool.cond_true, Bool.cond_true, Bool.cond_self, add_comm, zero_add]
+rw [map_bool, beq_true, beq_true, dirac_true, dirac_false, dirac_true]
+rw [Bool.cond_true, Bool.cond_true, Bool.cond_self, add_comm, zero_add]
 ```
 :::
 :::solution
@@ -733,7 +740,8 @@ exact Fintype.sum_bool _
 :::solution
 ```
 apply bool_ext
-rw [bind_true, dirac_true, dirac_true, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero]
+rw [bind_true, dirac_true, dirac_true, Bool.cond_true, Bool.cond_false]
+rw [mul_one, mul_zero, add_zero]
 ```
 :::
 :::solution
@@ -777,9 +785,12 @@ cases c <;> simp
 apply bool_ext
 rw [map_bool, beq_true, beq_true, bind_true, dirac_true, dirac_true]
 cases f true <;> cases f false
-rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, mul_zero, mul_zero, add_zero]
-rw [Bool.cond_false, Bool.cond_true, Bool.cond_false, Bool.cond_true, mul_zero, mul_one, zero_add]
-rw [Bool.cond_true, Bool.cond_false, Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero]
+rw [Bool.cond_false, Bool.cond_false, Bool.cond_false, mul_zero]
+rw [mul_zero, add_zero]
+rw [Bool.cond_false, Bool.cond_true, Bool.cond_false, Bool.cond_true]
+rw [mul_zero, mul_one, zero_add]
+rw [Bool.cond_true, Bool.cond_false, Bool.cond_true, Bool.cond_false]
+rw [mul_one, mul_zero, add_zero]
 rw [Bool.cond_true, Bool.cond_true, Bool.cond_true, mul_one, mul_one]
 ```
 :::
@@ -877,8 +888,10 @@ cases b <;> simp
 ext c
 rw [bind_apply, Fintype.sum_bool]
 cases b
-rw [dirac_true, dirac_false, Bool.cond_false, Bool.cond_false, zero_mul, one_mul, zero_add]
-rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, one_mul, zero_mul, add_zero]
+rw [dirac_true, dirac_false, Bool.cond_false, Bool.cond_false, zero_mul]
+rw [one_mul, zero_add]
+rw [dirac_true, dirac_false, Bool.cond_true, Bool.cond_true, one_mul]
+rw [zero_mul, add_zero]
 ```
 :::
 :::solution

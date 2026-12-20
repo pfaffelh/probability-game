@@ -63,7 +63,8 @@ theorem hypergeometric_formula (t f k m : ℕ) :
 
 :::solution
 ```
-rw [urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+rw [urn_def, Finset.card_univ, Fintype.card_sum, Fintype.card_fin]
+rw [Fintype.card_fin]
 ```
 :::
 :::solution
@@ -215,6 +216,15 @@ exact hab h.1.symm
 :::
 :::::
 :::::leanonly (proof := "{α : Type} [decα : DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S (n + 1)) = ∑ a ∈ S, #(nodupLists (S.erase a) n)") (lemma := "card_nodupLists_succ") (new := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons_injective") (group := "chance.count.hyper") (uses := "nodupLists_succ, Finset.card_biUnion, Finset.sum_congr, Finset.card_image_of_injective, List.cons_injective, disjoint_image_cons, List.cons.injEq, Measure.count_apply_finset, count_restrict_finset, descFactorial_succ_eq_mul, apply, exact, intro, rfl, rw")
+
+:::en
+*The first ball.*
+:::
+
+:::de
+*Die erste Kugel.*
+:::
+
 :::solution
 ```
 rw [nodupLists_succ, Finset.card_biUnion]
@@ -240,6 +250,15 @@ exact hab
 :::
 :::::
 ::::leanonly (proof := "{α : Type} [decα : DecidableEq α] (S : Finset α) (n : ℕ) : #(nodupLists S n) = [#S]_n") (lemma := "card_nodupLists") (new := "nodupLists_zero, Nat.descFactorial_zero, Finset.sum_const_nat, Finset.card_erase_of_mem") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.card_singleton, Nat.descFactorial_zero, card_nodupLists_succ, descFactorial_succ_eq_mul, Finset.sum_const_nat, Finset.card_erase_of_mem, nodupLists_succ, disjoint_image_cons, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, apply, induction', intro, rfl, rw, simp_rw")
+
+:::en
+*How many draws.*
+:::
+
+:::de
+*Wie viele Ziehungen.*
+:::
+
 :::solution
 ```
 induction' n with n ih generalizing S
@@ -286,6 +305,15 @@ rw [ih, Finset.card_erase_of_mem ha]
 :::
 ::::
 :::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.length = n") (lemma := "length_of_mem_nodupLists") (new := "Finset.mem_singleton, Finset.mem_biUnion, Nat.add_right_cancel_iff") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.length_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.length_cons, Nat.add_right_cancel_iff, List.count_nil, Nat.descFactorial_zero, disjoint_image_cons, Nat.zero_descFactorial_succ, Nat.succ_descFactorial_succ, exact, induction', obtain, rfl, rw, simp, +simp")
+
+:::en
+*The right length.*
+:::
+
+:::de
+*Die richtige Länge.*
+:::
+
 ::::hint (anchor := "statement")
 :::en
 `simp at h` simplifies the hypothesis `h` instead of the goal; `simp [x] at h` takes your rule `x` as
@@ -358,6 +386,15 @@ simp at hx
 :::
 ::::
 ::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) {x : α} (hx : x ∈ l) : x ∈ S") (lemma := "mem_of_mem_nodupLists") (new := "Finset.mem_of_mem_erase, List.mem_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.not_mem_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.mem_cons, Finset.mem_of_mem_erase, disjoint_image_cons, List.length_nil, List.length_cons, List.count_nil, cases, exact, exfalso, induction', obtain, rfl, rw, simp, +simp")
+
+:::en
+*Only points of `S`.*
+:::
+
+:::de
+*Nur Punkte von `S`.*
+:::
+
 :::solution
 ```
 induction' n with n ih generalizing S l
@@ -409,6 +446,15 @@ exact Finset.mem_of_mem_erase (ih hl' hx)
 :::
 ::::
 ::::leanonly (proof := "{α : Type} [decα : DecidableEq α] {S : Finset α} {n : ℕ} {l : List α} (h : l ∈ nodupLists S n) : l.Nodup") (lemma := "nodup_of_mem_nodupLists") (new := "Finset.notMem_erase, List.nodup_nil, List.nodup_cons") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.mem_singleton, List.nodup_nil, nodupLists_succ, Finset.mem_biUnion, Finset.mem_image, List.nodup_cons, Finset.notMem_erase, mem_of_mem_nodupLists, List.mem_cons, List.not_mem_nil, disjoint_image_cons, List.length_nil, apply, constructor, exact, induction', intro, obtain, rfl, rw, +simp")
+
+:::en
+*No ball twice.*
+:::
+
+:::de
+*Keine Kugel doppelt.*
+:::
+
 :::solution
 ```
 induction' n with n ih generalizing S l
@@ -456,16 +502,28 @@ exact ih hl'
 
 :::solution
 ```
-rw [hypergeometric_def, uniformOn_bind_dirac_apply, card_nodupLists, card_urn]
+rw [hypergeometric_def, uniformOn_bind_dirac_apply, card_nodupLists]
+rw [card_urn]
 ```
 :::
 :::solution
 ```
-rw [hypergeometric_def, bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, card_nodupLists, card_urn]
+rw [hypergeometric_def, bind_dirac_eq_map]
+rw [map_uniformOn_apply_singleton, uniformOn_apply_finset]
+rw [inter_filter_self, card_nodupLists, card_urn]
 ```
 :::
 :::::
 :::::leanonly (proof := "(t f : ℕ) : {l ∈ nodupLists (urn t f) 0 | l.map isLeft = []} = {[]}") (lemma := "map_isLeft_eq_nil") (new := "Finset.filter_singleton, List.map_nil, ite_eq_left") (group := "chance.count.hyper") (uses := "nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left, hypergeometric_apply, nodup_of_mem_nodupLists, List.nodup_nil, List.nodup_cons, rfl, rw, simp, +simp")
+
+:::en
+*No draw, no colours.*
+:::
+
+:::de
+*Keine Ziehung, keine Farben.*
+:::
+
 ::::hint (anchor := "statement")
 :::en
 The plan: first we count, for given Bools `c : List Bool`, the lists with these Bools,
@@ -488,7 +546,8 @@ rfl
 :::
 :::solution
 ```
-rw [nodupLists_zero, Finset.filter_singleton, List.map_nil, ite_eq_left rfl]
+rw [nodupLists_zero, Finset.filter_singleton, List.map_nil]
+rw [ite_eq_left rfl]
 ```
 :::
 :::solution
@@ -498,11 +557,21 @@ simp
 :::
 :::::
 ::::leanonly (proof := "{t f : ℕ} {l : List (Fin t ⊕ Fin f)} (hn : l.Nodup) (b : Bool) : #{a ∈ urn t f | a.isLeft = b ∧ a ∈ l} = (l.map isLeft).count b") (lemma := "card_isLeft_mem") (new := "and_false, Finset.filter_false, Finset.card_empty, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff") (group := "chance.count.hyper") (uses := "List.not_mem_nil, and_false, Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil, List.nodup_cons, card_isLeft_mem_cons, List.map_cons, List.count_cons, beq_iff_eq, Finset.card_eq_zero, Finset.filter_eq_empty_iff, List.length_nil, List.nodup_nil, map_isLeft_eq_nil, hypergeometric_apply, List.mem_cons, exact, induction', intro, obtain, rw, simp, simp_rw, +simp")
+
+:::en
+*Counting colours.*
+:::
+
+:::de
+*Farben zählen.*
+:::
+
 :::solution
 ```
 induction' l with x l ih
 simp_rw [List.not_mem_nil, and_false]
-rw [Finset.filter_false, Finset.card_empty, List.map_nil, List.count_nil]
+rw [Finset.filter_false, Finset.card_empty, List.map_nil]
+rw [List.count_nil]
 rw [List.nodup_cons] at hn
 obtain ⟨hx, hn⟩ := hn
 rw [card_isLeft_mem_cons hx, ih hn, List.map_cons, List.count_cons]
@@ -512,7 +581,8 @@ simp_rw [beq_iff_eq]
 :::solution
 ```
 induction' l with x l ih
-rw [List.map_nil, List.count_nil, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+rw [List.map_nil, List.count_nil, Finset.card_eq_zero]
+rw [Finset.filter_eq_empty_iff]
 intro a ha h
 obtain ⟨h1, h2⟩ := h
 exact List.not_mem_nil h2
@@ -543,13 +613,15 @@ simp [List.count_cons]
 
 :::solution
 ```
-rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not, Finset.card_sdiff_of_subset]
+rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not]
+rw [Finset.card_sdiff_of_subset]
 apply Finset.filter_subset
 ```
 :::
 :::solution
 ```
-rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not, Finset.card_sdiff_of_subset]
+rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not]
+rw [Finset.card_sdiff_of_subset]
 intro a ha
 rw [Finset.mem_filter] at ha
 exact ha.1
@@ -557,7 +629,8 @@ exact ha.1
 :::
 :::solution
 ```
-rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not, Finset.card_sdiff_of_subset (Finset.filter_subset _ _)]
+rw [← Finset.filter_filter, ← Finset.filter_filter, Finset.filter_not]
+rw [Finset.card_sdiff_of_subset (Finset.filter_subset _ _)]
 ```
 :::
 :::::
@@ -581,7 +654,8 @@ rw [card_isLeft_notMem, card_isLeft_mem (nodup_of_mem_nodupLists hl1) b]
 ```
 rw [Finset.mem_filter] at hl
 obtain ⟨hl1, hl2⟩ := hl
-rw [card_isLeft_notMem, card_isLeft_mem (nodup_of_mem_nodupLists hl1), hl2]
+rw [card_isLeft_notMem, card_isLeft_mem (nodup_of_mem_nodupLists hl1)]
+rw [hl2]
 ```
 :::
 :::::
@@ -683,7 +757,9 @@ rw [card_isLeft_notMem_eq_sub_count hx]
 :::
 :::solution
 ```
-rw [card_map_isLeft_eq_cons_eq_sum, Finset.sum_congr rfl (fun l hl => card_isLeft_notMem_eq_sub_count hl b), Finset.sum_const, smul_eq_mul, mul_comm]
+rw [card_map_isLeft_eq_cons_eq_sum]
+rw [Finset.sum_congr rfl (fun l hl => card_isLeft_notMem_eq_sub_count hl b)]
+rw [Finset.sum_const, smul_eq_mul, mul_comm]
 ```
 :::
 :::::
@@ -699,10 +775,16 @@ rw [card_map_isLeft_eq_cons_eq_sum, Finset.sum_congr rfl (fun l hl => card_isLef
 :::solution
 ```
 induction' c with b c ih
-rw [List.length_nil, map_isLeft_eq_nil, Finset.card_singleton, List.count_nil, List.count_nil, Nat.descFactorial_zero, Nat.descFactorial_zero]
+rw [List.length_nil, map_isLeft_eq_nil, Finset.card_singleton]
+rw [List.count_nil, List.count_nil, Nat.descFactorial_zero]
+rw [Nat.descFactorial_zero]
 cases b
-rw [card_map_isLeft_eq_cons, ih, card_isLeft_false, count_true_cons, count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_left_comm]
-rw [card_map_isLeft_eq_cons, ih, card_isLeft_true, count_true_cons, count_false_cons, Bool.not_true, Bool.toNat_false, Bool.toNat_true, zero_add, add_comm 1, Nat.descFactorial_succ, mul_assoc]
+rw [card_map_isLeft_eq_cons, ih, card_isLeft_false, count_true_cons]
+rw [count_false_cons, Bool.not_false, Bool.toNat_false, Bool.toNat_true]
+rw [zero_add, add_comm 1, Nat.descFactorial_succ, mul_left_comm]
+rw [card_map_isLeft_eq_cons, ih, card_isLeft_true, count_true_cons]
+rw [count_false_cons, Bool.not_true, Bool.toNat_false, Bool.toNat_true]
+rw [zero_add, add_comm 1, Nat.descFactorial_succ, mul_assoc]
 ```
 :::
 :::solution
@@ -841,7 +923,8 @@ rw [hypergeometric_apply, card_count_eq_choose_mul]
 
 :::solution
 ```
-rw [← Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right k m), Nat.add_sub_cancel_left]
+rw [← Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right k m)]
+rw [Nat.add_sub_cancel_left]
 ring
 ```
 :::

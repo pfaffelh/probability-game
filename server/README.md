@@ -6,10 +6,14 @@ of Lean REPLs, each in bubblewrap.
 
 | File | What |
 |---|---|
-| `bridge.py` | Lean for the game: `/start`, `/check`, `/simp` (see its docstring); each proof is one command of the REPL, with the goals of each line from the info tree |
-| `nginx.conf` | the site and `/lean/` on 8080, a limit on requests per visitor |
+| `bridge.py` | Lean for the game: `/start`, `/check`, `/event`, `GET /health` (see its docstring); each proof is one command of the REPL, with the goals of each line from the info tree |
+| `nginx.conf` | the sites and the bridges on 8080 (gzip, a limit on requests per visitor, the redirects of old addresses) |
 | `systemd/` | the two user services, `probgame-bridge` and `probgame-web` |
-| `deploy.sh` | fetch, build, restart |
+| `deploy.sh` | fetch, build, restart (see below) |
+| `build-sites.sh` | builds the site into `<sites>/main.new`, with the contexts the bridge accepts (`allowed.txt`) |
+| `journal.rev` | the commit of the journal the game is built on |
+| `stats.py`, `serverstats.py`, `sitemap.py` | what players do, the load of the server, the sitemap |
+| `home/` | the start page `/` with the tiles of the games |
 
 ## What the machine needs (once, by its administrators)
 
@@ -33,7 +37,12 @@ git clone https://github.com/leanprover-community/repl.git
 ```
 
 After that, `~/lean/probability-game/server/deploy.sh` brings the server to the newest commit of
-`main`, served at `/pg/` (`/main/`, its address until 2026-12-14, `/probability-game/`, and `/show/` and `/monad/`, editions until 2026-12-02, lead there); the bridge at `/pg/lean/` (and `/lean/`).
+`main`, served at `/pg/`; the bridge at `/pg/lean/`. Old addresses lead there (`/main/`, until
+2026-12-14; `/probability-game/`; `/show/` and `/monad/`, editions until 2026-12-02; the worlds that
+were merged; `/pg/Circuits/`, now `/pg/Bool/`). In this order: pull; the journal at the commit of
+`journal.rev` (a newer journal reaches the game only when `journal.rev` names it); the REPL; the site
+into `sites/main.new`; `nginx -t`; the bridge restarted if its code, its contexts or the journal
+changed; then the new site switched in, nginx reloaded, and `/pg/lean/health` awaited.
 `journalctl --user -u probgame-bridge -f` shows what Lean is asked (a line per request).
 
 ## What players do
@@ -52,13 +61,13 @@ read-only and shows only `/usr`, the Lean toolchain, the journal and the REPL, w
 home directory. A request may take `TIMEOUT` seconds (then the REPL is restarted), a REPL
 `MEMORY_GB` (then it is killed), and the bridge accepts only the game's own contexts (`ALLOWED`).
 
-## The Natural Number Game at /nng-repl/ and /nng-hhu/
+## The other games: /nng-repl/ and /fg/
 
 [nng-verso](https://github.com/pfaffelh/nng-verso): nng4 with the stage of this game, at `/nng-repl/`
-against the Lean REPL (its own bridge, `repl/bridge.py` there, the same as this `bridge.py`; the user
-service `nng-repl-bridge`, port 8092, which nginx serves at `/nng-repl/lean/`), and at `/nng-hhu/`
-against the Lean Game Server of the HHU through the proxy `/hhu/` (in `nginx.conf`, only nng4's
-routes). Its deploy is in nng-verso (`deploy/nng-repl.sh`, see `repl/README.md` there); it needs this
+against the Lean REPL (its own bridge, `repl/bridge.py` there, a copy of this `bridge.py`; the user
+service `nng-repl-bridge`, port 8092, which nginx serves at `/nng-repl/lean/`). The Filter Game
+([filter-game](https://github.com/pfaffelh/filter-game)) is at `/fg/`, with its own bridge and its
+deploy `deploy/fg.sh` there. The Natural Number Game's deploy is in nng-verso (`deploy/nng-repl.sh`, see `repl/README.md` there); it needs this
 game's REPL (`~/lean/repl`) and nginx. After `deploy.sh`:
 
 ```bash

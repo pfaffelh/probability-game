@@ -89,6 +89,15 @@ rw [zero_add]
 :::::
 
 :::::leanonly (proof := "(a b c : ℝ≥0∞) : a + (b + c) = c + (a + b)") (uses := "add_assoc, add_comm, zero_add, add_zero, rw")
+
+:::en
+*Backwards.*
+:::
+
+:::de
+*Rückwärts.*
+:::
+
 ::::hint (anchor := "back")
 :::en
 New: `←`. `rw [← h]` rewrites from right to left: it puts the left side of `h` where its right side
@@ -146,6 +155,15 @@ der Regel ihre Leerstellen: `rw [add_comm b c]`.
 ::::leanonly (proof := "(a : ℝ≥0∞) : 1 * a = ⟦a ‖ a, 1, 0⟧ ∧ 0 * a = ⟦0 ‖ a, 1, 0⟧") (lemma := "one_mul, zero_mul") (uses := "mul_comm, mul_one, mul_zero, add_zero, add_mul, mul_add, zero_add, constructor, rw")
 :::hint (anchor := "none")
 :::
+
+:::en
+*One times, zero times.*
+:::
+
+:::de
+*Eins mal, null mal.*
+:::
+
 :::solution
 ```
 constructor
@@ -200,7 +218,8 @@ rw [mul_add]
 :::solution
 ```
 rw [mul_add, add_mul, add_mul]
-rw [add_assoc, ← add_assoc (b * c), add_comm (b * c), add_assoc, ← add_assoc]
+rw [add_assoc, ← add_assoc (b * c), add_comm (b * c), add_assoc]
+rw [← add_assoc]
 ```
 :::
 :::::
@@ -388,7 +407,8 @@ apply ne_top_of_le_ne_top ENNReal.one_ne_top h
 
 :::solution
 ```
-rw [mul_one, zero_mul, add_zero, ← add_assoc, ENNReal.add_sub_cancel_right (ne_top_of_le_one a h), add_comm]
+rw [mul_one, zero_mul, add_zero, ← add_assoc]
+rw [ENNReal.add_sub_cancel_right (ne_top_of_le_one a h), add_comm]
 exact le_self_add
 ```
 :::
@@ -402,7 +422,8 @@ exact le_self_add
 :::
 :::solution
 ```
-rw [mul_one, zero_mul, add_zero, ← add_assoc, ENNReal.add_sub_cancel_right]
+rw [mul_one, zero_mul, add_zero, ← add_assoc]
+rw [ENNReal.add_sub_cancel_right]
 rw [add_comm]
 exact le_self_add
 apply ne_top_of_le_one
@@ -411,7 +432,8 @@ exact h
 :::
 :::solution
 ```
-rw [mul_one, zero_mul, add_zero, add_comm c, add_comm b, add_assoc, ENNReal.add_sub_cancel_left (ne_top_of_le_one a h)]
+rw [mul_one, zero_mul, add_zero, add_comm c, add_comm b, add_assoc]
+rw [ENNReal.add_sub_cancel_left (ne_top_of_le_one a h)]
 exact le_self_add
 ```
 :::

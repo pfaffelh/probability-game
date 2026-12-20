@@ -94,7 +94,7 @@ rfl
 
 ::::hint (anchor := "move:not")
 :::en
-Click on a game piece or drag it in order to use it!
+Tap a game piece or drag it onto the board to use it!
 :::
 
 :::de
@@ -436,6 +436,14 @@ cases x <;> decide
 :::hint (anchor := "none")
 :::
 
+:::en
+*Both branches the same.*
+:::
+
+:::de
+*Beide Zweige gleich.*
+:::
+
 :::solution
 ```
 cases c
@@ -598,6 +606,14 @@ cases b <;> decide
 :::hint (anchor := "none")
 :::
 
+:::en
+*De Morgan.*
+:::
+
+:::de
+*De Morgan.*
+:::
+
 :::solution
 ```
 cases x <;> cases y <;> rfl
@@ -632,6 +648,14 @@ decide
 
 :::::circuit (inputs := "x y") (gates := "and, or, not") (table := "0110") (goal := "x ^^ y") (proof := "(x y : Bool) : ((x || y) && !(x && y)) = (x ^^ y)") (play := "a=or; b=and; c=not; d=and; x>a.0; y>a.1; x>b.0; y>b.1; b>c.0; a>d.0; c>d.1; d>out") (uses := "Bool.false_or, Bool.false_and, Bool.not_false, Bool.true_or, Bool.true_and, Bool.not_and, Bool.not_true, Bool.and_not_self, Bool.and_self, Bool.or_not_self, Bool.not_not, Bool.cond_true, Bool.cond_false, Bool.cond_self, Bool.cond_not, beq_self_eq_true, beq_true, Bool.true_beq, Bool.false_beq, beq_false, Bool.apply_apply_apply, <;>, cases, decide, revert, rfl, rw")
 :::hint (anchor := "none")
+:::
+
+:::en
+*Exactly one.*
+:::
+
+:::de
+*Genau eines.*
 :::
 
 ::::hint (anchor := "word:^^")

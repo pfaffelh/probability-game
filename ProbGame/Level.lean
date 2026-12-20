@@ -9,7 +9,7 @@ statement), `::::leanonly` (a proof alone, or with a board of maps to fill in: `
 and `:::solution`; `::::lexicon` on its page. `game.js` plays them.
 
 ````
-::::leanonly (proof := "(p : I) (b : Bool) : (coin p).map (fun _ => b) = pure b") (lemma := "coin_const")
+::::leanonly (proof := "(p : I) (b : Bool) : (Ber p).map (fun _ => b) = dirac b") (lemma := "Ber_const")
 :::en
 Always `b`: the coin is not needed.
 :::
@@ -110,7 +110,7 @@ def solution : DirectiveExpanderOf Unit
 -- A circuit: inputs above (`x y`), gates that the player drags onto the board and wires, and an
 -- output below. Without coins the target is a truth table (`table := "0110"`: the output for the
 -- rows ff, ft, tf, tt), the goal in Lean is `goal` (`x ^^ y`), and the group is that of the first
--- world (`bool`). With coins (`coins := "p p"`: a coin `coin p` at each input) the target is the
+-- world (`bool`). With coins (`coins := "p p"`: a trial `Ber p` at each input) the target is the
 -- distribution of the output (`target := "bool true:2p(1-p) false:1-2p(1-p)"`), and the group is
 -- that of chance.
 block_extension Block.circuit (inputs gates table goal coins target new proof lemma context world shape start size height group uses : String) where

@@ -105,7 +105,7 @@ method = re.search(r'^## How the dependencies were computed\n.*?(?=^## )', old, 
 method = re.sub(r'^- \*\*Map\*\*.*\n', '', method.group(0), flags=re.M) if method else ''
 text = f"""# The levels: content and dependencies (state of {datetime.date.today()})
 
-Every level of the game, world by world in game order: {len(levels)} levels in {len(worlds)} worlds. For each level: what it asks and brings, which earlier levels its solutions build on, and which later levels build on it. Written by `tests/levels_md.py` (the *Why.* lines by hand, kept where world and title are unchanged); the picture, LEVELS-graph.svg, by `tests/levels_graph.py`. See WORLDS.md for the worlds themselves.
+Every level of the game, world by world in game order: {len(levels)} levels in {len(worlds)} worlds. For each level: what it asks and brings, which earlier levels its solutions build on, and which later levels build on it. Written by `tests/levels_md.py` (the *Why.* lines by hand, kept where world and title are unchanged); the picture, LEVELS-graph.svg, by `tests/levels_graph.py`.
 
 {method}## Levels that nothing later depends on
 

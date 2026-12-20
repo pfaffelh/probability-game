@@ -30,7 +30,7 @@ Versuchen), und `binomial p (n + 1)` ist die Verteilung der Summe von `Ber p` (m
 Erster Zwischenboss: Die Summe unabhängiger Binomialverteilungen ist binomial (`binomial_add`). Zweiter
 Zwischenboss: `binomial p n` zählt die `true` in einer Liste von $`n` Versuchen (`binomial_eq_count`).
 Dritter Zwischenboss: Die Masse einer solchen Liste hängt nur davon ab, wie viele `true` und `false` sie
-hat (`iidSequence_Ber_apply`). Dann der Boss, die
+hat (`iidSequence_Ber_apply`). Dann der Endgegner, die
 Binomialformel, durch Abzählen: Alle Listen mit $`k`-mal `true` haben dieselbe Masse, und es gibt
 $`\binom{n}{k}` davon. In Lean:
 :::
@@ -287,7 +287,8 @@ simp [bind_bind, add_assoc]
 induction' n with n ih
 rw [binomial_zero]
 simp_rw [dirac_bind, zero_add, bind_dirac]
-rw [add_assoc n 1 m, add_comm 1 m, ← add_assoc, binomial_succ, binomial_succ, ← ih]
+rw [add_assoc n 1 m, add_comm 1 m, ← add_assoc, binomial_succ]
+rw [binomial_succ, ← ih]
 simp_rw [bind_bind, dirac_bind, add_assoc]
 ```
 :::
@@ -514,9 +515,11 @@ cases y <;> simp <;> ring
 :::solution
 ```
 cases y
-rw [count_true_cons, count_false_cons, Ber_false, Bool.toNat_false, Bool.not_false, Bool.toNat_true]
+rw [count_true_cons, count_false_cons, Ber_false, Bool.toNat_false]
+rw [Bool.not_false, Bool.toNat_true]
 ring
-rw [count_true_cons, count_false_cons, Ber_true, Bool.toNat_true, Bool.not_true, Bool.toNat_false]
+rw [count_true_cons, count_false_cons, Ber_true, Bool.toNat_true]
+rw [Bool.not_true, Bool.toNat_false]
 ring
 ```
 :::
@@ -600,7 +603,8 @@ Induktion über die Liste: `induction' l with y l ih` teilt das Ziel, zuerst fü
 :::solution
 ```
 induction' l with y l ih
-rw [List.length_nil, iidSequence_zero_apply_nil, List.count_nil, List.count_nil]
+rw [List.length_nil, iidSequence_zero_apply_nil, List.count_nil]
+rw [List.count_nil]
 ring
 rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 ```
@@ -608,14 +612,16 @@ rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 :::solution
 ```
 induction' l with y l ih
-rw [List.length_nil, iidSequence_zero_apply_nil, List.count_nil, List.count_nil, pow_zero, pow_zero, mul_one]
+rw [List.length_nil, iidSequence_zero_apply_nil, List.count_nil]
+rw [List.count_nil, pow_zero, pow_zero, mul_one]
 rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 ```
 :::
 :::solution
 ```
 induction' l with y l ih
-rw [List.length_nil, iidSequence_zero_apply_nil, List.count_nil, List.count_nil]
+rw [List.length_nil, iidSequence_zero_apply_nil, List.count_nil]
+rw [List.count_nil]
 simp [pow_zero]
 rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 ```
@@ -623,9 +629,11 @@ rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 :::solution
 ```
 induction' l with y l ih
-rw [List.length_nil, iidSequence_zero_apply_nil, List.count_nil, List.count_nil]
+rw [List.length_nil, iidSequence_zero_apply_nil, List.count_nil]
+rw [List.count_nil]
 ring
-rw [List.length_cons, iidSequence_succ_apply_cons, ih, count_true_cons, count_false_cons]
+rw [List.length_cons, iidSequence_succ_apply_cons, ih, count_true_cons]
+rw [count_false_cons]
 cases y <;> simp <;> ring
 ```
 :::
@@ -640,7 +648,8 @@ rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 :::solution
 ```
 induction' l with y l ih
-rw [List.length_nil, iidSequence_zero, dirac_self, List.count_nil, List.count_nil]
+rw [List.length_nil, iidSequence_zero, dirac_self, List.count_nil]
+rw [List.count_nil]
 ring
 rw [List.length_cons, iidSequence_succ_apply_cons, ih, mass_cons]
 ```
@@ -739,7 +748,8 @@ induction' k with k ih2
 rw [card_lists_zero_zero, Nat.choose_zero_right]
 rw [card_lists_zero_succ, Nat.choose_zero_succ]
 induction' k with k ih2
-rw [card_lists_succ_zero, ih, Nat.choose_zero_right, Nat.choose_zero_right]
+rw [card_lists_succ_zero, ih, Nat.choose_zero_right]
+rw [Nat.choose_zero_right]
 rw [card_lists_succ_succ, ih, ih, Nat.choose_succ_succ']
 ```
 :::
@@ -750,7 +760,8 @@ induction' k with k ih2
 rw [card_lists_zero_zero, Nat.choose_zero_right]
 rw [card_lists_zero_succ, Nat.choose_zero_succ]
 induction' k with k ih2
-rw [card_lists_succ_zero, ih 0, Nat.choose_zero_right, Nat.choose_zero_right]
+rw [card_lists_succ_zero, ih 0, Nat.choose_zero_right]
+rw [Nat.choose_zero_right]
 rw [card_lists_succ_succ, ih k, ih (k + 1), Nat.choose_succ_succ']
 ```
 :::
@@ -767,7 +778,8 @@ rw [card_lists_succ_succ, ih k, ih (k + 1), Nat.choose_succ_succ']
 
 :::solution
 ```
-rw [← h1, iidSequence_Ber_apply, count_false_eq, h2, h1, Nat.add_sub_cancel_left]
+rw [← h1, iidSequence_Ber_apply, count_false_eq, h2, h1]
+rw [Nat.add_sub_cancel_left]
 ```
 :::
 :::solution
@@ -791,7 +803,8 @@ rw [Nat.add_sub_cancel_left]
 :::solution
 ```
 rw [iidSequence_succ, map_bind, Ber_bind_apply]
-simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map]
+simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true]
+simp_rw [Bool.toNat_false, zero_add, bind_dirac_eq_map]
 rw [map_one_add_apply_succ]
 ```
 :::
@@ -810,12 +823,16 @@ rw [map_one_add_apply_succ]
 ```
 induction' n with n ih generalizing k
 induction' k with k ih2
-rw [sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero, map_dirac, List.count_nil, dirac_self]
-rw [sum_lists_zero_succ, iidSequence_zero, map_dirac, List.count_nil, dirac_zero_succ]
+rw [sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero]
+rw [map_dirac, List.count_nil, dirac_self]
+rw [sum_lists_zero_succ, iidSequence_zero, map_dirac, List.count_nil]
+rw [dirac_zero_succ]
 induction' k with k ih2
-rw [sum_lists_succ_zero, iidSequence_map_count_succ_zero, ih, Finset.mul_sum]
+rw [sum_lists_succ_zero, iidSequence_map_count_succ_zero, ih]
+rw [Finset.mul_sum]
 simp_rw [iidSequence_succ_apply_cons, Ber_false]
-rw [sum_lists_succ_succ, iidSequence_map_count_succ_succ, ih, ih, Finset.mul_sum, Finset.mul_sum]
+rw [sum_lists_succ_succ, iidSequence_map_count_succ_succ, ih, ih]
+rw [Finset.mul_sum, Finset.mul_sum]
 simp_rw [iidSequence_succ_apply_cons, Ber_true, Ber_false]
 ```
 :::
@@ -823,12 +840,16 @@ simp_rw [iidSequence_succ_apply_cons, Ber_true, Ber_false]
 ```
 induction' n with n ih generalizing k
 induction' k with k ih2
-rw [sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero, map_dirac, List.count_nil, dirac_self]
-rw [sum_lists_zero_succ, iidSequence_zero, map_dirac, List.count_nil, dirac_zero_succ]
+rw [sum_lists_zero_zero, iidSequence_zero_apply_nil, iidSequence_zero]
+rw [map_dirac, List.count_nil, dirac_self]
+rw [sum_lists_zero_succ, iidSequence_zero, map_dirac, List.count_nil]
+rw [dirac_zero_succ]
 induction' k with k ih2
-rw [sum_lists_succ_zero, iidSequence_map_count_succ_zero, ih, Finset.mul_sum]
+rw [sum_lists_succ_zero, iidSequence_map_count_succ_zero, ih]
+rw [Finset.mul_sum]
 simp_rw [iidSequence_succ_apply_cons, Ber_false]
-rw [sum_lists_succ_succ, iidSequence_map_count_succ_succ, ih k, ih (k + 1), Finset.mul_sum, Finset.mul_sum]
+rw [sum_lists_succ_succ, iidSequence_map_count_succ_succ, ih k]
+rw [ih (k + 1), Finset.mul_sum, Finset.mul_sum]
 simp_rw [iidSequence_succ_apply_cons, Ber_true, Ber_false]
 ```
 :::
@@ -877,7 +898,8 @@ $`k`-mal `true` und $`m`-mal `false` in $`k + m` Versuchen hat die Masse $`p^k (
 
 :::solution
 ```
-rw [binomial_eq_count, iidSequence_map_count_apply, sum_lists (mass_of_count p k m), card_lists]
+rw [binomial_eq_count, iidSequence_map_count_apply]
+rw [sum_lists (mass_of_count p k m), card_lists]
 ring
 ```
 :::

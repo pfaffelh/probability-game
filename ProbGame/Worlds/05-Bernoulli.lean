@@ -68,9 +68,11 @@ rfl
 :::solution
 ```
 constructor
-rw [Ber_def, add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, dirac_true, dirac_true]
+rw [Ber_def, add_apply, smul_apply, smul_apply, smul_eq_mul]
+rw [smul_eq_mul, dirac_true, dirac_true]
 rw [Bool.cond_true, Bool.cond_false, mul_one, mul_zero, add_zero]
-rw [Ber_def, add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, dirac_false, dirac_false]
+rw [Ber_def, add_apply, smul_apply, smul_apply, smul_eq_mul]
+rw [smul_eq_mul, dirac_false, dirac_false]
 rw [Bool.cond_true, Bool.cond_false, mul_zero, mul_one, zero_add]
 ```
 :::
@@ -191,13 +193,15 @@ rw [bind_apply, Fintype.sum_bool, ← add_mul, mass_total, one_mul]
 :::solution
 ```
 ext b
-rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, ← add_mul, add_symm_eq_one, one_mul]
+rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, ← add_mul]
+rw [add_symm_eq_one, one_mul]
 ```
 :::
 :::solution
 ```
 ext b
-rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, mul_comm, mul_comm (↑(σ p) : ℝ≥0∞), ← mul_add, add_symm_eq_one, mul_one]
+rw [bind_apply, Fintype.sum_bool, Ber_true, Ber_false, mul_comm]
+rw [mul_comm (↑(σ p) : ℝ≥0∞), ← mul_add, add_symm_eq_one, mul_one]
 ```
 :::
 :::::
@@ -287,7 +291,8 @@ und $`0` für `false`, und addiert zählen sie.
 
 :::solution
 ```
-rw [Ber_def, map_add, map_smul, map_smul, map_dirac, map_dirac, Bool.toNat_true, Bool.toNat_false]
+rw [Ber_def, map_add, map_smul, map_smul, map_dirac, map_dirac]
+rw [Bool.toNat_true, Bool.toNat_false]
 ```
 :::
 :::solution
@@ -299,15 +304,18 @@ simp [Ber_def, map_add, map_smul, map_dirac, Bool.toNat_true, Bool.toNat_false]
 ```
 rw [← bind_dirac_eq_map]
 ext n
-rw [bind_apply, Fintype.sum_bool, add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
+rw [bind_apply, Fintype.sum_bool, add_apply, smul_apply, smul_apply]
+rw [smul_eq_mul, smul_eq_mul]
 rw [Bool.toNat_true, Bool.toNat_false, Ber_true, Ber_false]
 ```
 :::
 :::solution
 ```
 ext n
-rw [map_apply, sum_with, Fintype.sum_bool, add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
-rw [dirac_apply, dirac_apply, Bool.toNat_true, Bool.toNat_false, Ber_true, Ber_false]
+rw [map_apply, sum_with, Fintype.sum_bool, add_apply, smul_apply]
+rw [smul_apply, smul_eq_mul, smul_eq_mul]
+rw [dirac_apply, dirac_apply, Bool.toNat_true, Bool.toNat_false]
+rw [Ber_true, Ber_false]
 cases 1 == n <;> cases 0 == n <;> simp
 ```
 :::
@@ -364,8 +372,10 @@ simp [bind_apply, Fintype.sum_bool]
 :::solution
 ```
 ext n
-rw [Ber_bind_apply, Ber_bind_apply, Ber_bind_apply, Bool.toNat_true, Bool.toNat_false]
-rw [add_apply, add_apply, smul_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+rw [Ber_bind_apply, Ber_bind_apply, Ber_bind_apply, Bool.toNat_true]
+rw [Bool.toNat_false]
+rw [add_apply, add_apply, smul_apply, smul_apply, smul_apply]
+rw [smul_eq_mul, smul_eq_mul, smul_eq_mul]
 ring
 ```
 :::

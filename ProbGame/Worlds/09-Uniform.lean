@@ -165,7 +165,8 @@ Die Regel von Mathlib für die Gleichverteilung auf einer endlichen Menge
 
 :::solution
 ```
-rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_inv_mul]
+rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul]
+rw [ENNReal.div_eq_inv_mul]
 ```
 :::
 :::::
@@ -181,7 +182,9 @@ rw [uniformOn_eq_sum, smul_apply, sum_dirac_apply, smul_eq_mul, ENNReal.div_eq_i
 
 :::solution
 ```
-rw [← Finset.coe_singleton, uniformOn_apply_finset, Finset.inter_singleton_of_mem hb, Finset.card_singleton, Nat.cast_one]
+rw [← Finset.coe_singleton, uniformOn_apply_finset]
+rw [Finset.inter_singleton_of_mem hb, Finset.card_singleton]
+rw [Nat.cast_one]
 ```
 :::
 ::::
@@ -237,7 +240,9 @@ Die Abbildung `g` schickt nach `b` die Masse der Punkte, die sie nach `b` schick
 
 :::solution
 ```
-rw [map_apply_preimage, Set.preimage_singleton, ← uniformOn_inter_finset, Set.inter_ofPred_eq_sep, Finset.coe_filter]
+rw [map_apply_preimage, Set.preimage_singleton]
+rw [← uniformOn_inter_finset, Set.inter_ofPred_eq_sep]
+rw [Finset.coe_filter]
 simp_rw [Finset.mem_coe]
 ```
 :::
@@ -277,7 +282,8 @@ von `b` ihre Anzahl, geteilt durch die Anzahl der Punkte von `S`.
 
 :::solution
 ```
-rw [bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self]
+rw [bind_dirac_eq_map, map_uniformOn_apply_singleton]
+rw [uniformOn_apply_finset, inter_filter_self]
 ```
 :::
 :::::
