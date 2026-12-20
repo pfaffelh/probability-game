@@ -14,10 +14,15 @@ POST /start {"context": "open ProbGame", "statement": "example (p : I) : … = �
                                                          → {"session", "state": {"id", "goals", "solved"}}
 POST /file {"code": "<a whole Lean file>"}               → only with FILES=1: {"messages": [{"line", "col", "endLine",
                                                           "endCol", "severity", "text"}], "goals": [{"line", "col",
-                                                          "endLine", "endCol", "before", "after"}]}: Lean's messages
-                                                          and the goals before and after each tactic, for an exercise
-                                                          sheet as text (lines from 1, columns from 0; `import` lines
-                                                          are blank, the base has the imports)
+                                                          "endLine", "endCol", "before", "after", "tactic"}], "terms":
+                                                          [{"line", "col", "endLine", "endCol", "expr", "type", "ident"}]}:
+                                                          Lean's messages, the goals before and after each tactic, and
+                                                          the terms (for hovering), for an exercise sheet as text (lines
+                                                          from 1, columns from 0; `import` lines are blank, the base has
+                                                          the imports)
+POST /hover {"name": "abs_mul"}                         → only with FILES=1: {"name", "sig", "doc"} of a constant of the
+                                                          base (`Lean.Parser.Tactic.omega`: the docstring of a tactic);
+                                                          {} for an unknown name
 POST /event {"id", "ev", "world", "level", …}             → 204: what a player did (game.js, track), appended to EVENTS
                                                           with `pref`, the browser's first language (only `fr` of
                                                           `fr-CH,fr;q=0.9`), as the statistics of lean4game have it
@@ -587,7 +592,7 @@ def run_file(code, deadline):
     before (the same text up to its end) is not elaborated again; the searches of an exercise sheet
     (`exact?`) would take seconds each time."""
     lines = ['' if re.match(r'\s*import\s', l) else l for l in code.split('\n')]
-    w, msgs, goals, upto, stopped = worker(), [], [], hashlib.sha256(), None
+    w, msgs, goals, terms, upto, stopped = worker(), [], [], [], hashlib.sha256(), None
     with w.use():
         env = w.base
         cache = w.__dict__.setdefault('files', {})
@@ -600,38 +605,80 @@ def run_file(code, deadline):
                 if time.time() > deadline:
                     stopped = first + 1
                     break
-                r = w.ask({'cmd': text, 'env': env, 'infotree': 'original'}) if text.strip() else {'env': env}
+                r = w.ask({'cmd': text, 'env': env, 'infotree': 'full'}) if text.strip() else {'env': env}
                 cache[key] = (r['env'], piece_result(r))
-            env, (ms, gs) = cache[key]
+            env, (ms, gs, ts) = cache[key]
             msgs += [{**m, 'line': m['line'] + first, 'endLine': m['endLine'] + first} for m in ms]
             goals += [{**x, 'line': x['line'] + first, 'endLine': x['endLine'] + first} for x in gs]
-    return {'messages': msgs, 'goals': goals, **({'stopped': stopped} if stopped else {})}
+            terms += [{**x, 'line': x['line'] + first, 'endLine': x['endLine'] + first} for x in ts]
+    return {'messages': msgs, 'goals': goals, 'terms': terms, **({'stopped': stopped} if stopped else {})}
 
 
 def piece_result(r):
-    """Messages and goals of one piece, its lines from 1."""
+    """Messages, goals and identifiers of one piece, its lines from 1 (Lean's info tree in full: the
+    original one has the tactics only). An identifier: as written in the text (not one Lean made up),
+    with its expression and the type Lean expected there, if any."""
     msgs = []
     for m in r.get('messages', []):
         p, e = m.get('pos') or {'line': 1, 'column': 0}, m.get('endPos') or m.get('pos') or {'line': 1, 'column': 0}
         msgs.append({'line': p['line'], 'col': p['column'], 'endLine': e['line'], 'endCol': e['column'],
                      'severity': m.get('severity', 'error'), 'text': m.get('data', '')})
-    goals, seen = [], set()
+    goals, seen, terms = [], set(), {}
 
     def walk(node):
         nd = node.get('node') or {}
-        rng = (nd.get('stx') or {}).get('range')
-        if node.get('kind') == 'TacticInfo' and rng and not (nd.get('name') or '').startswith(
-                ('Lean.Parser.Tactic.tacticSeq', 'Lean.Parser.Term.byTactic', 'null')):
+        stx = nd.get('stx') or {}
+        rng = stx.get('range')
+        if rng and not rng.get('synthetic'):
             key = (rng['start']['line'], rng['start']['column'], rng['finish']['line'], rng['finish']['column'])
-            if key not in seen:
-                seen.add(key)
-                goals.append({'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3],
-                              'before': nd.get('goalsBefore', []), 'after': nd.get('goalsAfter', [])})
+            if node.get('kind') == 'TacticInfo' and not (nd.get('name') or '').startswith(
+                    ('Lean.Parser.Tactic.tacticSeq', 'Lean.Parser.Term.byTactic', 'null')):
+                if key not in seen:
+                    seen.add(key)
+                    goals.append({'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3],
+                                  'before': nd.get('goalsBefore', []), 'after': nd.get('goalsAfter', []),
+                                  'tactic': nd.get('name')})
+            elif node.get('kind') == 'TermInfo' and stx.get('kind') == 'ident' and key not in terms:
+                # (an identifier: a constant gets its signature by /hover, a local variable its type from the
+                # goals at its place, in the page; the REPL does not give the type of a term)
+                terms[key] = {'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3],
+                              'ident': (stx.get('pp') or '').strip(), 'expr': (nd.get('expr') or '')[:400],
+                              'type': (nd.get('expectedType?') or '')[:400]}
         for c in node.get('children') or []:
             walk(c)
     for t in r.get('infotree') or []:
         walk(t)
-    return msgs, goals
+    return msgs, goals, list(terms.values())
+
+
+HOVERS = {}  # name → its signature and docstring (the base does not change)
+HOVER = '''open Lean Elab Command Meta in
+run_cmd liftTermElabM do
+  let n ← try realizeGlobalConstNoOverload (mkIdent `NAME) catch _ => pure `NAME
+  let sig ← try pure (toString (← PrettyPrinter.ppSignature n).fmt) catch _ => pure ""
+  let doc := (← findDocString? (← getEnv) n).getD ""
+  logInfo m!"{(Json.mkObj [("name", toString n), ("sig", sig), ("doc", doc)]).compress}"'''
+
+
+def hover(name):
+    """Signature and docstring of a constant of the base, or the docstring of a syntax kind (a tactic)."""
+    if not re.fullmatch(r"[^\s`«»\"\\()\[\]{},:;]{1,200}", name) or '..' in name:
+        return {}
+    if name not in HOVERS:
+        w = worker()
+        with w.use():
+            r = w.ask({'cmd': HOVER.replace('NAME', name), 'env': w.base})
+        out = {}
+        for m in r.get('messages', []):
+            if m.get('severity') == 'info':
+                with contextlib.suppress(ValueError):
+                    out = json.loads(m['data'])
+        if not out.get('sig') and not out.get('doc'):
+            out = {}
+        if len(HOVERS) > 20000:
+            HOVERS.clear()
+        HOVERS[name] = out
+    return HOVERS[name]
 
 
 COMMAND = None
@@ -682,7 +729,8 @@ class Handler(BaseHTTPRequestHandler):
     def answer(self, obj, code=200):
         # one line per request: when, what, the outcome, how long
         bad = [(st['line'], d['message']['text']) for st in obj.get('steps', []) for d in st['diags'] if d.get('severity') == 1]
-        outcome = (f"{sum(m['severity'] == 'error' for m in obj['messages'])} errors, "
+        outcome = ('found' if obj.get('sig') or obj.get('doc') else 'unknown' if self.path == '/hover' and 'error' not in obj
+                   else f"{sum(m['severity'] == 'error' for m in obj['messages'])} errors, "
                    f"{sum('sorry' in m['text'] for m in obj['messages'])} sorries" if 'messages' in obj
                    else obj['error'].get('message', '') if 'error' in obj
                    else f"= {obj['result']}" if 'result' in obj
@@ -726,6 +774,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(code, str) or code.count('\n') >= 4 * LINES:
                     return self.answer({'error': {'kind': 'size', 'message': 'the file is too long'}}, 413)
                 return self.answer(run_file(code, self.t0 + BUDGET))
+            if self.path == '/hover' and FILES:
+                self.what = f"/hover {str(req.get('name'))[:60]}"
+                return self.answer(hover(str(req.get('name') or '')))
             self.what = f"{self.path} {req.get('statement', '')[:50] or (req.get('proof') or '').strip().replace(chr(10), '; ')[:60]}"
 
             if self.path == '/start':
