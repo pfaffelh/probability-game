@@ -12,7 +12,7 @@ GET  /health                                             → {"repls", "of", "se
 
 POST /start {"context": "open ProbGame", "statement": "example (p : I) : … = …"}
                                                          → {"session", "state": {"id", "goals", "solved"}}
-POST /file {"code": "<a whole Lean file>"}               → only with FILES=1: {"messages": [{"line", "col", "endLine",
+POST /file {"code": "<a whole Lean file>", "sid"}       → only with FILES=1: {"messages": [{"line", "col", "endLine",
                                                           "endCol", "severity", "text"}], "goals": [{"line", "col",
                                                           "endLine", "endCol", "before", "after", "tactic"}], "terms":
                                                           [{"line", "col", "endLine", "endCol", "expr", "type", "ident"}]}:
@@ -270,7 +270,7 @@ class Repl:
     grows too large; `generation` counts the starts."""
 
     def __init__(self, n):
-        self.n, self.generation, self.waiting = n, 0, 0
+        self.n, self.generation, self.waiting, self.warming = n, 0, 0, False
         self.lock = threading.RLock()
         self.count = threading.Lock()  # for `waiting`: requests come in threads
         self.p = None
@@ -299,7 +299,12 @@ class Repl:
             threading.Thread(target=self.warm, args=(self.generation,), daemon=True).start()
 
     def warm(self, generation):
-        """The contexts of WARM elaborated, one at a time (a request waits for one context at most)."""
+        """The contexts of WARM elaborated, one at a time (a request waits for one context at most).
+        With FILES: Lean code that builds the index of `exact?`, `apply?`, `rw?` (10 to 30 s), one process
+        at a time (four at once took longer than TIMEOUT and restarted each other, 2026-12-20), with time
+        enough; meanwhile requests go to the other processes."""
+        if FILES:
+            return self.warm_files(generation)
         t0, n = time.time(), 0
         for f in sorted(WARM.glob('*.lean')):
             with contextlib.suppress(Exception), self.lock:
@@ -308,6 +313,25 @@ class Repl:
                 self.context(f.read_text())
                 n += 1
         print(f"{time.strftime('%H:%M:%S')} REPL {self.n}: {n} contexts ready ({time.time() - t0:.0f} s)", flush=True)
+
+    def warm_files(self, generation):
+        with WARMING:
+            if self.generation != generation:
+                return
+            t0, self.warming = time.time(), True
+            try:
+                for f in sorted(WARM.glob('*.lean')):
+                    with self.lock:
+                        if self.generation != generation:
+                            return
+                        try:
+                            self.ask({'cmd': f.read_text(), 'env': self.base}, 600)
+                        except RuntimeError:  # (too long even so: a new process, which warms again)
+                            self.start()
+                            return
+            finally:
+                self.warming = False
+            print(f"{time.strftime('%H:%M:%S')} REPL {self.n}: warm ({time.time() - t0:.0f} s)", flush=True)
 
     @contextlib.contextmanager
     def use(self):
@@ -404,9 +428,16 @@ def stop(*_):
     os._exit(0)
 
 
-def worker():
-    """The process with the fewest waiting requests."""
-    w = min(workers, key=lambda w: w.waiting)
+def worker(sid=None):
+    """The process with the fewest waiting requests; for a visitor with an id (`sid`, /file), the same
+    process each time while it is free enough (it keeps the pieces of the visitor's file); not one
+    that warms."""
+    ready = [w for w in workers if not w.warming] or workers
+    if sid:
+        w = ready[int(hashlib.sha256(sid.encode()).hexdigest(), 16) % len(ready)]
+        if w.waiting < 2:
+            return w
+    w = min(ready, key=lambda w: w.waiting)
     if w.waiting >= QUEUE:
         raise OverflowError('Lean is busy, please try again in a moment')
     return w
@@ -563,7 +594,8 @@ class Session:
 PIECE = re.compile(r'(example|theorem|lemma|def|instance|structure|class|inductive|abbrev|noncomputable|private|protected|'
                    r'variable|open|namespace|section|end|universe|attribute|set_option|@\[|#|/-)')
 PURE = re.compile(r'(example\b|#(check|eval|print|reduce|loogle|search|help|synth|find)\b)')
-PIECES = 4000  # the pieces kept per process; beyond that they are forgotten
+PIECES = 4000
+WARMING = threading.Lock()  # one process warms at a time (FILES)  # the pieces kept per process; beyond that they are forgotten
 
 
 def pieces(lines):
@@ -586,14 +618,14 @@ def pieces(lines):
     return [(a, '\n'.join(lines[a:b])) for a, b in zip(starts, starts[1:] + [len(lines)])]
 
 
-def run_file(code, deadline):
+def run_file(code, deadline, sid=None):
     """A whole file in the base, piece by piece: Lean's messages, and the goals before and after each
     tactic (the tactics of a proof and the steps inside them; not the sequences of lines, which hold no
     goal of their own). The client shows the goals of the innermost tactic at the cursor. A piece seen
     before (the same text up to its end) is not elaborated again; the searches of an exercise sheet
     (`exact?`) would take seconds each time."""
     lines = ['' if re.match(r'\s*import\s', l) else l for l in code.split('\n')]
-    w, msgs, goals, terms, upto, stopped = worker(), [], [], [], hashlib.sha256(), None
+    w, msgs, goals, terms, upto, stopped = worker(sid), [], [], [], hashlib.sha256(), None
     with w.use():
         env = w.base
         cache = w.__dict__.setdefault('files', {})
@@ -783,7 +815,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.what = f"/file {len(code.splitlines())} lines"
                 if not isinstance(code, str) or code.count('\n') >= 4 * LINES:
                     return self.answer({'error': {'kind': 'size', 'message': 'the file is too long'}}, 413)
-                return self.answer(run_file(code, self.t0 + BUDGET))
+                return self.answer(run_file(code, self.t0 + BUDGET, str(req.get('sid') or '')[:64] or None))
             if self.path == '/hover' and FILES:
                 self.what = f"/hover {str(req.get('name'))[:60]}"
                 return self.answer(hover(str(req.get('name') or '')))
