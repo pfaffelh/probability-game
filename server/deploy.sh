@@ -49,9 +49,9 @@ cp $L/journal/lean-toolchain $L/repl/lean-toolchain && (cd $L/repl && lake build
 # The site is built beside the one that is served (sites/main.new), and put in place only when the
 # bridge has the new contexts: a new page would send a context the old bridge refuses.
 NOSWAP=1 $L/probability-game/server/build-sites.sh $L/sites
-# (the start page at /, with the cover of nng4 for its tile)
+# (the start page at /; the Natural Number Game runs on at /nng-repl/ but has no tile since 2026-12-20,
+#  as it is to be played at Düsseldorf)
 rm -rf $L/sites/home.new && cp -r $L/probability-game/server/home $L/sites/home.new
-cp $L/nng-repl/nng4/images/cover.png $L/sites/home.new/nng-cover.png 2>/dev/null || true
 cp $L/sites/allowed.txt $L/allowed.txt
 rm -rf $L/contexts && mv $L/sites/contexts $L/contexts
 mkdir -p $L/nginx/tmp && ln -sfn $L/sites $L/nginx/sites

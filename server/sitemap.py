@@ -10,7 +10,8 @@ import sys, time
 from pathlib import Path
 
 SITE = 'https://lean.mathematik.uni-freiburg.de'
-GAMES = ['pg', 'fg', 'ag', 'nng-repl']       # the folders of sites/ that are games, in this order
+GAMES = ['pg', 'fg', 'ag']       # the folders of sites/ that are games, in this order (not nng-repl:
+                                 # it runs on, but is to be played at Düsseldorf; no tile, no sitemap)
 SKIP = {'find', 'search', 'img'}        # pages of a site that are no content (search) or no pages
 
 
