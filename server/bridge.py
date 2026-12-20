@@ -12,6 +12,12 @@ GET  /health                                             → {"repls", "of", "se
 
 POST /start {"context": "open ProbGame", "statement": "example (p : I) : … = …"}
                                                          → {"session", "state": {"id", "goals", "solved"}}
+POST /file {"code": "<a whole Lean file>"}               → only with FILES=1: {"messages": [{"line", "col", "endLine",
+                                                          "endCol", "severity", "text"}], "goals": [{"line", "col",
+                                                          "endLine", "endCol", "before", "after"}]}: Lean's messages
+                                                          and the goals before and after each tactic, for an exercise
+                                                          sheet as text (lines from 1, columns from 0; `import` lines
+                                                          are blank, the base has the imports)
 POST /event {"id", "ev", "world", "level", …}             → 204: what a player did (game.js, track), appended to EVENTS
                                                           with `pref`, the browser's first language (only `fr` of
                                                           `fr-CH,fr;q=0.9`), as the statistics of lean4game have it
@@ -41,6 +47,8 @@ Settings (environment):
              time; no address), for server/stats.py; without it, events are dropped
   WARM       a folder of contexts (*.lean): each process elaborates them after its start, in the
              background, so that the first player of a context does not wait for it (some seconds)
+  FILES=1    POST /file: whole files, for exercise sheets (Lean code of any kind from visitors: only
+             with SANDBOX on a public server)
   SERVERSTATS a file to which the server appends one line a minute: its requests (outcomes, times),
              restarts, memory, CPU, and how many players there are; for serverstats.py
 
@@ -59,6 +67,7 @@ POOL = int(os.environ.get('POOL', '1'))
 TIMEOUT = float(os.environ.get('TIMEOUT', '30'))
 MEMORY = float(os.environ.get('MEMORY_GB', '6')) * 2**30
 SANDBOX = os.environ.get('SANDBOX') == '1'
+FILES = os.environ.get('FILES') == '1'
 # the contexts this server accepts (SHA-256 of their text, one per line); without the file, any
 ALLOWED = ({l.split()[0] for l in Path(os.environ['ALLOWED']).read_text().splitlines() if l.strip() and not l.startswith('#')}
            if os.environ.get('ALLOWED') else None)
@@ -545,6 +554,86 @@ class Session:
         return {'steps': steps, 'diagnostics': [], 'completed': not cur and not res['sorry']}
 
 
+# where a new piece of a file begins: a line that starts a top-level command (comments before it go with it)
+PIECE = re.compile(r'(example|theorem|lemma|def|instance|structure|class|inductive|abbrev|noncomputable|private|protected|'
+                   r'variable|open|namespace|section|end|universe|attribute|set_option|@\[|#|/-)')
+PIECES = 4000  # the pieces kept per process; beyond that they are forgotten
+
+
+def pieces(lines):
+    """The lines cut where a top-level command begins; a comment or blank line before it goes with the
+    command (`-- Exercise 3)` with its `example`). Gives (first line, text) for each piece."""
+    starts, pending, depth = [0], None, 0
+    for i, l in enumerate(lines):
+        inside, depth = depth > 0, max(0, depth + l.count('/-') - l.count('-/'))
+        if inside:  # (in a block comment: `# Title` of a `/-! … -/` is no command)
+            continue
+        if i and (l.startswith('--') or not l.strip()):
+            if pending is None and l.startswith('--'):
+                pending = i
+            continue
+        if i and PIECE.match(l):
+            # (a comment right before it goes with it, a blank line does not)
+            starts.append(pending if pending is not None and all(x.startswith('--') or not x.strip() for x in lines[pending:i]) else i)
+        pending = None
+    starts = sorted(set(starts))
+    return [(a, '\n'.join(lines[a:b])) for a, b in zip(starts, starts[1:] + [len(lines)])]
+
+
+def run_file(code, deadline):
+    """A whole file in the base, piece by piece: Lean's messages, and the goals before and after each
+    tactic (the tactics of a proof and the steps inside them; not the sequences of lines, which hold no
+    goal of their own). The client shows the goals of the innermost tactic at the cursor. A piece seen
+    before (the same text up to its end) is not elaborated again; the searches of an exercise sheet
+    (`exact?`) would take seconds each time."""
+    lines = ['' if re.match(r'\s*import\s', l) else l for l in code.split('\n')]
+    w, msgs, goals, upto, stopped = worker(), [], [], hashlib.sha256(), None
+    with w.use():
+        env = w.base
+        cache = w.__dict__.setdefault('files', {})
+        if len(cache) > PIECES:
+            cache.clear()
+        for first, text in pieces(lines):
+            upto.update(text.encode() + b'\0')
+            key = (w.generation, upto.hexdigest())
+            if key not in cache:
+                if time.time() > deadline:
+                    stopped = first + 1
+                    break
+                r = w.ask({'cmd': text, 'env': env, 'infotree': 'original'}) if text.strip() else {'env': env}
+                cache[key] = (r['env'], piece_result(r))
+            env, (ms, gs) = cache[key]
+            msgs += [{**m, 'line': m['line'] + first, 'endLine': m['endLine'] + first} for m in ms]
+            goals += [{**x, 'line': x['line'] + first, 'endLine': x['endLine'] + first} for x in gs]
+    return {'messages': msgs, 'goals': goals, **({'stopped': stopped} if stopped else {})}
+
+
+def piece_result(r):
+    """Messages and goals of one piece, its lines from 1."""
+    msgs = []
+    for m in r.get('messages', []):
+        p, e = m.get('pos') or {'line': 1, 'column': 0}, m.get('endPos') or m.get('pos') or {'line': 1, 'column': 0}
+        msgs.append({'line': p['line'], 'col': p['column'], 'endLine': e['line'], 'endCol': e['column'],
+                     'severity': m.get('severity', 'error'), 'text': m.get('data', '')})
+    goals, seen = [], set()
+
+    def walk(node):
+        nd = node.get('node') or {}
+        rng = (nd.get('stx') or {}).get('range')
+        if node.get('kind') == 'TacticInfo' and rng and not (nd.get('name') or '').startswith(
+                ('Lean.Parser.Tactic.tacticSeq', 'Lean.Parser.Term.byTactic', 'null')):
+            key = (rng['start']['line'], rng['start']['column'], rng['finish']['line'], rng['finish']['column'])
+            if key not in seen:
+                seen.add(key)
+                goals.append({'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3],
+                              'before': nd.get('goalsBefore', []), 'after': nd.get('goalsAfter', [])})
+        for c in node.get('children') or []:
+            walk(c)
+    for t in r.get('infotree') or []:
+        walk(t)
+    return msgs, goals
+
+
 COMMAND = None
 UNREADABLE = set()  # (context, tail): tails a context does not have
 workers = []
@@ -593,7 +682,9 @@ class Handler(BaseHTTPRequestHandler):
     def answer(self, obj, code=200):
         # one line per request: when, what, the outcome, how long
         bad = [(st['line'], d['message']['text']) for st in obj.get('steps', []) for d in st['diags'] if d.get('severity') == 1]
-        outcome = (obj['error'].get('message', '') if 'error' in obj
+        outcome = (f"{sum(m['severity'] == 'error' for m in obj['messages'])} errors, "
+                   f"{sum('sorry' in m['text'] for m in obj['messages'])} sorries" if 'messages' in obj
+                   else obj['error'].get('message', '') if 'error' in obj
                    else f"= {obj['result']}" if 'result' in obj
                    else f"error in line {bad[0][0]}: {bad[0][1]}" if bad
                    else 'solved' if obj.get('completed') or obj.get('state', {}).get('solved') else 'ok')
@@ -629,6 +720,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             req = json.loads(raw)
+            if self.path == '/file' and FILES:
+                code = req.get('code') or ''
+                self.what = f"/file {len(code.splitlines())} lines"
+                if not isinstance(code, str) or code.count('\n') >= 4 * LINES:
+                    return self.answer({'error': {'kind': 'size', 'message': 'the file is too long'}}, 413)
+                return self.answer(run_file(code, self.t0 + BUDGET))
             self.what = f"{self.path} {req.get('statement', '')[:50] or (req.get('proof') or '').strip().replace(chr(10), '; ')[:60]}"
 
             if self.path == '/start':
