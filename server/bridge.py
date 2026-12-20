@@ -562,6 +562,7 @@ class Session:
 # where a new piece of a file begins: a line that starts a top-level command (comments before it go with it)
 PIECE = re.compile(r'(example|theorem|lemma|def|instance|structure|class|inductive|abbrev|noncomputable|private|protected|'
                    r'variable|open|namespace|section|end|universe|attribute|set_option|@\[|#|/-)')
+PURE = re.compile(r'(example\b|#(check|eval|print|reduce|loogle|search|help|synth|find)\b)')
 PIECES = 4000  # the pieces kept per process; beyond that they are forgotten
 
 
@@ -599,15 +600,24 @@ def run_file(code, deadline):
         if len(cache) > PIECES:
             cache.clear()
         for first, text in pieces(lines):
-            upto.update(text.encode() + b'\0')
-            key = (w.generation, upto.hexdigest())
+            # (an `example` or a `#` command adds nothing to the environment: the pieces after it go on in
+            # the environment before it, and a change of an exercise checks that exercise again, not all
+            # that follow it)
+            pure = bool(PURE.match(re.sub(r'^(\s*(--[^\n]*)?\n)*', '', text)))
+            mine = upto.copy()
+            mine.update(text.encode() + b'\0')
+            key = (w.generation, mine.hexdigest())
+            if not pure:
+                upto = mine
             if key not in cache:
                 if time.time() > deadline:
                     stopped = first + 1
                     break
                 r = w.ask({'cmd': text, 'env': env, 'infotree': 'full'}) if text.strip() else {'env': env}
                 cache[key] = (r['env'], piece_result(r))
-            env, (ms, gs, ts) = cache[key]
+            out, (ms, gs, ts) = cache[key]
+            if not pure:
+                env = out
             msgs += [{**m, 'line': m['line'] + first, 'endLine': m['endLine'] + first} for m in ms]
             goals += [{**x, 'line': x['line'] + first, 'endLine': x['endLine'] + first} for x in gs]
             terms += [{**x, 'line': x['line'] + first, 'endLine': x['endLine'] + first} for x in ts]
