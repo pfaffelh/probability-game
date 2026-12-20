@@ -1,6 +1,6 @@
-"""Writes the sitemap of the site, for search engines: the start page and the pages of the three games
+"""Writes the sitemap of the site, for search engines: the start page and the pages of the games
 (their front page, their worlds, the lexicon), with the date each was built. On the server, after a
-deploy of any of the games (deploy.sh here, fg.sh, nng-repl.sh):
+deploy of any of the games (deploy.sh here, fg.sh, ag.sh, nng-repl.sh):
 
     python3 ~/lean/probability-game/server/sitemap.py ~/lean/sites
 
@@ -10,7 +10,7 @@ import sys, time
 from pathlib import Path
 
 SITE = 'https://lean.mathematik.uni-freiburg.de'
-GAMES = ['pg', 'fg', 'nng-repl']       # the folders of sites/ that are games, in this order
+GAMES = ['pg', 'fg', 'ag', 'nng-repl']       # the folders of sites/ that are games, in this order
 SKIP = {'find', 'search', 'img'}        # pages of a site that are no content (search) or no pages
 
 
