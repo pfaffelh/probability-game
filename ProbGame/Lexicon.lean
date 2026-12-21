@@ -813,13 +813,13 @@ IsProbabilityMeasure (Discrete w) ↔ ∑' a, w a = 1
 :::en
 - For a probability measure `P` and a map `f`, `P.map f` describes: draw a random variable `x` from
   `P` and apply `f`. The result `f x` is a random variable, and its distribution is called `P.map f`
-  (the image measure). The dot is short: `P.map f` is `Measure.map f P`.
+  (the image measure). The dot is a shorthand: `P.map f` is short for `Measure.map f P`.
 :::
 
 :::de
 - Für ein Wahrscheinlichkeitsmaß `P` und eine Abbildung `f` beschreibt `P.map f`: Ziehe eine
   Zufallsvariable `x` aus `P` und wende `f` an. Das Ergebnis `f x` ist eine Zufallsvariable, und ihre
-  Verteilung heißt `P.map f` (das Bildmaß). Der Punkt kürzt ab: `P.map f` ist `Measure.map f P`.
+  Verteilung heißt `P.map f` (das Bildmaß). Der Punkt ist eine Abkürzung: `P.map f` steht für `Measure.map f P`.
 :::
 
 :::en
