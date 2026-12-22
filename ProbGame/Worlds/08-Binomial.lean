@@ -791,7 +791,7 @@ rw [Nat.add_sub_cancel_left]
 ::::
 
 
-:::::leanonly (proof := "(p : I) (n k : ℕ) : (iidSequence (n + 1) (Ber p)).map (fun l => l.count true) {k + 1} = ↑p * (iidSequence n (Ber p)).map (fun l => l.count true) {k} + ↑(σ p) * (iidSequence n (Ber p)).map (fun l => l.count true) {k + 1}") (lemma := "iidSequence_map_count_succ_succ") (new := "map_one_add_apply_succ") (group := "chance.count") (uses := "iidSequence_succ, map_bind, Ber_bind_apply, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map, map_one_add_apply_succ, iidSequence_zero, bind_map, count_false_cons, add_zero, iidSequence_zero_apply_nil, iidSequence_succ_apply_cons, iidSequence_Ber_apply, count_false_eq, rw, simp_rw")
+:::::leanonly (proof := "(p : I) (n k : ℕ) : (iidSequence (n + 1) (Ber p)).map (fun l => l.count true) {k + 1} = ↑p * (iidSequence n (Ber p)).map (fun l => l.count true) {k} + ↑(σ p) * (iidSequence n (Ber p)).map (fun l => l.count true) {k + 1}") (lemma := "iidSequence_map_count_succ_succ") (new := "map_one_add_apply_succ") (group := "chance.count") (uses := "iidSequence_succ, map_bind, Ber_bind_apply, map_dirac, count_true_cons, Bool.toNat_true, Bool.toNat_false, zero_add, bind_dirac_eq_map, map_one_add_apply_succ, map_map, iidSequence_zero, bind_map, count_false_cons, add_zero, iidSequence_zero_apply_nil, iidSequence_succ_apply_cons, iidSequence_Ber_apply, count_false_eq, rw, simp_rw")
 :::en
 *One trial more.*
 :::
@@ -805,6 +805,23 @@ rw [Nat.add_sub_cancel_left]
 rw [iidSequence_succ, map_bind, Ber_bind_apply]
 simp_rw [map_bind, map_dirac, count_true_cons, Bool.toNat_true]
 simp_rw [Bool.toNat_false, zero_add, bind_dirac_eq_map]
+rw [map_one_add_apply_succ]
+```
+:::
+:::solution
+```
+rw [iidSequence_succ, map_bind, Ber_bind_apply]
+simp_rw [bind_dirac_eq_map, map_map, count_true_cons, Bool.toNat_true]
+simp_rw [Bool.toNat_false, zero_add]
+rw [map_one_add_apply_succ]
+```
+:::
+:::solution
+```
+rw [iidSequence_succ]
+simp_rw [bind_dirac_eq_map, map_bind, map_map, count_true_cons]
+rw [Ber_bind_apply, Bool.toNat_true, Bool.toNat_false]
+simp_rw [zero_add]
 rw [map_one_add_apply_succ]
 ```
 :::

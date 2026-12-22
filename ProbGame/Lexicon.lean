@@ -314,11 +314,11 @@ schon auf dem Spielfeld und bleibt dort.
 :::
 
 :::en
-*Level 9.* *Both branches the same.*
+*Level 9.* *Both branches the same.* The name is Lean's: `self` means the same term twice, here `a` in both branches, as in `ite_self` (the same for `if`) or `and_self` (`(a && a) = a`).
 :::
 
 :::de
-*Level 9.* *Beide Zweige gleich.*
+*Level 9.* *Beide Zweige gleich.* Der Name ist der von Lean: `self` heißt zweimal derselbe Term, hier `a` in beiden Zweigen, wie bei `ite_self` (dasselbe für `if`) oder `and_self` (`(a && a) = a`).
 :::
 
 :::en
