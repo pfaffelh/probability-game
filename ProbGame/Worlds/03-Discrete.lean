@@ -778,7 +778,7 @@ cases c <;> simp
 :::
 ::::
 
-:::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (f : Bool → Bool) : (do_draw let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P.map f⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_bool, beq_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, bind_apply, Fintype.sum_bool, dirac_apply, beq_false, dirac_false, zero_mul, one_mul, map_map, dirac_self, add_comm, bind_dirac, <;>, apply, cases, ext, rw, simp, simp_rw")
+:::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (f : Bool → Bool) : (do_draw let x ← P; ⟦dirac (f x) ‖ dirac (f x), dirac x, P⟧) = P.map f") (lemma := "bind_dirac_eq_map") (uses := "bool_ext, map_bool, beq_true, bind_true, dirac_true, Bool.cond_false, mul_zero, add_zero, Bool.cond_true, mul_one, zero_add, bind_apply, Fintype.sum_bool, dirac_apply, beq_false, dirac_false, zero_mul, one_mul, map_map, dirac_self, add_comm, bind_dirac, <;>, apply, cases, ext, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
