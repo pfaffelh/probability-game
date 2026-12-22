@@ -136,7 +136,7 @@ Leerstelle `_` nimmt jede Verteilung, auch `Q`, aber bei `true` und bei `false` 
 ::::
 :::::
 
-:::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, add_assoc, add_zero, zero_add, prob_iff, Fintype.sum_bool, <;>, cases, exact, rw")
+:::::leanonly (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (b : Bool) : P {b} ≤ 1") (lemma := "mass_le_one") (uses := "mass_total, add_comm, le_self_add, prob_iff, Fintype.sum_bool, add_assoc, add_zero, zero_add, <;>, cases, exact, rw")
 :::en
 *At most one.*
 :::
@@ -165,6 +165,16 @@ exact le_self_add
 :::solution
 ```
 cases b <;> rw [← mass_total P]
+rw [add_comm]
+exact le_self_add
+exact le_self_add
+```
+:::
+:::solution
+```
+rw [prob_iff, Fintype.sum_bool] at hP
+rw [← hP]
+cases b
 rw [add_comm]
 exact le_self_add
 exact le_self_add
@@ -938,7 +948,7 @@ cases f true <;> cases f false <;> simp <;> ring
 :::
 :::::
 
-:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-p^2 false:p^2") (start := "a=not@240,310; x>y.0; y>a.0; a>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (κ : Bool → Measure Bool) [hκ : ∀ x, IsProbabilityMeasure (κ x)] (f : Bool → Bool) : (do_draw let x ← P; κ x).map f = (do_draw let x ← P; ⟦(κ x).map f ‖ (κ x).map f, κ (f x), κ x⟧)") (play := "y.T=p; y.F=0") (lemma := "map_bind") (uses := "bool_ext, map_bool, bind_true, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, map_map, bind_map, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
+:::::circuit (height := "560") (inputs := "x y") (gates := "") (coins := "p ?|?") (target := "bool true:1-p^2 false:p^2") (start := "a=not@240,310; x>y.0; y>a.0; a>out") (context := "Lean/Rules.lean") (proof := "(P : Measure Bool) [hP : IsProbabilityMeasure P] (κ : Bool → Measure Bool) [hκ : ∀ x, IsProbabilityMeasure (κ x)] (f : Bool → Bool) : (do_draw let x ← P; κ x).map f = (do_draw let x ← P; ⟦(κ x).map f ‖ (κ x).map f, κ (f x), κ x⟧)") (play := "y.T=p; y.F=0") (lemma := "map_bind") (uses := "bool_ext, map_bool, bind_true, bind_apply, Fintype.sum_bool, bind_dirac_eq_map, bind_dirac, map_map, bind_map, dirac_bind, <;>, apply, cases, ext, ring, rw, simp, simp_rw")
 ::::hint (anchor := "none")
 ::::
 
@@ -963,6 +973,14 @@ cases f true <;> cases f false <;> simp <;> ring
 ext b
 rw [map_bool, bind_apply]
 simp_rw [Fintype.sum_bool, bind_apply, map_bool, Fintype.sum_bool]
+cases f true <;> cases f false <;> cases b <;> simp <;> ring
+```
+:::
+:::solution
+```
+simp_rw [← bind_dirac_eq_map]
+ext b
+simp_rw [bind_apply, Fintype.sum_bool]
 cases f true <;> cases f false <;> cases b <;> simp <;> ring
 ```
 :::

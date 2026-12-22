@@ -246,14 +246,6 @@ rw [Finset.coe_filter]
 simp_rw [Finset.mem_coe]
 ```
 :::
-:::solution
-```
-rw [map_apply_preimage, Set.preimage_singleton]
-rw [← uniformOn_inter_finset, Set.inter_ofPred_eq_sep]
-rw [Finset.coe_filter]
-simp_rw [Finset.mem_coe]
-```
-:::
 :::::
 
 :::::leanonly (proof := "{α β : Type} [mα : MeasurableSpace α] [dα : DiscreteMeasurableSpace α] [decα : DecidableEq α] [mβ : MeasurableSpace β] [sβ : MeasurableSingletonClass β] [decβ : DecidableEq β] (S : Finset α) (g : α → β) (b : β) : (do_draw let a ← uniformOn S; dirac (g a)) {b} = #{a ∈ S | g a = b} / #S") (lemma := "uniformOn_bind_dirac_apply") (new := "") (group := "chance.count.hyper") (uses := "bind_dirac_eq_map, map_uniformOn_apply_singleton, uniformOn_apply_finset, inter_filter_self, map_apply_preimage, uniformOn_inter_finset, uniformOn_apply_singleton, uniformOn_def, rw")

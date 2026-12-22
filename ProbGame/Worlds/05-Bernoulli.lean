@@ -206,7 +206,7 @@ rw [mul_comm (↑(σ p) : ℝ≥0∞), ← mul_add, add_symm_eq_one, mul_one]
 :::
 :::::
 
-:::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, add_mul, one_mul, add_apply, bind_apply, mul_comm, Ber_unused, apply, rw, simp")
+:::::leanonly (proof := "(p q r : I) (h : ↑(σ p) * ↑r = (↑p * ↑(σ q) : ℝ≥0∞)) : (do_draw let x ← Ber p; bif x then Ber q else Ber r) = Ber p") (lemma := "Ber_stays") (uses := "bool_ext, bind_true, mul_add, add_symm_eq_one, mul_one, eq_Ber, Bool.cond_true, Bool.cond_false, Ber_true, Ber_false, bind_apply, Fintype.sum_bool, add_mul, one_mul, Ber_total, add_apply, Ber_def, mul_comm, apply, cases, ext, rw, simp")
 ::::hint (anchor := "statement")
 :::en
 First `Ber p`; after `true` a second trial `Ber q`, after `false` `Ber r`. When
@@ -241,6 +241,25 @@ rw [h, ← mul_add, add_symm_eq_one, mul_one]
 ```
 apply eq_Ber
 rw [bind_true]
+simp
+rw [h, ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
+:::solution
+```
+apply bool_ext
+rw [bind_true, Bool.cond_true, Bool.cond_false]
+rw [Ber_true, Ber_true, Ber_true, Ber_false]
+rw [h, ← mul_add, add_symm_eq_one, mul_one]
+```
+:::
+:::solution
+```
+ext b
+rw [bind_apply, Fintype.sum_bool]
+cases b
+simp
+rw [← h, ← mul_add, add_symm_eq_one, mul_one]
 simp
 rw [h, ← mul_add, add_symm_eq_one, mul_one]
 ```
