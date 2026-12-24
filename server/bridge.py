@@ -254,7 +254,7 @@ def command():
     args = ['bwrap', '--unshare-all', '--clearenv',
             '--ro-bind', '/usr', '/usr', '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64',
             '--symlink', 'usr/bin', '/bin', '--proc', '/proc', '--dev', '/dev', '--size', str(64 * 2**20), '--tmpfs', '/tmp',
-            '--ro-bind', sysroot, sysroot, '--ro-bind', project, project, '--ro-bind', repl, repl, '--chdir', project,
+            '--ro-bind', sysroot, sysroot, '--ro-bind', os.path.join(project, '.lake'), os.path.join(project, '.lake'), '--ro-bind', repl, repl, '--chdir', project,
             '--setenv', 'HOME', '/tmp']
     for k, v in keep.items():
         args += ['--setenv', k, v]
@@ -663,8 +663,9 @@ def piece_result(r):
     msgs = []
     for m in r.get('messages', []):
         p, e = m.get('pos') or {'line': 1, 'column': 0}, m.get('endPos') or m.get('pos') or {'line': 1, 'column': 0}
-        msgs.append({'line': p['line'], 'col': p['column'], 'endLine': e['line'], 'endCol': e['column'],
-                     'severity': m.get('severity', 'error'), 'text': m.get('data', '')})
+        sev = m.get('severity')
+        msgs.append({'line': int(p['line']), 'col': int(p['column']), 'endLine': int(e['line']), 'endCol': int(e['column']),
+                     'severity': sev if sev in ('error', 'warning', 'info') else 'error', 'text': str(m.get('data', ''))})
     goals, seen, terms = [], set(), {}
 
     def walk(node):
@@ -672,7 +673,7 @@ def piece_result(r):
         stx = nd.get('stx') or {}
         rng = stx.get('range')
         if rng and not rng.get('synthetic'):
-            key = (rng['start']['line'], rng['start']['column'], rng['finish']['line'], rng['finish']['column'])
+            key = tuple(int(rng[a][b]) for a in ('start', 'finish') for b in ('line', 'column'))
             if node.get('kind') == 'TacticInfo' and not (nd.get('name') or '').startswith(
                     ('Lean.Parser.Tactic.tacticSeq', 'Lean.Parser.Term.byTactic', 'null')):
                 if key not in seen:
