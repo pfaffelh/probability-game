@@ -14,12 +14,17 @@ POST /start {"context": "open ProbGame", "statement": "example (p : I) : … = �
                                                          → {"session", "state": {"id", "goals", "solved"}}
 POST /file {"code": "<a whole Lean file>", "sid"}       → only with FILES=1: {"messages": [{"line", "col", "endLine",
                                                           "endCol", "severity", "text"}], "goals": [{"line", "col",
-                                                          "endLine", "endCol", "before", "after", "tactic"}], "terms":
-                                                          [{"line", "col", "endLine", "endCol", "expr", "type", "ident"}]}:
-                                                          Lean's messages, the goals before and after each tactic, and
-                                                          the terms (for hovering), for an exercise sheet as text (lines
+                                                          "endLine", "endCol", "before", "after", "tactic"}], "file"}:
+                                                          Lean's messages and the goals before and after each tactic,
+                                                          for a file as text (lines
                                                           from 1, columns from 0; `import` lines are blank, the base has
-                                                          the imports)
+                                                          the imports); "file": an id of this text, for /info
+POST /info {"sid", "file", "line", "col"}               → only with FILES=1: {"hover": {"text", "line", "col", "endLine",
+                                                          "endCol"}, "goals": ["<goal>"], "termGoal": {…}}: what VS Code
+                                                          shows at that place of the file of the last /file (hover as
+                                                          Markdown, the tactic state, the expected type), each if there
+                                                          is one; {} when the file is no longer known. Needs a REPL with
+                                                          `infoAt` (keepInfo); with another REPL, always {}
 POST /hover {"name": "abs_mul"}                         → only with FILES=1: {"name", "sig", "doc"} of a constant of the
                                                           base (`Lean.Parser.Tactic.omega`: the docstring of a tactic);
                                                           {} for an unknown name
@@ -54,7 +59,8 @@ Settings (environment):
              background, so that the first player of a context does not wait for it (some seconds)
   FILES=1    POST /file: whole files, for exercise sheets (Lean code of any kind from visitors: only
              with SANDBOX on a public server)
-  ORIGINS    the pages that may ask, as origins separated by spaces (`https://pfaffelh.github.io              https://lean.mathematik.uni-freiburg.de`):
+  ORIGINS    the pages that may ask, as origins separated by spaces (`https://pfaffelh.github.io
+             https://lean.mathematik.uni-freiburg.de`):
              a request from another site's page is refused (a browser sends the Origin with every
              request to another site). A request without an Origin passes: a script can claim any
              Origin, so this keeps out other web pages, not determined people. Without it, as before
@@ -631,7 +637,8 @@ def run_file(code, deadline, sid=None):
     before (the same text up to its end) is not elaborated again; the searches of an exercise sheet
     (`exact?`) would take seconds each time."""
     lines = ['' if re.match(r'\s*import\s', l) else l for l in code.split('\n')]
-    w, msgs, goals, terms, upto, stopped = worker(sid), [], [], [], hashlib.sha256(), None
+    w, msgs, goals, upto, stopped = worker(sid), [], [], hashlib.sha256(), None
+    layout, fid = [], hashlib.sha256(code.encode()).hexdigest()[:16]
     with w.use():
         env = w.base
         cache = w.__dict__.setdefault('files', {})
@@ -651,29 +658,66 @@ def run_file(code, deadline, sid=None):
                 if time.time() > deadline:
                     stopped = first + 1
                     break
-                r = w.ask({'cmd': text, 'env': env, 'infotree': 'full'}) if text.strip() else {'env': env}
-                cache[key] = (r['env'], piece_result(r))
-            out, (ms, gs, ts) = cache[key]
+                # (keepInfo: the REPL keeps the piece's info trees, for /info; a REPL without it ignores it)
+                r = w.ask({'cmd': text, 'env': env, 'infotree': 'full', 'keepInfo': True}) if text.strip() else {'env': env, 'empty': True}
+                cache[key] = (r['env'], piece_result(r), not r.get('empty'))
+            out, (ms, gs), own = cache[key]
+            if own:
+                layout.append((first, text.count('\n') + 1, out))
             if not pure:
                 env = out
             msgs += [{**m, 'line': m['line'] + first, 'endLine': m['endLine'] + first} for m in ms]
             goals += [{**x, 'line': x['line'] + first, 'endLine': x['endLine'] + first} for x in gs]
-            terms += [{**x, 'line': x['line'] + first, 'endLine': x['endLine'] + first} for x in ts]
-    return {'messages': msgs, 'goals': goals, 'terms': terms, **({'stopped': stopped} if stopped else {})}
+    if sid:
+        with LAYOUT_LOCK:
+            if len(LAYOUTS) > 2000:
+                LAYOUTS.clear()
+            LAYOUTS[(sid, fid)] = (w, w.generation, layout)
+    return {'messages': msgs, 'goals': goals, 'file': fid, **({'stopped': stopped} if stopped else {})}
+
+
+LAYOUTS = {}  # (sid, file id) → the process, its generation, and (first line, lines, env) of each piece
+LAYOUT_LOCK = threading.Lock()
+
+
+def info_at(sid, fid, line, col):
+    """What VS Code shows at a place of a file sent to /file before: the REPL's `infoAt` on the piece
+    there (its env, the place within it). Lines of the file from 1, columns from 0 (code points)."""
+    with LAYOUT_LOCK:
+        w, generation, layout = LAYOUTS.get((sid, fid)) or (None, None, [])
+    piece = next(((first, env) for first, n, env in layout if first < line <= first + n), None)
+    if not w or w.generation != generation or not piece:
+        return {}
+    first, env = piece
+    with w.use():
+        if w.generation != generation:
+            return {}
+        r = w.ask({'infoAt': env, 'pos': {'line': line - first, 'column': col}})
+    if 'message' in r and len(r) == 1:  # (an error: an unknown env, or a REPL without infoAt)
+        return {}
+    def ranged(x):
+        return {'text': str(x.get('text', ''))[:20000], 'line': int(x['pos']['line']) + first, 'col': int(x['pos']['column']),
+                'endLine': int(x['endPos']['line']) + first, 'endCol': int(x['endPos']['column'])}
+    out = {}
+    if r.get('hover'):
+        out['hover'] = ranged(r['hover'])
+    if isinstance(r.get('goals'), list):
+        out['goals'] = [str(g)[:20000] for g in r['goals'][:50]]
+    if r.get('termGoal'):
+        out['termGoal'] = ranged(r['termGoal'])
+    return out
 
 
 def piece_result(r):
-    """Messages, goals and identifiers of one piece, its lines from 1 (Lean's info tree in full: the
-    original one has the tactics only). An identifier: as written in the text (not one Lean made up),
-    with its expression and the type Lean expected there, if any; any other term within one line: its
-    expression (for notation, `a = b`), with `ident` empty."""
+    """Messages and goals of one piece, its lines from 1 (Lean's info tree in full: the original one has
+    the tactics only). What Lean shows at a place (hover, goals at the cursor) comes from /info."""
     msgs = []
     for m in r.get('messages', []):
         p, e = m.get('pos') or {'line': 1, 'column': 0}, m.get('endPos') or m.get('pos') or {'line': 1, 'column': 0}
         sev = m.get('severity')
         msgs.append({'line': int(p['line']), 'col': int(p['column']), 'endLine': int(e['line']), 'endCol': int(e['column']),
                      'severity': sev if sev in ('error', 'warning', 'info') else 'error', 'text': str(m.get('data', ''))})
-    goals, seen, terms = [], set(), {}
+    goals, seen = [], set()
 
     def walk(node):
         nd = node.get('node') or {}
@@ -688,23 +732,11 @@ def piece_result(r):
                     goals.append({'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3],
                                   'before': nd.get('goalsBefore', []), 'after': nd.get('goalsAfter', []),
                                   'tactic': nd.get('name')})
-            elif node.get('kind') == 'TermInfo' and stx.get('kind') == 'ident' and not (terms.get(key) or {}).get('ident'):
-                # (an identifier: a constant gets its signature by /hover, a local variable its type from the
-                # goals at its place, in the page; the REPL does not give the type of a term)
-                terms[key] = {'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3],
-                              'ident': (stx.get('pp') or '').strip(), 'expr': (nd.get('expr') or '')[:400],
-                              'type': (nd.get('expectedType?') or '')[:400]}
-            elif node.get('kind') == 'TermInfo' and key[0] == key[2] and key not in terms and nd.get('expr'):
-                # (any other term within one line, `a + b`, `ℚ`: its expression, for a hover on notation;
-                # `ident` empty, `kind` the syntax, e.g. «term_=_»)
-                terms[key] = {'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3], 'ident': '',
-                              'expr': (nd.get('expr') or '')[:300], 'type': (nd.get('expectedType?') or '')[:300],
-                              'kind': str(stx.get('kind') or '')[:80]}
         for c in node.get('children') or []:
             walk(c)
     for t in r.get('infotree') or []:
         walk(t)
-    return msgs, goals, list(terms.values())
+    return msgs, goals
 
 
 HOVERS = {}  # name → its signature and docstring (the base does not change)
@@ -840,6 +872,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(code, str) or code.count('\n') >= 4 * LINES:
                     return self.answer({'error': {'kind': 'size', 'message': 'the file is too long'}}, 413)
                 return self.answer(run_file(code, self.t0 + BUDGET, str(req.get('sid') or '')[:64] or None))
+            if self.path == '/info' and FILES:
+                self.what = f"/info {req.get('line')}:{req.get('col')}"
+                return self.answer(info_at(str(req.get('sid') or '')[:64], str(req.get('file') or '')[:32],
+                                           int(req.get('line') or 0), int(req.get('col') or 0)))
             if self.path == '/hover' and FILES:
                 self.what = f"/hover {str(req.get('name'))[:60]}"
                 return self.answer(hover(str(req.get('name') or '')))
