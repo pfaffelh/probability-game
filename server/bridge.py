@@ -665,7 +665,8 @@ def run_file(code, deadline, sid=None):
 def piece_result(r):
     """Messages, goals and identifiers of one piece, its lines from 1 (Lean's info tree in full: the
     original one has the tactics only). An identifier: as written in the text (not one Lean made up),
-    with its expression and the type Lean expected there, if any."""
+    with its expression and the type Lean expected there, if any; any other term within one line: its
+    expression (for notation, `a = b`), with `ident` empty."""
     msgs = []
     for m in r.get('messages', []):
         p, e = m.get('pos') or {'line': 1, 'column': 0}, m.get('endPos') or m.get('pos') or {'line': 1, 'column': 0}
@@ -687,12 +688,18 @@ def piece_result(r):
                     goals.append({'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3],
                                   'before': nd.get('goalsBefore', []), 'after': nd.get('goalsAfter', []),
                                   'tactic': nd.get('name')})
-            elif node.get('kind') == 'TermInfo' and stx.get('kind') == 'ident' and key not in terms:
+            elif node.get('kind') == 'TermInfo' and stx.get('kind') == 'ident' and not (terms.get(key) or {}).get('ident'):
                 # (an identifier: a constant gets its signature by /hover, a local variable its type from the
                 # goals at its place, in the page; the REPL does not give the type of a term)
                 terms[key] = {'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3],
                               'ident': (stx.get('pp') or '').strip(), 'expr': (nd.get('expr') or '')[:400],
                               'type': (nd.get('expectedType?') or '')[:400]}
+            elif node.get('kind') == 'TermInfo' and key[0] == key[2] and key not in terms and nd.get('expr'):
+                # (any other term within one line, `a + b`, `ℚ`: its expression, for a hover on notation;
+                # `ident` empty, `kind` the syntax, e.g. «term_=_»)
+                terms[key] = {'line': key[0], 'col': key[1], 'endLine': key[2], 'endCol': key[3], 'ident': '',
+                              'expr': (nd.get('expr') or '')[:300], 'type': (nd.get('expectedType?') or '')[:300],
+                              'kind': str(stx.get('kind') or '')[:80]}
         for c in node.get('children') or []:
             walk(c)
     for t in r.get('infotree') or []:
