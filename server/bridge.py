@@ -54,11 +54,11 @@ Settings (environment):
              background, so that the first player of a context does not wait for it (some seconds)
   FILES=1    POST /file: whole files, for exercise sheets (Lean code of any kind from visitors: only
              with SANDBOX on a public server)
-  ORIGINS    the pages that may ask, as origins separated by spaces (`https://pfaffelh.github.io
-             https://lean.mathematik.uni-freiburg.de`): a request from any other page, and one without
-             an Origin (a script, not a browser), is refused. A browser always sends the Origin of a POST;
-             a script can claim any, so this keeps out other web pages, not determined people. Without
-             it, as before (with SANDBOX any page)
+  ORIGINS    the pages that may ask, as origins separated by spaces (`https://pfaffelh.github.io              https://lean.mathematik.uni-freiburg.de`):
+             a request from another site's page is refused (a browser sends the Origin with every
+             request to another site). A request without an Origin passes: a script can claim any
+             Origin, so this keeps out other web pages, not determined people. Without it, as before
+             (with SANDBOX any page)
   SERVERSTATS a file to which the server appends one line a minute: its requests (outcomes, times),
              restarts, memory, CPU, and how many players there are; for serverstats.py
 
@@ -747,10 +747,12 @@ class Handler(BaseHTTPRequestHandler):
     def origin_ok(self):
         """In the sandbox any page may ask (the public server). Without it, only a page of this
         machine: Lean code would run unguarded for any page the developer has open in a browser. With
-        ORIGINS, only those pages."""
+        ORIGINS, only those pages; a request without an Origin (not from a web page of another site:
+        a browser sends the Origin with every request to another site) passes, as a script can claim
+        any Origin anyway."""
         o = self.headers.get('Origin')
         if ORIGINS:
-            return o in ORIGINS
+            return not o or o in ORIGINS
         return SANDBOX or not o or bool(LOCAL.match(o))
 
     def cors(self):
