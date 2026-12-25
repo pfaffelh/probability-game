@@ -20,11 +20,15 @@ POST /file {"code": "<a whole Lean file>", "sid"}       → only with FILES=1: {
                                                           from 1, columns from 0; `import` lines are blank, the base has
                                                           the imports); "file": an id of this text, for /info
 POST /info {"sid", "file", "line", "col"}               → only with FILES=1: {"hover": {"text", "line", "col", "endLine",
-                                                          "endCol"}, "goals": ["<goal>"], "termGoal": {…}}: what VS Code
+                                                          "endCol"}, "goals": ["<goal>"], "termGoal": {…},
+                                                          "goalsTagged", "termGoalTagged" (the same with the subterms
+                                                          marked, as from the REPL)}: what VS Code
                                                           shows at that place of the file of the last /file (hover as
                                                           Markdown, the tactic state, the expected type), each if there
                                                           is one; {} when the file is no longer known. Needs a REPL with
-                                                          `infoAt` (keepInfo); with another REPL, always {}
+                                                          `infoAt` (keepInfo); with another REPL, always {}.
+                                                          With "popup": k, only {"popup": {"expr", "type", "doc"}}, the
+                                                          hover of subterm k of the tagged goals
 POST /hover {"name": "abs_mul"}                         → only with FILES=1: {"name", "sig", "doc"} of a constant of the
                                                           base (`Lean.Parser.Tactic.omega`: the docstring of a tactic);
                                                           {} for an unknown name
@@ -680,9 +684,11 @@ LAYOUTS = {}  # (sid, file id) → the process, its generation, and (first line,
 LAYOUT_LOCK = threading.Lock()
 
 
-def info_at(sid, fid, line, col):
+def info_at(sid, fid, line, col, popup=None):
     """What VS Code shows at a place of a file sent to /file before: the REPL's `infoAt` on the piece
-    there (its env, the place within it). Lines of the file from 1, columns from 0 (code points)."""
+    there (its env, the place within it). Lines of the file from 1, columns from 0 (code points).
+    With `popup` (a number of a subterm in `goalsTagged`/`termGoalTagged`): only what the infoview
+    shows on hovering over that subterm, {"popup": {"expr", "type", "doc"}}."""
     with LAYOUT_LOCK:
         w, generation, layout = LAYOUTS.get((sid, fid)) or (None, None, [])
     piece = next(((first, env) for first, n, env in layout if first < line <= first + n), None)
@@ -692,9 +698,15 @@ def info_at(sid, fid, line, col):
     with w.use():
         if w.generation != generation:
             return {}
-        r = w.ask({'infoAt': env, 'pos': {'line': line - first, 'column': col}})
+        q = {'infoAt': env, 'pos': {'line': line - first, 'column': col}}
+        if popup is not None:
+            q['popup'] = popup
+        r = w.ask(q)
     if 'message' in r and len(r) == 1:  # (an error: an unknown env, or a REPL without infoAt)
         return {}
+    if popup is not None:
+        p = r.get('popup') or {}
+        return {'popup': {k: str(p[k])[:20000] for k in ('expr', 'type', 'doc') if p.get(k)}} if p else {}
     def ranged(x):
         return {'text': str(x.get('text', ''))[:20000], 'line': int(x['pos']['line']) + first, 'col': int(x['pos']['column']),
                 'endLine': int(x['endPos']['line']) + first, 'endCol': int(x['endPos']['column'])}
@@ -705,6 +717,10 @@ def info_at(sid, fid, line, col):
         out['goals'] = [str(g)[:20000] for g in r['goals'][:50]]
     if r.get('termGoal'):
         out['termGoal'] = ranged(r['termGoal'])
+    # (the goals with their subterms marked, for hovers in the tactic state; left out when large)
+    for k in ('goalsTagged', 'termGoalTagged'):
+        if r.get(k) is not None and len(json.dumps(r[k])) < 200000:
+            out[k] = r[k]
     return out
 
 
@@ -874,8 +890,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.answer(run_file(code, self.t0 + BUDGET, str(req.get('sid') or '')[:64] or None))
             if self.path == '/info' and FILES:
                 self.what = f"/info {req.get('line')}:{req.get('col')}"
+                popup = req.get('popup')
+                popup = popup if isinstance(popup, int) and 0 <= popup < 100000 else None
                 return self.answer(info_at(str(req.get('sid') or '')[:64], str(req.get('file') or '')[:32],
-                                           int(req.get('line') or 0), int(req.get('col') or 0)))
+                                           int(req.get('line') or 0), int(req.get('col') or 0), popup))
             if self.path == '/hover' and FILES:
                 self.what = f"/hover {str(req.get('name'))[:60]}"
                 return self.answer(hover(str(req.get('name') or '')))
