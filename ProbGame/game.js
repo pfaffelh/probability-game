@@ -2733,6 +2733,15 @@
         names.push(a, pick('h' + a), b, pick('h' + b), pick('hab', 'h' + a + b)); break
       }
       if (/^Function\.Injective\b/.test(t)) { names.push(pick('a', 'a1', 'a2'), pick('b', 'b1', 'b2'), pick('h', 'h2')); break }
+      // (the other statements by name: what intro takes from their definition, Monotone l is ∀ a b, a ≤ b →
+      // l a ≤ l b; plain intro h named the point h, the user 2026-12-26, Galois Connections)
+      if (/^(Monotone|Antitone|StrictMono|StrictAnti)\b/.test(t)) { names.push(pick('a', 'a1', 'a2'), pick('b', 'b1', 'b2'), pick('h', 'hab', 'h2')); break }
+      if (/^GaloisConnection\b/.test(t)) { names.push(pick('a', 'a1', 'a2'), pick('b', 'b1', 'b2')); break }
+      if (/^Function\.(LeftInverse|RightInverse)\b/.test(t)) { names.push(pick('a', 'x', 'a1')); break }
+      if (/^Function\.Surjective\b/.test(t)) { names.push(pick('b', 'y', 'b1')); break }
+      // (an equivalence, A ↔ B, ↔ binding weaker than ⊆ and →: nothing more to take; f '' a ⊆ b ↔ … gave
+      // intro a b x hx, which Lean refused, the user 2026-12-26, Galois Connections 7)
+      if (top(t, '↔') > 0) break
       const arrow = top(t, '→')
       if (arrow > 0) { names.push(pick('h', 'h2', 'h3', 'h4')); t = t.slice(arrow + 1).trim(); continue }
       if (/^¬/.test(t) || top(t, '≠') > 0) { names.push(pick('h', 'h2', 'h3', 'h4')); break }
@@ -2755,7 +2764,9 @@
     go(n, type, 0)
     return out
   }
-  const isFact = type => /[=≠≤≥<>↔∧∨¬∃∀∈∉⊆]|\bTrue\b|\bFalse\b|^IsProbabilityMeasure\b|\.Nodup\b/.test(String(type).replace(/ℝ≥0∞?/g, ''))
+  // (and a statement by its name, gc : GaloisConnection l u or h : Tendsto f l₁ l₂: rw [gc_def] at gc by
+  // taps too; without it the choice had no `rw at gc`, the user 2026-12-26)
+  const isFact = type => /[=≠≤≥<>↔∧∨¬∃∀∈∉⊆]|\bTrue\b|\bFalse\b|^IsProbabilityMeasure\b|\.Nodup\b|^(?:Filter\.)?(?:GaloisConnection|Monotone|Antitone|StrictMono|StrictAnti|MonotoneOn|AntitoneOn|Function\.(?:Injective|Surjective|Bijective|LeftInverse|RightInverse)|Tendsto|Continuous|ContinuousAt|ContinuousOn|IsLUB|IsGLB|IsLeast|IsGreatest|IsOpen|IsClosed|IsCompact|Odd|Even|Nat\.Prime|Prime)\b/.test(String(type).replace(/ℝ≥0∞?/g, '').trim())
   const leanText = m => m.replace(/MeasureTheory\.(?:Measure\.)?/g, '').replace(/ProbGame\./g, '').replace(/↑I/g, 'I')
   // Hovering over a part of a goal (or tapping it) shows what Lean knows about it, as in VS Code: its
   // type, its form with the implicit arguments, and the docstring of its constant. The bridge sends the
@@ -3720,7 +3731,9 @@
       }
       // (after rw [x] or simp_rw [x], put together by taps: an argument of x, inside the brackets)
       if (!tail && /^(rw|simp_rw|simp) \[[^\]]*\S\]$/.test(r)) return set(r.replace(/\]$/, ` ${t}]`))
-      set(/(^|[\[(]|←)$/.test(r) ? r + (r.endsWith('←') ? ' ' : '') + t : /,$/.test(r) ? r + ' ' + t : r + ' ' + t)
+      // (the next part of a tuple ⟨x, hx, rfl⟩, from the key ,)
+      if (t === ',') return set(r + ', ')
+      set(/(^|[\[(⟨]|←)$/.test(r) ? r + (r.endsWith('←') ? ' ' : '') + t : /,$/.test(r) ? r + ' ' + t : r + ' ' + t)
     }
     // the last word (or sign) of the input away
     erase() {
@@ -3772,6 +3785,13 @@
       }
       key('←', tr('backwards (in rw)'), () => this.putTerm('←'), ' pg-key-name pg-key-back')
       key('(…)', tr('An argument in parentheses'), () => this.openArg(), ' pg-key-name')
+      // (a tuple, exact ⟨x, hx, rfl⟩ for a goal ∃ x, x ∈ s ∧ f x = y, where the goal has ∃, ∧ or an image f '' s:
+      // without them, Galois Connections 7 needed the keyboard, the user 2026-12-26)
+      if (/∃|∧|''/.test(goal)) {
+        key('⟨…⟩', tr('A tuple ⟨…, …⟩'), () => { const [v, tail] = this.atCaret(), r = v.replace(/\s+$/, ''); this.choice = null; this.around(r ? `${r} ⟨` : '⟨', `⟩${tail}`) }, ' pg-key-name')
+        key(',', tr('The next part of the tuple'), () => this.putTerm(','), ' pg-key-name')
+        key('rfl', 'rfl', () => this.putTerm('rfl'), ' pg-key-name')
+      }
       key('⌫', tr('Delete the last word'), () => this.erase(), ' pg-key-op')
       key('✕', tr('Clear the input'), () => { this.choice = null; this.input.value = this.typed = ''; this.render() }, ' pg-key-op')
       // (the keyboard: on a touch screen only; elsewhere one types anyway)
@@ -4106,7 +4126,7 @@
     'no goals': 'keine Ziele', '+ {n} more': '+ {n} weitere', 'the statement': 'die Aussage', 'goal 1 of {n}': 'Ziel 1 von {n}',
     '→ {n} goals': '→ {n} Ziele', '✓ goal closed, {n} left': '✓ Ziel geschlossen, noch {n}', 'Remove the proof from this line on': 'Den Beweis ab dieser Zeile entfernen',
     'goal 1 of {n}: the next line works on this one': 'Ziel 1 von {n}: die nächste Zeile arbeitet an diesem',
-    'backwards (in rw)': 'rückwärts (in rw)', 'An argument in parentheses': 'Ein Argument in Klammern', 'Delete the last word': 'Das letzte Wort löschen', 'Clear the input': 'Die Eingabe leeren',
+    'backwards (in rw)': 'rückwärts (in rw)', 'An argument in parentheses': 'Ein Argument in Klammern', 'A tuple ⟨…, …⟩': 'Ein Tupel ⟨…, …⟩', 'The next part of the tuple': 'Der nächste Teil des Tupels', 'Delete the last word': 'Das letzte Wort löschen', 'Clear the input': 'Die Eingabe leeren',
     'Keyboard': 'Tastatur', 'No keyboard': 'Keine Tastatur',
     'Zoom in': 'Vergrößern', 'Zoom out': 'Verkleinern', 'Whole board': 'Ganzes Spielfeld',
     'To prove': 'Zu zeigen', 'Fill the gap ▢ in the statement first.': 'Erst die Lücke ▢ in der Aussage füllen.', 'First, fill in the gaps in the statement.': 'Fülle zuerst die Lücken in der Aussage.', 'Fill the gaps anew': 'Lücken neu füllen',
