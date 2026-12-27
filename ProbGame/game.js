@@ -4559,7 +4559,8 @@
       const em = t?.querySelector('p > :is(em, strong):first-child')
       if (!em) return ''
       const c = em.cloneNode(true); c.querySelectorAll('.katex-mathml, annotation').forEach(e => e.remove())
-      return c.textContent.trim().replace(/[.:]$/, '')
+      // (a title that runs on into its sentence, *The same with filters,* …: without its comma in the header, a playtest 2026-12-27)
+      return c.textContent.trim().replace(/[.:,;]$/, '')
     }
     const clone = nodes => nodes.map(n => n.cloneNode(true))
     // (a text that is only the name of the level, `*At most one.*`, is no tip)
