@@ -4252,6 +4252,33 @@
       // (an item of the inventory or a key on a large screen: the tip in the left column too, the item lit;
       // beside it, the bubble lay over the input line, the user 2026-12-19, Hypergeometric 13)
       const side = has && WIDE.matches && !!a.closest('.pg-inventory, .pg-keys')
+      // (the user, 2026-12-27: a tip at a button hangs at that button: in the right column, right below it
+      // or above it, with the tail; it covers neither the statement nor the input line. Only when the column
+      // has no room for it, in the left column as before)
+      const sideCol = side ? a.closest('.pg-proof-side') : null
+      if (stage && sideCol) {
+        const col = sideCol.getBoundingClientRect(), r = a.getBoundingClientRect()
+        const barTop = stage.querySelector('.pg-toolbar')?.getBoundingClientRect().top ?? innerHeight
+        const low = Math.min(innerHeight, barTop > 200 ? barTop : innerHeight) - 8, high = Math.max(col.top, 0) + 8
+        const w = Math.max(col.width - 16, 260), x0 = Math.max(M, col.right - 8 - w)
+        strip.remove()
+        if (card.parentNode !== overlay) overlay.append(card)
+        card.classList.remove('pg-tip-in-strip', 'pg-tip-float')
+        Object.assign(card.style, { width: `${w}px`, maxWidth: `${w}px`, maxHeight: '' })
+        const need = card.offsetHeight, below = low - r.bottom - GAP, above = r.top - GAP - high
+        const down = below >= need || (below >= above && below >= Math.min(need, 180))
+        if (down || above >= Math.min(need, 180)) {
+          card.style.maxHeight = `${down ? below : above}px`
+          const h = card.offsetHeight, cx = r.left + r.width / 2
+          card.style.left = `${x0}px`; card.style.top = `${down ? r.bottom + GAP : r.top - GAP - h}px`
+          tail.hidden = false
+          tail.style.left = `${Math.min(Math.max(x0 + 18, cx), x0 + w - 18) - 9}px`
+          tail.style.top = `${down ? r.bottom + GAP - 9 : r.top - GAP - 9}px`
+          spot.hidden = false
+          Object.assign(spot.style, { left: `${r.left - PAD}px`, top: `${r.top - PAD}px`, width: `${r.width + 2 * PAD}px`, height: `${r.height + 2 * PAD}px` })
+          return
+        }
+      }
       if (stage && (!has || side || (!WIDE.matches && !near))) {
         // (on a large screen: on top of the left column, the proof or the board, so that the right one, the
         // keys and the inventory, stays where it is, the user; elsewhere below the title and the dots)
@@ -4285,6 +4312,9 @@
               // (below the input line, where the column is empty, when there is more room there)
               const under = foot ? bottom - foot.bottom - 8 : 0
               if (under >= Math.min(need, 260) || under > end - ctop) { top = foot.bottom + 8; max = under }
+              // (the user, 2026-12-27: never over the statement, which the tip is about: rather over the input
+              // line, while the tip is open; over the statement only when below it there is no room at all)
+              else if (bottom - top >= Math.min(need, 140)) max = bottom - top
               else { max = end - ctop; top = Math.max(ctop, end - need) }
             }
           }
