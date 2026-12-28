@@ -3224,7 +3224,9 @@
           // (`[t + f]_c.length`, the game's falling factorial: `_c` is no name)
           const ids = arg.replace(/\]_/g, '] ').match(/[A-Za-z_][\w.']*/g) ?? []
           // (the names a `fun` in the argument binds: its own, `fun s => (s.toLeft, s.toRight)`)
-          const bound = new Set([...arg.matchAll(/\bfun\s+([^=:]+?)\s*(?::[^=]*)?=>/g)].flatMap(m => m[1].replace(/[()]/g, ' ').trim().split(/\s+/)))
+          // (and the name of a set {a | f a = 1}, {x : α | …}: Subgroups 8 by constructor, the user 2026-12-28)
+          const bound = new Set([...[...arg.matchAll(/\bfun\s+([^=:]+?)\s*(?::[^=]*)?=>/g)].flatMap(m => m[1].replace(/[()]/g, ' ').trim().split(/\s+/)),
+            ...[...arg.matchAll(/\{\s*([\p{L}_][\p{L}\p{N}_']*)\s*(?::[^|{}]*)?\|/gu)].map(m => m[1])])
           // (and those of {a ∈ S | a.isLeft = b}, ∑ a ∈ S, ∀ a, ∃ a: the game's own choice mul_comm (#{a ∈ … | a.isLeft = b})
           // was refused, "a.isLeft is not in your inventory", a bot 2026-12-19)
           for (const m of arg.matchAll(/(?:\{|[∑∏∀∃]\s*)([A-Za-z_][\w']*)\s*(?=∈|\||:|,)/g)) bound.add(m[1])
