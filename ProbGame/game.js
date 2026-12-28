@@ -3169,7 +3169,9 @@
       }
       if (r.error) { this.error = r.error.message; return false }
       // (the goals of the last step with what hovering over their parts shows; see hoverPre)
-      this.hoverInfo = r.steps[r.steps.length - 1].hovers ?? null
+      // (only when the line is taken: after a failed one the goals shown are those before it, and the hovers of the
+      // failed step fit them not, so no hover worked any more, the user 2026-12-28)
+      const hov = r.steps[r.steps.length - 1].hovers ?? null
       const bad = r.steps.flatMap(s => s.diags.filter(d => d.severity === 1).map(d => d.message.text))
       if (bad.length) {
         this.error = /And\.intro|Iff\.intro/.test(bad[0]) ? tr('constructor splits a goal A ∧ B or A ↔ B, and only such a goal.') : bad[0]
@@ -3177,11 +3179,13 @@
         if (quiet) {
           const i = r.steps.findIndex(st => st.diags.some(d => d.severity === 1)), k = Math.max(1, i < 0 ? r.steps.length : i)
           this.lines = lines.slice(0, k - 1); this.goals = r.steps[k - 1].goals.map(g => cleanGoal(g.goal.text))
+          this.hoverInfo = r.steps[k - 1].hovers ?? null
           this.states = r.steps.slice(0, k).map(st => st.goals.map(g => cleanGoal(g.goal.text)))
         }
         return false
       }
       this.lines = lines; this.error = ''
+      this.hoverInfo = hov
       this.goals = r.steps[r.steps.length - 1].goals.map(g => cleanGoal(g.goal.text))
       // (the goals after each line, for the steps of the proof: states[0] before the first line)
       this.states = r.steps.map(st => st.goals.map(g => cleanGoal(g.goal.text)))
