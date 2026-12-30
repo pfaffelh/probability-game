@@ -2955,6 +2955,8 @@
     // metavariables" said nothing, the user 2026-12-28)
     [/declaration has metavariables/, 'Lean cannot fill in everything in this line: an argument is missing, or one stands where Lean finds it itself. The statement of the rule (Show statements) says which arguments come in front.',
       'Lean kann in dieser Zeile nicht alles ausfüllen: Ein Argument fehlt, oder eines steht dort, wo Lean es selbst findet. Die Aussage der Regel (Aussagen zeigen) sagt, welche Argumente vorne stehen.'],
+    // (a line ending where its term has not ended, apply or exact foo ≤: the bridge says so, a playthrough 2026-12-30)
+    [/this line is not finished/, 'This line is not finished: something is missing at its end.', 'Diese Zeile ist nicht fertig: An ihrem Ende fehlt noch etwas.'],
     [/unexpected token|unexpected end of input|^expected /, 'Lean cannot read this line: a typo?', 'Lean kann diese Zeile nicht lesen: ein Tippfehler?'],
   ]
   const advice = m => { const a = ADVICE.find(([r]) => r.test(m)); return a ? (LANG === 'de' ? a[2] : a[1]) : '' }
