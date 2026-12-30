@@ -31,6 +31,11 @@
   .tile .body { padding: 0.9em 1.1em 1.1em; display: flex; flex-direction: column; gap: 0.35em; flex: 1; }
   .tile h2 { margin: 0; font-size: 1.3rem; color: var(--navy); }
   .tile p { margin: 0; color: var(--muted); }
+  /* (difficulty, prerequisites and size of each game, the user 2026-12-30) */
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.15em 0.7em; margin: 0.4em 0 0; font-size: 0.88em; color: var(--muted); }
+  .facts dt { font-weight: 600; color: var(--accent-dark); }
+  .facts dd { margin: 0; }
+  .dots { letter-spacing: 0.08em; color: var(--accent); }
   .tile .go { margin-top: auto; padding-top: 0.5em; color: var(--accent-dark); font-weight: 600; }
   footer { max-width: 1180px; margin: 0 auto; padding: 1em 16px 2em; font-size: 0.85em; color: var(--muted); border-top: 1px solid var(--tan); }
   footer details { display: inline-block; margin-right: 1.2em; vertical-align: top; }
@@ -52,6 +57,8 @@
 <p class="lead">
   <span data-lang="en">Learn mathematics with the proof assistant Lean, in your browser, without installing anything.</span>
   <span data-lang="de">Mathematik lernen mit dem Beweisassistenten Lean, im Browser, ohne etwas zu installieren.</span>
+  <span data-lang="en">No game needs Lean beforehand: each one introduces its tactics itself, and everything works by tapping.</span>
+  <span data-lang="de">Lean muss man für keines der Spiele kennen: Jedes führt seine Taktiken selbst ein, und alles geht per Antippen.</span>
 </p>
 <main>
   <a class="tile" href="/pg/">
@@ -59,6 +66,14 @@
     <div class="body">
       <h2><span data-lang="en">The Probability Game</span><span data-lang="de">Das Wahrscheinlichkeitsspiel</span></h2>
       <p><span data-lang="en">Basics of probability theory, implemented in Lean.</span><span data-lang="de">Grundlagen der Wahrscheinlichkeitstheorie, umgesetzt in Lean.</span></p>
+      <dl class="facts">
+        <dt><span data-lang="en">Difficulty</span><span data-lang="de">Schwierigkeit</span></dt>
+        <dd><span class="dots" aria-hidden="true">●○○</span> <span data-lang="en">entry</span><span data-lang="de">Einstieg</span></dd>
+        <dt><span data-lang="en">Background</span><span data-lang="de">Vorkenntnisse</span></dt>
+        <dd><span data-lang="en">none needed; a course in probability helps</span><span data-lang="de">keine nötig; eine Vorlesung über Wahrscheinlichkeit hilft</span></dd>
+        <dt><span data-lang="en">Size</span><span data-lang="de">Umfang</span></dt>
+        <dd><span data-lang="en">8 worlds, 121 levels</span><span data-lang="de">8 Welten, 121 Level</span></dd>
+      </dl>
       <span class="go"><span data-lang="en">Play ▶</span><span data-lang="de">Spielen ▶</span></span>
     </div>
   </a>
@@ -67,6 +82,14 @@
     <div class="body">
       <h2><span data-lang="en">The Filter Game</span><span data-lang="de">Das Filterspiel</span></h2>
       <p><span data-lang="en">Filters, the language in which Mathlib speaks about limits.</span><span data-lang="de">Filter, die Sprache, in der Mathlib über Grenzwerte spricht.</span></p>
+      <dl class="facts">
+        <dt><span data-lang="en">Difficulty</span><span data-lang="de">Schwierigkeit</span></dt>
+        <dd><span class="dots" aria-hidden="true">●●●</span> <span data-lang="en">demanding</span><span data-lang="de">anspruchsvoll</span></dd>
+        <dt><span data-lang="en">Background</span><span data-lang="de">Vorkenntnisse</span></dt>
+        <dd><span data-lang="en">limits and ε-δ from a first analysis course</span><span data-lang="de">Grenzwerte und ε-δ aus Analysis I</span></dd>
+        <dt><span data-lang="en">Size</span><span data-lang="de">Umfang</span></dt>
+        <dd><span data-lang="en">9 worlds, 93 levels; in development</span><span data-lang="de">9 Welten, 93 Level; in Entwicklung</span></dd>
+      </dl>
       <span class="go"><span data-lang="en">Play ▶</span><span data-lang="de">Spielen ▶</span></span>
     </div>
   </a>
@@ -75,6 +98,14 @@
     <div class="body">
       <h2><span data-lang="en">Orders and Algebra</span><span data-lang="de">Ordnungen und Algebra</span></h2>
       <p><span data-lang="en">Lattices, Galois connections, groups, rings and fields: from a few axioms to Mathlib's lemmas.</span><span data-lang="de">Verbände, Galois-Verbindungen, Gruppen, Ringe und Körper: von wenigen Axiomen zu den Lemmas von Mathlib.</span></p>
+      <dl class="facts">
+        <dt><span data-lang="en">Difficulty</span><span data-lang="de">Schwierigkeit</span></dt>
+        <dd><span class="dots" aria-hidden="true">●●○</span> <span data-lang="en">medium</span><span data-lang="de">mittel</span></dd>
+        <dt><span data-lang="en">Background</span><span data-lang="de">Vorkenntnisse</span></dt>
+        <dd><span data-lang="en">none needed; sets and functions are practised first, a first course in algebra helps</span><span data-lang="de">keine nötig; Mengen und Funktionen werden zuerst geübt, eine erste Algebra-Vorlesung hilft</span></dd>
+        <dt><span data-lang="en">Size</span><span data-lang="de">Umfang</span></dt>
+        <dd><span data-lang="en">14 worlds, 170 levels</span><span data-lang="de">14 Welten, 170 Level</span></dd>
+      </dl>
       <span class="go"><span data-lang="en">Play ▶</span><span data-lang="de">Spielen ▶</span></span>
     </div>
   </a>
