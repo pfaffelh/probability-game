@@ -2675,7 +2675,8 @@
       return out
     }
     for (let m; (m = /^∃\s*\(?([^,]*?)\)?\s*,\s*/.exec(t)); t = t.slice(m[0].length).trim()) {
-      const b = m[1].trim(), mem = /^(\S+)\s*∈/.exec(b)
+      // (∃ δ > 0, …: δ and hδ, as for ∈; it gave ⟨δ, >, 0, h⟩, a playthrough 2026-12-30)
+      const b = m[1].trim(), mem = /^(\S+)\s*(?:∈|∉|>|<|≥|≤|≠|⊆)/.exec(b)
       // (Lean's a_1 for a name taken: x, y, z read better)
       if (mem) { const x = /_\d+$/.test(mem[1]) ? pick('x', 'y', 'z', mem[1]) : pick(mem[1], mem[1] + "'"); bound.push(mem[1]); names.push({ name: x }, { name: pick('h' + x, 'h' + x + "'") }) }
       else for (const x of b.replace(/\s*:.*$/, '').split(/\s+/).filter(Boolean)) { bound.push(x); names.push({ name: pick(x, x + "'") }) }
@@ -4950,8 +4951,12 @@
     const toc = document.querySelector('#toc'), worlds = worldLinks()
     if (!toc || !worlds.length) return
     const info = w => { try { return JSON.parse(localStorage.getItem(levelsKey(w.path))) } catch { return null } }
-    for (const w of worlds) if (!info(w) && !fetched.has(w.path)) {
+    // (and once per visit anew: the levels of a world kept from before were stale after levels came in, Map 7 of 13 until
+    // the world was opened, a playthrough 2026-12-30)
+    const fresh = w => { try { return sessionStorage.getItem(`pg:fresh:${w.path}`) } catch { return '1' } }
+    for (const w of worlds) if ((!info(w) || !fresh(w)) && !fetched.has(w.path)) {
       fetched.add(w.path)
+      try { sessionStorage.setItem(`pg:fresh:${w.path}`, '1') } catch {}
       fetch(w.a.href.replace(/#.*$/, '')).then(r => r.text()).then(html => {
         const doc = new DOMParser().parseFromString(html, 'text/html')
         const roots = [...doc.querySelectorAll('.pg-level')], ids = levelIds(roots)
