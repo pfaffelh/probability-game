@@ -55,6 +55,14 @@ sind hilfreich, aber nicht nötig.
 :::
 
 :::en
+*Difficulty.* Mathematics ●○○ entry, Lean ●●● demanding.
+:::
+
+:::de
+*Schwierigkeit.* Mathematik ●○○ Einstieg, Lean ●●● anspruchsvoll.
+:::
+
+:::en
 *Probability keywords.* Coin toss, distribution, image measure, independence, two-stage experiment, counting, binomial distribution.
 :::
 
