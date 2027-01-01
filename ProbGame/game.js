@@ -3805,7 +3805,10 @@
       const nums = /ℝ/.test(goal) ? [...new Set(goal.match(/(?<![\w₀-₉.])\d+(?![\w₀-₉])/g) ?? [])].slice(0, 4) : []
       // (a name of a fact, a hypothesis as h : P true = Q true, is used as a theorem of the inventory:
       // at the start of a line it asks with which tactic; a name of a thing, P or true, goes in as it is)
-      const facts = new Set(this.vars().filter(v => isFact(v.type)).map(v => v.name))
+      // (and an assumption about a predicate, hq : Q x with Q : ℕ → Prop: no sign in it, it went in as a name, the user 2027-01-01)
+      const preds = new Set(this.vars().filter(v => /(^|→\s*)Prop\s*$/.test(String(v.type).trim())).map(v => v.name))
+      const isPred = t => { const h = String(t).trim().replace(/^¬\s*/, '').split(/[\s(]/)[0]; return preds.has(h) }
+      const facts = new Set(this.vars().filter(v => isFact(v.type) || isPred(v.type)).map(v => v.name))
       for (const n of [...names, ...(bool ? ['true', 'false'] : []), ...nums, ...(nums.length ? ['*'] : [])]) {
         if (!facts.has(n)) { key(n, n, () => this.putTerm(n), ' pg-key-name'); continue }
         const kb = key(n, n, () => this.tapRule({ name: n }), ' pg-key-name pg-key-fact')
